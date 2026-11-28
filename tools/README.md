@@ -86,6 +86,14 @@ It writes the SVG files to `artwork/logo/`, renders PNG files at the sizes listi
 `strata`; `--all` also writes the other two under `artwork/logo/alternatives/`. Rendering needs CairoSVG; the
 `--check` mode does not.
 
+`generate_listing_logo.py` renders the animated 512 × 512 CurseForge listing logo (`artwork/listing/curseforge-logo.webp`
+and static hero `artwork/listing/curseforge-logo.png`) directly from the shipped 3D block models, Connected Glass panes,
+animated textures and working mechanisms, and records checksums in `artwork/listing/rendered.json`. `LISTING_LOGO`
+selects `chemical_processor` (active), `material_synthesizer`, `decomposer`, `deep_extractor`,
+`dimensional_entangled_link`, `primal_reactor` or `energy_reactor`; `--all` writes every alternative under
+`artwork/listing/alternatives/`. Rendering needs Pillow, NumPy and `img2webp`; the `--check` mode uses only the standard
+library.
+
 ## Sound sets
 
 `generate_sound_assets.py` installs the active sound set from `artwork/sound-sets/` into the resource folder and

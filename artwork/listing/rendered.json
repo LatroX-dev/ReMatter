@@ -1,0 +1,24 @@
+{
+  "active": "chemical_processor",
+  "size": 512,
+  "frames": 64,
+  "frame_ms": 50,
+  "files": {
+    "artwork/listing/alternatives/chemical_processor.png": "5cbbaf3308402a1e30e8806289dc8d4c686808dd323c1dca330d0a1b61687f7d",
+    "artwork/listing/alternatives/chemical_processor.webp": "d2bf9b7a0700602c2cb333418b3be5d92095596dc4cf49cabe00265a835f3a21",
+    "artwork/listing/alternatives/decomposer.png": "0f432addf932fbe0257b92d96401558fc109866b0857286b49fdf602c7c3e7d7",
+    "artwork/listing/alternatives/decomposer.webp": "d4b945fe53e2da655090be11e42ce3a1e103376cbe38c16aaddba0f09ddf8e1d",
+    "artwork/listing/alternatives/deep_extractor.png": "ed243f39b8834e5c385bde90a7397df59158c3bcf4c7bd33ee59ea97d77de63e",
+    "artwork/listing/alternatives/deep_extractor.webp": "a05d414483b60eed5a2dcf9cf4770ca6b046bbdf42bb3d4d05ecc73bdae7b7e7",
+    "artwork/listing/alternatives/dimensional_entangled_link.png": "f719dfa680436b6aac78322e91aec1e6c713902745e1a56536b3bbd0f04bbe56",
+    "artwork/listing/alternatives/dimensional_entangled_link.webp": "5faa004028d07da65aaa05722a8bc9e58cebe39c665934f30c785bba29985ab6",
+    "artwork/listing/alternatives/energy_reactor.png": "f25d4751ba62306414124f4f891b9a72d6d7111f9adbcee1510f95045841ab42",
+    "artwork/listing/alternatives/energy_reactor.webp": "2b06959c0ae05b90b6e5ffaea6dd2e6b2d58e0484f0fd2212c4aed8315cd6700",
+    "artwork/listing/alternatives/material_synthesizer.png": "537044b5327fcc3a92d0e726408ff2f2466565797ee3bee8b9d743262ed1986e",
+    "artwork/listing/alternatives/material_synthesizer.webp": "c92e345b4ca2264de4815976acd1c75f3fc42195b1f524ad0052056d78064336",
+    "artwork/listing/alternatives/primal_reactor.png": "c8d9844139cfbdeee9f96af27d19f3622ae23b3a564a6f08726ad16cf94c8ab7",
+    "artwork/listing/alternatives/primal_reactor.webp": "fac31e9172e90845abc123141c54f9af2a869acbc5ae74a8fb09bc02e2a8ab99",
+    "artwork/listing/curseforge-logo.png": "5cbbaf3308402a1e30e8806289dc8d4c686808dd323c1dca330d0a1b61687f7d",
+    "artwork/listing/curseforge-logo.webp": "d2bf9b7a0700602c2cb333418b3be5d92095596dc4cf49cabe00265a835f3a21"
+  }
+}

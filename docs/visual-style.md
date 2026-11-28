@@ -263,7 +263,16 @@ The side controls use a compact unfolded face net around the front, with complet
 
 ## Project icon
 
-The listing icon shows the Chemical Processor from its open front, with both violet reaction columns visible. It uses the shipped item model and textures on a transparent square canvas.
+The animated CurseForge listing logo (`artwork/listing/curseforge-logo.webp`, with a static hero frame at `artwork/listing/curseforge-logo.png`) is rendered directly from the shipped 3D models, Connected Glass panes, animated texture strips and `MachineRenderer` / `IndustrialModuleRenderer` working motion on a transparent 512 × 512 square canvas by `tools/generate_listing_logo.py`. Single-block (`1 × 1`) devices keep bold silhouettes and readable motion even at CurseForge's 48–64 px list thumbnails. `LISTING_LOGO` selects the active device with a one-line change:
+
+- `chemical_processor` *(active)*: animated upgrade of the single-block Chemical Processor (`artwork/listing/chemical-processor.png`), with both violet reaction columns pumping animated liquid in opposite phase and the glowing shuttle gliding across the upper bridge.
+- `material_synthesizer`: single-block Material Synthesizer firing a Leaf synthesis beam with traveling pulses while a faceted Mint Matrix Crystal materializes on the growth tray.
+- `decomposer`: single-block Decomposer clamping its heavy steel crusher jaws onto a glowing sample crystal between animated Copper contact plates.
+- `deep_extractor`: single-block Deep-Core Extractor plunging its steel bore bit into a pulsing Mint extraction beam between animated Mint coils.
+- `dimensional_entangled_link`: single-block Dimensional Entangled Link showcasing its oversized animated front rift console and top 3D Blue+Primal vortex orb.
+- `primal_reactor` / `energy_reactor`: full 5 × 5 × 5 isometric multiblock reactor renders with Connected Glass, active modules, converging beams and spinning gimbal cores (best suited for larger display slots).
+
+`--all` writes every alternative under `artwork/listing/alternatives/` and updates the checksum record in `artwork/listing/rendered.json`. The `--check` mode uses only the standard library.
 
 ## Logo studies
 
