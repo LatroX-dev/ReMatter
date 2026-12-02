@@ -90,7 +90,7 @@ public final class ProcessSelectionScreen extends SubstanceScreenLayer {
         search.setHint(tr("search").copy().withStyle(style->style.withColor(MUTED&0xffffff)));
         search.setValue(query);search.setResponder(value->{results.reset();filter();});
         clear=addRenderableWidget(DarkButton.icon(UiIcon.CLEAR,tr("clear_search"),tr("clear_search_hint"),
-                resultsX+resultsWidth-18,top+20,18,18,b->{search.setValue("");setFocused(search);}));
+                resultsX+resultsWidth-18,top+20,18,18,b->search.setValue("")));
         categoryTabs.clear();
         knownTab=lockedTab=craftableTab=null;
         if(synth){
@@ -119,7 +119,7 @@ public final class ProcessSelectionScreen extends SubstanceScreenLayer {
         confirm.setAccent(accent);clear.setAccent(accent);close.setAccent(accent);
         resultBar.setBounds(resultsX+resultsWidth-5,resultsTop,5,results.visibleRows()*RESULT_PITCH);
         materialBar.setBounds(detailX+detailWidth-5,ingredientTop,5,materials.visibleRows()*MATERIAL_PITCH);
-        loadChoices();setInitialFocus(search);
+        loadChoices();
     }
 
     private void loadChoices() {
@@ -248,6 +248,8 @@ public final class ProcessSelectionScreen extends SubstanceScreenLayer {
         return super.mouseScrolled(x,y,dx,dy);
     }
     @Override public boolean mouseClicked(MouseButtonEvent event,boolean doubleClick) {
+        if(TextInputFocus.clickSearchInset(this,search,event,resultsX,top+20,resultsWidth,18)){materialsFocused=false;lastClickedId="";return true;}
+        TextInputFocus.beforeMouseClick(this,event);
         if(event.button()==1){var hovered=substanceAt(event.x(),event.y());if(hovered.isPresent()){SubstanceDetails.open(hovered.get(),accent);return true;}}
         if(resultBar.mouseClicked(event.x(),event.y(),event.button())){materialsFocused=false;lastClickedId="";refreshResults();return true;}
         if(materialBar.mouseClicked(event.x(),event.y(),event.button())){materialsFocused=true;setFocused(null);lastClickedId="";return true;}
@@ -300,7 +302,7 @@ public final class ProcessSelectionScreen extends SubstanceScreenLayer {
         return super.keyPressed(event);
     }
     @Override public boolean charTyped(CharacterEvent event) {
-        if(event.isAllowedChatCharacter()) {materialsFocused=false;setFocused(search);return search.charTyped(event);}
+        if(search!=null&&search.isFocused())return search.charTyped(event);
         return super.charTyped(event);
     }
 

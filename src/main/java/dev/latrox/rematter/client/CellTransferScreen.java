@@ -138,10 +138,7 @@ public final class CellTransferScreen extends AbstractContainerScreen<CellTransf
         clearSearchBtn = addRenderableWidget(DarkButton.icon(
                 UiIcon.CLEAR, tr("clear_search"), tr("clear_search_hint"),
                 leftPos + 228, topPos + 42, 16, 16,
-                b -> {
-                    search.setValue("");
-                    setFocused(search);
-                }));
+                b -> search.setValue("")));
 
         tiles.clear();
         for (int i = 0; i < COLUMNS * FILTER_ROWS; i++) {
@@ -152,6 +149,9 @@ public final class CellTransferScreen extends AbstractContainerScreen<CellTransf
         }
         rebuild();
     }
+
+    @Override
+    protected void setInitialFocus() {}
 
     public List<net.minecraft.client.renderer.Rect2i> viewerExclusionAreas() {
         var areas = new ArrayList<net.minecraft.client.renderer.Rect2i>(3);
@@ -174,7 +174,7 @@ public final class CellTransferScreen extends AbstractContainerScreen<CellTransf
         partition = partitionMode;
         menu.setPartitionView(partitionMode);
         if (!partitionMode && search != null) {
-            search.setFocused(false);
+            TextInputFocus.blur(this, search);
         }
         if (partition && !userPickedSlot) autoPickPartitionSlot();
         scroll.setVisibleRows(partition ? FILTER_ROWS : TRANSFER_ROWS);
@@ -514,6 +514,10 @@ public final class CellTransferScreen extends AbstractContainerScreen<CellTransf
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (partition && TextInputFocus.clickSearchInset(this, search, event, leftPos + 12, topPos + 42, 232, 16)) {
+            return true;
+        }
+        TextInputFocus.beforeMouseClick(this, event);
         if (event.button() == 1) {
             var hovered = substanceAt(event.x(), event.y());
             if (hovered.isPresent()) {

@@ -123,7 +123,6 @@ public final class NetworkReservesScreen extends SubstanceScreenLayer {
         closeBtn.setAccent(accent);
 
         rebuildEntries();
-        setInitialFocus(search);
     }
 
     private void rebuildEntries() {
@@ -254,6 +253,8 @@ public final class NetworkReservesScreen extends SubstanceScreenLayer {
     }
 
     @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (TextInputFocus.clickSearchInset(this, search, event, listX, top + 20, listW, 18)) return true;
+        TextInputFocus.beforeMouseClick(this, event);
         if (bar.mouseClicked(event.x(), event.y(), event.button())) { refreshRows(); return true; }
         return super.mouseClicked(event, doubleClick);
     }
@@ -283,10 +284,7 @@ public final class NetworkReservesScreen extends SubstanceScreenLayer {
 
     @Override public boolean charTyped(CharacterEvent event) {
         if (amountBox != null && amountBox.isFocused()) return amountBox.charTyped(event);
-        if (event.isAllowedChatCharacter() && search != null) {
-            setFocused(search);
-            return search.charTyped(event);
-        }
+        if (search != null && search.isFocused()) return search.charTyped(event);
         return super.charTyped(event);
     }
 

@@ -10,13 +10,16 @@ import dev.latrox.rematter.content.SecurityMode;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
@@ -197,6 +200,10 @@ final class DeviceGeneralPanel {
         return s == null ? "" : s;
     }
 
+    private void blurNameBox() {
+        TextInputFocus.blur(Minecraft.getInstance().screen, nameBox);
+    }
+
     private void commitName() {
         if (!canEdit.getAsBoolean()) return;
         String clean = CustomNames.sanitize(nameBox.getValue());
@@ -205,7 +212,7 @@ final class DeviceGeneralPanel {
         updating = true;
         nameBox.setValue(clean);
         updating = false;
-        nameBox.setFocused(false);
+        blurNameBox();
         onRename.accept(clean);
         refresh(visible, accent);
     }
@@ -217,7 +224,7 @@ final class DeviceGeneralPanel {
         updating = true;
         nameBox.setValue("");
         updating = false;
-        nameBox.setFocused(false);
+        blurNameBox();
         onRename.accept("");
         refresh(visible, accent);
     }
@@ -235,7 +242,7 @@ final class DeviceGeneralPanel {
             updating = false;
         }
         if (!show && nameBox.isFocused()) {
-            nameBox.setFocused(false);
+            blurNameBox();
         }
 
         nameBox.visible = show;
@@ -315,10 +322,16 @@ final class DeviceGeneralPanel {
         return visible && nameBox.isFocused();
     }
 
+    boolean handlesClick(Screen host, MouseButtonEvent event) {
+        if (!visible) return false;
+        int boxOuterW = Math.max(60, width - 40);
+        return TextInputFocus.clickInset(host, nameBox, event, left, top + 10, boxOuterW, 18);
+    }
+
     boolean handlesKey(KeyEvent event) {
         if (!visible || !nameBox.isFocused()) return false;
         if (event.isEscape()) {
-            nameBox.setFocused(false);
+            blurNameBox();
             return true;
         }
         if (event.key() == GLFW.GLFW_KEY_ENTER || event.key() == GLFW.GLFW_KEY_KP_ENTER) {

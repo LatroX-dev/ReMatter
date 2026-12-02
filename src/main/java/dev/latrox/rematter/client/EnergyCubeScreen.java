@@ -12,6 +12,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -111,6 +112,8 @@ public final class EnergyCubeScreen extends AbstractContainerScreen<EnergyCubeMe
         refresh();
     }
 
+    @Override protected void setInitialFocus() {}
+
     private SideDiagram.@Nullable Neighbor inspectNeighbor(MachinePortMode.Side side) {
         if (minecraft == null || minecraft.level == null || !minecraft.level.hasChunkAt(menu.position())) return null;
         var state = minecraft.level.getBlockState(menu.position());
@@ -168,6 +171,12 @@ public final class EnergyCubeScreen extends AbstractContainerScreen<EnergyCubeMe
     }
 
     @Override protected void containerTick() { super.containerTick(); refresh(); }
+
+    @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (generalPanel != null && generalPanel.handlesClick(this, event)) return true;
+        TextInputFocus.beforeMouseClick(this, event);
+        return super.mouseClicked(event, doubleClick);
+    }
 
     @Override public boolean keyPressed(KeyEvent event) {
         if (generalPanel != null && generalPanel.handlesKey(event)) return true;

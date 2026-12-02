@@ -100,6 +100,38 @@ class OreProcessingTest {
     }
 
     @Test
+    void leachingModeDefaultsToOffAndRejectsCompactChemicalModes() {
+        assertEquals(OreProcessing.LeachingMode.OFF, OreProcessing.LeachingMode.load(null));
+        assertEquals(OreProcessing.LeachingMode.OFF, OreProcessing.LeachingMode.load(""));
+        assertEquals(OreProcessing.LeachingMode.OFF, OreProcessing.LeachingMode.load("unknown"));
+        assertEquals(OreProcessing.LeachingMode.OFF, OreProcessing.LeachingMode.load("OFF"));
+        assertEquals(OreProcessing.LeachingMode.AUTO, OreProcessing.LeachingMode.load("auto"));
+
+        assertTrue(OreProcessing.LeachingMode.OFF.allowed(false));
+        assertTrue(OreProcessing.LeachingMode.OFF.allowed(true));
+        for (var mode : java.util.List.of(
+                OreProcessing.LeachingMode.AUTO,
+                OreProcessing.LeachingMode.OXYGEN,
+                OreProcessing.LeachingMode.HCL,
+                OreProcessing.LeachingMode.SULFURIC_ACID
+        )) {
+            assertFalse(mode.allowed(false), mode + " must not be allowed on compact Decomposer");
+            assertTrue(mode.allowed(true), mode + " must be allowed on Industrial Decomposer");
+            assertEquals(OreProcessing.LeachingMode.OFF, mode.clamp(false));
+            assertEquals(mode, mode.clamp(true));
+        }
+
+        for (var mode : OreProcessing.LeachingMode.values()) {
+            assertEquals(OreProcessing.LeachingMode.OFF, mode.next(false));
+        }
+        assertEquals(OreProcessing.LeachingMode.AUTO, OreProcessing.LeachingMode.OFF.next(true));
+        assertEquals(OreProcessing.LeachingMode.OXYGEN, OreProcessing.LeachingMode.AUTO.next(true));
+        assertEquals(OreProcessing.LeachingMode.HCL, OreProcessing.LeachingMode.OXYGEN.next(true));
+        assertEquals(OreProcessing.LeachingMode.SULFURIC_ACID, OreProcessing.LeachingMode.HCL.next(true));
+        assertEquals(OreProcessing.LeachingMode.OFF, OreProcessing.LeachingMode.SULFURIC_ACID.next(true));
+    }
+
+    @Test
     void tiersScaleExactYieldsEnergyByproductsWithoutStackingAndPreserveNineToOneBlockParity() {
         ChemistryRegistry registry = ShippedChemistry.standalone();
         var rawIron = registry.profile("minecraft:raw_iron").orElseThrow();
@@ -133,7 +165,7 @@ class OreProcessingTest {
         assertEquals(OreProcessing.Tier.MECHANICAL, mechOre.tier());
         assertEquals(Map.of(IRON, 2_500L), mechOre.outputs());
 
-        // Tier 2: Oxygen (even with Upgrade installed -> non-stacking! 2.0x Raw / 3.0x Ore)
+        // Compact Decomposer NEVER uses O₂, HCl, or H₂SO₄ even when reagents are stocked and AUTO/OXYGEN is passed.
         MatterInventory store = new MatterInventory(1_000_000L);
         assertTrue(store.apply(Map.of(), Map.of(
                 OreProcessing.OXYGEN, 10_000L,
@@ -141,21 +173,40 @@ class OreProcessingTest {
                 OreProcessing.SULFURIC_ACID, 10_000L
         )));
 
-        var o2Compact = OreProcessing.resolve(registry, rawIron, MachineKind.DECOMPOSER, true, 0,
+        var compactDry = OreProcessing.resolve(registry, rawIron, MachineKind.DECOMPOSER, false, 0,
                 OreProcessing.LeachingMode.AUTO, store, k -> 0L).orElseThrow();
-        assertEquals(OreProcessing.Tier.OXYGEN, o2Compact.tier());
-        assertEquals(Map.of(OreProcessing.OXYGEN, 250L), o2Compact.inputs());
-        assertEquals(Map.of(IRON, 2_000L), o2Compact.outputs());
+        assertEquals(OreProcessing.Tier.BASE, compactDry.tier());
+        assertEquals(Map.of(), compactDry.inputs());
+        assertEquals(Map.of(IRON, 1_000L), compactDry.outputs());
 
-        var o2CopperOre = OreProcessing.resolve(registry, copperOre, MachineKind.DECOMPOSER, true, 0,
+        var compactUpgradeOnly = OreProcessing.resolve(registry, rawIron, MachineKind.DECOMPOSER, true, 0,
+                OreProcessing.LeachingMode.OXYGEN, store, k -> 0L).orElseThrow();
+        assertEquals(OreProcessing.Tier.MECHANICAL, compactUpgradeOnly.tier());
+        assertEquals(Map.of(), compactUpgradeOnly.inputs());
+        assertEquals(Map.of(IRON, 1_500L), compactUpgradeOnly.outputs());
+
+        var compactCopperOre = OreProcessing.resolve(registry, copperOre, MachineKind.DECOMPOSER, true, 0,
                 OreProcessing.LeachingMode.AUTO, store, k -> 0L).orElseThrow();
+        assertEquals(OreProcessing.Tier.MECHANICAL, compactCopperOre.tier());
+        assertEquals(Map.of(), compactCopperOre.inputs());
+        assertEquals(Map.of(COPPER, 2_500L), compactCopperOre.outputs());
+
+        // Tier 2: Industrial Decomposer Field 1 -> Oxygen (even with Upgrade installed -> non-stacking! 2.0x Raw / 3.0x Ore)
+        var o2RawIron = OreProcessing.resolve(registry, rawIron, MachineKind.INDUSTRIAL_DECOMPOSER, true, 1,
+                OreProcessing.LeachingMode.AUTO, store, k -> 0L).orElseThrow();
+        assertEquals(OreProcessing.Tier.OXYGEN, o2RawIron.tier());
+        assertEquals(Map.of(OreProcessing.OXYGEN, 250L), o2RawIron.inputs());
+        assertEquals(Map.of(IRON, 2_000L), o2RawIron.outputs());
+
+        var o2CopperOre = OreProcessing.resolve(registry, copperOre, MachineKind.INDUSTRIAL_DECOMPOSER, true, 1,
+                OreProcessing.LeachingMode.AUTO, store, k -> 0L).orElseThrow();
+        assertEquals(OreProcessing.Tier.OXYGEN, o2CopperOre.tier());
         assertEquals(Map.of(COPPER, 3_000L), o2CopperOre.outputs());
 
-        // Compact Decomposer ignores HCl/Sulfuric Acid (AUTO stays at OXYGEN)
-        var compactGold = OreProcessing.resolve(registry, goldOre, MachineKind.DECOMPOSER, true, 0,
+        var o2GoldOre = OreProcessing.resolve(registry, goldOre, MachineKind.INDUSTRIAL_DECOMPOSER, true, 1,
                 OreProcessing.LeachingMode.AUTO, store, k -> 0L).orElseThrow();
-        assertEquals(OreProcessing.Tier.OXYGEN, compactGold.tier());
-        assertEquals(Map.of(GOLD, 3_000L), compactGold.outputs());
+        assertEquals(OreProcessing.Tier.OXYGEN, o2GoldOre.tier());
+        assertEquals(Map.of(GOLD, 3_000L), o2GoldOre.outputs());
 
         // Tier 3: Industrial Decomposer Field 4 -> HCl (2.5x Raw / 4.0x Ore + trace byproducts)
         var hclRawCopper = OreProcessing.resolve(registry, rawCopper, MachineKind.INDUSTRIAL_DECOMPOSER, true, 4,
@@ -197,9 +248,9 @@ class OreProcessingTest {
         var ancientDebris = registry.profile("minecraft:ancient_debris").orElseThrow();
         var netherium = SubstanceKey.of("rematter:netherium", Phase.SOLID);
         assertEquals(Map.of(netherium, 1_500L), OreProcessing.resolve(registry, ancientDebris,
-                MachineKind.DECOMPOSER, true, 0, OreProcessing.LeachingMode.AUTO, null, k -> 0L).orElseThrow().outputs());
-        assertEquals(Map.of(netherium, 2_000L), OreProcessing.resolve(registry, ancientDebris,
                 MachineKind.DECOMPOSER, true, 0, OreProcessing.LeachingMode.AUTO, store, k -> 0L).orElseThrow().outputs());
+        assertEquals(Map.of(netherium, 2_000L), OreProcessing.resolve(registry, ancientDebris,
+                MachineKind.INDUSTRIAL_DECOMPOSER, true, 1, OreProcessing.LeachingMode.AUTO, store, k -> 0L).orElseThrow().outputs());
         assertEquals(Map.of(netherium, 2_500L), OreProcessing.resolve(registry, ancientDebris,
                 MachineKind.INDUSTRIAL_DECOMPOSER, true, 4, OreProcessing.LeachingMode.AUTO, store, k -> 0L).orElseThrow().outputs());
         assertEquals(Map.of(netherium, 3_000L), OreProcessing.resolve(registry, ancientDebris,
@@ -210,16 +261,18 @@ class OreProcessingTest {
         assertEquals(Map.of(arcanium, 3_000L, SILICA, 3_000L), OreProcessing.resolve(registry, redstoneOre,
                 MachineKind.INDUSTRIAL_DECOMPOSER, false, 8, OreProcessing.LeachingMode.AUTO, store, k -> 0L).orElseThrow().outputs());
 
-        // Exact 9x parity for RAW_BLOCK vs RAW across EVERY tier (outputs, byproducts, and reagent cost)
-        for (int field : new int[]{0, 4, 8}) {
-            for (var mode : OreProcessing.LeachingMode.values()) {
-                var single = OreProcessing.resolve(registry, rawIron, MachineKind.INDUSTRIAL_DECOMPOSER, true, field, mode, store, k -> 0L).orElseThrow();
-                var block = OreProcessing.resolve(registry, rawIronBlock, MachineKind.INDUSTRIAL_DECOMPOSER, true, field, mode, store, k -> 0L).orElseThrow();
-                assertEquals(single.tier(), block.tier());
-                assertEquals(single.restriction(), block.restriction());
-                single.inputs().forEach((k, v) -> assertEquals(v * 9L, block.inputs().get(k)));
-                single.outputs().forEach((k, v) -> assertEquals(v * 9L, block.outputs().get(k)));
-                assertEquals(single.outputs().keySet(), block.outputs().keySet());
+        // Exact 9x parity for RAW_BLOCK vs RAW across EVERY tier and machine kind (outputs, byproducts, and reagent cost)
+        for (var machineKind : java.util.List.of(MachineKind.DECOMPOSER, MachineKind.INDUSTRIAL_DECOMPOSER)) {
+            for (int field : new int[]{0, 4, 8}) {
+                for (var mode : OreProcessing.LeachingMode.values()) {
+                    var single = OreProcessing.resolve(registry, rawIron, machineKind, true, field, mode, store, k -> 0L).orElseThrow();
+                    var block = OreProcessing.resolve(registry, rawIronBlock, machineKind, true, field, mode, store, k -> 0L).orElseThrow();
+                    assertEquals(single.tier(), block.tier());
+                    assertEquals(single.restriction(), block.restriction());
+                    single.inputs().forEach((k, v) -> assertEquals(v * 9L, block.inputs().get(k)));
+                    single.outputs().forEach((k, v) -> assertEquals(v * 9L, block.outputs().get(k)));
+                    assertEquals(single.outputs().keySet(), block.outputs().keySet());
+                }
             }
         }
     }
@@ -246,10 +299,16 @@ class OreProcessingTest {
                 OreProcessing.LeachingMode.AUTO, store, k -> 100L).orElseThrow();
         assertEquals(OreProcessing.Tier.MECHANICAL, allReservedWithUpgrade.tier());
 
-        // Mode OFF ignores chemicals completely
-        var offMode = OreProcessing.resolve(registry, rawIron, MachineKind.INDUSTRIAL_DECOMPOSER, true, 8,
+        // Mode OFF ignores chemicals completely on Industrial Decomposer (both with and without upgrade)
+        var offModeWithUpgrade = OreProcessing.resolve(registry, rawIron, MachineKind.INDUSTRIAL_DECOMPOSER, true, 8,
                 OreProcessing.LeachingMode.OFF, store, k -> 0L).orElseThrow();
-        assertEquals(OreProcessing.Tier.MECHANICAL, offMode.tier());
+        assertEquals(OreProcessing.Tier.MECHANICAL, offModeWithUpgrade.tier());
+        assertEquals(Map.of(), offModeWithUpgrade.inputs());
+
+        var offModeBase = OreProcessing.resolve(registry, rawIron, MachineKind.INDUSTRIAL_DECOMPOSER, false, 8,
+                OreProcessing.LeachingMode.OFF, store, k -> 0L).orElseThrow();
+        assertEquals(OreProcessing.Tier.BASE, offModeBase.tier());
+        assertEquals(Map.of(), offModeBase.inputs());
 
         // Explicit H₂SO₄ on Field 4 returns requires_field restriction (no silent fallback)
         var tooLowField = OreProcessing.resolve(registry, rawIron, MachineKind.INDUSTRIAL_DECOMPOSER, true, 4,
@@ -257,13 +316,38 @@ class OreProcessingTest {
         assertEquals(OreProcessing.Tier.SULFURIC_ACID, tooLowField.tier());
         assertEquals("requires_field", tooLowField.restriction());
 
-        // Explicit OXYGEN on empty store STILL demands 250 OXYGEN (MachineOperations readiness pauses)
+        // Explicit OXYGEN on Industrial Decomposer with empty store STILL demands 250 OXYGEN (MachineOperations readiness pauses)
         MatterInventory emptyStore = new MatterInventory(100_000L);
-        var explicitMissing = OreProcessing.resolve(registry, rawIron, MachineKind.DECOMPOSER, true, 0,
+        var explicitMissing = OreProcessing.resolve(registry, rawIron, MachineKind.INDUSTRIAL_DECOMPOSER, true, 1,
                 OreProcessing.LeachingMode.OXYGEN, emptyStore, k -> 0L).orElseThrow();
         assertEquals(OreProcessing.Tier.OXYGEN, explicitMissing.tier());
         assertEquals(Map.of(OreProcessing.OXYGEN, 250L), explicitMissing.inputs());
         assertEquals("", explicitMissing.restriction());
+
+        // Passing OXYGEN to compact Decomposer clamps strictly to OFF (MECHANICAL with upgrade, empty chemical inputs)
+        var compactClamped = OreProcessing.resolve(registry, rawIron, MachineKind.DECOMPOSER, true, 0,
+                OreProcessing.LeachingMode.OXYGEN, emptyStore, k -> 0L).orElseThrow();
+        assertEquals(OreProcessing.Tier.MECHANICAL, compactClamped.tier());
+        assertEquals(Map.of(), compactClamped.inputs());
+        assertEquals("", compactClamped.restriction());
+    }
+
+    @Test
+    void configurationCardRoundTripsIndustrialLeachingAndClampsCompactDecomposer() {
+        var indSetup = new ConfigurationCardData.MachineSetup(
+                MachineKind.INDUSTRIAL_DECOMPOSER, 0, RedstoneMode.IGNORED,
+                false, false, false, false, "", MachineSettings.DEFAULT,
+                MachineSoundLevel.HIGH, null, false, false, OreProcessing.LeachingMode.HCL);
+        var restoredInd = ConfigurationCardData.fromMachine(indSetup).machineSetup().orElseThrow();
+        assertEquals(OreProcessing.LeachingMode.HCL, restoredInd.leachingMode());
+
+        var compactSetup = new ConfigurationCardData.MachineSetup(
+                MachineKind.DECOMPOSER, 0, RedstoneMode.IGNORED,
+                false, false, false, false, "", MachineSettings.DEFAULT,
+                MachineSoundLevel.HIGH, null, false, false, OreProcessing.LeachingMode.OXYGEN);
+        var card = ConfigurationCardData.fromMachine(compactSetup);
+        assertFalse(card.copyTag().contains("leaching_mode"));
+        assertEquals(OreProcessing.LeachingMode.OFF, card.machineSetup().orElseThrow().leachingMode());
     }
 
     @Test

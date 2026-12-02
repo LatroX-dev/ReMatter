@@ -14,6 +14,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -92,6 +93,9 @@ public final class WirelessAccessPointScreen extends AbstractContainerScreen<Wir
         refresh();
     }
 
+    @Override
+    protected void setInitialFocus() {}
+
     private void setTab(Tab next) {
         tab = next;
         menu.setAnchorTab(next == Tab.ANCHOR);
@@ -157,6 +161,13 @@ public final class WirelessAccessPointScreen extends AbstractContainerScreen<Wir
     protected void containerTick() {
         super.containerTick();
         refresh();
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (generalPanel != null && generalPanel.handlesClick(this, event)) return true;
+        TextInputFocus.beforeMouseClick(this, event);
+        return super.mouseClicked(event, doubleClick);
     }
 
     @Override

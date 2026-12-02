@@ -40,12 +40,13 @@ Each <ItemLink id="rematter:parallel_upgrade" /> permits another concurrent lane
 
 Both the compact **Decomposer** and the **Industrial Decomposer** multiply yields from non-synthesizable metal **raw ores**, **raw blocks**, **metal ore blocks**, **mineral/chemistry/gem ore blocks**, and **Ancient Debris** without adding intermediate ore items. Only the single highest active tier applies per batch (upgrades and chemicals never stack):
 
-- **Enrichment Upgrade (1 slot, chemistry-free):** yields **1.5×** from raw metal ores, mineral/chemistry/gem ore blocks, and Ancient Debris, and **2.5×** from metal ore blocks (**+50% FE**). Works alongside full Speed and Efficiency Upgrades.
-- **Oxygen Oxidation (`250 u O₂` gas):** yields **2×** raw / mineral / gem / debris ore and **3×** metal ore (**+50% FE**) in either Decomposer when Oxygen gas is available in the Matter Network.
+- **Compact Decomposer:** runs at Base (**1×**) or with an **Enrichment Upgrade** (**1 slot, chemistry-free**), yielding **1.5×** from raw metal ores, mineral/chemistry/gem ore blocks, and Ancient Debris, and **2.5×** from metal ore blocks (**+50% FE**). No chemical leaching runs in the compact machine. Works alongside full Speed and Efficiency Upgrades.
+- **Industrial Decomposer (Enrichment Upgrade):** supports the same chemistry-free **1.5× / 2.5×** **Enrichment Upgrade** tier (**+50% FE**) and adds optional chemical leaching (**Off** by default):
+- **Oxygen Oxidation (`250 u O₂` gas):** yields **2×** raw / mineral / gem / debris ore and **3×** metal ore (**+50% FE**) in the Industrial Decomposer when enabled and Oxygen gas is available in the Matter Network.
 - **HCl Leaching (`250 u HCl` gas, Industrial Field ≥ 4):** yields **2.5×** raw / mineral / gem / debris ore and **4×** metal ore (**+100% FE**), plus trace metal byproducts (and silica) from metal ores. Produce Hydrogen Chloride via **Hydrogen chloride synthesis** from Hydrogen and Chlorine (`Salt electrolysis`).
 - **Sulfuric Acid Leaching (`250 u H₂SO₄` gas, Industrial Field ≥ 8):** yields **3×** raw / mineral / gem / debris ore and **5×** metal ore (**+150% FE**) and richer trace byproducts from metal ores. Produce Sulfuric Acid from Sulfur and Oxygen (`Sulfur dioxide` → `Sulfur trioxide` → `Sulfuric acid synthesis`).
 
-Use the **Leaching** toggle button in the Decomposer screen (`Auto` / `Off` / explicit reagent) to switch between automatic best-tier leaching, pure mechanical enrichment, or locking a specific reagent. Raw storage blocks scale both reagent cost (`2,250 u`) and yields (`9×`) identically to nine individual raw ores.
+Use the **Leaching** toggle button in the **Industrial Decomposer** screen (starts **Off** by default and cycles `Off` → `Auto` → `O₂` → `HCl` → `H₂SO₄`) to keep mechanical enrichment only, automatically select the best eligible reagent (falling back to the Enrichment Upgrade if installed), or lock a specific reagent. Raw storage blocks scale both reagent cost (`2,250 u`) and yields (`9×`) identically to nine individual raw ores.
 
 <RecipeFor id="rematter:enrichment_upgrade" />
 

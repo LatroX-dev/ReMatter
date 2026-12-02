@@ -149,6 +149,8 @@ public final class SpatialAnchorScreen extends AbstractContainerScreen<SpatialAn
         refreshWidgets();
     }
 
+    @Override protected void setInitialFocus() {}
+
     private SideDiagram.@Nullable Neighbor inspectNeighbor(MachinePortMode.Side side) {
         if (minecraft == null || minecraft.level == null || !minecraft.level.hasChunkAt(menu.blockPos())) return null;
         var state = minecraft.level.getBlockState(menu.blockPos());
@@ -209,6 +211,8 @@ public final class SpatialAnchorScreen extends AbstractContainerScreen<SpatialAn
     }
 
     @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (generalPanel != null && generalPanel.handlesClick(this, event)) return true;
+        TextInputFocus.beforeMouseClick(this, event);
         if (tab == Tab.MAIN && event.button() == 0) {
             int localX = (int) event.x() - leftPos;
             int localY = (int) event.y() - topPos;

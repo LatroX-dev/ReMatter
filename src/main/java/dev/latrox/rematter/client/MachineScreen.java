@@ -149,7 +149,7 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
         pause=addRenderableWidget(DarkButton.icon(UiIcon.PAUSE,tr("pause"),tr("pause_hint"),leftPos+108,topPos+101,18,18,b->send(2)));
         cancel=addRenderableWidget(DarkButton.icon(UiIcon.CANCEL,tr("cancel_job"),tr("cancel_job_hint"),leftPos+130,topPos+101,18,18,b->send(MachineMenu.CANCEL_JOB)));
         buildHint=button(ui("missing_part"),tr("locate_part_hint"),24,101,138,b->{if(menu.structurePreviewEnabled())ClientStructureHints.clear();send(MachineMenu.TOGGLE_STRUCTURE_PREVIEW);});
-        leachingBtn=addRenderableWidget(DarkButton.labelIcon(UiIcon.GAS,tr("leaching_mode.auto"),tr("leaching_mode_hint"),leftPos+108,topPos+101,100,18,b->cycleLeachingMode()));
+        leachingBtn=addRenderableWidget(DarkButton.labelIcon(UiIcon.SLOT_UPGRADE,tr("leaching_mode.off"),tr("leaching_mode_hint"),leftPos+108,topPos+101,100,18,b->cycleLeachingMode()));
         returnBtn=addRenderableWidget(DarkButton.icon(UiIcon.BACK,tr("terminal.return"),tr("terminal.return_hint"),leftPos+W-24,topPos+1,16,16,b->send(MachineMenu.RETURN_TO_TERMINAL)));
         stockRows.clear();for(int i=0;i<8;i++){var row=new StockRow();stockRows.add(addRenderableWidget(row));}
         deviceRows.clear();for(int i=0;i<5;i++){var row=new DeviceRow();deviceRows.add(row);addRenderableWidget(row.open);addRenderableWidget(row.queue);addRenderableWidget(row.cancel);}
@@ -161,8 +161,9 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
         reactorPanel=new EnergyReactorPanel(menu,font,w->addRenderableWidget(w),()->send(2),leftPos+8,topPos+20,200);reactorPanel.initWidgets();
         monitorPanel=new TerminalMonitorPanel(menu,font,w->addRenderableWidget(w),leftPos+8,topPos+20,200);monitorPanel.initWidgets();
         if(menu.structureHint().containerId()==menu.containerId)ClientStructureHints.accept(menu.structureHint());
-        refresh();if(passive()&&main())setInitialFocus(search);
+        refresh();
     }
+    @Override protected void setInitialFocus(){}
     /** Native recipe viewers return this same screen; retain its exact focus, filters and scroll at the same size. */
     @Override protected void repositionElements(){if(layoutWidth!=width||layoutHeight!=height)super.repositionElements();}
     private DarkButton button(Component name,Component hint,int x,int y,int width,Button.OnPress action){return addRenderableWidget(DarkButton.labelIcon(UiIcon.START,name,hint,leftPos+x,topPos+y,width,18,action));}
@@ -174,6 +175,7 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
         if(view==MachineMenu.View.MONITOR&&!observingMonitor&&terminal()) {menu.resetTerminalMonitor();send(MachineMenu.OPEN_TERMINAL_MONITOR);observingMonitor=true;}
         menu.setView(view);
         if(menu.view()==MachineMenu.View.ANCHOR)ClientPacketDistributor.sendToServer(new ChunkMapPayload.Request(menu.containerId));
+        TextInputFocus.blurAny(this);
         search.setValue("");stockScroll.setOffset(0);deviceScroll.setOffset(0);refresh();
     }
     public List<Rect2i> viewerExclusionAreas(){var result=new ArrayList<Rect2i>();for(var tab:List.of(machineTab,devicesTab,monitorTab,researchTab,upgradesTab,anchorTab,settingsTab,labGoalTab))if(tab!=null&&tab.visible)result.add(new Rect2i(tab.getX(),tab.getY(),tab.getWidth(),tab.getHeight()));return result;}
@@ -228,7 +230,7 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
         }
         returnBtn.visible=returnBtn.active=ready&&menu.remote();
         boolean list=ready&&(storageList()||machines());search.visible=search.active=list;
-        search.setWidth(machines()?154:82);search.setHint(tr("ui.search_short").copy().withStyle(style->style.withColor(MUTED&0xffffff)));search.setSuggestion(null);if(!list)search.setFocused(false);
+        search.setWidth(machines()?154:82);search.setHint(tr("ui.search_short").copy().withStyle(style->style.withColor(MUTED&0xffffff)));search.setSuggestion(null);if(!list)TextInputFocus.blur(this,search);
         for(int i=0;i<filters.size();i++){var b=filters.get(i);b.visible=b.active=ready&&storageList();b.setSelected(i==0?favoritesOnly:phaseFilter.contains(new String[]{"","solid","liquid","gas"}[i]));}
         canisterDrain.visible=ready&&terminal()&&main();canisterDrain.active=canisterDrain.visible&&hasDrainableCanister();
         terminalRequest.visible=ready&&terminal()&&main();terminalRequest.active=terminalRequest.visible&&s.network().status().equals("ready");
@@ -283,7 +285,7 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
             buildHint.setTooltip(Tooltip.create(lines(structureHintDetails(menu.structureHint(),previewOn))));
             primary.visible=repeat.visible=pause.visible=cancel.visible=false;
         }
-        boolean showLeaching=process&&menu.kind().decomposition()&&!s.networkJobs()&&!buildHint.visible;
+        boolean showLeaching=process&&menu.kind()==MachineKind.INDUSTRIAL_DECOMPOSER&&!s.networkJobs()&&!buildHint.visible;
         leachingBtn.visible=leachingBtn.active=showLeaching;
         if(showLeaching){
             int lx=cancel.visible?108:86;
@@ -338,7 +340,11 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
         return super.charTyped(event);
     }
     @Override public boolean mouseScrolled(double x,double y,double sx,double sy){if(monitoring()&&monitorPanel.mouseScrolled(x,y,sy))return true;if(researching()&&researchPanel.mouseScrolled(x,y,sx,sy))return true;if(main()&&converter()&&converterPanel.mouseScrolled(x,y,sx,sy))return true;if((storageList()||machines())&&inside(x-leftPos,y-topPos,8,40,180,terminal()?154:72)){(machines()?deviceScroll:stockScroll).wheel(sy);refresh();return true;}return super.mouseScrolled(x,y,sx,sy);}
-    @Override public boolean mouseClicked(MouseButtonEvent event,boolean doubleClick){if(event.button()==1){var hovered=substanceAt(event.x(),event.y());if(hovered.isPresent()){SubstanceDetails.open(hovered.get(),accent());return true;}}if(monitoring()&&monitorPanel.mouseClicked(event))return true;if(researching()&&researchPanel.mouseClicked(event,doubleClick))return true;var bar=machines()?deviceBar:stockBar;if((machines()||storageList())&&bar.mouseClicked(event.x(),event.y(),event.button())){refresh();return true;}return super.mouseClicked(event,doubleClick);}
+    @Override public boolean mouseClicked(MouseButtonEvent event,boolean doubleClick){
+        if(search!=null&&search.visible&&TextInputFocus.clickSearchInset(this,search,event,leftPos+8,topPos+20,machines()?180:104,18))return true;
+        if(configuration()&&!driveRecovery()&&settingsPanel.handlesClick(this,event))return true;
+        TextInputFocus.beforeMouseClick(this,event);
+        if(event.button()==1){var hovered=substanceAt(event.x(),event.y());if(hovered.isPresent()){SubstanceDetails.open(hovered.get(),accent());return true;}}if(monitoring()&&monitorPanel.mouseClicked(event))return true;if(researching()&&researchPanel.mouseClicked(event,doubleClick))return true;var bar=machines()?deviceBar:stockBar;if((machines()||storageList())&&bar.mouseClicked(event.x(),event.y(),event.button())){refresh();return true;}return super.mouseClicked(event,doubleClick);}
     @Override public boolean mouseDragged(MouseButtonEvent event,double dx,double dy){if(monitoring()&&monitorPanel.mouseDragged(event))return true;if(researching()&&researchPanel.mouseDragged(event,dx,dy))return true;var bar=machines()?deviceBar:stockBar;if((machines()||storageList())&&bar.mouseDragged(event.x(),event.y())){refresh();return true;}return super.mouseDragged(event,dx,dy);}
     @Override public boolean mouseReleased(MouseButtonEvent event){if(monitoring()&&monitorPanel.mouseReleased())return true;if(researching()&&researchPanel.mouseReleased(event))return true;if(stockBar.mouseReleased()||deviceBar.mouseReleased())return true;return super.mouseReleased(event);}
 
@@ -832,8 +838,9 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
     private String extraString(String key){return menu.extras().has(key)&&menu.extras().get(key).isJsonPrimitive()?menu.extras().get(key).getAsString():"";}
     private void action(MachineActionPayload.Action action,String target,long amount){ClientPacketDistributor.sendToServer(new MachineActionPayload(menu.containerId,action,target,amount));}
     private void cycleLeachingMode(){
-        var cur=OreProcessing.LeachingMode.load(extraString("leachingMode")).clamp(industrial());
-        action(MachineActionPayload.Action.SET_LEACHING_MODE,cur.next(industrial()).id(),0);
+        if(menu.kind()!=MachineKind.INDUSTRIAL_DECOMPOSER)return;
+        var cur=OreProcessing.LeachingMode.load(extraString("leachingMode")).clamp(true);
+        action(MachineActionPayload.Action.SET_LEACHING_MODE,cur.next(true).id(),0);
     }
     private void tooltipChips(GuiGraphicsExtractor g,List<MachineSnapshot.Amount> values,int xx,int yy,int x,int y,int mx,int my){for(int i=0;i<Math.min(6,values.size());i++)if(inside(x,y,xx+i%3*CHIP_STEP_X,yy+i/3*CHIP_STEP_Y,18,18)){var a=values.get(i);var key=key(a.id(),a.phase());var lines=key==null?new ArrayList<Component>():new ArrayList<>(SubstanceDetails.tooltip(new SubstanceDetails.Hover(key,a.required()),true));lines.add(tr("preview_input",name(a),SubstanceNames.phase(a.phase()),number(a.required()),number(a.available())));tooltip(g,lines,mx,my);}}
     @Override public Optional<SubstanceDetails.Hover> substanceAt(double x,double y){

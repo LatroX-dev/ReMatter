@@ -13,6 +13,7 @@ public abstract class SubstanceScreenLayer extends Screen implements SubstanceHo
     @Override public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         // A second Screen blur in the same frame crashes Minecraft when picker and details are stacked.
     }
+    @Override protected void setInitialFocus() {}
     @Override protected void repositionElements() {
         if (layoutWidth != width || layoutHeight != height) super.repositionElements();
     }

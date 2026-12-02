@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.52.1
+
+Targeted follow-up release for **Minecraft 26.1.2**, **NeoForge 26.1.2.126**, and **Java 25**, moving chemical ore leaching exclusively to the **Industrial Decomposer** (`Off` by default) and making device text/search inputs click-to-focus.
+
+> **Compatibility note:** `0.52.1` preserves `CatalogSync` protocol `13`, `TerminalBatchPlanPayload` protocol `4`, and world save schema `3` (`16` slots) from `0.52.0`. Existing Industrial Decomposers keep explicitly configured leaching modes; compact Decomposers clamp safely to `Off`.
+
+### Changes
+- **Industrial-Only Chemical Leaching (`Off` by Default):** The compact **Decomposer** stays strictly chemistry-free (`1×` base or `1.5×`/`2.5×` via `Enrichment Upgrade`), hides the `Leaching` toggle in its UI, and clamps server/Configuration-Card leaching modes to `Off`. All chemical leaching (`O₂`, `HCl`, and `H₂SO₄`) now runs exclusively in the **Industrial Decomposer** and starts `Off` by default (`Off` → `Auto` → `O₂` → `HCl` → `H₂SO₄`).
+- **Click-to-Focus & Right-Click-Clear Inputs (`TextInputFocus`):** Device, transfer, filter, emitter, and recipe-picker screens no longer auto-focus search or text fields on open or typing; inputs activate only when clicked, blur cleanly on outside clicks or tab switches, and right-clicking any search box clears its query immediately.
+- **Jade HUD & Configuration Card Tooltips:** **Jade** now displays installed **Enrichment Upgrades** on Decomposers and the active **Leaching** mode on Industrial Decomposers; **Configuration Cards** holding an Industrial Decomposer setup with active leaching display the saved leaching mode in the item tooltip.
+
 ## 0.52.0
 
 Ore enrichment & chemical leaching, asymmetric `synthesis_matter` pricing, expanded vanilla/tech-alloy/fuel coverage, late-/endgame chemistry loops, ReForging process parity, UI alignment polish, and runtime/terminal audit hardening for **Minecraft 26.1.2**, **NeoForge 26.1.2.126**, and **Java 25**.

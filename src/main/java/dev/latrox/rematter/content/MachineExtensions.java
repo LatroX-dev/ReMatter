@@ -42,7 +42,7 @@ final class MachineExtensions {
     private final CrystalBurner burner=new CrystalBurner();
     private final ControllerEnergyBudget outputBudget=new ControllerEnergyBudget();
     private int primalStability;
-    private OreProcessing.LeachingMode leachingMode = OreProcessing.LeachingMode.AUTO;
+    private OreProcessing.LeachingMode leachingMode = OreProcessing.LeachingMode.OFF;
     private long matrixEnergy, matrixLastInRate, matrixLastOutRate, matrixTickIn, matrixTickOut;
     private long matrixRateTick = Long.MIN_VALUE;
     private boolean matrixAutoOutput = true;
@@ -88,8 +88,8 @@ final class MachineExtensions {
     };
     MachineExtensions(MachineBlockEntity machine){this.machine=machine;primal=new PrimalCells.Journal(()->machine.stack(MachineCellAccess.PRIMAL_SLOT));sourceCell=new PrimalCells.Journal(()->machine.stack(0));}
     boolean assayMode(){return assay&&machine.kind()==MachineKind.INDUSTRIAL_PREPARATOR;}
-    OreProcessing.LeachingMode leachingMode(){return leachingMode.clamp(IndustrialStructure.isIndustrial(machine.kind()));}
-    void setLeachingMode(OreProcessing.LeachingMode mode){leachingMode=mode.clamp(IndustrialStructure.isIndustrial(machine.kind()));}
+    OreProcessing.LeachingMode leachingMode(){return leachingMode.clamp(machine.kind()==MachineKind.INDUSTRIAL_DECOMPOSER);}
+    void setLeachingMode(OreProcessing.LeachingMode mode){leachingMode=mode.clamp(machine.kind()==MachineKind.INDUSTRIAL_DECOMPOSER);}
     boolean isResearchRunning(){return researchRunning&&researchId!=null;}
     private ServerLevel level(){return (ServerLevel)machine.getLevel();}
     private UUID owner(){return machine.networkOwner();}
@@ -1148,9 +1148,8 @@ final class MachineExtensions {
                     return true;
                 }
                 case SET_LEACHING_MODE->{
-                    if(!machine.kind().decomposition())return false;
-                    boolean ind=IndustrialStructure.isIndustrial(machine.kind());
-                    var next=request.target().isEmpty()?leachingMode().next(ind):OreProcessing.LeachingMode.load(request.target()).clamp(ind);
+                    if(machine.kind()!=MachineKind.INDUSTRIAL_DECOMPOSER)return false;
+                    var next=request.target().isEmpty()?leachingMode().next(true):OreProcessing.LeachingMode.load(request.target()).clamp(true);
                     if(leachingMode()==next)return false;
                     leachingMode=next;
                     machine.resetProgress();
@@ -1501,7 +1500,7 @@ final class MachineExtensions {
             out.store("crystal_burner",CompoundTag.CODEC,burner.save());
         }
         if(assay)out.putBoolean("assay",true);
-        if(machine.kind().decomposition()&&leachingMode()!=OreProcessing.LeachingMode.AUTO)out.putString("leaching_mode",leachingMode().id());
+        if(machine.kind()==MachineKind.INDUSTRIAL_DECOMPOSER&&leachingMode()!=OreProcessing.LeachingMode.OFF)out.putString("leaching_mode",leachingMode().id());
         if(machine.kind().generator())out.store("crystal_burner",CompoundTag.CODEC,burner.save());
     }
     private static UUID storedIdentity(String raw){
@@ -1537,7 +1536,7 @@ final class MachineExtensions {
         reactorMatterFilter=EnergyReactorRecipes.MatterFuelFilter.load(in.getStringOr("reactor_matter_filter","auto"));
         reactorCoolantMode=EnergyReactorRecipes.CoolantMode.load(in.getStringOr("reactor_coolant_mode","auto"));
         reactorAllowNetworkPrimal=in.getBooleanOr("reactor_network_primal",true);
-        leachingMode=OreProcessing.LeachingMode.load(in.getStringOr("leaching_mode","auto")).clamp(IndustrialStructure.isIndustrial(machine.kind()));
+        leachingMode=OreProcessing.LeachingMode.load(in.getStringOr("leaching_mode","off")).clamp(machine.kind()==MachineKind.INDUSTRIAL_DECOMPOSER);
         if(machine.kind().generator()||machine.kind().isEnergyReactor())in.read("crystal_burner",CompoundTag.CODEC).ifPresent(burner::load);
     }
 }

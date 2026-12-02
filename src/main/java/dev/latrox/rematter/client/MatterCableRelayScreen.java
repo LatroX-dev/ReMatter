@@ -249,6 +249,8 @@ public final class MatterCableRelayScreen extends AbstractContainerScreen<Matter
         rebuildCatalogue();
     }
 
+    @Override protected void setInitialFocus() {}
+
     private DarkButton addStateToggle(int x, UiIcon icon, int bit, String key) {
         var btn = addRenderableWidget(DarkButton.labelIcon(icon, tr(key), tr("state_toggle_hint", tr(key)),
                 x, topPos + 22, 52, 18, b -> {
@@ -412,8 +414,8 @@ public final class MatterCableRelayScreen extends AbstractContainerScreen<Matter
         matterPresetBtn.visible = matterPresetBtn.active = routing;
         applyBtn.visible = applyBtn.active = routing;
         if (!routing) {
-            energyBox.setFocused(false);
-            matterBox.setFocused(false);
+            TextInputFocus.blur(this, energyBox);
+            TextInputFocus.blur(this, matterBox);
         }
 
         directionBtn.setMessage(tr("direction", tr("direction." + draftDirection.key())));
@@ -444,7 +446,7 @@ public final class MatterCableRelayScreen extends AbstractContainerScreen<Matter
         clearFilterBtn.active = filter && !draftFilter.isEmpty();
 
         searchBox.visible = searchBox.active = filter;
-        if (!filter) searchBox.setFocused(false);
+        if (!filter) TextInputFocus.blur(this, searchBox);
 
         for (int i = 0; i < filterSlots.size(); i++) {
             var slot = filterSlots.get(i);
@@ -502,6 +504,13 @@ public final class MatterCableRelayScreen extends AbstractContainerScreen<Matter
     }
 
     @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (activeTab == TAB_FILTER && TextInputFocus.clickSearchInset(this, searchBox, event, leftPos + 8, topPos + 89, W - 16, 18)) {
+            return true;
+        }
+        if (activeTab == TAB_DEVICE && devicePanel != null && devicePanel.handlesClick(this, event)) {
+            return true;
+        }
+        TextInputFocus.beforeMouseClick(this, event);
         if (activeTab == TAB_FILTER) {
             if (event.button() == 1) {
                 var hovered = substanceAt(event.x(), event.y());
@@ -562,7 +571,7 @@ public final class MatterCableRelayScreen extends AbstractContainerScreen<Matter
                 if (box != null && box.isFocused()) {
                     if (event.key() == GLFW.GLFW_KEY_ENTER || event.key() == GLFW.GLFW_KEY_KP_ENTER) {
                         sendConfig(menu.customName());
-                        box.setFocused(false);
+                        TextInputFocus.blur(this, box);
                         return true;
                     }
                     if (box.keyPressed(event)) return true;

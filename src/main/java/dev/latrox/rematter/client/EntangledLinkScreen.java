@@ -15,6 +15,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -132,6 +133,8 @@ public final class EntangledLinkScreen extends AbstractContainerScreen<Entangled
         refreshWidgets();
     }
 
+    @Override protected void setInitialFocus() {}
+
     private SideDiagram.@Nullable Neighbor inspectNeighbor(MachinePortMode.Side side) {
         if (minecraft == null || minecraft.level == null || !minecraft.level.hasChunkAt(menu.blockPos())) return null;
         var state = minecraft.level.getBlockState(menu.blockPos());
@@ -177,6 +180,12 @@ public final class EntangledLinkScreen extends AbstractContainerScreen<Entangled
     @Override protected void containerTick() {
         super.containerTick();
         refreshWidgets();
+    }
+
+    @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (generalPanel != null && generalPanel.handlesClick(this, event)) return true;
+        TextInputFocus.beforeMouseClick(this, event);
+        return super.mouseClicked(event, doubleClick);
     }
 
     @Override public boolean keyPressed(KeyEvent event) {

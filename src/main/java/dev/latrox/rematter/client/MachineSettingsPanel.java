@@ -321,8 +321,8 @@ final class MachineSettingsPanel {
     void setSection(Section next) {
         section = next;
         if (section != Section.PRODUCTION) {
-            if (target != null) target.setFocused(false);
-            if (reserveField != null) reserveField.setFocused(false);
+            TextInputFocus.blur(minecraft.screen, target);
+            TextInputFocus.blur(minecraft.screen, reserveField);
         }
         updateWidgets();
     }
@@ -331,8 +331,8 @@ final class MachineSettingsPanel {
     void setVisible(boolean value) {
         visible = value;
         if (!value) {
-            if (target != null) target.setFocused(false);
-            if (reserveField != null) reserveField.setFocused(false);
+            TextInputFocus.blur(minecraft.screen, target);
+            TextInputFocus.blur(minecraft.screen, reserveField);
         }
         updateWidgets();
     }
@@ -363,6 +363,10 @@ final class MachineSettingsPanel {
 
     boolean handlesChar(CharacterEvent event) {
         return visible && section == Section.GENERAL && generalPanel != null && generalPanel.handlesChar(event);
+    }
+
+    boolean handlesClick(Screen host, MouseButtonEvent event) {
+        return visible && section == Section.GENERAL && generalPanel != null && generalPanel.handlesClick(host, event);
     }
 
     void extractBackground(GuiGraphicsExtractor g) {

@@ -242,7 +242,6 @@ public final class TerminalRequestScreen extends SubstanceScreenLayer {
         closeBtn.setAccent(accent);
 
         reloadCatalog();
-        setInitialFocus(search);
         requestServerPreview();
     }
 
@@ -468,6 +467,9 @@ public final class TerminalRequestScreen extends SubstanceScreenLayer {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (TextInputFocus.clickSearchInset(this, search, event, left + 8, top + 21, leftColWidth, 18)) return true;
+        if (TextInputFocus.clickInset(this, quantityBox, event, rightColX + 34, top + 21, 48, 18)) return true;
+        TextInputFocus.beforeMouseClick(this, event);
         if (event.button() == 1) {
             var hovered = substanceAt(event.x(), event.y());
             if (hovered.isPresent()) {
@@ -518,8 +520,7 @@ public final class TerminalRequestScreen extends SubstanceScreenLayer {
         if (quantityBox != null && quantityBox.isFocused()) {
             return quantityBox.charTyped(event);
         }
-        if (event.isAllowedChatCharacter() && search != null) {
-            setFocused(search);
+        if (search != null && search.isFocused()) {
             return search.charTyped(event);
         }
         return super.charTyped(event);

@@ -20,9 +20,12 @@ import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Tiered mechanical and chemical ore enrichment in the Decomposer and Industrial Decomposer.
- * Applies exclusively to non-synthesizable metal ores, raw ores, raw storage blocks, mineral/chemistry/gem
- * ore blocks, and Ancient Debris without item bloat or stacking exploits: at most one tier applies per batch.
+ * Tiered mechanical and chemical ore enrichment in decomposition machines.
+ * Mechanical enrichment ({@code Enrichment Upgrade}) runs in both the Decomposer and Industrial Decomposer;
+ * chemical leaching ({@code O₂}, {@code HCl}, {@code H₂SO₄}) is exclusive to the Industrial Decomposer
+ * and defaults to {@code Off}. Applies exclusively to non-synthesizable metal ores, raw ores, raw storage
+ * blocks, mineral/chemistry/gem ore blocks, and Ancient Debris without item bloat or stacking exploits:
+ * at most one tier applies per batch.
  */
 public final class OreProcessing {
     public static final SubstanceKey OXYGEN = BuiltinChemistry.OXYGEN;
@@ -129,8 +132,8 @@ public final class OreProcessing {
     }
 
     public enum LeachingMode {
-        AUTO("auto"),
         OFF("off"),
+        AUTO("auto"),
         OXYGEN("oxygen"),
         HCL("hcl"),
         SULFURIC_ACID("sulfuric_acid");
@@ -144,33 +147,34 @@ public final class OreProcessing {
         public String id() { return id; }
 
         public static LeachingMode load(@Nullable String raw) {
-            if (raw == null || raw.isEmpty()) return AUTO;
+            if (raw == null || raw.isEmpty()) return OFF;
             String normalized = raw.toLowerCase(Locale.ROOT);
             for (var mode : values()) {
                 if (mode.id.equals(normalized)) return mode;
             }
-            return AUTO;
+            return OFF;
         }
 
         public boolean allowed(boolean industrial) {
             return switch (this) {
-                case AUTO, OFF, OXYGEN -> true;
-                case HCL, SULFURIC_ACID -> industrial;
+                case OFF -> true;
+                case AUTO, OXYGEN, HCL, SULFURIC_ACID -> industrial;
             };
         }
 
         public LeachingMode clamp(boolean industrial) {
-            return allowed(industrial) ? this : AUTO;
+            return allowed(industrial) ? this : OFF;
         }
 
         public LeachingMode next(boolean industrial) {
+            if (!industrial) return OFF;
             var all = values();
             int start = ordinal();
             for (int offset = 1; offset <= all.length; offset++) {
                 var candidate = all[(start + offset) % all.length];
-                if (candidate.allowed(industrial)) return candidate;
+                if (candidate.allowed(true)) return candidate;
             }
-            return AUTO;
+            return OFF;
         }
 
         public @Nullable Tier explicitTier() {
@@ -240,7 +244,7 @@ public final class OreProcessing {
         var kindOpt = classify(profile, registry.synthesisPolicy());
         if (kindOpt.isEmpty()) return Optional.empty();
         InputKind inputKind = kindOpt.get();
-        boolean industrial = IndustrialStructure.isIndustrial(kind);
+        boolean industrial = kind == MachineKind.INDUSTRIAL_DECOMPOSER;
         LeachingMode mode = rawMode.clamp(industrial);
 
         Tier chosen;
@@ -254,7 +258,7 @@ public final class OreProcessing {
             } else if (industrial && industrialField >= Tier.HCL.requiredField()
                     && hasUsableReagent(registry, Tier.HCL, inputKind, store, reserveLookup)) {
                 chosen = Tier.HCL;
-            } else if (hasUsableReagent(registry, Tier.OXYGEN, inputKind, store, reserveLookup)) {
+            } else if (industrial && hasUsableReagent(registry, Tier.OXYGEN, inputKind, store, reserveLookup)) {
                 chosen = Tier.OXYGEN;
             } else if (hasUpgrade) {
                 chosen = Tier.MECHANICAL;

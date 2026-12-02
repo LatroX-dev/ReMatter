@@ -46,14 +46,14 @@ public final class PrimalTargetScreen extends SubstanceScreenLayer {
         search.setMaxLength(128);search.setBordered(false);search.setTextColor(UiPalette.TEXT);
         search.setHint(tr("search").copy().withStyle(style->style.withColor(UiPalette.MUTED&0xffffff)));
         search.setValue(query);search.setResponder(value->{scroll.reset();filter();});
-        clear=addRenderableWidget(DarkButton.icon(UiIcon.CLEAR,tr("clear_search"),tr("clear_search_hint"),left+panelWidth-26,top+21,18,18,b->{search.setValue("");setFocused(search);}));
+        clear=addRenderableWidget(DarkButton.icon(UiIcon.CLEAR,tr("clear_search"),tr("clear_search_hint"),left+panelWidth-26,top+21,18,18,b->search.setValue("")));
         rows.clear();for(int row=0;row<scroll.visibleRows();row++){
             int index=row;rows.add(addRenderableWidget(new TargetButton(Button.builder(Component.empty(),b->focus(index)).bounds(left+8,listTop+row*ROW,panelWidth-22,ROW))));
         }
         confirm=addRenderableWidget(DarkButton.labelIcon(UiIcon.CONFIRM,tr("use_target"),tr("use_target_hint"),left+8,footer,panelWidth-64,18,b->choose()));
         var close=addRenderableWidget(DarkButton.icon(UiIcon.CANCEL,tr("close"),tr("close_hint"),left+panelWidth-26,footer,18,18,b->onClose()));
         confirm.setAccent(UiPalette.PRIMAL);clear.setAccent(UiPalette.PRIMAL);close.setAccent(UiPalette.PRIMAL);bar.setBounds(left+panelWidth-12,listTop,5,scroll.visibleRows()*ROW);
-        reload();setInitialFocus(search);
+        reload();
     }
     private void reload(){source=menu.extras();language=net.minecraft.locale.Language.getInstance();targets=PrimalConverterView.targets(source).stream().sorted(Comparator.comparing(PrimalConverterView.Target::known).reversed().thenComparing(t->label(t.id()),String.CASE_INSENSITIVE_ORDER)).toList();filter();}
     private void filter(){
@@ -77,7 +77,10 @@ public final class PrimalTargetScreen extends SubstanceScreenLayer {
     @Override public void tick(){if(minecraft.player==null||minecraft.player.containerMenu!=menu){onClose();return;}if(source!=menu.extras()||language!=net.minecraft.locale.Language.getInstance())reload();}
     @Override public boolean isPauseScreen(){return false;}
     @Override public boolean mouseScrolled(double x,double y,double dx,double dy){if(inside(x,y,left+8,listTop,panelWidth-16,scroll.visibleRows()*ROW)){scroll.wheel(dy);refresh();return true;}return super.mouseScrolled(x,y,dx,dy);}
-    @Override public boolean mouseClicked(MouseButtonEvent event,boolean doubleClick){if(event.button()==1){var hovered=substanceAt(event.x(),event.y());if(hovered.isPresent()){SubstanceDetails.open(hovered.get(),UiPalette.PRIMAL);return true;}}if(bar.mouseClicked(event.x(),event.y(),event.button())){refresh();return true;}boolean result=super.mouseClicked(event,doubleClick);if(result&&doubleClick&&event.button()==0&&inside(event.x(),event.y(),left+8,listTop,panelWidth-22,scroll.visibleRows()*ROW))choose();return result;}
+    @Override public boolean mouseClicked(MouseButtonEvent event,boolean doubleClick){
+        if(TextInputFocus.clickSearchInset(this,search,event,left+8,top+21,panelWidth-16,18))return true;
+        TextInputFocus.beforeMouseClick(this,event);
+        if(event.button()==1){var hovered=substanceAt(event.x(),event.y());if(hovered.isPresent()){SubstanceDetails.open(hovered.get(),UiPalette.PRIMAL);return true;}}if(bar.mouseClicked(event.x(),event.y(),event.button())){refresh();return true;}boolean result=super.mouseClicked(event,doubleClick);if(result&&doubleClick&&event.button()==0&&inside(event.x(),event.y(),left+8,listTop,panelWidth-22,scroll.visibleRows()*ROW))choose();return result;}
     private static SubstanceDetails.Hover hover(PrimalConverterView.Target target){return new SubstanceDetails.Hover(dev.latrox.rematter.chemistry.SubstanceKey.of(target.id(),dev.latrox.rematter.chemistry.Phase.SOLID),1);}
     @Override public java.util.Optional<SubstanceDetails.Hover> substanceAt(double x,double y){for(var row:rows)if(row.visible&&row.target!=null&&inside(x,y,row.getX(),row.getY(),row.getWidth(),row.getHeight()))return java.util.Optional.of(hover(row.target));return java.util.Optional.empty();}
     @Override public net.minecraft.client.renderer.Rect2i substancePanelBounds(){return new net.minecraft.client.renderer.Rect2i(left,top,panelWidth,panelHeight);}
@@ -89,7 +92,7 @@ public final class PrimalTargetScreen extends SubstanceScreenLayer {
         if((key==264||key==265||key==266||key==267||!search.isFocused()&&(key==268||key==269))&&scroll.key(key)){focused=filtered.isEmpty()?"":filtered.get(scroll.selected()).id();refresh();return true;}
         if(search.canConsumeInput()){if(search.keyPressed(event))return true;if(key!=258)return true;}return super.keyPressed(event);
     }
-    @Override public boolean charTyped(CharacterEvent event){if(event.isAllowedChatCharacter()){setFocused(search);return search.charTyped(event);}return super.charTyped(event);}
+    @Override public boolean charTyped(CharacterEvent event){if(search!=null&&search.isFocused())return search.charTyped(event);return super.charTyped(event);}
     @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float partial){
         refresh();ScreenChrome.panel(g,left,top,panelWidth,panelHeight);ScreenChrome.icon(g,UiIcon.TARGET,left+6,top+1,UiPalette.PRIMAL);
         ScreenChrome.text(g,font,title.getString(),left+24,top+5,panelWidth-32,UiPalette.TEXT);

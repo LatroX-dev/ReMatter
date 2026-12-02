@@ -81,6 +81,12 @@ final class MachineDataProvider implements IServerDataProvider<BlockAccessor> {
             }
             view.putBoolean("generator", machine.kind().generator());
             if (machine.kind().synthesis()) view.putBoolean("pressureInstalled", machine.crystallizationTier() >= 2);
+            if (machine.kind().decomposition()) {
+                if (machine.hasEnrichmentUpgrade()) view.putBoolean("enrichmentInstalled", true);
+                if (machine.kind() == MachineKind.INDUSTRIAL_DECOMPOSER) {
+                    view.putString("leachingMode", machine.leachingMode().id());
+                }
+            }
             view.putInt("progress", summary.progress());
             view.putInt("duration", summary.duration());
             view.putLong("matter", summary.used());

@@ -1347,7 +1347,7 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
         }
         if (automation != setup.automation()) toggleAutomation();
         if (supportsAutoEject(kind()) && autoEject != setup.autoEject()) toggleAutoEject();
-        if (kind().decomposition() && setup.sourceKind().decomposition()) setLeachingMode(setup.leachingMode());
+        if (kind() == MachineKind.INDUSTRIAL_DECOMPOSER && setup.sourceKind() == MachineKind.INDUSTRIAL_DECOMPOSER) setLeachingMode(setup.leachingMode());
         if (supportsNetworkJobs() && networkJobs != setup.networkJobs()) toggleNetworkJobs();
         if (!networkJobs) {
             if (!setup.selection().isEmpty()) selectRecipe(setup.selection());

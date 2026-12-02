@@ -36,6 +36,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jspecify.annotations.Nullable;
+import org.lwjgl.glfw.GLFW;
 
 /** Console for Matter Level Emitter: substance picker, threshold input, >= / < comparison toggle, live telemetry, and unified Device tab. */
 public final class MatterLevelEmitterScreen extends AbstractContainerScreen<MatterLevelEmitterMenu>
@@ -148,6 +149,9 @@ public final class MatterLevelEmitterScreen extends AbstractContainerScreen<Matt
         rebuild();
     }
 
+    @Override
+    protected void setInitialFocus() {}
+
     public List<Rect2i> viewerExclusionAreas() {
         var areas = new ArrayList<Rect2i>(2);
         for (var btn : List.of(mainTab, deviceTab)) {
@@ -253,8 +257,8 @@ public final class MatterLevelEmitterScreen extends AbstractContainerScreen<Matt
         clearButton.visible = main;
         clearButton.active = main && menu.target() != null;
         if (!main) {
-            thresholdBox.setFocused(false);
-            searchBox.setFocused(false);
+            TextInputFocus.blur(this, thresholdBox);
+            TextInputFocus.blur(this, searchBox);
         }
 
         modeButton.setMessage(modeLabel(menu.emitWhenBelow()));
@@ -392,6 +396,13 @@ public final class MatterLevelEmitterScreen extends AbstractContainerScreen<Matt
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (!deviceView) {
+            if (TextInputFocus.clickInset(this, thresholdBox, event, leftPos + 112, topPos + 50, 90, 18)) return true;
+            if (TextInputFocus.clickSearchInset(this, searchBox, event, leftPos + 12, topPos + 74, 212, 18)) return true;
+        } else if (devicePanel != null && devicePanel.handlesClick(this, event)) {
+            return true;
+        }
+        TextInputFocus.beforeMouseClick(this, event);
+        if (!deviceView) {
             if (event.button() == 1) {
                 var hovered = substanceAt(event.x(), event.y());
                 if (hovered.isPresent()) {
@@ -445,9 +456,15 @@ public final class MatterLevelEmitterScreen extends AbstractContainerScreen<Matt
     public boolean keyPressed(KeyEvent event) {
         if (devicePanel != null && devicePanel.handlesKey(event)) return true;
         if (!deviceView && !event.isEscape() && (thresholdBox.canConsumeInput() || searchBox.canConsumeInput())) {
-            if (thresholdBox.isFocused() && thresholdBox.keyPressed(event)) return true;
+            if (thresholdBox.isFocused()) {
+                if (event.key() == GLFW.GLFW_KEY_ENTER || event.key() == GLFW.GLFW_KEY_KP_ENTER) {
+                    TextInputFocus.blur(this, thresholdBox);
+                    return true;
+                }
+                if (thresholdBox.keyPressed(event)) return true;
+            }
             if (searchBox.isFocused() && searchBox.keyPressed(event)) return true;
-            if (event.key() != 258) return true;
+            if (event.key() != GLFW.GLFW_KEY_TAB) return true;
         }
         return super.keyPressed(event);
     }

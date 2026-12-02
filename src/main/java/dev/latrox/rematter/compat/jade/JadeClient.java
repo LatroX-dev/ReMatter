@@ -250,6 +250,15 @@ final class JadeClient {
             if (data.getBooleanOr("pressureInstalled", false)) {
                 tooltip.add(Component.translatable("jade.rematter.pressure_installed").withStyle(ChatFormatting.AQUA));
             }
+            if (data.getBooleanOr("enrichmentInstalled", false)) {
+                tooltip.add(Component.translatable("jade.rematter.enrichment_installed").withStyle(ChatFormatting.AQUA));
+            }
+            if (data.contains("leachingMode")) {
+                var mode = dev.latrox.rematter.content.OreProcessing.LeachingMode.load(data.getStringOr("leachingMode", "off"));
+                tooltip.add(Component.translatable("screen.rematter.leaching_mode." + mode.id())
+                        .withStyle(mode == dev.latrox.rematter.content.OreProcessing.LeachingMode.OFF
+                                ? ChatFormatting.GRAY : ChatFormatting.AQUA));
+            }
             if(data.getIntOr("cellBays",0)==6) {
                 tooltip.add(Component.translatable("screen.rematter.drive_cells",data.getIntOr("cellsInstalled",0)).withStyle(ChatFormatting.AQUA));
                 if(data.getBooleanOr("cellUnreadable",false))tooltip.add(Component.translatable("screen.rematter.drive_blocked").withStyle(ChatFormatting.GOLD));

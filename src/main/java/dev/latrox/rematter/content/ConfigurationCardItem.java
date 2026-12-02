@@ -77,9 +77,14 @@ public final class ConfigurationCardItem extends Item {
                         : Component.translatable("tooltip.rematter.config_card.link",
                                 link.pos().getX(), link.pos().getY(), link.pos().getZ()))
                         .withStyle(link.dimensional() ? ChatFormatting.AQUA : ChatFormatting.LIGHT_PURPLE)),
-                () -> data.machineSetup().ifPresentOrElse(machine -> tooltip.accept(
-                        Component.translatable("tooltip.rematter.config_card.machine",
-                                Component.translatable("block.rematter." + machine.sourceKind().id())).withStyle(ChatFormatting.GREEN)),
+                () -> data.machineSetup().ifPresentOrElse(machine -> {
+                            tooltip.accept(Component.translatable("tooltip.rematter.config_card.machine",
+                                    Component.translatable("block.rematter." + machine.sourceKind().id())).withStyle(ChatFormatting.GREEN));
+                            if (machine.sourceKind() == MachineKind.INDUSTRIAL_DECOMPOSER && machine.leachingMode() != OreProcessing.LeachingMode.OFF) {
+                                tooltip.accept(Component.translatable("screen.rematter.leaching_mode." + machine.leachingMode().id())
+                                        .withStyle(ChatFormatting.AQUA));
+                            }
+                        },
                         () -> data.energyCubeSetup().ifPresentOrElse(cube -> tooltip.accept(
                                 Component.translatable("tooltip.rematter.config_card.energy_cube",
                                         Component.translatable("block.rematter." + cube.sourceTier().id())).withStyle(ChatFormatting.GOLD)),
