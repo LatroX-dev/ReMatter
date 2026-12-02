@@ -1,6 +1,6 @@
 # Chemistry data packs
 
-Pack authors can add ReMatter chemistry for existing items and fluids with a standard Minecraft data pack. ReMatter reads it on server startup and `/reload`. Material profiles, substance definitions, chemical processes, synthesis permissions and material research families are separate resources. This documents ReMatter 0.52.0 for Minecraft 26.1.2; ReMatter versions are independent of pack versions.
+Pack authors can add ReMatter chemistry for existing items and fluids with a standard Minecraft data pack. ReMatter reads it on server startup and `/reload`. Material profiles, substance definitions, chemical processes, synthesis permissions and material research families are separate resources. This documents ReMatter's data-pack format for Minecraft 26.1.2; ReMatter versions are independent of pack versions.
 
 ## Start from the example
 
