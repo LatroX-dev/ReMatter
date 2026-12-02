@@ -15,9 +15,9 @@ public final class PrimalPricing {
         public final long primalPerUnit, energy; public final int ticks;
         Grade(long primalPerUnit, long energy, int ticks) { this.primalPerUnit = primalPerUnit; this.energy = energy; this.ticks = ticks; }
     }
-    private static final Set<String> COMMON = Set.of("iron", "copper", "carbon", "silicon", "tin", "zinc", "aluminum", "lead", "sulfur");
-    private static final Set<String> SCARCE = Set.of("gold", "silver", "platinum", "iridium", "osmium", "nickel", "lithium", "titanium");
-    private static final Set<String> INVENTED = Set.of("arcanium", "cinderium", "enderion", "netherium", "uranium");
+    private static final Set<String> COMMON = Set.of("iron", "copper", "carbon", "silicon", "tin", "zinc", "aluminum", "lead", "sulfur", "magnesium", "phosphorus");
+    private static final Set<String> SCARCE = Set.of("gold", "silver", "platinum", "iridium", "osmium", "nickel", "lithium", "titanium", "beryllium");
+    private static final Set<String> INVENTED = Set.of("arcanium", "cinderium", "enderion", "netherium", "uranium", "astrion", "quantium", "vitalium");
     private PrimalPricing() {}
     public record Quote(SubstanceKey target, long output, long primal, long energy, int ticks) {
         public Quote { if (output <= 0 || primal < output || energy <= 0 || ticks <= 0) throw new IllegalArgumentException("Invalid Primal conversion"); }
@@ -39,7 +39,7 @@ public final class PrimalPricing {
                 .filter(key -> eligible(registry, key, known)).sorted().toList();
     }
     private static boolean useful(ChemistryRegistry registry, SubstanceKey target) {
-        return registry.profiles().stream().anyMatch(profile -> registry.synthesisPolicy().allowsItem(profile.itemId()) && profile.matter().containsKey(target))
+        return registry.profiles().stream().anyMatch(profile -> registry.synthesisPolicy().allowsItem(profile.itemId()) && profile.synthesisMatter().containsKey(target))
                 || registry.fluidProfiles().stream().anyMatch(profile -> registry.synthesisPolicy().allowsFluid(profile.fluidId()) && profile.matter().containsKey(target))
                 || registry.processes().stream().anyMatch(process -> process.inputs().containsKey(target));
     }

@@ -14,6 +14,7 @@ import dev.latrox.rematter.chemistry.Phase;
 import dev.latrox.rematter.chemistry.ProcessRecipe;
 import dev.latrox.rematter.chemistry.ProcessType;
 import dev.latrox.rematter.chemistry.ReservedSubstances;
+import dev.latrox.rematter.chemistry.ShippedChemistry;
 import dev.latrox.rematter.chemistry.SubstanceDefinition;
 import dev.latrox.rematter.chemistry.SubstanceId;
 import dev.latrox.rematter.chemistry.SubstanceKey;
@@ -23,6 +24,7 @@ import dev.latrox.rematter.chemistry.SynthesisRequirement;
 import dev.latrox.rematter.client.DiscoveryLensInspector;
 import dev.latrox.rematter.client.DiscoveryLensInspector.SynthesisStatus;
 import dev.latrox.rematter.client.DiscoveryLensState;
+import dev.latrox.rematter.data.ChemistryDocuments;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
@@ -469,5 +471,154 @@ final class PlannerSpectrometerAndAtmosphereTest {
         assertFalse(MachineKind.ATMOSPHERIC_COLLECTOR.synthesis());
         assertFalse(MachineKind.ATMOSPHERIC_COLLECTOR.generator());
         assertEquals("atmospheric_collector", MachineKind.ATMOSPHERIC_COLLECTOR.id());
+    }
+
+    @Test
+    void dispatcherChecksSynthesisMatterRatherThanDecompositionMatter() {
+        ChemistryRegistry shipped = ShippedChemistry.standalone();
+        var step = new TerminalBatchPlanner.PlanStep(
+                TerminalBatchPlanner.StepKind.SYNTHESIS_ITEM,
+                MachineKind.INDUSTRIAL_SYNTHESIZER,
+                "minecraft:netherite_ingot",
+                1,
+                shipped.profile("minecraft:netherite_ingot").orElseThrow().synthesisEnergy());
+        SubstanceKey netherium = SubstanceKey.of("rematter:netherium", Phase.SOLID);
+        Map<SubstanceKey, Long> cheapDecompStock = Map.of(BuiltinChemistry.GOLD, 500L, netherium, 1_000L);
+        assertEquals(0, TerminalJobCoordinator.affordableBatches(shipped, k -> cheapDecompStock.getOrDefault(k, 0L), step, 1));
+        Map<SubstanceKey, Long> fullSynthStock = Map.of(BuiltinChemistry.GOLD, 4_000L, netherium, 4_000L);
+        assertEquals(1, TerminalJobCoordinator.affordableBatches(shipped, k -> fullSynthStock.getOrDefault(k, 0L), step, 1));
+    }
+
+    @Test
+    void terminalPlannerRoutesTransmutationToTransmutationReactorWithFieldAndCatalystGates() {
+        ChemistryRegistry shipped = ShippedChemistry.standalone();
+        Map<SubstanceKey, Long> osmiumInputs = Map.of(
+                BuiltinChemistry.GOLD, 2_000L,
+                SubstanceKey.of("rematter:nickel", Phase.SOLID), 2_000L,
+                SubstanceKey.of("rematter:nitrogen", Phase.GAS), 2_000L,
+                BuiltinChemistry.HYDROGEN, 2_000L);
+
+        var industrialOnly = new TerminalBatchPlanner.NetworkContext(
+                osmiumInputs, EnumSet.of(MachineKind.INDUSTRIAL_REACTOR), 12, 1,
+                "minecraft:overworld", Set.of(), id -> true, key -> true, id -> true);
+        var missingTrans = TerminalBatchPlanner.plan(shipped, TerminalBatchPlanner.TargetKind.SUBSTANCE,
+                "rematter:osmium", "solid", 100, industrialOnly);
+        assertEquals(TerminalBatchPlanner.Status.MISSING_MACHINES, missingTrans.status());
+        assertTrue(missingTrans.missingMachines().contains(MachineKind.TRANSMUTATION_REACTOR));
+
+        var lowField = new TerminalBatchPlanner.NetworkContext(
+                osmiumInputs, EnumSet.of(MachineKind.TRANSMUTATION_REACTOR), 0, 1,
+                "minecraft:overworld", Set.of(), id -> true, key -> true, id -> true,
+                List.of(new TerminalBatchPlanner.TransmutationWorker(4, "")), Set.of());
+        assertEquals(TerminalBatchPlanner.Status.REQUIRES_FIELD, TerminalBatchPlanner.plan(
+                shipped, TerminalBatchPlanner.TargetKind.SUBSTANCE, "rematter:osmium", "solid", 100, lowField).status());
+
+        var noCatalyst = new TerminalBatchPlanner.NetworkContext(
+                osmiumInputs, EnumSet.of(MachineKind.TRANSMUTATION_REACTOR), 0, 1,
+                "minecraft:overworld", Set.of(), id -> true, key -> true, id -> true,
+                List.of(new TerminalBatchPlanner.TransmutationWorker(8, "")), Set.of());
+        assertEquals(TerminalBatchPlanner.Status.REQUIRES_CATALYST, TerminalBatchPlanner.plan(
+                shipped, TerminalBatchPlanner.TargetKind.SUBSTANCE, "rematter:osmium", "solid", 100, noCatalyst).status());
+
+        for (String catalyst : List.of("rematter:particle_resonator", "rematter:primal_matrix_core")) {
+            var readyNet = new TerminalBatchPlanner.NetworkContext(
+                    osmiumInputs, EnumSet.of(MachineKind.TRANSMUTATION_REACTOR), 0, 1,
+                    "minecraft:overworld", Set.of(), id -> true, key -> true, id -> true,
+                    List.of(new TerminalBatchPlanner.TransmutationWorker(8, catalyst)), Set.of());
+            var ready = TerminalBatchPlanner.plan(
+                    shipped, TerminalBatchPlanner.TargetKind.SUBSTANCE, "rematter:osmium", "solid", 100, readyNet);
+            assertEquals(TerminalBatchPlanner.Status.READY, ready.status(), catalyst);
+            assertEquals(1, ready.steps().size());
+            assertEquals("rematter:transmute_osmium", ready.steps().getFirst().choiceId());
+            assertEquals(MachineKind.TRANSMUTATION_REACTOR, ready.steps().getFirst().preferredMachine());
+        }
+    }
+
+    @Test
+    void terminalPlannerPlansDeepCoreLiquidAndGasWithProbeGating() {
+        ChemistryRegistry shipped = ShippedChemistry.standalone();
+
+        var collectorOnly = new TerminalBatchPlanner.NetworkContext(
+                Map.of(), EnumSet.of(MachineKind.ATMOSPHERIC_COLLECTOR), 0, 1,
+                "minecraft:overworld", EnumSet.of(MachineKind.ATMOSPHERIC_COLLECTOR),
+                id -> true, key -> true, id -> true);
+        var brineMissing = TerminalBatchPlanner.plan(
+                shipped, TerminalBatchPlanner.TargetKind.SUBSTANCE, "rematter:saline_brine", "liquid", 250, collectorOnly);
+        assertEquals(TerminalBatchPlanner.Status.MISSING_MACHINES, brineMissing.status());
+        assertEquals(List.of(MachineKind.DEEP_EXTRACTOR), brineMissing.missingMachines());
+
+        var deepWrongProbe = new TerminalBatchPlanner.NetworkContext(
+                Map.of(), EnumSet.of(MachineKind.DEEP_EXTRACTOR), 0, 1,
+                "minecraft:overworld", Set.of(), id -> true, key -> true, id -> true,
+                List.of(), Set.of("deepslate"));
+        assertEquals(TerminalBatchPlanner.Status.REQUIRES_PROBE_TARGET, TerminalBatchPlanner.plan(
+                shipped, TerminalBatchPlanner.TargetKind.SUBSTANCE, "rematter:saline_brine", "liquid", 250, deepWrongProbe).status());
+
+        var deepWater = new TerminalBatchPlanner.NetworkContext(
+                Map.of(), EnumSet.of(MachineKind.DEEP_EXTRACTOR), 0, 1,
+                "minecraft:overworld", Set.of(), id -> true, key -> true, id -> true,
+                List.of(), Set.of("water"));
+        var brineReady = TerminalBatchPlanner.plan(
+                shipped, TerminalBatchPlanner.TargetKind.SUBSTANCE, "rematter:saline_brine", "liquid", 250, deepWater);
+        assertEquals(TerminalBatchPlanner.Status.READY, brineReady.status());
+        assertEquals(1, brineReady.steps().size());
+        assertEquals(MachineKind.DEEP_EXTRACTOR, brineReady.steps().getFirst().preferredMachine());
+        assertEquals("rematter:brine_pumping", brineReady.steps().getFirst().choiceId());
+
+        var endCollectorOnly = new TerminalBatchPlanner.NetworkContext(
+                Map.of(), EnumSet.of(MachineKind.ATMOSPHERIC_COLLECTOR), 0, 1,
+                "minecraft:the_end", EnumSet.of(MachineKind.ATMOSPHERIC_COLLECTOR),
+                id -> true, key -> true, id -> true);
+        var voidMissing = TerminalBatchPlanner.plan(
+                shipped, TerminalBatchPlanner.TargetKind.SUBSTANCE, "rematter:void_condensate", "gas", 150, endCollectorOnly);
+        assertEquals(TerminalBatchPlanner.Status.MISSING_MACHINES, voidMissing.status());
+        assertEquals(List.of(MachineKind.DEEP_EXTRACTOR), voidMissing.missingMachines());
+
+        var endDeepNoProbe = new TerminalBatchPlanner.NetworkContext(
+                Map.of(), EnumSet.of(MachineKind.DEEP_EXTRACTOR), 0, 1,
+                "minecraft:the_end", Set.of(), id -> true, key -> true, id -> true,
+                List.of(), Set.of());
+        assertEquals(TerminalBatchPlanner.Status.REQUIRES_PROBE_TARGET, TerminalBatchPlanner.plan(
+                shipped, TerminalBatchPlanner.TargetKind.SUBSTANCE, "rematter:void_condensate", "gas", 150, endDeepNoProbe).status());
+
+        var endDeepVoid = new TerminalBatchPlanner.NetworkContext(
+                Map.of(), EnumSet.of(MachineKind.DEEP_EXTRACTOR), 0, 1,
+                "minecraft:the_end", Set.of(), id -> true, key -> true, id -> true,
+                List.of(), Set.of("void"));
+        var voidReady = TerminalBatchPlanner.plan(
+                shipped, TerminalBatchPlanner.TargetKind.SUBSTANCE, "rematter:void_condensate", "gas", 150, endDeepVoid);
+        assertEquals(TerminalBatchPlanner.Status.READY, voidReady.status());
+        assertEquals(1, voidReady.steps().size());
+        assertEquals(MachineKind.DEEP_EXTRACTOR, voidReady.steps().getFirst().preferredMachine());
+        assertEquals("rematter:void_condensation", voidReady.steps().getFirst().choiceId());
+    }
+
+    @Test
+    void terminalPlannerTreatsMultiBatchExtremeMatterOverflowAsBatchLimitExceeded() {
+        var b = ChemistryRegistry.builder();
+        BuiltinChemistry.create().substances().forEach(b::addSubstance);
+        b.addProfile(new MaterialProfile(
+                "example:extreme_block",
+                1,
+                Map.of(BuiltinChemistry.IRON, ChemistryDocuments.MAX_MATTER_TOTAL),
+                8_000L,
+                16_000L,
+                100));
+        b.allowSynthesis("example:extreme_block", SynthesisCategory.RAW_MATERIAL);
+        var reg = b.build();
+        var ctx = new TerminalBatchPlanner.NetworkContext(
+                Map.of(BuiltinChemistry.IRON, ChemistryDocuments.MAX_MATTER_TOTAL),
+                EnumSet.of(MachineKind.SYNTHESIZER),
+                0,
+                1,
+                "minecraft:overworld",
+                Set.of(),
+                id -> true,
+                key -> true,
+                id -> true);
+        var overflow = TerminalBatchPlanner.plan(
+                reg, TerminalBatchPlanner.TargetKind.SYNTHESIS_ITEM, "example:extreme_block", "", 20, ctx);
+        assertEquals(TerminalBatchPlanner.Status.BATCH_LIMIT_EXCEEDED, overflow.status());
+        assertFalse(overflow.executable());
     }
 }

@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "item": "minecraft:nether_star",
+  "matter": [
+    {
+      "substance": "rematter:astrion",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:netherium",
+      "phase": "solid",
+      "amount": 4000
+    }
+  ],
+  "decomposition_energy": 256000,
+  "synthesis_energy": 1024000,
+  "ticks": 800
+}

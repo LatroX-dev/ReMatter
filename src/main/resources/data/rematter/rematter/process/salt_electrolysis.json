@@ -26,6 +26,5 @@
     "min_field": 4,
     "requires_known_outputs": false,
     "product": "rematter:chlorine"
-  },
-  "required_mod": "alltheores"
+  }
 }

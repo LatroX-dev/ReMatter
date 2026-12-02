@@ -41,7 +41,7 @@ class ShippedChemistryDataTest {
                     item, matter, profile.decompositionEnergy(), profile.ticks());
             if (registry.synthesisPolicy().allowsItem(profile.itemId())) {
                 assertAutomationRecipe(actual, expectedIds, "synthesize_item", profile.itemId(), registry.synthesisPolicy().requirement(profile.itemId()).machine(),
-                        matter, item, profile.synthesisEnergy(), profile.ticks());
+                        automationMatter(profile.synthesisMatter()), item, profile.synthesisEnergy(), profile.ticks());
             }
         }
         for (FluidProfile profile : registry.fluidProfiles()) {

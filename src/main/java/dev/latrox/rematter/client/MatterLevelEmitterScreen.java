@@ -44,7 +44,7 @@ public final class MatterLevelEmitterScreen extends AbstractContainerScreen<Matt
     private static final int HEIGHT = 186;
     private static final int COLUMNS = 11;
     private static final int ROWS = 4;
-    private static final int GRID_X = 14;
+    private static final int GRID_X = 12;
     private static final int GRID_Y = 98;
     private static final int PITCH = 18;
     private static final int ACCENT = UiPalette.machineAccent(MachineKind.DRIVE);
@@ -104,11 +104,11 @@ public final class MatterLevelEmitterScreen extends AbstractContainerScreen<Matt
                 UiIcon.REDSTONE,
                 modeLabel(menu.emitWhenBelow()),
                 modeHint(menu.emitWhenBelow()),
-                leftPos + 14, topPos + 50, 96, 18,
+                leftPos + 12, topPos + 50, 96, 18,
                 b -> sendConfig(menu.target(), menu.threshold(), !menu.emitWhenBelow())));
         modeButton.setAccent(ACCENT);
 
-        thresholdBox = addRenderableWidget(new EditBox(font, leftPos + 118, topPos + 55, 86, 12, tr("threshold")));
+        thresholdBox = addRenderableWidget(new EditBox(font, leftPos + 116, topPos + 55, 86, 12, tr("threshold")));
         thresholdBox.setMaxLength(13);
         thresholdBox.setBordered(false);
         thresholdBox.setTextColor(UiPalette.TEXT);
@@ -121,12 +121,12 @@ public final class MatterLevelEmitterScreen extends AbstractContainerScreen<Matt
 
         clearButton = addRenderableWidget(DarkButton.icon(
                 UiIcon.CLEAR, tr("clear_target"), tr("clear_target_hint"),
-                leftPos + 208, topPos + 50, 18, 18,
+                leftPos + 206, topPos + 50, 18, 18,
                 b -> sendConfig(null, menu.threshold(), menu.emitWhenBelow())));
         clearButton.setAccent(ACCENT);
 
         String query = searchBox == null ? "" : searchBox.getValue();
-        searchBox = addRenderableWidget(new EditBox(font, leftPos + 32, topPos + 78, 190, 12, tr("search")));
+        searchBox = addRenderableWidget(new EditBox(font, leftPos + 30, topPos + 78, 190, 12, tr("search")));
         searchBox.setMaxLength(128);
         searchBox.setBordered(false);
         searchBox.setTextColor(UiPalette.TEXT);
@@ -315,9 +315,9 @@ public final class MatterLevelEmitterScreen extends AbstractContainerScreen<Matt
             return;
         }
 
-        ScreenChrome.inset(g, leftPos + 114, topPos + 50, 92, 18);
-        ScreenChrome.inset(g, leftPos + 14, topPos + 74, 212, 18);
-        ScreenChrome.icon(g, UiIcon.SEARCH, leftPos + 15, topPos + 75, UiPalette.MUTED);
+        ScreenChrome.inset(g, leftPos + 112, topPos + 50, 90, 18);
+        ScreenChrome.inset(g, leftPos + 12, topPos + 74, 212, 18);
+        ScreenChrome.icon(g, UiIcon.SEARCH, leftPos + 13, topPos + 75, UiPalette.MUTED);
         bar.extractRenderState(g);
     }
 
@@ -333,32 +333,32 @@ public final class MatterLevelEmitterScreen extends AbstractContainerScreen<Matt
         boolean emitting = menu.emitting();
         UiIcon netIcon = netReady ? UiIcon.NETWORK_ONLINE : UiIcon.NETWORK_OFFLINE;
         int netTint = netReady ? UiPalette.ACCENT_BRIGHT : UiPalette.MUTED;
-        ScreenChrome.icon(g, netIcon, 14, 20, netTint);
+        ScreenChrome.icon(g, netIcon, 12, 20, netTint);
 
         UiIcon signalIcon = emitting ? UiIcon.STATUS_WORKING : UiIcon.STATUS_IDLE;
-        ScreenChrome.icon(g, signalIcon, 30, 20, UiPalette.WHITE);
+        ScreenChrome.icon(g, signalIcon, 28, 20, UiPalette.WHITE);
         Component signalText = menu.target() == null
                 ? tr("status_unconfigured")
                 : !netReady
                 ? tr("status_offline")
                 : tr(emitting ? "status_emitting" : "status_standby");
         int signalColor = emitting ? UiPalette.ACCENT_BRIGHT : !netReady ? UiPalette.WARNING : UiPalette.TEXT;
-        ScreenChrome.text(g, font, signalText.getString(), 48, 24, 174, signalColor);
+        ScreenChrome.text(g, font, signalText.getString(), 46, 24, 178, signalColor);
 
         var target = menu.target();
         if (target != null) {
-            SubstanceIcon.draw(g, 14, 34, target);
+            SubstanceIcon.draw(g, 12, 34, target);
             String stockLine = tr("stock_readout",
                     SubstanceNames.labelled(target).getString(),
                     Quantities.compact(menu.observedStock()),
                     Quantities.compact(menu.threshold())).getString();
-            ScreenChrome.text(g, font, stockLine, 34, 38, 192, UiPalette.TEXT);
+            ScreenChrome.text(g, font, stockLine, 32, 38, 192, UiPalette.TEXT);
         } else {
-            ScreenChrome.text(g, font, tr("select_prompt").getString(), 14, 38, 208, UiPalette.MUTED);
+            ScreenChrome.text(g, font, tr("select_prompt").getString(), 12, 38, 212, UiPalette.MUTED);
         }
 
         if (filtered.isEmpty()) {
-            ScreenChrome.text(g, font, tr("no_matches").getString(), 18, 114, 194, UiPalette.MUTED);
+            ScreenChrome.text(g, font, tr("no_matches").getString(), 16, 114, 194, UiPalette.MUTED);
         }
     }
 
@@ -367,11 +367,11 @@ public final class MatterLevelEmitterScreen extends AbstractContainerScreen<Matt
         super.extractRenderState(g, mx, my, partial);
         if (deviceView) return;
         int x = mx - leftPos, y = my - topPos;
-        if (menu.target() != null && x >= 14 && x < 224 && y >= 34 && y < 49) {
+        if (menu.target() != null && x >= 12 && x < 224 && y >= 34 && y < 49) {
             g.setComponentTooltipForNextFrame(font, List.of(
                     SubstanceNames.labelled(menu.target()),
                     tr("exact_stock", Quantities.number(menu.observedStock()), Quantities.number(menu.threshold()))), mx, my);
-        } else if (x >= 114 && x < 206 && y >= 50 && y < 68 && !thresholdBox.isFocused()) {
+        } else if (x >= 112 && x < 204 && y >= 50 && y < 68 && !thresholdBox.isFocused()) {
             g.setComponentTooltipForNextFrame(font, List.of(
                     tr("threshold"),
                     tr("threshold_hint", Quantities.number(menu.threshold()))), mx, my);

@@ -49,6 +49,7 @@ public final class MachineInputPolicy {
                 || stack.is(ModContent.PARALLEL_UPGRADE.get())
                 || stack.is(ModContent.PRESSURE_MODULE.get())
                 || stack.is(ModContent.EXTRACTION_FOCUS_UPGRADE.get())
+                || stack.is(ModContent.ENRICHMENT_UPGRADE.get())
                 || stack.is(ModContent.MASS_COMPRESSION_UPGRADE.get())
                 || stack.is(ModContent.ANCHOR_UPGRADE.get());
     }
@@ -60,6 +61,8 @@ public final class MachineInputPolicy {
         if (IndustrialStructure.isIndustrial(kind) && kind.processes() && stack.is(ModContent.PARALLEL_UPGRADE.get())) return MachineCellAccess.PARALLEL_SLOT;
         if (!IndustrialStructure.isIndustrial(kind) && kind.synthesis() && stack.is(ModContent.PRESSURE_MODULE.get())) return MachineCellAccess.PRESSURE_SLOT;
         if (kind == MachineKind.DEEP_EXTRACTOR && stack.is(ModContent.EXTRACTION_FOCUS_UPGRADE.get())) return MachineCellAccess.PRESSURE_SLOT;
+        if (kind == MachineKind.DECOMPOSER && stack.is(ModContent.ENRICHMENT_UPGRADE.get())) return MachineCellAccess.PRESSURE_SLOT;
+        if (kind == MachineKind.INDUSTRIAL_DECOMPOSER && stack.is(ModContent.ENRICHMENT_UPGRADE.get())) return MachineCellAccess.MASS_COMPRESSION_SLOT;
         if (kind == MachineKind.PRIMAL_REACTOR && stack.is(ModContent.MASS_COMPRESSION_UPGRADE.get())) return MachineCellAccess.MASS_COMPRESSION_SLOT;
         if (acceptsAnchor(kind) && stack.is(ModContent.ANCHOR_UPGRADE.get())) return MachineCellAccess.ANCHOR_SLOT;
         return -1;
@@ -69,7 +72,7 @@ public final class MachineInputPolicy {
     public static int upgradeSlotLimit(MachineKind kind, int slot) {
         if (slot == MachineCellAccess.SPEED_SLOT || slot == MachineCellAccess.EFFICIENCY_SLOT) return MachineEnergyPolicy.MAX_UPGRADES;
         if (slot == MachineCellAccess.PARALLEL_SLOT) return IndustrialStructure.isIndustrial(kind) && kind.processes() ? 3 : 1;
-        if (slot == MachineCellAccess.MASS_COMPRESSION_SLOT) return kind == MachineKind.PRIMAL_REACTOR ? 1 : 0;
+        if (slot == MachineCellAccess.MASS_COMPRESSION_SLOT) return (kind == MachineKind.PRIMAL_REACTOR || kind == MachineKind.INDUSTRIAL_DECOMPOSER) ? 1 : 0;
         if (slot == MachineCellAccess.ANCHOR_SLOT) return acceptsAnchor(kind) ? 1 : 0;
         return 0;
     }

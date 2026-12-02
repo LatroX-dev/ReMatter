@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "type": "reaction",
+  "inputs": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 1000
+    }
+  ],
+  "outputs": [
+    {
+      "substance": "rematter:sucrose",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "energy": 64000,
+  "ticks": 600,
+  "industrial": {
+    "min_field": 4,
+    "requires_known_outputs": true,
+    "product": "rematter:sucrose"
+  }
+}

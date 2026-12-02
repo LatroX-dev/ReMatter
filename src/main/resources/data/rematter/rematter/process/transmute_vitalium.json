@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "type": "transmutation",
+  "inputs": [
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:phosphorus",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:ammonia",
+      "phase": "gas",
+      "amount": 1000
+    }
+  ],
+  "outputs": [
+    {
+      "substance": "rematter:vitalium",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "energy": 3200000,
+  "ticks": 1600,
+  "industrial": {
+    "min_field": 8,
+    "requires_known_outputs": true,
+    "product": "rematter:vitalium",
+    "catalyst": "rematter:particle_resonator"
+  }
+}

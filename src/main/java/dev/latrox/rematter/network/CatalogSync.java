@@ -11,13 +11,14 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 public final class CatalogSync {
+    public static final String PROTOCOL = Integer.toString(CatalogWireCodec.VERSION);
     private static ChemistryRegistry cachedRegistry;
     private static Payload cachedPayload;
     private CatalogSync() {}
 
     public static void register(RegisterPayloadHandlersEvent event) {
         // A peer with another catalogue protocol is rejected before vanilla recipe sync decodes the preparation serializer.
-        event.registrar("9").playToClient(Payload.TYPE, Payload.CODEC, (payload, context) ->
+        event.registrar(PROTOCOL).playToClient(Payload.TYPE, Payload.CODEC, (payload, context) ->
                 ClientChemistry.accept(CatalogWireCodec.decode(payload.bytes)));
     }
 

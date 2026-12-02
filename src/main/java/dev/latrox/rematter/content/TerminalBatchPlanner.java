@@ -6,6 +6,7 @@ import dev.latrox.rematter.chemistry.FluidProfile;
 import dev.latrox.rematter.chemistry.MaterialProfile;
 import dev.latrox.rematter.chemistry.Phase;
 import dev.latrox.rematter.chemistry.ProcessRecipe;
+import dev.latrox.rematter.chemistry.ProcessType;
 import dev.latrox.rematter.chemistry.ReservedSubstances;
 import dev.latrox.rematter.chemistry.SubstanceId;
 import dev.latrox.rematter.chemistry.SubstanceKey;
@@ -58,7 +59,22 @@ public final class TerminalBatchPlanner {
         REQUIRES_ADVANCEMENT,
         FORBIDDEN_TARGET,
         BATCH_LIMIT_EXCEEDED,
-        REQUIRES_OPEN_AIR
+        REQUIRES_OPEN_AIR,
+        REQUIRES_CATALYST,
+        REQUIRES_PROBE_TARGET
+    }
+
+    public record TransmutationWorker(int fieldCoils, String catalystId) {
+        public TransmutationWorker {
+            catalystId = catalystId == null ? "" : catalystId;
+        }
+
+        public boolean supportsCatalyst(String required) {
+            if (required == null || required.isEmpty()) return true;
+            if (catalystId.equals(required)) return true;
+            return "rematter:particle_resonator".equals(required)
+                    && "rematter:primal_matrix_core".equals(catalystId);
+        }
     }
 
     public record CatalogTarget(
@@ -101,7 +117,9 @@ public final class TerminalBatchPlanner {
             Set<MachineKind> skyCapableKinds,
             Predicate<String> allowsSynthesis,
             Predicate<SubstanceKey> knowsSubstance,
-            Predicate<String> hasAdvancement) {
+            Predicate<String> hasAdvancement,
+            List<TransmutationWorker> transmutationWorkers,
+            Set<String> activeProbes) {
         public NetworkContext {
             stock = Map.copyOf(stock);
             onlineKinds = onlineKinds.isEmpty() ? Set.of() : EnumSet.copyOf(onlineKinds);
@@ -110,6 +128,22 @@ public final class TerminalBatchPlanner {
             Objects.requireNonNull(allowsSynthesis, "allowsSynthesis");
             Objects.requireNonNull(knowsSubstance, "knowsSubstance");
             Objects.requireNonNull(hasAdvancement, "hasAdvancement");
+            transmutationWorkers = List.copyOf(transmutationWorkers);
+            activeProbes = Set.copyOf(activeProbes);
+        }
+
+        public NetworkContext(
+                Map<SubstanceKey, Long> stock,
+                Set<MachineKind> onlineKinds,
+                int maxFieldCoils,
+                int maxPressureTier,
+                String dimensionId,
+                Set<MachineKind> skyCapableKinds,
+                Predicate<String> allowsSynthesis,
+                Predicate<SubstanceKey> knowsSubstance,
+                Predicate<String> hasAdvancement) {
+            this(stock, onlineKinds, maxFieldCoils, maxPressureTier, dimensionId, skyCapableKinds,
+                    allowsSynthesis, knowsSubstance, hasAdvancement, List.of(), Set.of());
         }
     }
 
@@ -195,11 +229,15 @@ public final class TerminalBatchPlanner {
         if (requestedBatches <= 0 || requestedBatches > MAX_REQUEST_BATCHES) {
             return empty(Status.BATCH_LIMIT_EXCEEDED);
         }
-        return switch (kind) {
-            case SYNTHESIS_ITEM -> planSynthesisItem(registry, targetId, requestedBatches, ctx);
-            case SYNTHESIS_FLUID -> planSynthesisFluid(registry, targetId, requestedBatches, ctx);
-            case SUBSTANCE -> planSubstance(registry, targetId, phaseName, requestedBatches, ctx);
-        };
+        try {
+            return switch (kind) {
+                case SYNTHESIS_ITEM -> planSynthesisItem(registry, targetId, requestedBatches, ctx);
+                case SYNTHESIS_FLUID -> planSynthesisFluid(registry, targetId, requestedBatches, ctx);
+                case SUBSTANCE -> planSubstance(registry, targetId, phaseName, requestedBatches, ctx);
+            };
+        } catch (ArithmeticException overflow) {
+            return empty(Status.BATCH_LIMIT_EXCEEDED);
+        }
     }
 
     private static PlanResult planSynthesisItem(
@@ -223,7 +261,7 @@ public final class TerminalBatchPlanner {
         }
 
         PlannerState state = new PlannerState(registry, ctx);
-        for (var entry : profile.matter().entrySet()) {
+        for (var entry : profile.synthesisMatter().entrySet()) {
             long needed = Math.multiplyExact(entry.getValue(), (long) batches);
             if (!state.satisfy(entry.getKey(), needed, new HashSet<>())) {
                 return empty(Status.BATCH_LIMIT_EXCEEDED);
@@ -353,37 +391,46 @@ public final class TerminalBatchPlanner {
 
         boolean produceDirectly(SubstanceKey key, long neededUnits, Set<SubstanceKey> visiting) {
             // Try renewable routes that a worker here can actually run before planning a chemical process.
-            boolean localSource = false;
+            boolean localDeepSource = false;
+            boolean localAirSource = false;
             boolean sourceExceedsLimit = false;
-            if (key.phase() == Phase.GAS) {
-                for (EnvironmentSource source : registry.environmentSources()) {
-                    Long yield = source.outputs().get(key);
-                    if (yield == null || !source.dimensions().contains(ctx.dimensionId())) continue;
-                    localSource = true;
-                    MachineKind worker = chooseEnvironmentMachine(source);
-                    if (worker == null) continue;
-                    long batches = ceilDiv(neededUnits, yield);
-                    if (batches > MAX_STEP_BATCHES) {
-                        sourceExceedsLimit = true;
-                        continue;
-                    }
-                    long energy = worker == MachineKind.ATMOSPHERIC_COLLECTOR
-                            ? Math.max(1L, source.energy() / 2L) : source.energy();
-                    appendStep(new PlanStep(StepKind.ENVIRONMENT, worker, source.id().toString(), (int) batches, energy));
-                    creditSurplus(source.outputs(), (int) batches, key, neededUnits);
-                    return !overflowed;
+            for (EnvironmentSource source : registry.environmentSources()) {
+                Long yield = source.outputs().get(key);
+                if (yield == null || !source.dimensions().contains(ctx.dimensionId())) continue;
+                if (source.deepExtraction()) localDeepSource = true;
+                else localAirSource = true;
+                MachineKind worker = chooseEnvironmentMachine(source);
+                if (worker == null) continue;
+                long batches = ceilDiv(neededUnits, yield);
+                if (batches > MAX_STEP_BATCHES) {
+                    sourceExceedsLimit = true;
+                    continue;
                 }
+                long energy = worker == MachineKind.ATMOSPHERIC_COLLECTOR
+                        ? Math.max(1L, source.energy() / 2L) : source.energy();
+                appendStep(new PlanStep(StepKind.ENVIRONMENT, worker, source.id().toString(), (int) batches, energy));
+                creditSurplus(source.outputs(), (int) batches, key, neededUnits);
+                return !overflowed;
             }
 
             ProcessRecipe recipe = chooseProcessRecipe(key, visiting);
-            if (localSource && (recipe == null || chooseProcessMachine(recipe) == null)) {
+            if ((localDeepSource || localAirSource) && (recipe == null || chooseProcessMachine(recipe) == null)) {
                 if (sourceExceedsLimit) {
                     overflowed = true;
                     specialFailure = Status.BATCH_LIMIT_EXCEEDED;
                     return false;
                 }
-                if (ctx.onlineKinds().stream().anyMatch(MachineRouting::environmentSources)) {
+                if (localDeepSource && !localAirSource) {
+                    if (ctx.onlineKinds().contains(MachineKind.DEEP_EXTRACTOR)) {
+                        specialFailure = Status.REQUIRES_PROBE_TARGET;
+                    } else {
+                        missingMachines.add(MachineKind.DEEP_EXTRACTOR);
+                    }
+                } else if (ctx.onlineKinds().stream().anyMatch(k ->
+                        k == MachineKind.ATMOSPHERIC_COLLECTOR || k == MachineKind.REACTOR || k == MachineKind.INDUSTRIAL_REACTOR)) {
                     specialFailure = Status.REQUIRES_OPEN_AIR;
+                } else if (localDeepSource && ctx.onlineKinds().contains(MachineKind.DEEP_EXTRACTOR)) {
+                    specialFailure = Status.REQUIRES_PROBE_TARGET;
                 } else {
                     missingMachines.add(MachineKind.ATMOSPHERIC_COLLECTOR);
                 }
@@ -408,7 +455,7 @@ public final class TerminalBatchPlanner {
             }
             MachineKind machine = chooseProcessMachine(recipe);
             if (machine == null) {
-                MachineKind required = recipe.minField() > 0 ? MachineKind.INDUSTRIAL_REACTOR : MachineKind.REACTOR;
+                MachineKind required = MachineRouting.primary(recipe);
                 missingMachines.add(required);
                 machine = required;
             }
@@ -418,9 +465,15 @@ public final class TerminalBatchPlanner {
         }
 
         private MachineKind chooseEnvironmentMachine(EnvironmentSource source) {
+            if (source.deepExtraction()) {
+                return ctx.onlineKinds().contains(MachineKind.DEEP_EXTRACTOR)
+                        && ctx.activeProbes().contains(source.probeBelow())
+                        ? MachineKind.DEEP_EXTRACTOR
+                        : null;
+            }
             for (MachineKind candidate : List.of(
                     MachineKind.ATMOSPHERIC_COLLECTOR, MachineKind.INDUSTRIAL_REACTOR, MachineKind.REACTOR)) {
-                if (!ctx.onlineKinds().contains(candidate)) continue;
+                if (!MachineRouting.supportsSource(candidate, source) || !ctx.onlineKinds().contains(candidate)) continue;
                 if (source.requiresOpenAir() && !ctx.skyCapableKinds().contains(candidate)) continue;
                 return candidate;
             }
@@ -447,7 +500,18 @@ public final class TerminalBatchPlanner {
                         continue;
                     }
                 }
-                if (recipe.minField() > ctx.maxFieldCoils()
+                if (recipe.type() == ProcessType.TRANSMUTATION) {
+                    if (ctx.onlineKinds().contains(MachineKind.TRANSMUTATION_REACTOR)) {
+                        boolean anyMatch = ctx.transmutationWorkers().stream()
+                                .anyMatch(w -> w.fieldCoils() >= recipe.minField() && w.supportsCatalyst(recipe.catalyst()));
+                        if (!anyMatch) {
+                            boolean fieldMet = ctx.transmutationWorkers().stream()
+                                    .anyMatch(w -> w.fieldCoils() >= recipe.minField());
+                            blockedReason = fieldMet ? Status.REQUIRES_CATALYST : Status.REQUIRES_FIELD;
+                            continue;
+                        }
+                    }
+                } else if (recipe.minField() > ctx.maxFieldCoils()
                         && ctx.onlineKinds().contains(MachineKind.INDUSTRIAL_REACTOR)) {
                     blockedReason = Status.REQUIRES_FIELD;
                     continue;
@@ -483,6 +547,13 @@ public final class TerminalBatchPlanner {
         }
 
         private MachineKind chooseProcessMachine(ProcessRecipe recipe) {
+            if (recipe.type() == ProcessType.TRANSMUTATION) {
+                return ctx.onlineKinds().contains(MachineKind.TRANSMUTATION_REACTOR)
+                        && ctx.transmutationWorkers().stream()
+                                .anyMatch(w -> w.fieldCoils() >= recipe.minField() && w.supportsCatalyst(recipe.catalyst()))
+                        ? MachineKind.TRANSMUTATION_REACTOR
+                        : null;
+            }
             if (recipe.minField() > 0) {
                 return ctx.onlineKinds().contains(MachineKind.INDUSTRIAL_REACTOR)
                         && ctx.maxFieldCoils() >= recipe.minField()
@@ -568,7 +639,7 @@ public final class TerminalBatchPlanner {
         }
 
         private static long ceilDiv(long x, long y) {
-            return (x + y - 1L) / y;
+            return x <= 0L ? 0L : (x - 1L) / y + 1L;
         }
     }
 }

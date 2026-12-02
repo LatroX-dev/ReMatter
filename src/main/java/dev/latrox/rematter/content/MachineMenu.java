@@ -25,7 +25,7 @@ import org.jspecify.annotations.Nullable;
 
 public final class MachineMenu extends AbstractContainerMenu {
     public static final int FIRST_PLAYER_SLOT = 16;
-    public static final int PLAYER_SLOTS_X = 18;
+    public static final int PLAYER_SLOTS_X = 28;
     public static final int PLAYER_SLOTS_Y = 134;
     private static final int INPUT_SLOT_X = 25;
     private static final int SLOT_ROW_Y = 43;
@@ -292,9 +292,9 @@ public final class MachineMenu extends AbstractContainerMenu {
             @Override public int getMaxStackSize(){return index==MachineCellAccess.EFFICIENCY_SLOT?4:index==MachineCellAccess.PARALLEL_SLOT?(IndustrialStructure.isIndustrial(kind())&&kind().processes()?3:1):1;}
             @Override public boolean isActive(){
                 if(index==MachineCellAccess.EFFICIENCY_SLOT)return view==View.UPGRADES&&supportsUpgrades()||view==View.CONFIGURATION&&diskRole()&&hasItem();
-                if(index==MachineCellAccess.PARALLEL_SLOT)return view==View.UPGRADES&&(IndustrialStructure.isIndustrial(kind())&&kind().processes()||kind().synthesis()||kind()==MachineKind.DEEP_EXTRACTOR)||view==View.CONFIGURATION&&diskRole()&&hasItem();
+                if(index==MachineCellAccess.PARALLEL_SLOT)return view==View.UPGRADES&&(IndustrialStructure.isIndustrial(kind())&&kind().processes()||kind().synthesis()||kind()==MachineKind.DEEP_EXTRACTOR||kind()==MachineKind.DECOMPOSER)||view==View.CONFIGURATION&&diskRole()&&hasItem();
                 if(index==MachineCellAccess.DISCOVERY_SLOT)return view==View.MAIN&&(kind()==MachineKind.ANALYZER||kind()==MachineKind.TRANSMUTATION_REACTOR||kind()==MachineKind.PRIMAL_REACTOR)||view==View.CONFIGURATION&&diskRole()&&hasItem();
-                if(index==MachineCellAccess.MASS_COMPRESSION_SLOT)return view==View.UPGRADES&&kind()==MachineKind.PRIMAL_REACTOR||view==View.CONFIGURATION&&diskRole()&&hasItem();
+                if(index==MachineCellAccess.MASS_COMPRESSION_SLOT)return view==View.UPGRADES&&(kind()==MachineKind.PRIMAL_REACTOR||kind()==MachineKind.INDUSTRIAL_DECOMPOSER)||view==View.CONFIGURATION&&diskRole()&&hasItem();
                 if(index==MachineCellAccess.ANCHOR_SLOT)return view==View.ANCHOR&&supportsAnchorUpgrade()||view==View.CONFIGURATION&&diskRole()&&hasItem();
                 return view==View.MAIN&&(kind()==MachineKind.ANALYZER||kind()==MachineKind.PRIMAL_CONVERTER||kind().isEnergyReactor())||view==View.CONFIGURATION&&diskRole()&&hasItem();
             }
@@ -334,17 +334,19 @@ public final class MachineMenu extends AbstractContainerMenu {
     public boolean canManageSecurity() { return canManageSecurity.get() != 0; }
     private boolean acceptsPlacement(int slot, ItemStack stack) {
         if (machine != null) return inventory.canPlaceItem(slot, stack);
-        if (snapshot.containerId() != containerId || snapshot.networkJobs() && slot != 2 && slot != MachineCellAccess.EFFICIENCY_SLOT && slot != MachineCellAccess.PARALLEL_SLOT && slot != MachineCellAccess.ANCHOR_SLOT) return false;
+        if (snapshot.containerId() != containerId || snapshot.networkJobs() && slot != 2 && slot != MachineCellAccess.EFFICIENCY_SLOT && slot != MachineCellAccess.PARALLEL_SLOT && slot != MachineCellAccess.MASS_COMPRESSION_SLOT && slot != MachineCellAccess.ANCHOR_SLOT) return false;
         if (diskRole() && slot == 0) return MachineCellAccess.isMountableBayCell(stack) && stack.getCount() == 1;
         if(slot==MachineCellAccess.EFFICIENCY_SLOT)return MachineInputPolicy.acceptsEfficiency(kind(),stack);
         if(slot==MachineCellAccess.PARALLEL_SLOT)return IndustrialStructure.isIndustrial(kind())&&kind().processes()&&stack.is(ModContent.PARALLEL_UPGRADE.get())
                 || !IndustrialStructure.isIndustrial(kind())&&kind().synthesis()&&stack.is(ModContent.PRESSURE_MODULE.get())
-                || kind()==MachineKind.DEEP_EXTRACTOR&&stack.is(ModContent.EXTRACTION_FOCUS_UPGRADE.get());
+                || kind()==MachineKind.DEEP_EXTRACTOR&&stack.is(ModContent.EXTRACTION_FOCUS_UPGRADE.get())
+                || kind()==MachineKind.DECOMPOSER&&stack.is(ModContent.ENRICHMENT_UPGRADE.get());
         if(slot==MachineCellAccess.PRIMAL_SLOT)return (kind()==MachineKind.ANALYZER||kind()==MachineKind.PRIMAL_CONVERTER||kind().isEnergyReactor())&&stack.getItem() instanceof dev.latrox.rematter.primal.PrimalCellItem;
         if(slot==MachineCellAccess.DISCOVERY_SLOT)return kind()==MachineKind.ANALYZER&&stack.is(dev.latrox.rematter.primal.PrimalContent.DISCOVERY_LENS.get())
                 || kind()==MachineKind.TRANSMUTATION_REACTOR&&(stack.is(ModContent.PARTICLE_RESONATOR.get())||stack.is(dev.latrox.rematter.primal.PrimalContent.PRIMAL_MATRIX_CORE.get()))
                 || kind()==MachineKind.PRIMAL_REACTOR&&PrimalReactorRecipes.isSeed(stack);
-        if(slot==MachineCellAccess.MASS_COMPRESSION_SLOT)return kind()==MachineKind.PRIMAL_REACTOR&&stack.is(ModContent.MASS_COMPRESSION_UPGRADE.get());
+        if(slot==MachineCellAccess.MASS_COMPRESSION_SLOT)return kind()==MachineKind.PRIMAL_REACTOR&&stack.is(ModContent.MASS_COMPRESSION_UPGRADE.get())
+                || kind()==MachineKind.INDUSTRIAL_DECOMPOSER&&stack.is(ModContent.ENRICHMENT_UPGRADE.get());
         if(slot==MachineCellAccess.ANCHOR_SLOT)return supportsAnchorUpgrade()&&stack.is(ModContent.ANCHOR_UPGRADE.get());
         if(kind().isEnergyMatrix()){
             if(slot==0)return dev.latrox.rematter.energy.EnergyCubeBlockEntity.dischargeable(stack);

@@ -141,8 +141,28 @@ final class MachineOperations {
             ItemStack expectedStack = input.copyWithCount(1);
             String sig = MachineSnapshot.ITEM_SOURCE + itemId(input) + ":" + requiredItems
                     + (salvage.damaged() ? "@" + salvage.damage() : "");
-            return new Operation(sig, Map.of(), analyze ? Map.of() : salvage.matter(),
-                    machine.cost(analyze ? Math.multiplyExact(2, profile.decompositionEnergy()) : profile.decompositionEnergy()),
+            Map<SubstanceKey, Long> inputs = Map.of();
+            Map<SubstanceKey, Long> outputs = analyze ? Map.of() : salvage.matter();
+            long baseEnergy = analyze ? Math.multiplyExact(2, profile.decompositionEnergy()) : profile.decompositionEnergy();
+            if (kind.decomposition() && !salvage.damaged()) {
+                var network = machine.matterNetwork(false);
+                var store = network.ready() ? network.inventory() : null;
+                var orePlan = machine.resolveOreProcessing(registry, profile, store).orElse(null);
+                if (orePlan != null) {
+                    if (!orePlan.restriction().isEmpty()) {
+                        restriction = orePlan.restriction();
+                        return null;
+                    }
+                    inputs = orePlan.inputs();
+                    outputs = orePlan.outputs();
+                    baseEnergy = orePlan.energy();
+                    if (orePlan.tier() != OreProcessing.Tier.BASE) {
+                        sig = sig + ":ore=" + orePlan.tier().id();
+                    }
+                }
+            }
+            return new Operation(sig, inputs, outputs,
+                    machine.cost(baseEnergy),
                     analyze ? Math.multiplyExact(4, profile.ticks()) : profile.ticks(),
                     () -> machine.stack(0).getCount() >= requiredItems
                             && ItemStack.isSameItemSameComponents(machine.stack(0), expectedStack),
@@ -196,7 +216,7 @@ final class MachineOperations {
         Item output = BuiltInRegistries.ITEM.getValue(outputId);
         if (profile == null || output == null) return null;
         var result = new ItemStack(output, profile.itemCount());
-        return new Operation(choice.id() + ":" + profile.itemCount(), profile.matter(), Map.of(), machine.cost(profile.synthesisEnergy()),
+        return new Operation(choice.id() + ":" + profile.itemCount(), profile.synthesisMatter(), Map.of(), machine.cost(profile.synthesisEnergy()),
                 profile.ticks(), () -> machine.researchAllows(target)&&fitsOutput(result), () -> putOutput(result), result);
     }
 

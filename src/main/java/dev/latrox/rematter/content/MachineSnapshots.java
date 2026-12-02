@@ -229,9 +229,20 @@ final class MachineSnapshots {
                 var profile = salvage.profile();
                 String id = MachineOperations.itemId(input);
                 boolean inspect = kind == MachineKind.ANALYZER;
+                Map<SubstanceKey, Long> inputs = Map.of();
                 Map<SubstanceKey, Long> outputs = inspect && !machine.analysis().matches(id, true, profile) ? Map.of() : salvage.matter();
-                return preview(machine, registry, store, MachineSnapshot.ITEM_SOURCE + id, Map.of(), outputs,
-                        inspect&&machine.knownMaterial(id)?0:machine.cost(inspect?dev.latrox.rematter.research.ResearchService.analysisEnergy(profile):profile.decompositionEnergy()),
+                long energy = inspect && machine.knownMaterial(id) ? 0
+                        : machine.cost(inspect ? dev.latrox.rematter.research.ResearchService.analysisEnergy(profile) : profile.decompositionEnergy());
+                if (kind.decomposition() && !salvage.damaged()) {
+                    var orePlan = machine.resolveOreProcessing(registry, profile, store).orElse(null);
+                    if (orePlan != null) {
+                        inputs = orePlan.inputs();
+                        outputs = orePlan.outputs();
+                        energy = machine.cost(orePlan.energy());
+                    }
+                }
+                return preview(machine, registry, store, MachineSnapshot.ITEM_SOURCE + id, inputs, outputs,
+                        energy,
                         inspect?(machine.knownMaterial(id)?0:dev.latrox.rematter.research.ResearchService.analysisTicks(profile)):profile.ticks(),
                         inspect ? "analysis" : "matter", inspect ? id : "", inspect ? 1 : 0);
             }

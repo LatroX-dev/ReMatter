@@ -23,7 +23,9 @@ record EnergyReactorEmiRecipe(EmiRecipeCategory category, EnergyReactorDisplay d
 
     private static List<EmiIngredient> buildInputs(EnergyReactorDisplay display) {
         var list = new ArrayList<EmiIngredient>();
-        if (!display.itemInput().isEmpty()) list.add(EmiStack.of(display.itemInput()));
+        if (!display.itemInputs().isEmpty()) {
+            list.add(EmiIngredient.of(display.itemInputStacks().stream().map(EmiStack::of).toList()));
+        }
         for (var m : display.matterInputs()) list.add(new MatterEmiStack(m.key(), m.amount()));
         return List.copyOf(list);
     }

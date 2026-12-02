@@ -15,5 +15,17 @@
   ],
   "decomposition_energy": 324000,
   "synthesis_energy": 648000,
-  "ticks": 1800
+  "ticks": 1800,
+  "synthesis_matter": [
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 36000
+    },
+    {
+      "substance": "rematter:netherium",
+      "phase": "solid",
+      "amount": 36000
+    }
+  ]
 }

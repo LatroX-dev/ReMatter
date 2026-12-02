@@ -20,7 +20,7 @@ public final class AutomationRecipeCatalogue {
             var matter = matter(p.matter());
             result.add(recipe(id("decompose_item",p.itemId()),"decomposer",item,matter,p.decompositionEnergy(),p.ticks()));
             if (registry.synthesisPolicy().allowsItem(p.itemId())) result.add(recipe(id("synthesize_item",p.itemId()),
-                    registry.synthesisPolicy().requirement(p.itemId()).machine(),matter,item,p.synthesisEnergy(),p.ticks(),registry.synthesisPolicy().requirement(p.itemId()).advancement(),registry.synthesisPolicy().requirement(p.itemId()).tier()));
+                    registry.synthesisPolicy().requirement(p.itemId()).machine(),matter(p.synthesisMatter()),item,p.synthesisEnergy(),p.ticks(),registry.synthesisPolicy().requirement(p.itemId()).advancement(),registry.synthesisPolicy().requirement(p.itemId()).tier()));
         }
         for (var p : registry.fluidProfiles()) {
             if (!fluidExists.test(p.fluidId())) continue;

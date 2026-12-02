@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "name": "Nether Star",
+  "items": [
+    "minecraft:nether_star"
+  ],
+  "substances": [
+    {
+      "substance": "rematter:astrion",
+      "phase": "solid"
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid"
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid"
+    },
+    {
+      "substance": "rematter:netherium",
+      "phase": "solid"
+    }
+  ],
+  "derive": true,
+  "starting_knowledge": false,
+  "discovery_tier": 0,
+  "requires_dimension": ""
+}

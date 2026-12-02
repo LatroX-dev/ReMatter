@@ -42,6 +42,7 @@ final class MachineExtensions {
     private final CrystalBurner burner=new CrystalBurner();
     private final ControllerEnergyBudget outputBudget=new ControllerEnergyBudget();
     private int primalStability;
+    private OreProcessing.LeachingMode leachingMode = OreProcessing.LeachingMode.AUTO;
     private long matrixEnergy, matrixLastInRate, matrixLastOutRate, matrixTickIn, matrixTickOut;
     private long matrixRateTick = Long.MIN_VALUE;
     private boolean matrixAutoOutput = true;
@@ -87,6 +88,8 @@ final class MachineExtensions {
     };
     MachineExtensions(MachineBlockEntity machine){this.machine=machine;primal=new PrimalCells.Journal(()->machine.stack(MachineCellAccess.PRIMAL_SLOT));sourceCell=new PrimalCells.Journal(()->machine.stack(0));}
     boolean assayMode(){return assay&&machine.kind()==MachineKind.INDUSTRIAL_PREPARATOR;}
+    OreProcessing.LeachingMode leachingMode(){return leachingMode.clamp(IndustrialStructure.isIndustrial(machine.kind()));}
+    void setLeachingMode(OreProcessing.LeachingMode mode){leachingMode=mode.clamp(IndustrialStructure.isIndustrial(machine.kind()));}
     boolean isResearchRunning(){return researchRunning&&researchId!=null;}
     private ServerLevel level(){return (ServerLevel)machine.getLevel();}
     private UUID owner(){return machine.networkOwner();}
@@ -415,6 +418,7 @@ final class MachineExtensions {
     EnergyReactorRecipes.CoolantMode reactorCoolantMode() { return reactorCoolantMode; }
     boolean reactorAllowNetworkPrimal() { return reactorAllowNetworkPrimal; }
     boolean reactorCooled() { return reactorCooled; }
+    void setReactorEnergyForTest(long energy) { this.reactorEnergy = Math.max(0L, energy); }
 
     private void advanceReactorRateWindow(long now) {
         if (reactorRateTick == now) return;
@@ -546,7 +550,21 @@ final class MachineExtensions {
                 long expectedOut = EnergyReactorRecipes.effectiveOutputPerTick(EnergyReactorRecipes.CRYSTAL_FE_PER_CORE, fuelCores, coils, reactorFlux, coolantTier);
                 long scaledBurnDemand = room < expectedOut ? Math.max(1L, (burnDemand * room) / Math.max(1L, expectedOut)) : burnDemand;
                 var fuel = CrystalFuelData.fuel(machine.stack(0)).orElse(null);
-                var plan = burner.tickMulti(scaledBurnDemand, fuel, machine.stack(0).getCount());
+                CrystalFuelData.Fuel usableFuel = null;
+                int usableItems = 0;
+                if (fuel != null) {
+                    long bonusPct = 100L + EnergyReactorRecipes.coilBonusPercent(coils) + coolantTier.outputBonusPercent();
+                    long discountPct = Math.max(1L, 100L - coolantTier.fuelDiscountPercent());
+                    long maxCrystalOut = (fuel.energy() * bonusPct + discountPct - 1L) / discountPct;
+                    long minRoom = Math.min(cap, Math.max(fuel.energy(), maxCrystalOut));
+                    long fittingBatches = minRoom > 0L ? room / minRoom : 0L;
+                    if (fittingBatches > 0L) {
+                        long maxItems = Math.min(machine.stack(0).getCount() / fuel.count(), fittingBatches) * fuel.count();
+                        usableFuel = fuel;
+                        usableItems = (int) maxItems;
+                    }
+                }
+                var plan = burner.tickMulti(scaledBurnDemand, usableFuel, usableItems);
                 if (!burner.apply(plan)) {
                     failStatus = "unsupported_data";
                     break;
@@ -579,7 +597,7 @@ final class MachineExtensions {
                             : Math.max(1L, (fullOut * plan.producedEnergy()) / Math.max(1L, scaledBurnDemand)));
                     reactorActiveFuel = "crystal";
                 } else {
-                    failStatus = !burner.readable() ? "unsupported_data" : "generator_fuel";
+                    failStatus = !burner.readable() ? "unsupported_data" : (fuel != null && usableFuel == null) ? "waiting_buffer_room" : "generator_fuel";
                 }
             }
             case MATTER -> {
@@ -621,6 +639,12 @@ final class MachineExtensions {
                     failStatus = blockedByReserve ? "network_reserve" : "missing_matter";
                     break;
                 }
+                long expectedOut = EnergyReactorRecipes.effectiveOutputPerTick(
+                        chosen.fePerCorePerTick(), fuelCores, coils, reactorFlux, coolantTier);
+                if (room < Math.min(cap, expectedOut)) {
+                    failStatus = "waiting_buffer_room";
+                    break;
+                }
                 if (cooled) {
                     inputs.merge(coolantKey, coolantNeeded, Long::sum);
                 }
@@ -659,6 +683,12 @@ final class MachineExtensions {
                 long usableNetAmt = Math.max(0L, rawNetAmt - primalReserve);
                 if (Math.addExact(localAmt, usableNetAmt) < neededPrimal) {
                     failStatus = reactorAllowNetworkPrimal && Math.addExact(localAmt, rawNetAmt) >= neededPrimal ? "network_reserve" : "missing_primal";
+                    break;
+                }
+                long expectedOut = EnergyReactorRecipes.effectiveOutputPerTick(
+                        EnergyReactorRecipes.PRIMAL_FE_PER_CORE, fuelCores, coils, reactorFlux, coolantTier);
+                if (room < Math.min(cap, expectedOut)) {
+                    failStatus = "waiting_buffer_room";
                     break;
                 }
                 long netAmt = usableNetAmt;
@@ -1117,6 +1147,16 @@ final class MachineExtensions {
                     machine.setChanged();
                     return true;
                 }
+                case SET_LEACHING_MODE->{
+                    if(!machine.kind().decomposition())return false;
+                    boolean ind=IndustrialStructure.isIndustrial(machine.kind());
+                    var next=request.target().isEmpty()?leachingMode().next(ind):OreProcessing.LeachingMode.load(request.target()).clamp(ind);
+                    if(leachingMode()==next)return false;
+                    leachingMode=next;
+                    machine.resetProgress();
+                    machine.setChanged();
+                    return true;
+                }
                 case SET_CUSTOM_NAME->{
                     machine.setCustomName(request.target());
                     return true;
@@ -1248,6 +1288,20 @@ final class MachineExtensions {
             var net=machine.matterNetwork(false);
             out.addProperty("primalTotal",Math.addExact(reserve.readable()?reserve.amount():0L,net.ready()?net.primalAmount():0L));
         }
+        if(machine.kind().decomposition()){
+            out.addProperty("leachingMode",leachingMode().id());
+            out.addProperty("enrichmentInstalled",machine.hasEnrichmentUpgrade());
+            out.addProperty("leachingField",machine.industrialField());
+            String activeTier="";
+            var profile=MachineOperations.profile(ReMatter.chemistry(),machine.stack(0));
+            if(profile!=null&&ToolSalvage.plan(profile,machine.stack(0)).map(p->!p.damaged()).orElse(false)){
+                var net=machine.matterNetwork(false);
+                var store=net.ready()?net.inventory():null;
+                activeTier=machine.resolveOreProcessing(ReMatter.chemistry(),profile,store)
+                        .map(plan->plan.tier().id()).orElse("");
+            }
+            out.addProperty("activeOreTier",activeTier);
+        }
         if(!owned()){
             if(machine.kind().synthesis())appendSynthesisStock(out);
             return out;
@@ -1307,7 +1361,7 @@ final class MachineExtensions {
             if (id.startsWith(MachineChoices.FLUID_PREFIX)) {
                 registry.fluidProfile(id.substring(MachineChoices.FLUID_PREFIX.length())).ifPresent(p -> needed.addAll(p.matter().keySet()));
             } else {
-                registry.profile(id).ifPresent(p -> needed.addAll(p.matter().keySet()));
+                registry.profile(id).ifPresent(p -> needed.addAll(p.synthesisMatter().keySet()));
             }
         }
         populateSynthesisStockForView(out, true, net.inventory().contents(), needed);
@@ -1381,18 +1435,21 @@ final class MachineExtensions {
         out.add("blueprintBom",bomArr);
         return out;
     }
-    int generationRate(){return machine.kind()==MachineKind.INDUSTRIAL_CRYSTAL_GENERATOR?512:128;}
+    int generationRate(){return machine.kind()==MachineKind.INDUSTRIAL_CRYSTAL_GENERATOR?CrystalBurner.INDUSTRIAL_RATE:CrystalBurner.STANDARD_RATE;}
     private void tickGenerator(){
         pushEnergy();var work=machine.work();
         if(!machine.running()){work.status="paused";return;}
         if(!machine.redstoneAllowsGenerator(burner.remaining()>0)){work.status="redstone_paused";return;}
-        var plan=burner.tick(machine.energyCapacity()-machine.energy().getAmountAsLong(),generationRate(),CrystalFuelData.fuel(machine.stack(0)).orElse(null),machine.stack(0).getCount());
+        var fuel=CrystalFuelData.fuel(machine.stack(0)).orElse(null);
+        long cap=machine.energyCapacity();
+        long bufferSpace=cap-machine.energy().getAmountAsLong();
+        var plan=burner.tick(bufferSpace,cap,generationRate(),fuel,machine.stack(0).getCount());
         if(!burner.apply(plan)){work.status="unsupported_data";return;}
         if(plan.changesState()){
             if(plan.consumedItems()>0)machine.consumeRedstonePulse();
             machine.stack(0).shrink(plan.consumedItems());machine.energy().set((int)(machine.energy().getAmountAsLong()+plan.producedEnergy()));work.energyRate=plan.producedEnergy();work.processedThisTick=plan.producedEnergy()>0;work.status="generating";machine.setChanged();
         }
-        else work.status=!burner.readable()?"unsupported_data":machine.energy().getAmountAsLong()>=machine.energyCapacity()?"energy_full":"generator_fuel";
+        else work.status=!burner.readable()?"unsupported_data":bufferSpace<=0?"energy_full":fuel!=null?"waiting_buffer_room":"generator_fuel";
     }
     private final EnergyHandler output=new EnergyHandler(){
         public long getAmountAsLong(){return machine.energy().getAmountAsLong();}
@@ -1444,6 +1501,7 @@ final class MachineExtensions {
             out.store("crystal_burner",CompoundTag.CODEC,burner.save());
         }
         if(assay)out.putBoolean("assay",true);
+        if(machine.kind().decomposition()&&leachingMode()!=OreProcessing.LeachingMode.AUTO)out.putString("leaching_mode",leachingMode().id());
         if(machine.kind().generator())out.store("crystal_burner",CompoundTag.CODEC,burner.save());
     }
     private static UUID storedIdentity(String raw){
@@ -1479,6 +1537,7 @@ final class MachineExtensions {
         reactorMatterFilter=EnergyReactorRecipes.MatterFuelFilter.load(in.getStringOr("reactor_matter_filter","auto"));
         reactorCoolantMode=EnergyReactorRecipes.CoolantMode.load(in.getStringOr("reactor_coolant_mode","auto"));
         reactorAllowNetworkPrimal=in.getBooleanOr("reactor_network_primal",true);
+        leachingMode=OreProcessing.LeachingMode.load(in.getStringOr("leaching_mode","auto")).clamp(IndustrialStructure.isIndustrial(machine.kind()));
         if(machine.kind().generator()||machine.kind().isEnergyReactor())in.read("crystal_burner",CompoundTag.CODEC).ifPresent(burner::load);
     }
 }

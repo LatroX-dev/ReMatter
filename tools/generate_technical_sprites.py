@@ -6,6 +6,8 @@ central feature distinguish the components at Minecraft inventory scale.
 """
 import math
 from component_drawing import Drawing, iso
+from family_palette import lighten, scale
+from machine_palette import RGB, hex_color
 
 
 def contacts(d, y=22, z=1.5):
@@ -239,6 +241,100 @@ def extraction_focus_upgrade_drawing(look=None, frame=0, total_frames=16):
     d.top_polygon([(10.0, 12.2 - pulse), (10.0 + pulse, 12.2), (10.0, 12.2 + pulse), (10.0 - pulse, 12.2)],
                   z + 1.46, 'white', stroke='white', width=0)
     d.top_line([(7.4, 9.2), (10.0, 7.8), (12.0, 9.0)], z + 1.48, 'white', .52)
+    return d
+
+
+ENRICHMENT_UPGRADE_LOOKS = ('ore_cluster', 'recovery_crest', 'pick_emblem')
+ENRICHMENT_UPGRADE_LOOK = 'ore_cluster'
+
+
+def _draw_copper_crystal(d, center_x, center_y, rx, ry, z, copper_exact, copper_hi, copper_lo, glint=True):
+    """Draw a faceted Copper Matrix Crystal centered at (center_x, center_y) with radii (rx, ry)."""
+    half_y = ry * 0.50
+    waist_y = ry * 0.14
+    gem_outer = [
+        (center_x, center_y - ry),
+        (center_x + rx, center_y - half_y),
+        (center_x + rx, center_y + half_y),
+        (center_x, center_y + ry),
+        (center_x - rx, center_y + half_y),
+        (center_x - rx, center_y - half_y),
+    ]
+    d.top_polygon(gem_outer, z, copper_exact, stroke='ink', width=.76)
+    in_rx = rx * 0.88
+    in_ry = ry * 0.90
+    in_hy = half_y * 0.92
+    d.top_polygon([(center_x, center_y - in_ry), (center_x + in_rx, center_y - in_hy),
+                   (center_x, center_y - waist_y), (center_x - in_rx, center_y - in_hy)],
+                  z + 0.04, copper_hi, stroke=copper_hi, width=0)
+    d.top_polygon([(center_x - in_rx * 1.02, center_y - in_hy * 0.94),
+                   (center_x, center_y - waist_y),
+                   (center_x + rx * 0.68, center_y + half_y * 0.68),
+                   (center_x, center_y + in_ry),
+                   (center_x - in_rx * 1.02, center_y + in_hy * 0.94)],
+                  z + 0.06, copper_exact, stroke=copper_exact, width=0)
+    d.top_polygon([(center_x, center_y - waist_y),
+                   (center_x + in_rx * 1.02, center_y - in_hy * 0.94),
+                   (center_x + in_rx * 1.02, center_y + in_hy * 0.96),
+                   (center_x + rx * 0.68, center_y + half_y * 0.68)],
+                  z + 0.06, copper_lo, stroke=copper_lo, width=0)
+    if glint:
+        d.top_polygon([(center_x, center_y + 0.15), (center_x + rx * 0.24, center_y + ry * 0.22),
+                       (center_x, center_y + ry * 0.42), (center_x - rx * 0.24, center_y + ry * 0.22)],
+                      z + 0.12, 'white', stroke='white', width=0)
+        d.top_line([(center_x - rx * 0.52, center_y - ry * 0.48),
+                    (center_x, center_y - ry * 0.76),
+                    (center_x + rx * 0.44, center_y - ry * 0.52)], z + 0.14, 'white', .50)
+
+
+def enrichment_upgrade_drawing(look=None, variant=None):
+    """Enrichment Upgrade on the unified upgrade chassis using exact Copper Matrix Crystal (#dc894f >= 64 px)."""
+    selected = ENRICHMENT_UPGRADE_LOOK if variant is None else variant
+    if selected not in ENRICHMENT_UPGRADE_LOOKS:
+        raise ValueError(f'Unknown enrichment icon variant: {selected}')
+    d = Drawing()
+    z = upgrade_chassis(d, look)
+    copper_rgb = RGB['copper']
+    copper_exact = hex_color(copper_rgb)
+    copper_hi = hex_color(lighten(copper_rgb, .36))
+    copper_lo = hex_color(scale(copper_rgb, .62))
+
+    if selected == 'ore_cluster':
+        # Dark stepped octagonal well cradling a clean 3-shard Copper Matrix ore-crystal cluster.
+        d.top_polygon([(5.6, 5.0), (14.4, 5.0), (16.4, 7.2), (16.4, 17.2),
+                       (14.4, 19.4), (5.6, 19.4), (3.6, 17.2), (3.6, 7.2)],
+                      z + 0.06, 'dark', stroke='ink', width=.54)
+        d.top_line([(4.3, 16.5), (4.3, 7.5), (6.0, 5.7), (13.8, 5.7)], z + 0.10, 'body', .42)
+        # Side crystalline ore shards flanking the primary crystal.
+        _draw_copper_crystal(d, 5.6, 10.6, 2.3, 3.3, z + 0.22, copper_exact, copper_hi, copper_lo, glint=False)
+        _draw_copper_crystal(d, 14.3, 14.4, 2.2, 3.1, z + 0.24, copper_exact, copper_hi, copper_lo, glint=False)
+        # Hero central Copper Matrix Crystal (generous #dc894f facet area).
+        _draw_copper_crystal(d, 10.1, 12.2, 4.4, 5.7, z + 0.50, copper_exact, copper_hi, copper_lo, glint=True)
+        return d
+
+    if selected == 'recovery_crest':
+        # Clean forged-steel yield funnel/chevron embracing a bold Copper Matrix Crystal core.
+        d.top_polygon([(4.0, 5.2), (6.2, 5.2), (10.0, 8.8), (13.8, 5.2), (16.0, 5.2),
+                       (16.0, 7.6), (10.0, 12.6), (4.0, 7.6)],
+                      z + 0.12, 'steel', stroke='ink', width=.64)
+        d.top_line([(4.9, 6.2), (10.0, 10.7), (15.1, 6.2)], z + 0.18, 'white', .46)
+        _draw_copper_crystal(d, 10.0, 13.4, 4.9, 5.6, z + 0.36, copper_exact, copper_hi, copper_lo, glint=True)
+        d.top_polygon([(5.0, 17.6), (10.0, 19.6), (15.0, 17.6), (13.8, 19.0), (10.0, 20.6), (6.2, 19.0)],
+                      z + 0.42, 'edge', stroke='ink', width=.48)
+        return d
+
+    # 'pick_emblem': Recessed dark map plate with four tiny corner pins, flat Copper inlay, and forged pick glyph.
+    d.box(3.6, 4.6, z + 0.06, 12.8, 14.8, 0.85, top='dark', left='body', right='shadow', width=.56)
+    for px, py in ((4.2, 5.2), (14.4, 5.2), (4.2, 17.4), (14.4, 17.4)):
+        d.top_polygon([(px, py), (px + 1.4, py), (px + 1.4, py + 1.4), (px, py + 1.4)],
+                      z + 0.96, 'edge', stroke='ink', width=.36)
+    d.top_polygon([(5.4, 6.4), (14.6, 6.4), (14.6, 17.6), (5.4, 17.6)], z + 0.98, copper_lo, stroke='ink', width=.46)
+    d.top_polygon([(6.1, 7.1), (13.9, 7.1), (13.9, 16.9), (6.1, 16.9)], z + 1.04, copper_exact, stroke=copper_hi, width=.42)
+    # Forged steel pickaxe handle and curved pick blade over the Copper core.
+    d.top_polygon([(12.9, 8.2), (14.1, 9.4), (7.9, 16.0), (6.7, 14.8)], z + 1.24, 'copper_dark', stroke='ink', width=.54)
+    d.top_polygon([(6.4, 7.4), (10.8, 7.0), (14.4, 9.8), (13.8, 13.8), (11.6, 13.0), (12.0, 10.6), (9.6, 8.8), (6.8, 9.2)],
+                  z + 1.32, 'steel', stroke='ink', width=.62)
+    d.top_line([(7.2, 8.0), (10.5, 7.9), (13.3, 10.2)], z + 1.38, 'white', .46)
     return d
 
 

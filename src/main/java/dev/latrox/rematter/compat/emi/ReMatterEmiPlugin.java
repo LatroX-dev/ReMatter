@@ -193,7 +193,9 @@ public final class ReMatterEmiPlugin implements EmiPlugin {
         };
         registry.addCategory(energyReactorCategory);
         registry.addWorkstation(energyReactorCategory, (EmiStack) energyReactorCategory.icon);
-        for (var reactorEntry : EnergyReactorDisplay.entries(catalogue)) {
+        registry.removeEmiStacks(EmiStack.of(ModContent.AUTOMATION_PATTERN.get()));
+        registry.removeEmiStacks(EmiStack.of(ModContent.RECOVERED_MATTER.get()));
+        for (var reactorEntry : EnergyReactorDisplay.entries(catalogue, displayedCrystalFuels)) {
             registry.addRecipe(new EnergyReactorEmiRecipe(energyReactorCategory, reactorEntry));
         }
         var categories = new EnumMap<ChemistryViewer.Category, EmiRecipeCategory>(ChemistryViewer.Category.class);

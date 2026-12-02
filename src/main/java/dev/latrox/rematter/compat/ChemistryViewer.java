@@ -79,23 +79,30 @@ public final class ChemistryViewer {
 
     public record Matter(SubstanceKey key, long amount) {}
 
-    private record DecomposeGroupKey(int itemCount, List<Matter> outputs, long energy, int ticks, boolean synthesisAllowed) {}
+    private record DecomposeGroupKey(int itemCount, List<Matter> outputs, long energy, int ticks, boolean synthesisAllowed, boolean oreEligible) {}
 
     /** {@code process} names the chemical process that a reaction, separation or phase change entry shows. */
     public record Entry(Category category, Identifier id, Optional<Component> process, List<Resource> consumedChoices, Optional<Resource> produced,
                        List<Matter> inputs, List<Matter> outputs, long energy, int ticks, boolean synthesisAllowed,
-                       String requiresAdvancement, int requiredTier, List<String> researchTargets, int minField, String catalyst, String probeBelow) {
+                       String requiresAdvancement, int requiredTier, List<String> researchTargets, int minField, String catalyst, String probeBelow,
+                       boolean oreProcessingEligible) {
+        public Entry(Category category, Identifier id, Optional<Component> process, List<Resource> consumedChoices, Optional<Resource> produced,
+                List<Matter> inputs, List<Matter> outputs, long energy, int ticks, boolean synthesisAllowed,
+                String requiresAdvancement, int requiredTier, List<String> researchTargets, int minField, String catalyst, String probeBelow) {
+            this(category, id, process, consumedChoices, produced, inputs, outputs, energy, ticks, synthesisAllowed,
+                    requiresAdvancement, requiredTier, researchTargets, minField, catalyst, probeBelow, false);
+        }
         public Entry(Category category, Identifier id, Optional<Component> process, List<Resource> consumedChoices, Optional<Resource> produced,
                 List<Matter> inputs, List<Matter> outputs, long energy, int ticks, boolean synthesisAllowed,
                 String requiresAdvancement, int requiredTier, List<String> researchTargets, int minField, String catalyst) {
             this(category, id, process, consumedChoices, produced, inputs, outputs, energy, ticks, synthesisAllowed,
-                    requiresAdvancement, requiredTier, researchTargets, minField, catalyst, "");
+                    requiresAdvancement, requiredTier, researchTargets, minField, catalyst, "", false);
         }
         public Entry(Category category, Identifier id, Optional<Component> process, List<Resource> consumedChoices, Optional<Resource> produced,
                 List<Matter> inputs, List<Matter> outputs, long energy, int ticks, boolean synthesisAllowed,
                 String requiresAdvancement, int requiredTier, List<String> researchTargets) {
             this(category, id, process, consumedChoices, produced, inputs, outputs, energy, ticks, synthesisAllowed,
-                    requiresAdvancement, requiredTier, researchTargets, 0, "", "");
+                    requiresAdvancement, requiredTier, researchTargets, 0, "", "", false);
         }
         public Entry(Category category, Identifier id, Optional<Component> process, Optional<Resource> consumed, Optional<Resource> produced,
                 List<Matter> inputs, List<Matter> outputs, long energy, int ticks, boolean synthesisAllowed) {
@@ -145,6 +152,9 @@ public final class ChemistryViewer {
             }));
             Stream.of(consumed(), produced).flatMap(Optional::stream).filter(resource -> !resource.fluid() && resource.amount() > 1)
                     .forEach(resource -> notes.add(Component.translatable("gui.rematter.viewer.exact_batch", resource.amount())));
+            if (category == Category.DECOMPOSITION && oreProcessingEligible) {
+                notes.add(Component.translatable("gui.rematter.viewer.ore_processing_note"));
+            }
             notes.add(Component.translatable("gui.rematter.viewer.amount_hint"));
             return notes;
         }
@@ -170,22 +180,23 @@ public final class ChemistryViewer {
             var matter = matter(profile.matter());
             boolean allowedDirect = policy.allowsItem(profile.itemId());
             boolean allowedCanonical = allowedDirect || policy.allowsItem(policy.canonicalTarget(profile.itemId()));
+            boolean oreEligible = dev.latrox.rematter.content.OreProcessing.classify(profile, policy).isPresent();
             if (unifyDecomposition) {
-                var key = new DecomposeGroupKey(profile.itemCount(), matter, profile.decompositionEnergy(), profile.ticks(), allowedCanonical);
+                var key = new DecomposeGroupKey(profile.itemCount(), matter, profile.decompositionEnergy(), profile.ticks(), allowedCanonical, oreEligible);
                 decomposeGroups.computeIfAbsent(key, ignored -> new ArrayList<>()).add(profile);
             } else {
                 var resource = new Resource(false, item, profile.itemCount());
                 List<String> targets = allowedCanonical ? List.of(policy.canonicalTarget(profile.itemId())) : List.of();
                 result.add(new Entry(Category.DECOMPOSITION, recipeId(Category.DECOMPOSITION, "item", item), Optional.empty(),
                         List.of(resource), Optional.empty(), List.of(), matter, profile.decompositionEnergy(), profile.ticks(),
-                        allowedCanonical, "", 1, targets));
+                        allowedCanonical, "", 1, targets, 0, "", "", oreEligible));
             }
             if (allowedDirect) {
                 var resource = new Resource(false, item, profile.itemCount());
                 var synthesis = Category.SYNTHESIS;
                 var req = policy.requirement(profile.itemId());
                 result.add(new Entry(synthesis, recipeId(synthesis, "item", item), Optional.empty(), Optional.empty(),
-                        Optional.of(resource), matter, List.of(), profile.synthesisEnergy(), profile.ticks(), true,
+                        Optional.of(resource), matter(profile.synthesisMatter()), List.of(), profile.synthesisEnergy(), profile.ticks(), true,
                         req.advancement(), req.tier()));
             }
         }
@@ -211,7 +222,7 @@ public final class ChemistryViewer {
                         : List.of();
                 result.add(new Entry(Category.DECOMPOSITION, recipeId(Category.DECOMPOSITION, "item", primaryId), Optional.empty(),
                         choices, Optional.empty(), List.of(), key.outputs(), key.energy(), key.ticks(),
-                        key.synthesisAllowed(), "", 1, targets));
+                        key.synthesisAllowed(), "", 1, targets, 0, "", "", key.oreEligible()));
             }
         }
         for (var profile : registry.fluidProfiles()) {

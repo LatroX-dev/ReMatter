@@ -160,9 +160,9 @@ public final class ThroughputRuntimeGameTests {
     }
     private static MachineBlockEntity generator(GameTestHelper h,Player owner){
         var machine=machine(h,new BlockPos(5,3,5),MachineKind.CRYSTAL_GENERATOR,owner);if(!machine.running())machine.toggleRunning();
-        var fuel=CrystalFuelData.fuel(new ItemStack(ModContent.MATRIX_CRYSTAL.get())).orElseThrow();h.assertTrue(fuel.count()==1&&fuel.energy()==768,"Test must exercise the shipped exact 768 FE base crystal fuel");
+        var fuel=CrystalFuelData.fuel(new ItemStack(ModContent.MATRIX_CRYSTAL.get())).orElseThrow();h.assertTrue(fuel.count()==1&&fuel.energy()==32_000,"Test must exercise the shipped exact 32,000 FE base crystal fuel");
         var mint=CrystalFuelData.fuel(new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.parse("rematter:mint_matrix_crystal")))).orElseThrow();
-        h.assertTrue(mint.energy()==2_816,"Mint Matrix Crystal must carry its differentiated 2,816 FE burn yield");
+        h.assertTrue(mint.energy()==640_000,"Mint Matrix Crystal must carry its differentiated 640,000 FE burn yield");
         machine.setItem(0,new ItemStack(ModContent.MATRIX_CRYSTAL.get()));return machine;
     }
     private static void reload(GameTestHelper h,MachineBlockEntity machine){
@@ -173,20 +173,22 @@ public final class ThroughputRuntimeGameTests {
     private static long remaining(MachineBlockEntity generator){return generator.extensions().view().get("fuelRemaining").getAsLong();}
     private static void generatorReload(GameTestHelper h){
         var gen=generator(h,owner(h));nextTick(h,gen);
-        h.assertTrue(gen.getItem(0).isEmpty()&&gen.energy().getAmountAsLong()==128&&remaining(gen)==640,"First generation step did not debit exactly one crystal");
+        h.assertTrue(gen.getItem(0).isEmpty()&&gen.energy().getAmountAsLong()==256&&remaining(gen)==31_744,"First generation step did not debit exactly one crystal");
         var output=energy(h,gen.getBlockPos(),Direction.EAST);
-        try(var tx=Transaction.openRoot()){h.assertTrue(output.extract(128,tx)==128,"Real generator output simulation failed");}
-        h.assertTrue(gen.energy().getAmountAsLong()==128&&remaining(gen)==640,"Aborted output changed buffer or unburnt energy");
-        reload(h,gen);h.assertTrue(gen.energy().getAmountAsLong()+remaining(gen)==768&&gen.getItem(0).isEmpty(),"Reload duplicated or dropped fuel energy");
-        for(int i=0;i<5;i++)nextTick(h,gen);
-        h.assertTrue(gen.energy().getAmountAsLong()==768&&remaining(gen)==0&&gen.getItem(0).isEmpty(),"One crystal did not produce exactly 768 FE");
+        try(var tx=Transaction.openRoot()){h.assertTrue(output.extract(256,tx)==256,"Real generator output simulation failed");}
+        h.assertTrue(gen.energy().getAmountAsLong()==256&&remaining(gen)==31_744,"Aborted output changed buffer or unburnt energy");
+        reload(h,gen);h.assertTrue(gen.energy().getAmountAsLong()+remaining(gen)==32_000&&gen.getItem(0).isEmpty(),"Reload duplicated or dropped fuel energy");
+        for(int i=0;i<124;i++)nextTick(h,gen);
+        h.assertTrue(gen.energy().getAmountAsLong()==32_000&&remaining(gen)==0&&gen.getItem(0).isEmpty(),"One crystal did not produce exactly 32,000 FE");
         reload(h,gen);for(int i=0;i<3;i++)nextTick(h,gen);
-        h.assertTrue(gen.energy().getAmountAsLong()==768&&remaining(gen)==0,"Completed fuel paid again after reload");
-        h.assertTrue(extract(energy(h,gen.getBlockPos(),Direction.SOUTH),2_048)==768,"Final real output was not the exact one-crystal value");h.succeed();
+        h.assertTrue(gen.energy().getAmountAsLong()==32_000&&remaining(gen)==0,"Completed fuel paid again after reload");
+        long extracted=0;
+        for(int i=0;i<16;i++){extracted+=extract(energy(h,gen.getBlockPos(),Direction.SOUTH),2_048);nextTick(h);}
+        h.assertTrue(extracted==32_000&&gen.energy().getAmountAsLong()==0,"Final real output was not the exact one-crystal value");h.succeed();
     }
     private static void generatorOutput(GameTestHelper h){
         var gen=generator(h,owner(h));int cap=gen.energyCapacity();gen.energy().set(cap);nextTick(h,gen);
-        h.assertTrue(gen.getItem(0).getCount()==1&&remaining(gen)==0,"A full FE buffer consumed a fresh crystal");
+        h.assertTrue(gen.getItem(0).getCount()==1&&remaining(gen)==0&&"energy_full".equals(gen.work().status),"A full FE buffer consumed a fresh crystal");
         var north=energy(h,gen.getBlockPos(),Direction.EAST);var south=energy(h,gen.getBlockPos(),Direction.SOUTH);
         try(var outer=Transaction.openRoot()){
             try(var nested=Transaction.open(outer)){h.assertTrue(north.extract(2_048,nested)==2_048,"Generator nested simulation failed");}
@@ -194,10 +196,13 @@ public final class ThroughputRuntimeGameTests {
             h.assertTrue(north.extract(2_000,outer)==2_000&&south.extract(2_000,outer)==48,"Generator sides did not share one2,048FE output allowance");outer.commit();
         }
         h.assertTrue(extract(energy(h,gen.getBlockPos(),Direction.EAST),2_048)==0,"A third side bypassed the spent output allowance");
-        gen.serverTick();h.assertTrue(gen.getItem(0).isEmpty()&&remaining(gen)==640,"Space did not consume exactly one new crystal");
-        h.assertTrue(gen.energy().getAmountAsLong()==cap-2_048+128,"Generated buffer energy was not exact");
-        h.assertTrue(extract(north,2_048)==0,"Generation reset the same-tick output journal");nextTick(h);
-        h.assertTrue(extract(north,2_048)==2_048,"Generator output budget did not reset next tick");h.succeed();
+        gen.serverTick();h.assertTrue(gen.getItem(0).getCount()==1&&remaining(gen)==0&&"waiting_buffer_room".equals(gen.work().status),"Crystal was cracked prematurely before its full 32,000 FE yield fit in buffer");
+        h.assertTrue(extract(north,2_048)==0,"Waiting generator reset the same-tick output journal");nextTick(h);
+        h.assertTrue(extract(north,2_048)==2_048,"Generator output budget did not reset next tick");
+        gen.energy().set(cap-32_000);
+        gen.serverTick();h.assertTrue(gen.getItem(0).isEmpty()&&remaining(gen)==31_744,"Full-crystal space did not consume exactly one new crystal");
+        h.assertTrue(gen.energy().getAmountAsLong()==cap-32_000+256,"Generated buffer energy was not exact");
+        h.assertTrue(extract(north,2_048)==0,"Generation reset the same-tick output journal");h.succeed();
     }
     private static BlockPos link(GameTestHelper h,BlockPos relative,Player owner){
         var absolute=h.absolutePos(relative);h.getLevel().getChunk(absolute);var block=PrimalContent.ENTANGLED_LINK.get();h.setBlock(relative,block);

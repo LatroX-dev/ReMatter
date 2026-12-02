@@ -81,8 +81,8 @@ class MachineEnergyPolicyTest {
         assertEquals(32_000_000, MachineEnergyPolicy.energyCapacity(MachineKind.TRANSMUTATION_REACTOR, 4));
         assertEquals(8_000_000, MachineEnergyPolicy.baseEnergyCapacity(MachineKind.PRIMAL_REACTOR));
         assertEquals(128_000_000, MachineEnergyPolicy.energyCapacity(MachineKind.PRIMAL_REACTOR, 4));
-        assertEquals(64_000, MachineEnergyPolicy.energyCapacity(MachineKind.CRYSTAL_GENERATOR, 4));
-        assertEquals(512_000, MachineEnergyPolicy.energyCapacity(MachineKind.INDUSTRIAL_CRYSTAL_GENERATOR, 4));
+        assertEquals(640_000, MachineEnergyPolicy.energyCapacity(MachineKind.CRYSTAL_GENERATOR, 4));
+        assertEquals(2_560_000, MachineEnergyPolicy.energyCapacity(MachineKind.INDUSTRIAL_CRYSTAL_GENERATOR, 4));
         assertEquals(512_000, MachineEnergyPolicy.energyCapacity(MachineKind.PRIMAL_CONVERTER, 4));
         for (var unpowered : List.of(MachineKind.DRIVE, MachineKind.TERMINAL, MachineKind.NETWORK_INTERFACE,
                 MachineKind.HAND_PREPARATOR, MachineKind.ENERGY_MATRIX, MachineKind.ENERGY_REACTOR)) {
@@ -180,10 +180,10 @@ class MachineEnergyPolicyTest {
         long dryFullFlux = EnergyReactorRecipes.effectiveOutputPerTick(EnergyReactorRecipes.CRYSTAL_FE_PER_CORE, 2, 0, EnergyReactorRecipes.MAX_FLUX, EnergyReactorRecipes.CoolantTier.NONE);
         long waterFullFlux = EnergyReactorRecipes.effectiveOutputPerTick(EnergyReactorRecipes.CRYSTAL_FE_PER_CORE, 2, 0, EnergyReactorRecipes.MAX_FLUX, EnergyReactorRecipes.CoolantTier.WATER);
         long nitrogenFullFlux = EnergyReactorRecipes.effectiveOutputPerTick(EnergyReactorRecipes.CRYSTAL_FE_PER_CORE, 2, 0, EnergyReactorRecipes.MAX_FLUX, EnergyReactorRecipes.CoolantTier.NITROGEN);
-        assertEquals(4_096L, dryZeroFlux);
-        assertEquals(16_384L, dryFullFlux);
-        assertEquals(19_660L, waterFullFlux);
-        assertEquals(21_299L, nitrogenFullFlux);
+        assertEquals(8_192L, dryZeroFlux);
+        assertEquals(32_768L, dryFullFlux);
+        assertEquals(39_321L, waterFullFlux);
+        assertEquals(42_598L, nitrogenFullFlux);
         assertTrue(nitrogenFullFlux > waterFullFlux && waterFullFlux > dryFullFlux);
         assertEquals(170L, EnergyReactorRecipes.effectiveFuelCost(100L, 2, EnergyReactorRecipes.CoolantTier.WATER));
         assertEquals(160L, EnergyReactorRecipes.effectiveFuelCost(100L, 2, EnergyReactorRecipes.CoolantTier.NITROGEN));
@@ -202,7 +202,7 @@ class MachineEnergyPolicyTest {
     }
 
     @Test void endgameReactorAndPrimalBalancesAreThermodynamicallyClosedWithZeroInfiniteLoops() {
-        // 1. Maximum Energy Reactor fuel efficiency multiplier stays strictly below 2.0x (preserving audit_crystal_fuel.py's <= 50% synthesis floor).
+        // 1. Maximum Energy Reactor fuel efficiency multiplier stays strictly below 2.0x.
         double maxReactorMultiplier = (100.0 + EnergyReactorRecipes.MAX_COIL_BONUS_PERCENT + EnergyReactorRecipes.COOLANT_OUTPUT_BONUS_PERCENT)
                 / (100.0 - EnergyReactorRecipes.COOLANT_FUEL_DISCOUNT_PERCENT);
         assertTrue(maxReactorMultiplier < 2.0, "Max reactor multiplier must stay < 2.0x to prevent crystal synthesis loops, got " + maxReactorMultiplier);
@@ -260,13 +260,13 @@ class MachineEnergyPolicyTest {
 
         // 6. Multi-crystal burner satisfies high FE/t demand without wasting partial crystal energy.
         var burner = new dev.latrox.rematter.content.generation.CrystalBurner();
-        var ember = new dev.latrox.rematter.content.generation.CrystalFuelData.Fuel("rematter:ember_matrix_crystal", 1, 1_408L);
-        var plan = burner.tickMulti(8_192L, ember, 64);
-        assertEquals(6, plan.consumedItems());
-        assertEquals(8_192L, plan.producedEnergy());
-        assertEquals(6 * 1_408L - 8_192L, plan.nextRemaining());
+        var ember = new dev.latrox.rematter.content.generation.CrystalFuelData.Fuel("rematter:ember_matrix_crystal", 1, 128_000L);
+        var plan = burner.tickMulti(300_000L, ember, 64);
+        assertEquals(3, plan.consumedItems());
+        assertEquals(300_000L, plan.producedEnergy());
+        assertEquals(3 * 128_000L - 300_000L, plan.nextRemaining());
         assertTrue(burner.apply(plan));
-        assertEquals(256L, burner.remaining());
+        assertEquals(84_000L, burner.remaining());
     }
 
     @Test void aCatalogueWithAnUnaffordableBatchIsRejectedAtLoad() {

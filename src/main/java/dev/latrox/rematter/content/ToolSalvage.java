@@ -33,7 +33,7 @@ public final class ToolSalvage {
             "running", "repeat", "queued_batches", "selection",
             "target", "target_substance", "target_phase", "network_reserve", "vented_gases", "vented_total",
             "redstone_mode", "redstone_pulse", "sound_volume", "sound_muted",
-            "structure_preview", "industrial_blueprint", "assay",
+            "structure_preview", "industrial_blueprint", "assay", "leaching_mode",
             "items", "power", "tank",
             "extension_id", "identity_checkpoint", "checkpointed_cells",
             "energy_receipt_revision", "partial_energy_debt",

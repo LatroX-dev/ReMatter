@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "item": "minecraft:heart_of_the_sea",
+  "matter": [
+    {
+      "substance": "rematter:astrion",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:prismarine_crystal",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:prismarine_shard",
+      "phase": "solid",
+      "amount": 4000
+    }
+  ],
+  "decomposition_energy": 128000,
+  "synthesis_energy": 512000,
+  "ticks": 600
+}

@@ -58,7 +58,7 @@ A Matrix Crystal takes its hue from the material it is coloured with. Whatever i
 | Crystal | Hex | Coloured with | Stands for | Carried by |
 | --- | --- | --- | --- | --- |
 | Amber | `#e3a94b` | gold dust | preparation | `material_preparator`, `preparation_reactor_controller`, `grinding_unit`, `separation_unit`, `mixing_basin`, `energy_reactor_controller`, `energy_reactor_casing`, `energy_reactor_glass`, `energy_reactor_port` |
-| Copper | `#dc894f` | copper dust | decomposition | `decomposer`, `decomposer_reactor_controller` |
+| Copper | `#dc894f` | copper dust | decomposition | `decomposer`, `decomposer_reactor_controller`, `enrichment_upgrade` |
 | Mint | `#57cddb` | diamond powder | stored matter | `matter_drive`, `matter_terminal`, `cell_transfer_station`, `atmospheric_collector`, `deep_extractor`, `extraction_focus_upgrade`, `matter_cell_256m`, `matter_level_emitter`, `pressurized_canister` |
 | Leaf | `#7dd27f` | emerald dust | synthesis | `material_synthesizer`, `synthesizer_reactor_controller` |
 | Ice | `#d7d1bc` | Silith | analysis | `analyzer`, `spectrometer_lens` |
@@ -230,6 +230,7 @@ The model of an ore stacks three boxes of the full block, like the vanilla grass
 - **View.** Three-quarter view from the upper left, as if the object lay on a table in front of you.
 - **Hue.** An item crafted with a coloured crystal has one flat facet or inlay in exactly the crystal's value.
 - **Source.** New and changed icons use an SVG under `artwork/` rendered by its tool, or a deterministic painter. The original painted PNGs are canonical artwork sources recorded by SHA-256 in `artwork/painted-icon-sources.json`; this closed set is preserved byte for byte until an icon gets a reproducible replacement. The exception concerns provenance only: canvas, outline, colour and shading rules still apply. A new or changed hand-edited PNG without a source cannot be reproduced.
+- **Enrichment Upgrade icon look.** `ENRICHMENT_UPGRADE_LOOK` in `tools/generate_technical_sprites.py` selects `'ore_cluster'` (recommended: 3-shard Copper Matrix Crystal cluster without crossbar bars), `'recovery_crest'`, or `'pick_emblem'` as a one-line change.
 - **References.** Crystals: `amber_matrix_crystal`. Powders: `gold_dust`. Ingots: `rhevon_ingot`. Circuits: `control_circuit`. Upgrades: `speed_upgrade`. Frames: `machine_frame`.
 
 A crystal with a hue is opaque and its body is the hue of the table above. Only the uncoloured Matrix Crystal is clear.

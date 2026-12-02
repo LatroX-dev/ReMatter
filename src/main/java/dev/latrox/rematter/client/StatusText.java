@@ -9,7 +9,7 @@ public final class StatusText {
     /** Unknown future states stay visible as a warning instead of falsely appearing idle. */
     public static UiIcon icon(String status) {
         return switch (status) {
-            case "idle", "ready", "awaiting_request", "paused", "research_paused", "energy_full", "none" -> UiIcon.STATUS_IDLE;
+            case "idle", "ready", "awaiting_request", "paused", "research_paused", "energy_full", "waiting_buffer_room", "none" -> UiIcon.STATUS_IDLE;
             case "working", "grinding", "sieving", "collecting", "dosing", "mixing", "packing", "pressing", "sintering", "cooling", "researching", "generating", "emitting", "cable_limited", "research_energy_debt", "identity_checkpoint" -> UiIcon.STATUS_WORKING;
             case "analyzed", "research_complete", "target_reached" -> UiIcon.STATUS_DONE;
             case "insert_sample", "input", "input_batch", "secondary_input", "tertiary_input", "missing_matter", "missing_primal", "network_reserve", "matter", "energy", "insufficient_energy", "crank", "choose_process", "selection_unavailable", "analysis_needed", "research_payment", "generator_fuel", "network_controlled", "manual_priority", "waiting_inputs", "waiting_worker", "resources_reserved", "redstone_paused", "unformed" -> UiIcon.STATUS_WAITING;

@@ -239,7 +239,7 @@ public final class EnergyCubeScreen extends AbstractContainerScreen<EnergyCubeMe
             ScreenChrome.icon(g, statusIcon, 16, 101, iconTint);
             ScreenChrome.text(g, font, statusText, 34, 105, 164, (menu.locked() || paused) ? UiPalette.WARNING : UiPalette.MUTED);
         }
-        ScreenChrome.text(g, font, Component.translatable("screen.rematter.inventory").getString(), 18, 123, 180, UiPalette.MUTED);
+        ScreenChrome.text(g, font, Component.translatable("screen.rematter.inventory").getString(), 27, 123, 180, UiPalette.MUTED);
     }
 
     @Override public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float partial) {

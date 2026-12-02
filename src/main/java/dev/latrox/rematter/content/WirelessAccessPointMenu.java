@@ -101,7 +101,7 @@ public final class WirelessAccessPointMenu extends AbstractContainerMenu {
             @Override public int getMaxStackSize() { return 1; }
             @Override public boolean isActive() { return !anchorTab && !deviceTab; }
         });
-        addSlot(new Slot(inventory, WirelessAccessPointBlockEntity.SLOT_ANCHOR, 186, 25) {
+        addSlot(new Slot(inventory, WirelessAccessPointBlockEntity.SLOT_ANCHOR, 186, 26) {
             @Override public boolean mayPlace(ItemStack stack) {
                 return WirelessAccessPointBlockEntity.validSlotItem(WirelessAccessPointBlockEntity.SLOT_ANCHOR, stack);
             }
@@ -114,11 +114,11 @@ public final class WirelessAccessPointMenu extends AbstractContainerMenu {
 
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(playerInventory, col + row * 9 + 9, 18 + col * 18, 135 + row * 18));
+                addSlot(new Slot(playerInventory, col + row * 9 + 9, 28 + col * 18, 134 + row * 18));
             }
         }
         for (int col = 0; col < 9; col++) {
-            addSlot(new Slot(playerInventory, col, 18 + col * 18, 193));
+            addSlot(new Slot(playerInventory, col, 28 + col * 18, 192));
         }
     }
 

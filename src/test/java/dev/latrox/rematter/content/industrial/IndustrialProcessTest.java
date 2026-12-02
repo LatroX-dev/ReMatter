@@ -46,11 +46,23 @@ class IndustrialProcessTest {
                 count++;
             }
         }
-        assertEquals(29,count);
+        assertEquals(62,count);
     }
-    @Test void referencePackClosesEveryNewProcessUntilItsOwnAudit(){
+    @Test void referencePackEnablesStandaloneIndustrialAndChemistryProcesses(){
         var registry=ShippedChemistry.load(ShippedChemistry.MAIN_RESOURCES,Path.of("integrations/reforging/datapack"));
-        assertTrue(registry.processes().stream().noneMatch(process->process.minField()>0));
+        var expectedIds=ShippedChemistry.standalone().processes().stream()
+                .map(ProcessRecipe::id)
+                .collect(java.util.stream.Collectors.toCollection(TreeSet::new));
+        var actualIds=registry.processes().stream()
+                .map(ProcessRecipe::id)
+                .collect(java.util.stream.Collectors.toCollection(TreeSet::new));
+        assertEquals(expectedIds,actualIds);
+        assertTrue(registry.recipe(SubstanceId.parse("rematter:quartz_growth")).isPresent());
+        assertTrue(registry.recipe(SubstanceId.parse("rematter:alumina_reduction")).isPresent());
+        assertTrue(registry.recipe(SubstanceId.parse("rematter:clay_synthesis")).isPresent());
+        assertTrue(registry.recipe(SubstanceId.parse("rematter:sulfuric_acid_synthesis")).isPresent());
+        assertTrue(registry.recipe(SubstanceId.parse("rematter:emerald_growth")).isPresent());
+        assertTrue(registry.recipe(SubstanceId.parse("rematter:transmute_astrion")).isPresent());
     }
     @Test void unavailableUsefulProductsAreFilteredWithoutDiscardingBalancedDefinitions(){
         var registry=ShippedChemistry.load(mod->mod.equals("minecraft")||mod.equals("rematter"),ShippedChemistry.MAIN_RESOURCES);

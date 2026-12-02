@@ -113,6 +113,12 @@ class ProcessPresentationTest {
         // Synthesis fluid/item requirements remain intact.
         var water = ProcessPresentation.resolve(registry, MachineKind.SYNTHESIZER, "fluid:minecraft:water", "Water").orElseThrow();
         assertDoesNotThrow(() -> ProcessPresentation.requirements(registry, MachineKind.SYNTHESIZER, water));
+        var netherite = ProcessPresentation.resolve(registry, MachineKind.SYNTHESIZER, "minecraft:netherite_ingot", "Netherite Ingot").orElseThrow();
+        assertEquals(Map.of(
+                SubstanceKey.of("rematter:gold", Phase.SOLID), 4_000L,
+                SubstanceKey.of("rematter:netherium", Phase.SOLID), 4_000L),
+                netherite.inputs());
+        assertNotEquals(registry.profile("minecraft:netherite_ingot").orElseThrow().matter(), netherite.inputs());
 
         // Malformed/synthetic IDs never throw IllegalArgumentException.
         assertTrue(ProcessPresentation.resolve(registry, MachineKind.REACTOR, "primal_manifest:rematter:iron", "Bad").isEmpty());

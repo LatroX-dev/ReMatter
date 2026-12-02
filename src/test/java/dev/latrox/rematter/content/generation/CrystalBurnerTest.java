@@ -55,4 +55,34 @@ class CrystalBurnerTest {
         assertFalse(burner.readable()); assertEquals(tag, burner.save());
         tag.putLong("remaining", 2048); burner.load(tag); assertTrue(burner.readable()); assertEquals(2048, burner.remaining());
     }
+    @Test void freshCrystalWaitsUntilFullYieldFitsWhileMidBurnContinuesAcrossPartialRoom() {
+        var burner = new CrystalBurner();
+        var crystal = new CrystalFuelData.Fuel("rematter:matrix_crystal", 1, 32_000);
+        var tooTight = burner.tick(31_999, 640_000, 256, crystal, 4);
+        assertFalse(tooTight.changesState());
+        assertEquals(0, tooTight.consumedItems());
+        assertEquals(0, tooTight.producedEnergy());
+        assertTrue(burner.apply(tooTight));
+
+        var fits = burner.tick(32_000, 640_000, 256, crystal, 4);
+        assertEquals(1, fits.consumedItems());
+        assertEquals(256, fits.producedEnergy());
+        assertEquals(31_744, fits.nextRemaining());
+        assertTrue(burner.apply(fits));
+
+        var partialMidBurn = burner.tick(100, 640_000, 256, crystal, 3);
+        assertEquals(0, partialMidBurn.consumedItems());
+        assertEquals(100, partialMidBurn.producedEnergy());
+        assertEquals(31_644, partialMidBurn.nextRemaining());
+        assertTrue(burner.apply(partialMidBurn));
+
+        var oversizedBurner = new CrystalBurner();
+        var oversized = new CrystalFuelData.Fuel("rematter:mint_matrix_crystal", 1, 1_000_000);
+        var almostEmpty = oversizedBurner.tick(639_999, 640_000, 256, oversized, 1);
+        assertFalse(almostEmpty.changesState());
+        var completelyEmpty = oversizedBurner.tick(640_000, 640_000, 256, oversized, 1);
+        assertEquals(1, completelyEmpty.consumedItems());
+        assertEquals(256, completelyEmpty.producedEnergy());
+        assertEquals(999_744, completelyEmpty.nextRemaining());
+    }
 }

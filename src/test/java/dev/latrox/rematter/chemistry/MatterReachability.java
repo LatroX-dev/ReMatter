@@ -27,6 +27,10 @@ public final class MatterReachability {
     public record Reachable(Set<String> items, Set<String> fluids, Set<SubstanceKey> matter) {}
 
     public static Reachable from(ChemistryRegistry registry, Set<String> startItems, Set<String> startFluids) {
+        return from(registry, startItems, startFluids, Integer.MAX_VALUE);
+    }
+
+    public static Reachable from(ChemistryRegistry registry, Set<String> startItems, Set<String> startFluids, int maxField) {
         Map<String, Set<String>> tags = tags();
         List<JsonObject> preparations = preparations();
         Set<String> items = new HashSet<>(startItems);
@@ -48,7 +52,9 @@ public final class MatterReachability {
                 }
             }
             for (ProcessRecipe process : registry.processes()) {
-                if (matter.containsAll(process.inputs().keySet())) changed |= matter.addAll(process.outputs().keySet());
+                if (process.minField() <= maxField && matter.containsAll(process.inputs().keySet())) {
+                    changed |= matter.addAll(process.outputs().keySet());
+                }
             }
             for (JsonObject recipe : preparations) {
                 boolean available = SLOTS.stream().filter(recipe::has).allMatch(slot -> {

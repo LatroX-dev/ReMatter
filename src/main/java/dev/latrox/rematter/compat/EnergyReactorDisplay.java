@@ -6,24 +6,40 @@ import dev.latrox.rematter.chemistry.ReservedSubstances;
 import dev.latrox.rematter.chemistry.SubstanceKey;
 import dev.latrox.rematter.client.Quantities;
 import dev.latrox.rematter.content.EnergyReactorRecipes;
-import dev.latrox.rematter.content.ModContent;
+import dev.latrox.rematter.content.generation.CrystalFuelData;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /** Shared EMI/JEI display model for Energy Reactor fuel routes and optional Coolant Overdrive. */
 public record EnergyReactorDisplay(Identifier recipeId, Component title, List<ChemistryViewer.Matter> matterInputs,
-                                   ItemStack itemInput, long fePerCorePerTick, long cooledFePerCorePerTick,
+                                   List<ItemInput> itemInputs, long fePerCorePerTick, long cooledFePerCorePerTick,
                                    boolean coolantEntry, Component consumptionSummary, Component outputSummary, Component note) {
+    public record ItemInput(Item item, int count) {
+        public ItemStack stack() { return new ItemStack(item, count); }
+    }
+
     public EnergyReactorDisplay {
         matterInputs = List.copyOf(matterInputs);
-        itemInput = itemInput == null ? ItemStack.EMPTY : itemInput.copy();
+        itemInputs = List.copyOf(itemInputs);
+    }
+
+    public List<ItemStack> itemInputStacks() {
+        return itemInputs.stream().map(ItemInput::stack).toList();
     }
 
     public static List<EnergyReactorDisplay> entries(ChemistryRegistry registry) {
+        return entries(registry, CrystalFuelData.fuels());
+    }
+
+    public static List<EnergyReactorDisplay> entries(ChemistryRegistry registry, Map<String, CrystalFuelData.Fuel> fuels) {
         var list = new ArrayList<EnergyReactorDisplay>();
         // 1. Matter fuels
         for (var fuel : EnergyReactorRecipes.MATTER_FUELS) {
@@ -35,7 +51,7 @@ public record EnergyReactorDisplay(Identifier recipeId, Component title, List<Ch
             list.add(new EnergyReactorDisplay(
                     Identifier.fromNamespaceAndPath("rematter", "/energy_reactor/matter/" + fuel.id()),
                     Component.translatable("gui.rematter.energy_reactor.fuel." + fuel.id()),
-                    matters, ItemStack.EMPTY, fuel.fePerCorePerTick(), cooledFe, false,
+                    matters, List.of(), fuel.fePerCorePerTick(), cooledFe, false,
                     Component.translatable("gui.rematter.energy_reactor.per_core_tick"),
                     Component.translatable("gui.rematter.energy_reactor.output_rate", Quantities.compact(fuel.fePerCorePerTick()), Quantities.compact(cooledFe)),
                     Component.translatable("gui.rematter.energy_reactor.note_matter")));
@@ -48,17 +64,36 @@ public record EnergyReactorDisplay(Identifier recipeId, Component title, List<Ch
                     Identifier.fromNamespaceAndPath("rematter", "/energy_reactor/primal"),
                     Component.translatable("gui.rematter.energy_reactor.fuel.primal"),
                     List.of(new ChemistryViewer.Matter(primalKey, EnergyReactorRecipes.PRIMAL_UR_PER_CORE_PER_TICK)),
-                    ItemStack.EMPTY, EnergyReactorRecipes.PRIMAL_FE_PER_CORE, cooledFe, false,
+                    List.of(), EnergyReactorRecipes.PRIMAL_FE_PER_CORE, cooledFe, false,
                     Component.translatable("gui.rematter.energy_reactor.per_core_tick"),
                     Component.translatable("gui.rematter.energy_reactor.output_rate", Quantities.compact(EnergyReactorRecipes.PRIMAL_FE_PER_CORE), Quantities.compact(cooledFe)),
                     Component.translatable("gui.rematter.energy_reactor.note_primal")));
         }
-        // 3. Matrix Crystal fuel mode
+        // 3. Matrix Crystal fuel mode (exposes all permitted Matrix Crystal variants)
+        var crystalInputs = new ArrayList<ItemInput>();
+        if (fuels != null && !fuels.isEmpty()) {
+            var sortedFuels = fuels.values().stream()
+                    .sorted(Comparator.comparingLong((CrystalFuelData.Fuel f) -> f.energy() / f.count())
+                            .thenComparing(CrystalFuelData.Fuel::itemId))
+                    .toList();
+            for (var fuel : sortedFuels) {
+                Item item = BuiltInRegistries.ITEM.getValue(Identifier.parse(fuel.itemId()));
+                if (item != Items.AIR) crystalInputs.add(new ItemInput(item, fuel.count()));
+            }
+        } else {
+            var fallbackIds = CrystalFuelData.ALLOWED.stream()
+                    .sorted(Comparator.comparing((String id) -> !id.equals("rematter:matrix_crystal")).thenComparing(id -> id))
+                    .toList();
+            for (String id : fallbackIds) {
+                Item item = BuiltInRegistries.ITEM.getValue(Identifier.parse(id));
+                if (item != Items.AIR) crystalInputs.add(new ItemInput(item, 1));
+            }
+        }
         long cooledCrystal = EnergyReactorRecipes.effectiveOutputPerTick(EnergyReactorRecipes.CRYSTAL_FE_PER_CORE, 1, 0, EnergyReactorRecipes.MAX_FLUX, true);
         list.add(new EnergyReactorDisplay(
                 Identifier.fromNamespaceAndPath("rematter", "/energy_reactor/crystal"),
                 Component.translatable("gui.rematter.energy_reactor.fuel.crystal"),
-                List.of(), new ItemStack(ModContent.MATRIX_CRYSTAL.get()),
+                List.of(), crystalInputs,
                 EnergyReactorRecipes.CRYSTAL_FE_PER_CORE, cooledCrystal, false,
                 Component.translatable("gui.rematter.energy_reactor.crystal_input"),
                 Component.translatable("gui.rematter.energy_reactor.output_rate", Quantities.compact(EnergyReactorRecipes.CRYSTAL_FE_PER_CORE), Quantities.compact(cooledCrystal)),
@@ -73,7 +108,7 @@ public record EnergyReactorDisplay(Identifier recipeId, Component title, List<Ch
                             ? "gui.rematter.energy_reactor.coolant_nitrogen_title"
                             : "gui.rematter.energy_reactor.coolant_water_title"),
                     List.of(new ChemistryViewer.Matter(coolant, EnergyReactorRecipes.COOLANT_PER_CORE_PER_TICK)),
-                    ItemStack.EMPTY, 0L, 0L, true,
+                    List.of(), 0L, 0L, true,
                     Component.translatable("gui.rematter.energy_reactor.per_core_tick"),
                     Component.translatable("gui.rematter.energy_reactor.coolant_bonus",
                             tier.outputBonusPercent(), tier.fuelDiscountPercent()),

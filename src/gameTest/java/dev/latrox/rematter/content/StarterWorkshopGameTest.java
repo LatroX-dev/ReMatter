@@ -50,10 +50,10 @@ final class StarterWorkshopGameTest {
         craft("rematter:hand_preparator", 1);
         var hand = place(MachineKind.HAND_PREPARATOR, new BlockPos(3, 2, 3));
         owner.setPos(hand.getBlockPos().getX() + .5, hand.getBlockPos().getY(), hand.getBlockPos().getZ() + .5);
-        prepare(hand, "silith", 31);
-        prepare(hand, "argil", 30);
-        prepare(hand, "matrix_blend", 24);
-        prepare(hand, "matrix_crystal", 87);
+        prepare(hand, "silith", 12);
+        prepare(hand, "argil", 11);
+        prepare(hand, "matrix_blend", 5);
+        prepare(hand, "matrix_crystal", 14);
         prepare(hand, "ember_matrix_crystal", 1);
         prepare(hand, "gold_dust", 2);
         prepare(hand, "amber_matrix_crystal", 2);
@@ -68,7 +68,7 @@ final class StarterWorkshopGameTest {
         craft("rematter:material_preparator", 1);
         generator = place(MachineKind.CRYSTAL_GENERATOR, bench.east());
         var prep = place(MachineKind.PREPARATOR, bench);
-        refuel(45);
+        refuel(2);
         prepare(prep, "diamond_powder", 1);
         prepare(prep, "emerald_dust", 3);
         prepare(prep, "mint_matrix_crystal", 1);
@@ -86,7 +86,7 @@ final class StarterWorkshopGameTest {
         // Give each processor the generator's output in turn, as a player can by moving the machines.
         var decomposer = place(MachineKind.DECOMPOSER, bench);
         decomposer.setItem(0, take(Items.SAND, 1));
-        refuel(11);
+        refuel(1);
         for (int i = 0; i < 1000 && !decomposer.getItem(0).isEmpty(); i++) tick(decomposer);
         h.assertTrue(decomposer.getItem(0).isEmpty() && drive.matterStore().amount(BuiltinChemistry.SILICA) == 1_000,
                 "Sand did not decompose with starter generator power");
@@ -94,7 +94,7 @@ final class StarterWorkshopGameTest {
                 "Decomposing sand did not unlock glass for its owner");
 
         var synth = place(MachineKind.SYNTHESIZER, bench);
-        refuel(21);
+        refuel(1);
         h.assertTrue(synth.selectRecipe("minecraft:glass") && synth.requestBatch(), "Could not request glass");
         for (int i = 0; i < 1200 && synth.getItem(1).isEmpty(); i++) tick(synth);
         h.assertTrue(ItemStack.matches(new ItemStack(Items.GLASS), synth.getItem(1)) && drive.matterStore().total() == 0,

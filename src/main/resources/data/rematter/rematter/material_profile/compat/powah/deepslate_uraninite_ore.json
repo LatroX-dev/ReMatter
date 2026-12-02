@@ -10,6 +10,6 @@
     }
   ],
   "decomposition_energy": 8000,
-  "synthesis_energy": 16000,
+  "synthesis_energy": 256000,
   "ticks": 200
 }

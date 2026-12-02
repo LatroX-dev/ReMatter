@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "type": "reaction",
+  "inputs": [
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:phosphorus",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:oxygen",
+      "phase": "gas",
+      "amount": 2500
+    }
+  ],
+  "outputs": [
+    {
+      "substance": "rematter:calcium_phosphate",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "energy": 128000,
+  "ticks": 800,
+  "industrial": {
+    "min_field": 4,
+    "requires_known_outputs": true,
+    "product": "rematter:calcium_phosphate"
+  }
+}

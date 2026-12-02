@@ -10,5 +10,12 @@
   ],
   "decomposition_energy": 16000,
   "synthesis_energy": 32000,
-  "ticks": 200
+  "ticks": 200,
+  "synthesis_matter": [
+    {
+      "substance": "rematter:water",
+      "phase": "solid",
+      "amount": 81000
+    }
+  ]
 }

@@ -8,6 +8,7 @@ item_ids:
   - rematter:speed_upgrade
   - rematter:efficiency_upgrade
   - rematter:parallel_upgrade
+  - rematter:enrichment_upgrade
 ---
 # Upgrades
 
@@ -34,5 +35,18 @@ Changing upgrade type or count restarts an unfinished process, and removing Effi
 Each <ItemLink id="rematter:parallel_upgrade" /> permits another concurrent lane, up to four. Height, input room and step capacity may limit useful lanes. Every batch needs complete inputs, output room and its full FE price. All active jobs share one transfer budget; extra lanes do not create extra cable throughput.
 
 <RecipeFor id="rematter:parallel_upgrade" />
+
+## Ore enrichment and chemical leaching
+
+Both the compact **Decomposer** and the **Industrial Decomposer** multiply yields from non-synthesizable metal **raw ores**, **raw blocks**, **metal ore blocks**, **mineral/chemistry/gem ore blocks**, and **Ancient Debris** without adding intermediate ore items. Only the single highest active tier applies per batch (upgrades and chemicals never stack):
+
+- **Enrichment Upgrade (1 slot, chemistry-free):** yields **1.5×** from raw metal ores, mineral/chemistry/gem ore blocks, and Ancient Debris, and **2.5×** from metal ore blocks (**+50% FE**). Works alongside full Speed and Efficiency Upgrades.
+- **Oxygen Oxidation (`250 u O₂` gas):** yields **2×** raw / mineral / gem / debris ore and **3×** metal ore (**+50% FE**) in either Decomposer when Oxygen gas is available in the Matter Network.
+- **HCl Leaching (`250 u HCl` gas, Industrial Field ≥ 4):** yields **2.5×** raw / mineral / gem / debris ore and **4×** metal ore (**+100% FE**), plus trace metal byproducts (and silica) from metal ores. Produce Hydrogen Chloride via **Hydrogen chloride synthesis** from Hydrogen and Chlorine (`Salt electrolysis`).
+- **Sulfuric Acid Leaching (`250 u H₂SO₄` gas, Industrial Field ≥ 8):** yields **3×** raw / mineral / gem / debris ore and **5×** metal ore (**+150% FE**) and richer trace byproducts from metal ores. Produce Sulfuric Acid from Sulfur and Oxygen (`Sulfur dioxide` → `Sulfur trioxide` → `Sulfuric acid synthesis`).
+
+Use the **Leaching** toggle button in the Decomposer screen (`Auto` / `Off` / explicit reagent) to switch between automatic best-tier leaching, pure mechanical enrichment, or locking a specific reagent. Raw storage blocks scale both reagent cost (`2,250 u`) and yields (`9×`) identically to nine individual raw ores.
+
+<RecipeFor id="rematter:enrichment_upgrade" />
 
 Four Efficiency Upgrades save at most 20% below base cost before integer rounding. The absolute policy ceiling remains 25% of the price before savings; hardware adds no discount. Hover the lightning bar to see the live speed multiplier, FE multiplier and expanded buffer capacity.

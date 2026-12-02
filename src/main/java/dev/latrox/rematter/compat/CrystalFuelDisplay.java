@@ -2,6 +2,7 @@ package dev.latrox.rematter.compat;
 
 import dev.latrox.rematter.client.Quantities;
 import dev.latrox.rematter.content.MachineKind;
+import dev.latrox.rematter.content.generation.CrystalBurner;
 import dev.latrox.rematter.content.generation.CrystalFuelData;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -39,7 +40,7 @@ public record CrystalFuelDisplay(MachineKind machine, Identifier itemId, Item fu
     }
 
     public int rate() {
-        return machine == MachineKind.INDUSTRIAL_CRYSTAL_GENERATOR ? 512 : 128;
+        return machine == MachineKind.INDUSTRIAL_CRYSTAL_GENERATOR ? CrystalBurner.INDUSTRIAL_RATE : CrystalBurner.STANDARD_RATE;
     }
 
     public int ticks() {

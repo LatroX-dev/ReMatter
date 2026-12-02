@@ -597,6 +597,8 @@ public final class TerminalRequestScreen extends SubstanceScreenLayer {
                 case MISSING_INPUTS -> tr("status.missing_inputs");
                 case MISSING_MACHINES -> tr("status.missing_machines");
                 case REQUIRES_OPEN_AIR -> Component.translatable("status.rematter.requires_open_air");
+                case REQUIRES_CATALYST -> Component.translatable("status.rematter.requires_catalyst");
+                case REQUIRES_PROBE_TARGET -> Component.translatable("status.rematter.requires_probe_target");
                 case REQUIRES_RESEARCH -> Component.translatable("screen.rematter.lab.step_research");
                 case REQUIRES_PRESSURE -> tr("status.requires_pressure");
                 case REQUIRES_FIELD -> tr("status.requires_field");

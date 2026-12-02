@@ -40,8 +40,9 @@ final class EnergyReactorCategory implements IRecipeCategory<EnergyReactorDispla
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, EnergyReactorDisplay recipe, IFocusGroup focuses) {
         int row = 0;
-        if (!recipe.itemInput().isEmpty()) {
-            builder.addSlot(RecipeIngredientRole.INPUT, 7, 17 + row * 20).add(recipe.itemInput());
+        if (!recipe.itemInputs().isEmpty()) {
+            builder.addSlot(RecipeIngredientRole.INPUT, 7, 17 + row * 20)
+                    .addIngredients(mezz.jei.api.constants.VanillaTypes.ITEM_STACK, recipe.itemInputStacks());
             row++;
         }
         for (var m : recipe.matterInputs()) {
@@ -64,7 +65,7 @@ final class EnergyReactorCategory implements IRecipeCategory<EnergyReactorDispla
         g.text(font, Component.translatable("gui.rematter.viewer.output"), 126, 4, UiPalette.TEXT, false);
 
         int row = 0;
-        if (!recipe.itemInput().isEmpty()) {
+        if (!recipe.itemInputs().isEmpty()) {
             ScreenChrome.slot(g, 6, 16 + row * 20);
             ScreenChrome.text(g, font, recipe.consumptionSummary().getString(), 27, 21 + row * 20, 56, UiPalette.ACCENT_BRIGHT);
             row++;

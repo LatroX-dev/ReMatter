@@ -54,27 +54,36 @@ public final class ConfigurationCardData {
     public record MachineSetup(MachineKind sourceKind, int packedPorts, RedstoneMode redstoneMode,
                                boolean running, boolean repeat, boolean automation, boolean networkJobs,
                                String selection, MachineSettings settings, MachineSoundLevel soundLevel,
-                               @Nullable IndustrialBlueprint blueprint, boolean structurePreview, boolean autoEject) {
+                               @Nullable IndustrialBlueprint blueprint, boolean structurePreview, boolean autoEject,
+                               OreProcessing.LeachingMode leachingMode) {
+        public MachineSetup(MachineKind sourceKind, int packedPorts, RedstoneMode redstoneMode,
+                            boolean running, boolean repeat, boolean automation, boolean networkJobs,
+                            String selection, MachineSettings settings, MachineSoundLevel soundLevel,
+                            @Nullable IndustrialBlueprint blueprint, boolean structurePreview, boolean autoEject) {
+            this(sourceKind, packedPorts, redstoneMode, running, repeat, automation, networkJobs, selection, settings,
+                    soundLevel, blueprint, structurePreview, autoEject, OreProcessing.LeachingMode.AUTO);
+        }
+
         public MachineSetup(MachineKind sourceKind, int packedPorts, RedstoneMode redstoneMode,
                             boolean running, boolean repeat, boolean automation, boolean networkJobs,
                             String selection, MachineSettings settings, MachineSoundLevel soundLevel,
                             @Nullable IndustrialBlueprint blueprint, boolean structurePreview) {
             this(sourceKind, packedPorts, redstoneMode, running, repeat, automation, networkJobs, selection, settings,
-                    soundLevel, blueprint, structurePreview, false);
+                    soundLevel, blueprint, structurePreview, false, OreProcessing.LeachingMode.AUTO);
         }
 
         public MachineSetup(MachineKind sourceKind, int packedPorts, RedstoneMode redstoneMode,
                             boolean running, boolean repeat, boolean automation, boolean networkJobs,
                             String selection, MachineSettings settings) {
             this(sourceKind, packedPorts, redstoneMode, running, repeat, automation, networkJobs, selection, settings,
-                    MachineSoundLevel.HIGH, null, false, false);
+                    MachineSoundLevel.HIGH, null, false, false, OreProcessing.LeachingMode.AUTO);
         }
 
         public MachineSetup(MachineKind sourceKind, int packedPorts, RedstoneMode redstoneMode,
                             boolean running, boolean repeat, boolean automation, boolean networkJobs,
                             String selection, MachineSettings settings, boolean soundMuted) {
             this(sourceKind, packedPorts, redstoneMode, running, repeat, automation, networkJobs, selection, settings,
-                    soundMuted ? MachineSoundLevel.MUTED : MachineSoundLevel.HIGH, null, false, false);
+                    soundMuted ? MachineSoundLevel.MUTED : MachineSoundLevel.HIGH, null, false, false, OreProcessing.LeachingMode.AUTO);
         }
 
         public MachineSetup {
@@ -83,6 +92,7 @@ public final class ConfigurationCardData {
             Objects.requireNonNull(selection);
             Objects.requireNonNull(settings);
             Objects.requireNonNull(soundLevel);
+            leachingMode = Objects.requireNonNullElse(leachingMode, OreProcessing.LeachingMode.AUTO);
             if (blueprint != null && blueprint.kind() != sourceKind) {
                 blueprint = null;
             }
@@ -173,6 +183,9 @@ public final class ConfigurationCardData {
         if (setup.autoEject()) {
             tag.putBoolean("auto_eject", true);
         }
+        if (setup.leachingMode() != OreProcessing.LeachingMode.AUTO) {
+            tag.putString("leaching_mode", setup.leachingMode().id());
+        }
         return new ConfigurationCardData(tag);
     }
 
@@ -248,7 +261,8 @@ public final class ConfigurationCardData {
                     soundLevel,
                     blueprint,
                     raw.getBooleanOr("structure_preview", false),
-                    raw.getBooleanOr("auto_eject", false)));
+                    raw.getBooleanOr("auto_eject", false),
+                    OreProcessing.LeachingMode.load(raw.getStringOr("leaching_mode", "auto"))));
         } catch (RuntimeException invalid) {
             return Optional.empty();
         }

@@ -13,7 +13,7 @@ public final class CatalogWireCodec {
     private static final int MAX_RAW_BYTES = 16_777_216;
     private static final int MAX_RECORDS = ChemistryRegistry.MAX_SYNTHESIS_ENTRIES;
     private static final int MAX_AMOUNTS = 1_024;
-    private static final int VERSION = 12;
+    public static final int VERSION = 13;
 
     private CatalogWireCodec() {}
 
@@ -38,6 +38,9 @@ public final class CatalogWireCodec {
             writeCount(out, registry.profiles().size(), ChemistryRegistry.MAX_MATERIAL_PROFILES);
             for (MaterialProfile value : registry.profiles()) {
                 string(out, value.itemId()); out.writeInt(value.itemCount()); amounts(out, value.matter());
+                boolean customSynth = !value.synthesisMatter().equals(value.matter());
+                out.writeBoolean(customSynth);
+                if (customSynth) amounts(out, value.synthesisMatter());
                 out.writeLong(value.decompositionEnergy()); out.writeLong(value.synthesisEnergy()); out.writeInt(value.ticks());
             }
             writeCount(out, registry.fluidProfiles().size(), ChemistryRegistry.MAX_FLUID_PROFILES);
@@ -112,7 +115,11 @@ public final class CatalogWireCodec {
             }
             int profiles = count(in, ChemistryRegistry.MAX_MATERIAL_PROFILES);
             for (int i = 0; i < profiles; i++) {
-                builder.addProfile(new MaterialProfile(string(in), in.readInt(), amounts(in), in.readLong(), in.readLong(), in.readInt()));
+                String item = string(in);
+                int count = in.readInt();
+                Map<SubstanceKey, Long> matter = amounts(in);
+                Map<SubstanceKey, Long> synthMatter = in.readBoolean() ? amounts(in) : matter;
+                builder.addProfile(new MaterialProfile(item, count, matter, synthMatter, in.readLong(), in.readLong(), in.readInt()));
             }
             int fluids = count(in, ChemistryRegistry.MAX_FLUID_PROFILES);
             for (int i = 0; i < fluids; i++) {

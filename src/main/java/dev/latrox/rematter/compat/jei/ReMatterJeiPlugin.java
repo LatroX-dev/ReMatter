@@ -240,7 +240,7 @@ public final class ReMatterJeiPlugin implements IModPlugin {
         visibleCrystalFuels = dev.latrox.rematter.compat.CrystalFuelDisplay.from(dev.latrox.rematter.network.ClientCrystalFuels.current());
         visibleCrystalFuels.forEach(recipe -> knownCrystalFuels.put(recipe, recipe));
         for (var machine : dev.latrox.rematter.compat.CrystalFuelDisplay.MACHINES) registration.addRecipes(crystalFuelType(machine), forFuelMachine(visibleCrystalFuels, machine));
-        visibleEnergyReactor = EnergyReactorDisplay.entries(ClientChemistry.current());
+        visibleEnergyReactor = EnergyReactorDisplay.entries(ClientChemistry.current(), dev.latrox.rematter.network.ClientCrystalFuels.current());
         visibleEnergyReactor.forEach(recipe -> knownEnergyReactor.put(recipe, recipe));
         registration.addRecipes(energyReactorType(), visibleEnergyReactor);
     }
@@ -256,6 +256,10 @@ public final class ReMatterJeiPlugin implements IModPlugin {
     @Override public void onRuntimeAvailable(IJeiRuntime runtime) {
         if (!enabled()) return;
         this.runtime = runtime;
+        runtime.getIngredientManager().removeIngredientsAtRuntime(
+                mezz.jei.api.constants.VanillaTypes.ITEM_STACK,
+                List.of(new net.minecraft.world.item.ItemStack(ModContent.AUTOMATION_PATTERN.get()),
+                        new net.minecraft.world.item.ItemStack(ModContent.RECOVERED_MATTER.get())));
         SubstanceDetails.installViewer(new SubstanceDetails.Viewer() {
             @Override public boolean available() { return ReMatterJeiPlugin.this.runtime != null; }
             @Override public Optional<Component> recipesKey() { return keyLabel(ReMatterJeiPlugin.this.runtime, true); }
@@ -319,6 +323,7 @@ public final class ReMatterJeiPlugin implements IModPlugin {
             if (!reveal.isEmpty()) manager.unhideRecipes(crystalFuelType(machine), reveal);
         }
         visibleCrystalFuels = desired;
+        refreshEnergyReactor(ClientChemistry.current(), fuels);
     }
 
     private static List<dev.latrox.rematter.compat.CrystalFuelDisplay> forFuelMachine(List<dev.latrox.rematter.compat.CrystalFuelDisplay> recipes, MachineKind machine) {
@@ -381,7 +386,13 @@ public final class ReMatterJeiPlugin implements IModPlugin {
             if (!reveal.isEmpty()) manager.unhideRecipes(type(category), reveal);
         }
         visibleRecipes = desired;
-        var nextReactor = EnergyReactorDisplay.entries(registry);
+        refreshEnergyReactor(registry, dev.latrox.rematter.network.ClientCrystalFuels.current());
+    }
+
+    private void refreshEnergyReactor(ChemistryRegistry registry, Map<String, dev.latrox.rematter.content.generation.CrystalFuelData.Fuel> fuels) {
+        if (runtime == null) return;
+        var manager = runtime.getRecipeManager();
+        var nextReactor = EnergyReactorDisplay.entries(registry, fuels);
         var keptReactor = Set.copyOf(nextReactor);
         manager.hideRecipes(energyReactorType(), visibleEnergyReactor.stream().filter(value -> !keptReactor.contains(value)).toList());
         List<EnergyReactorDisplay> freshReactor = new ArrayList<>();

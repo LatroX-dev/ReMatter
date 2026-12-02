@@ -1,5 +1,7 @@
 package dev.latrox.rematter.guide;
 
+import dev.latrox.rematter.content.MatterLimits;
+import dev.latrox.rematter.content.generation.CrystalBurner;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -46,8 +48,16 @@ public final class ItemGuidance {
         add(items, "network_interface", Role.LINK, "interface");
         add(items, "primal_converter", Role.REACTION, "converter");
         for(var tier:dev.latrox.rematter.energy.EnergyCubeTier.values())add(items,tier.id(),Role.POWER,"energy_cube");
-        items.put("rematter:crystal_generator", new Spec(Role.HEAT, List.of(Hint.of("generator", 768, 2816, 128))));
-        items.put("rematter:industrial_crystal_generator", new Spec(Role.HEAT, List.of(Hint.of("generator", 768, 2816, 512))));
+        items.put("rematter:crystal_generator", new Spec(Role.HEAT, List.of(Hint.of("generator",
+                String.format(Locale.US, "%,d", 32_000),
+                String.format(Locale.US, "%,d", 640_000),
+                String.format(Locale.US, "%,d", CrystalBurner.STANDARD_RATE),
+                String.format(Locale.US, "%,d", MatterLimits.GENERATOR_ENERGY)))));
+        items.put("rematter:industrial_crystal_generator", new Spec(Role.HEAT, List.of(Hint.of("generator",
+                String.format(Locale.US, "%,d", 32_000),
+                String.format(Locale.US, "%,d", 640_000),
+                String.format(Locale.US, "%,d", CrystalBurner.INDUSTRIAL_RATE),
+                String.format(Locale.US, "%,d", MatterLimits.INDUSTRIAL_GENERATOR_ENERGY)))));
         items.put("rematter:matter_cable", cable(128, 4096));
         items.put("rematter:reinforced_matter_cable", cable(1024, 65536));
         items.put("rematter:resonant_matter_cable", cable(8192, 524288));
@@ -75,6 +85,7 @@ public final class ItemGuidance {
         add(items, "parallel_upgrade", Role.POWER, "parallel_upgrade");
         add(items, "pressure_module", Role.SYNTHESIS, "pressure_module");
         add(items, "extraction_focus_upgrade", Role.STORAGE, "extraction_focus_upgrade");
+        add(items, "enrichment_upgrade", Role.BREAKDOWN, "enrichment_upgrade");
         add(items, "mass_compression_upgrade", Role.POWER, "mass_compression_upgrade");
         add(items, "bore_core", Role.STORAGE, "bore_core");
         add(items, "particle_resonator", Role.REACTION, "particle_resonator");

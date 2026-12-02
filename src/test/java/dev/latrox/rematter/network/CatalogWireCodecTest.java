@@ -18,6 +18,8 @@ class CatalogWireCodecTest {
     void completeCatalogueRetainsExactChemistryAndExplicitSynthesisPermissions() throws Exception {
         ChemistryRegistry original = ChemistryFixtures.copyOf(ShippedChemistry.standalone())
                 .addProfile(new MaterialProfile("example:copper_sample", 9, Map.of(BuiltinChemistry.COPPER, 17L), 31, 59, 7))
+                .addProfile(new MaterialProfile("example:asymmetric_alloy", 1,
+                        Map.of(BuiltinChemistry.GOLD, 500L), Map.of(BuiltinChemistry.GOLD, 4_000L), 36_000, 72_000, 200))
                 .addFluidProfile(new FluidProfile("example:molten_copper", 144, Map.of(BuiltinChemistry.COPPER, 1_000L), 1, 2, 3))
                 .build();
         ChemistryRegistry received = CatalogWireCodec.decode(CatalogWireCodec.encode(original));
@@ -92,6 +94,12 @@ class CatalogWireCodecTest {
         assertEquals(java.util.List.copyOf(original.profiles()), java.util.List.copyOf(restored.profiles()));
         assertEquals(original.synthesisPolicy().entries(), restored.synthesisPolicy().entries());
         assertTrue(restored.profile("example:material_1999").isPresent());
+    }
+
+    @Test
+    void syncProtocolTracksWireCodecVersion() {
+        assertEquals(Integer.toString(CatalogWireCodec.VERSION), CatalogSync.PROTOCOL);
+        assertTrue(CatalogWireCodec.VERSION >= 13);
     }
 
     private static byte[] ints(int... values) throws Exception {

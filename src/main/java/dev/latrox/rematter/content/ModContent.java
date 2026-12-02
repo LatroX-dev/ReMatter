@@ -203,6 +203,7 @@ public final class ModContent {
     public static final DeferredItem<Item> PARALLEL_UPGRADE = ITEMS.registerSimpleItem("parallel_upgrade", p -> p.stacksTo(3));
     public static final DeferredItem<Item> PRESSURE_MODULE = ITEMS.registerSimpleItem("pressure_module", p -> p.stacksTo(1));
     public static final DeferredItem<Item> EXTRACTION_FOCUS_UPGRADE = ITEMS.registerSimpleItem("extraction_focus_upgrade", p -> p.stacksTo(1));
+    public static final DeferredItem<Item> ENRICHMENT_UPGRADE = ITEMS.registerSimpleItem("enrichment_upgrade", p -> p.stacksTo(1));
     public static final DeferredItem<Item> MASS_COMPRESSION_UPGRADE = ITEMS.registerSimpleItem("mass_compression_upgrade", p -> p.stacksTo(1));
     public static final DeferredItem<Item> DIMENSIONAL_CARD = ITEMS.registerSimpleItem("dimensional_card", p -> p.stacksTo(1));
     public static final DeferredItem<Item> ANCHOR_UPGRADE = ITEMS.registerSimpleItem("anchor_upgrade", p -> p.stacksTo(1));
@@ -360,6 +361,7 @@ public final class ModContent {
                         output.accept(PARALLEL_UPGRADE.get());
                         output.accept(PRESSURE_MODULE.get());
                         output.accept(EXTRACTION_FOCUS_UPGRADE.get());
+                        output.accept(ENRICHMENT_UPGRADE.get());
                         output.accept(MASS_COMPRESSION_UPGRADE.get());
                         output.accept(DIMENSIONAL_CARD.get());
                         output.accept(ANCHOR_UPGRADE.get());

@@ -4,6 +4,7 @@ import com.mojang.datafixers.util.Either;
 import dev.latrox.rematter.ReMatter;
 import dev.latrox.rematter.chemistry.ReservedSubstances;
 import dev.latrox.rematter.content.ToolSalvage;
+import dev.latrox.rematter.content.generation.CrystalBurner;
 import dev.latrox.rematter.guide.ItemGuidance;
 import dev.latrox.rematter.network.ClientChemistry;
 import dev.latrox.rematter.primal.PrimalContent;
@@ -34,11 +35,13 @@ public final class ItemGuidanceTooltips {
                         : Component.translatable("tooltip.rematter.crystal_fuel.yield_batch",
                                 Quantities.number(fuel.count()), Quantities.number(fuel.energy()));
                 event.getToolTip().add(yieldLine.copy().withStyle(ChatFormatting.GOLD));
-                long standardTicks = (fuel.energy() + 127L) / 128L;
-                long industrialTicks = (fuel.energy() + 511L) / 512L;
+                long standardRate = CrystalBurner.STANDARD_RATE;
+                long industrialRate = CrystalBurner.INDUSTRIAL_RATE;
+                long standardTicks = (fuel.energy() + standardRate - 1L) / standardRate;
+                long industrialTicks = (fuel.energy() + industrialRate - 1L) / industrialRate;
                 event.getToolTip().add(Component.translatable("tooltip.rematter.crystal_fuel.rates",
-                        Quantities.number(128), Quantities.number(standardTicks),
-                        Quantities.number(512), Quantities.number(industrialTicks)).withStyle(ChatFormatting.DARK_GRAY));
+                        Quantities.number(standardRate), Quantities.number(standardTicks),
+                        Quantities.number(industrialRate), Quantities.number(industrialTicks)).withStyle(ChatFormatting.DARK_GRAY));
             });
         }
         ItemGuidance.forItem(item).ifPresent(spec -> {

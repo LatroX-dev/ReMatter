@@ -90,11 +90,11 @@ public final class EnergyCubeMenu extends AbstractContainerMenu {
 
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 9; column++) {
-                addSlot(new Slot(playerInventory, column + row * 9 + 9, 18 + column * 18, 135 + row * 18));
+                addSlot(new Slot(playerInventory, column + row * 9 + 9, 28 + column * 18, 134 + row * 18));
             }
         }
         for (int column = 0; column < 9; column++) {
-            addSlot(new Slot(playerInventory, column, 18 + column * 18, 193));
+            addSlot(new Slot(playerInventory, column, 28 + column * 18, 192));
         }
         securityMode.set(cube != null ? cube.securityMode().ordinal() : SecurityMode.PUBLIC.ordinal());
         addDataSlot(securityMode);

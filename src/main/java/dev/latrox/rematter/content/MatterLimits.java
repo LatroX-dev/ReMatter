@@ -15,8 +15,8 @@ public final class MatterLimits {
     public static final int INDUSTRIAL_MACHINE_ENERGY = 512_000;
     public static final int TRANSMUTATION_REACTOR_ENERGY = 2_000_000;
     public static final int PRIMAL_REACTOR_ENERGY = 8_000_000;
-    public static final int GENERATOR_ENERGY = 64_000;
-    public static final int INDUSTRIAL_GENERATOR_ENERGY = 512_000;
+    public static final int GENERATOR_ENERGY = 640_000;
+    public static final int INDUSTRIAL_GENERATOR_ENERGY = 2_560_000;
     public static final int CONVERTER_ENERGY = 512_000;
     public static final int MAX_MACHINE_ENERGY = 128_000_000;
     public static final int MACHINE_FLUID = 16_000;

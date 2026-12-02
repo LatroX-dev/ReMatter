@@ -41,7 +41,8 @@ public final class ChemistryRegistry {
         var product=recipe.product();
         for(var entry:synthesisPolicy.entries().entrySet()){
             var profile=profiles.get(entry.getKey());
-            if(profile!=null&&profile.matter().keySet().stream().anyMatch(key->key.id().equals(product)))return true;
+            if(profile!=null&&(profile.matter().keySet().stream().anyMatch(key->key.id().equals(product))
+                    || profile.synthesisMatter().keySet().stream().anyMatch(key->key.id().equals(product))))return true;
             var fluid=fluidProfiles.get(entry.getKey());
             if(fluid!=null&&fluid.matter().keySet().stream().anyMatch(key->key.id().equals(product)))return true;
             if(entry.getValue()==SynthesisCategory.GAS&&entry.getKey().equals(product.toString()))return true;
@@ -130,6 +131,7 @@ public final class ChemistryRegistry {
         for (MaterialProfile profile : profiles.values()) {
             if (ReservedSubstances.primalItem(profile.itemId())) throw new IllegalArgumentException("Primal items have no ordinary material profile: " + profile.itemId());
             elementAmounts(profile.matter());
+            elementAmounts(profile.synthesisMatter());
         }
         for (FluidProfile profile : fluidProfiles.values()) {
             elementAmounts(profile.matter());

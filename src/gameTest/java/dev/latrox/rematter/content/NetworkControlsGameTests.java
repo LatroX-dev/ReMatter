@@ -303,11 +303,45 @@ public final class NetworkControlsGameTests {
         h.assertTrue(localPrimal.readable() && localPrimal.amount() < 5_000L,
                 "Local Slot 12 Primal Cell must be consumed, remaining=" + localPrimal.amount());
 
+        // 5. Nearly full reactor buffer (cap - 1) must pause PRIMAL and MATTER without burning fuel or coolant
+        long cap = IndustrialStructure.inspect(ctrl).performance().reactorCapacity();
+        ctrl.extensions().setReactorEnergyForTest(cap - 1L);
+        long primalBefore = PrimalCells.view(ctrl.getItem(12)).amount();
+        for (int i = 0; i < 3; i++) ctrl.serverTick();
+        h.assertTrue("waiting_buffer_room".equals(ctrl.work().status),
+                "Expected waiting_buffer_room in PRIMAL mode at cap-1, got " + ctrl.work().status);
+        h.assertTrue(PrimalCells.view(ctrl.getItem(12)).amount() == primalBefore,
+                "PRIMAL at cap-1 must consume zero fuel");
+        h.assertTrue(ctrl.extensions().reactorEnergy() == cap - 1L,
+                "PRIMAL at cap-1 must preserve reactorEnergy");
+
+        h.assertTrue(ctrl.extensions().action(owner, new dev.latrox.rematter.network.MachineActionPayload(
+                0, dev.latrox.rematter.network.MachineActionPayload.Action.SET_REACTOR_FUEL_MODE, FuelMode.MATTER.id(), 0)),
+                "Switch back to MATTER for cap-1 check");
+        h.assertTrue(ctrl.extensions().action(owner, new dev.latrox.rematter.network.MachineActionPayload(
+                0, dev.latrox.rematter.network.MachineActionPayload.Action.SET_REACTOR_COOLANT_MODE, CoolantMode.WATER.id(), 0)),
+                "Enable WATER coolant for cap-1 check");
+        long liBefore = drive.matterNetwork(true).inventory().amount(lithium);
+        long h2Before = drive.matterNetwork(true).inventory().amount(hydrogen);
+        long waterBefore = drive.matterNetwork(true).inventory().amount(water);
+        for (int i = 0; i < 3; i++) ctrl.serverTick();
+        h.assertTrue("waiting_buffer_room".equals(ctrl.work().status),
+                "Expected waiting_buffer_room in MATTER mode at cap-1, got " + ctrl.work().status);
+        h.assertTrue(drive.matterNetwork(true).inventory().amount(lithium) == liBefore
+                        && drive.matterNetwork(true).inventory().amount(hydrogen) == h2Before
+                        && drive.matterNetwork(true).inventory().amount(water) == waterBefore,
+                "MATTER at cap-1 must consume zero Lithium, Hydrogen, or Water coolant");
+        h.assertTrue(ctrl.extensions().reactorEnergy() == cap - 1L,
+                "MATTER at cap-1 must preserve reactorEnergy");
+
         // Verify EMI/JEI EnergyReactorDisplay exposes all 7 entries (3 Matter fuels + Primal + Crystal + 2 Coolants)
         var displays = dev.latrox.rematter.compat.EnergyReactorDisplay.entries(ReMatter.chemistry());
         h.assertTrue(displays.size() == 7, "Expected 7 EnergyReactorDisplay entries, got " + displays.size());
         h.assertTrue(displays.stream().filter(dev.latrox.rematter.compat.EnergyReactorDisplay::coolantEntry).count() == 2L,
                 "Expected 2 coolant EnergyReactorDisplay entries");
+        var crystalEntry = displays.stream().filter(d -> d.recipeId().getPath().equals("/energy_reactor/crystal")).findFirst().orElseThrow();
+        h.assertTrue(crystalEntry.itemInputs().size() == 9,
+                "Expected all 9 Matrix Crystal fuels in EnergyReactorDisplay, got " + crystalEntry.itemInputs().size());
 
         // Clean up global reserves for this owner
         reserves.set(owner.getUUID(), new StockKey("rematter:uranium", "solid"), 0L);

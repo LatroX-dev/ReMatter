@@ -3,6 +3,7 @@
   "name": "Echo",
   "items": [
     "jaopca:storage_blocks.echo",
+    "minecraft:echo_shard",
     "occultism:echo_dust"
   ],
   "substances": [
@@ -11,7 +12,7 @@
       "phase": "solid"
     }
   ],
-  "derive": false,
+  "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 0,
   "requires_dimension": ""

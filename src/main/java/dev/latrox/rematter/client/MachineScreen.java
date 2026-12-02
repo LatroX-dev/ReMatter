@@ -34,7 +34,7 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
     private final Set<String> phaseFilter=new HashSet<>();
     private EditBox search;
     private DarkButton labGoalTab;
-    private DarkButton machineTab,devicesTab,monitorTab,researchTab,upgradesTab,anchorTab,settingsTab,returnBtn,canisterDrain,terminalRequest,reservesBtn,consolidateCells,choose,primary,repeat,pause,cancel,buildHint;
+    private DarkButton machineTab,devicesTab,monitorTab,researchTab,upgradesTab,anchorTab,settingsTab,returnBtn,canisterDrain,terminalRequest,reservesBtn,consolidateCells,choose,primary,repeat,pause,cancel,buildHint,leachingBtn;
     private MachineSettingsPanel settingsPanel;
     private ResearchPanel researchPanel;
     private PrimalConverterPanel converterPanel;
@@ -149,6 +149,7 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
         pause=addRenderableWidget(DarkButton.icon(UiIcon.PAUSE,tr("pause"),tr("pause_hint"),leftPos+108,topPos+101,18,18,b->send(2)));
         cancel=addRenderableWidget(DarkButton.icon(UiIcon.CANCEL,tr("cancel_job"),tr("cancel_job_hint"),leftPos+130,topPos+101,18,18,b->send(MachineMenu.CANCEL_JOB)));
         buildHint=button(ui("missing_part"),tr("locate_part_hint"),24,101,138,b->{if(menu.structurePreviewEnabled())ClientStructureHints.clear();send(MachineMenu.TOGGLE_STRUCTURE_PREVIEW);});
+        leachingBtn=addRenderableWidget(DarkButton.labelIcon(UiIcon.GAS,tr("leaching_mode.auto"),tr("leaching_mode_hint"),leftPos+108,topPos+101,100,18,b->cycleLeachingMode()));
         returnBtn=addRenderableWidget(DarkButton.icon(UiIcon.BACK,tr("terminal.return"),tr("terminal.return_hint"),leftPos+W-24,topPos+1,16,16,b->send(MachineMenu.RETURN_TO_TERMINAL)));
         stockRows.clear();for(int i=0;i<8;i++){var row=new StockRow();stockRows.add(addRenderableWidget(row));}
         deviceRows.clear();for(int i=0;i<5;i++){var row=new DeviceRow();deviceRows.add(row);addRenderableWidget(row.open);addRenderableWidget(row.queue);addRenderableWidget(row.cancel);}
@@ -192,7 +193,7 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
     }
     private void refresh(){
         if(search==null)return;var s=menu.snapshot();boolean ready=s.containerId()==menu.containerId;
-        for(var control:List.of(machineTab,devicesTab,monitorTab,researchTab,upgradesTab,anchorTab,settingsTab,returnBtn,canisterDrain,terminalRequest,reservesBtn,consolidateCells,choose,primary,repeat,pause,cancel,buildHint))control.setAccent(machineAccent(menu.kind()));
+        for(var control:List.of(machineTab,devicesTab,monitorTab,researchTab,upgradesTab,anchorTab,settingsTab,returnBtn,canisterDrain,terminalRequest,reservesBtn,consolidateCells,choose,primary,repeat,pause,cancel,buildHint,leachingBtn))control.setAccent(machineAccent(menu.kind()));
 
         var labGoal = PinnedLabGoal.current();
         labGoalTab.visible = ready && labGoal != null && (menu.kind() == MachineKind.DRIVE || menu.kind() == MachineKind.REACTOR);
@@ -268,7 +269,9 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
         if(selectable&&valid){primary.setMessage(ui(s.queuedBatches()>0?"add_one":"make_one"));primary.setIcon(s.queuedBatches()>0?UiIcon.QUEUE_ADD:UiIcon.MAKE_ONE);primary.active=!s.repeat()&&s.queuedBatches()<64;primary.setTooltip(Tooltip.create(primary.getMessage().copy().append("\n").append(tr(s.queuedBatches()>0?"add_batch_hint":"start_once_hint"))));}
         if(menu.kind().generator()){primary.visible=main();primary.active=main();primary.setMessage(tr(s.running()?"pause":"start"));primary.setIcon(s.running()?UiIcon.PAUSE:UiIcon.START);}
         if(s.status().equals("requires_research")||s.status().equals("requires_field")||s.status().equals("requires_catalyst")||s.status().equals("requires_seed"))primary.active=repeat.active=false;
-        primary.setWidth(s.networkJobs()||handPreparator()||menu.kind().generator()?138:58);
+        int fullW=hasRightRailSlots()?162:184;
+        primary.setWidth(s.networkJobs()||handPreparator()||menu.kind().generator()?fullW:58);
+        buildHint.setWidth(fullW);
         buildHint.visible=process&&industrial()&&!s.structure().formed()&&menu.structureHint().present();
         buildHint.active=buildHint.visible;
         if(buildHint.visible){
@@ -279,6 +282,25 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
             buildHint.setMessage(tr("missing_parts_toggle",hintCount,tr(previewOn?"on":"off")));
             buildHint.setTooltip(Tooltip.create(lines(structureHintDetails(menu.structureHint(),previewOn))));
             primary.visible=repeat.visible=pause.visible=cancel.visible=false;
+        }
+        boolean showLeaching=process&&menu.kind().decomposition()&&!s.networkJobs()&&!buildHint.visible;
+        leachingBtn.visible=leachingBtn.active=showLeaching;
+        if(showLeaching){
+            int lx=cancel.visible?108:86;
+            leachingBtn.setX(leftPos+lx);
+            leachingBtn.setWidth(208-lx);
+            var mode=OreProcessing.LeachingMode.load(extraString("leachingMode")).clamp(industrial());
+            leachingBtn.setIcon(mode==OreProcessing.LeachingMode.OFF?UiIcon.SLOT_UPGRADE:UiIcon.GAS);
+            leachingBtn.setMessage(Component.translatable("screen.rematter.leaching_mode."+mode.id()));
+            leachingBtn.setSelected(mode!=OreProcessing.LeachingMode.OFF);
+            var tip=new ArrayList<Component>();
+            tip.add(tr("leaching_mode_detail",Component.translatable("screen.rematter.leaching_mode."+mode.id())));
+            String tierId=extraString("activeOreTier");
+            if(!tierId.isEmpty())tip.add(tr("leaching_mode_active",tr("leaching_tier."+tierId)));
+            else if(extraFlag("enrichmentInstalled"))tip.add(ui("upgrade_enrichment_active"));
+            tip.add(tr("leaching_mode_hint"));
+            tip.add(tr("leaching_mode_tiers"));
+            leachingBtn.setTooltip(Tooltip.create(lines(tip)));
         }
         for(var row:stockRows)row.visible=row.active=false;
         stockScroll.setVisibleRows(stockCount());
@@ -336,7 +358,7 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
                 int fill=(int)Math.clamp(52L*menu.progress().energy()/cap,0,52);
                 g.fill(leftPos+10,topPos+73-fill,leftPos+18,topPos+73,menu.progress().energy()==0?WARNING:accent());
             }
-            if(!menu.kind().generator())arrow(g,leftPos+92,topPos+48);
+            if(!menu.kind().generator())arrow(g,leftPos+arrowX(),topPos+arrowY(menu.snapshot().preview()));
         }
         if(upgrades()){
             ScreenChrome.inset(g,leftPos+8,topPos+20,200,20);
@@ -352,10 +374,10 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
             }
         }
         if(anchor()){
-            ChunkMapWidget.draw(g,leftPos+10,topPos+22,4,ClientChunkMaps.forContainer(menu.containerId),extraFlag("anchorActive"),accent());
-            ScreenChrome.inset(g,leftPos+98,topPos+22,110,24);
-            ScreenChrome.inset(g,leftPos+98,topPos+49,110,57);
-            ScreenChrome.inset(g,leftPos+10,topPos+108,198,12);
+            ChunkMapWidget.draw(g,leftPos+8,topPos+22,4,ClientChunkMaps.forContainer(menu.containerId),extraFlag("anchorActive"),accent());
+            ScreenChrome.inset(g,leftPos+96,topPos+22,112,24);
+            ScreenChrome.inset(g,leftPos+96,topPos+49,112,57);
+            ScreenChrome.inset(g,leftPos+8,topPos+108,200,12);
         }
         for(int i=0;i<menu.slots.size();i++){
             var slot=menu.slots.get(i);if(!slot.isActive())continue;
@@ -378,7 +400,7 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
             case 1 -> UiIcon.SLOT_OUTPUT;
             case 2 -> UiIcon.SLOT_SPEED;
             case 3 -> UiIcon.SLOT_MIX; case 4 -> UiIcon.SLOT_ADDITIVE;
-            case 10 -> UiIcon.SLOT_EFFICIENCY; case 11 -> !industrial()&&menu.kind().synthesis()?UiIcon.SLOT_PRESSURE:UiIcon.SLOT_PARALLEL;
+            case 10 -> UiIcon.SLOT_EFFICIENCY; case 11 -> !industrial()&&menu.kind().synthesis()?UiIcon.SLOT_PRESSURE:menu.kind()==MachineKind.DECOMPOSER?UiIcon.SLOT_UPGRADE:UiIcon.SLOT_PARALLEL;
             case 12 -> UiIcon.SLOT_PRIMAL_CELL;
             case 13 -> menu.kind()==MachineKind.PRIMAL_REACTOR?UiIcon.PRIMAL:UiIcon.SLOT_LENS;
             case 14 -> UiIcon.SLOT_UPGRADE;
@@ -414,7 +436,7 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
             return;
         }
         if(researching())return;
-        if(!terminal()||anchor())g.text(font,tr("inventory"),18,123,MUTED,false);
+        if(!terminal()||anchor())g.text(font,tr("inventory"),MachineMenu.PLAYER_SLOTS_X-1,123,MUTED,false);
         if(upgrades()){drawUpgrades(g);return;}
         if(anchor()){drawAnchor(g);return;}
         if(machines()){drawDevices(g);return;}
@@ -422,43 +444,45 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
         if(passive()){drawStorage(g);return;}
         if(converter()||matrix()||reactor())return;
         if(menu.kind().generator()){
-            ScreenChrome.icon(g,UiIcon.ENERGY,22,62,accent());text(g,ui("generator_rate",extraNumber("generationRate")).getString(),38,66,150,accent());
-            text(g,Quantities.energy(Quantities.compact(menu.progress().energy())+" / "+Quantities.compact(menu.progress().energyCapacity())).getString(),38,78,150,TEXT);
-            ScreenChrome.icon(g,UiIcon.FUEL,22,86,MUTED);text(g,ui("generator_remaining",extraNumber("fuelRemaining")).getString(),38,90,150,MUTED);return;
+            ScreenChrome.inset(g,50,22,158,70);
+            ScreenChrome.icon(g,UiIcon.ENERGY,56,25,accent());text(g,ui("generator_rate",extraNumber("generationRate")).getString(),74,29,128,accent());
+            text(g,Quantities.energy(Quantities.compact(menu.progress().energy())+" / "+Quantities.compact(menu.progress().energyCapacity())).getString(),58,50,144,TEXT);
+            ScreenChrome.icon(g,UiIcon.FUEL,56,67,MUTED);text(g,ui("generator_remaining",extraNumber("fuelRemaining")).getString(),74,71,128,MUTED);return;
         }
         var s=menu.snapshot();var p=s.preview();
-        if(!menu.inputRole())chips(g,p.inputs(),24,38);
-        if(!menu.slots.get(1).isActive())chips(g,p.outputs(),132,38);
+        if(!menu.inputRole())chips(g,p.inputs(),24,chipsY(p.inputs()));
+        else if(menu.kind().decomposition()&&!p.inputs().isEmpty())chips(g,p.inputs(),inputChipsX(),chipsY(p.inputs()));
+        if(!menu.slots.get(1).isActive())chips(g,p.outputs(),outputChipsX(),chipsY(p.outputs()));
         if(menu.kind()==MachineKind.ANALYZER)text(g,tr("sample_kept").getString(),24,64,90,MUTED);
         if(menu.kind()==MachineKind.PRIMAL_REACTOR){
             int stab=(int)extraNumber("primalStability");
             int maxStab=(int)extraNumber("primalMaxStability");
-            ScreenChrome.inset(g,132,58,54,15);
+            int ox=outputChipsX();
+            ScreenChrome.inset(g,ox,61,54,13);
             int inner=50;
             int fill=Math.clamp(stab*inner/PrimalReactorRecipes.MAX_STABILITY,0,inner);
             int capX=Math.clamp(maxStab*inner/PrimalReactorRecipes.MAX_STABILITY,0,inner);
-            if(fill>0)g.fill(134,68,134+fill,71,PRIMAL);
-            if(capX>0&&capX<inner)g.fill(134+capX,68,135+capX,71,WARNING);
-            String stLabel=(stab/10)+"%";
-            text(g,tr("primal.stability_short",stab/10).getString(),134,59,50,maxStab>0?PRIMAL_LIGHT:WARNING);
+            if(fill>0)g.fill(ox+2,70,ox+2+fill,72,PRIMAL);
+            if(capX>0&&capX<inner)g.fill(ox+2+capX,70,ox+3+capX,72,WARNING);
+            text(g,tr("primal.stability_short",stab/10).getString(),ox+2,62,50,maxStab>0?PRIMAL_LIGHT:WARNING);
         }
         ItemStack preview=outputIcon(p);
         if(!preview.isEmpty()){
-            ScreenChrome.inset(g,170,38,18,18);g.fakeItem(preview,171,39);ScreenChrome.icon(g,UiIcon.PREVIEW,171,57,MUTED);
+            ScreenChrome.inset(g,170,42,18,18);g.fakeItem(preview,171,43);ScreenChrome.icon(g,UiIcon.PREVIEW,171,59,MUTED);
         }
         int lineMaxW=hasRightRailSlots()?164:184;
-        ScreenChrome.icon(g,handPreparator()?UiIcon.CRANK:UiIcon.ENERGY,22,75,MUTED);
+        ScreenChrome.icon(g,handPreparator()?UiIcon.CRANK:UiIcon.ENERGY,22,74,MUTED);
         String energy=handPreparator()?tr("hand_powered").getString():Quantities.energy(Quantities.compact(p.id().isEmpty()?menu.progress().energy():p.energy())).getString();
-        text(g,energy,38,79,Math.min(110,lineMaxW-16),MUTED);
+        text(g,energy,38,78,Math.min(110,lineMaxW-16),MUTED);
         if(!handPreparator()&&!p.id().isEmpty()) {
             int xx=40+Math.min(110,font.width(energy));
             int rem=22+lineMaxW-xx-16;
-            if(rem>=22){ScreenChrome.icon(g,UiIcon.TIME,xx,75,MUTED);text(g,Quantities.seconds(p.ticks()),xx+16,79,rem,MUTED);}
+            if(rem>=22){ScreenChrome.icon(g,UiIcon.TIME,xx,74,MUTED);text(g,Quantities.seconds(p.ticks()),xx+16,78,rem,MUTED);}
         }
         String status=statusText().getString();
         if(s.queuedBatches()>0)status+=" · "+s.queuedBatches()+" "+ui("queued").getString();else if(s.repeat())status+=" · "+ui("repeating").getString();
         int color=working(s.status())?accent():List.of("ready","idle","analyzed","analysis_complete","awaiting_request","paused").contains(s.status())?MUTED:WARNING;
-        ScreenChrome.icon(g,StatusText.icon(s.status(),menu.kind()),22,87,-1);text(g,status,38,91,lineMaxW-16,color);
+        ScreenChrome.icon(g,StatusText.icon(s.status(),menu.kind()),22,85,-1);text(g,status,38,89,lineMaxW-16,color);
     }
     private boolean hasThirdUpgradeSlot(){return menu.slots.get(MachineCellAccess.PARALLEL_SLOT).isActive();}
     private boolean hasFourthUpgradeSlot(){return menu.slots.get(MachineCellAccess.MASS_COMPRESSION_SLOT).isActive();}
@@ -489,6 +513,10 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
                 int focus=menu.slots.get(MachineCellAccess.PARALLEL_SLOT).getItem().is(ModContent.EXTRACTION_FOCUS_UPGRADE.get())?1:0;
                 text(g,Component.translatable("item.rematter.extraction_focus_upgrade").getString()+" ("+focus+"/1)",35,63,168,TEXT);
                 text(g,ui(focus>0?"upgrade_focus_active":"upgrade_focus_inactive").getString(),35,73,168,focus>0?accent():MUTED);
+            }else if(menu.kind()==MachineKind.DECOMPOSER){
+                int rec=menu.slots.get(MachineCellAccess.PARALLEL_SLOT).getItem().is(ModContent.ENRICHMENT_UPGRADE.get())?1:0;
+                text(g,Component.translatable("item.rematter.enrichment_upgrade").getString()+" ("+rec+"/1)",35,63,168,TEXT);
+                text(g,ui(rec>0?"upgrade_enrichment_active":"upgrade_enrichment_inactive").getString(),35,73,168,rec>0?accent():MUTED);
             }else{
                 int press=menu.slots.get(MachineCellAccess.PARALLEL_SLOT).getItem().is(ModContent.PRESSURE_MODULE.get())?1:0;
                 text(g,Component.translatable("item.rematter.pressure_module").getString()+" ("+press+"/1)",35,63,168,TEXT);
@@ -496,9 +524,15 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
             }
         }
         if(fourth){
-            int comp=menu.slots.get(MachineCellAccess.MASS_COMPRESSION_SLOT).getItem().is(ModContent.MASS_COMPRESSION_UPGRADE.get())?1:0;
-            text(g,Component.translatable("item.rematter.mass_compression_upgrade").getString()+" ("+comp+"/1)",35,84,168,TEXT);
-            text(g,ui(comp>0?"upgrade_compression_active":"upgrade_compression_inactive").getString(),35,93,168,comp>0?accent():MUTED);
+            if(menu.kind()==MachineKind.INDUSTRIAL_DECOMPOSER){
+                int rec=menu.slots.get(MachineCellAccess.MASS_COMPRESSION_SLOT).getItem().is(ModContent.ENRICHMENT_UPGRADE.get())?1:0;
+                text(g,Component.translatable("item.rematter.enrichment_upgrade").getString()+" ("+rec+"/1)",35,84,168,TEXT);
+                text(g,ui(rec>0?"upgrade_enrichment_active":"upgrade_enrichment_inactive").getString(),35,94,168,rec>0?accent():MUTED);
+            }else{
+                int comp=menu.slots.get(MachineCellAccess.MASS_COMPRESSION_SLOT).getItem().is(ModContent.MASS_COMPRESSION_UPGRADE.get())?1:0;
+                text(g,Component.translatable("item.rematter.mass_compression_upgrade").getString()+" ("+comp+"/1)",35,84,168,TEXT);
+                text(g,ui(comp>0?"upgrade_compression_active":"upgrade_compression_inactive").getString(),35,94,168,comp>0?accent():MUTED);
+            }
         }else if(third){
             ScreenChrome.icon(g,UiIcon.ENERGY,10,89,accent());
             text(g,ui("upgrade_totals_line",spdMult,costPct,capStr).getString(),28,93,176,TEXT);
@@ -518,33 +552,39 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
         boolean active=extraFlag("anchorActive");
         long total=extraNumber("anchorTotal");
         long max=Math.max(1L,extraNumber("anchorMax"));
-        text(g,Component.translatable("item.rematter.anchor_upgrade").getString(),102,30,80,TEXT);
+        text(g,Component.translatable("item.rematter.anchor_upgrade").getString(),100,30,82,TEXT);
 
-        ScreenChrome.icon(g,installed&&active?UiIcon.STATUS_WORKING:installed?UiIcon.STATUS_BLOCKED:UiIcon.LOCATE,100,51,installed&&active?-1:installed?-1:MUTED);
+        ScreenChrome.icon(g,installed&&active?UiIcon.STATUS_WORKING:installed?UiIcon.STATUS_BLOCKED:UiIcon.LOCATE,98,51,installed&&active?-1:installed?-1:MUTED);
         String anchorLine=!installed
                 ?ui("upgrade_anchor_empty").getString()
                 :active?ui("upgrade_anchor_active",extraNumber("anchorForced"),total,max).getString()
                 :ui("upgrade_anchor_inactive",total,max).getString();
-        text(g,anchorLine,117,55,88,installed&&active?accent():installed?WARNING:MUTED);
+        text(g,anchorLine,115,55,90,installed&&active?accent():installed?WARNING:MUTED);
 
-        text(g,Component.translatable("screen.rematter.spatial_anchor.quota",total,max).getString(),102,68,102,total>=max&&!active?WARNING:TEXT);
+        text(g,Component.translatable("screen.rematter.spatial_anchor.quota",total,max).getString(),100,68,104,total>=max&&!active?WARNING:TEXT);
         int line=0;
-        for(var part:font.split(ui(industrial()?"anchor_multiblock_note":"anchor_machine_note"),102)){
+        for(var part:font.split(ui(industrial()?"anchor_multiblock_note":"anchor_machine_note"),104)){
             if(line>=3)break;
-            g.text(font,part,102,78+line++*9,MUTED,false);
+            g.text(font,part,100,78+line++*9,MUTED,false);
         }
 
-        g.fill(14,111,20,117,active?ACCENT_BRIGHT:accent());
-        text(g,Component.translatable("screen.rematter.chunk_map.legend_this").getString(),23,110,58,TEXT);
-        g.fill(84,111,90,117,WARNING);
-        text(g,Component.translatable("screen.rematter.chunk_map.legend_other").getString(),93,110,54,MUTED);
+        g.fill(12,111,18,117,active?ACCENT_BRIGHT:accent());
+        text(g,Component.translatable("screen.rematter.chunk_map.legend_this").getString(),21,110,58,TEXT);
+        g.fill(82,111,88,117,WARNING);
+        text(g,Component.translatable("screen.rematter.chunk_map.legend_other").getString(),91,110,54,MUTED);
         var map=ClientChunkMaps.forContainer(menu.containerId);
         if(map!=null){
-            text(g,Component.translatable("screen.rematter.chunk_map.chunk_coords",map.centerChunkX(),map.centerChunkZ()).getString(),150,110,56,MUTED);
+            text(g,Component.translatable("screen.rematter.chunk_map.chunk_coords",map.centerChunkX(),map.centerChunkZ()).getString(),148,110,58,MUTED);
         }
     }
+    private static final int CHIP_STEP_X=20,CHIP_STEP_Y=19;
+    private int inputChipsX(){return menu.kind().decomposition()?46:24;}
+    private int arrowX(){return hasRightRailSlots()?92:menu.slots.get(1).isActive()?96:104;}
+    private int outputChipsX(){return hasRightRailSlots()?128:150;}
+    private int chipsY(List<MachineSnapshot.Amount> values){return values.size()>3?37:42;}
+    private int arrowY(MachineSnapshot.Preview p){boolean tall=(!menu.inputRole()||menu.kind().decomposition())&&p.inputs().size()>3||!menu.slots.get(1).isActive()&&p.outputs().size()>3;return tall?47:43;}
     private void chips(GuiGraphicsExtractor g,List<MachineSnapshot.Amount> values,int x,int y){
-        for(int i=0;i<Math.min(6,values.size());i++){var a=values.get(i);int xx=x+i%3*18,yy=y+i/3*18;ScreenChrome.inset(g,xx,yy,18,18);substanceIcon(g,key(a.id(),a.phase()),xx+1,yy+1);if(a.available()<a.required())g.fill(xx,yy,xx+18,yy+1,WARNING);}
+        for(int i=0;i<Math.min(6,values.size());i++){var a=values.get(i);int xx=x+i%3*CHIP_STEP_X,yy=y+i/3*CHIP_STEP_Y;ScreenChrome.inset(g,xx,yy,18,18);substanceIcon(g,key(a.id(),a.phase()),xx+1,yy+1);if(a.available()<a.required())g.fill(xx,yy,xx+18,yy+1,WARNING);}
     }
     private void drawStorage(GuiGraphicsExtractor g){
         var s=menu.snapshot();
@@ -552,7 +592,7 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
             for(int bay=0;bay<s.cells().size();bay++){
                 var cell=s.cells().get(bay);
                 var slot=menu.slots.get(menu.diskMenuSlot(bay));
-                g.text(font,Integer.toString(bay+1),slot.x-8,slot.y+5,MUTED,false);
+                g.text(font,Integer.toString(bay+1),slot.x-(bay%2==0?7:6),slot.y+5,MUTED,false);
                 int fill=cell.capacity()>0?(int)Math.clamp(16L*cell.used()/cell.capacity(),0,16):0;
                 int barColor=!cell.readable()?WARNING:cell.itemId().contains("primal_cell")?PRIMAL:accent();
                 g.fill(slot.x,slot.y+17,slot.x+16,slot.y+19,HIGHLIGHT);
@@ -729,9 +769,10 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
                 tooltip(g,lines,mx,my);
             }
             if(!menu.kind().generator()){
-                if(inside(x,y,92,48,24,16))tooltip(g,recipeDetails(menu.snapshot()),mx,my);
-                if(inside(x,y,24,87,hasRightRailSlots()?162:184,12)){var lines=new ArrayList<Component>();lines.add(statusText());lines.addAll(industrial()?structureDetails(menu.snapshot()):storageDetails(menu.snapshot()));tooltip(g,lines,mx,my);}
-                if(menu.kind()==MachineKind.PRIMAL_REACTOR&&inside(x,y,132,58,54,15)){
+                var pv=menu.snapshot().preview();
+                if(inside(x,y,arrowX(),arrowY(pv),24,16))tooltip(g,recipeDetails(menu.snapshot()),mx,my);
+                if(inside(x,y,24,85,hasRightRailSlots()?162:184,12)){var lines=new ArrayList<Component>();lines.add(statusText());lines.addAll(industrial()?structureDetails(menu.snapshot()):storageDetails(menu.snapshot()));tooltip(g,lines,mx,my);}
+                if(menu.kind()==MachineKind.PRIMAL_REACTOR&&inside(x,y,outputChipsX(),61,54,13)){
                     int stab=(int)extraNumber("primalStability");
                     int maxStab=(int)extraNumber("primalMaxStability");
                     int spdPct=(int)extraNumber("primalSpeedPct");
@@ -741,9 +782,10 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
                             tr("primal.stability_bonus",String.format(Locale.US,"%.2f",(spdPct>0?spdPct:100)/100.0),yldPct),
                             tr("primal.stability_hint")),mx,my);
                 }
-                if(inside(x,y,170,38,18,34)&&!outputIcon(menu.snapshot().preview()).isEmpty())tooltip(g,List.of(tr("result_preview_detail",menu.snapshot().preview().outputCount(),outputIcon(menu.snapshot().preview()).getHoverName()),tr("result_preview_hint")),mx,my);
-                tooltipChips(g,menu.snapshot().preview().inputs(),24,38,x,y,mx,my);
-                if(!menu.slots.get(1).isActive())tooltipChips(g,menu.snapshot().preview().outputs(),132,38,x,y,mx,my);
+                if(inside(x,y,170,42,18,33)&&!outputIcon(pv).isEmpty())tooltip(g,List.of(tr("result_preview_detail",pv.outputCount(),outputIcon(pv).getHoverName()),tr("result_preview_hint")),mx,my);
+                if(!menu.inputRole())tooltipChips(g,pv.inputs(),24,chipsY(pv.inputs()),x,y,mx,my);
+                else if(menu.kind().decomposition()&&!pv.inputs().isEmpty())tooltipChips(g,pv.inputs(),inputChipsX(),chipsY(pv.inputs()),x,y,mx,my);
+                if(!menu.slots.get(1).isActive())tooltipChips(g,pv.outputs(),outputChipsX(),chipsY(pv.outputs()),x,y,mx,my);
             }
         }
         if(upgrades()){
@@ -755,19 +797,25 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
                     ?List.of(ui("parallel"),tr("parallel_upgrade_hint"),tr("upgrade_install_hint"))
                     :menu.kind()==MachineKind.DEEP_EXTRACTOR
                     ?List.of(Component.translatable("item.rematter.extraction_focus_upgrade"),tr("focus_upgrade_hint"),tr("upgrade_install_hint"))
+                    :menu.kind()==MachineKind.DECOMPOSER
+                    ?List.of(Component.translatable("item.rematter.enrichment_upgrade"),tr("enrichment_upgrade_hint"),tr("upgrade_install_hint"))
                     :List.of(Component.translatable("item.rematter.pressure_module"),tr("pressure_upgrade_hint"),tr("upgrade_install_hint")),mx,my);
-            else if(fourth&&inside(x,y,33,83,175,20))tooltip(g,List.of(Component.translatable("item.rematter.mass_compression_upgrade"),tr("mass_compression_hint"),tr("upgrade_install_hint")),mx,my);
+            else if(fourth&&inside(x,y,33,83,175,20))tooltip(g,menu.kind()==MachineKind.INDUSTRIAL_DECOMPOSER
+                    ?List.of(Component.translatable("item.rematter.enrichment_upgrade"),tr("enrichment_upgrade_hint"),tr("upgrade_install_hint"))
+                    :List.of(Component.translatable("item.rematter.mass_compression_upgrade"),tr("mass_compression_hint"),tr("upgrade_install_hint")),mx,my);
             else if(!fourth&&inside(x,y,8,third?83:62,200,third?28:50))tooltip(g,List.of(upgradeSummaryLine(),ui("upgrade_synergy_note"),tr("upgrade_install_hint")),mx,my);
         }
         if(anchor()){
-            var mapTip=ChunkMapWidget.tooltip(x,y,10,22,4,ClientChunkMaps.forContainer(menu.containerId),extraFlag("anchorActive"));
+            var mapTip=ChunkMapWidget.tooltip(x,y,8,22,4,ClientChunkMaps.forContainer(menu.containerId),extraFlag("anchorActive"));
             if(mapTip!=null)tooltip(g,mapTip,mx,my);
         }
         if(main()||upgrades()||anchor())for(int i=0;i<MachineMenu.FIRST_PLAYER_SLOT;i++){var slot=menu.slots.get(i);if(!slot.isActive()||slot.hasItem()||!inside(x,y,slot.x,slot.y,16,16))continue;
             List<Component> lines=i==2?speedSlotDetails():i==10?efficiencySlotDetails()
                     :i==11&&!industrial()&&menu.kind()==MachineKind.DEEP_EXTRACTOR?List.of(Component.translatable("item.rematter.extraction_focus_upgrade"),tr("focus_upgrade_hint"))
+                    :i==11&&!industrial()&&menu.kind()==MachineKind.DECOMPOSER?List.of(Component.translatable("item.rematter.enrichment_upgrade"),tr("enrichment_upgrade_hint"))
                     :i==11&&!industrial()&&menu.kind().synthesis()?List.of(Component.translatable("item.rematter.pressure_module"),tr("pressure_upgrade_hint"))
                     :i==11?List.of(ui("parallel"),tr("parallel_upgrade_hint"))
+                    :i==14&&menu.kind()==MachineKind.INDUSTRIAL_DECOMPOSER?List.of(Component.translatable("item.rematter.enrichment_upgrade"),tr("enrichment_upgrade_hint"))
                     :i==14?List.of(Component.translatable("item.rematter.mass_compression_upgrade"),tr("mass_compression_hint"))
                     :i==15?List.of(Component.translatable("item.rematter.anchor_upgrade"),ui(industrial()?"anchor_multiblock_note":"anchor_machine_note"))
                     :i==13&&menu.kind()==MachineKind.TRANSMUTATION_REACTOR?List.of(tr("transmutation_focus_slot"),tr("transmutation_focus_hint"))
@@ -783,17 +831,24 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
     private long extraNumber(String key){return menu.extras().has(key)?menu.extras().get(key).getAsLong():0;}
     private String extraString(String key){return menu.extras().has(key)&&menu.extras().get(key).isJsonPrimitive()?menu.extras().get(key).getAsString():"";}
     private void action(MachineActionPayload.Action action,String target,long amount){ClientPacketDistributor.sendToServer(new MachineActionPayload(menu.containerId,action,target,amount));}
-    private void tooltipChips(GuiGraphicsExtractor g,List<MachineSnapshot.Amount> values,int xx,int yy,int x,int y,int mx,int my){for(int i=0;i<Math.min(6,values.size());i++)if(inside(x,y,xx+i%3*18,yy+i/3*18,18,18)){var a=values.get(i);var key=key(a.id(),a.phase());var lines=key==null?new ArrayList<Component>():new ArrayList<>(SubstanceDetails.tooltip(new SubstanceDetails.Hover(key,a.required()),true));lines.add(tr("preview_input",name(a),SubstanceNames.phase(a.phase()),number(a.required()),number(a.available())));tooltip(g,lines,mx,my);}}
+    private void cycleLeachingMode(){
+        var cur=OreProcessing.LeachingMode.load(extraString("leachingMode")).clamp(industrial());
+        action(MachineActionPayload.Action.SET_LEACHING_MODE,cur.next(industrial()).id(),0);
+    }
+    private void tooltipChips(GuiGraphicsExtractor g,List<MachineSnapshot.Amount> values,int xx,int yy,int x,int y,int mx,int my){for(int i=0;i<Math.min(6,values.size());i++)if(inside(x,y,xx+i%3*CHIP_STEP_X,yy+i/3*CHIP_STEP_Y,18,18)){var a=values.get(i);var key=key(a.id(),a.phase());var lines=key==null?new ArrayList<Component>():new ArrayList<>(SubstanceDetails.tooltip(new SubstanceDetails.Hover(key,a.required()),true));lines.add(tr("preview_input",name(a),SubstanceNames.phase(a.phase()),number(a.required()),number(a.available())));tooltip(g,lines,mx,my);}}
     @Override public Optional<SubstanceDetails.Hover> substanceAt(double x,double y){
         if(monitoring())return monitorPanel.substanceAt(x,y);
         if(storageList())for(var row:stockRows)if(row.visible&&row.entry!=null&&inside(x,y,row.getX(),row.getY(),row.getWidth(),row.getHeight())){var key=key(row.entry.id(),row.entry.phase());if(key!=null)return Optional.of(new SubstanceDetails.Hover(key,row.entry.amount()));}
         if(main()&&!passive()&&!converter()&&!matrix()&&!reactor()&&!menu.kind().generator()){
-            var input=chipAt(menu.snapshot().preview().inputs(),24,38,x-leftPos,y-topPos);if(input.isPresent())return input;
-            if(!menu.slots.get(1).isActive())return chipAt(menu.snapshot().preview().outputs(),132,38,x-leftPos,y-topPos);
+            var pv=menu.snapshot().preview();
+            var input=!menu.inputRole()?chipAt(pv.inputs(),24,chipsY(pv.inputs()),x-leftPos,y-topPos)
+                    :(menu.kind().decomposition()&&!pv.inputs().isEmpty()?chipAt(pv.inputs(),inputChipsX(),chipsY(pv.inputs()),x-leftPos,y-topPos):Optional.<SubstanceDetails.Hover>empty());
+            if(input.isPresent())return input;
+            if(!menu.slots.get(1).isActive())return chipAt(pv.outputs(),outputChipsX(),chipsY(pv.outputs()),x-leftPos,y-topPos);
         }
         return Optional.empty();
     }
-    private static Optional<SubstanceDetails.Hover> chipAt(List<MachineSnapshot.Amount> values,int left,int top,double x,double y){for(int i=0;i<Math.min(6,values.size());i++)if(inside(x,y,left+i%3*18,top+i/3*18,18,18)){var a=values.get(i);var key=key(a.id(),a.phase());if(key!=null)return Optional.of(new SubstanceDetails.Hover(key,a.required()));}return Optional.empty();}
+    private static Optional<SubstanceDetails.Hover> chipAt(List<MachineSnapshot.Amount> values,int left,int top,double x,double y){for(int i=0;i<Math.min(6,values.size());i++)if(inside(x,y,left+i%3*CHIP_STEP_X,top+i/3*CHIP_STEP_Y,18,18)){var a=values.get(i);var key=key(a.id(),a.phase());if(key!=null)return Optional.of(new SubstanceDetails.Hover(key,a.required()));}return Optional.empty();}
     @Override public Rect2i substancePanelBounds(){return new Rect2i(leftPos,topPos,imageWidth,imageHeight);}
     @Override public int substanceAccent(){return accent();}
     private List<Component> speedSlotDetails(){return List.of(ui("speed"),tr("speed_upgrade_hint"),tr("upgrade_install_hint"));}
@@ -832,6 +887,12 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
                     if(src!=null&&src.deepExtraction())return SubstanceNames.probeRequirement(src.probeBelow());
                 }catch(IllegalArgumentException ignored){}
             }
+        }
+        if(menu.kind()==MachineKind.INDUSTRIAL_DECOMPOSER&&s.status().equals("requires_field")){
+            var mode=OreProcessing.LeachingMode.load(extraString("leachingMode"));
+            var tier=mode.explicitTier();
+            int req=tier!=null&&tier.requiredField()>0?tier.requiredField():4;
+            return Component.translatable("status.rematter.requires_field_amount",req,(int)extraNumber("leachingField"));
         }
         return StatusText.of(s.status(),s.orders().stale(),s.orders().quarantined());
     }

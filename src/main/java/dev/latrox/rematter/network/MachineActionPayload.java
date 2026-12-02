@@ -31,6 +31,7 @@ public record MachineActionPayload(int containerId,Action action,String target,l
         SET_REACTOR_MATTER_FILTER,
         SET_REACTOR_COOLANT_MODE,
         TOGGLE_REACTOR_NET_PRIMAL,
+        SET_LEACHING_MODE,
         SET_CUSTOM_NAME
     }
     public static final Type<MachineActionPayload> TYPE=new Type<>(Identifier.fromNamespaceAndPath(ReMatter.MOD_ID,"machine_action"));

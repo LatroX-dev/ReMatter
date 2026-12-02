@@ -1,6 +1,6 @@
 # Chemistry data packs
 
-Pack authors can add ReMatter chemistry for existing items and fluids with a standard Minecraft data pack. ReMatter reads it on server startup and `/reload`. Material profiles, substance definitions, chemical processes, synthesis permissions and material research families are separate resources. This documents ReMatter 0.50.0 for Minecraft 26.1.2; ReMatter versions are independent of pack versions.
+Pack authors can add ReMatter chemistry for existing items and fluids with a standard Minecraft data pack. ReMatter reads it on server startup and `/reload`. Material profiles, substance definitions, chemical processes, synthesis permissions and material research families are separate resources. This documents ReMatter 0.52.0 for Minecraft 26.1.2; ReMatter versions are independent of pack versions.
 
 ## Start from the example
 
@@ -19,7 +19,7 @@ Place JSON files in the following directories of a Minecraft data pack:
 | `data/<namespace>/rematter/material_profile/` | The substances contained in an explicit whole item batch |
 | `data/<namespace>/rematter/fluid_profile/` | An explicit canonical fluid batch and its stored substances |
 | `data/<namespace>/rematter/process/` | Balanced transformations between stored substances |
-| `data/<namespace>/rematter/environment_source/` | Explicit renewable, gas-only environmental sources |
+| `data/<namespace>/rematter/environment_source/` | Explicit renewable atmospheric (gas) and Deep-Core extraction (`probe_below`) sources |
 | `data/<namespace>/rematter/synthesis/` | Explicit permission to synthesize a particular output |
 | `data/<namespace>/rematter/material_research/` | Exact, curated research-family membership and Discovery eligibility |
 | `data/<namespace>/rematter/crystal_fuel/` | Prices or disables the nine permitted loose Matrix Crystal fuels |
@@ -48,9 +48,11 @@ For example, `data/example/rematter/material_profile/copper_dust.json` could add
 }
 ```
 
-`example:copper_dust` is a placeholder for a registered item ID. `required_mod` skips the file if that mod is absent. For foreign targets in that mod's namespace, ReMatter also checks whether the item or fluid is registered. Use `required_item` or `required_fluid` to check a specific dependency in any namespace. Unguarded unknown targets are data errors. Energy is measured in FE. All quantities, energy costs, and durations must be positive integers. One batch may declare at most 1,200,000 base FE; machines debit FE tick by tick while running and preserve stationary paid progress across chunk reloads. Modified or data-bearing stacks are not implicitly safe to recycle.
+`example:copper_dust` is a placeholder for a registered item ID. `required_mod` skips the file if that mod is absent. For foreign targets in that mod's namespace, ReMatter also checks whether the item or fluid is registered. Use `required_item` or `required_fluid` to check a specific dependency in any namespace. Unguarded unknown targets are data errors. Energy is measured in FE. All quantities, energy costs, and durations must be positive integers. One batch may declare at most 16,000,000 base FE; machines debit FE tick by tick while running and preserve stationary paid progress across chunk reloads. Modified or data-bearing stacks are not implicitly safe to recycle.
 
 The optional `item_count` defaults to 1. It specifies the number of items consumed or produced by one complete operation; all listed matter and energy values belong to that batch. The count must be between 1 and 64 and fit the item's actual stack limit. For example, a profile for nine copper nuggets uses `"item_count": 9` and 1000 copper units. Eight nuggets cannot start that operation, and synthesis requires room for all nine outputs. Never round a ninth of an ingot to 111 or 112 units. Changing a profile never rescales quantities that are already stored.
+
+An optional `synthesis_matter` array lets a profile charge worst-case inputs for synthesis while preserving conservative recovery in `matter` (used for mixed-origin alloys, compressed blocks, and Netherite). Every substance and phase in `matter` must also appear in `synthesis_matter` at greater than or equal quantity, ensuring decomposition can never yield more of any substance than synthesis spent. Reload validation also bounds `ticks <= Integer.MAX_VALUE / 4` and energy and matter totals `<= Long.MAX_VALUE / 16`.
 
 The Analyzer retains a single sample, displays composition for the profile's stated batch, and learns that item's explicitly defined research family after successful analysis. Analysis does not consume or manufacture the rest of the batch. The Industrial Preparator's Assay mode likewise returns one unchanged sample after successful research; it is separate from multi-output reclaim recipes.
 
@@ -122,7 +124,7 @@ This is the built-in water electrolysis recipe, expressed as data. Saving it as 
 
 Hydrogen and oxygen quantities represent H₂ and O₂ respectively. The reaction conserves elements; the number of stored molecular units increases, so the storage needs additional free capacity. Storage capacity counts units, not mass. Water and lava adapters use one internal unit per millibucket; this is not a universal conversion for foreign gas systems.
 
-Process types are `electrolysis`, `reaction`, `separation`, `phase_change`, and `crystallization`. The Chemical Reactor and Industrial Reactor run all five ordinary process types. Both inputs and outputs must be nonempty, and their elemental compositions must match exactly. An optional `industrial` object restricts a process to an Industrial Reactor with the declared Field and input room:
+Process types are `electrolysis`, `reaction`, `separation`, `phase_change`, `crystallization`, and `transmutation`. The Chemical Reactor and Industrial Reactor run the first five ordinary process types; `transmutation` runs exclusively in the **Transmutation Reactor** (and requires an `industrial` block with `min_field` and an optional `catalyst`). Both inputs and outputs must be nonempty, and ordinary processes must conserve elemental compositions exactly. An optional `industrial` object restricts a process to an Industrial or Transmutation Reactor with the declared Field and input room:
 
 ```json
 {
@@ -177,7 +179,7 @@ A process or synthesis entry may declare `"requires_advancement": "example:miles
 
 Use `"unavailable_with_mods": ["enderio"]` to disable an otherwise permitted document while any named mod is loaded. Required/excluded mod IDs must be valid and the list is bounded. A higher-priority override at the original path may deliberately remove that condition. The shipped quartz-gem and obsidian permissions use it; ReForging restores both with matching native milling fixes.
 
-All ordinary chemical process types run in the Chemical Reactor and Industrial Reactor; `industrial` requirements restrict advanced procedures to a formed industrial chamber. Renewable environmental sources are explicit recipes in the same two devices. Physical crystal products use the Material Synthesizer with its explicit permission and pressure requirement. No included process turns ordinary silica into crystalline silica.
+All ordinary chemical process types run in the Chemical Reactor and Industrial Reactor; `industrial` requirements restrict advanced procedures to a formed industrial chamber (`transmutation` runs exclusively in the **Transmutation Reactor**). Renewable environmental sources are explicit recipes in the same reactors or the **Deep-Core Extractor**. Physical crystal products use the Material Synthesizer with its explicit permission and pressure requirement. Shipped Field-4 industrial routes such as `rematter:quartz_growth` (crystallization) and `rematter:clay_synthesis` (reaction) require a formed Industrial Reactor (`min_field >= 4`) and prior knowledge of the target substance (`requires_known_outputs: true`).
 
 ## Renewable environmental sources
 
@@ -195,7 +197,7 @@ A source has no material inputs and therefore is not a balanced chemical process
 }
 ```
 
-Only known gas phases are accepted, with positive bounded quantities, a nonempty dimension allowlist, positive ticks and an affordable complete FE price. Both reactor tiers enforce the dimension, air and sky rules on the server. The compact inlet is directly above the device; the industrial inlet is above the front edge of its roof. Review complete energy cycles whenever adding renewable gases. Gas disposal is a separate owner-selected machine setting and never deletes existing stored quantities.
+Atmospheric sources (without `probe_below`) accept known gas phases, positive bounded quantities, a nonempty dimension allowlist, positive ticks and an affordable complete FE price, with open-air/sky checks above the compact inlet or industrial roof intake. Deep-Core extraction sources declare `"probe_below"` (`deepslate`, `water`, `lava`, or `void`), may output liquids or gases, and run exclusively on the **Deep-Core Extractor** over a matching stratum below. Review complete energy cycles whenever adding renewable sources. Gas disposal is a separate owner-selected machine setting and never deletes existing stored quantities.
 
 ## Material research families
 
@@ -239,14 +241,14 @@ The fuel catalogue accepts only plain Matrix Crystal plus its eight coloured var
   "schema_version": 1,
   "item": "rematter:matrix_crystal",
   "count": 1,
-  "energy": 768,
+  "energy": 32000,
   "enabled": true
 }
 ```
 
-`count` is 1–64 and `energy` is 1–1,000,000,000 FE per complete consumed count. `disabled: true` or `enabled: false` disables an entry. Duplicate targets at different paths reject the fuel reload; override the original path. Fuels cannot add arbitrary items or Primal resources. Both generators get the same total FE, at 128 or 512 FE/t; unspent energy from consumed fuel is saved independently and is never repriced by a fuel reload. Full output pauses intake.
+`count` is 1–64 and `energy` is 1–1,000,000,000 FE per complete consumed count. `disabled: true` or `enabled: false` disables an entry. Duplicate targets at different paths reject the fuel reload; override the original path. Fuels cannot add arbitrary items or Primal resources. Both generators get the same total FE, at 256 or 2,048 FE/t with 640,000 or 2,560,000 FE internal buffers; unspent energy from consumed fuel is saved independently and is never repriced by a fuel reload. Fresh crystals wait until their full yield fits in free buffer space (or until the buffer is empty for oversized overrides); full output pauses cleanly.
 
-The standalone defaults and ReForging integration enable nine fuels. One plain Matrix Crystal yields 768 FE and the Mint variant yields 2,816 FE. The [crystal fuel audit](crystal-fuel-audit.md) lists every yield and the minimum energy needed to close each crystal’s production cycle. When setting your own yields, check your pack’s renewable materials, crafting and duplication routes as well.
+The standalone defaults and ReForging integration enable nine fuels. One plain Matrix Crystal yields 32,000 FE and the Mint variant yields 640,000 FE. The [crystal fuel audit](crystal-fuel-audit.md) lists every yield, preparation chain cost, and closed-cycle safeguard. When setting your own yields, check your pack’s renewable materials, crafting and duplication routes as well.
 
 `rematter:primal_matter` and the Primal source items are reserved. Ordinary profiles, processes, synthesis, fluid adapters and Matter Cells cannot create, spend or export them. Existing unknown or unreadable stored contents remain preserved rather than being reinterpreted. Primal Cells have their own versioned state, payment slot, exact transfers and 16k/64k/256k/1M/4M capacities. Converter targets and 1:1/2:1/4:1 prices are an explicit implementation allowlist; there is no inferred or data-pack-defined converter target category.
 

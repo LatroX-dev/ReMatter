@@ -42,7 +42,7 @@ An Energy Cube keeps FE available between generation and use. Its recessed core 
 
 | Cube | Stored energy | Shared transfer limit | Charge + Discharge bays |
 | --- | --- | --- | --- |
-| Energy Cube | 8,000,000 FE | 4,096 FE/t | 1 + 1 |
+| Energy Cube | 8,000,000 FE | 8,192 FE/t | 1 + 1 |
 | Reinforced Energy Cube | 64,000,000 FE | 65,536 FE/t | 2 + 2 |
 | Resonant Energy Cube | 512,000,000 FE | 524,288 FE/t | 4 + 4 |
 | Primal Energy Cube | 4,096,000,000 FE | 4,194,304 FE/t | 4 + 4 |
@@ -91,11 +91,11 @@ The Energy Matrix operates completely silently, displays live 64-bit storage and
 For endgame power generation, build an **Energy Reactor** (**5×5×5** up to **9×9×9**) using **Energy Reactor Casing**, **Energy Reactor Glass**, and **Energy Reactor Ports**, with an **Energy Reactor Controller** in the front wall. Mount **Reactor Fuel Cores** (+512M FE buffer and +1× generation per core) and **Reactor Induction Coils** (+1,048,576 FE/t output bandwidth and +5% efficiency, capped at +25%) on the inside floor or ceiling.
 
 Select one of three fuel modes directly in the controller:
-- **Crystal** (8,192 FE/t per Fuel Core): burns multiple crystal fuels per tick from the left fuel slot or an Item Input port.
+- **Crystal** (16,384 FE/t per Fuel Core): burns multiple crystal fuels per tick from the left fuel slot or an Item Input port.
 - **Matter** (24,576–98,304 FE/t per Fuel Core): draws Uranium (98.3k), Void Condensate (49.2k), or Lithium + Hydrogen (24.6k) from a connected Matter port.
 - **Primal** (196,608 FE/t per Fuel Core): draws 320 Primal Matter/t per core from the right Primal Cell slot or the connected Matter Network (high-density peak discharge for mined Primal Shards and stored Primal Cells).
 
-Supplying liquid **Water** or **Nitrogen** gas over the Matter Network enables **Coolant Overdrive** (+25% FE output and -20% fuel consumption). Running dry is completely safe — the Energy Reactor auto-throttles whenever its buffer is full or paused and never explodes.
+Supplying liquid **Water** or **Nitrogen** gas over the Matter Network enables **Coolant Overdrive** (**Water**: +20% FE output and -15% fuel; **Nitrogen Cryo Overdrive**: +30% FE output and -20% fuel). Running dry is completely safe — the Energy Reactor auto-throttles whenever its buffer is full or paused and never explodes.
 
 <RecipeFor id="rematter:energy_reactor_controller" />
 <RecipeFor id="rematter:energy_reactor_casing" />

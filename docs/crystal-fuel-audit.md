@@ -1,24 +1,25 @@
 # Crystal fuel closed-cycle audit
 
-`tools/audit_crystal_fuel.py` verifies the closed nine-crystal fuel set (`CrystalFuelData.ALLOWED`), every recipe producing a crystal core, and the conservative energy lower bounds enforced by `MachineEnergyPolicy` (capped at a 25% combined efficiency discount).
+`tools/audit_crystal_fuel.py` verifies the closed nine-crystal fuel set (`CrystalFuelData.ALLOWED`), every recipe producing a crystal core, the crystal-synthesis prohibition and base `rematter:matrix_crystal` clay-feedstock loop guard, and the audited fuel yields and generator rates.
 
-## Closed-cycle energy bounds (standalone)
+## Generator throughput & closed-cycle safeguards (standalone)
 
-- **Sand synthesis cost:** `16,000 FE` nominal (`12,000 FE` floor at 25% max discount) for `4` `rematter:matrix_blend` outputs = **`3,000 FE` per core** (counting clay, preparation of Silith/Argil, and coloured additives as `0 FE`).
-- **Powered crystal preparation floor:** `4,000 FE` nominal = **`3,000 FE` floor** per core at maximum machine discount.
-- **Differentiated closed-cycle burner yields:** **`768 FE` .. `2,816 FE` per crystal** — Tier-0 hand-crankable cores stay `<= 1,500 FE` (`50%` of the `3,000 FE` sand floor), and Tier-1 mandatory-powered cores stay strictly `< 3,000 FE` (powered preparation floor) and `<= 3,000 FE` (`50%` of the `6,000 FE` combined synthesis + preparation floor).
+- **Generator throughput & buffers:** Crystal Generator **`256 FE/t`** (`640,000 FE` buffer) · Industrial Crystal Generator **`2,048 FE/t`** (`2,560,000 FE` buffer, 8× faster) · Energy Reactor (`CRYSTAL` mode) **`16,384 FE/t` per Fuel Core**.
+- **Audited burner yields:** **`32,000 FE` .. `640,000 FE` per crystal** (all enabled fuels exceed their full nominal preparation energy `6,000–16,000 FE`, stay within the `1,000,000 FE` ceiling, and keep Tier-1 strictly above Tier-0).
+- **Why no base Crystal Fuel closed-cycle loop exists:** Burning consumes the crystal completely with zero matter recovery; `rematter:clay` (needed for `rematter:argil` and every `matrix_crystal`) has no environmental producer, and any active `rematter:clay` process must be Industrial Reactor gated (`min_field >= 4`, `requires_known_outputs: true`) with discounted process energy at least equal to the base `rematter:matrix_crystal` Crystal Generator burn yield implied by active `minecraft:clay_ball` / `minecraft:clay` synthesis batch ratios (coloured crystal variants additionally consume separate additive feedstocks); all nine crystals stay disabled in `rematter/synthesis`; and Energy Reactor efficiency multipliers stay `< 2.0x`.
+- **Intentional late-game Energy Reactor location power (outside Crystal Fuel):** The Energy Reactor's `MATTER` mode intentionally supports two location-bound, renewable late-game power chains — End-void `rematter:void_condensate` (via `rematter:void_condensation` in `minecraft:the_end` over open void) and Overworld ocean `rematter:lithium` + `rematter:hydrogen` fusion (via `rematter:brine_pumping` over water, `rematter:saline_brine_refining`, and `rematter:water_electrolysis`) — both of which are net-positive at scale as dedicated late-game reactor power sources.
 
-| Crystal fuel | Tier | Enabled | Burn yield | Prep floor | Sand + prep floor | Net vs. prep only |
+| Crystal fuel | Tier | Enabled | Burn yield | Full prep (nominal) | Net over prep | Burn time @ 256 / 2,048 FE/t |
 | --- | ---: | :---: | ---: | ---: | ---: | ---: |
-| `rematter:matrix_crystal` | 0 | yes | 768 FE | 3,000 FE | 6,000 FE | -2,232 FE |
-| `rematter:ice_matrix_crystal` | 0 | yes | 896 FE | 3,000 FE | 6,000 FE | -2,104 FE |
-| `rematter:copper_matrix_crystal` | 0 | yes | 1,024 FE | 3,000 FE | 6,000 FE | -1,976 FE |
-| `rematter:amber_matrix_crystal` | 0 | yes | 1,280 FE | 3,000 FE | 6,000 FE | -1,720 FE |
-| `rematter:ember_matrix_crystal` | 0 | yes | 1,408 FE | 3,000 FE | 6,000 FE | -1,592 FE |
-| `rematter:violet_matrix_crystal` | 1 | yes | 1,792 FE | 3,000 FE | 6,000 FE | -1,208 FE |
-| `rematter:blue_matrix_crystal` | 1 | yes | 2,048 FE | 3,000 FE | 6,000 FE | -952 FE |
-| `rematter:leaf_matrix_crystal` | 1 | yes | 2,304 FE | 3,000 FE | 6,000 FE | -696 FE |
-| `rematter:mint_matrix_crystal` | 1 | yes | 2,816 FE | 3,000 FE | 6,000 FE | -184 FE |
+| `rematter:matrix_crystal` | 0 | yes | 32,000 FE | 6,000 FE | +26,000 FE | 125 t / 16 t |
+| `rematter:ice_matrix_crystal` | 0 | yes | 48,000 FE | 12,000 FE | +36,000 FE | 188 t / 24 t |
+| `rematter:copper_matrix_crystal` | 0 | yes | 64,000 FE | 14,000 FE | +50,000 FE | 250 t / 32 t |
+| `rematter:amber_matrix_crystal` | 0 | yes | 96,000 FE | 14,000 FE | +82,000 FE | 375 t / 47 t |
+| `rematter:ember_matrix_crystal` | 0 | yes | 128,000 FE | 10,000 FE | +118,000 FE | 500 t / 63 t |
+| `rematter:violet_matrix_crystal` | 1 | yes | 192,000 FE | 14,000 FE | +178,000 FE | 750 t / 94 t |
+| `rematter:blue_matrix_crystal` | 1 | yes | 256,000 FE | 14,000 FE | +242,000 FE | 1,000 t / 125 t |
+| `rematter:leaf_matrix_crystal` | 1 | yes | 384,000 FE | 14,000 FE | +370,000 FE | 1,500 t / 188 t |
+| `rematter:mint_matrix_crystal` | 1 | yes | 640,000 FE | 16,000 FE | +624,000 FE | 2,500 t / 313 t |
 
 ## Pack overlay status (`integrations/reforging/datapack`)
 

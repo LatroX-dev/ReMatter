@@ -166,6 +166,7 @@ final class EnergyReactorPanel {
                 .append("\n").append(tr("modules_detail", extraLong("reactorFuelCores", 0L), coils, coilBonusPct))));
 
         boolean showControl = visible && ("matter".equals(mode) || "primal".equals(mode));
+        coolantBtn.setWidth(showControl ? 102 : width);
         fuelControlBtn.visible = fuelControlBtn.active = showControl;
         if ("matter".equals(mode)) {
             fuelControlBtn.setIcon(UiIcon.MATTER);
@@ -258,7 +259,7 @@ final class EnergyReactorPanel {
         String status = menu.snapshot().status();
         ScreenChrome.icon(g, StatusText.icon(status, menu.kind()), left + 80, top + 83, -1);
         int statusCol = status.equals("generating") ? EMBER
-                : status.equals("energy_full") ? ACCENT
+                : status.equals("energy_full") || status.equals("waiting_buffer_room") ? ACCENT
                 : status.equals("paused") || status.equals("idle") ? MUTED : WARNING;
         ScreenChrome.text(g, font, StatusText.of(status, 0, 0).getString(), left + 97, top + 87, 103, statusCol);
 

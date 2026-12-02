@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "type": "reaction",
+  "inputs": [
+    {
+      "substance": "rematter:carbon_dioxide",
+      "phase": "gas",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:ammonia",
+      "phase": "gas",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:hydrogen",
+      "phase": "gas",
+      "amount": 2500
+    }
+  ],
+  "outputs": [
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:oxygen",
+      "phase": "gas",
+      "amount": 3000
+    }
+  ],
+  "energy": 128000,
+  "ticks": 800,
+  "industrial": {
+    "min_field": 4,
+    "requires_known_outputs": true,
+    "product": "rematter:protein"
+  }
+}

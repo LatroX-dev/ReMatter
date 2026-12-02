@@ -19,7 +19,7 @@
       "phase": "liquid"
     }
   ],
-  "derive": false,
+  "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 0,
   "requires_dimension": ""

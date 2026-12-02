@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "type": "reaction",
+  "inputs": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 5000
+    }
+  ],
+  "outputs": [
+    {
+      "substance": "rematter:charcoal",
+      "phase": "solid",
+      "amount": 300
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 24700
+    }
+  ],
+  "energy": 160000,
+  "ticks": 1000,
+  "industrial": {
+    "min_field": 4,
+    "requires_known_outputs": true,
+    "product": "rematter:charcoal"
+  }
+}

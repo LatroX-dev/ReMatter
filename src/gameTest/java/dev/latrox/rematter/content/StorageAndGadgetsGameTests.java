@@ -314,16 +314,16 @@ public final class StorageAndGadgetsGameTests {
         h.assertTrue(dst.soundLevel() == MachineSoundLevel.LOW,
                 "Configuration Card should copy intermediate LOW sound volume to compatible machine");
 
-        // Verify CrystalFuelDisplay produces 18 entries (9 fuels x 2 generator tiers) with ascending distinct yields and 4x industrial speed.
+        // Verify CrystalFuelDisplay produces 18 entries (9 fuels x 2 generator tiers) with ascending distinct yields and 8x industrial speed.
         var fuels = CrystalFuelData.fuels();
         h.assertTrue(fuels.size() == 9, "Expected 9 loaded crystal fuels on server, got " + fuels.size());
         var displays = CrystalFuelDisplay.from(fuels);
         h.assertTrue(displays.size() == 18, "Expected 18 CrystalFuelDisplay entries, got " + displays.size());
         var baseFirst = displays.get(0);
         var indFirst = displays.get(9);
-        h.assertTrue(baseFirst.energy() == 768L && baseFirst.rate() == 128 && baseFirst.ticks() == 6,
+        h.assertTrue(baseFirst.energy() == 32_000L && baseFirst.rate() == 256 && baseFirst.ticks() == 125,
                 "Unexpected base Matrix Crystal display stats: " + baseFirst);
-        h.assertTrue(indFirst.energy() == 768L && indFirst.rate() == 512 && indFirst.ticks() == 2,
+        h.assertTrue(indFirst.energy() == 32_000L && indFirst.rate() == 2_048 && indFirst.ticks() == 16,
                 "Unexpected industrial Matrix Crystal display stats: " + indFirst);
         h.succeed();
     }

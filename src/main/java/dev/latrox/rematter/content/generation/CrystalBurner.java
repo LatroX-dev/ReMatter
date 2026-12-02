@@ -9,6 +9,8 @@ import org.jspecify.annotations.Nullable;
 /** The unspent part of one fully consumed crystal batch, separate from the machine FE buffer. */
 public final class CrystalBurner {
     public static final int SCHEMA = 1;
+    public static final int STANDARD_RATE = 256;
+    public static final int INDUSTRIAL_RATE = 2_048;
     private long remaining, revision;
     private @Nullable CompoundTag locked;
     public long remaining() { return readable() ? remaining : 0; }
@@ -26,10 +28,19 @@ public final class CrystalBurner {
     }
     /** Planning is pure; the owner validates its item/FE state and commits all three together. */
     public Plan tick(long bufferSpace, int rate, CrystalFuelData.@Nullable Fuel fuel, int availableItems) {
-        if (bufferSpace < 0 || rate < 1 || availableItems < 0) throw new IllegalArgumentException("Invalid generator tick");
+        return tick(bufferSpace, Long.MAX_VALUE, rate, fuel, availableItems);
+    }
+
+    /** Planning with full-crystal buffer-fit guard (for oversized custom fuels, waits until buffer is empty). */
+    public Plan tick(long bufferSpace, long bufferCapacity, int rate, CrystalFuelData.@Nullable Fuel fuel, int availableItems) {
+        if (bufferSpace < 0 || bufferCapacity < 0 || bufferSpace > bufferCapacity || rate < 1 || availableItems < 0)
+            throw new IllegalArgumentException("Invalid generator tick");
         if (!readable() || bufferSpace == 0) return new Plan(revision, remaining, 0, 0, remaining);
         long energy = remaining; int consumed = 0;
-        if (energy == 0 && fuel != null && availableItems >= fuel.count()) { energy = fuel.energy(); consumed = fuel.count(); }
+        if (energy == 0 && fuel != null && availableItems >= fuel.count()
+                && bufferSpace >= Math.min(fuel.energy(), bufferCapacity)) {
+            energy = fuel.energy(); consumed = fuel.count();
+        }
         long produced = Math.min(Math.min(bufferSpace, rate), energy);
         return new Plan(revision, remaining, consumed, produced, energy - produced);
     }

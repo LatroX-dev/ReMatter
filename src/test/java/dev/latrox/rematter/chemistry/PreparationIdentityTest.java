@@ -51,14 +51,20 @@ class PreparationIdentityTest {
     }
 
     @Test
-    void standaloneReductionIsExplicitAndReferencePackStillClosesFreeAluminum() {
-        var standalone=MatterReachability.from(REGISTRY,RENEWABLE_ITEMS,RENEWABLE_FLUIDS);
-        assertTrue(standalone.matter().contains(BuiltinChemistry.ALUMINA));
-        assertTrue(standalone.matter().contains(ALUMINUM),"Field4 industrial reduction is an explicit standalone route");
-        var pack=ShippedChemistry.load(ShippedChemistry.MAIN_RESOURCES,Path.of("integrations/reforging/datapack"));
-        var reachable=MatterReachability.from(pack,RENEWABLE_ITEMS,RENEWABLE_FLUIDS);
-        assertTrue(reachable.matter().contains(BuiltinChemistry.ALUMINA));
-        assertFalse(reachable.matter().contains(ALUMINUM),"Reference-pack reduction stays disabled until its individual audit");
+    void standardReactorsCloseFreeAluminumWhileIndustrialField4EnablesReduction() {
+        var standaloneStandard = MatterReachability.from(REGISTRY, RENEWABLE_ITEMS, RENEWABLE_FLUIDS, 0);
+        assertTrue(standaloneStandard.matter().contains(BuiltinChemistry.ALUMINA));
+        assertFalse(standaloneStandard.matter().contains(ALUMINUM), "Standard reactor must not reduce alumina to free aluminum");
+        var standaloneIndustrial = MatterReachability.from(REGISTRY, RENEWABLE_ITEMS, RENEWABLE_FLUIDS);
+        assertTrue(standaloneIndustrial.matter().contains(ALUMINUM), "Field-4 industrial reduction enables aluminum in standalone");
+
+        var pack = ShippedChemistry.load(ShippedChemistry.MAIN_RESOURCES, Path.of("integrations/reforging/datapack"));
+        var packStandard = MatterReachability.from(pack, RENEWABLE_ITEMS, RENEWABLE_FLUIDS, 0);
+        assertTrue(packStandard.matter().contains(BuiltinChemistry.ALUMINA));
+        assertFalse(packStandard.matter().contains(ALUMINUM), "Standard reactor in ReForging must not reach free aluminum");
+        assertEquals(4, pack.recipe(SubstanceId.parse("rematter:alumina_reduction")).orElseThrow().minField());
+        var packIndustrial = MatterReachability.from(pack, RENEWABLE_ITEMS, RENEWABLE_FLUIDS);
+        assertTrue(packIndustrial.matter().contains(ALUMINUM), "Field-4 industrial reduction enables aluminum in ReForging");
     }
 
     private static boolean hasMatter(String item,Map<String,JsonObject> producers,Set<String> seen){

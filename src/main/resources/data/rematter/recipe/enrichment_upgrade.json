@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BCB",
+    "RMR",
+    "BSB"
+  ],
+  "key": {
+    "B": "rematter:structural_bars",
+    "C": "rematter:control_circuit",
+    "R": "rematter:rhevon_ingot",
+    "M": "rematter:copper_matrix_crystal",
+    "S": "rematter:silith"
+  },
+  "result": {
+    "id": "rematter:enrichment_upgrade",
+    "count": 1
+  }
+}

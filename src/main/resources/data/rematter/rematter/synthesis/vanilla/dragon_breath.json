@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "item": "minecraft:dragon_breath",
+  "synthesis_machine": "material_synthesizer",
+  "crystallization_tier": 2,
+  "category": "natural_material"
+}

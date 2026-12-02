@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "name": "Wither Skeleton Skull",
+  "items": [
+    "minecraft:wither_skeleton_skull"
+  ],
+  "substances": [
+    {
+      "substance": "rematter:calcium_phosphate",
+      "phase": "solid"
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid"
+    },
+    {
+      "substance": "rematter:coal",
+      "phase": "solid"
+    }
+  ],
+  "derive": false,
+  "starting_knowledge": false,
+  "discovery_tier": 0,
+  "requires_dimension": ""
+}

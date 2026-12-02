@@ -32,6 +32,7 @@ public record TerminalBatchPlanPayload(
 
     public record MissingRow(String substanceId, String phase, long missing, long available) {}
 
+    public static final String PROTOCOL = "4";
     public static final int MAX_MATERIAL_ROWS = 128;
     public static final int MAX_MISSING_ROWS = 24;
     public static final TerminalBatchPlanPayload EMPTY = new TerminalBatchPlanPayload(
@@ -173,7 +174,7 @@ public record TerminalBatchPlanPayload(
     };
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        event.registrar("3").playToClient(TYPE, CODEC, (payload, context) -> {
+        event.registrar(PROTOCOL).playToClient(TYPE, CODEC, (payload, context) -> {
             if (context.player() != null
                     && context.player().containerMenu instanceof MachineMenu menu
                     && menu.containerId == payload.containerId()) {

@@ -11,5 +11,27 @@
   ],
   "decomposition_energy": 72000,
   "synthesis_energy": 144000,
-  "ticks": 1800
+  "ticks": 1800,
+  "synthesis_matter": [
+    {
+      "substance": "rematter:carbon",
+      "phase": "solid",
+      "amount": 1800
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 180
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 9000
+    }
+  ]
 }

@@ -26,21 +26,38 @@ class AlloyBatchTest {
     }
 
     @Test
-    void invarAndNetheriteKeepTheSmallerShareOfEachElementAndCannotBeSynthesized() {
+    void invarAndFinishedNetheriteRequireWorstCaseSynthesisCostWhileKeepingDustsLocked() {
         MaterialProfile invar = profile("alltheores:invar_ingot");
         assertEquals(Map.of(BuiltinChemistry.IRON, 1_500L, NICKEL, 1_000L), ChemistryFixtures.matterFor(invar, 3));
+        assertEquals(Map.of(BuiltinChemistry.IRON, 2_000L, NICKEL, 1_500L), invar.synthesisMatter());
         assertEquals(ChemistryFixtures.matterFor(invar, 9), profile("alltheores:invar_block").matter());
+        assertEquals(Map.of(BuiltinChemistry.IRON, 6_000L, NICKEL, 4_500L), profile("alltheores:invar_block").synthesisMatter());
         // Oritech alloys one iron and one nickel into two invar.
         assertTrue(ChemistryFixtures.matterFor(invar, 6).get(BuiltinChemistry.IRON) <= 3_000L);
         // Two iron and one nickel yield three invar elsewhere.
         assertTrue(ChemistryFixtures.matterFor(invar, 3).get(NICKEL) <= 1_000L);
+
         MaterialProfile netherite = profile("minecraft:netherite_ingot");
         assertEquals(Map.of(BuiltinChemistry.GOLD, 500L, NETHERIUM, 1_000L), netherite.matter());
+        assertEquals(Map.of(BuiltinChemistry.GOLD, 4_000L, NETHERIUM, 4_000L), netherite.synthesisMatter());
         assertEquals(ChemistryFixtures.matterFor(netherite, 9), profile("minecraft:netherite_block").matter());
-        for (String item : List.of("alltheores:invar_ingot", "ftbic:invar_dust", "alltheores:invar_block",
-                "minecraft:netherite_ingot", "minecraft:netherite_block", "mekanism:dust_netherite", "occultism:netherite_dust")) {
+        assertEquals(Map.of(BuiltinChemistry.GOLD, 36_000L, NETHERIUM, 36_000L), profile("minecraft:netherite_block").synthesisMatter());
+
+        assertTrue(REGISTRY.synthesisPolicy().allowsItem("alltheores:invar_ingot"));
+        assertTrue(REGISTRY.synthesisPolicy().allowsItem("alltheores:invar_block"));
+        assertTrue(REGISTRY.synthesisPolicy().allowsItem("minecraft:netherite_ingot"));
+        assertTrue(REGISTRY.synthesisPolicy().allowsItem("minecraft:netherite_block"));
+        for (String item : List.of("ftbic:invar_dust", "alltheores:invar_dust",
+                "mekanism:dust_netherite", "occultism:netherite_dust", "rematter:netherite_powder")) {
             assertFalse(REGISTRY.synthesisPolicy().category(item).isPresent(), item);
         }
+
+        // Conservation guard: synthesisMatter must always cover recovered matter.
+        assertThrows(IllegalArgumentException.class, () -> new MaterialProfile(
+                "example:cheating_ingot", 1,
+                Map.of(BuiltinChemistry.GOLD, 1_000L, NETHERIUM, 1_000L),
+                Map.of(BuiltinChemistry.GOLD, 500L, NETHERIUM, 1_000L),
+                1_000L, 2_000L, 20));
     }
 
     @Test

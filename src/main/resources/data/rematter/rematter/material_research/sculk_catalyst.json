@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "name": "Sculk Catalyst",
+  "items": [
+    "minecraft:sculk_catalyst"
+  ],
+  "substances": [
+    {
+      "substance": "rematter:echo",
+      "phase": "solid"
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid"
+    },
+    {
+      "substance": "rematter:soil",
+      "phase": "solid"
+    }
+  ],
+  "derive": false,
+  "starting_knowledge": false,
+  "discovery_tier": 0,
+  "requires_dimension": ""
+}

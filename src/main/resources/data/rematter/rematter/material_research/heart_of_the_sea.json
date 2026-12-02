@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "name": "Heart Of The Sea",
+  "items": [
+    "minecraft:heart_of_the_sea"
+  ],
+  "substances": [
+    {
+      "substance": "rematter:astrion",
+      "phase": "solid"
+    },
+    {
+      "substance": "rematter:prismarine_crystal",
+      "phase": "solid"
+    },
+    {
+      "substance": "rematter:prismarine_shard",
+      "phase": "solid"
+    }
+  ],
+  "derive": true,
+  "starting_knowledge": false,
+  "discovery_tier": 0,
+  "requires_dimension": ""
+}

@@ -470,7 +470,7 @@ public final class CellTransferScreen extends AbstractContainerScreen<CellTransf
             ScreenChrome.text(g, font, slotSummary, 14, 121, 212, UiPalette.MUTED);
         }
 
-        ScreenChrome.text(g, font, Component.translatable("screen.rematter.inventory").getString(), 48, 133, 160, UiPalette.MUTED);
+        ScreenChrome.text(g, font, Component.translatable("screen.rematter.inventory").getString(), 47, 133, 160, UiPalette.MUTED);
         if (menu.partial()) ScreenChrome.icon(g, UiIcon.WARNING, 228, 131, UiPalette.WARNING);
     }
 

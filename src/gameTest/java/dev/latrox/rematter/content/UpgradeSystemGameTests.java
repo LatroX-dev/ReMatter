@@ -229,7 +229,7 @@ public final class UpgradeSystemGameTests {
         owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModContent.EFFICIENCY_UPGRADE.get(), 1));
         h.assertTrue(h.getBlockState(genPos).useItemOn(owner.getMainHandItem(), h.getLevel(), owner, InteractionHand.MAIN_HAND, genHit).consumesAction(),
                 "Unsupported upgrade on Crystal Generator did not consume click");
-        h.assertTrue(owner.getMainHandItem().getCount() == 1 && gen.energyCapacity() == 64_000
+        h.assertTrue(owner.getMainHandItem().getCount() == 1 && gen.energyCapacity() == 640_000
                         && gen.portMode(MachinePortMode.Side.local(Direction.NORTH, Direction.EAST)) == genEastBefore,
                 "Crystal Generator unexpectedly accepted Efficiency Upgrade or cycled port mode");
 

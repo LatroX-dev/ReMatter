@@ -1157,7 +1157,7 @@ def generate(check):
                  "wireless_booster", "dimensional_card", "anchor_upgrade",
                  "wireless_matter_terminal", "energy_core", "portable_energy_cell",
                  "pressurized_canister", "spectrometer_lens",
-                 "bore_core", "extraction_focus_upgrade", "particle_resonator",
+                 "bore_core", "extraction_focus_upgrade", "enrichment_upgrade", "particle_resonator",
                  "primal_matrix_core", "mass_compression_upgrade"):
         out.json(ASSETS / f"models/item/{name}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"rematter:item/{name}"}})
         out.json(ASSETS / f"items/{name}.json", {"model": {"type": "minecraft:model", "model": f"rematter:item/{name}"}})
@@ -1221,6 +1221,11 @@ def generate(check):
                 "R": "rematter:rhevon_ingot", "M": "rematter:mint_matrix_crystal",
                 "O": "rematter:optical_circuit", "C": "rematter:control_circuit",
                 "D": "rematter:diamond_lattice"}, unlock="rematter:mint_matrix_crystal")
+        elif name == "enrichment_upgrade":
+            recipe(out, name, ["BCB", "RMR", "BSB"], {
+                "B": "rematter:structural_bars", "C": "rematter:control_circuit",
+                "R": "rematter:rhevon_ingot", "M": "rematter:copper_matrix_crystal",
+                "S": "rematter:silith"}, unlock="rematter:copper_matrix_crystal")
         elif name == "particle_resonator":
             recipe(out, name, ["ENE", "VOV", "CEC"], {
                 "E": "rematter:ender_conductor", "N": "rematter:netherite_sheath",

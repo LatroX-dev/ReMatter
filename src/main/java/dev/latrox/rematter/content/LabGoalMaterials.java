@@ -35,7 +35,7 @@ public final class LabGoalMaterials {
                     outputs = recipe.outputs();
                 }
                 case ENVIRONMENT -> outputs = chemistry.environmentSource(SubstanceId.parse(step.choiceId())).orElseThrow().outputs();
-                case SYNTHESIS_ITEM -> inputs = chemistry.profile(step.choiceId()).orElseThrow().matter();
+                case SYNTHESIS_ITEM -> inputs = chemistry.profile(step.choiceId()).orElseThrow().synthesisMatter();
                 case SYNTHESIS_FLUID -> inputs = chemistry.fluidProfile(step.choiceId().substring(MachineChoices.FLUID_PREFIX.length())).orElseThrow().matter();
             }
             inputs.forEach((key, amount) -> {

@@ -14,6 +14,7 @@ import dev.latrox.rematter.research.ResearchService;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -22,6 +23,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.ToLongFunction;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
@@ -182,17 +184,32 @@ public final class TerminalJobCoordinator {
         }
         Set<MachineKind> onlineKinds = EnumSet.noneOf(MachineKind.class);
         Set<MachineKind> skyKinds = EnumSet.noneOf(MachineKind.class);
+        List<TerminalBatchPlanner.TransmutationWorker> transmutationWorkers = new ArrayList<>();
+        Set<String> activeProbes = new HashSet<>();
+        String dimId = level.dimension().identifier().toString();
+        Set<String> candidateProbes = new HashSet<>();
+        for (EnvironmentSource src : ReMatter.chemistry().environmentSources()) {
+            if (src.deepExtraction() && src.dimensions().contains(dimId)) {
+                candidateProbes.add(src.probeBelow());
+            }
+        }
         int maxField = 0;
         int maxPressure = 1;
         for (MachineBlockEntity worker : network.workers()) {
-            if (!worker.supportsBatchControl() || worker.networkJobs() || !worker.industrialStructureReady()) {
+            if (!eligibleTerminalWorker(worker)) {
                 continue;
             }
-            if (!worker.redstoneAllowsWork()) continue;
             onlineKinds.add(worker.kind());
             if (worker.hasOpenAirAccess()) skyKinds.add(worker.kind());
             if (worker.kind() == MachineKind.INDUSTRIAL_REACTOR) {
                 maxField = Math.max(maxField, IndustrialStructure.inspect(worker).performance().field());
+            } else if (worker.kind() == MachineKind.TRANSMUTATION_REACTOR) {
+                transmutationWorkers.add(new TerminalBatchPlanner.TransmutationWorker(
+                        IndustrialStructure.inspect(worker).performance().field(), worker.installedCatalystId()));
+            } else if (worker.kind() == MachineKind.DEEP_EXTRACTOR) {
+                for (String probe : candidateProbes) {
+                    if (worker.hasProbeBelow(probe)) activeProbes.add(probe);
+                }
             }
             if (worker.kind().synthesis()) {
                 maxPressure = Math.max(maxPressure, worker.crystallizationTier());
@@ -207,11 +224,13 @@ public final class TerminalJobCoordinator {
                 onlineKinds,
                 maxField,
                 maxPressure,
-                level.dimension().identifier().toString(),
+                dimId,
                 skyKinds,
                 id -> !researchOn || (ResearchService.available(server) && ResearchService.allowsSynthesis(server, owner, id)),
                 key -> !researchOn || knownSubs.contains(key),
-                adv -> hasAdvancement(server, owner, player, adv));
+                adv -> hasAdvancement(server, owner, player, adv),
+                transmutationWorkers,
+                activeProbes);
     }
 
     public static int submit(
@@ -305,13 +324,21 @@ public final class TerminalJobCoordinator {
             MatterNetworkInventory inventory,
             TerminalBatchPlanner.PlanStep step,
             int maxBatches) {
+        return affordableBatches(chemistry, inventory::amount, step, maxBatches);
+    }
+
+    static int affordableBatches(
+            ChemistryRegistry chemistry,
+            ToLongFunction<SubstanceKey> available,
+            TerminalBatchPlanner.PlanStep step,
+            int maxBatches) {
         Map<SubstanceKey, Long> inputs = switch (step.kind()) {
             case ENVIRONMENT -> Map.of();
             case PROCESS -> chemistry.recipe(SubstanceId.parse(step.choiceId()))
                     .map(ProcessRecipe::inputs)
                     .orElse(null);
             case SYNTHESIS_ITEM -> chemistry.profile(step.choiceId())
-                    .map(MaterialProfile::matter)
+                    .map(MaterialProfile::synthesisMatter)
                     .orElse(null);
             case SYNTHESIS_FLUID -> {
                 String fluidId = step.choiceId().startsWith(MachineChoices.FLUID_PREFIX)
@@ -324,7 +351,7 @@ public final class TerminalJobCoordinator {
         if (inputs.isEmpty()) return maxBatches;
         long limit = maxBatches;
         for (var entry : inputs.entrySet()) {
-            long avail = inventory.amount(entry.getKey());
+            long avail = available.applyAsLong(entry.getKey());
             long possible = avail / entry.getValue();
             limit = Math.min(limit, possible);
             if (limit <= 0) return 0;
@@ -345,17 +372,29 @@ public final class TerminalJobCoordinator {
         return fallback;
     }
 
+    static boolean eligibleTerminalWorker(MachineBlockEntity worker) {
+        return worker.supportsBatchControl()
+                && !worker.networkJobs()
+                && worker.industrialStructureReady()
+                && worker.redstoneAllowsWork()
+                && !worker.runState().repeat();
+    }
+
     private static boolean canRunStep(
             MachineBlockEntity worker, ChemistryRegistry chemistry, TerminalBatchPlanner.PlanStep step) {
-        if (!worker.supportsBatchControl() || worker.networkJobs() || !worker.industrialStructureReady()) {
+        if (!eligibleTerminalWorker(worker)) {
             return false;
         }
-        if (!worker.redstoneAllowsWork() || worker.runState().repeat()) return false;
         return switch (step.kind()) {
             case ENVIRONMENT -> {
-                if (!MachineRouting.environmentSources(worker.kind())) yield false;
                 EnvironmentSource source = chemistry.environmentSource(SubstanceId.parse(step.choiceId())).orElse(null);
-                yield source != null && (!source.requiresOpenAir() || worker.hasOpenAirAccess());
+                if (source == null || !MachineRouting.supportsSource(worker.kind(), source)) yield false;
+                if (worker.getLevel() == null || !source.dimensions().contains(worker.getLevel().dimension().identifier().toString())) {
+                    yield false;
+                }
+                yield source.deepExtraction()
+                        ? worker.hasProbeBelow(source.probeBelow())
+                        : (!source.requiresOpenAir() || worker.hasOpenAirAccess());
             }
             case PROCESS -> {
                 ProcessRecipe recipe = chemistry.recipe(SubstanceId.parse(step.choiceId())).orElse(null);

@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "type": "reaction",
+  "inputs": [
+    {
+      "substance": "rematter:sulfur_dioxide",
+      "phase": "gas",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:oxygen",
+      "phase": "gas",
+      "amount": 1000
+    }
+  ],
+  "outputs": [
+    {
+      "substance": "rematter:sulfur_trioxide",
+      "phase": "gas",
+      "amount": 2000
+    }
+  ],
+  "energy": 48000,
+  "ticks": 600
+}

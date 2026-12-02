@@ -42,9 +42,10 @@ final class SynthesisOutputs {
             "rematter:silith", "rematter:argil", "rematter:rhedon", "rematter:virel", "rematter:lumin",
             "rematter:rhevon_ingot", "rematter:lumivex_ingot", "rematter:automation_pattern", "rematter:recovered_matter",
             "rematter:guide");
+    private static final Set<String> NATURAL_EXCEPTIONS = Set.of("minecraft:blaze_rod", "minecraft:breeze_rod");
+    private static final Set<String> ENDGAME_GLINT_ALLOW = Set.of("minecraft:nether_star");
     private static final Set<String> SPECIAL_LOOT = Set.of(
-            "minecraft:nether_star", "minecraft:totem_of_undying", "minecraft:heart_of_the_sea", "minecraft:dragon_egg",
-            "minecraft:enchanted_golden_apple", "minecraft:echo_shard");
+            "minecraft:totem_of_undying", "minecraft:dragon_egg", "minecraft:enchanted_golden_apple");
 
     private SynthesisOutputs() {}
 
@@ -97,7 +98,8 @@ final class SynthesisOutputs {
                     || components.has(DataComponents.PIERCING_WEAPON) || components.has(DataComponents.KINETIC_WEAPON)) {
                 reject(name, "equipment and containers cannot be synthesized");
             }
-            if (components.has(DataComponents.DEATH_PROTECTION) || components.has(DataComponents.ENCHANTMENT_GLINT_OVERRIDE)
+            if (components.has(DataComponents.DEATH_PROTECTION)
+                    || (components.has(DataComponents.ENCHANTMENT_GLINT_OVERRIDE) && !ENDGAME_GLINT_ALLOW.contains(name))
                     || !components.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY).isEmpty()
                     || !components.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY).isEmpty()) {
                 reject(name, "enchanted and protective items are artifacts, not raw materials");
@@ -113,6 +115,8 @@ final class SynthesisOutputs {
 
     /** Name rules for item outputs that hold independently of the loaded game, so shipped data can be checked offline. */
     static boolean forbiddenName(String name) {
+        if (NATURAL_EXCEPTIONS.contains(name)) return false;
+        if (dev.latrox.rematter.content.generation.CrystalFuelData.ALLOWED.contains(name)) return true;
         Identifier id = Identifier.parse(name);
         return Arrays.stream(id.getPath().split("[_/.-]")).anyMatch(MANUFACTURED_PARTS::contains)
                 || PROCESSED_COMPONENTS.contains(name) || SPECIAL_LOOT.contains(name)

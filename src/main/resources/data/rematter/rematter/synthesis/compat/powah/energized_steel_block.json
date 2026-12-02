@@ -2,5 +2,5 @@
   "schema_version": 1,
   "required_mod": "powah",
   "item": "powah:energized_steel_block",
-  "disabled": true
+  "category": "raw_material"
 }

@@ -234,7 +234,7 @@ class ToolSalvageTest {
                 }
             }
         }
-        assertEquals(135, profiledCount, "All 15 original + 120 non-Primal ReMatter items");
+        assertEquals(136, profiledCount, "All 15 original + 121 non-Primal ReMatter items");
     }
 
     @Test
@@ -300,7 +300,7 @@ class ToolSalvageTest {
         assertEquals(Map.of(SILICA, 500L), registry.profile("minecraft:flint").orElseThrow().matter());
         assertTrue(registry.synthesisPolicy().allowsItem("minecraft:gunpowder"));
         assertTrue(registry.synthesisPolicy().allowsItem("minecraft:blaze_powder"));
-        assertFalse(registry.synthesisPolicy().allowsItem("minecraft:blaze_rod"));
+        assertTrue(registry.synthesisPolicy().allowsItem("minecraft:blaze_rod"));
         assertEquals(4_000L / 4, registry.profile("minecraft:blaze_rod").orElseThrow().matter().values().stream().mapToLong(Long::longValue).sum() / 2);
     }
 

@@ -101,6 +101,11 @@ def parallel(look=None):
     return technical_sprites.parallel_upgrade_drawing(look).svg()
 
 
+def enrichment_upgrade(look=None):
+    """Enrichment Upgrade on the unified upgrade chassis featuring a faceted Copper crystal cluster."""
+    return technical_sprites.enrichment_upgrade_drawing(look).svg()
+
+
 # One Matrix Crystal as the painted crystal icons show it, in the coordinates of the 128 px canvas: the body
 # inside the contour, the foot it stands on, and its facets. A crystal of the cluster is drawn at about half the
 # width, so the facets are wider here than on the single crystal: bevels and reflections keep their pixel weight.
@@ -1342,7 +1347,8 @@ def generate(check=False):
                          ('portable_energy_cell', portable_energy_cell()),
                          ('pressurized_canister', pressurized_canister()),
                          ('spectrometer_lens', spectrometer_lens()),
-                         ('bore_core', bore_core())):
+                         ('bore_core', bore_core()),
+                         ('enrichment_upgrade', enrichment_upgrade())):
         source = source.encode()
         out.bytes(ART / (name + '.svg'), source)
         path = TEX / (name + '.png')

@@ -142,12 +142,34 @@ class ChemistryViewerTest {
 
         var copperRecoveryDecomp = unified.stream()
                 .filter(e -> e.category() == ChemistryViewer.Category.DECOMPOSITION
-                        && e.consumedChoices().stream().anyMatch(r -> r.id().equals(Identifier.parse("alltheores:copper_plate"))))
+                        && e.consumedChoices().stream().anyMatch(r -> r.id().equals(Identifier.parse("minecraft:copper_ore"))))
                 .findFirst().orElseThrow();
         assertFalse(copperRecoveryDecomp.synthesisAllowed());
+        assertTrue(copperRecoveryDecomp.oreProcessingEligible());
         var recoveryIds = copperRecoveryDecomp.consumedChoices().stream().map(r -> r.id().toString()).toList();
-        assertTrue(recoveryIds.containsAll(List.of("minecraft:copper_ore", "minecraft:raw_copper", "alltheores:copper_plate")));
+        assertTrue(recoveryIds.containsAll(List.of("minecraft:copper_ore", "minecraft:raw_copper")));
+        assertFalse(recoveryIds.contains("alltheores:copper_plate"));
         assertFalse(recoveryIds.contains("minecraft:copper_ingot"));
+
+        var copperPlateDecomp = unified.stream()
+                .filter(e -> e.category() == ChemistryViewer.Category.DECOMPOSITION
+                        && e.consumedChoices().stream().anyMatch(r -> r.id().equals(Identifier.parse("alltheores:copper_plate"))))
+                .findFirst().orElseThrow();
+        assertFalse(copperPlateDecomp.synthesisAllowed());
+        assertFalse(copperPlateDecomp.oreProcessingEligible());
+
+        var deepslateRedstone = unified.stream()
+                .filter(e -> e.category() == ChemistryViewer.Category.DECOMPOSITION
+                        && e.consumedChoices().stream().anyMatch(r -> r.id().equals(Identifier.parse("minecraft:deepslate_redstone_ore"))))
+                .findFirst().orElseThrow();
+        assertTrue(deepslateRedstone.oreProcessingEligible());
+        assertFalse(deepslateRedstone.consumedChoices().stream().anyMatch(r -> r.id().equals(Identifier.parse("mekanism:enriched_redstone"))));
+
+        var enrichedRedstone = unified.stream()
+                .filter(e -> e.category() == ChemistryViewer.Category.DECOMPOSITION
+                        && e.consumedChoices().stream().anyMatch(r -> r.id().equals(Identifier.parse("mekanism:enriched_redstone"))))
+                .findFirst().orElseThrow();
+        assertFalse(enrichedRedstone.oreProcessingEligible());
     }
 
     private static SubstanceDefinition element(SubstanceId id) {

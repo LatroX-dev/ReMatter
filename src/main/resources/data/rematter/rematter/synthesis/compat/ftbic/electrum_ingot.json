@@ -2,5 +2,6 @@
   "schema_version": 1,
   "required_mod": "ftbic",
   "item": "ftbic:electrum_ingot",
-  "disabled": true
+  "category": "raw_material",
+  "synthesis_group": "ingot:electrum"
 }

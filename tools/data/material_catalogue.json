@@ -1678,7 +1678,7 @@
       "substance": "water",
       "phase": "solid",
       "category": "phase_state",
-      "synthesis": false,
+      "synthesis": true,
       "basis": "All ice stores solid H2O. Vanilla compresses ice and packed ice at 9:1, but FTBIC and Refurbished Furniture also compress both grades at 1:1. Recovery uses the lowest shared yield. Compressed grades still require their native recipes.",
       "batch": {
         "items": 1,
@@ -2104,7 +2104,7 @@
     },
     "brass": {
       "category": "composed_material",
-      "synthesis": false,
+      "synthesis": true,
       "basis": "Shared brass tags permit brand exchange. Infinity Nexus makes three brass ingots from one copper and one zinc, and three brass blocks from one copper block and one nickel block. Thaumaturge uses copper and Instrumentum without zinc. Three brass recover exactly the common 1,000 copper.",
       "batch": {
         "items": 3,
@@ -2361,7 +2361,7 @@
       "substance": "charcoal",
       "phase": "solid",
       "category": "retained_mixture",
-      "synthesis": false,
+      "synthesis": true,
       "batch": {
         "items": 1,
         "matter": [
@@ -2481,7 +2481,7 @@
       "substance": "coal",
       "phase": "solid",
       "category": "retained_mixture",
-      "synthesis": false,
+      "synthesis": true,
       "batch": {
         "items": 1,
         "matter": [
@@ -2703,7 +2703,7 @@
     },
     "crying_obsidian": {
       "category": "composed_material",
-      "synthesis": false,
+      "synthesis": true,
       "basis": "Arcane-infused obsidian; recovery only so native acquisition and nucleosynthesis stay required.",
       "batch": {
         "items": 1,
@@ -3044,7 +3044,7 @@
       "substance": "echo",
       "phase": "solid",
       "category": "fantasy_material",
-      "synthesis": false,
+      "synthesis": true,
       "batch": {
         "items": 1,
         "matter": [
@@ -3055,7 +3055,9 @@
           }
         ]
       },
-      "basis": "Recovery only. Echo shards are Ancient City loot, and Occultism converts echo dust and shards one to one, so synthesis would release special loot."
+      "basis": "Recovery only. Echo shards are Ancient City loot, and Occultism converts echo dust and shards one to one, so synthesis would release special loot.",
+      "synthesis_machine": "material_synthesizer",
+      "crystallization_tier": 2
     },
     "eclipsealloy": {
       "category": "composed_material",
@@ -3099,7 +3101,7 @@
     },
     "electrum": {
       "category": "composed_material",
-      "synthesis": false,
+      "synthesis": true,
       "basis": "AllTheOres and FTB Industrial Contraptions alloy one gold and one silver into two. Oritech foundry/alloy/electrum uses gold and redstone instead. AllTheOres crafting/electrum/block_to_ingot and crafting/hammer/electrum/dust_from_ingot convert through common tags. Only gold is common to the two origins.",
       "batch": {
         "items": 1,
@@ -3254,7 +3256,7 @@
     },
     "enderium": {
       "category": "composed_material",
-      "synthesis": false,
+      "synthesis": true,
       "basis": "Shared tags exchange Enderium made with platinum in AllTheOres and Enderium made with diamond in FTB Industrial Contraptions. Recover only the lead and pearl constituents common to both recipes.",
       "batch": {
         "items": 1,
@@ -3334,7 +3336,7 @@
     },
     "energized_steel": {
       "category": "composed_material",
-      "synthesis": false,
+      "synthesis": true,
       "basis": "Powah energizing/energized_steel consumes one iron ingot and one gold ingot to produce two energized steel ingots (500 iron + 500 gold each); blocks hold nine ingots. Recovery only.",
       "batch": {
         "items": 1,
@@ -3451,7 +3453,7 @@
     },
     "fluix": {
       "category": "composed_material",
-      "synthesis": false,
+      "synthesis": true,
       "basis": "AE2 uses charged Certus, Nether Quartz and Redstone. AdvancedAE and Applied Generators make 64 Fluix from 16 of each, and their Fluix Dust duplication routes omit Redstone and Nether Quartz. Recover at most 250 units of Certus per Fluix. Charging, duplication and growth use native recipes.",
       "batch": {
         "items": 1,
@@ -3749,7 +3751,7 @@
       "substance": "graphite",
       "phase": "solid",
       "category": "retained_allotrope",
-      "synthesis": false,
+      "synthesis": true,
       "batch": {
         "items": 1,
         "matter": [
@@ -4157,7 +4159,7 @@
     },
     "invar": {
       "category": "composed_material",
-      "synthesis": false,
+      "synthesis": true,
       "basis": "AllTheOres and FTB Industrial Contraptions make three Invar from two iron and one nickel. Oritech compat/ato/foundry/alloy/invar makes two from one iron and one nickel. Recovery keeps the smaller amount of each element, 500 iron and one third of a nickel per invar, so three invar recover exactly 1,500 iron and 1,000 nickel. These minima undercut every single native route, so synthesis is disabled.",
       "batch": {
         "items": 3,
@@ -4422,7 +4424,7 @@
     },
     "magma_cream": {
       "category": "composed_material",
-      "synthesis": false,
+      "synthesis": true,
       "basis": "1 slime ball + 1 blaze powder craft 1 magma cream.",
       "batch": {
         "items": 1,
@@ -4754,8 +4756,8 @@
     },
     "netherite": {
       "category": "composed_material",
-      "synthesis": false,
-      "basis": "Native routes differ: vanilla uses four gold ingots and four Netherite Scrap, FTB Industrial Contraptions alloy_smelting/netherite_ingot two of each, Oritech foundry/alloy/netherite one of each, and Mekanism processing/netherite/scrap_to_dust four scrap with forty gold chemical, one eighth of a gold dust. Recovery keeps the smallest amount of each element: 500 gold and 1,000 Netherium. These minima undercut every native route, so synthesis is disabled.",
+      "synthesis": true,
+      "basis": "Recovery keeps the smallest native element share across all mod routes (500 gold and 1,000 Netherium per ingot), while synthesis of finished minecraft:netherite_ingot / minecraft:netherite_block uses the exact vanilla 4:4 gold-to-Netherite Scrap cost (4,000 gold and 4,000 Netherium per ingot; dusts/plates/gears/rods remain recovery-only).",
       "batch": {
         "items": 1,
         "matter": [
@@ -5016,7 +5018,7 @@
       "substance": "water",
       "phase": "solid",
       "category": "phase_state",
-      "synthesis": false,
+      "synthesis": true,
       "basis": "All ice stores solid H2O. Vanilla compresses ice and packed ice at 9:1, but FTBIC and Refurbished Furniture also compress both grades at 1:1. Recovery uses the lowest shared yield. Compressed grades still require their native recipes.",
       "batch": {
         "items": 1,
@@ -5031,7 +5033,7 @@
     },
     "packed_mud": {
       "category": "composed_material",
-      "synthesis": false,
+      "synthesis": true,
       "basis": "1 mud + 1 wheat craft 1 packed mud; 4 packed mud craft 4 mud bricks.",
       "batch": {
         "items": 1,
@@ -5556,7 +5558,7 @@
     },
     "redstone_alloy": {
       "category": "composed_material",
-      "synthesis": false,
+      "synthesis": true,
       "basis": "Ender IO alloy_smelting/redstone_alloy_ingot uses one copper and one redstone. Energized Power alloy_furnace/redstone_alloy_ingot uses tin, silicon and two redstone. The shared material profiles recover only one redstone batch.",
       "batch": {
         "items": 1,
@@ -5593,7 +5595,7 @@
     },
     "refined_glowstone": {
       "category": "composed_material",
-      "synthesis": false,
+      "synthesis": true,
       "basis": "Recovers the original mineral constituents. Osmium is a machine reagent and direct synthesis is disabled.",
       "batch": {
         "items": 1,
@@ -5613,7 +5615,7 @@
     },
     "refined_obsidian": {
       "category": "composed_material",
-      "synthesis": false,
+      "synthesis": true,
       "basis": "Recovers the original mineral constituents. Osmium is a machine reagent and direct synthesis is disabled.",
       "batch": {
         "items": 1,
@@ -8431,6 +8433,41 @@
         ]
       }
     },
+    "rematter_enrichment_upgrade": {
+      "category": "composed_material",
+      "synthesis": false,
+      "basis": "Conservative floor recovery from ReMatter recipe for rematter:enrichment_upgrade; decomposition-only.",
+      "batch": {
+        "items": 1,
+        "matter": [
+          {
+            "substance": "rematter:arcanium",
+            "phase": "solid",
+            "amount": 1000
+          },
+          {
+            "substance": "rematter:clay",
+            "phase": "solid",
+            "amount": 812
+          },
+          {
+            "substance": "rematter:copper",
+            "phase": "solid",
+            "amount": 2500
+          },
+          {
+            "substance": "rematter:iron",
+            "phase": "solid",
+            "amount": 3500
+          },
+          {
+            "substance": "rematter:silica",
+            "phase": "solid",
+            "amount": 2976
+          }
+        ]
+      }
+    },
     "rematter_parallel_upgrade": {
       "category": "composed_material",
       "synthesis": false,
@@ -11204,7 +11241,7 @@
     },
     "sea_lantern": {
       "category": "composed_material",
-      "synthesis": false,
+      "synthesis": true,
       "basis": "4 prismarine shards + 5 prismarine crystals craft 1 sea lantern.",
       "batch": {
         "items": 1,
@@ -11417,7 +11454,7 @@
     },
     "soularium": {
       "category": "composed_material",
-      "synthesis": false,
+      "synthesis": true,
       "basis": "Ender IO alloy_smelting/soularium_ingot uses one gold plus either soul sand or soul soil. Only the gold input has a reviewed shared constituent profile.",
       "batch": {
         "items": 1,
@@ -11860,7 +11897,7 @@
     },
     "tinted_glass": {
       "category": "composed_material",
-      "synthesis": false,
+      "synthesis": true,
       "basis": "1 glass + 4 amethyst shards craft 2 tinted glass.",
       "batch": {
         "items": 2,
@@ -11978,7 +12015,7 @@
       "substance": "uraninite",
       "phase": "solid",
       "category": "retained_mixture",
-      "synthesis": false,
+      "synthesis": true,
       "batch": {
         "items": 1,
         "matter": [
@@ -12153,6 +12190,284 @@
             "substance": "rematter:zinc",
             "phase": "solid",
             "amount": 1000
+          }
+        ]
+      }
+    },
+    "nether_star": {
+      "category": "fantasy_material",
+      "synthesis": true,
+      "synthesis_machine": "material_synthesizer",
+      "crystallization_tier": 2,
+      "basis": "Late-game boss catalyst combining all four planar/stellar essences.",
+      "batch": {
+        "items": 1,
+        "matter": [
+          {
+            "substance": "rematter:astrion",
+            "phase": "solid",
+            "amount": 4000
+          },
+          {
+            "substance": "rematter:cinderium",
+            "phase": "solid",
+            "amount": 4000
+          },
+          {
+            "substance": "rematter:enderion",
+            "phase": "solid",
+            "amount": 4000
+          },
+          {
+            "substance": "rematter:netherium",
+            "phase": "solid",
+            "amount": 4000
+          }
+        ]
+      }
+    },
+    "heart_of_the_sea": {
+      "category": "fantasy_material",
+      "synthesis": true,
+      "synthesis_machine": "material_synthesizer",
+      "crystallization_tier": 2,
+      "basis": "Ocean conduit relic fusing prismarine crystal, prismarine shard and Astrion.",
+      "batch": {
+        "items": 1,
+        "matter": [
+          {
+            "substance": "rematter:astrion",
+            "phase": "solid",
+            "amount": 2000
+          },
+          {
+            "substance": "rematter:prismarine_crystal",
+            "phase": "solid",
+            "amount": 4000
+          },
+          {
+            "substance": "rematter:prismarine_shard",
+            "phase": "solid",
+            "amount": 4000
+          }
+        ]
+      }
+    },
+    "heavy_core": {
+      "category": "fantasy_material",
+      "synthesis": true,
+      "synthesis_machine": "material_synthesizer",
+      "crystallization_tier": 2,
+      "basis": "Dense Trial Chambers metallic matrix holding iron, Astrion and Quantium.",
+      "batch": {
+        "items": 1,
+        "matter": [
+          {
+            "substance": "rematter:astrion",
+            "phase": "solid",
+            "amount": 2000
+          },
+          {
+            "substance": "rematter:iron",
+            "phase": "solid",
+            "amount": 4000
+          },
+          {
+            "substance": "rematter:quantium",
+            "phase": "solid",
+            "amount": 2000
+          }
+        ]
+      }
+    },
+    "dragon_breath": {
+      "category": "natural_material",
+      "synthesis": true,
+      "synthesis_machine": "material_synthesizer",
+      "crystallization_tier": 2,
+      "basis": "Bottled End dragon residue; synthesis additionally pays 1,000 silica for the glass bottle.",
+      "batch": {
+        "items": 1,
+        "matter": [
+          {
+            "substance": "rematter:arcanium",
+            "phase": "solid",
+            "amount": 500
+          },
+          {
+            "substance": "rematter:enderion",
+            "phase": "solid",
+            "amount": 1000
+          },
+          {
+            "substance": "rematter:water",
+            "phase": "liquid",
+            "amount": 500
+          }
+        ]
+      }
+    },
+    "ender_eye": {
+      "category": "composed_material",
+      "synthesis": true,
+      "basis": "1 ender pearl (1,000 enderion + 1,000 silica) + 1 blaze powder (250 cinderium + 250 sulfur).",
+      "batch": {
+        "items": 1,
+        "matter": [
+          {
+            "substance": "rematter:cinderium",
+            "phase": "solid",
+            "amount": 250
+          },
+          {
+            "substance": "rematter:enderion",
+            "phase": "solid",
+            "amount": 1000
+          },
+          {
+            "substance": "rematter:silica",
+            "phase": "solid",
+            "amount": 1000
+          },
+          {
+            "substance": "rematter:sulfur",
+            "phase": "solid",
+            "amount": 250
+          }
+        ]
+      }
+    },
+    "shroomlight": {
+      "category": "natural_material",
+      "synthesis": true,
+      "basis": "Bioluminescent Nether fungi combining cellulose with glowstone matter.",
+      "batch": {
+        "items": 1,
+        "matter": [
+          {
+            "substance": "rematter:cellulose",
+            "phase": "solid",
+            "amount": 400
+          },
+          {
+            "substance": "rematter:cinderium",
+            "phase": "solid",
+            "amount": 1000
+          },
+          {
+            "substance": "rematter:silica",
+            "phase": "solid",
+            "amount": 1000
+          }
+        ]
+      }
+    },
+    "froglight": {
+      "category": "natural_material",
+      "synthesis": true,
+      "basis": "Phosphorescent amphibious light block.",
+      "batch": {
+        "items": 1,
+        "matter": [
+          {
+            "substance": "rematter:cinderium",
+            "phase": "solid",
+            "amount": 500
+          },
+          {
+            "substance": "rematter:pigment",
+            "phase": "solid",
+            "amount": 200
+          },
+          {
+            "substance": "rematter:protein",
+            "phase": "solid",
+            "amount": 200
+          },
+          {
+            "substance": "rematter:silica",
+            "phase": "solid",
+            "amount": 500
+          }
+        ]
+      }
+    },
+    "wither_skeleton_skull": {
+      "category": "natural_material",
+      "synthesis": false,
+      "basis": "Boss trophy skull; decomposition-only recovery of mineralized bone, coal and cinderium.",
+      "batch": {
+        "items": 1,
+        "matter": [
+          {
+            "substance": "rematter:calcium_phosphate",
+            "phase": "solid",
+            "amount": 2000
+          },
+          {
+            "substance": "rematter:cinderium",
+            "phase": "solid",
+            "amount": 500
+          },
+          {
+            "substance": "rematter:coal",
+            "phase": "solid",
+            "amount": 1000
+          }
+        ]
+      }
+    },
+    "sculk_catalyst": {
+      "category": "natural_material",
+      "synthesis": false,
+      "basis": "Deep Dark catalytic mass; decomposition-only recovery including echo.",
+      "batch": {
+        "items": 1,
+        "matter": [
+          {
+            "substance": "rematter:echo",
+            "phase": "solid",
+            "amount": 500
+          },
+          {
+            "substance": "rematter:protein",
+            "phase": "solid",
+            "amount": 250
+          },
+          {
+            "substance": "rematter:soil",
+            "phase": "solid",
+            "amount": 500
+          }
+        ]
+      }
+    },
+    "gilded_blackstone": {
+      "category": "natural_material",
+      "synthesis": false,
+      "basis": "Gold-veined blackstone; decomposition-only ore-like block.",
+      "batch": {
+        "items": 1,
+        "matter": [
+          {
+            "substance": "rematter:alumina",
+            "phase": "solid",
+            "amount": 1150
+          },
+          {
+            "substance": "rematter:calcium_oxide",
+            "phase": "solid",
+            "amount": 1100
+          },
+          {
+            "substance": "rematter:gold",
+            "phase": "solid",
+            "amount": 200
+          },
+          {
+            "substance": "rematter:silica",
+            "phase": "solid",
+            "amount": 750
           }
         ]
       }
@@ -12374,13 +12689,35 @@
       "decomposition_energy": 128000,
       "synthesis_energy": 256000,
       "ticks": 800,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "ae2:decorative/fluix_block",
         "tags": [],
         "composition": "AE2 uses charged Certus, Nether Quartz and Redstone. AdvancedAE and Applied Generators make 64 Fluix from 16 of each, and their Fluix Dust duplication routes omit Redstone and Nether Quartz. Recover at most 250 units of Certus per Fluix. Charging, duplication and growth use native recipes."
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:arcanium",
+          "phase": "solid",
+          "amount": 2000
+        },
+        {
+          "substance": "rematter:certus_quartz",
+          "phase": "solid",
+          "amount": 2000
+        },
+        {
+          "substance": "rematter:crystalline_silica",
+          "phase": "solid",
+          "amount": 2000
+        },
+        {
+          "substance": "rematter:silica",
+          "phase": "solid",
+          "amount": 2000
+        }
+      ]
     },
     {
       "item": "ae2:fluix_crystal",
@@ -12399,7 +12736,7 @@
       "decomposition_energy": 32000,
       "synthesis_energy": 64000,
       "ticks": 200,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "One base material unit; nuggets use an exact nine-item batch; ore recovery is conservative and one-way",
@@ -12407,7 +12744,29 @@
           "c:gems/fluix"
         ],
         "composition": "AE2 uses charged Certus, Nether Quartz and Redstone. AdvancedAE and Applied Generators make 64 Fluix from 16 of each, and their Fluix Dust duplication routes omit Redstone and Nether Quartz. Recover at most 250 units of Certus per Fluix. Charging, duplication and growth use native recipes."
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:arcanium",
+          "phase": "solid",
+          "amount": 500
+        },
+        {
+          "substance": "rematter:certus_quartz",
+          "phase": "solid",
+          "amount": 500
+        },
+        {
+          "substance": "rematter:crystalline_silica",
+          "phase": "solid",
+          "amount": 500
+        },
+        {
+          "substance": "rematter:silica",
+          "phase": "solid",
+          "amount": 500
+        }
+      ]
     },
     {
       "item": "ae2:fluix_dust",
@@ -12983,7 +13342,7 @@
       "decomposition_energy": 72000,
       "synthesis_energy": 144000,
       "ticks": 1800,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "One block equals nine ingots: 3,000 copper.",
@@ -12992,7 +13351,20 @@
         ],
         "recipe_basis": "alltheores:crafting/hammer/brass/dust_from_ingot; hextale:brass_ingot_from_block; infinity_nexus_mod:smeltery/infinity/brass_from_smeltery and brass_from_smeltery_block; thaumaturge:crucible/ingot_brass",
         "synthesis": "Recovery only. The native production route retains its required ingredients and progression."
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:copper",
+          "phase": "solid",
+          "amount": 9000
+        },
+        {
+          "substance": "rematter:zinc",
+          "phase": "solid",
+          "amount": 3000
+        }
+      ],
+      "synthesis_group": "material_block:brass"
     },
     {
       "item": "alltheores:brass_dust",
@@ -13065,7 +13437,7 @@
       "decomposition_energy": 24000,
       "synthesis_energy": 48000,
       "ticks": 600,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "Three brass ingots or dusts form one exact batch of 1,000 copper.",
@@ -13074,7 +13446,20 @@
         ],
         "recipe_basis": "alltheores:crafting/hammer/brass/dust_from_ingot; hextale:brass_ingot_from_block; infinity_nexus_mod:smeltery/infinity/brass_from_smeltery and brass_from_smeltery_block; thaumaturge:crucible/ingot_brass",
         "synthesis": "Recovery only. The native production route retains its required ingredients and progression."
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:copper",
+          "phase": "solid",
+          "amount": 3000
+        },
+        {
+          "substance": "rematter:zinc",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ],
+      "synthesis_group": "ingot:brass"
     },
     {
       "item": "alltheores:brass_nugget",
@@ -13093,7 +13478,7 @@
       "decomposition_energy": 24000,
       "synthesis_energy": 48000,
       "ticks": 600,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "Twenty-seven nuggets equal three ingots: 1,000 copper.",
@@ -13102,7 +13487,20 @@
         ],
         "recipe_basis": "alltheores:crafting/hammer/brass/dust_from_ingot; hextale:brass_ingot_from_block; infinity_nexus_mod:smeltery/infinity/brass_from_smeltery and brass_from_smeltery_block; thaumaturge:crucible/ingot_brass",
         "synthesis": "Recovery only. The native production route retains its required ingredients and progression."
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:copper",
+          "phase": "solid",
+          "amount": 3000
+        },
+        {
+          "substance": "rematter:zinc",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ],
+      "synthesis_group": "nugget:brass"
     },
     {
       "item": "alltheores:brass_plate",
@@ -14378,7 +14776,7 @@
       "decomposition_energy": 72000,
       "synthesis_energy": 144000,
       "ticks": 1800,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "alltheores:crafting/electrum/block_to_ingot",
@@ -14387,7 +14785,20 @@
         ],
         "composition": "AllTheOres and FTB Industrial Contraptions alloy one gold and one silver into two. Oritech foundry/alloy/electrum uses gold and redstone instead. AllTheOres crafting/electrum/block_to_ingot and crafting/hammer/electrum/dust_from_ingot convert through common tags. Only gold is common to the two origins.",
         "synthesis": "Gold recovery is partial. Make electrum using a native alloying route."
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:gold",
+          "phase": "solid",
+          "amount": 4500
+        },
+        {
+          "substance": "rematter:silver",
+          "phase": "solid",
+          "amount": 4500
+        }
+      ],
+      "synthesis_group": "material_block:electrum"
     },
     {
       "item": "alltheores:electrum_dust",
@@ -14460,7 +14871,7 @@
       "decomposition_energy": 8000,
       "synthesis_energy": 16000,
       "ticks": 200,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "One base material unit; nuggets use an exact nine-item batch; ore recovery is conservative and one-way",
@@ -14469,7 +14880,20 @@
         ],
         "composition": "AllTheOres and FTB Industrial Contraptions alloy one gold and one silver into two. Oritech foundry/alloy/electrum uses gold and redstone instead. AllTheOres crafting/electrum/block_to_ingot and crafting/hammer/electrum/dust_from_ingot convert through common tags. Only gold is common to the two origins.",
         "synthesis": "Gold recovery is partial. Make electrum using a native alloying route."
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:gold",
+          "phase": "solid",
+          "amount": 500
+        },
+        {
+          "substance": "rematter:silver",
+          "phase": "solid",
+          "amount": 500
+        }
+      ],
+      "synthesis_group": "ingot:electrum"
     },
     {
       "item": "alltheores:electrum_nugget",
@@ -14488,7 +14912,7 @@
       "decomposition_energy": 8000,
       "synthesis_energy": 16000,
       "ticks": 200,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "One base material unit; nuggets use an exact nine-item batch; ore recovery is conservative and one-way",
@@ -14497,7 +14921,20 @@
         ],
         "composition": "AllTheOres and FTB Industrial Contraptions alloy one gold and one silver into two. Oritech foundry/alloy/electrum uses gold and redstone instead. AllTheOres crafting/electrum/block_to_ingot and crafting/hammer/electrum/dust_from_ingot convert through common tags. Only gold is common to the two origins.",
         "synthesis": "Gold recovery is partial. Make electrum using a native alloying route."
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:gold",
+          "phase": "solid",
+          "amount": 500
+        },
+        {
+          "substance": "rematter:silver",
+          "phase": "solid",
+          "amount": 500
+        }
+      ],
+      "synthesis_group": "nugget:electrum"
     },
     {
       "item": "alltheores:electrum_plate",
@@ -15020,7 +15457,7 @@
       "decomposition_energy": 72000,
       "synthesis_energy": 144000,
       "ticks": 1800,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "Shared tags exchange Enderium made with platinum in AllTheOres and Enderium made with diamond in FTB Industrial Contraptions. Recover only the lead and pearl constituents common to both recipes.",
@@ -15029,7 +15466,35 @@
         ],
         "recipe_basis": "alltheores:crafting/alloy_blending/enderium and alloy_smelting/enderium_ingot; ftbic:alloy_smelting/enderium_ingot and macerating/ingots/enderium_to_dust",
         "synthesis": "Recovery only. The native production route retains its required ingredients and progression."
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:diamond",
+          "phase": "solid",
+          "amount": 4500
+        },
+        {
+          "substance": "rematter:enderion",
+          "phase": "solid",
+          "amount": 4500
+        },
+        {
+          "substance": "rematter:lead",
+          "phase": "solid",
+          "amount": 6750
+        },
+        {
+          "substance": "rematter:platinum",
+          "phase": "solid",
+          "amount": 2250
+        },
+        {
+          "substance": "rematter:silica",
+          "phase": "solid",
+          "amount": 4500
+        }
+      ],
+      "synthesis_group": "material_block:enderium"
     },
     {
       "item": "alltheores:enderium_dust",
@@ -15132,7 +15597,7 @@
       "decomposition_energy": 8000,
       "synthesis_energy": 16000,
       "ticks": 200,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "Shared tags exchange Enderium made with platinum in AllTheOres and Enderium made with diamond in FTB Industrial Contraptions. Recover only the lead and pearl constituents common to both recipes.",
@@ -15141,7 +15606,35 @@
         ],
         "recipe_basis": "alltheores:crafting/alloy_blending/enderium and alloy_smelting/enderium_ingot; ftbic:alloy_smelting/enderium_ingot and macerating/ingots/enderium_to_dust",
         "synthesis": "Recovery only. The native production route retains its required ingredients and progression."
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:diamond",
+          "phase": "solid",
+          "amount": 500
+        },
+        {
+          "substance": "rematter:enderion",
+          "phase": "solid",
+          "amount": 500
+        },
+        {
+          "substance": "rematter:lead",
+          "phase": "solid",
+          "amount": 750
+        },
+        {
+          "substance": "rematter:platinum",
+          "phase": "solid",
+          "amount": 250
+        },
+        {
+          "substance": "rematter:silica",
+          "phase": "solid",
+          "amount": 500
+        }
+      ],
+      "synthesis_group": "ingot:enderium"
     },
     {
       "item": "alltheores:enderium_nugget",
@@ -15170,7 +15663,7 @@
       "decomposition_energy": 8000,
       "synthesis_energy": 16000,
       "ticks": 200,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "Shared tags exchange Enderium made with platinum in AllTheOres and Enderium made with diamond in FTB Industrial Contraptions. Recover only the lead and pearl constituents common to both recipes.",
@@ -15179,7 +15672,35 @@
         ],
         "recipe_basis": "alltheores:crafting/alloy_blending/enderium and alloy_smelting/enderium_ingot; ftbic:alloy_smelting/enderium_ingot and macerating/ingots/enderium_to_dust",
         "synthesis": "Recovery only. The native production route retains its required ingredients and progression."
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:diamond",
+          "phase": "solid",
+          "amount": 500
+        },
+        {
+          "substance": "rematter:enderion",
+          "phase": "solid",
+          "amount": 500
+        },
+        {
+          "substance": "rematter:lead",
+          "phase": "solid",
+          "amount": 750
+        },
+        {
+          "substance": "rematter:platinum",
+          "phase": "solid",
+          "amount": 250
+        },
+        {
+          "substance": "rematter:silica",
+          "phase": "solid",
+          "amount": 500
+        }
+      ],
+      "synthesis_group": "nugget:enderium"
     },
     {
       "item": "alltheores:enderium_plate",
@@ -15487,7 +16008,7 @@
       "decomposition_energy": 72000,
       "synthesis_energy": 144000,
       "ticks": 1800,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "One block equals nine ingots: 4,500 iron and 3,000 nickel.",
@@ -15495,7 +16016,20 @@
           "c:storage_blocks/invar"
         ],
         "recipe_basis": "alltheores:crafting/alloy_blending/invar; ftbic:alloy_smelting/invar_ingot"
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:iron",
+          "phase": "solid",
+          "amount": 6000
+        },
+        {
+          "substance": "rematter:nickel",
+          "phase": "solid",
+          "amount": 4500
+        }
+      ],
+      "synthesis_group": "material_block:invar"
     },
     {
       "item": "alltheores:invar_dust",
@@ -15582,7 +16116,7 @@
       "decomposition_energy": 24000,
       "synthesis_energy": 48000,
       "ticks": 600,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "Three invar ingots or dusts form one exact batch of 1,500 iron and 1,000 nickel.",
@@ -15590,7 +16124,20 @@
           "c:ingots/invar"
         ],
         "recipe_basis": "alltheores:crafting/alloy_blending/invar; ftbic:alloy_smelting/invar_ingot"
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:iron",
+          "phase": "solid",
+          "amount": 2000
+        },
+        {
+          "substance": "rematter:nickel",
+          "phase": "solid",
+          "amount": 1500
+        }
+      ],
+      "synthesis_group": "ingot:invar"
     },
     {
       "item": "alltheores:invar_nugget",
@@ -15614,7 +16161,7 @@
       "decomposition_energy": 24000,
       "synthesis_energy": 48000,
       "ticks": 600,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "Twenty-seven nuggets equal three ingots: 1,500 iron and 1,000 nickel.",
@@ -15622,7 +16169,20 @@
           "c:nuggets/invar"
         ],
         "recipe_basis": "alltheores:crafting/alloy_blending/invar; ftbic:alloy_smelting/invar_ingot"
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:iron",
+          "phase": "solid",
+          "amount": 2000
+        },
+        {
+          "substance": "rematter:nickel",
+          "phase": "solid",
+          "amount": 1500
+        }
+      ],
+      "synthesis_group": "nugget:invar"
     },
     {
       "item": "alltheores:invar_plate",
@@ -29801,9 +30361,9 @@
         }
       ],
       "decomposition_energy": 72000,
-      "synthesis_energy": 144000,
+      "synthesis_energy": 576000,
       "ticks": 1800,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "colossal_reactors:crafting/graphite_block_from_ingots",
@@ -29827,16 +30387,17 @@
         }
       ],
       "decomposition_energy": 8000,
-      "synthesis_energy": 16000,
+      "synthesis_energy": 64000,
       "ticks": 200,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "One base material unit; nuggets use an exact nine-item batch; ore recovery is conservative and one-way",
         "tags": [
           "c:ingots/graphite"
         ]
-      }
+      },
+      "synthesis_group": "ingot:graphite"
     },
     {
       "item": "colossal_reactors:lead_block",
@@ -31283,7 +31844,7 @@
         }
       ],
       "decomposition_energy": 8000,
-      "synthesis_energy": 16000,
+      "synthesis_energy": 64000,
       "ticks": 200,
       "synthesis": false,
       "evidence": {
@@ -31757,7 +32318,7 @@
       "decomposition_energy": 72000,
       "synthesis_energy": 144000,
       "ticks": 1800,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "enderio:redstone_alloy_block",
@@ -31766,7 +32327,29 @@
         ],
         "composition": "Ender IO alloy_smelting/redstone_alloy_ingot uses one copper and one redstone. Energized Power alloy_furnace/redstone_alloy_ingot uses tin, silicon and two redstone. The shared material profiles recover only one redstone batch.",
         "synthesis": "The common recovery omits the different metals. Use the owning mod’s alloying recipe."
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:arcanium",
+          "phase": "solid",
+          "amount": 18000
+        },
+        {
+          "substance": "rematter:copper",
+          "phase": "solid",
+          "amount": 9000
+        },
+        {
+          "substance": "rematter:silica",
+          "phase": "solid",
+          "amount": 18000
+        },
+        {
+          "substance": "rematter:silicon",
+          "phase": "solid",
+          "amount": 9000
+        }
+      ]
     },
     {
       "item": "enderio:redstone_alloy_ingot",
@@ -31790,7 +32373,7 @@
       "decomposition_energy": 8000,
       "synthesis_energy": 16000,
       "ticks": 200,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "One base material unit; nuggets use an exact nine-item batch; ore recovery is conservative and one-way",
@@ -31799,7 +32382,30 @@
         ],
         "composition": "Ender IO alloy_smelting/redstone_alloy_ingot uses one copper and one redstone. Energized Power alloy_furnace/redstone_alloy_ingot uses tin, silicon and two redstone. The shared material profiles recover only one redstone batch.",
         "synthesis": "The common recovery omits the different metals. Use the owning mod’s alloying recipe."
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:arcanium",
+          "phase": "solid",
+          "amount": 2000
+        },
+        {
+          "substance": "rematter:copper",
+          "phase": "solid",
+          "amount": 1000
+        },
+        {
+          "substance": "rematter:silica",
+          "phase": "solid",
+          "amount": 2000
+        },
+        {
+          "substance": "rematter:silicon",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ],
+      "synthesis_group": "ingot:redstone_alloy"
     },
     {
       "item": "enderio:redstone_alloy_nugget",
@@ -31823,7 +32429,7 @@
       "decomposition_energy": 8000,
       "synthesis_energy": 16000,
       "ticks": 200,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "One base material unit; nuggets use an exact nine-item batch; ore recovery is conservative and one-way",
@@ -31832,7 +32438,29 @@
         ],
         "composition": "Ender IO alloy_smelting/redstone_alloy_ingot uses one copper and one redstone. Energized Power alloy_furnace/redstone_alloy_ingot uses tin, silicon and two redstone. The shared material profiles recover only one redstone batch.",
         "synthesis": "The common recovery omits the different metals. Use the owning mod’s alloying recipe."
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:arcanium",
+          "phase": "solid",
+          "amount": 2000
+        },
+        {
+          "substance": "rematter:copper",
+          "phase": "solid",
+          "amount": 1000
+        },
+        {
+          "substance": "rematter:silica",
+          "phase": "solid",
+          "amount": 2000
+        },
+        {
+          "substance": "rematter:silicon",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ]
     },
     {
       "item": "enderio:silicon",
@@ -31878,7 +32506,7 @@
       "decomposition_energy": 72000,
       "synthesis_energy": 144000,
       "ticks": 1800,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "enderio:soularium_block",
@@ -31887,7 +32515,29 @@
         ],
         "composition": "Ender IO alloy_smelting/soularium_ingot uses one gold plus either soul sand or soul soil. Only the gold input has a reviewed shared constituent profile.",
         "synthesis": "Gold recovery is partial. Native alloying still requires a soul material."
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:carbon",
+          "phase": "solid",
+          "amount": 1800
+        },
+        {
+          "substance": "rematter:cinderium",
+          "phase": "solid",
+          "amount": 180
+        },
+        {
+          "substance": "rematter:gold",
+          "phase": "solid",
+          "amount": 9000
+        },
+        {
+          "substance": "rematter:silica",
+          "phase": "solid",
+          "amount": 9000
+        }
+      ]
     },
     {
       "item": "enderio:soularium_ingot",
@@ -31906,7 +32556,7 @@
       "decomposition_energy": 8000,
       "synthesis_energy": 16000,
       "ticks": 200,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "One base material unit; nuggets use an exact nine-item batch; ore recovery is conservative and one-way",
@@ -31915,7 +32565,29 @@
         ],
         "composition": "Ender IO alloy_smelting/soularium_ingot uses one gold plus either soul sand or soul soil. Only the gold input has a reviewed shared constituent profile.",
         "synthesis": "Gold recovery is partial. Native alloying still requires a soul material."
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:carbon",
+          "phase": "solid",
+          "amount": 200
+        },
+        {
+          "substance": "rematter:cinderium",
+          "phase": "solid",
+          "amount": 20
+        },
+        {
+          "substance": "rematter:gold",
+          "phase": "solid",
+          "amount": 1000
+        },
+        {
+          "substance": "rematter:silica",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ]
     },
     {
       "item": "enderio:soularium_nugget",
@@ -31934,7 +32606,7 @@
       "decomposition_energy": 8000,
       "synthesis_energy": 16000,
       "ticks": 200,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "One base material unit; nuggets use an exact nine-item batch; ore recovery is conservative and one-way",
@@ -31943,7 +32615,29 @@
         ],
         "composition": "Ender IO alloy_smelting/soularium_ingot uses one gold plus either soul sand or soul soil. Only the gold input has a reviewed shared constituent profile.",
         "synthesis": "Gold recovery is partial. Native alloying still requires a soul material."
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:carbon",
+          "phase": "solid",
+          "amount": 200
+        },
+        {
+          "substance": "rematter:cinderium",
+          "phase": "solid",
+          "amount": 20
+        },
+        {
+          "substance": "rematter:gold",
+          "phase": "solid",
+          "amount": 1000
+        },
+        {
+          "substance": "rematter:silica",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ]
     },
     {
       "item": "enderio:vibrant_alloy_block",
@@ -32333,7 +33027,7 @@
         }
       ],
       "decomposition_energy": 8000,
-      "synthesis_energy": 16000,
+      "synthesis_energy": 64000,
       "ticks": 200,
       "synthesis": false,
       "evidence": {
@@ -32863,7 +33557,7 @@
       "decomposition_energy": 8000,
       "synthesis_energy": 16000,
       "ticks": 200,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "One base material unit; nuggets use an exact nine-item batch; ore recovery is conservative and one-way",
@@ -32872,7 +33566,30 @@
         ],
         "composition": "Ender IO alloy_smelting/redstone_alloy_ingot uses one copper and one redstone. Energized Power alloy_furnace/redstone_alloy_ingot uses tin, silicon and two redstone. The shared material profiles recover only one redstone batch.",
         "synthesis": "The common recovery omits the different metals. Use the owning mod’s alloying recipe."
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:arcanium",
+          "phase": "solid",
+          "amount": 2000
+        },
+        {
+          "substance": "rematter:copper",
+          "phase": "solid",
+          "amount": 1000
+        },
+        {
+          "substance": "rematter:silica",
+          "phase": "solid",
+          "amount": 2000
+        },
+        {
+          "substance": "rematter:silicon",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ],
+      "synthesis_group": "ingot:redstone_alloy"
     },
     {
       "item": "energizedpower:silicon",
@@ -35712,7 +36429,7 @@
         }
       ],
       "decomposition_energy": 8000,
-      "synthesis_energy": 16000,
+      "synthesis_energy": 64000,
       "ticks": 200,
       "synthesis": false,
       "evidence": {
@@ -35738,7 +36455,7 @@
         }
       ],
       "decomposition_energy": 8000,
-      "synthesis_energy": 16000,
+      "synthesis_energy": 64000,
       "ticks": 200,
       "synthesis": false,
       "evidence": {
@@ -36173,7 +36890,7 @@
       "decomposition_energy": 72000,
       "synthesis_energy": 144000,
       "ticks": 1800,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "alltheores:crafting/electrum/block_to_ingot",
@@ -36182,7 +36899,20 @@
         ],
         "composition": "AllTheOres and FTB Industrial Contraptions alloy one gold and one silver into two. Oritech foundry/alloy/electrum uses gold and redstone instead. AllTheOres crafting/electrum/block_to_ingot and crafting/hammer/electrum/dust_from_ingot convert through common tags. Only gold is common to the two origins.",
         "synthesis": "Gold recovery is partial. Make electrum using a native alloying route."
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:gold",
+          "phase": "solid",
+          "amount": 4500
+        },
+        {
+          "substance": "rematter:silver",
+          "phase": "solid",
+          "amount": 4500
+        }
+      ],
+      "synthesis_group": "material_block:electrum"
     },
     {
       "item": "ftbic:electrum_dust",
@@ -36255,7 +36985,7 @@
       "decomposition_energy": 8000,
       "synthesis_energy": 16000,
       "ticks": 200,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "One base material unit; nuggets use an exact nine-item batch; ore recovery is conservative and one-way",
@@ -36264,7 +36994,20 @@
         ],
         "composition": "AllTheOres and FTB Industrial Contraptions alloy one gold and one silver into two. Oritech foundry/alloy/electrum uses gold and redstone instead. AllTheOres crafting/electrum/block_to_ingot and crafting/hammer/electrum/dust_from_ingot convert through common tags. Only gold is common to the two origins.",
         "synthesis": "Gold recovery is partial. Make electrum using a native alloying route."
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:gold",
+          "phase": "solid",
+          "amount": 500
+        },
+        {
+          "substance": "rematter:silver",
+          "phase": "solid",
+          "amount": 500
+        }
+      ],
+      "synthesis_group": "ingot:electrum"
     },
     {
       "item": "ftbic:electrum_plate",
@@ -36398,7 +37141,7 @@
       "decomposition_energy": 72000,
       "synthesis_energy": 144000,
       "ticks": 1800,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "Shared tags exchange Enderium made with platinum in AllTheOres and Enderium made with diamond in FTB Industrial Contraptions. Recover only the lead and pearl constituents common to both recipes.",
@@ -36407,7 +37150,35 @@
         ],
         "recipe_basis": "alltheores:crafting/alloy_blending/enderium and alloy_smelting/enderium_ingot; ftbic:alloy_smelting/enderium_ingot and macerating/ingots/enderium_to_dust",
         "synthesis": "Recovery only. The native production route retains its required ingredients and progression."
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:diamond",
+          "phase": "solid",
+          "amount": 4500
+        },
+        {
+          "substance": "rematter:enderion",
+          "phase": "solid",
+          "amount": 4500
+        },
+        {
+          "substance": "rematter:lead",
+          "phase": "solid",
+          "amount": 6750
+        },
+        {
+          "substance": "rematter:platinum",
+          "phase": "solid",
+          "amount": 2250
+        },
+        {
+          "substance": "rematter:silica",
+          "phase": "solid",
+          "amount": 4500
+        }
+      ],
+      "synthesis_group": "material_block:enderium"
     },
     {
       "item": "ftbic:enderium_dust",
@@ -36510,7 +37281,7 @@
       "decomposition_energy": 8000,
       "synthesis_energy": 16000,
       "ticks": 200,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "Shared tags exchange Enderium made with platinum in AllTheOres and Enderium made with diamond in FTB Industrial Contraptions. Recover only the lead and pearl constituents common to both recipes.",
@@ -36519,7 +37290,35 @@
         ],
         "recipe_basis": "alltheores:crafting/alloy_blending/enderium and alloy_smelting/enderium_ingot; ftbic:alloy_smelting/enderium_ingot and macerating/ingots/enderium_to_dust",
         "synthesis": "Recovery only. The native production route retains its required ingredients and progression."
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:diamond",
+          "phase": "solid",
+          "amount": 500
+        },
+        {
+          "substance": "rematter:enderion",
+          "phase": "solid",
+          "amount": 500
+        },
+        {
+          "substance": "rematter:lead",
+          "phase": "solid",
+          "amount": 750
+        },
+        {
+          "substance": "rematter:platinum",
+          "phase": "solid",
+          "amount": 250
+        },
+        {
+          "substance": "rematter:silica",
+          "phase": "solid",
+          "amount": 500
+        }
+      ],
+      "synthesis_group": "ingot:enderium"
     },
     {
       "item": "ftbic:enderium_nugget",
@@ -36548,7 +37347,7 @@
       "decomposition_energy": 8000,
       "synthesis_energy": 16000,
       "ticks": 200,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "Shared tags exchange Enderium made with platinum in AllTheOres and Enderium made with diamond in FTB Industrial Contraptions. Recover only the lead and pearl constituents common to both recipes.",
@@ -36557,7 +37356,35 @@
         ],
         "recipe_basis": "alltheores:crafting/alloy_blending/enderium and alloy_smelting/enderium_ingot; ftbic:alloy_smelting/enderium_ingot and macerating/ingots/enderium_to_dust",
         "synthesis": "Recovery only. The native production route retains its required ingredients and progression."
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:diamond",
+          "phase": "solid",
+          "amount": 500
+        },
+        {
+          "substance": "rematter:enderion",
+          "phase": "solid",
+          "amount": 500
+        },
+        {
+          "substance": "rematter:lead",
+          "phase": "solid",
+          "amount": 750
+        },
+        {
+          "substance": "rematter:platinum",
+          "phase": "solid",
+          "amount": 250
+        },
+        {
+          "substance": "rematter:silica",
+          "phase": "solid",
+          "amount": 500
+        }
+      ],
+      "synthesis_group": "nugget:enderium"
     },
     {
       "item": "ftbic:enderium_plate",
@@ -36820,7 +37647,7 @@
       "decomposition_energy": 72000,
       "synthesis_energy": 144000,
       "ticks": 1800,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "One block equals nine ingots: 4,500 iron and 3,000 nickel.",
@@ -36828,7 +37655,20 @@
           "c:storage_blocks/invar"
         ],
         "recipe_basis": "alltheores:crafting/alloy_blending/invar; ftbic:alloy_smelting/invar_ingot"
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:iron",
+          "phase": "solid",
+          "amount": 6000
+        },
+        {
+          "substance": "rematter:nickel",
+          "phase": "solid",
+          "amount": 4500
+        }
+      ],
+      "synthesis_group": "material_block:invar"
     },
     {
       "item": "ftbic:invar_dust",
@@ -36915,7 +37755,7 @@
       "decomposition_energy": 24000,
       "synthesis_energy": 48000,
       "ticks": 600,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "Three invar ingots or dusts form one exact batch of 1,500 iron and 1,000 nickel.",
@@ -36923,7 +37763,20 @@
           "c:ingots/invar"
         ],
         "recipe_basis": "alltheores:crafting/alloy_blending/invar; ftbic:alloy_smelting/invar_ingot"
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:iron",
+          "phase": "solid",
+          "amount": 2000
+        },
+        {
+          "substance": "rematter:nickel",
+          "phase": "solid",
+          "amount": 1500
+        }
+      ],
+      "synthesis_group": "ingot:invar"
     },
     {
       "item": "ftbic:invar_plate",
@@ -39781,7 +40634,7 @@
       "decomposition_energy": 72000,
       "synthesis_energy": 144000,
       "ticks": 1800,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "One block equals nine ingots: 3,000 copper.",
@@ -39790,7 +40643,20 @@
         ],
         "recipe_basis": "alltheores:crafting/hammer/brass/dust_from_ingot; hextale:brass_ingot_from_block; infinity_nexus_mod:smeltery/infinity/brass_from_smeltery and brass_from_smeltery_block; thaumaturge:crucible/ingot_brass",
         "synthesis": "Recovery only. The native production route retains its required ingredients and progression."
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:copper",
+          "phase": "solid",
+          "amount": 9000
+        },
+        {
+          "substance": "rematter:zinc",
+          "phase": "solid",
+          "amount": 3000
+        }
+      ],
+      "synthesis_group": "material_block:brass"
     },
     {
       "item": "hextale:brass_ingot",
@@ -39809,7 +40675,7 @@
       "decomposition_energy": 24000,
       "synthesis_energy": 48000,
       "ticks": 600,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "Three brass ingots or dusts form one exact batch of 1,000 copper.",
@@ -39818,7 +40684,20 @@
         ],
         "recipe_basis": "alltheores:crafting/hammer/brass/dust_from_ingot; hextale:brass_ingot_from_block; infinity_nexus_mod:smeltery/infinity/brass_from_smeltery and brass_from_smeltery_block; thaumaturge:crucible/ingot_brass",
         "synthesis": "Recovery only. The native production route retains its required ingredients and progression."
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:copper",
+          "phase": "solid",
+          "amount": 3000
+        },
+        {
+          "substance": "rematter:zinc",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ],
+      "synthesis_group": "ingot:brass"
     },
     {
       "item": "hextale:brass_nugget",
@@ -39837,7 +40716,7 @@
       "decomposition_energy": 24000,
       "synthesis_energy": 48000,
       "ticks": 600,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "Twenty-seven nuggets equal three ingots: 1,000 copper.",
@@ -39846,7 +40725,20 @@
         ],
         "recipe_basis": "alltheores:crafting/hammer/brass/dust_from_ingot; hextale:brass_ingot_from_block; infinity_nexus_mod:smeltery/infinity/brass_from_smeltery and brass_from_smeltery_block; thaumaturge:crucible/ingot_brass",
         "synthesis": "Recovery only. The native production route retains its required ingredients and progression."
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:copper",
+          "phase": "solid",
+          "amount": 3000
+        },
+        {
+          "substance": "rematter:zinc",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ],
+      "synthesis_group": "nugget:brass"
     },
     {
       "item": "hextale:deepslate_sphalerite_ore",
@@ -40498,7 +41390,7 @@
       "decomposition_energy": 72000,
       "synthesis_energy": 144000,
       "ticks": 1800,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "One block equals nine ingots: 3,000 copper.",
@@ -40507,7 +41399,20 @@
         ],
         "recipe_basis": "alltheores:crafting/hammer/brass/dust_from_ingot; hextale:brass_ingot_from_block; infinity_nexus_mod:smeltery/infinity/brass_from_smeltery and brass_from_smeltery_block; thaumaturge:crucible/ingot_brass",
         "synthesis": "Recovery only. The native production route retains its required ingredients and progression."
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:copper",
+          "phase": "solid",
+          "amount": 9000
+        },
+        {
+          "substance": "rematter:zinc",
+          "phase": "solid",
+          "amount": 3000
+        }
+      ],
+      "synthesis_group": "material_block:brass"
     },
     {
       "item": "infinity_nexus_mod:brass_dust",
@@ -40554,7 +41459,7 @@
       "decomposition_energy": 24000,
       "synthesis_energy": 48000,
       "ticks": 600,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "Three brass ingots or dusts form one exact batch of 1,000 copper.",
@@ -40563,7 +41468,20 @@
         ],
         "recipe_basis": "alltheores:crafting/hammer/brass/dust_from_ingot; hextale:brass_ingot_from_block; infinity_nexus_mod:smeltery/infinity/brass_from_smeltery and brass_from_smeltery_block; thaumaturge:crucible/ingot_brass",
         "synthesis": "Recovery only. The native production route retains its required ingredients and progression."
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:copper",
+          "phase": "solid",
+          "amount": 3000
+        },
+        {
+          "substance": "rematter:zinc",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ],
+      "synthesis_group": "ingot:brass"
     },
     {
       "item": "infinity_nexus_mod:brass_nugget",
@@ -40582,7 +41500,7 @@
       "decomposition_energy": 24000,
       "synthesis_energy": 48000,
       "ticks": 600,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "Twenty-seven nuggets equal three ingots: 1,000 copper.",
@@ -40591,7 +41509,20 @@
         ],
         "recipe_basis": "alltheores:crafting/hammer/brass/dust_from_ingot; hextale:brass_ingot_from_block; infinity_nexus_mod:smeltery/infinity/brass_from_smeltery and brass_from_smeltery_block; thaumaturge:crucible/ingot_brass",
         "synthesis": "Recovery only. The native production route retains its required ingredients and progression."
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:copper",
+          "phase": "solid",
+          "amount": 3000
+        },
+        {
+          "substance": "rematter:zinc",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ],
+      "synthesis_group": "nugget:brass"
     },
     {
       "item": "infinity_nexus_mod:brass_rod",
@@ -41367,7 +42298,7 @@
         }
       ],
       "decomposition_energy": 8000,
-      "synthesis_energy": 16000,
+      "synthesis_energy": 64000,
       "ticks": 200,
       "synthesis": false,
       "evidence": {
@@ -41393,16 +42324,17 @@
         }
       ],
       "decomposition_energy": 8000,
-      "synthesis_energy": 16000,
+      "synthesis_energy": 64000,
       "ticks": 200,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "One base material unit; nuggets use an exact nine-item batch; ore recovery is conservative and one-way",
         "tags": [
           "c:ingots/graphite"
         ]
-      }
+      },
+      "synthesis_group": "ingot:graphite"
     },
     {
       "item": "infinity_nexus_mod:infinity_block",
@@ -44378,7 +45310,7 @@
         }
       ],
       "decomposition_energy": 72000,
-      "synthesis_energy": 144000,
+      "synthesis_energy": 576000,
       "ticks": 1800,
       "synthesis": false,
       "evidence": {
@@ -45676,7 +46608,7 @@
         }
       ],
       "decomposition_energy": 72000,
-      "synthesis_energy": 144000,
+      "synthesis_energy": 576000,
       "ticks": 1800,
       "synthesis": false,
       "evidence": {
@@ -46117,7 +47049,7 @@
         }
       ],
       "decomposition_energy": 72000,
-      "synthesis_energy": 144000,
+      "synthesis_energy": 576000,
       "ticks": 1800,
       "synthesis": false,
       "evidence": {
@@ -46335,14 +47267,31 @@
       "decomposition_energy": 72000,
       "synthesis_energy": 144000,
       "ticks": 1800,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "mekanism:processing/refined_glowstone/ingot/from_block",
         "tags": [
           "c:storage_blocks/refined_glowstone"
         ]
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:cinderium",
+          "phase": "solid",
+          "amount": 9000
+        },
+        {
+          "substance": "rematter:osmium",
+          "phase": "solid",
+          "amount": 9000
+        },
+        {
+          "substance": "rematter:silica",
+          "phase": "solid",
+          "amount": 9000
+        }
+      ]
     },
     {
       "item": "mekanism:block_refined_obsidian",
@@ -46371,14 +47320,36 @@
       "decomposition_energy": 72000,
       "synthesis_energy": 144000,
       "ticks": 1800,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "mekanism:processing/refined_obsidian/ingot/from_block",
         "tags": [
           "c:storage_blocks/refined_obsidian"
         ]
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:alumina",
+          "phase": "solid",
+          "amount": 576
+        },
+        {
+          "substance": "rematter:diamond",
+          "phase": "solid",
+          "amount": 1125
+        },
+        {
+          "substance": "rematter:osmium",
+          "phase": "solid",
+          "amount": 9000
+        },
+        {
+          "substance": "rematter:silica",
+          "phase": "solid",
+          "amount": 2250
+        }
+      ]
     },
     {
       "item": "mekanism:block_salt",
@@ -46397,7 +47368,7 @@
       "decomposition_energy": 128000,
       "synthesis_energy": 256000,
       "ticks": 800,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (mekanism).",
         "quantity": "2x2 crafting from 4 Mekanism salt items (4,000 salt).",
@@ -47243,7 +48214,7 @@
         }
       ],
       "decomposition_energy": 8000,
-      "synthesis_energy": 16000,
+      "synthesis_energy": 64000,
       "ticks": 200,
       "synthesis": false,
       "evidence": {
@@ -47269,7 +48240,7 @@
         }
       ],
       "decomposition_energy": 8000,
-      "synthesis_energy": 16000,
+      "synthesis_energy": 64000,
       "ticks": 200,
       "synthesis": false,
       "evidence": {
@@ -48277,14 +49248,31 @@
       "decomposition_energy": 8000,
       "synthesis_energy": 16000,
       "ticks": 200,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "One base material unit; nuggets use an exact nine-item batch; ore recovery is conservative and one-way",
         "tags": [
           "c:ingots/refined_glowstone"
         ]
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:cinderium",
+          "phase": "solid",
+          "amount": 1000
+        },
+        {
+          "substance": "rematter:osmium",
+          "phase": "solid",
+          "amount": 1000
+        },
+        {
+          "substance": "rematter:silica",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ]
     },
     {
       "item": "mekanism:ingot_refined_obsidian",
@@ -48313,14 +49301,36 @@
       "decomposition_energy": 8000,
       "synthesis_energy": 16000,
       "ticks": 200,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "One base material unit; nuggets use an exact nine-item batch; ore recovery is conservative and one-way",
         "tags": [
           "c:ingots/refined_obsidian"
         ]
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:alumina",
+          "phase": "solid",
+          "amount": 64
+        },
+        {
+          "substance": "rematter:diamond",
+          "phase": "solid",
+          "amount": 125
+        },
+        {
+          "substance": "rematter:osmium",
+          "phase": "solid",
+          "amount": 1000
+        },
+        {
+          "substance": "rematter:silica",
+          "phase": "solid",
+          "amount": 250
+        }
+      ]
     },
     {
       "item": "mekanism:ingot_steel",
@@ -48544,14 +49554,31 @@
       "decomposition_energy": 8000,
       "synthesis_energy": 16000,
       "ticks": 200,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "One base material unit; nuggets use an exact nine-item batch; ore recovery is conservative and one-way",
         "tags": [
           "c:nuggets/refined_glowstone"
         ]
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:cinderium",
+          "phase": "solid",
+          "amount": 1000
+        },
+        {
+          "substance": "rematter:osmium",
+          "phase": "solid",
+          "amount": 1000
+        },
+        {
+          "substance": "rematter:silica",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ]
     },
     {
       "item": "mekanism:nugget_refined_obsidian",
@@ -48580,14 +49607,36 @@
       "decomposition_energy": 8000,
       "synthesis_energy": 16000,
       "ticks": 200,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "One base material unit; nuggets use an exact nine-item batch; ore recovery is conservative and one-way",
         "tags": [
           "c:nuggets/refined_obsidian"
         ]
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:alumina",
+          "phase": "solid",
+          "amount": 64
+        },
+        {
+          "substance": "rematter:diamond",
+          "phase": "solid",
+          "amount": 125
+        },
+        {
+          "substance": "rematter:osmium",
+          "phase": "solid",
+          "amount": 1000
+        },
+        {
+          "substance": "rematter:silica",
+          "phase": "solid",
+          "amount": 250
+        }
+      ]
     },
     {
       "item": "mekanism:nugget_steel",
@@ -50936,7 +51985,7 @@
     {
       "item": "minecraft:blaze_rod",
       "family": "blaze",
-      "form": "rod",
+      "form": "natural",
       "reviewed": true,
       "item_count": 1,
       "matter": [
@@ -50954,7 +52003,7 @@
       "decomposition_energy": 32000,
       "synthesis_energy": 64000,
       "ticks": 480,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
         "quantity": "4 blaze powder compress to 1 blaze rod in FTBIC; recovery-only prevents 1->5 squeezer gain.",
@@ -51190,7 +52239,7 @@
       "decomposition_energy": 16000,
       "synthesis_energy": 32000,
       "ticks": 200,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "occultism:crushing/blue_ice_dust and occultism:crystallize/blue_ice: one block and one crushed item have equal retained-state quantity; no water alias.",
@@ -51204,7 +52253,14 @@
         ],
         "composition": "All ice stores solid H2O. Vanilla compresses ice and packed ice at 9:1, but FTBIC and Refurbished Furniture also compress both grades at 1:1. Recovery uses the lowest shared yield. Compressed grades still require their native recipes.",
         "synthesis": "Use native ice compression or the relevant powder processing route."
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:water",
+          "phase": "solid",
+          "amount": 81000
+        }
+      ]
     },
     {
       "item": "minecraft:blue_orchid",
@@ -51549,7 +52605,7 @@
     {
       "item": "minecraft:breeze_rod",
       "family": "breeze",
-      "form": "rod",
+      "form": "natural",
       "reviewed": true,
       "item_count": 1,
       "matter": [
@@ -51567,7 +52623,7 @@
       "decomposition_energy": 24000,
       "synthesis_energy": 48000,
       "ticks": 480,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
         "quantity": "Compressed atmospheric air charge: 1 wind charge = 160 N2 + 80 O2; 1 breeze rod = 6x wind charge (Integrated Dynamics squeezer bound).",
@@ -51592,7 +52648,7 @@
       "decomposition_energy": 8000,
       "synthesis_energy": 16000,
       "ticks": 200,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
         "quantity": "Smelted 1:1 from clay ball (1,000 clay).",
@@ -52354,9 +53410,9 @@
         }
       ],
       "decomposition_energy": 8000,
-      "synthesis_energy": 16000,
+      "synthesis_energy": 64000,
       "ticks": 200,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "One base material unit; nuggets use an exact nine-item batch; ore recovery is conservative and one-way",
@@ -52934,9 +53990,9 @@
         }
       ],
       "decomposition_energy": 8000,
-      "synthesis_energy": 16000,
+      "synthesis_energy": 64000,
       "ticks": 200,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "One base material unit; nuggets use an exact nine-item batch; ore recovery is conservative and one-way",
@@ -52958,9 +54014,9 @@
         }
       ],
       "decomposition_energy": 72000,
-      "synthesis_energy": 144000,
+      "synthesis_energy": 576000,
       "ticks": 1800,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "minecraft:coal",
@@ -52982,7 +54038,7 @@
         }
       ],
       "decomposition_energy": 8000,
-      "synthesis_energy": 16000,
+      "synthesis_energy": 64000,
       "ticks": 200,
       "synthesis": false,
       "evidence": {
@@ -54070,7 +55126,7 @@
       "decomposition_energy": 32000,
       "synthesis_energy": 64000,
       "ticks": 400,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
         "quantity": "Arcane-infused obsidian; recovery only so native acquisition and nucleosynthesis stay required.",
@@ -55101,7 +56157,7 @@
         }
       ],
       "decomposition_energy": 8000,
-      "synthesis_energy": 16000,
+      "synthesis_energy": 64000,
       "ticks": 200,
       "synthesis": false,
       "evidence": {
@@ -57491,14 +58547,31 @@
       "decomposition_energy": 4000,
       "synthesis_energy": 8000,
       "ticks": 80,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
         "quantity": "Contains reusable glass bottle; crafted from honey block + glass bottles.",
         "tags": [],
         "synthesis": "Recovery only. Crafted, processed, or ore-chain forms stay outside synthesis.",
         "recipe_basis": "minecraft:honey_bottle"
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:silica",
+          "phase": "solid",
+          "amount": 1000
+        },
+        {
+          "substance": "rematter:sucrose",
+          "phase": "solid",
+          "amount": 600
+        },
+        {
+          "substance": "rematter:water",
+          "phase": "liquid",
+          "amount": 250
+        }
+      ]
     },
     {
       "item": "minecraft:honeycomb",
@@ -59669,7 +60742,7 @@
       "decomposition_energy": 12000,
       "synthesis_energy": 24000,
       "ticks": 160,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
         "quantity": "1 slime ball + 1 blaze powder craft 1 magma cream.",
@@ -60237,7 +61310,7 @@
       "decomposition_energy": 8000,
       "synthesis_energy": 16000,
       "ticks": 200,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
         "quantity": "Smelted 1:1 from netherrack.",
@@ -60440,14 +61513,27 @@
       "decomposition_energy": 324000,
       "synthesis_energy": 648000,
       "ticks": 1800,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "One block equals nine ingots: 4,500 gold and 9,000 Netherium.",
         "tags": [
           "c:storage_blocks/netherite"
-        ]
-      }
+        ],
+        "synthesis": "Explicitly permitted storage block; synthesis requires exact vanilla cost (36,000 gold + 36,000 Netherium) while decomposition recovers conservative 4,500 gold + 9,000 Netherium."
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:gold",
+          "phase": "solid",
+          "amount": 36000
+        },
+        {
+          "substance": "rematter:netherium",
+          "phase": "solid",
+          "amount": 36000
+        }
+      ]
     },
     {
       "item": "minecraft:netherite_ingot",
@@ -60471,14 +61557,27 @@
       "decomposition_energy": 36000,
       "synthesis_energy": 72000,
       "ticks": 200,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "One ingot or dust recovers 500 gold and 1,000 Netherium.",
         "tags": [
           "c:ingots/netherite"
-        ]
-      }
+        ],
+        "synthesis": "Explicitly permitted alloy ingot; synthesis requires exact vanilla cost (4,000 gold + 4,000 Netherium) while decomposition recovers conservative 500 gold + 1,000 Netherium."
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:gold",
+          "phase": "solid",
+          "amount": 4000
+        },
+        {
+          "substance": "rematter:netherium",
+          "phase": "solid",
+          "amount": 4000
+        }
+      ]
     },
     {
       "item": "minecraft:netherite_scrap",
@@ -61109,7 +62208,7 @@
       "decomposition_energy": 16000,
       "synthesis_energy": 32000,
       "ticks": 200,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "occultism:crushing/packed_ice_dust and occultism:crystallize/packed_ice: one block and one crushed item have equal retained-state quantity; no water alias.",
@@ -61123,7 +62222,14 @@
         ],
         "composition": "All ice stores solid H2O. Vanilla compresses ice and packed ice at 9:1, but FTBIC and Refurbished Furniture also compress both grades at 1:1. Recovery uses the lowest shared yield. Compressed grades still require their native recipes.",
         "synthesis": "Use native ice compression or the relevant powder processing route."
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:water",
+          "phase": "solid",
+          "amount": 9000
+        }
+      ]
     },
     {
       "item": "minecraft:packed_mud",
@@ -61151,7 +62257,7 @@
       "decomposition_energy": 8000,
       "synthesis_energy": 16000,
       "ticks": 140,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
         "quantity": "1 mud + 1 wheat craft 1 packed mud; 4 packed mud craft 4 mud bricks.",
@@ -61380,7 +62486,7 @@
       "decomposition_energy": 1500,
       "synthesis_energy": 3000,
       "ticks": 40,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging 0.11.1 (minecraft).",
         "quantity": "One paper sheet = 200 u cellulose (3 sugar cane -> 3 paper).",
@@ -62255,7 +63361,7 @@
       "decomposition_energy": 6000,
       "synthesis_energy": 12000,
       "ticks": 120,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
         "quantity": "End fruit: smelts 1:1 to popped chorus fruit; 4 popped craft 4 purpur blocks.",
@@ -63879,7 +64985,7 @@
       "decomposition_energy": 32000,
       "synthesis_energy": 64000,
       "ticks": 200,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
         "quantity": "Smelted 1:1 from resin clump.",
@@ -64182,7 +65288,7 @@
       "decomposition_energy": 64000,
       "synthesis_energy": 128000,
       "ticks": 400,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
         "quantity": "4 prismarine shards + 5 prismarine crystals craft 1 sea lantern.",
@@ -65820,7 +66926,7 @@
       "decomposition_energy": 32000,
       "synthesis_energy": 64000,
       "ticks": 200,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
         "quantity": "1 glass + 4 amethyst shards craft 2 tinted glass.",
@@ -71312,7 +72418,7 @@
         }
       ],
       "decomposition_energy": 8000,
-      "synthesis_energy": 16000,
+      "synthesis_energy": 64000,
       "ticks": 200,
       "synthesis": false,
       "evidence": {
@@ -71581,7 +72687,7 @@
       "decomposition_energy": 72000,
       "synthesis_energy": 144000,
       "ticks": 1800,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "alltheores:crafting/electrum/block_to_ingot",
@@ -71590,7 +72696,20 @@
         ],
         "composition": "AllTheOres and FTB Industrial Contraptions alloy one gold and one silver into two. Oritech foundry/alloy/electrum uses gold and redstone instead. AllTheOres crafting/electrum/block_to_ingot and crafting/hammer/electrum/dust_from_ingot convert through common tags. Only gold is common to the two origins.",
         "synthesis": "Gold recovery is partial. Make electrum using a native alloying route."
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:gold",
+          "phase": "solid",
+          "amount": 4500
+        },
+        {
+          "substance": "rematter:silver",
+          "phase": "solid",
+          "amount": 4500
+        }
+      ],
+      "synthesis_group": "material_block:electrum"
     },
     {
       "item": "oritech:electrum_dust",
@@ -71637,7 +72756,7 @@
       "decomposition_energy": 8000,
       "synthesis_energy": 16000,
       "ticks": 200,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "One base material unit; nuggets use an exact nine-item batch; ore recovery is conservative and one-way",
@@ -71646,7 +72765,20 @@
         ],
         "composition": "AllTheOres and FTB Industrial Contraptions alloy one gold and one silver into two. Oritech foundry/alloy/electrum uses gold and redstone instead. AllTheOres crafting/electrum/block_to_ingot and crafting/hammer/electrum/dust_from_ingot convert through common tags. Only gold is common to the two origins.",
         "synthesis": "Gold recovery is partial. Make electrum using a native alloying route."
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:gold",
+          "phase": "solid",
+          "amount": 500
+        },
+        {
+          "substance": "rematter:silver",
+          "phase": "solid",
+          "amount": 500
+        }
+      ],
+      "synthesis_group": "ingot:electrum"
     },
     {
       "item": "oritech:endstone_platinum_ore",
@@ -73315,7 +74447,7 @@
         }
       ],
       "decomposition_energy": 8000,
-      "synthesis_energy": 16000,
+      "synthesis_energy": 256000,
       "ticks": 200,
       "synthesis": false,
       "evidence": {
@@ -73341,7 +74473,7 @@
         }
       ],
       "decomposition_energy": 8000,
-      "synthesis_energy": 16000,
+      "synthesis_energy": 256000,
       "ticks": 200,
       "synthesis": false,
       "evidence": {
@@ -73367,7 +74499,7 @@
         }
       ],
       "decomposition_energy": 8000,
-      "synthesis_energy": 16000,
+      "synthesis_energy": 256000,
       "ticks": 200,
       "synthesis": false,
       "evidence": {
@@ -73398,9 +74530,9 @@
         }
       ],
       "decomposition_energy": 144000,
-      "synthesis_energy": 288000,
+      "synthesis_energy": 576000,
       "ticks": 1800,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging 0.11.1 (powah).",
         "quantity": "Nine energized steel ingots.",
@@ -73487,9 +74619,9 @@
         }
       ],
       "decomposition_energy": 16000,
-      "synthesis_energy": 32000,
+      "synthesis_energy": 64000,
       "ticks": 200,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging 0.11.1 (powah).",
         "quantity": "Powah energizing/energized_steel: 1 iron + 1 gold -> 2 steel_energized.",
@@ -73515,9 +74647,9 @@
         }
       ],
       "decomposition_energy": 8000,
-      "synthesis_energy": 16000,
+      "synthesis_energy": 256000,
       "ticks": 200,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "One base material unit; nuggets use an exact nine-item batch; ore recovery is conservative and one-way",
@@ -73539,9 +74671,9 @@
         }
       ],
       "decomposition_energy": 72000,
-      "synthesis_energy": 144000,
+      "synthesis_energy": 2304000,
       "ticks": 1800,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "powah:crafting/uraninite",
@@ -73565,7 +74697,7 @@
         }
       ],
       "decomposition_energy": 8000,
-      "synthesis_energy": 16000,
+      "synthesis_energy": 256000,
       "ticks": 200,
       "synthesis": false,
       "evidence": {
@@ -73591,7 +74723,7 @@
         }
       ],
       "decomposition_energy": 8000,
-      "synthesis_energy": 16000,
+      "synthesis_energy": 256000,
       "ticks": 200,
       "synthesis": false,
       "evidence": {
@@ -73617,7 +74749,7 @@
         }
       ],
       "decomposition_energy": 8000,
-      "synthesis_energy": 16000,
+      "synthesis_energy": 256000,
       "ticks": 200,
       "synthesis": false,
       "evidence": {
@@ -73643,7 +74775,7 @@
         }
       ],
       "decomposition_energy": 8000,
-      "synthesis_energy": 16000,
+      "synthesis_energy": 256000,
       "ticks": 200,
       "synthesis": false,
       "evidence": {
@@ -78543,6 +79675,51 @@
       }
     },
     {
+      "item": "rematter:enrichment_upgrade",
+      "family": "rematter_enrichment_upgrade",
+      "form": "component",
+      "reviewed": true,
+      "item_count": 1,
+      "matter": [
+        {
+          "substance": "rematter:arcanium",
+          "phase": "solid",
+          "amount": 1000
+        },
+        {
+          "substance": "rematter:clay",
+          "phase": "solid",
+          "amount": 812
+        },
+        {
+          "substance": "rematter:copper",
+          "phase": "solid",
+          "amount": 2500
+        },
+        {
+          "substance": "rematter:iron",
+          "phase": "solid",
+          "amount": 3500
+        },
+        {
+          "substance": "rematter:silica",
+          "phase": "solid",
+          "amount": 2976
+        }
+      ],
+      "decomposition_energy": 24000,
+      "synthesis_energy": 48000,
+      "ticks": 100,
+      "synthesis": false,
+      "evidence": {
+        "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (rematter).",
+        "quantity": "Conservative floor recovery from ReMatter recipe for rematter:enrichment_upgrade; decomposition-only.",
+        "tags": [],
+        "synthesis": "Recovery only. Crafted, processed, or ore-chain forms stay outside synthesis.",
+        "recipe_basis": "rematter:enrichment_upgrade"
+      }
+    },
+    {
       "item": "rematter:parallel_upgrade",
       "family": "rematter_parallel_upgrade",
       "form": "component",
@@ -82763,7 +83940,7 @@
       "decomposition_energy": 24000,
       "synthesis_energy": 48000,
       "ticks": 600,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "Three brass ingots or dusts form one exact batch of 1,000 copper.",
@@ -82772,7 +83949,20 @@
         ],
         "recipe_basis": "alltheores:crafting/hammer/brass/dust_from_ingot; hextale:brass_ingot_from_block; infinity_nexus_mod:smeltery/infinity/brass_from_smeltery and brass_from_smeltery_block; thaumaturge:crucible/ingot_brass",
         "synthesis": "Recovery only. The native production route retains its required ingredients and progression."
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:copper",
+          "phase": "solid",
+          "amount": 3000
+        },
+        {
+          "substance": "rematter:zinc",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ],
+      "synthesis_group": "ingot:brass"
     },
     {
       "item": "thaumaturge:ingot_thaumium",
@@ -82820,7 +84010,7 @@
       "decomposition_energy": 72000,
       "synthesis_energy": 144000,
       "ticks": 1800,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "One block equals nine ingots: 3,000 copper.",
@@ -82829,7 +84019,20 @@
         ],
         "recipe_basis": "alltheores:crafting/hammer/brass/dust_from_ingot; hextale:brass_ingot_from_block; infinity_nexus_mod:smeltery/infinity/brass_from_smeltery and brass_from_smeltery_block; thaumaturge:crucible/ingot_brass",
         "synthesis": "Recovery only. The native production route retains its required ingredients and progression."
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:copper",
+          "phase": "solid",
+          "amount": 9000
+        },
+        {
+          "substance": "rematter:zinc",
+          "phase": "solid",
+          "amount": 3000
+        }
+      ],
+      "synthesis_group": "material_block:brass"
     },
     {
       "item": "thaumaturge:metal_thaumium",
@@ -82877,7 +84080,7 @@
       "decomposition_energy": 24000,
       "synthesis_energy": 48000,
       "ticks": 600,
-      "synthesis": false,
+      "synthesis": true,
       "evidence": {
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "Twenty-seven nuggets equal three ingots: 1,000 copper.",
@@ -82886,7 +84089,20 @@
         ],
         "recipe_basis": "alltheores:crafting/hammer/brass/dust_from_ingot; hextale:brass_ingot_from_block; infinity_nexus_mod:smeltery/infinity/brass_from_smeltery and brass_from_smeltery_block; thaumaturge:crucible/ingot_brass",
         "synthesis": "Recovery only. The native production route retains its required ingredients and progression."
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:copper",
+          "phase": "solid",
+          "amount": 3000
+        },
+        {
+          "substance": "rematter:zinc",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ],
+      "synthesis_group": "nugget:brass"
     },
     {
       "item": "thaumaturge:nugget_quartz",
@@ -83175,6 +84391,490 @@
         "tags": [
           "c:raw_materials/cinnabar"
         ]
+      }
+    },
+    {
+      "item": "minecraft:echo_shard",
+      "family": "echo",
+      "form": "gem",
+      "reviewed": true,
+      "required_mod": "minecraft",
+      "item_count": 1,
+      "matter": [
+        {
+          "substance": "rematter:echo",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ],
+      "decomposition_energy": 32000,
+      "synthesis_energy": 64000,
+      "ticks": 200,
+      "synthesis": true,
+      "evidence": {
+        "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2.",
+        "quantity": "One base material unit; conservative recovery and explicit synthesis boundaries.",
+        "tags": []
+      }
+    },
+    {
+      "item": "minecraft:nether_star",
+      "family": "nether_star",
+      "form": "gem",
+      "reviewed": true,
+      "required_mod": "minecraft",
+      "item_count": 1,
+      "matter": [
+        {
+          "substance": "rematter:astrion",
+          "phase": "solid",
+          "amount": 4000
+        },
+        {
+          "substance": "rematter:cinderium",
+          "phase": "solid",
+          "amount": 4000
+        },
+        {
+          "substance": "rematter:enderion",
+          "phase": "solid",
+          "amount": 4000
+        },
+        {
+          "substance": "rematter:netherium",
+          "phase": "solid",
+          "amount": 4000
+        }
+      ],
+      "decomposition_energy": 256000,
+      "synthesis_energy": 1024000,
+      "ticks": 800,
+      "synthesis": true,
+      "evidence": {
+        "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2.",
+        "quantity": "One base material unit; conservative recovery and explicit synthesis boundaries.",
+        "tags": []
+      }
+    },
+    {
+      "item": "minecraft:heart_of_the_sea",
+      "family": "heart_of_the_sea",
+      "form": "gem",
+      "reviewed": true,
+      "required_mod": "minecraft",
+      "item_count": 1,
+      "matter": [
+        {
+          "substance": "rematter:astrion",
+          "phase": "solid",
+          "amount": 2000
+        },
+        {
+          "substance": "rematter:prismarine_crystal",
+          "phase": "solid",
+          "amount": 4000
+        },
+        {
+          "substance": "rematter:prismarine_shard",
+          "phase": "solid",
+          "amount": 4000
+        }
+      ],
+      "decomposition_energy": 128000,
+      "synthesis_energy": 512000,
+      "ticks": 600,
+      "synthesis": true,
+      "evidence": {
+        "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2.",
+        "quantity": "One base material unit; conservative recovery and explicit synthesis boundaries.",
+        "tags": []
+      }
+    },
+    {
+      "item": "minecraft:heavy_core",
+      "family": "heavy_core",
+      "form": "material",
+      "reviewed": true,
+      "required_mod": "minecraft",
+      "item_count": 1,
+      "matter": [
+        {
+          "substance": "rematter:astrion",
+          "phase": "solid",
+          "amount": 2000
+        },
+        {
+          "substance": "rematter:iron",
+          "phase": "solid",
+          "amount": 4000
+        },
+        {
+          "substance": "rematter:quantium",
+          "phase": "solid",
+          "amount": 2000
+        }
+      ],
+      "decomposition_energy": 128000,
+      "synthesis_energy": 512000,
+      "ticks": 600,
+      "synthesis": true,
+      "evidence": {
+        "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2.",
+        "quantity": "One base material unit; conservative recovery and explicit synthesis boundaries.",
+        "tags": []
+      }
+    },
+    {
+      "item": "minecraft:dragon_breath",
+      "family": "dragon_breath",
+      "form": "natural",
+      "reviewed": true,
+      "required_mod": "minecraft",
+      "item_count": 1,
+      "matter": [
+        {
+          "substance": "rematter:arcanium",
+          "phase": "solid",
+          "amount": 500
+        },
+        {
+          "substance": "rematter:enderion",
+          "phase": "solid",
+          "amount": 1000
+        },
+        {
+          "substance": "rematter:water",
+          "phase": "liquid",
+          "amount": 500
+        }
+      ],
+      "synthesis_matter": [
+        {
+          "substance": "rematter:arcanium",
+          "phase": "solid",
+          "amount": 500
+        },
+        {
+          "substance": "rematter:enderion",
+          "phase": "solid",
+          "amount": 1000
+        },
+        {
+          "substance": "rematter:silica",
+          "phase": "solid",
+          "amount": 1000
+        },
+        {
+          "substance": "rematter:water",
+          "phase": "liquid",
+          "amount": 500
+        }
+      ],
+      "decomposition_energy": 32000,
+      "synthesis_energy": 128000,
+      "ticks": 400,
+      "synthesis": true,
+      "evidence": {
+        "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2.",
+        "quantity": "One base material unit; conservative recovery and explicit synthesis boundaries.",
+        "tags": []
+      }
+    },
+    {
+      "item": "minecraft:ender_eye",
+      "family": "ender_eye",
+      "form": "gem",
+      "reviewed": true,
+      "required_mod": "minecraft",
+      "item_count": 1,
+      "matter": [
+        {
+          "substance": "rematter:cinderium",
+          "phase": "solid",
+          "amount": 250
+        },
+        {
+          "substance": "rematter:enderion",
+          "phase": "solid",
+          "amount": 1000
+        },
+        {
+          "substance": "rematter:silica",
+          "phase": "solid",
+          "amount": 1000
+        },
+        {
+          "substance": "rematter:sulfur",
+          "phase": "solid",
+          "amount": 250
+        }
+      ],
+      "decomposition_energy": 40000,
+      "synthesis_energy": 80000,
+      "ticks": 240,
+      "synthesis": true,
+      "evidence": {
+        "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2.",
+        "quantity": "One base material unit; conservative recovery and explicit synthesis boundaries.",
+        "tags": []
+      }
+    },
+    {
+      "item": "minecraft:shroomlight",
+      "family": "shroomlight",
+      "form": "natural",
+      "reviewed": true,
+      "required_mod": "minecraft",
+      "item_count": 1,
+      "matter": [
+        {
+          "substance": "rematter:cellulose",
+          "phase": "solid",
+          "amount": 400
+        },
+        {
+          "substance": "rematter:cinderium",
+          "phase": "solid",
+          "amount": 1000
+        },
+        {
+          "substance": "rematter:silica",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ],
+      "decomposition_energy": 16000,
+      "synthesis_energy": 32000,
+      "ticks": 200,
+      "synthesis": true,
+      "evidence": {
+        "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2.",
+        "quantity": "One base material unit; conservative recovery and explicit synthesis boundaries.",
+        "tags": []
+      }
+    },
+    {
+      "item": "minecraft:ochre_froglight",
+      "family": "froglight",
+      "form": "natural",
+      "reviewed": true,
+      "required_mod": "minecraft",
+      "item_count": 1,
+      "matter": [
+        {
+          "substance": "rematter:cinderium",
+          "phase": "solid",
+          "amount": 500
+        },
+        {
+          "substance": "rematter:pigment",
+          "phase": "solid",
+          "amount": 200
+        },
+        {
+          "substance": "rematter:protein",
+          "phase": "solid",
+          "amount": 200
+        },
+        {
+          "substance": "rematter:silica",
+          "phase": "solid",
+          "amount": 500
+        }
+      ],
+      "decomposition_energy": 16000,
+      "synthesis_energy": 32000,
+      "ticks": 200,
+      "synthesis": true,
+      "evidence": {
+        "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2.",
+        "quantity": "One base material unit; conservative recovery and explicit synthesis boundaries.",
+        "tags": []
+      }
+    },
+    {
+      "item": "minecraft:pearlescent_froglight",
+      "family": "froglight",
+      "form": "natural",
+      "reviewed": true,
+      "required_mod": "minecraft",
+      "item_count": 1,
+      "matter": [
+        {
+          "substance": "rematter:cinderium",
+          "phase": "solid",
+          "amount": 500
+        },
+        {
+          "substance": "rematter:pigment",
+          "phase": "solid",
+          "amount": 200
+        },
+        {
+          "substance": "rematter:protein",
+          "phase": "solid",
+          "amount": 200
+        },
+        {
+          "substance": "rematter:silica",
+          "phase": "solid",
+          "amount": 500
+        }
+      ],
+      "decomposition_energy": 16000,
+      "synthesis_energy": 32000,
+      "ticks": 200,
+      "synthesis": true,
+      "evidence": {
+        "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2.",
+        "quantity": "One base material unit; conservative recovery and explicit synthesis boundaries.",
+        "tags": []
+      }
+    },
+    {
+      "item": "minecraft:verdant_froglight",
+      "family": "froglight",
+      "form": "natural",
+      "reviewed": true,
+      "required_mod": "minecraft",
+      "item_count": 1,
+      "matter": [
+        {
+          "substance": "rematter:cinderium",
+          "phase": "solid",
+          "amount": 500
+        },
+        {
+          "substance": "rematter:pigment",
+          "phase": "solid",
+          "amount": 200
+        },
+        {
+          "substance": "rematter:protein",
+          "phase": "solid",
+          "amount": 200
+        },
+        {
+          "substance": "rematter:silica",
+          "phase": "solid",
+          "amount": 500
+        }
+      ],
+      "decomposition_energy": 16000,
+      "synthesis_energy": 32000,
+      "ticks": 200,
+      "synthesis": true,
+      "evidence": {
+        "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2.",
+        "quantity": "One base material unit; conservative recovery and explicit synthesis boundaries.",
+        "tags": []
+      }
+    },
+    {
+      "item": "minecraft:wither_skeleton_skull",
+      "family": "wither_skeleton_skull",
+      "form": "natural",
+      "reviewed": true,
+      "required_mod": "minecraft",
+      "item_count": 1,
+      "matter": [
+        {
+          "substance": "rematter:calcium_phosphate",
+          "phase": "solid",
+          "amount": 2000
+        },
+        {
+          "substance": "rematter:cinderium",
+          "phase": "solid",
+          "amount": 500
+        },
+        {
+          "substance": "rematter:coal",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ],
+      "decomposition_energy": 32000,
+      "synthesis_energy": 64000,
+      "ticks": 200,
+      "synthesis": false,
+      "evidence": {
+        "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2.",
+        "quantity": "One base material unit; conservative recovery and explicit synthesis boundaries.",
+        "tags": []
+      }
+    },
+    {
+      "item": "minecraft:sculk_catalyst",
+      "family": "sculk_catalyst",
+      "form": "natural",
+      "reviewed": true,
+      "required_mod": "minecraft",
+      "item_count": 1,
+      "matter": [
+        {
+          "substance": "rematter:echo",
+          "phase": "solid",
+          "amount": 500
+        },
+        {
+          "substance": "rematter:protein",
+          "phase": "solid",
+          "amount": 250
+        },
+        {
+          "substance": "rematter:soil",
+          "phase": "solid",
+          "amount": 500
+        }
+      ],
+      "decomposition_energy": 32000,
+      "synthesis_energy": 64000,
+      "ticks": 200,
+      "synthesis": false,
+      "evidence": {
+        "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2.",
+        "quantity": "One base material unit; conservative recovery and explicit synthesis boundaries.",
+        "tags": []
+      }
+    },
+    {
+      "item": "minecraft:gilded_blackstone",
+      "family": "gilded_blackstone",
+      "form": "ore",
+      "reviewed": true,
+      "required_mod": "minecraft",
+      "item_count": 1,
+      "matter": [
+        {
+          "substance": "rematter:alumina",
+          "phase": "solid",
+          "amount": 1150
+        },
+        {
+          "substance": "rematter:calcium_oxide",
+          "phase": "solid",
+          "amount": 1100
+        },
+        {
+          "substance": "rematter:gold",
+          "phase": "solid",
+          "amount": 200
+        },
+        {
+          "substance": "rematter:silica",
+          "phase": "solid",
+          "amount": 750
+        }
+      ],
+      "decomposition_energy": 16000,
+      "synthesis_energy": 32000,
+      "ticks": 200,
+      "synthesis": false,
+      "evidence": {
+        "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2.",
+        "quantity": "One base material unit; conservative recovery and explicit synthesis boundaries.",
+        "tags": []
       }
     }
   ],
@@ -83908,8 +85608,7 @@
         "min_field": 4,
         "requires_known_outputs": false,
         "product": "rematter:chlorine"
-      },
-      "required_mod": "alltheores"
+      }
     },
     {
       "id": "rematter:diamond_growth",
@@ -84762,6 +86461,1110 @@
         "requires_known_outputs": true,
         "product": "rematter:enderion",
         "catalyst": "rematter:primal_matrix_core"
+      }
+    },
+    {
+      "id": "rematter:hydrogen_chloride_synthesis",
+      "name": "Hydrogen chloride synthesis",
+      "type": "reaction",
+      "inputs": [
+        {
+          "substance": "rematter:hydrogen",
+          "phase": "gas",
+          "amount": 1000
+        },
+        {
+          "substance": "rematter:chlorine",
+          "phase": "gas",
+          "amount": 1000
+        }
+      ],
+      "outputs": [
+        {
+          "substance": "rematter:hydrogen_chloride",
+          "phase": "gas",
+          "amount": 2000
+        }
+      ],
+      "energy": 32000,
+      "ticks": 400
+    },
+    {
+      "id": "rematter:sulfur_dioxide_synthesis",
+      "name": "Sulfur dioxide synthesis",
+      "type": "reaction",
+      "inputs": [
+        {
+          "substance": "rematter:sulfur",
+          "phase": "solid",
+          "amount": 1000
+        },
+        {
+          "substance": "rematter:oxygen",
+          "phase": "gas",
+          "amount": 1000
+        }
+      ],
+      "outputs": [
+        {
+          "substance": "rematter:sulfur_dioxide",
+          "phase": "gas",
+          "amount": 1000
+        }
+      ],
+      "energy": 24000,
+      "ticks": 400
+    },
+    {
+      "id": "rematter:sulfur_trioxide_synthesis",
+      "name": "Sulfur trioxide synthesis",
+      "type": "reaction",
+      "inputs": [
+        {
+          "substance": "rematter:sulfur_dioxide",
+          "phase": "gas",
+          "amount": 2000
+        },
+        {
+          "substance": "rematter:oxygen",
+          "phase": "gas",
+          "amount": 1000
+        }
+      ],
+      "outputs": [
+        {
+          "substance": "rematter:sulfur_trioxide",
+          "phase": "gas",
+          "amount": 2000
+        }
+      ],
+      "energy": 48000,
+      "ticks": 600
+    },
+    {
+      "id": "rematter:sulfuric_acid_synthesis",
+      "name": "Sulfuric acid synthesis",
+      "type": "reaction",
+      "inputs": [
+        {
+          "substance": "rematter:sulfur_trioxide",
+          "phase": "gas",
+          "amount": 1000
+        },
+        {
+          "substance": "rematter:water",
+          "phase": "liquid",
+          "amount": 1000
+        }
+      ],
+      "outputs": [
+        {
+          "substance": "rematter:sulfuric_acid",
+          "phase": "gas",
+          "amount": 1000
+        }
+      ],
+      "energy": 48000,
+      "ticks": 500
+    },
+    {
+      "id": "rematter:transmute_beryllium",
+      "name": "Beryllium transmutation",
+      "type": "transmutation",
+      "inputs": [
+        {
+          "substance": "rematter:lithium",
+          "phase": "solid",
+          "amount": 2000
+        },
+        {
+          "substance": "rematter:hydrogen",
+          "phase": "gas",
+          "amount": 1000
+        }
+      ],
+      "outputs": [
+        {
+          "substance": "rematter:beryllium",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ],
+      "energy": 640000,
+      "ticks": 1000,
+      "industrial": {
+        "min_field": 4,
+        "requires_known_outputs": true,
+        "product": "rematter:beryllium"
+      }
+    },
+    {
+      "id": "rematter:transmute_magnesium",
+      "name": "Magnesium transmutation",
+      "type": "transmutation",
+      "inputs": [
+        {
+          "substance": "rematter:sodium",
+          "phase": "solid",
+          "amount": 2000
+        },
+        {
+          "substance": "rematter:hydrogen",
+          "phase": "gas",
+          "amount": 1000
+        }
+      ],
+      "outputs": [
+        {
+          "substance": "rematter:magnesium",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ],
+      "energy": 480000,
+      "ticks": 1000,
+      "industrial": {
+        "min_field": 4,
+        "requires_known_outputs": true,
+        "product": "rematter:magnesium"
+      }
+    },
+    {
+      "id": "rematter:transmute_phosphorus",
+      "name": "Phosphorus transmutation",
+      "type": "transmutation",
+      "inputs": [
+        {
+          "substance": "rematter:silicon",
+          "phase": "solid",
+          "amount": 2000
+        },
+        {
+          "substance": "rematter:hydrogen",
+          "phase": "gas",
+          "amount": 1000
+        }
+      ],
+      "outputs": [
+        {
+          "substance": "rematter:phosphorus",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ],
+      "energy": 480000,
+      "ticks": 1000,
+      "industrial": {
+        "min_field": 4,
+        "requires_known_outputs": true,
+        "product": "rematter:phosphorus"
+      }
+    },
+    {
+      "id": "rematter:transmute_fluorine",
+      "name": "Fluorine transmutation",
+      "type": "transmutation",
+      "inputs": [
+        {
+          "substance": "rematter:chlorine",
+          "phase": "gas",
+          "amount": 2000
+        },
+        {
+          "substance": "rematter:hydrogen",
+          "phase": "gas",
+          "amount": 1000
+        }
+      ],
+      "outputs": [
+        {
+          "substance": "rematter:fluorine",
+          "phase": "gas",
+          "amount": 1000
+        }
+      ],
+      "energy": 640000,
+      "ticks": 1000,
+      "industrial": {
+        "min_field": 4,
+        "requires_known_outputs": true,
+        "product": "rematter:fluorine"
+      }
+    },
+    {
+      "id": "rematter:transmute_vitalium",
+      "name": "Vitalium transmutation",
+      "type": "transmutation",
+      "inputs": [
+        {
+          "substance": "rematter:gold",
+          "phase": "solid",
+          "amount": 2000
+        },
+        {
+          "substance": "rematter:phosphorus",
+          "phase": "solid",
+          "amount": 2000
+        },
+        {
+          "substance": "rematter:ammonia",
+          "phase": "gas",
+          "amount": 1000
+        }
+      ],
+      "outputs": [
+        {
+          "substance": "rematter:vitalium",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ],
+      "energy": 3200000,
+      "ticks": 1600,
+      "industrial": {
+        "min_field": 8,
+        "requires_known_outputs": true,
+        "product": "rematter:vitalium",
+        "catalyst": "rematter:particle_resonator"
+      }
+    },
+    {
+      "id": "rematter:transmute_astrion",
+      "name": "Astrion transmutation",
+      "type": "transmutation",
+      "inputs": [
+        {
+          "substance": "rematter:platinum",
+          "phase": "solid",
+          "amount": 2000
+        },
+        {
+          "substance": "rematter:titanium",
+          "phase": "solid",
+          "amount": 1000
+        },
+        {
+          "substance": "rematter:void_condensate",
+          "phase": "gas",
+          "amount": 2000
+        }
+      ],
+      "outputs": [
+        {
+          "substance": "rematter:astrion",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ],
+      "energy": 6400000,
+      "ticks": 2000,
+      "industrial": {
+        "min_field": 12,
+        "requires_known_outputs": true,
+        "product": "rematter:astrion",
+        "catalyst": "rematter:primal_matrix_core"
+      }
+    },
+    {
+      "id": "rematter:transmute_quantium",
+      "name": "Quantium transmutation",
+      "type": "transmutation",
+      "inputs": [
+        {
+          "substance": "rematter:iridium",
+          "phase": "solid",
+          "amount": 2000
+        },
+        {
+          "substance": "rematter:osmium",
+          "phase": "solid",
+          "amount": 1000
+        },
+        {
+          "substance": "rematter:arcanium",
+          "phase": "solid",
+          "amount": 2000
+        }
+      ],
+      "outputs": [
+        {
+          "substance": "rematter:quantium",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ],
+      "energy": 6400000,
+      "ticks": 2000,
+      "industrial": {
+        "min_field": 12,
+        "requires_known_outputs": true,
+        "product": "rematter:quantium",
+        "catalyst": "rematter:primal_matrix_core"
+      }
+    },
+    {
+      "id": "rematter:lime_electrolysis",
+      "name": "Lime electrolysis",
+      "type": "electrolysis",
+      "inputs": [
+        {
+          "substance": "rematter:calcium_oxide",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ],
+      "outputs": [
+        {
+          "substance": "rematter:calcium",
+          "phase": "solid",
+          "amount": 1000
+        },
+        {
+          "substance": "rematter:oxygen",
+          "phase": "gas",
+          "amount": 500
+        }
+      ],
+      "energy": 64000,
+      "ticks": 600
+    },
+    {
+      "id": "rematter:clay_synthesis",
+      "name": "Clay synthesis",
+      "type": "reaction",
+      "inputs": [
+        {
+          "substance": "rematter:alumina",
+          "phase": "solid",
+          "amount": 1000
+        },
+        {
+          "substance": "rematter:silica",
+          "phase": "solid",
+          "amount": 2000
+        },
+        {
+          "substance": "rematter:water",
+          "phase": "liquid",
+          "amount": 2000
+        }
+      ],
+      "outputs": [
+        {
+          "substance": "rematter:clay",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ],
+      "energy": 192000,
+      "ticks": 800,
+      "industrial": {
+        "min_field": 4,
+        "requires_known_outputs": true,
+        "product": "rematter:clay"
+      }
+    },
+    {
+      "id": "rematter:graphite_synthesis",
+      "name": "Graphite synthesis",
+      "type": "crystallization",
+      "inputs": [
+        {
+          "substance": "rematter:carbon",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ],
+      "outputs": [
+        {
+          "substance": "rematter:graphite",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ],
+      "energy": 96000,
+      "ticks": 1200,
+      "industrial": {
+        "min_field": 4,
+        "requires_known_outputs": true,
+        "product": "rematter:graphite"
+      }
+    },
+    {
+      "id": "rematter:charcoal_pyrolysis",
+      "name": "Charcoal pyrolysis",
+      "type": "reaction",
+      "inputs": [
+        {
+          "substance": "rematter:cellulose",
+          "phase": "solid",
+          "amount": 5000
+        }
+      ],
+      "outputs": [
+        {
+          "substance": "rematter:charcoal",
+          "phase": "solid",
+          "amount": 300
+        },
+        {
+          "substance": "rematter:water",
+          "phase": "liquid",
+          "amount": 24700
+        }
+      ],
+      "energy": 160000,
+      "ticks": 1000,
+      "industrial": {
+        "min_field": 4,
+        "requires_known_outputs": true,
+        "product": "rematter:charcoal"
+      }
+    },
+    {
+      "id": "rematter:coal_synthesis",
+      "name": "Coal synthesis",
+      "type": "reaction",
+      "inputs": [
+        {
+          "substance": "rematter:charcoal",
+          "phase": "solid",
+          "amount": 1000
+        },
+        {
+          "substance": "rematter:hydrogen",
+          "phase": "gas",
+          "amount": 4000
+        },
+        {
+          "substance": "rematter:sulfur",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ],
+      "outputs": [
+        {
+          "substance": "rematter:coal",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ],
+      "energy": 192000,
+      "ticks": 1200,
+      "industrial": {
+        "min_field": 4,
+        "requires_known_outputs": true,
+        "product": "rematter:coal"
+      }
+    },
+    {
+      "id": "rematter:uraninite_oxidation",
+      "name": "Uraninite oxidation",
+      "type": "reaction",
+      "inputs": [
+        {
+          "substance": "rematter:uranium",
+          "phase": "solid",
+          "amount": 1000
+        },
+        {
+          "substance": "rematter:oxygen",
+          "phase": "gas",
+          "amount": 1000
+        }
+      ],
+      "outputs": [
+        {
+          "substance": "rematter:uraninite",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ],
+      "energy": 128000,
+      "ticks": 800,
+      "industrial": {
+        "min_field": 4,
+        "requires_known_outputs": true,
+        "product": "rematter:uraninite"
+      },
+      "required_mod": "powah"
+    },
+    {
+      "id": "rematter:emerald_growth",
+      "name": "Emerald growth",
+      "type": "crystallization",
+      "inputs": [
+        {
+          "substance": "rematter:beryllium",
+          "phase": "solid",
+          "amount": 3000
+        },
+        {
+          "substance": "rematter:alumina",
+          "phase": "solid",
+          "amount": 1000
+        },
+        {
+          "substance": "rematter:silica",
+          "phase": "solid",
+          "amount": 6000
+        },
+        {
+          "substance": "rematter:oxygen",
+          "phase": "gas",
+          "amount": 1500
+        }
+      ],
+      "outputs": [
+        {
+          "substance": "rematter:emerald",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ],
+      "energy": 192000,
+      "ticks": 1200,
+      "industrial": {
+        "min_field": 4,
+        "requires_known_outputs": true,
+        "product": "rematter:emerald"
+      }
+    },
+    {
+      "id": "rematter:lapis_growth",
+      "name": "Lapis lazuli growth",
+      "type": "crystallization",
+      "inputs": [
+        {
+          "substance": "rematter:sodium",
+          "phase": "solid",
+          "amount": 6000
+        },
+        {
+          "substance": "rematter:alumina",
+          "phase": "solid",
+          "amount": 3000
+        },
+        {
+          "substance": "rematter:silica",
+          "phase": "solid",
+          "amount": 6000
+        },
+        {
+          "substance": "rematter:sulfur",
+          "phase": "solid",
+          "amount": 2000
+        },
+        {
+          "substance": "rematter:calcium_oxide",
+          "phase": "solid",
+          "amount": 2000
+        },
+        {
+          "substance": "rematter:oxygen",
+          "phase": "gas",
+          "amount": 500
+        }
+      ],
+      "outputs": [
+        {
+          "substance": "rematter:lapis",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ],
+      "energy": 192000,
+      "ticks": 1200,
+      "industrial": {
+        "min_field": 4,
+        "requires_known_outputs": true,
+        "product": "rematter:lapis"
+      }
+    },
+    {
+      "id": "rematter:fluorite_growth",
+      "name": "Fluorite growth",
+      "type": "crystallization",
+      "inputs": [
+        {
+          "substance": "rematter:calcium",
+          "phase": "solid",
+          "amount": 1000
+        },
+        {
+          "substance": "rematter:fluorine",
+          "phase": "gas",
+          "amount": 1000
+        }
+      ],
+      "outputs": [
+        {
+          "substance": "rematter:fluorite",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ],
+      "energy": 128000,
+      "ticks": 1000,
+      "industrial": {
+        "min_field": 4,
+        "requires_known_outputs": true,
+        "product": "rematter:fluorite"
+      }
+    },
+    {
+      "id": "rematter:peridot_growth",
+      "name": "Peridot growth",
+      "type": "crystallization",
+      "inputs": [
+        {
+          "substance": "rematter:magnesium",
+          "phase": "solid",
+          "amount": 2000
+        },
+        {
+          "substance": "rematter:silica",
+          "phase": "solid",
+          "amount": 1000
+        },
+        {
+          "substance": "rematter:oxygen",
+          "phase": "gas",
+          "amount": 1000
+        }
+      ],
+      "outputs": [
+        {
+          "substance": "rematter:peridot",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ],
+      "energy": 128000,
+      "ticks": 1000,
+      "industrial": {
+        "min_field": 4,
+        "requires_known_outputs": true,
+        "product": "rematter:peridot"
+      },
+      "required_mod": "alltheores"
+    },
+    {
+      "id": "rematter:echo_synthesis",
+      "name": "Echo synthesis",
+      "type": "crystallization",
+      "inputs": [
+        {
+          "substance": "rematter:silica",
+          "phase": "solid",
+          "amount": 1000
+        },
+        {
+          "substance": "rematter:arcanium",
+          "phase": "solid",
+          "amount": 1000
+        },
+        {
+          "substance": "rematter:quantium",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ],
+      "outputs": [
+        {
+          "substance": "rematter:echo",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ],
+      "energy": 256000,
+      "ticks": 1200,
+      "industrial": {
+        "min_field": 8,
+        "requires_known_outputs": true,
+        "product": "rematter:echo"
+      }
+    },
+    {
+      "id": "rematter:sky_stone_synthesis",
+      "name": "Sky stone synthesis",
+      "type": "crystallization",
+      "inputs": [
+        {
+          "substance": "rematter:silica",
+          "phase": "solid",
+          "amount": 4000
+        },
+        {
+          "substance": "rematter:alumina",
+          "phase": "solid",
+          "amount": 1000
+        },
+        {
+          "substance": "rematter:iron",
+          "phase": "solid",
+          "amount": 1000
+        },
+        {
+          "substance": "rematter:oxygen",
+          "phase": "gas",
+          "amount": 500
+        },
+        {
+          "substance": "rematter:astrion",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ],
+      "outputs": [
+        {
+          "substance": "rematter:sky_stone",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ],
+      "energy": 192000,
+      "ticks": 1200,
+      "industrial": {
+        "min_field": 8,
+        "requires_known_outputs": true,
+        "product": "rematter:sky_stone"
+      },
+      "required_mod": "ae2"
+    },
+    {
+      "id": "rematter:calcium_phosphate_synthesis",
+      "name": "Calcium phosphate synthesis",
+      "type": "reaction",
+      "inputs": [
+        {
+          "substance": "rematter:calcium_oxide",
+          "phase": "solid",
+          "amount": 3000
+        },
+        {
+          "substance": "rematter:phosphorus",
+          "phase": "solid",
+          "amount": 2000
+        },
+        {
+          "substance": "rematter:oxygen",
+          "phase": "gas",
+          "amount": 2500
+        }
+      ],
+      "outputs": [
+        {
+          "substance": "rematter:calcium_phosphate",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ],
+      "energy": 128000,
+      "ticks": 800,
+      "industrial": {
+        "min_field": 4,
+        "requires_known_outputs": true,
+        "product": "rematter:calcium_phosphate"
+      }
+    },
+    {
+      "id": "rematter:seashell_synthesis",
+      "name": "Seashell synthesis",
+      "type": "reaction",
+      "inputs": [
+        {
+          "substance": "rematter:calcium_oxide",
+          "phase": "solid",
+          "amount": 1000
+        },
+        {
+          "substance": "rematter:carbon_dioxide",
+          "phase": "gas",
+          "amount": 1000
+        }
+      ],
+      "outputs": [
+        {
+          "substance": "rematter:seashell",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ],
+      "energy": 64000,
+      "ticks": 600,
+      "industrial": {
+        "min_field": 4,
+        "requires_known_outputs": true,
+        "product": "rematter:seashell"
+      }
+    },
+    {
+      "id": "rematter:prismarine_shard_growth",
+      "name": "Prismarine shard growth",
+      "type": "crystallization",
+      "inputs": [
+        {
+          "substance": "rematter:silica",
+          "phase": "solid",
+          "amount": 1000
+        },
+        {
+          "substance": "rematter:vitalium",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ],
+      "outputs": [
+        {
+          "substance": "rematter:prismarine_shard",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ],
+      "energy": 128000,
+      "ticks": 1000,
+      "industrial": {
+        "min_field": 4,
+        "requires_known_outputs": true,
+        "product": "rematter:prismarine_shard"
+      }
+    },
+    {
+      "id": "rematter:prismarine_crystal_growth",
+      "name": "Prismarine crystal growth",
+      "type": "crystallization",
+      "inputs": [
+        {
+          "substance": "rematter:silica",
+          "phase": "solid",
+          "amount": 1000
+        },
+        {
+          "substance": "rematter:vitalium",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ],
+      "outputs": [
+        {
+          "substance": "rematter:prismarine_crystal",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ],
+      "energy": 128000,
+      "ticks": 1000,
+      "industrial": {
+        "min_field": 4,
+        "requires_known_outputs": true,
+        "product": "rematter:prismarine_crystal"
+      }
+    },
+    {
+      "id": "rematter:starch_synthesis",
+      "name": "Starch synthesis",
+      "type": "reaction",
+      "inputs": [
+        {
+          "substance": "rematter:cellulose",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ],
+      "outputs": [
+        {
+          "substance": "rematter:starch",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ],
+      "energy": 48000,
+      "ticks": 600,
+      "industrial": {
+        "min_field": 4,
+        "requires_known_outputs": true,
+        "product": "rematter:starch"
+      }
+    },
+    {
+      "id": "rematter:sucrose_synthesis",
+      "name": "Sucrose synthesis",
+      "type": "reaction",
+      "inputs": [
+        {
+          "substance": "rematter:cellulose",
+          "phase": "solid",
+          "amount": 2000
+        },
+        {
+          "substance": "rematter:water",
+          "phase": "liquid",
+          "amount": 1000
+        }
+      ],
+      "outputs": [
+        {
+          "substance": "rematter:sucrose",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ],
+      "energy": 64000,
+      "ticks": 600,
+      "industrial": {
+        "min_field": 4,
+        "requires_known_outputs": true,
+        "product": "rematter:sucrose"
+      }
+    },
+    {
+      "id": "rematter:protein_synthesis",
+      "name": "Protein synthesis",
+      "type": "reaction",
+      "inputs": [
+        {
+          "substance": "rematter:carbon_dioxide",
+          "phase": "gas",
+          "amount": 4000
+        },
+        {
+          "substance": "rematter:ammonia",
+          "phase": "gas",
+          "amount": 1000
+        },
+        {
+          "substance": "rematter:hydrogen",
+          "phase": "gas",
+          "amount": 2500
+        }
+      ],
+      "outputs": [
+        {
+          "substance": "rematter:protein",
+          "phase": "solid",
+          "amount": 1000
+        },
+        {
+          "substance": "rematter:oxygen",
+          "phase": "gas",
+          "amount": 3000
+        }
+      ],
+      "energy": 128000,
+      "ticks": 800,
+      "industrial": {
+        "min_field": 4,
+        "requires_known_outputs": true,
+        "product": "rematter:protein"
+      }
+    },
+    {
+      "id": "rematter:pigment_synthesis",
+      "name": "Pigment synthesis",
+      "type": "reaction",
+      "inputs": [
+        {
+          "substance": "rematter:cellulose",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ],
+      "outputs": [
+        {
+          "substance": "rematter:pigment",
+          "phase": "solid",
+          "amount": 1000
+        },
+        {
+          "substance": "rematter:water",
+          "phase": "liquid",
+          "amount": 2000
+        },
+        {
+          "substance": "rematter:oxygen",
+          "phase": "gas",
+          "amount": 500
+        }
+      ],
+      "energy": 64000,
+      "ticks": 600,
+      "industrial": {
+        "min_field": 4,
+        "requires_known_outputs": true,
+        "product": "rematter:pigment"
+      }
+    },
+    {
+      "id": "rematter:beeswax_synthesis",
+      "name": "Beeswax synthesis",
+      "type": "reaction",
+      "inputs": [
+        {
+          "substance": "rematter:cellulose",
+          "phase": "solid",
+          "amount": 5000
+        },
+        {
+          "substance": "rematter:hydrogen",
+          "phase": "gas",
+          "amount": 6000
+        }
+      ],
+      "outputs": [
+        {
+          "substance": "rematter:beeswax",
+          "phase": "solid",
+          "amount": 1000
+        },
+        {
+          "substance": "rematter:oxygen",
+          "phase": "gas",
+          "amount": 11500
+        }
+      ],
+      "energy": 128000,
+      "ticks": 800,
+      "industrial": {
+        "min_field": 4,
+        "requires_known_outputs": true,
+        "product": "rematter:beeswax"
+      }
+    },
+    {
+      "id": "rematter:amber_synthesis",
+      "name": "Amber synthesis",
+      "type": "reaction",
+      "inputs": [
+        {
+          "substance": "rematter:carbon",
+          "phase": "solid",
+          "amount": 10000
+        },
+        {
+          "substance": "rematter:hydrogen",
+          "phase": "gas",
+          "amount": 8000
+        },
+        {
+          "substance": "rematter:oxygen",
+          "phase": "gas",
+          "amount": 500
+        }
+      ],
+      "outputs": [
+        {
+          "substance": "rematter:amber",
+          "phase": "solid",
+          "amount": 1000
+        }
+      ],
+      "energy": 128000,
+      "ticks": 800,
+      "industrial": {
+        "min_field": 4,
+        "requires_known_outputs": true,
+        "product": "rematter:amber"
       }
     }
   ]

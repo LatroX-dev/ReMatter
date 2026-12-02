@@ -30,6 +30,26 @@ TIER_ZERO_CORES = frozenset({
     "amber_matrix_crystal",
     "ember_matrix_crystal",
 })
+STANDARD_RATE = 256
+INDUSTRIAL_RATE = 2_048
+STANDARD_BUFFER = 640_000
+INDUSTRIAL_BUFFER = 2_560_000
+REACTOR_CRYSTAL_FE_PER_CORE = 16_384
+MAX_AUDITED_ENERGY_PER_ITEM = 1_000_000
+ADDITIVE_PREP_RECIPES = {
+    "ice_matrix_crystal": "rematter/recipe/silith.json",
+    "copper_matrix_crystal": "rematter/recipe/copper_dust.json",
+    "amber_matrix_crystal": "rematter/recipe/gold_dust.json",
+    "ember_matrix_crystal": None,
+    "violet_matrix_crystal": "rematter/recipe/amethyst_dust.json",
+    "blue_matrix_crystal": "rematter/recipe/lapis_dust.json",
+    "leaf_matrix_crystal": "rematter/recipe/emerald_dust.json",
+    "mint_matrix_crystal": "rematter/recipe/diamond_powder.json",
+}
+
+
+def is_chemistry_enabled(doc: dict) -> bool:
+    return doc.get("disabled") is not True
 
 
 def discounted_floor(energy: int) -> int:
@@ -135,17 +155,31 @@ def audit_roots(label: str, roots: list[Path]) -> dict:
     sand_synthesis_energy = int(sand_profile["synthesis_energy"])
     sand_floor = discounted_floor(sand_synthesis_energy)
 
+    synthesis_docs = merged_json_tree(roots, ("rematter/synthesis",))
+    for rel_path, doc in sorted(synthesis_docs.items()):
+        if is_chemistry_enabled(doc) and doc.get("item") in ALLOWED_SET:
+            raise ValueError(f"Enabled crystal synthesis creates bypass route in {rel_path}: {doc.get('item')}")
+
     recipes = merged_json_tree(roots, ("recipe",))
     silith = recipes.get("rematter/recipe/silith.json")
+    argil = recipes.get("rematter/recipe/argil.json")
     blend = recipes.get("rematter/recipe/matrix_blend.json")
+    core_recipe = recipes.get("rematter/recipe/matrix_crystal.json")
     if not silith or silith.get("primary") != "minecraft:sand" or silith.get("result", {}).get("count", 1) != 1:
         raise ValueError("Unexpected rematter:silith feedstock recipe")
+    if not argil or argil.get("primary") != "minecraft:clay_ball" or argil.get("result", {}).get("count", 1) != 1:
+        raise ValueError("Unexpected rematter:argil feedstock recipe")
     if not blend or blend.get("primary") != "rematter:silith" or blend.get("secondary") != "rematter:argil":
         raise ValueError("Unexpected rematter:matrix_blend feedstock recipe")
+    if not core_recipe or core_recipe.get("primary") != "rematter:matrix_blend" or core_recipe.get("result", {}).get("count", 1) != 1:
+        raise ValueError("Unexpected rematter:matrix_crystal feedstock recipe")
     blend_outputs = int(blend.get("result", {}).get("count", 0))
     if blend_outputs < 1:
         raise ValueError("Invalid rematter:matrix_blend output count")
     sand_floor_per_core = sand_floor // blend_outputs
+    base_prep_nominal = (
+        int(silith["energy"]) + int(argil["energy"]) + int(blend["energy"])
+    ) // blend_outputs + int(core_recipe["energy"])
 
     producers: dict[str, set[str]] = {fuel: set() for fuel in ALLOWED_FUELS}
     for rel_path, doc in sorted(recipes.items()):
@@ -178,6 +212,7 @@ def audit_roots(label: str, roots: list[Path]) -> dict:
         if item_id == "rematter:matrix_crystal":
             if direct.get("primary") != "rematter:matrix_blend":
                 raise ValueError("matrix_crystal must prepare from rematter:matrix_blend")
+            full_prep_nominal = base_prep_nominal
         else:
             reclaim_rel = f"rematter/recipe/{short}_reclaim.json"
             expected_matrix_producers.add(reclaim_rel)
@@ -201,18 +236,27 @@ def audit_roots(label: str, roots: list[Path]) -> dict:
                     raise ValueError(f"Reclaim {reclaim_rel} returns {returned}, outside {additive}")
             elif additive != returned:
                 raise ValueError(f"Reclaim {reclaim_rel} returns {returned}, expected {additive}")
+            if short not in ADDITIVE_PREP_RECIPES:
+                raise ValueError(f"Missing additive preparation mapping for {short}")
+            additive_rel = ADDITIVE_PREP_RECIPES[short]
+            additive_energy = 0
+            if additive_rel is not None:
+                additive_doc = recipes.get(additive_rel)
+                if not additive_doc:
+                    raise ValueError(f"Missing additive preparation recipe {additive_rel}")
+                additive_energy = int(additive_doc["energy"])
+            full_prep_nominal = base_prep_nominal + additive_energy + prep_energy
 
         fuel = fuels_by_item[item_id]
         full_synthesis_floor = sand_floor_per_core + prep_floor
-        mandatory_synthesis_floor = sand_floor_per_core if expected_tier == 0 else full_synthesis_floor
         if fuel["enabled"]:
-            if fuel["energy_per_item"] >= prep_floor:
+            if fuel["energy_per_item"] > MAX_AUDITED_ENERGY_PER_ITEM:
                 raise ValueError(
-                    f"Enabled fuel {item_id} yields {fuel['energy_per_item']} FE >= powered preparation floor {prep_floor} FE"
+                    f"Enabled fuel {item_id} yields {fuel['energy_per_item']} FE > audited ceiling ({MAX_AUDITED_ENERGY_PER_ITEM:,} FE)"
                 )
-            if fuel["energy_per_item"] > mandatory_synthesis_floor // 2:
+            if fuel["energy_per_item"] <= full_prep_nominal:
                 raise ValueError(
-                    f"Enabled fuel {item_id} yields {fuel['energy_per_item']} FE > half the mandatory synthesis floor ({mandatory_synthesis_floor // 2} FE)"
+                    f"Enabled fuel {item_id} yields {fuel['energy_per_item']} FE <= full preparation chain ({full_prep_nominal} FE)"
                 )
 
         rows.append({
@@ -223,17 +267,97 @@ def audit_roots(label: str, roots: list[Path]) -> dict:
             "minimum_tier": expected_tier,
             "prep_energy": prep_energy,
             "prep_ticks": prep_ticks,
+            "full_prep_nominal_fe": full_prep_nominal,
             "prep_floor_fe": prep_floor,
             "sand_floor_fe": sand_floor_per_core,
             "combined_floor_fe": full_synthesis_floor,
-            "net_after_prep_fe": fuel["energy"] - prep_floor * fuel["count"],
-            "net_after_synthesis_fe": fuel["energy"] - full_synthesis_floor * fuel["count"],
+            "net_over_prep_fe": fuel["energy"] - full_prep_nominal * fuel["count"],
+            "ticks_standard": (fuel["energy"] + STANDARD_RATE - 1) // STANDARD_RATE,
+            "ticks_industrial": (fuel["energy"] + INDUSTRIAL_RATE - 1) // INDUSTRIAL_RATE,
         })
+
+    enabled_rows = [r for r in rows if r["enabled"]]
+    tier0_yields = [r["fuel_energy"] / r["count"] for r in enabled_rows if r["minimum_tier"] == 0]
+    tier1_yields = [r["fuel_energy"] / r["count"] for r in enabled_rows if r["minimum_tier"] == 1]
+    if tier0_yields and tier1_yields and min(tier1_yields) <= max(tier0_yields):
+        raise ValueError("Tier-1 fuels must strictly exceed all Tier-0 yields")
+    base_row = next(r for r in rows if r["item"] == "rematter:matrix_crystal")
+    if base_row["enabled"] and enabled_rows:
+        if (base_row["fuel_energy"] / base_row["count"]) != min(r["fuel_energy"] / r["count"] for r in enabled_rows):
+            raise ValueError("Base matrix_crystal must have the lowest enabled crystal fuel yield")
 
     if producers["rematter:matrix_crystal"] != expected_matrix_producers:
         extra = sorted(producers["rematter:matrix_crystal"] - expected_matrix_producers)
         missing_prod = sorted(expected_matrix_producers - producers["rematter:matrix_crystal"])
         raise ValueError(f"Matrix crystal producer mismatch in {label}: extra={extra}, missing={missing_prod}")
+
+    base_fuel = fuels_by_item["rematter:matrix_crystal"]
+
+    def solid_clay_amount(doc: dict) -> int:
+        entries = doc.get("synthesis_matter") if "synthesis_matter" in doc else doc.get("matter", [])
+        return sum(
+            int(entry.get("amount", 0))
+            for entry in entries
+            if isinstance(entry, dict)
+            and entry.get("substance") == "rematter:clay"
+            and entry.get("phase", "solid") == "solid"
+        )
+
+    active_profiles = {
+        doc.get("item"): doc
+        for doc in profiles.values()
+        if is_chemistry_enabled(doc) and isinstance(doc.get("item"), str)
+    }
+    active_synthesis = {
+        doc.get("item"): doc
+        for doc in synthesis_docs.values()
+        if is_chemistry_enabled(doc) and isinstance(doc.get("item"), str)
+    }
+    clay_profile = active_profiles.get("minecraft:clay_ball")
+    if not clay_profile:
+        raise ValueError("Missing vanilla clay_ball material profile")
+    balls_per_batch = int(clay_profile.get("item_count", 1))
+    clay_per_batch = solid_clay_amount(clay_profile)
+    if balls_per_batch < 1 or clay_per_batch <= 0:
+        raise ValueError("Invalid vanilla clay_ball feedstock ratio for crystal fuel audit")
+    clay_feedstocks: list[tuple[int, int]] = [(balls_per_batch, clay_per_batch)]
+
+    if "minecraft:clay" in active_synthesis:
+        clay_block_profile = active_profiles.get("minecraft:clay")
+        if not clay_block_profile:
+            raise ValueError("Active minecraft:clay synthesis missing active material_profile")
+        block_items = int(clay_block_profile.get("item_count", 1))
+        block_clay = solid_clay_amount(clay_block_profile)
+        if block_items < 1 or block_clay <= 0:
+            raise ValueError("Invalid minecraft:clay feedstock ratio for crystal fuel audit")
+        clay_feedstocks.append((4 * block_items, block_clay))
+
+    env_docs = merged_json_tree(roots, ("rematter/environment_source",))
+    for rel_path, doc in sorted(env_docs.items()):
+        if not is_chemistry_enabled(doc):
+            continue
+        for out in doc.get("outputs", []):
+            if isinstance(out, dict) and out.get("substance") == "rematter:clay":
+                raise ValueError(f"Enabled clay producer creates zero-material crystal fuel loop in {rel_path}")
+
+    process_docs = merged_json_tree(roots, ("rematter/process",))
+    for rel_path, doc in sorted(process_docs.items()):
+        if not is_chemistry_enabled(doc):
+            continue
+        clay_out = sum(
+            int(out.get("amount", 0))
+            for out in doc.get("outputs", [])
+            if isinstance(out, dict) and out.get("substance") == "rematter:clay"
+        )
+        if clay_out <= 0:
+            continue
+        ind = doc.get("industrial")
+        if not isinstance(ind, dict) or int(ind.get("min_field", 0)) < 4 or ind.get("requires_known_outputs") is not True:
+            raise ValueError(f"Enabled clay producer creates zero-material crystal fuel loop in {rel_path}")
+        discounted = discounted_floor(int(doc.get("energy", 0)))
+        for feedstock_balls, feedstock_clay in clay_feedstocks:
+            if discounted * feedstock_clay * base_fuel["count"] < clay_out * feedstock_balls * blend_outputs * base_fuel["energy"]:
+                raise ValueError(f"Enabled clay producer creates zero-material crystal fuel loop in {rel_path}")
 
     return {
         "label": label,
@@ -243,6 +367,7 @@ def audit_roots(label: str, roots: list[Path]) -> dict:
         "sand_discounted_floor_fe": sand_floor,
         "blend_outputs_per_sand": blend_outputs,
         "sand_floor_per_core_fe": sand_floor_per_core,
+        "base_prep_nominal_fe": base_prep_nominal,
         "fuels": rows,
     }
 
@@ -253,22 +378,23 @@ def render_markdown(standalone: dict, reforging: dict) -> str:
     lines = [
         "# Crystal fuel closed-cycle audit",
         "",
-        "`tools/audit_crystal_fuel.py` verifies the closed nine-crystal fuel set (`CrystalFuelData.ALLOWED`), every recipe producing a crystal core, and the conservative energy lower bounds enforced by `MachineEnergyPolicy` (capped at a 25% combined efficiency discount).",
+        "`tools/audit_crystal_fuel.py` verifies the closed nine-crystal fuel set (`CrystalFuelData.ALLOWED`), every recipe producing a crystal core, the crystal-synthesis prohibition and base `rematter:matrix_crystal` clay-feedstock loop guard, and the audited fuel yields and generator rates.",
         "",
-        "## Closed-cycle energy bounds (standalone)",
+        "## Generator throughput & closed-cycle safeguards (standalone)",
         "",
-        f"- **Sand synthesis cost:** `{standalone['sand_synthesis_energy_fe']:,} FE` nominal (`{standalone['sand_discounted_floor_fe']:,} FE` floor at 25% max discount) for `{standalone['blend_outputs_per_sand']}` `rematter:matrix_blend` outputs = **`{standalone['sand_floor_per_core_fe']:,} FE` per core** (counting clay, preparation of Silith/Argil, and coloured additives as `0 FE`).",
-        "- **Powered crystal preparation floor:** `4,000 FE` nominal = **`3,000 FE` floor** per core at maximum machine discount.",
-        f"- **Differentiated closed-cycle burner yields:** **`{min_yield:,} FE` .. `{max_yield:,} FE` per crystal** — Tier-0 hand-crankable cores stay `<= 1,500 FE` (`50%` of the `3,000 FE` sand floor), and Tier-1 mandatory-powered cores stay strictly `< 3,000 FE` (powered preparation floor) and `<= 3,000 FE` (`50%` of the `6,000 FE` combined synthesis + preparation floor).",
+        f"- **Generator throughput & buffers:** Crystal Generator **`{STANDARD_RATE:,} FE/t`** (`{STANDARD_BUFFER:,} FE` buffer) · Industrial Crystal Generator **`{INDUSTRIAL_RATE:,} FE/t`** (`{INDUSTRIAL_BUFFER:,} FE` buffer, 8× faster) · Energy Reactor (`CRYSTAL` mode) **`{REACTOR_CRYSTAL_FE_PER_CORE:,} FE/t` per Fuel Core**.",
+        f"- **Audited burner yields:** **`{min_yield:,} FE` .. `{max_yield:,} FE` per crystal** (all enabled fuels exceed their full nominal preparation energy `{standalone['base_prep_nominal_fe']:,}–16,000 FE`, stay within the `{MAX_AUDITED_ENERGY_PER_ITEM:,} FE` ceiling, and keep Tier-1 strictly above Tier-0).",
+        "- **Why no base Crystal Fuel closed-cycle loop exists:** Burning consumes the crystal completely with zero matter recovery; `rematter:clay` (needed for `rematter:argil` and every `matrix_crystal`) has no environmental producer, and any active `rematter:clay` process must be Industrial Reactor gated (`min_field >= 4`, `requires_known_outputs: true`) with discounted process energy at least equal to the base `rematter:matrix_crystal` Crystal Generator burn yield implied by active `minecraft:clay_ball` / `minecraft:clay` synthesis batch ratios (coloured crystal variants additionally consume separate additive feedstocks); all nine crystals stay disabled in `rematter/synthesis`; and Energy Reactor efficiency multipliers stay `< 2.0x`.",
+        "- **Intentional late-game Energy Reactor location power (outside Crystal Fuel):** The Energy Reactor's `MATTER` mode intentionally supports two location-bound, renewable late-game power chains — End-void `rematter:void_condensate` (via `rematter:void_condensation` in `minecraft:the_end` over open void) and Overworld ocean `rematter:lithium` + `rematter:hydrogen` fusion (via `rematter:brine_pumping` over water, `rematter:saline_brine_refining`, and `rematter:water_electrolysis`) — both of which are net-positive at scale as dedicated late-game reactor power sources.",
         "",
-        "| Crystal fuel | Tier | Enabled | Burn yield | Prep floor | Sand + prep floor | Net vs. prep only |",
+        "| Crystal fuel | Tier | Enabled | Burn yield | Full prep (nominal) | Net over prep | Burn time @ 256 / 2,048 FE/t |",
         "| --- | ---: | :---: | ---: | ---: | ---: | ---: |",
     ]
     for row in standalone["fuels"]:
         lines.append(
             f"| `{row['item']}` | {row['minimum_tier']} | {'yes' if row['enabled'] else 'no'} "
-            f"| {row['fuel_energy']:,} FE | {row['prep_floor_fe']:,} FE | {row['combined_floor_fe']:,} FE "
-            f"| {row['net_after_prep_fe']:,} FE |"
+            f"| {row['fuel_energy']:,} FE | {row['full_prep_nominal_fe']:,} FE | +{row['net_over_prep_fe']:,} FE "
+            f"| {row['ticks_standard']:,} t / {row['ticks_industrial']:,} t |"
         )
     lines += [
         "",

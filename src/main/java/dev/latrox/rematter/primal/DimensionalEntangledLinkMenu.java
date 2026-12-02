@@ -71,18 +71,18 @@ public final class DimensionalEntangledLinkMenu extends AbstractContainerMenu {
         this.container = container;
         this.link = link;
         this.player = inventory.player;
-        addSlot(new Slot(container, DimensionalEntangledLinkBlockEntity.SLOT_ANCHOR, 186, 25) {
+        addSlot(new Slot(container, DimensionalEntangledLinkBlockEntity.SLOT_ANCHOR, 186, 26) {
             @Override public boolean mayPlace(ItemStack stack) { return stack.is(ModContent.ANCHOR_UPGRADE.get()); }
             @Override public int getMaxStackSize() { return 1; }
             @Override public boolean isActive() { return anchorTab; }
         });
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(inventory, col + row * 9 + 9, 18 + col * 18, 134 + row * 18));
+                addSlot(new Slot(inventory, col + row * 9 + 9, 28 + col * 18, 134 + row * 18));
             }
         }
         for (int col = 0; col < 9; col++) {
-            addSlot(new Slot(inventory, col, 18 + col * 18, 192));
+            addSlot(new Slot(inventory, col, 28 + col * 18, 192));
         }
         for (var s : new DataSlot[]{linkState, anchorActive, ownerTotal, maxChunks, security, canManage, redstoneMode, redstonePaused}) addDataSlot(s);
         for (var side : MachinePortMode.Side.values()) {

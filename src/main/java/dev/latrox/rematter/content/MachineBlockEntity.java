@@ -275,6 +275,20 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
     long debitDrivePrimal(long amount,TransactionContext tx){return kind()==MachineKind.DRIVE?bays.debitPrimal(amount,tx):0;}
     public boolean hasExtractionFocus(){return kind()==MachineKind.DEEP_EXTRACTOR&&stack(MachineCellAccess.PRESSURE_SLOT).is(ModContent.EXTRACTION_FOCUS_UPGRADE.get());}
     public boolean hasMassCompression(){return kind()==MachineKind.PRIMAL_REACTOR&&stack(MachineCellAccess.MASS_COMPRESSION_SLOT).is(ModContent.MASS_COMPRESSION_UPGRADE.get());}
+    public boolean hasEnrichmentUpgrade(){
+        return kind()==MachineKind.DECOMPOSER&&stack(MachineCellAccess.PRESSURE_SLOT).is(ModContent.ENRICHMENT_UPGRADE.get())
+                || kind()==MachineKind.INDUSTRIAL_DECOMPOSER&&stack(MachineCellAccess.MASS_COMPRESSION_SLOT).is(ModContent.ENRICHMENT_UPGRADE.get());
+    }
+    public OreProcessing.LeachingMode leachingMode(){return extensions.leachingMode();}
+    public void setLeachingMode(OreProcessing.LeachingMode mode){extensions.setLeachingMode(mode);resetProgress();setChanged();}
+    int industrialField(){
+        if(!IndustrialStructure.isIndustrial(kind())||level==null)return 0;
+        var formation=IndustrialStructure.inspect(this);
+        return formation.formed()?formation.performance().field():0;
+    }
+    Optional<OreProcessing.Plan> resolveOreProcessing(ChemistryRegistry registry,MaterialProfile profile,@Nullable MatterStore store){
+        return OreProcessing.resolve(registry,profile,kind(),hasEnrichmentUpgrade(),industrialField(),leachingMode(),store,this::effectiveNetworkReserve);
+    }
     public long matrixEnergy(){return extensions.matrixEnergy();}
     public long matrixCapacity(){return extensions.matrixCapacity();}
     public long matrixTransferRate(){return extensions.matrixTransferRate();}
@@ -295,6 +309,10 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
     public int visualPrimalStability(){return clientSync.visualPrimalStability(level, extensions.primalStability());}
     public int visualReactorFlux(){return clientSync.visualReactorFlux(level, extensions.reactorFlux());}
     public boolean visualReactorCooled(){return clientSync.visualReactorCooled(level, extensions.reactorCooled());}
+    String installedCatalystId(){
+        ItemStack focus=stack(MachineCellAccess.DISCOVERY_SLOT);
+        return focus.isEmpty()?"":BuiltInRegistries.ITEM.getKey(focus.getItem()).toString();
+    }
     boolean hasCatalyst(String required){
         if(required==null||required.isEmpty())return true;
         ItemStack focus=stack(MachineCellAccess.DISCOVERY_SLOT);
@@ -397,7 +415,7 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
         var hardware=IndustrialStructure.inspect(this).performance();
         if(hardware.field()<recipe.minField())return "requires_field";
         if(!hasCatalyst(recipe.catalyst()))return "requires_catalyst";
-        if(recipe.requiresKnownOutputs()&&!(level instanceof ServerLevel server&&dev.latrox.rematter.research.ResearchService.knownSubstances(server,owner).stream().anyMatch(key->key.id().equals(recipe.product()))))return "requires_research";
+        if(recipe.requiresKnownOutputs()&&!(level instanceof ServerLevel server&&dev.latrox.rematter.research.ResearchService.knowsProduct(server,owner,recipe.product())))return "requires_research";
         return "";
     }
     int recoveryMask(){return (recoverySlot(3)?8:0)|(recoverySlot(4)?16:0);}
@@ -1216,7 +1234,9 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
         if (!networkJobs || !supportsNetworkJobs() || !isLiveServerMachine() || !industrialStructureReady()
                 || fluids.getAmountAsLong(0) != 0) return false;
         for (int slot = 0; slot < items.size(); slot++)
-            if (slot != 2 && slot != MachineCellAccess.EFFICIENCY_SLOT && slot != MachineCellAccess.PARALLEL_SLOT && !items.get(slot).isEmpty()) return false;
+            if (slot != 2 && slot != MachineCellAccess.EFFICIENCY_SLOT && slot != MachineCellAccess.PARALLEL_SLOT
+                    && slot != MachineCellAccess.MASS_COMPRESSION_SLOT && slot != MachineCellAccess.ANCHOR_SLOT
+                    && !items.get(slot).isEmpty()) return false;
         return true;
     }
     boolean tryBindNetworkOrder(MachineAutomationHost host, UUID order) { return worker.tryBind(host, order); }
@@ -1327,6 +1347,7 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
         }
         if (automation != setup.automation()) toggleAutomation();
         if (supportsAutoEject(kind()) && autoEject != setup.autoEject()) toggleAutoEject();
+        if (kind().decomposition() && setup.sourceKind().decomposition()) setLeachingMode(setup.leachingMode());
         if (supportsNetworkJobs() && networkJobs != setup.networkJobs()) toggleNetworkJobs();
         if (!networkJobs) {
             if (!setup.selection().isEmpty()) selectRecipe(setup.selection());
@@ -2033,17 +2054,19 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
     }
     @Override public boolean stillValid(Player player) { return canUse(player) && Container.stillValidBlockEntity(this, player); }
     @Override public boolean canPlaceItem(int index, ItemStack stack) {
-        if (unsupportedData != null || networkJobs && index!=2&&index!=MachineCellAccess.EFFICIENCY_SLOT&&index!=MachineCellAccess.PARALLEL_SLOT&&index!=MachineCellAccess.ANCHOR_SLOT || recoverySlot(index)) return false;
+        if (unsupportedData != null || networkJobs && index!=2&&index!=MachineCellAccess.EFFICIENCY_SLOT&&index!=MachineCellAccess.PARALLEL_SLOT&&index!=MachineCellAccess.MASS_COMPRESSION_SLOT&&index!=MachineCellAccess.ANCHOR_SLOT || recoverySlot(index)) return false;
         if (MachineCellAccess.isCellSlot(kind(), index)) return MachineCellAccess.isMountableBayCell(stack) && stack.getCount() == 1 && canRemoveCell(index);
         if(index==MachineCellAccess.EFFICIENCY_SLOT)return MachineInputPolicy.acceptsEfficiency(kind(),stack);
         if(index==MachineCellAccess.PARALLEL_SLOT)return IndustrialStructure.isIndustrial(kind())&&kind().processes()&&stack.is(ModContent.PARALLEL_UPGRADE.get())
                 || !IndustrialStructure.isIndustrial(kind())&&kind().synthesis()&&stack.is(ModContent.PRESSURE_MODULE.get())&&stack.getCount()==1
-                || kind()==MachineKind.DEEP_EXTRACTOR&&stack.is(ModContent.EXTRACTION_FOCUS_UPGRADE.get())&&stack.getCount()==1;
+                || kind()==MachineKind.DEEP_EXTRACTOR&&stack.is(ModContent.EXTRACTION_FOCUS_UPGRADE.get())&&stack.getCount()==1
+                || kind()==MachineKind.DECOMPOSER&&stack.is(ModContent.ENRICHMENT_UPGRADE.get())&&stack.getCount()==1;
         if(index==MachineCellAccess.PRIMAL_SLOT)return (kind()==MachineKind.ANALYZER||kind()==MachineKind.PRIMAL_CONVERTER||kind()==MachineKind.ENERGY_REACTOR)&&stack.getItem() instanceof dev.latrox.rematter.primal.PrimalCellItem&&stack.getCount()==1;
         if(index==MachineCellAccess.DISCOVERY_SLOT)return kind()==MachineKind.ANALYZER&&stack.is(dev.latrox.rematter.primal.PrimalContent.DISCOVERY_LENS.get())&&stack.getCount()==1
                 || kind()==MachineKind.TRANSMUTATION_REACTOR&&(stack.is(ModContent.PARTICLE_RESONATOR.get())||stack.is(dev.latrox.rematter.primal.PrimalContent.PRIMAL_MATRIX_CORE.get()))&&stack.getCount()==1
                 || kind()==MachineKind.PRIMAL_REACTOR&&PrimalReactorRecipes.isSeed(stack)&&stack.getCount()==1;
-        if(index==MachineCellAccess.MASS_COMPRESSION_SLOT)return kind()==MachineKind.PRIMAL_REACTOR&&stack.is(ModContent.MASS_COMPRESSION_UPGRADE.get())&&stack.getCount()==1;
+        if(index==MachineCellAccess.MASS_COMPRESSION_SLOT)return (kind()==MachineKind.PRIMAL_REACTOR&&stack.is(ModContent.MASS_COMPRESSION_UPGRADE.get())
+                || kind()==MachineKind.INDUSTRIAL_DECOMPOSER&&stack.is(ModContent.ENRICHMENT_UPGRADE.get()))&&stack.getCount()==1;
         if(index==MachineCellAccess.ANCHOR_SLOT)return MachineInputPolicy.acceptsAnchor(kind())&&stack.is(ModContent.ANCHOR_UPGRADE.get())&&stack.getCount()==1;
         if(kind().isEnergyMatrix()){
             if(index==0)return stack.getCount()==1&&dev.latrox.rematter.energy.EnergyCubeBlockEntity.dischargeable(stack);

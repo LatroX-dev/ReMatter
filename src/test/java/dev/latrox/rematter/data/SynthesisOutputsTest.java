@@ -23,14 +23,17 @@ class SynthesisOutputsTest {
     void namesOfManufacturedPartsArtifactsAndInternalComponentsAreRejected() {
         for (String name : List.of("example:iron_plate", "example:copper_wire", "example:iron_gear", "example:basic_control_circuit",
                 "example:iron_rod", "example:steel_sheet", "example:copper_coil", "oritech:plastic_sheet", "minecraft:polished_granite",
-                "minecraft:cut_copper", "minecraft:totem_of_undying", "minecraft:nether_star", "minecraft:echo_shard",
+                "minecraft:cut_copper", "minecraft:totem_of_undying",
                 "rematter:speed_upgrade", "rematter:reactor_casing", "rematter:reactor_glass", "rematter:structural_bars",
-                "rematter:virelite_ceramic", "rematter:silith", "rematter:copper_matrix_crystal", "rematter:matrix_blend",
+                "rematter:virelite_ceramic", "rematter:silith", "rematter:matrix_crystal", "rematter:copper_matrix_crystal", "rematter:matrix_blend",
                 "rematter:matter_cable", "rematter:reinforced_matter_cable")) {
             assertTrue(SynthesisOutputs.forbiddenName(name), name);
         }
+        assertTrue(dev.latrox.rematter.content.generation.CrystalFuelData.ALLOWED.stream()
+                .allMatch(SynthesisOutputs::forbiddenName));
         for (String name : List.of("minecraft:iron_ingot", "minecraft:sand", "alltheores:bronze_dust", "rematter:virelite_blend",
-                "rematter:copper_dust", "minecraft:ender_pearl")) {
+                "rematter:copper_dust", "minecraft:ender_pearl", "minecraft:blaze_rod", "minecraft:breeze_rod",
+                "minecraft:nether_star", "minecraft:echo_shard", "minecraft:heart_of_the_sea")) {
             assertFalse(SynthesisOutputs.forbiddenName(name), name);
         }
     }

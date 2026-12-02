@@ -19,6 +19,9 @@ import java.util.function.Predicate;
  */
 public final class ChemistryDocuments {
     public static final int SCHEMA_VERSION = 1;
+    public static final int MAX_PROFILE_TICKS = Integer.MAX_VALUE / 4;
+    public static final long MAX_PROFILE_ENERGY = Long.MAX_VALUE / 16L;
+    public static final long MAX_MATTER_TOTAL = Long.MAX_VALUE / 16L;
 
     private ChemistryDocuments() {}
 
@@ -54,16 +57,18 @@ public final class ChemistryDocuments {
     }
 
     public static MaterialProfile materialProfile(JsonObject json) {
+        Map<SubstanceKey, Long> matter = boundedAmounts(json, "matter");
+        Map<SubstanceKey, Long> synthesisMatter = json.has("synthesis_matter") ? boundedAmounts(json, "synthesis_matter") : matter;
         return new MaterialProfile(string(json, "item"),
-                json.has("item_count") ? Math.toIntExact(positiveLong(json, "item_count")) : 1, amounts(json, "matter"),
-                positiveLong(json, "decomposition_energy"), positiveLong(json, "synthesis_energy"),
-                Math.toIntExact(positiveLong(json, "ticks")));
+                json.has("item_count") ? Math.toIntExact(positiveLong(json, "item_count")) : 1, matter, synthesisMatter,
+                boundedEnergy(json, "decomposition_energy"), boundedEnergy(json, "synthesis_energy"),
+                boundedTicks(json, "ticks"));
     }
 
     public static FluidProfile fluidProfile(JsonObject json) {
         return new FluidProfile(string(json, "fluid"), Math.toIntExact(positiveLong(json, "amount")),
-                amounts(json, "matter"), positiveLong(json, "decomposition_energy"),
-                positiveLong(json, "synthesis_energy"), Math.toIntExact(positiveLong(json, "ticks")));
+                boundedAmounts(json, "matter"), boundedEnergy(json, "decomposition_energy"),
+                boundedEnergy(json, "synthesis_energy"), boundedTicks(json, "ticks"));
     }
 
     public static ProcessRecipe process(SubstanceId id, JsonObject json) {
@@ -75,8 +80,8 @@ public final class ChemistryDocuments {
             known=value.getAsBoolean();
         }
         return new ProcessRecipe(id, enumValue(ProcessType.class, string(json, "type")),
-                amounts(json, "inputs"), amounts(json, "outputs"), positiveLong(json, "energy"),
-                Math.toIntExact(positiveLong(json, "ticks")), optionalString(json, "requires_advancement", ""),
+                boundedAmounts(json, "inputs"), boundedAmounts(json, "outputs"), boundedEnergy(json, "energy"),
+                boundedTicks(json, "ticks"), optionalString(json, "requires_advancement", ""),
                 industrial==null?0:Math.toIntExact(positiveLong(industrial,"min_field")),known,
                 industrial==null?null:SubstanceId.parse(string(industrial,"product")),
                 industrial==null?"":optionalString(industrial,"catalyst",""));
@@ -105,8 +110,8 @@ public final class ChemistryDocuments {
             }
             requiresOpenAir = openAir.getAsBoolean();
         }
-        return new EnvironmentSource(id, amounts(json, "outputs"), positiveLong(json, "energy"),
-                Math.toIntExact(positiveLong(json, "ticks")), dimensions, requiresOpenAir,
+        return new EnvironmentSource(id, boundedAmounts(json, "outputs"), boundedEnergy(json, "energy"),
+                boundedTicks(json, "ticks"), dimensions, requiresOpenAir,
                 optionalString(json, "probe_below", ""));
     }
 
@@ -152,6 +157,34 @@ public final class ChemistryDocuments {
 
     static <E extends Enum<E>> E enumValue(Class<E> type, String value) {
         return Enum.valueOf(type, value.toUpperCase(Locale.ROOT));
+    }
+
+    private static int boundedTicks(JsonObject json, String field) {
+        long ticks = positiveLong(json, field);
+        if (ticks > MAX_PROFILE_TICKS) {
+            throw new IllegalArgumentException(field + " exceeds maximum: " + MAX_PROFILE_TICKS);
+        }
+        return (int) ticks;
+    }
+
+    private static long boundedEnergy(JsonObject json, String field) {
+        long energy = positiveLong(json, field);
+        if (energy > MAX_PROFILE_ENERGY) {
+            throw new IllegalArgumentException(field + " exceeds maximum: " + MAX_PROFILE_ENERGY);
+        }
+        return energy;
+    }
+
+    private static Map<SubstanceKey, Long> boundedAmounts(JsonObject json, String field) {
+        Map<SubstanceKey, Long> result = amounts(json, field);
+        long total = 0L;
+        for (long amount : result.values()) {
+            if (amount > MAX_MATTER_TOTAL || total > MAX_MATTER_TOTAL - amount) {
+                throw new IllegalArgumentException(field + " total exceeds maximum: " + MAX_MATTER_TOTAL);
+            }
+            total += amount;
+        }
+        return result;
     }
 
     private static Map<SubstanceKey, Long> amounts(JsonObject json, String field) {

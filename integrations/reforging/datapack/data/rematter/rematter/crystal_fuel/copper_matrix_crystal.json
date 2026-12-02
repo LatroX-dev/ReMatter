@@ -2,6 +2,6 @@
   "schema_version": 1,
   "item": "rematter:copper_matrix_crystal",
   "count": 1,
-  "energy": 1024,
+  "energy": 64000,
   "enabled": true
 }

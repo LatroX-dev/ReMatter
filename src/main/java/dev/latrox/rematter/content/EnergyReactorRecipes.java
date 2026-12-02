@@ -33,7 +33,7 @@ public final class EnergyReactorRecipes {
     public static final int COOLANT_FUEL_DISCOUNT_PERCENT = NITROGEN_FUEL_DISCOUNT_PERCENT;
     public static final long COOLANT_PER_CORE_PER_TICK = 20L;
 
-    public static final long CRYSTAL_FE_PER_CORE = 8_192L;
+    public static final long CRYSTAL_FE_PER_CORE = 16_384L;
     public static final long PRIMAL_FE_PER_CORE = 196_608L;
     public static final long PRIMAL_UR_PER_CORE_PER_TICK = 320L;
 
@@ -152,7 +152,7 @@ public final class EnergyReactorRecipes {
         return 250 + (750 * clamped) / MAX_FLUX;
     }
 
-    /** Coil efficiency bonus percentage (+5% per Reactor Induction Coil, capped at +40%). */
+    /** Coil efficiency bonus percentage (+5% per Reactor Induction Coil, capped at +25%). */
     public static int coilBonusPercent(int inductionCoils) {
         return Math.clamp((long) Math.max(0, inductionCoils) * COIL_BONUS_PERCENT, 0, MAX_COIL_BONUS_PERCENT);
     }

@@ -161,7 +161,8 @@ class IntegrationsAndExpansionTest {
         // Powah, Just Dire Things, and AdvancedAE exact 9:1 block conservation and safe synthesis permissions.
         assertEquals(9L * registry.profile("powah:steel_energized").orElseThrow().matter().values().stream().mapToLong(Long::longValue).sum(),
                 registry.profile("powah:energized_steel_block").orElseThrow().matter().values().stream().mapToLong(Long::longValue).sum());
-        assertFalse(registry.synthesisPolicy().allowsItem("powah:steel_energized"));
+        assertTrue(registry.synthesisPolicy().allowsItem("powah:steel_energized"));
+        assertEquals(64_000L, registry.profile("powah:steel_energized").orElseThrow().synthesisEnergy());
         assertFalse(registry.synthesisPolicy().allowsItem("powah:crystal_niotic"));
         assertFalse(registry.synthesisPolicy().allowsItem("powah:crystal_spirited"));
         assertEquals(9L * registry.profile("justdirethings:ferricore_ingot").orElseThrow().matter().values().stream().mapToLong(Long::longValue).sum(),

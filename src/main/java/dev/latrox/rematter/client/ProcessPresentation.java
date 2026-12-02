@@ -61,7 +61,7 @@ public final class ProcessPresentation {
             }
             if (!registry.synthesisPolicy().allowsItem(id) || !registry.synthesisPolicy().allowsMachine(id, kind.id())) return Optional.empty();
             return registry.profile(id).map(profile -> new Product(id, name, "item", id, profile.itemCount(),
-                    profile.matter(), Map.of(), profile.synthesisEnergy(), profile.ticks()));
+                    profile.synthesisMatter(), Map.of(), profile.synthesisEnergy(), profile.ticks()));
         }
         if (kind == MachineKind.PRIMAL_REACTOR) {
             var primalKey = new SubstanceKey(dev.latrox.rematter.chemistry.ReservedSubstances.PRIMAL_MATTER, dev.latrox.rematter.chemistry.Phase.SOLID);

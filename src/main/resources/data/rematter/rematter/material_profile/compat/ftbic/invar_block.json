@@ -16,5 +16,17 @@
   ],
   "decomposition_energy": 72000,
   "synthesis_energy": 144000,
-  "ticks": 1800
+  "ticks": 1800,
+  "synthesis_matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:nickel",
+      "phase": "solid",
+      "amount": 4500
+    }
+  ]
 }

@@ -16,5 +16,27 @@
   ],
   "decomposition_energy": 8000,
   "synthesis_energy": 16000,
-  "ticks": 200
+  "ticks": 200,
+  "synthesis_matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ]
 }

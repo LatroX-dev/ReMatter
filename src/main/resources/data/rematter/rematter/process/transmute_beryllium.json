@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "type": "transmutation",
+  "inputs": [
+    {
+      "substance": "rematter:lithium",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:hydrogen",
+      "phase": "gas",
+      "amount": 1000
+    }
+  ],
+  "outputs": [
+    {
+      "substance": "rematter:beryllium",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "energy": 640000,
+  "ticks": 1000,
+  "industrial": {
+    "min_field": 4,
+    "requires_known_outputs": true,
+    "product": "rematter:beryllium"
+  }
+}

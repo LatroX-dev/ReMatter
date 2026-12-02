@@ -21,5 +21,32 @@
   ],
   "decomposition_energy": 8000,
   "synthesis_energy": 16000,
-  "ticks": 200
+  "ticks": 200,
+  "synthesis_matter": [
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:lead",
+      "phase": "solid",
+      "amount": 750
+    },
+    {
+      "substance": "rematter:platinum",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 500
+    }
+  ]
 }

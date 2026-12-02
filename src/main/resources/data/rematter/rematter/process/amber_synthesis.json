@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "type": "reaction",
+  "inputs": [
+    {
+      "substance": "rematter:carbon",
+      "phase": "solid",
+      "amount": 10000
+    },
+    {
+      "substance": "rematter:hydrogen",
+      "phase": "gas",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:oxygen",
+      "phase": "gas",
+      "amount": 500
+    }
+  ],
+  "outputs": [
+    {
+      "substance": "rematter:amber",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "energy": 128000,
+  "ticks": 800,
+  "industrial": {
+    "min_field": 4,
+    "requires_known_outputs": true,
+    "product": "rematter:amber"
+  }
+}

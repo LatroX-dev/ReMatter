@@ -81,6 +81,8 @@ final class LabGoalScreen extends Screen {
         } else {
             text.add(switch (shown.status()) {
                 case REQUIRES_OPEN_AIR -> Component.translatable("status.rematter.requires_open_air");
+                case REQUIRES_CATALYST -> Component.translatable("status.rematter.requires_catalyst");
+                case REQUIRES_PROBE_TARGET -> Component.translatable("status.rematter.requires_probe_target");
                 case REQUIRES_RESEARCH -> Component.translatable("screen.rematter.terminal.request.status.requires_research");
                 default -> Component.translatable("screen.rematter.terminal.request.status." + shown.status().name().toLowerCase(java.util.Locale.ROOT));
             });

@@ -27,6 +27,7 @@ At the **Matter Terminal**, search the stock by name or filter it by phase. Open
 
 - **Make gas from water.** Use a water bucket on the Decomposer to store 1,000 units of liquid water. One **Water electrolysis** batch in a Chemical Processor converts that stock into 1,000 units of hydrogen and 500 of oxygen. Both gases return to the network.
 - **Supply lava from cobblestone.** Decompose the stone, then run **Mineral blending** and **Mineral melting** in a Chemical Processor. Select **Lava** in the Material Synthesizer to deliver 1,000 mB to its tank, ready for a bucket or fluid pipe.
+- **Enrich and leach ores.** Install an **Enrichment Upgrade** in a Decomposer or Industrial Decomposer for `1.5×`/`2.5×` mechanical ore yields (covering metal ores, mineral/gem ores, and Ancient Debris), or feed `O₂`, `HCl`, and `H₂SO₄` reagents to scale up to `3×–5×` matter plus elemental and silica byproducts.
 - **Build industrial chambers.** Scale up with the **Industrial Preparator**, **Chemical Reactor**, **Industrial Decomposer**, **Industrial Synthesizer**, **Transmutation Reactor**, **Primal Reactor**, **Energy Reactor**, and **Energy Matrix**. Fit `3×3×4` to `9×9×9` chambers with modular interior hardware, mixed glass/casing shells, interactive 3D blueprint previews, partial-build completion, and one-click Auto-Build. Parallel Upgrades let processing chambers run up to four concurrent batches at once; a formed Industrial Synthesizer provides Tier 2 crystallization pressure built in.
 - **Collect atmospheric gases and extract deep cores.** Leave the intake of a powered Atmospheric Collector open to the Overworld sky and select **Air Separation** to collect 200 units of oxygen per batch, or place a **Deep-Core Extractor** over bedrock to drill concentrated mineral filtrates for industrial refining.
 - **Explore Primal research and logistics.** Mine Primal Ore and load its shards into a dedicated Primal Cell. At the Analyzer, spend that reserve to derive an eligible material from known substances, or build **Matter Cable Relays** (Redstone gating, channel isolation, one-way diodes, substance filters, and rate limits), **Dimensional Entangled Links**, **Spatial Anchors**, and **Global Network Reserves** to orchestrate multi-dimensional facilities.
@@ -61,7 +62,7 @@ See the [integration guide](docs/integrations.md) for supported API versions and
 
 ## Install, build and get help
 
-ReMatter 0.50.x targets **Minecraft 26.1.2, NeoForge 26.1.2.126 and Java 25**. For multiplayer, put the same ReMatter JAR in the server's and each client's `mods` folder.
+ReMatter 0.52.x targets **Minecraft 26.1.2, NeoForge 26.1.2.126 and Java 25**. For multiplayer, put the same ReMatter JAR in the server's and each client's `mods` folder.
 
 To build from source, run `./gradlew build` on macOS or Linux, or `gradlew.bat build` on Windows. The JAR is written to `build/libs/`. Pack authors can define new material profiles, permitted synthesis outputs and processes with [chemistry data packs](docs/data-packs.md).
 

@@ -181,11 +181,11 @@ public final class WirelessAccessPointScreen extends AbstractContainerScreen<Wir
         if (tab == Tab.SETTINGS) {
             if (showingGeneral() && generalPanel != null) generalPanel.extractBackground(g);
         } else if (tab == Tab.ANCHOR) {
-            ChunkMapWidget.draw(g, leftPos + 10, topPos + 22, 4,
+            ChunkMapWidget.draw(g, leftPos + 8, topPos + 22, 4,
                     ClientChunkMaps.forContainer(menu.containerId), menu.anchorActive(), ACCENT);
-            ScreenChrome.inset(g, leftPos + 98, topPos + 22, 110, 24);
-            ScreenChrome.inset(g, leftPos + 98, topPos + 49, 110, 57);
-            ScreenChrome.inset(g, leftPos + 10, topPos + 108, 198, 12);
+            ScreenChrome.inset(g, leftPos + 96, topPos + 22, 112, 24);
+            ScreenChrome.inset(g, leftPos + 96, topPos + 49, 112, 57);
+            ScreenChrome.inset(g, leftPos + 8, topPos + 108, 200, 12);
         } else {
             ScreenChrome.inset(g, leftPos + 18, topPos + 38, 180, 12);
             int fill = (int) (176L * menu.energy() / Math.max(1, menu.capacity()));
@@ -254,7 +254,7 @@ public final class WirelessAccessPointScreen extends AbstractContainerScreen<Wir
             drawCenteredSlotLabel(g, tr("range_slot_short").getString(), 72, 100, 68);
             drawCenteredSlotLabel(g, tr("terminal_short").getString(), 144, 100, 68);
         }
-        ScreenChrome.text(g, font, Component.translatable("screen.rematter.inventory").getString(), 18, 123, 180, MUTED);
+        ScreenChrome.text(g, font, Component.translatable("screen.rematter.inventory").getString(), 27, 123, 180, MUTED);
     }
 
     private void drawAnchorLabels(GuiGraphicsExtractor g) {
@@ -262,33 +262,33 @@ public final class WirelessAccessPointScreen extends AbstractContainerScreen<Wir
         boolean active = menu.anchorActive();
         int total = menu.anchorTotal();
         int max = Math.max(1, menu.anchorMax());
-        ScreenChrome.text(g, font, Component.translatable("item.rematter.anchor_upgrade").getString(), 102, 30, 80, TEXT);
+        ScreenChrome.text(g, font, Component.translatable("item.rematter.anchor_upgrade").getString(), 100, 30, 82, TEXT);
 
         ScreenChrome.icon(g, installed && active ? UiIcon.STATUS_WORKING : installed ? UiIcon.STATUS_BLOCKED : UiIcon.LOCATE,
-                100, 51, installed ? -1 : MUTED);
+                98, 51, installed ? -1 : MUTED);
         String anchorLine = !installed
                 ? Component.translatable("screen.rematter.ui.upgrade_anchor_empty").getString()
                 : active
                 ? Component.translatable("screen.rematter.ui.upgrade_anchor_active", menu.anchorForced(), total, max).getString()
                 : Component.translatable("screen.rematter.ui.upgrade_anchor_inactive", total, max).getString();
-        ScreenChrome.text(g, font, anchorLine, 117, 55, 88, installed && active ? ACCENT : installed ? WARNING : MUTED);
+        ScreenChrome.text(g, font, anchorLine, 115, 55, 90, installed && active ? ACCENT : installed ? WARNING : MUTED);
 
         ScreenChrome.text(g, font, Component.translatable("screen.rematter.spatial_anchor.quota", total, max).getString(),
-                102, 68, 102, total >= max && !active ? WARNING : TEXT);
+                100, 68, 104, total >= max && !active ? WARNING : TEXT);
         int line = 0;
-        for (var part : font.split(tr("anchor_slot_hint", WirelessAccessPointBlockEntity.ANCHOR_DRAIN), 102)) {
+        for (var part : font.split(tr("anchor_slot_hint", WirelessAccessPointBlockEntity.ANCHOR_DRAIN), 104)) {
             if (line >= 3) break;
-            g.text(font, part, 102, 78 + line++ * 9, MUTED, false);
+            g.text(font, part, 100, 78 + line++ * 9, MUTED, false);
         }
 
-        g.fill(14, 111, 20, 117, active ? ACCENT_BRIGHT : ACCENT);
-        ScreenChrome.text(g, font, Component.translatable("screen.rematter.chunk_map.legend_this").getString(), 23, 110, 58, TEXT);
-        g.fill(84, 111, 90, 117, WARNING);
-        ScreenChrome.text(g, font, Component.translatable("screen.rematter.chunk_map.legend_other").getString(), 93, 110, 54, MUTED);
+        g.fill(12, 111, 18, 117, active ? ACCENT_BRIGHT : ACCENT);
+        ScreenChrome.text(g, font, Component.translatable("screen.rematter.chunk_map.legend_this").getString(), 21, 110, 58, TEXT);
+        g.fill(82, 111, 88, 117, WARNING);
+        ScreenChrome.text(g, font, Component.translatable("screen.rematter.chunk_map.legend_other").getString(), 91, 110, 54, MUTED);
         var map = ClientChunkMaps.forContainer(menu.containerId);
         if (map != null) {
             ScreenChrome.text(g, font, Component.translatable("screen.rematter.chunk_map.chunk_coords", map.centerChunkX(), map.centerChunkZ()).getString(),
-                    150, 110, 56, MUTED);
+                    148, 110, 58, MUTED);
         }
     }
 
@@ -308,7 +308,7 @@ public final class WirelessAccessPointScreen extends AbstractContainerScreen<Wir
         if (tab == Tab.SETTINGS) return;
         int x = mx - leftPos, y = my - topPos;
         if (tab == Tab.ANCHOR) {
-            var mapTip = ChunkMapWidget.tooltip(x, y, 10, 22, 4,
+            var mapTip = ChunkMapWidget.tooltip(x, y, 8, 22, 4,
                     ClientChunkMaps.forContainer(menu.containerId), menu.anchorActive());
             if (mapTip != null) {
                 g.setComponentTooltipForNextFrame(font, mapTip, mx, my);

@@ -135,18 +135,18 @@ def generate(check=False):
         out.json(DATA / f'rematter/recipe/{name}.json', {'type': 'minecraft:crafting_shaped', 'category': 'misc', 'pattern': pattern, 'key': keys,
                                                      'result': {'id': 'rematter:' + name, 'count': 1}})
         out.json(DATA / f'rematter/advancement/recipes/{name}.json', shaped_discovery(name, pattern, keys))
-    # Audited closed-cycle yields: Tier 0 hand-crankable cores stay <= 50% of the 3,000 FE sand floor;
-    # Tier 1 mandatory-powered cores stay < the 3,000 FE preparation floor and <= 50% of the 6,000 FE combined floor.
+    # Generous crystal fuel yields: burning consumes the crystal permanently with zero matter recovery,
+    # rematter:clay has no environmental producer and any industrial clay process must stay net-negative for base matrix_crystal burn yield, and all nine crystals remain excluded from Material Synthesizer synthesis.
     crystal_fuels = (
-        ('matrix_crystal', 768),
-        ('ice_matrix_crystal', 896),
-        ('copper_matrix_crystal', 1024),
-        ('amber_matrix_crystal', 1280),
-        ('ember_matrix_crystal', 1408),
-        ('violet_matrix_crystal', 1792),
-        ('blue_matrix_crystal', 2048),
-        ('leaf_matrix_crystal', 2304),
-        ('mint_matrix_crystal', 2816),
+        ('matrix_crystal', 32000),
+        ('ice_matrix_crystal', 48000),
+        ('copper_matrix_crystal', 64000),
+        ('amber_matrix_crystal', 96000),
+        ('ember_matrix_crystal', 128000),
+        ('violet_matrix_crystal', 192000),
+        ('blue_matrix_crystal', 256000),
+        ('leaf_matrix_crystal', 384000),
+        ('mint_matrix_crystal', 640000),
     )
     for name, energy in crystal_fuels:
         fuel = {'schema_version': 1, 'item': 'rematter:' + name, 'count': 1, 'energy': energy, 'enabled': True}

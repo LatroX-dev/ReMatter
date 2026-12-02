@@ -11,5 +11,27 @@
   ],
   "decomposition_energy": 128000,
   "synthesis_energy": 256000,
-  "ticks": 800
+  "ticks": 800,
+  "synthesis_matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:certus_quartz",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ]
 }

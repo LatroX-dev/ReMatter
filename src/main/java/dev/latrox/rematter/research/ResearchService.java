@@ -62,6 +62,11 @@ public final class ResearchService {
         var result = new java.util.HashSet<>(ledger(server).knownSubstances(context(server, owner)));
         ResearchData.current().families().stream().filter(MaterialResearch::startingKnowledge).forEach(f -> result.addAll(f.substances())); return Set.copyOf(result);
     }
+    public static boolean knowsProduct(ServerLevel level, @Nullable UUID owner, dev.latrox.rematter.chemistry.@Nullable SubstanceId product) {
+        if (!ResearchConfig.enabled() || product == null) return true;
+        if (!available(level.getServer())) return false;
+        return knownSubstances(level, owner).stream().anyMatch(key -> key.id().equals(product));
+    }
     public static Set<SubstanceKey> knownSubstances(ServerLevel level, @Nullable UUID owner) { return knownSubstances(level.getServer(), owner); }
     public static boolean learn(MinecraftServer server, @Nullable UUID owner, String itemId, LearningPath path) {
         if (!realOwner(server, owner) || !ledger(server).writable()) return false;

@@ -71,11 +71,20 @@ class ReForgingDataTest {
         do {
             changed = false;
             for (ProcessRecipe process : registry.processes()) {
-                if (reachable.containsAll(process.inputs().keySet())) changed |= reachable.addAll(process.outputs().keySet());
+                if (process.minField() == 0 && reachable.containsAll(process.inputs().keySet())) {
+                    changed |= reachable.addAll(process.outputs().keySet());
+                }
             }
         } while (changed);
-        assertFalse(reachable.contains(CRYSTAL), "A process makes the protected quartz feedstock from ordinary matter");
-        assertTrue(registry.processes().stream().noneMatch(process -> process.outputs().containsKey(CRYSTAL)));
+        assertFalse(reachable.contains(CRYSTAL), "Non-industrial processes must not make crystalline silica from ordinary matter");
+        var crystalProducers = registry.processes().stream()
+                .filter(process -> process.outputs().containsKey(CRYSTAL))
+                .map(ProcessRecipe::id)
+                .collect(Collectors.toSet());
+        assertEquals(Set.of(SubstanceId.parse("rematter:quartz_growth")), crystalProducers);
+        var quartzGrowth = registry.recipe(SubstanceId.parse("rematter:quartz_growth")).orElseThrow();
+        assertEquals(4, quartzGrowth.minField());
+        assertTrue(quartzGrowth.requiresKnownOutputs());
     }
 
     @Test
@@ -144,14 +153,24 @@ class ReForgingDataTest {
         assertEquals(64_000, electrolysis.energy());
         assertEquals(800, electrolysis.ticks());
         assertEquals(registry.elementAmounts(electrolysis.inputs()), registry.elementAmounts(electrolysis.outputs()));
-        var reachable = MatterReachability.from(registry, Set.of("minecraft:sand", "minecraft:clay_ball", "minecraft:dirt",
-                "minecraft:stone", "minecraft:cobblestone"), Set.of("minecraft:water", "minecraft:lava"));
-        assertTrue(reachable.matter().containsAll(Set.of(BuiltinChemistry.SILICA, BuiltinChemistry.SILICON,
+        Set<String> startItems = Set.of("minecraft:sand", "minecraft:clay_ball", "minecraft:dirt",
+                "minecraft:stone", "minecraft:cobblestone");
+        Set<String> startFluids = Set.of("minecraft:water", "minecraft:lava");
+        var standardReachable = MatterReachability.from(registry, startItems, startFluids, 0);
+        assertTrue(standardReachable.matter().containsAll(Set.of(BuiltinChemistry.SILICA, BuiltinChemistry.SILICON,
                 BuiltinChemistry.SOIL, BuiltinChemistry.ROCK, BuiltinChemistry.LAVA, BuiltinChemistry.HYDROGEN,
                 BuiltinChemistry.OXYGEN)));
-        assertFalse(reachable.matter().contains(CRYSTAL));
-        assertFalse(reachable.matter().contains(BuiltinChemistry.ALUMINUM));
-        assertFalse(reachable.items().contains("minecraft:quartz"));
+        assertFalse(standardReachable.matter().contains(CRYSTAL));
+        assertFalse(standardReachable.matter().contains(BuiltinChemistry.ALUMINUM));
+        assertFalse(standardReachable.items().contains("minecraft:quartz"));
+
+        var industrialReachable = MatterReachability.from(registry, startItems, startFluids);
+        assertTrue(industrialReachable.matter().contains(CRYSTAL));
+        assertTrue(industrialReachable.matter().contains(BuiltinChemistry.ALUMINUM));
+        var quartzGrowth = registry.recipe(SubstanceId.parse("rematter:quartz_growth")).orElseThrow();
+        assertEquals(4, quartzGrowth.minField());
+        assertTrue(quartzGrowth.requiresKnownOutputs());
+        assertEquals(4, registry.recipe(SubstanceId.parse("rematter:alumina_reduction")).orElseThrow().minField());
     }
 
     @Test
@@ -257,6 +276,22 @@ class ReForgingDataTest {
     }
 
     @Test
+    void coalAndCharcoalSynthesisRemainLossyAndKeepDustsAndOresLocked() throws Exception {
+        ChemistryRegistry registry = integration();
+        assertTrue(registry.synthesisPolicy().allowsItem("minecraft:coal"));
+        assertTrue(registry.synthesisPolicy().allowsItem("minecraft:coal_block"));
+        assertTrue(registry.synthesisPolicy().allowsItem("minecraft:charcoal"));
+        assertTrue(minimumCost(profile(registry, "minecraft:coal").synthesisEnergy(), MachineKind.SYNTHESIZER) >= 48_000);
+        assertTrue(minimumCost(profile(registry, "minecraft:charcoal").synthesisEnergy(), MachineKind.SYNTHESIZER) >= 48_000);
+        assertTrue(minimumCost(profile(registry, "minecraft:coal_block").synthesisEnergy(), MachineKind.SYNTHESIZER) >= 432_000);
+        for (String locked : Set.of(
+                "minecraft:coal_ore", "minecraft:deepslate_coal_ore",
+                "enderio:powdered_coal", "mekanism:dust_coal", "mekanism:dust_charcoal")) {
+            assertFalse(registry.synthesisPolicy().allowsItem(locked), locked + " must stay decomposition-only");
+        }
+    }
+
+    @Test
     void ordinaryRockCraftingCannotCreateMineralConstituents() throws Exception {
         ChemistryRegistry registry = integration();
         var cobble = registry.profile("minecraft:cobblestone").orElseThrow();
@@ -334,11 +369,16 @@ class ReForgingDataTest {
         assertRecipeMatter(registry, "enderio:end_steel_ingot", 2, "minecraft:end_stone", "enderio:dark_steel_ingot", "minecraft:obsidian");
         assertRecipeMatter(registry, "mekanism:ingot_refined_glowstone", 1, "minecraft:glowstone_dust");
         assertRecipeMatter(registry, "mekanism:ingot_refined_obsidian", 1, "mekanism:dust_refined_obsidian");
+        SubstanceKey osmium = SubstanceKey.of("rematter:osmium", Phase.SOLID);
         for (String form : Set.of("block", "ingot", "nugget")) {
+            int mult = form.equals("block") ? 9 : 1;
             for (String material : Set.of("refined_glowstone", "refined_obsidian")) {
-                assertFalse(registry.synthesisPolicy().category("mekanism:" + form + "_" + material).isPresent());
+                String id = "mekanism:" + form + "_" + material;
+                assertTrue(registry.synthesisPolicy().allowsItem(id), id);
+                assertEquals(1_000L * mult, profile(registry, id).synthesisMatter().get(osmium), id);
             }
         }
+        assertFalse(registry.synthesisPolicy().allowsItem("mekanism:enriched_refined_obsidian"));
     }
 
     private static void assertRecipeMatter(ChemistryRegistry registry, String result, int count, String... ingredients) {
@@ -362,8 +402,11 @@ class ReForgingDataTest {
         assertFalse(registry.synthesisPolicy().category("nautec:aquarine_copper_ingot").isPresent());
         assertEquals(profile(registry, "alltheores:electrum_ingot").matter(),
                 profile(registry, "oritech:electrum_ingot").matter());
-        assertFalse(registry.synthesisPolicy().category("alltheores:electrum_ingot").isPresent());
-        assertFalse(registry.synthesisPolicy().category("oritech:electrum_ingot").isPresent());
+        assertTrue(registry.synthesisPolicy().allowsItem("alltheores:electrum_ingot"));
+        assertEquals("alltheores:electrum_ingot", registry.synthesisPolicy().canonicalTarget("oritech:electrum_ingot"));
+        assertEquals(Map.of(BuiltinChemistry.GOLD, 500L, SubstanceKey.of("rematter:silver", Phase.SOLID), 500L),
+                profile(registry, "alltheores:electrum_ingot").synthesisMatter());
+        assertFalse(registry.synthesisPolicy().allowsItem("alltheores:electrum_dust"));
     }
 
     @Test
@@ -395,7 +438,19 @@ class ReForgingDataTest {
     @Test
     void ironAndEnderPearlsCannotBecomeNetheriteThroughEasyNetherite() throws Exception {
         assertDisabled(readFile(DATAPACK.resolve("data/netherite/recipe/netherite.json")));
-        assertFalse(integration().synthesisPolicy().category("minecraft:netherite_ingot").isPresent());
+        ChemistryRegistry registry = integration();
+        SubstanceKey gold = SubstanceKey.of("rematter:gold", Phase.SOLID);
+        SubstanceKey netherium = SubstanceKey.of("rematter:netherium", Phase.SOLID);
+        assertTrue(registry.synthesisPolicy().allowsItem("minecraft:netherite_ingot"));
+        assertTrue(registry.synthesisPolicy().allowsItem("minecraft:netherite_block"));
+        MaterialProfile ingot = registry.profile("minecraft:netherite_ingot").orElseThrow();
+        assertEquals(Map.of(gold, 500L, netherium, 1_000L), ingot.matter());
+        assertEquals(Map.of(gold, 4_000L, netherium, 4_000L), ingot.synthesisMatter());
+        MaterialProfile block = registry.profile("minecraft:netherite_block").orElseThrow();
+        assertEquals(Map.of(gold, 4_500L, netherium, 9_000L), block.matter());
+        assertEquals(Map.of(gold, 36_000L, netherium, 36_000L), block.synthesisMatter());
+        assertFalse(registry.synthesisPolicy().allowsItem("rematter:netherite_powder"));
+        assertFalse(registry.synthesisPolicy().allowsItem("alltheores:netherite_dust"));
     }
 
     @Test

@@ -163,6 +163,17 @@ def items(catalogue, check, written, limit):
         profile.update({"matter": row["matter"],
                         "decomposition_energy": row["decomposition_energy"],
                         "synthesis_energy": row["synthesis_energy"], "ticks": row["ticks"]})
+        if "synthesis_matter" in row:
+            if not row["synthesis"]:
+                raise ValueError(f"synthesis_matter requires synthesis=True: {item}")
+            decomp_map = {(e["substance"], e["phase"]): e["amount"] for e in row["matter"]}
+            synth_map = {(e["substance"], e["phase"]): e["amount"] for e in row["synthesis_matter"]}
+            if len(synth_map) != len(row["synthesis_matter"]):
+                raise ValueError(f"Duplicate substance in synthesis_matter for {item}")
+            for key, amount in decomp_map.items():
+                if synth_map.get(key, 0) < amount:
+                    raise ValueError(f"synthesis_matter must cover decomposition recovery for {item}: {key}")
+            profile["synthesis_matter"] = row["synthesis_matter"]
         output(DATA / "material_profile" / relative, profile, check, written)
         allowance = guarded(item, row)
         allowance["item"] = item
@@ -326,9 +337,6 @@ def processes(catalogue, check, written, names):
             raise ValueError("Invalid industrial process id")
         document = {"schema_version": 1, **{key: value for key, value in row.items() if key not in {"id", "name"}}}
         output(DATA / "process" / (path + ".json"), document, check, written)
-        # Every new industrial route is closed in the reference pack until its own integration audit.
-        output(ROOT / "integrations/reforging/datapack/data/rematter/rematter/process" / (path + ".json"),
-               {"schema_version": 1, "disabled": True}, check, written)
         names["process.rematter." + path] = row["name"]
 
 

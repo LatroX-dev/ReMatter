@@ -18,7 +18,7 @@
       "phase": "solid"
     }
   ],
-  "derive": false,
+  "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 2,
   "requires_dimension": ""

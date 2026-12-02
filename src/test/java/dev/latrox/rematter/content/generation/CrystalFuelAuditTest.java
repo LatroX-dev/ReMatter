@@ -3,47 +3,128 @@ package dev.latrox.rematter.content.generation;
 import static org.junit.jupiter.api.Assertions.*;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import dev.latrox.rematter.content.MachineEnergyPolicy;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.HashSet;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
-/** The intentionally conservative own-recipe proof fails when another core-producing route is added. */
+/** Verifies the closed nine-crystal fuel set, exclusive recipes, non-loop clay/synthesis guards, and audited yields. */
 class CrystalFuelAuditTest {
     private static final Path ROOT = Path.of("src/main/resources/data/rematter");
+    private static final long MAX_AUDITED_YIELD = 1_000_000L;
+    private static final Map<String, String> ADDITIVE_PREP_RECIPES = Map.of(
+            "ice_matrix_crystal", "recipe/silith.json",
+            "copper_matrix_crystal", "recipe/copper_dust.json",
+            "amber_matrix_crystal", "recipe/gold_dust.json",
+            "ember_matrix_crystal", "",
+            "violet_matrix_crystal", "recipe/amethyst_dust.json",
+            "blue_matrix_crystal", "recipe/lapis_dust.json",
+            "leaf_matrix_crystal", "recipe/emerald_dust.json",
+            "mint_matrix_crystal", "recipe/diamond_powder.json");
+
     private static JsonObject read(String path) throws Exception { return JsonParser.parseString(Files.readString(ROOT.resolve(path))).getAsJsonObject(); }
-    @Test void sandAndMandatoryPreparationPayMoreThanTwiceTheEnabledFuelEvenWithMaximumPolicyDiscount() throws Exception {
-        long sand = read("rematter/material_profile/vanilla/sand.json").get("synthesis_energy").getAsLong();
-        long cheapestPolicyFloor = sand - sand / 4;
-        assertTrue(MachineEnergyPolicy.combined(sand, 0, 4) >= cheapestPolicyFloor);
+    private static boolean isChemistryEnabled(JsonObject json) {
+        return !(json.has("disabled") && json.get("disabled").getAsBoolean());
+    }
+
+    @Test void enabledCrystalFuelsYieldNetSurplusWithinAuditedBoundsAndRequireNonRenewableClay() throws Exception {
         var silith = read("recipe/silith.json"); assertEquals("minecraft:sand", silith.get("primary").getAsString()); assertEquals(1, silith.getAsJsonObject("result").get("count").getAsInt());
+        var argil = read("recipe/argil.json"); assertEquals("minecraft:clay_ball", argil.get("primary").getAsString()); assertEquals(1, argil.getAsJsonObject("result").get("count").getAsInt());
         var blend = read("recipe/matrix_blend.json");
         assertEquals("rematter:silith", blend.get("primary").getAsString()); assertEquals("rematter:argil", blend.get("secondary").getAsString());
         int outputs = blend.getAsJsonObject("result").get("count").getAsInt(); assertEquals(4, outputs);
         var core = read("recipe/matrix_crystal.json");
         assertEquals("rematter:preparation", core.get("type").getAsString());
         assertEquals("rematter:matrix_blend", core.get("primary").getAsString()); assertEquals(1, core.getAsJsonObject("result").get("count").getAsInt());
-        long sandFloorPerCore = cheapestPolicyFloor / outputs;
+        long basePrepNominal = (silith.get("energy").getAsLong() + argil.get("energy").getAsLong() + blend.get("energy").getAsLong()) / outputs
+                + core.get("energy").getAsLong();
+
+        var baseCrystalFuel = CrystalFuelData.parse(read("rematter/crystal_fuel/matrix_crystal.json")).orElseThrow();
+        var clayProfile = read("rematter/material_profile/vanilla/clay_ball.json");
+        assertTrue(isChemistryEnabled(clayProfile), "minecraft:clay_ball profile must stay active");
+        int clayItemCount = clayProfile.has("item_count") ? clayProfile.get("item_count").getAsInt() : 1;
+        long clayPerBatch = 0L;
+        var clayInputs = clayProfile.has("synthesis_matter") ? clayProfile.getAsJsonArray("synthesis_matter") : clayProfile.getAsJsonArray("matter");
+        for (var entry : clayInputs) {
+            var obj = entry.getAsJsonObject();
+            if ("rematter:clay".equals(obj.get("substance").getAsString())
+                    && (!obj.has("phase") || "solid".equals(obj.get("phase").getAsString()))) {
+                clayPerBatch += obj.get("amount").getAsLong();
+            }
+        }
+        assertTrue(clayItemCount >= 1 && clayPerBatch > 0L, "minecraft:clay_ball must specify positive clay feedstock ratio");
+
+        try (var paths = Files.walk(ROOT.resolve("rematter/environment_source"))) {
+            for (Path file : paths.filter(p -> p.toString().endsWith(".json")).toList()) {
+                var doc = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+                if (!isChemistryEnabled(doc) || !doc.has("outputs")) continue;
+                doc.getAsJsonArray("outputs").forEach(entry -> assertNotEquals("rematter:clay",
+                        entry.getAsJsonObject().get("substance").getAsString(),
+                        "Enabled environment source must not output rematter:clay: " + file));
+            }
+        }
+        try (var paths = Files.walk(ROOT.resolve("rematter/process"))) {
+            for (Path file : paths.filter(p -> p.toString().endsWith(".json")).toList()) {
+                var doc = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+                if (!isChemistryEnabled(doc) || !doc.has("outputs")) continue;
+                long clayOut = 0L;
+                for (var entry : doc.getAsJsonArray("outputs")) {
+                    var obj = entry.getAsJsonObject();
+                    if ("rematter:clay".equals(obj.get("substance").getAsString())) {
+                        clayOut += obj.get("amount").getAsLong();
+                    }
+                }
+                if (clayOut <= 0L) continue;
+                assertTrue(doc.has("industrial") && doc.get("industrial").isJsonObject(),
+                        "Enabled clay process must be industrial: " + file);
+                var ind = doc.getAsJsonObject("industrial");
+                assertTrue(ind.has("min_field") && ind.get("min_field").getAsInt() >= 4,
+                        "Enabled clay process must require min_field >= 4: " + file);
+                assertTrue(ind.has("requires_known_outputs") && ind.get("requires_known_outputs").getAsBoolean(),
+                        "Enabled clay process must require known outputs: " + file);
+                long energy = doc.get("energy").getAsLong();
+                long discounted = energy - energy / 4L;
+                assertTrue(discounted * clayPerBatch * baseCrystalFuel.count() >= clayOut * clayItemCount * outputs * baseCrystalFuel.energy(),
+                        "Discounted clay process energy must cover base matrix_crystal burn yield: " + file);
+            }
+        }
+
         Set<Long> distinctYields = new HashSet<>();
+        long baseYield = Long.MAX_VALUE;
+        long maxTier0 = Long.MIN_VALUE;
+        long minTier1 = Long.MAX_VALUE;
         for (String id : CrystalFuelData.ALLOWED) {
             String shortId = id.substring("rematter:".length());
             var data = read("rematter/crystal_fuel/" + shortId + ".json");
             var fuel = CrystalFuelData.parse(data).orElseThrow();
             assertEquals(1, fuel.count());
             assertTrue(distinctYields.add(fuel.energy()), "Each Matrix Crystal must have its own distinct burn yield: " + id);
+            var synth = read("rematter/synthesis/compat/rematter/" + shortId + ".json");
+            assertTrue(synth.get("disabled").getAsBoolean(), "Crystal fuel must stay disabled for Material Synthesizer: " + id);
+
             var prep = read("recipe/" + shortId + ".json");
             int minTier = prep.get("minimum_tier").getAsInt();
             long prepEnergy = prep.get("energy").getAsLong();
-            long prepFloor = prepEnergy - prepEnergy / 4;
-            long mandatoryFloor = minTier == 0 ? sandFloorPerCore : sandFloorPerCore + prepFloor;
-            assertTrue(fuel.energy() < prepFloor, "Powered preparation cannot pay for itself: " + id);
-            assertTrue(fuel.energy() <= mandatoryFloor / 2, "Clay and coloured additives deliberately cost zero in this lower bound: " + id);
+            long additivePrep = 0L;
+            if (!shortId.equals("matrix_crystal")) {
+                String additivePath = ADDITIVE_PREP_RECIPES.get(shortId);
+                assertNotNull(additivePath, "Missing additive mapping for " + shortId);
+                if (!additivePath.isEmpty()) additivePrep = read(additivePath).get("energy").getAsLong();
+            }
+            long fullPrepNominal = shortId.equals("matrix_crystal") ? basePrepNominal : basePrepNominal + additivePrep + prepEnergy;
+            assertTrue(fuel.energy() > fullPrepNominal, "Burn yield must exceed full nominal preparation chain: " + id);
+            assertTrue(fuel.energy() <= MAX_AUDITED_YIELD, "Burn yield exceeds audited ceiling: " + id);
+            if (shortId.equals("matrix_crystal")) baseYield = fuel.energy();
+            if (minTier == 0) maxTier0 = Math.max(maxTier0, fuel.energy());
+            else minTier1 = Math.min(minTier1, fuel.energy());
         }
         assertEquals(9, distinctYields.size());
+        assertTrue(minTier1 > maxTier0, "Tier-1 crystal fuels must yield strictly more than Tier-0 fuels");
+        assertEquals(baseYield, distinctYields.stream().mapToLong(Long::longValue).min().orElseThrow(),
+                "Plain Matrix Crystal must have the lowest burn yield");
     }
     @Test void allOwnCoreProducersAndReclaimsAreExplicitAndOneForOne() throws Exception {
         Map<String, Set<String>> actual = new HashMap<>();
@@ -90,7 +171,7 @@ class CrystalFuelAuditTest {
         assertEquals(CrystalFuelData.ALLOWED, actual.keySet());
     }
 
-    @Test void everyCrystalHasExactlyOnePreparationSourceAndItsPoweredStepCostsMoreThanItsFuel() throws Exception {
+    @Test void everyCrystalHasExactlyOnePreparationSourceWithinAuditedYieldCeiling() throws Exception {
         Set<String> creation = new HashSet<>();
         try (var paths = Files.walk(ROOT.resolve("recipe"))) {
             for (Path file : paths.filter(p -> p.toString().endsWith(".json")).toList()) {
@@ -108,11 +189,9 @@ class CrystalFuelAuditTest {
                 assertEquals(320, json.get("ticks").getAsInt());
                 int tier = Set.of("matrix_crystal", "ice_matrix_crystal", "copper_matrix_crystal", "amber_matrix_crystal", "ember_matrix_crystal").contains(id) ? 0 : 1;
                 assertEquals(tier, json.get("minimum_tier").getAsInt());
-                long price = json.get("energy").getAsLong();
-                long conservativeFloor = price - price / 4;
-                assertTrue(MachineEnergyPolicy.combined(price, 0, 4) >= conservativeFloor);
-                assertTrue(conservativeFloor > CrystalFuelData.parse(read("rematter/crystal_fuel/" + id + ".json")).orElseThrow().energy(),
-                        "Powered preparation cannot pay for itself even if all inputs are free");
+                long yield = CrystalFuelData.parse(read("rematter/crystal_fuel/" + id + ".json")).orElseThrow().energy();
+                assertTrue(yield > json.get("energy").getAsLong(), "Crystal fuel must pay back its own preparation step: " + id);
+                assertTrue(yield <= MAX_AUDITED_YIELD, "Crystal fuel exceeds audited ceiling: " + id);
                 assertFalse(json.has("tertiary"));
             }
         }
