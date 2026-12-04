@@ -594,6 +594,28 @@ final class PlannerSpectrometerAndAtmosphereTest {
     }
 
     @Test
+    void terminalRequiresProbeAndDimensionAtTheSameWorker() {
+        var shipped = ShippedChemistry.standalone();
+        for (boolean endProbe : List.of(false, true)) {
+            var workers = Set.of(
+                    new TerminalBatchPlanner.EnvironmentWorker(MachineKind.DEEP_EXTRACTOR,
+                            "minecraft:overworld", false, Set.of("void")),
+                    new TerminalBatchPlanner.EnvironmentWorker(MachineKind.DEEP_EXTRACTOR,
+                            "minecraft:the_end", false, endProbe ? Set.of("void") : Set.of()));
+            var context = new TerminalBatchPlanner.NetworkContext(Map.of(), Set.of(MachineKind.DEEP_EXTRACTOR),
+                    0, 1, "minecraft:overworld", workers, id -> true, key -> true, id -> true, List.of());
+            var plan = TerminalBatchPlanner.plan(shipped, TerminalBatchPlanner.TargetKind.SUBSTANCE,
+                    "rematter:void_condensate", "gas", 150, context);
+            if (endProbe) {
+                assertEquals(TerminalBatchPlanner.Status.READY, plan.status());
+                assertEquals("rematter:void_condensation", plan.steps().getFirst().choiceId());
+            } else {
+                assertEquals(TerminalBatchPlanner.Status.REQUIRES_PROBE_TARGET, plan.status());
+            }
+        }
+    }
+
+    @Test
     void terminalPlannerTreatsMultiBatchExtremeMatterOverflowAsBatchLimitExceeded() {
         var b = ChemistryRegistry.builder();
         BuiltinChemistry.create().substances().forEach(b::addSubstance);

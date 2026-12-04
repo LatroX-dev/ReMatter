@@ -1,19 +1,27 @@
 package dev.latrox.rematter.content;
 
 import dev.latrox.rematter.ReMatter;
+import dev.latrox.rematter.automation.AutomationAdapter;
+import dev.latrox.rematter.automation.AutomationBackends;
+import dev.latrox.rematter.automation.AutomationPort;
+import dev.latrox.rematter.automation.AutomationRecipeCatalogue;
+import dev.latrox.rematter.automation.OrderLedgerCodec;
 import dev.latrox.rematter.celltransfer.CellTransferStationBlock;
 import dev.latrox.rematter.celltransfer.CellTransferStationBlockEntity;
 import dev.latrox.rematter.chemistry.BuiltinChemistry;
 import dev.latrox.rematter.energy.EnergyCubeBlock;
 import dev.latrox.rematter.energy.EnergyCubeBlockEntity;
 import dev.latrox.rematter.energy.EnergyCubeTier;
+import dev.latrox.rematter.network.MachineActionPayload;
 import dev.latrox.rematter.primal.EntangledLinkBlockEntity;
+import dev.latrox.rematter.primal.PrimalCells;
 import dev.latrox.rematter.primal.PrimalContent;
 import dev.latrox.rematter.research.LearningPath;
 import dev.latrox.rematter.research.ResearchService;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -27,7 +35,9 @@ import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.TicketStorage;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
@@ -51,6 +61,12 @@ public final class OptimizationAndIndustrialGameTests {
                 OptimizationAndIndustrialGameTests::wirelessHotkey);
         TESTS.put("live_energy_rate_and_auxiliary_device_ownership_boundaries",
                 OptimizationAndIndustrialGameTests::energyRateAndAuxiliaryOwnership);
+        TESTS.put("external_automation_accepts_and_binds_only_its_owners_workers",
+                OptimizationAndIndustrialGameTests::automationWorkerOwnership);
+        TESTS.put("external_automation_checks_worker_equipment_before_accepting_inputs",
+                OptimizationAndIndustrialGameTests::automationRecipeReadiness);
+        TESTS.put("industrial_anchor_covers_shell_and_releases_native_tickets",
+                OptimizationAndIndustrialGameTests::industrialAnchorFootprint);
         TESTS.put("industrial_decomposer_transfers_items_and_fluids_via_ports_with_parallel_limit",
                 OptimizationAndIndustrialGameTests::industrialDecomposerChamber);
         TESTS.put("industrial_synthesizer_crystallizes_diamonds_in_parallel_without_pressure_module",
@@ -67,6 +83,8 @@ public final class OptimizationAndIndustrialGameTests {
                 OptimizationAndIndustrialGameTests::energyMatrixAndConnectedGlass);
         TESTS.put("energy_reactor_generates_across_modes_with_coolant_and_feeds_matrix",
                 OptimizationAndIndustrialGameTests::energyReactorModesCoolantAndMatrixFeed);
+        TESTS.put("primal_reactor_fuel_only_marks_committed_drive_chunks",
+                OptimizationAndIndustrialGameTests::primalFuelDriveChanges);
     }
 
     private OptimizationAndIndustrialGameTests() {}
@@ -157,6 +175,161 @@ public final class OptimizationAndIndustrialGameTests {
     private record Chamber(MachineBlockEntity controller, MachinePortBlockEntity powerPort, MachinePortBlockEntity matterPort,
                            MachinePortBlockEntity itemPort, MachinePortBlockEntity fluidPort,
                            BlockPos powerPos, BlockPos matterPos, BlockPos itemPos, BlockPos fluidPos) {}
+
+    /** An inert native-network peer. Recipe publication, escrow, binding and execution use the real interface. */
+    private static final class TestBackend implements AutomationAdapter {
+        private static final String ID = "rematter_test";
+        @Override public String id() { return ID; }
+        @Override public boolean connected() { return true; }
+        @Override public void tick() {}
+        @Override public void close() {}
+        @Override public void load(net.minecraft.world.level.storage.ValueInput input) {}
+        @Override public void save(net.minecraft.world.level.storage.ValueOutput output) {}
+    }
+
+    private static MachineAutomationHost startAutomation(GameTestHelper h, MachineBlockEntity provider) {
+        if (!AutomationBackends.available().contains(TestBackend.ID)) {
+            AutomationBackends.register(TestBackend.ID, (machine, port) -> new TestBackend());
+        }
+        provider.toggleAutomation();
+        var host = Objects.requireNonNull(provider.automationHost());
+        for (int i = 0; i < AutomationBackends.available().size() && !host.backend().equals(TestBackend.ID); i++) host.cycleBackend();
+        h.assertTrue(host.backend().equals(TestBackend.ID), "Select the connected test backend");
+        host.tick();
+        return host;
+    }
+
+    private static void automationRecipeReadiness(GameTestHelper h) {
+        var owner = h.makeMockPlayer(GameType.SURVIVAL);
+        var level = h.getLevel();
+        ResearchService.ledger(level.getServer()).visit(owner.getUUID(), level.dimension().identifier().toString());
+        h.assertTrue(ResearchService.learn(level, owner.getUUID(), "minecraft:diamond", LearningPath.ANALYSIS), "Diamond research");
+        var worker = placeMachine(h, new BlockPos(3, 2, 2), MachineKind.SYNTHESIZER, Direction.NORTH, owner);
+        var drive = placeMachine(h, new BlockPos(2, 2, 2), MachineKind.DRIVE, Direction.NORTH, owner);
+        var provider = placeMachine(h, new BlockPos(1, 2, 2), MachineKind.NETWORK_INTERFACE, Direction.NORTH, owner);
+        drive.setItem(drive.cellSlotForBay(0), new ItemStack(ModContent.MATTER_CELL_4M.get()));
+        worker.toggleNetworkJobs();
+        var host = startAutomation(h, provider);
+        String diamond = AutomationRecipeCatalogue.id("synthesize_item", "minecraft:diamond");
+        var recipe = MachineAutomationRecipes.catalogue(level).stream().filter(r -> r.id().equals(diamond)).findFirst().orElseThrow();
+        h.assertTrue(host.active() && worker.crystallizationTier() == 1 && worker.researchAllows("minecraft:diamond"),
+                "The connected, researched worker starts without its Pressure Module");
+        h.assertTrue(!host.recipes().contains(recipe)
+                        && !host.acceptTransferred(diamond, recipe.revision(), 1, recipe.inputs(), AutomationPort.Action.SIMULATE),
+                "Tier 1 must neither publish the diamond pattern nor simulate accepting its inputs");
+        worker.setItem(MachineCellAccess.PRESSURE_SLOT, new ItemStack(ModContent.PRESSURE_MODULE.get()));
+        var equipped = host.recipes();
+        h.assertTrue(equipped.contains(recipe) && equipped == host.recipes()
+                        && host.acceptTransferred(diamond, recipe.revision(), 1, recipe.inputs(), AutomationPort.Action.SIMULATE),
+                "Installing the module must immediately expose and enable the pattern, with a reusable stable offer");
+        var context = ResearchService.context(level.getServer(), owner.getUUID());
+        var family = dev.latrox.rematter.research.ResearchData.current().forItem("minecraft:diamond").orElseThrow();
+        var research = ResearchService.ledger(level.getServer());
+        context.readable().forEach(identity -> research.revoke(identity, family.id()));
+        h.assertTrue(!host.recipes().contains(recipe)
+                        && !host.acceptTransferred(diamond, recipe.revision(), 1, recipe.inputs(), AutomationPort.Action.EXECUTE),
+                "Revoking research must immediately withdraw a cached pattern and reject its old transfer");
+        research.grant(context.identity(), family, LearningPath.ANALYSIS);
+        h.assertTrue(host.recipes().contains(recipe), "Granting research must restore the offer in the same tick");
+        worker.removeItem(MachineCellAccess.PRESSURE_SLOT, 1);
+        h.assertFalse(host.acceptTransferred(diamond, recipe.revision(), 1, recipe.inputs(), AutomationPort.Action.EXECUTE),
+                "A previously advertised pattern must not take inputs after its last qualified worker loses the module");
+        worker.setItem(MachineCellAccess.PRESSURE_SLOT, new ItemStack(ModContent.PRESSURE_MODULE.get()));
+        h.assertTrue(host.acceptTransferred(diamond, recipe.revision(), 1, recipe.inputs(), AutomationPort.Action.EXECUTE),
+                "An equipped worker must accept the same ingredients");
+        var saved = (net.minecraft.nbt.CompoundTag) host.save();
+        var orders = OrderLedgerCodec.read(saved.getStringOr("ledger", "")).ledger().orElseThrow().snapshot().orders();
+        h.assertTrue(orders.size() == 1 && orders.getFirst().ownedInputs().equals(recipe.inputs()),
+                "Only the executable dispatch may create an escrowed order");
+        worker.energy().set(worker.energyCapacity());
+        host.tick();
+        h.assertFalse(worker.networkOrderFree(), "The qualified worker must bind its accepted order");
+        context.readable().forEach(identity -> research.revoke(identity, family.id()));
+        worker.serverTick();
+        var refunds = new java.util.HashMap<AutomationPort.Resource, Long>();
+        host.pendingRefunds().forEach(refund -> refunds.merge(refund.resource(), refund.amount(), Math::addExact));
+        h.assertTrue(worker.networkOrderFree() && refunds.equals(recipe.inputs()) && host.pendingOutputs().isEmpty()
+                        && worker.energy().getAmountAsLong() == worker.energyCapacity(),
+                "Revocation after binding must release the worker and refund the whole batch before spending FE");
+        h.succeed();
+    }
+
+    private static void automationWorkerOwnership(GameTestHelper h) {
+        var owner = h.makeMockPlayer(GameType.SURVIVAL);
+        var neighbor = h.makeMockPlayer(GameType.SURVIVAL);
+        var drive = placeMachine(h, new BlockPos(2, 2, 2), MachineKind.DRIVE, Direction.NORTH, owner);
+        drive.setItem(drive.cellSlotForBay(0), new ItemStack(ModContent.MATTER_CELL_4M.get()));
+        var provider = placeMachine(h, new BlockPos(1, 2, 2), MachineKind.NETWORK_INTERFACE, Direction.NORTH, owner);
+        var worker = placeMachine(h, new BlockPos(3, 2, 2), MachineKind.DECOMPOSER, Direction.NORTH, neighbor);
+        worker.toggleNetworkJobs();
+        var host = startAutomation(h, provider);
+        h.assertTrue(host.active() && provider.matterNetwork(true).hasWorker(worker), "Foreign public worker must share topology");
+        h.assertTrue(host.recipes().isEmpty(), "A foreign worker must not advertise native patterns");
+        h.assertFalse(worker.tryBindNetworkOrder(host, java.util.UUID.randomUUID()), "An external order cannot bind a foreign worker");
+
+        worker.placedBy(owner);
+        String recipeId = AutomationRecipeCatalogue.id("decompose_item", "minecraft:sand");
+        var recipe = host.recipes().stream().filter(r -> recipeId.equals(r.id())).findFirst().orElseThrow();
+        h.assertTrue(host.acceptTransferred(recipe.id(), recipe.revision(), 1, recipe.inputs(), AutomationPort.Action.EXECUTE),
+                "The interface must accept input when an owned worker supplies the pattern");
+        worker.placedBy(neighbor);
+        h.assertFalse(host.acceptTransferred(recipe.id(), recipe.revision(), 1, recipe.inputs(), AutomationPort.Action.EXECUTE),
+                "A previously advertised pattern cannot accept fresh inputs after ownership changes");
+        host.tick();
+        h.assertTrue(worker.networkOrderFree(), "An already accepted order must wait for an owned worker");
+
+        worker.placedBy(owner);
+        host.tick();
+        h.assertFalse(worker.networkOrderFree(), "The owned worker must acquire the waiting order");
+        worker.placedBy(neighbor);
+        host.tick();
+        h.assertTrue(worker.networkOrderFree(), "A running lease must be released when its worker changes owner");
+
+        worker.placedBy(owner);
+        worker.energy().set(worker.energyCapacity());
+        host.tick();
+        h.runAfterDelay(recipe.ticks() + 10L, () -> {
+            var saved = (net.minecraft.nbt.CompoundTag) host.save();
+            var orders = OrderLedgerCodec.read(saved.getStringOr("ledger", "")).ledger().orElseThrow().snapshot().orders();
+            h.assertTrue(orders.size() == 1 && orders.getFirst().remainingBatches() == 0
+                            && orders.getFirst().ownedInputs().isEmpty() && orders.getFirst().pendingOutputs().equals(recipe.outputs()),
+                    "Expected one completed batch after actual transfer ticks. Worker=" + worker.work().status + ", orders=" + orders);
+            h.succeed();
+        });
+    }
+
+    private static void industrialAnchorFootprint(GameTestHelper h) {
+        var owner = h.makeMockPlayer(GameType.SURVIVAL);
+        var level = h.getLevel();
+        // Keep this chamber away from the test grid and straddle both chunk boundaries.
+        var corner = new BlockPos(4111, 150, 4111);
+        var expected = Set.of(ChunkPos.containing(corner), ChunkPos.containing(corner.east(2)),
+                ChunkPos.containing(corner.south(2)), ChunkPos.containing(corner.east(2).south(2)));
+        var nativeTickets = level.getDataStorage().computeIfAbsent(TicketStorage.TYPE);
+        var blockTicket = net.neoforged.neoforge.common.NeoForgeMod.BLOCK_WITH_NATURAL_SPAWNING_TICKET.value();
+        java.util.function.Predicate<ChunkPos> ticketed = chunk -> nativeTickets.getTickets(chunk.pack()).stream()
+                .anyMatch(ticket -> ticket.getType() == blockTicket);
+        try {
+            for (var chunk : expected) level.getChunk(chunk.x(), chunk.z());
+            var chamber = buildReactorChamber(h, corner.subtract(h.absolutePos(BlockPos.ZERO)), MachineKind.INDUSTRIAL_DECOMPOSER, owner);
+            var controller = chamber.controller();
+            h.assertTrue(IndustrialStructure.inspect(controller).formed(), "The cross-chunk chamber must form");
+            h.assertTrue(expected.stream().noneMatch(ticketed), "No previous block tickets may cover this test chamber");
+            controller.setItem(MachineCellAccess.ANCHOR_SLOT, new ItemStack(ModContent.ANCHOR_UPGRADE.get()));
+            h.assertTrue(controller.desiredAnchorChunks().equals(expected) && controller.anchorStatus().forcedChunks() == 4,
+                    "The industrial anchor must cover precisely " + expected + ", got " + controller.desiredAnchorChunks() + " " + controller.anchorStatus());
+            h.assertTrue(expected.stream().allMatch(ticketed), "Every shell chunk needs an actual NeoForge block ticket");
+            controller.removeItem(MachineCellAccess.ANCHOR_SLOT, 1);
+            h.assertTrue(!controller.anchorStatus().active() && expected.stream().noneMatch(ticketed),
+                    "Removing the upgrade must release every block ticket immediately");
+            controller.setItem(MachineCellAccess.ANCHOR_SLOT, new ItemStack(ModContent.ANCHOR_UPGRADE.get()));
+            level.removeBlock(controller.getBlockPos(), false);
+            h.assertTrue(expected.stream().noneMatch(ticketed), "Removing an upgraded controller must release its tickets");
+        } finally {
+            for (var pos : BlockPos.betweenClosed(corner, corner.offset(2, 6, 2))) level.removeBlock(pos, false);
+        }
+        h.succeed();
+    }
 
     private static void autoEjectAndConfigCard(GameTestHelper h) {
         h.assertTrue(MachineBlockEntity.supportsAutoEject(MachineKind.DECOMPOSER)
@@ -741,6 +914,16 @@ public final class OptimizationAndIndustrialGameTests {
         h.setBlock(new BlockPos(1, 1, 1), ModContent.PRIMAL_REACTOR_CASING.get());
         h.assertTrue(primal.controller().industrialStructureReady(),
                 "Primal Reactor should reform after restoring Primal Reactor Casing");
+        var menu = new MachineMenu(1, owner.getInventory(), primal.controller());
+        var localCell = new ItemStack(PrimalContent.PRIMAL_CELL_4M.get());
+        owner.getInventory().setItem(9, localCell);
+        var slot = menu.getSlot(MachineCellAccess.PRIMAL_SLOT);
+        h.assertTrue(slot.isActive() && slot.mayPlace(localCell)
+                        && !menu.quickMoveStack(owner, MachineMenu.FIRST_PLAYER_SLOT).isEmpty()
+                        && slot.getItem().is(PrimalContent.PRIMAL_CELL_4M.get()),
+                "A Primal Reactor must mount a local Primal Cell through the normal menu");
+        h.assertTrue(!menu.quickMoveStack(owner, MachineCellAccess.PRIMAL_SLOT).isEmpty() && slot.getItem().isEmpty(),
+                "Removing the local cell must restore the network-only configuration");
         setBlockPortMode(primal.powerPort(), owner, Direction.WEST, MachinePortMode.POWER);
         setBlockPortMode(primal.matterPort(), owner, Direction.EAST, MachinePortMode.MATTER);
 
@@ -918,6 +1101,91 @@ public final class OptimizationAndIndustrialGameTests {
                             "Expected Portable Energy Cell in Matrix charge slot to charge >= 1M FE, got " + stored);
                 })
                 .thenSucceed();
+    }
+
+    private static void primalFuelDriveChanges(GameTestHelper h) {
+        long perTick = EnergyReactorRecipes.effectiveFuelCost(EnergyReactorRecipes.PRIMAL_UR_PER_CORE_PER_TICK, 2, EnergyReactorRecipes.CoolantTier.NONE);
+        long startingFuel = perTick * 3;
+        var owner = h.makeMockPlayer(GameType.SURVIVAL);
+        var level = h.getLevel();
+        // Two adjacent Drives and the reactor occupy three distinct chunks.
+        var origin = new BlockPos(512, 150, 509);
+        var sourcePos = origin.offset(-1, 1, 2);
+        var otherPos = sourcePos.south();
+        var testOrigin = h.absolutePos(BlockPos.ZERO);
+        var sourceChunk = level.getChunkAt(sourcePos);
+        var otherChunk = level.getChunkAt(otherPos);
+        try {
+            level.getChunkAt(origin);
+            level.getChunkAt(origin.south(4));
+            var reactor = build5x5x5Reactor(h, origin.subtract(testOrigin), MachineKind.ENERGY_REACTOR,
+                    IndustrialModuleKind.REACTOR_FUEL_CORE, IndustrialModuleKind.REACTOR_INDUCTION_COIL, 2, 2, owner);
+            owner.setPos(reactor.powerPort().getBlockPos().getCenter());
+            setBlockPortMode(reactor.powerPort(), owner, Direction.WEST, MachinePortMode.MATTER);
+            var source = placeMachine(h, sourcePos.subtract(testOrigin), MachineKind.DRIVE, Direction.NORTH, owner);
+            var other = placeMachine(h, otherPos.subtract(testOrigin), MachineKind.DRIVE, Direction.EAST, owner);
+            other.setItem(other.cellSlotForBay(0), new ItemStack(ModContent.MATTER_CELL_4M.get()));
+            var fuel = new ItemStack(PrimalContent.PRIMAL_CELL_4M.get());
+            try (var tx = Transaction.openRoot()) {
+                PrimalCells.credit(new PrimalCells.Journal(() -> fuel), startingFuel, tx);
+                tx.commit();
+            }
+            source.setItem(source.cellSlotForBay(0), fuel);
+            var local = new ItemStack(PrimalContent.PRIMAL_CELL_4M.get());
+            try (var tx = Transaction.openRoot()) {
+                PrimalCells.credit(new PrimalCells.Journal(() -> local), startingFuel, tx);
+                tx.commit();
+            }
+            var controller = reactor.controller();
+            controller.setItem(MachineCellAccess.PRIMAL_SLOT, local);
+            controller.extensions().action(owner, new MachineActionPayload(0, MachineActionPayload.Action.SET_REACTOR_FUEL_MODE, "primal", 0));
+            controller.extensions().action(owner, new MachineActionPayload(0, MachineActionPayload.Action.SET_REACTOR_COOLANT_MODE, "off", 0));
+            var net = controller.matterNetwork(true);
+            h.assertTrue(net.ready() && net.machines().contains(other) && net.primalAmount() == startingFuel,
+                    "Expected both mounted Drives, status=" + net.status() + ", formation=" + IndustrialStructure.inspect(controller).diagnostic()
+                            + ", machines=" + net.machines().stream().map(m -> m.kind() + "@" + m.getBlockPos()).toList()
+                            + ", fuel=" + net.primalAmount() + ", port=" + reactor.powerPort().getBlockPos());
+            sourceChunk.tryMarkSaved();
+            otherChunk.tryMarkSaved();
+            controller.serverTick();
+            h.assertTrue(PrimalCells.view(controller.getItem(MachineCellAccess.PRIMAL_SLOT)).amount() == startingFuel - perTick
+                    && net.primalAmount() == startingFuel, "An uncooled reactor must use local fuel first");
+            h.assertTrue(!sourceChunk.isUnsaved() && !otherChunk.isUnsaved(), "A locally fueled tick dirtied a Drive chunk");
+
+            net = controller.matterNetwork(true);
+            try (var tx = Transaction.openRoot()) {
+                h.assertTrue(net.debitPrimal(controller, 24L, tx) == 24L, "Expected a staged network debit");
+            }
+            h.assertTrue(net.primalAmount() == startingFuel && !sourceChunk.isUnsaved() && !otherChunk.isUnsaved(),
+                    "Rolling back Primal must restore fuel and leave both chunks clean");
+            controller.removeItem(MachineCellAccess.PRIMAL_SLOT, 1);
+            controller.serverTick();
+            h.assertTrue(net.primalAmount() == startingFuel - perTick && sourceChunk.isUnsaved() && !otherChunk.isUnsaved(),
+                    "A network-fueled tick must dirty exactly the chunk supplying Primal");
+            sourceChunk.tryMarkSaved();
+            net = controller.matterNetwork(true);
+            try (var tx = Transaction.openRoot()) {
+                h.assertTrue(net.creditPrimal(controller, 8L, tx) == 8L, "Expected a staged network credit");
+                h.assertTrue(!sourceChunk.isUnsaved(), "A staged credit marked its destination before commit");
+                tx.commit();
+            }
+            h.assertTrue(sourceChunk.isUnsaved() && !otherChunk.isUnsaved(), "Only the credited Drive needs saving");
+            other.removeItem(other.cellSlotForBay(0), 1);
+            var primalOnly = controller.matterNetwork(true);
+            long stockBefore = primalOnly.primalAmount();
+            long energyBefore = controller.reactorEnergy();
+            h.assertTrue(!primalOnly.ready() && stockBefore >= perTick, "An available Primal Cell is the only mounted storage");
+            h.assertTrue(controller.extensions().view().get("primalTotal").getAsLong() == stockBefore,
+                    "The reactor menu must report its usable network Primal balance");
+            controller.serverTick();
+            h.assertTrue(primalOnly.primalAmount() == stockBefore - perTick && controller.reactorEnergy() > energyBefore,
+                    "Uncooled network Primal fuel must work without any ordinary Matter Cell");
+        } finally {
+            for (var pos : BlockPos.betweenClosed(origin.offset(-1, 0, 0), origin.offset(4, 4, 4))) level.removeBlock(pos, false);
+            sourceChunk.markUnsaved();
+            otherChunk.markUnsaved();
+        }
+        h.succeed();
     }
 
     private static void energyReactorModesCoolantAndMatrixFeed(GameTestHelper h) {

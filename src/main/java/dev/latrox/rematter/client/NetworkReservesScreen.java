@@ -20,7 +20,7 @@ import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -50,7 +50,13 @@ public final class NetworkReservesScreen extends SubstanceScreenLayer {
     private DarkButton applyBtn, closeBtn;
     private int left, top, listX, listW, listTop, detailX, detailW;
     private int lastReserveRev = -1;
+    private MachineMenu.Stock lastStock;
+    private NetworkReservesPayload.Balance lastBalance;
+    private StockKey watchedKey;
+    private long displayedReserve = -1;
     private boolean updatingAmount;
+    private boolean draftEdited;
+    private int submittedRevision = -1;
     private Component error = Component.empty();
 
     private record RowEntry(StockKey stockKey, SubstanceKey key, String name, long stock, long reserve) {}
@@ -93,12 +99,19 @@ public final class NetworkReservesScreen extends SubstanceScreenLayer {
         }
         bar.setBounds(listX + listW - 5, listTop, 5, scroll.visibleRows() * ROW_H);
 
+        String draft = amountBox != null && draftEdited ? amountBox.getValue() : null;
         amountBox = addRenderableWidget(new EditBox(font, detailX + 6, top + 90, detailW - 38, 16, tr("amount")));
         amountBox.setMaxLength(13);
         amountBox.setFilter(s -> s.matches("[0-9]*"));
         amountBox.setTextColor(TEXT);
         amountBox.setHint(Component.literal("0"));
-        amountBox.setResponder(v -> { if (!updatingAmount) error = Component.empty(); });
+        if (draft != null) amountBox.setValue(draft);
+        amountBox.setResponder(v -> {
+            if (!updatingAmount) {
+                draftEdited = true;
+                error = Component.empty();
+            }
+        });
 
         applyBtn = addRenderableWidget(DarkButton.icon(UiIcon.CONFIRM, tr("apply"), tr("apply_hint"),
                 detailX + detailW - 28, top + 89, 22, 18, b -> saveSelected()));
@@ -122,16 +135,19 @@ public final class NetworkReservesScreen extends SubstanceScreenLayer {
                 detailX + detailW - 56, top + H - 24, 52, 18, b -> onClose()));
         closeBtn.setAccent(accent);
 
+        displayedReserve = -1;
         rebuildEntries();
     }
 
     private void rebuildEntries() {
         lastReserveRev = ClientNetworkReserves.revision();
+        lastStock = menu.stock();
+        lastBalance = menu.reserveBalance();
         var stockMap = new HashMap<StockKey, Long>();
-        for (var e : menu.stock().entries()) stockMap.put(e.key(), e.amount());
-        long primalAmt = menu.extras().has("primal") ? menu.extras().get("primal").getAsLong() : 0L;
+        for (var e : lastStock.entries()) stockMap.put(e.key(), e.amount());
         var primalStockKey = new StockKey(ReservedSubstances.PRIMAL_MATTER.toString(), "solid");
-        stockMap.put(primalStockKey, primalAmt);
+        stockMap.put(primalStockKey, -1L);
+        if (lastBalance != null) stockMap.put(lastBalance.key(), lastBalance.amount());
 
         var keys = new LinkedHashSet<StockKey>();
         keys.add(primalStockKey);
@@ -147,7 +163,7 @@ public final class NetworkReservesScreen extends SubstanceScreenLayer {
         for (var sk : keys) {
             SubstanceKey parsed = parseKey(sk);
             String label = parsed == null ? sk.id() : SubstanceNames.substance(parsed).getString();
-            long stock = stockMap.getOrDefault(sk, 0L);
+            long stock = stockMap.getOrDefault(sk, lastStock.complete() ? 0L : -1L);
             long reserve = ClientNetworkReserves.amount(sk);
             built.add(new RowEntry(sk, parsed, label, stock, reserve));
         }
@@ -165,7 +181,7 @@ public final class NetworkReservesScreen extends SubstanceScreenLayer {
                 || e.stockKey().id().toLowerCase(Locale.ROOT).contains(q)
                 || (e.key() != null && SubstanceLabels.matchesSymbol(SubstanceLabels.iconLabel(e.key().id()), q))).toList();
         scroll.setSize(filtered.size());
-        if (focusedKey != null && filtered.stream().noneMatch(e -> e.stockKey().equals(focusedKey))) {
+        if (focusedKey == null || filtered.stream().noneMatch(e -> e.stockKey().equals(focusedKey))) {
             focusedKey = filtered.isEmpty() ? null : filtered.getFirst().stockKey();
         }
         syncFocusedAmount();
@@ -182,8 +198,19 @@ public final class NetworkReservesScreen extends SubstanceScreenLayer {
     }
 
     private void syncFocusedAmount() {
+        boolean changed = !Objects.equals(focusedKey, watchedKey);
+        if (changed) {
+            watchedKey = focusedKey;
+            menu.watchReserveStock(focusedKey);
+            ClientPacketDistributor.sendToServer(new NetworkReservesPayload.Watch(menu.containerId, Optional.ofNullable(focusedKey)));
+        }
         if (amountBox == null) return;
         long reserve = focusedKey == null ? 0L : ClientNetworkReserves.amount(focusedKey);
+        if (!changed && (draftEdited || submittedRevision == lastReserveRev)) return;
+        if (!changed && submittedRevision < 0 && displayedReserve == reserve) return;
+        draftEdited = false;
+        submittedRevision = -1;
+        displayedReserve = reserve;
         updatingAmount = true;
         amountBox.setValue(Long.toString(reserve));
         updatingAmount = false;
@@ -196,7 +223,7 @@ public final class NetworkReservesScreen extends SubstanceScreenLayer {
             btn.entry = idx < filtered.size() ? filtered.get(idx) : null;
             btn.visible = btn.active = btn.entry != null;
         }
-        boolean editable = focusedKey != null && menu.canManageSecurity();
+        boolean editable = canEditReserve();
         if (amountBox != null) {
             amountBox.active = editable;
             amountBox.setEditable(editable);
@@ -205,8 +232,17 @@ public final class NetworkReservesScreen extends SubstanceScreenLayer {
         for (var p : presetButtons) p.active = editable;
     }
 
+    private boolean canEditReserve() {
+        return menu.canManageSecurity() && NetworkReservesSavedData.isValidKey(focusedKey) && !reserveLimitReached();
+    }
+
+    private boolean reserveLimitReached() {
+        return ClientNetworkReserves.all().size() >= NetworkReservesSavedData.MAX_PER_OWNER
+                && ClientNetworkReserves.amount(focusedKey) == 0;
+    }
+
     private void applyPreset(long value) {
-        if (focusedKey == null || !menu.canManageSecurity()) return;
+        if (!canEditReserve()) return;
         updatingAmount = true;
         amountBox.setValue(Long.toString(value));
         updatingAmount = false;
@@ -214,7 +250,7 @@ public final class NetworkReservesScreen extends SubstanceScreenLayer {
     }
 
     private void saveSelected() {
-        if (focusedKey == null || amountBox == null || !menu.canManageSecurity()) return;
+        if (amountBox == null || !canEditReserve()) return;
         String raw = amountBox.getValue().strip();
         try {
             long val = raw.isEmpty() ? 0L : Long.parseLong(raw);
@@ -227,6 +263,8 @@ public final class NetworkReservesScreen extends SubstanceScreenLayer {
     }
 
     private void sendReserve(StockKey key, long amount) {
+        draftEdited = false;
+        submittedRevision = ClientNetworkReserves.revision();
         ClientPacketDistributor.sendToServer(new NetworkReservesPayload.Update(menu.containerId, key, amount));
     }
 
@@ -238,7 +276,17 @@ public final class NetworkReservesScreen extends SubstanceScreenLayer {
 
     @Override public void tick() {
         if (minecraft.player == null || minecraft.player.containerMenu != menu) { onClose(); return; }
-        if (lastReserveRev != ClientNetworkReserves.revision()) rebuildEntries();
+        if (lastReserveRev != ClientNetworkReserves.revision() || menu.stock() != lastStock || menu.reserveBalance() != lastBalance) {
+            rebuildEntries();
+        }
+    }
+
+    @Override public void onClose() {
+        if (minecraft.player != null && minecraft.player.containerMenu == menu && watchedKey != null) {
+            menu.watchReserveStock(null);
+            ClientPacketDistributor.sendToServer(new NetworkReservesPayload.Watch(menu.containerId, Optional.empty()));
+        }
+        super.onClose();
     }
 
     @Override public boolean isPauseScreen() { return false; }
@@ -310,13 +358,16 @@ public final class NetworkReservesScreen extends SubstanceScreenLayer {
             ScreenChrome.text(g, font, cur.name(), detailX + 26, top + 26, detailW - 32, TEXT);
             ScreenChrome.text(g, font, SubstanceNames.phase(cur.stockKey().phase()).getString(), detailX + 26, top + 36, detailW - 32, MUTED);
 
-            ScreenChrome.text(g, font, tr("current_stock", Quantities.number(cur.stock())).getString(), detailX + 6, top + 52, detailW - 12, TEXT);
-            int resCol = cur.reserve() > 0L ? (cur.stock() <= cur.reserve() ? WARNING : accent) : MUTED;
+            ScreenChrome.text(g, font, (cur.stock() < 0 ? Component.translatable("screen.rematter.contents_unavailable")
+                    : tr("current_stock", Quantities.number(cur.stock()))).getString(), detailX + 6, top + 52, detailW - 12, TEXT);
+            int resCol = cur.reserve() > 0L && cur.stock() >= 0 ? (cur.stock() <= cur.reserve() ? WARNING : accent) : MUTED;
             String resVal = cur.reserve() > 0L ? Quantities.number(cur.reserve()) : tr("off").getString();
             ScreenChrome.text(g, font, tr("current_reserve", resVal).getString(), detailX + 6, top + 64, detailW - 12, resCol);
 
             Component lbl = !menu.canManageSecurity()
                     ? Component.translatable("screen.rematter.settings.security_owner_only")
+                    : !NetworkReservesSavedData.isValidKey(focusedKey) ? tr("unsupported_id")
+                    : reserveLimitReached() ? tr("limit_reached")
                     : error.getString().isEmpty() ? tr("set_floor") : error;
             ScreenChrome.text(g, font, lbl.getString(), detailX + 6, top + 78, detailW - 12,
                     !menu.canManageSecurity() || !error.getString().isEmpty() ? WARNING : MUTED);
@@ -331,7 +382,7 @@ public final class NetworkReservesScreen extends SubstanceScreenLayer {
         int idx = scroll.offset() + (int) ((y - listTop) / ROW_H);
         if (idx < 0 || idx >= filtered.size()) return Optional.empty();
         var e = filtered.get(idx);
-        return e.key() == null ? Optional.empty() : Optional.of(new SubstanceDetails.Hover(e.key(), e.stock()));
+        return e.key() == null || e.stock() < 0 ? Optional.empty() : Optional.of(new SubstanceDetails.Hover(e.key(), e.stock()));
     }
 
     @Override public Rect2i substancePanelBounds() { return new Rect2i(left, top, W, H); }
@@ -358,7 +409,7 @@ public final class NetworkReservesScreen extends SubstanceScreenLayer {
             if (entry.reserve() > 0L) {
                 String badge = Quantities.compact(entry.reserve());
                 int bw = Math.min(44, font.width(badge));
-                int col = entry.stock() <= entry.reserve() ? WARNING : accent;
+                int col = entry.stock() < 0 ? MUTED : entry.stock() <= entry.reserve() ? WARNING : accent;
                 ScreenChrome.text(g, font, badge, getX() + getWidth() - bw - 4, getY() + 5, bw, col);
                 ScreenChrome.text(g, font, entry.name(), getX() + 20, getY() + 5, getWidth() - bw - 26, TEXT);
             } else {

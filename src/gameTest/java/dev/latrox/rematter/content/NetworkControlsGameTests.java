@@ -52,6 +52,8 @@ public final class NetworkControlsGameTests {
     private static final Map<String, Consumer<GameTestHelper>> TESTS = new LinkedHashMap<>();
     static {
         TESTS.put("reactor_operating_light_and_dedicated_redstone_ports", NetworkControlsGameTests::reactorLightAndRedstonePorts);
+        TESTS.put("terminal_reserve_stock_follows_connected_drives", NetworkControlsGameTests::terminalReserveStock);
+        TESTS.put("terminal_stock_window_preserves_search_counts_and_unknown_materials", NetworkControlsGameTests::terminalStockWindow);
         TESTS.put("network_reserves_and_energy_reactor_filters_enforce_floors", NetworkControlsGameTests::networkReservesAndReactorFilters);
         TESTS.put("matter_cable_relay_gates_redstone_separates_channels_and_throttles", NetworkControlsGameTests::matterCableRelayEndToEnd);
         TESTS.put("cable_side_disconnect_isolates_matter_and_power", NetworkControlsGameTests::cableSideDisconnectEndToEnd);
@@ -215,6 +217,62 @@ public final class NetworkControlsGameTests {
                             "Restoring Casing directly above Induction Coil must reform Energy Reactor");
                 })
                 .thenSucceed();
+    }
+
+    private static void terminalReserveStock(GameTestHelper h) {
+        var owner = h.makeMockPlayer(GameType.SURVIVAL);
+        var hub = new BlockPos(4, 2, 4);
+        var terminal = placeMachine(h, hub.south(), MachineKind.TERMINAL, Direction.SOUTH, owner);
+        var first = placeMachine(h, hub.east(), MachineKind.DRIVE, Direction.EAST, owner);
+        var second = placeMachine(h, hub.west(), MachineKind.DRIVE, Direction.WEST, owner);
+        h.setBlock(hub, ModContent.MATTER_CABLE.get());
+        CableOwners.set(h.getLevel(), h.absolutePos(hub), owner.getUUID());
+        first.setItem(first.cellSlotForBay(0), primalCellWith(700L));
+        second.setItem(second.cellSlotForBay(0), primalCellWith(300L));
+        var primal = new StockKey(ReservedSubstances.PRIMAL_MATTER.toString(), "solid");
+        var primalOnly = terminal.matterNetwork(true);
+        h.assertTrue(primalOnly.reserveStock(primal) == 1_000L,
+                "Terminal must include both Primal drives: " + primalOnly.status() + ", observed " + primalOnly.reserveStock(primal)
+                        + ", drive balances " + first.drivePrimalAmount() + "/" + second.drivePrimalAmount());
+        second.setItem(second.cellSlotForBay(0), primalCellWith(600L));
+        first.setItem(first.cellSlotForBay(1), new ItemStack(ModContent.MATTER_CELL_4M.get()));
+        var network = terminal.matterNetwork(true);
+        var iron = SubstanceKey.of("rematter:iron", Phase.SOLID);
+        h.assertTrue(network.ready() && network.inventory().apply(Map.of(), Map.of(iron, 125L)),
+                "Connected drive must receive the ordinary stock");
+        h.assertTrue(network.reserveStock(primal) == 1_300L
+                        && network.reserveStock(new StockKey("rematter:iron", "solid")) == 125L
+                        && network.reserveStock(new StockKey("rematter:gold", "solid")) == 0L,
+                "Reserve stock must reflect the current selected network balance, including zero");
+        h.succeed();
+    }
+
+    private static void terminalStockWindow(GameTestHelper h) {
+        var owner = h.makeMockPlayer(GameType.SURVIVAL);
+        var terminal = placeMachine(h, new BlockPos(4, 2, 4), MachineKind.TERMINAL, Direction.SOUTH, owner);
+        var drive = placeMachine(h, new BlockPos(4, 2, 3), MachineKind.DRIVE, Direction.NORTH, owner);
+        drive.setItem(drive.cellSlotForBay(0), new ItemStack(ModContent.MATTER_CELL_4M.get()));
+        var network = terminal.matterNetwork(true);
+        var favorite = SubstanceKey.of("test:zinc_gas", Phase.GAS);
+        var boundary = SubstanceKey.of("test:" + "z".repeat(MachineSnapshot.MAX_SUBSTANCE_ID_LENGTH - 5), Phase.GAS);
+        var tooLong = SubstanceKey.of(boundary.id() + "z", Phase.GAS);
+        h.assertTrue(network.ready() && network.inventory().apply(Map.of(),
+                        Map.of(BuiltinChemistry.WATER, 25L, favorite, 7L, boundary, 9L, tooLong, 11L)),
+                "The drive must hold all four physical substances");
+        var query = new StockQuery("", Set.of("gas"), false, Set.of(new StockKey("test:zinc_gas", "gas")), Set.of());
+        var wired = new MachineSnapshots.StockView();
+        var wireless = new MachineSnapshots.StockView();
+        var window = wired.refresh(terminal, query, 1);
+        h.assertTrue(window.equals(wireless.refresh(network, query, 1)) && window.totalTypes() == 4
+                        && window.matchingTypes() == 2 && window.used() == 52L
+                        && window.entries().equals(List.of(new MachineSnapshot.Entry("test:zinc_gas", "gas", 7L, false))),
+                "Both terminal views must count the eligible gas keys, show the unknown favorite and retain the whole balance");
+        h.assertTrue(network.inventory().apply(Map.of(favorite, 7L), Map.of()), "Failed to withdraw the favorite");
+        var next = wired.refresh(terminal, query, 1);
+        h.assertTrue(next.equals(wireless.refresh(network, query, 1)) && next.totalTypes() == 3 && next.matchingTypes() == 1
+                        && next.entries().equals(List.of(new MachineSnapshot.Entry(boundary.id().toString(), "gas", 9L, false))),
+                "Both terminal views must show the remaining encodable gas after a stock change");
+        h.succeed();
     }
 
     private static void networkReservesAndReactorFilters(GameTestHelper h) {
@@ -565,9 +623,26 @@ public final class NetworkControlsGameTests {
         var rightCube = h.getBlockEntity(rightCubePos, EnergyCubeBlockEntity.class);
         rightCube.placedBy(owner);
 
+        var apPos = cableRight.above();
+        h.setBlock(apPos, ModContent.WIRELESS_ACCESS_POINT.get());
+        var ap = h.getBlockEntity(apPos, WirelessAccessPointBlockEntity.class);
+        ap.placedBy(owner);
+        var emitterPos = cableLeft.north();
+        h.setBlock(emitterPos, ModContent.MATTER_LEVEL_EMITTER.get().defaultBlockState()
+                .setValue(MatterLevelEmitterBlock.FACING, Direction.NORTH));
+        var emitter = h.getBlockEntity(emitterPos, MatterLevelEmitterBlockEntity.class);
+        emitter.placedBy(owner);
+
         // 1. ONE_WAY facing EAST (West -> East): FE flows Left->Right; Matter allows WITHDRAW (Drive->Proc), blocks DEPOSIT (Proc->Drive)!
         relay.configure(GateMode.ALWAYS_OPEN, ChannelMode.BOTH, DirectionMode.ONE_WAY,
                 0, 0, MatterCableRelayBlockEntity.STATE_ALL, false, List.of(), "");
+        var outputNetwork = proc.matterNetwork(true);
+        h.assertTrue(ap.matterNetwork(true) == outputNetwork && !outputNetwork.current(emitter, false)
+                        && emitter.matterNetwork(true) == drive.matterNetwork(true)
+                        && emitter.matterNetwork(true) != outputNetwork,
+                "Caches must be shared with the access point or emitter only on their own side of a directional relay");
+        h.setBlock(apPos, net.minecraft.world.level.block.Blocks.AIR);
+        h.setBlock(emitterPos, net.minecraft.world.level.block.Blocks.AIR);
         long[] leftSnap = {0L};
         long[] rightSnap = {0L};
         h.startSequence()

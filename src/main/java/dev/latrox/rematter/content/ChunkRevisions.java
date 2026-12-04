@@ -4,17 +4,20 @@ import dev.latrox.rematter.ReMatter;
 import java.lang.ref.WeakReference;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Supplier;
+import net.minecraft.server.level.ChunkLevel;
+import net.minecraft.server.level.FullChunkStatus;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.level.ChunkEvent;
+import net.neoforged.neoforge.event.level.ChunkTicketLevelUpdatedEvent;
 import org.jspecify.annotations.Nullable;
 
 /**
  * A chunk-local revision changes on both sides of nested structural mutations, without a global mutation lock.
- * One process-wide epoch also changes with every such mutation, explicit touch, chunk load and chunk unload,
+ * One process-wide epoch also changes with every such mutation, explicit touch, chunk load and chunk visibility change,
  * so a cached observation with an unchanged epoch in the same game tick needs no further check.
  */
 @EventBusSubscriber(modid = ReMatter.MOD_ID)
@@ -105,5 +108,10 @@ public final class ChunkRevisions {
     }
     @SubscribeEvent public static void onChunkUnload(ChunkEvent.Unload event) {
         if (event.getLevel() instanceof ServerLevel) EPOCH.incrementAndGet();
+    }
+    @SubscribeEvent public static void onChunkTicketLevelUpdated(ChunkTicketLevelUpdatedEvent event) {
+        // A retained chunk holder can disappear from getChunkNow and become visible again without a Load event.
+        int full = ChunkLevel.byStatus(FullChunkStatus.FULL);
+        if ((event.getOldTicketLevel() <= full) != (event.getNewTicketLevel() <= full)) EPOCH.incrementAndGet();
     }
 }

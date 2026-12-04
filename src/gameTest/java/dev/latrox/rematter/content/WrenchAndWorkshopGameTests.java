@@ -20,17 +20,21 @@ import net.minecraft.gametest.framework.TestData;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeverBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -58,6 +62,7 @@ public final class WrenchAndWorkshopGameTests {
         TESTS.put("matrix_parts_and_formed_multiblock_dismantle_whole_structure_safely", WrenchAndWorkshopGameTests::matrixPartsAndFormedMultiblockDismantle);
         TESTS.put("auto_build_lifts_ground_controller_once_and_never_lifts_over_air_or_casing", WrenchAndWorkshopGameTests::autoBuildGroundLiftBehavior);
         TESTS.put("partial_reactor_is_detected_and_completed_by_auto_build", WrenchAndWorkshopGameTests::partialReactorDetectionAndCompletion);
+        TESTS.put("construction_view_tracks_changes_and_unload_across_chunk_boundary", WrenchAndWorkshopGameTests::constructionAcrossChunks);
         TESTS.put("pre_release_protection_reserves_autobuild_veto_and_exact_matrix_dismantle", WrenchAndWorkshopGameTests::preReleaseSafeguardsAndExactRebuild);
     }
 
@@ -652,6 +657,11 @@ public final class WrenchAndWorkshopGameTests {
         var linkA = h.getBlockEntity(linkARel, EntangledLinkBlockEntity.class);
         var linkB = h.getBlockEntity(linkBRel, EntangledLinkBlockEntity.class);
         var remoteMach = placeMachine(h, remoteMachRel, MachineKind.REACTOR, Direction.NORTH, owner);
+        var apNetwork = ap.matterNetwork(true);
+        h.assertTrue(apNetwork.ready() && drive.matterNetwork(true) == apNetwork && emitter.matterNetwork(true) == apNetwork,
+                "Discovery from the access point must be shared with same-perspective machines and emitters");
+        h.assertTrue(foreignMach.matterNetwork(true) != apNetwork && drive.matterNetwork(true) == apNetwork,
+                "An accessible foreign device must keep a separate cache without replacing the owner's cache");
 
         BlockPos absDrive = h.absolutePos(driveRel);
         BlockPos absCable = h.absolutePos(cableRel);
@@ -683,7 +693,7 @@ public final class WrenchAndWorkshopGameTests {
         h.assertTrue(SecurityCardItem.mode(card) == SecurityMode.PRIVATE, "Card did not cycle to PRIVATE");
         owner.setShiftKeyDown(true);
         var sweep = SecurityCardInteractions.sweepNetwork(h.getLevel(), owner, absCable, SecurityMode.PRIVATE);
-        h.assertTrue(sweep.totalOwned() == 8 && sweep.changed() == 8 && sweep.skippedOthers() == 1,
+        h.assertTrue(sweep.totalOwned() == 9 && sweep.changed() == 9 && sweep.skippedOthers() == 1,
                 "Unexpected network sweep result: " + sweep);
         h.assertTrue(drive.securityMode() == SecurityMode.PRIVATE
                         && synth.securityMode() == SecurityMode.PRIVATE
@@ -697,6 +707,10 @@ public final class WrenchAndWorkshopGameTests {
                 "Network sweep missed at least one owned device or cable");
         h.assertTrue(foreignMach.securityMode() == SecurityMode.PUBLIC,
                 "Network sweep must never alter a foreign player's device");
+        CableOwners.setSecurityMode(h.getLevel(), absCable, owner, SecurityMode.TRUSTED);
+        var cableOnly = SecurityCardInteractions.sweepNetwork(h.getLevel(), owner, absCable, SecurityMode.PRIVATE);
+        h.assertTrue(cableOnly.totalOwned() == 9 && cableOnly.changed() == 1 && CableOwners.mode(h.getLevel(), absCable) == SecurityMode.PRIVATE,
+                "One changed cable among unchanged owned devices must appear in the card result");
         h.assertTrue(!drive.canAccess(trustedFriend) && !drive.canAccess(stranger),
                 "PRIVATE Drive must block even previously trusted friends");
         h.assertTrue(drive.matterNetwork(true).ready() && !drive.matterNetwork(true).machines().contains(foreignMach),
@@ -825,7 +839,12 @@ public final class WrenchAndWorkshopGameTests {
                 "Preview bounds for ground-placed controller must start on top of the floor");
 
         // Block directly above -> atomic abort, controller must NOT lift!
-        h.setBlock(groundCtrlRel.above(), Blocks.STONE);
+        h.setBlock(groundCtrlRel.above(), Blocks.REDSTONE_LAMP);
+        var obstructedView = IndustrialStructure.constructionView(groundCtrl);
+        var lit = net.minecraft.world.level.block.RedstoneLampBlock.LIT;
+        h.setBlock(groundCtrlRel.above(), Blocks.REDSTONE_LAMP.defaultBlockState().setValue(lit, true));
+        h.assertTrue(h.getBlockState(groundCtrlRel.above()).getValue(lit) && obstructedView == IndustrialStructure.constructionView(groundCtrl),
+                "A blinking obstruction above the controller must keep its cached material bill and hint");
         var blocked = IndustrialAutoBuilder.build(level, player, groundCtrl);
         h.assertTrue(blocked.obstructed() > 0 && blocked.placed() == 0 && !blocked.formed(),
                 "Ground lift must abort atomically when space above controller is obstructed");
@@ -904,6 +923,29 @@ public final class WrenchAndWorkshopGameTests {
         var hint = IndustrialStructure.hintFor(0, ctrl);
         h.assertTrue(hint.present() && hint.maxBounds().getY() - hint.minBounds().getY() + 1 == 6,
                 "Structure preview must reflect inferred 5x6x5 completion bounds");
+        var view = IndustrialStructure.constructionView(ctrl);
+        h.assertTrue(view == IndustrialStructure.constructionView(ctrl) && view.blueprint().equals(bp),
+                "The menu hint and the material bill must reuse the observed partial shell");
+        ctrl.setStructurePreviewEnabled(true);
+        var secondMenu = IndustrialStructure.hintFor(39, ctrl);
+        h.assertTrue(secondMenu.containerId() == 39 && secondMenu.showOverlay() && secondMenu.entries().equals(hint.entries())
+                        && view == IndustrialStructure.constructionView(ctrl),
+                "Another menu or a preview toggle must reuse the geometry and keep its own overlay flag and ID");
+        ctrl.setIndustrialBlueprint(IndustrialBlueprint.defaultFor(ctrl.kind()));
+        h.assertTrue(!IndustrialStructure.constructionView(ctrl).blueprint().equals(bp), "A custom plan must override the inferred shell immediately");
+        ctrl.resetIndustrialBlueprint();
+        h.assertTrue(IndustrialStructure.constructionView(ctrl).blueprint().equals(bp), "Reset must restore the inferred plan");
+        var foreignPos = new BlockPos(3, 2, 6);
+        var foreign = placeMachine(h, foreignPos, MachineKind.INDUSTRIAL_REACTOR, Direction.SOUTH, player);
+        h.assertTrue(IndustrialStructure.constructionView(ctrl).blueprint().equals(bp), "An unformed, unclaimed neighbor must allow inference");
+        var saved = foreign.saveCustomOnly(level.registryAccess());
+        saved.put("industrial_claim", new IndustrialStructure.ProtectionClaim(new IndustrialStructure.Shape(5, 6, 5, 2), Direction.SOUTH).save());
+        foreign.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), saved));
+        var claimed = IndustrialStructure.constructionView(ctrl).blueprint();
+        h.assertTrue(!claimed.equals(bp) && claimed.equals(ctrl.industrialBlueprint()), "Retained neighboring claims must exclude their cells immediately");
+        foreign.clearIndustrialProtectionClaim();
+        h.assertTrue(IndustrialStructure.constructionView(ctrl).blueprint().equals(bp), "Releasing a neighboring claim must restore the partial shell");
+        h.setBlock(foreignPos, Blocks.AIR);
 
         // Auto-Build completes the remaining roof, walls, and interior modules without disturbing already-placed blocks!
         var res = IndustrialAutoBuilder.build(level, player, ctrl);
@@ -914,6 +956,49 @@ public final class WrenchAndWorkshopGameTests {
                         && formed.shape().controllerColumn() == 1,
                 "Completed reactor shape mismatch: " + formed.shape());
         h.succeed();
+    }
+
+    private static void constructionAcrossChunks(GameTestHelper h) {
+        var level = h.getLevel();
+        var chunks = level.getChunkSource();
+        var pos = new BlockPos(400_015, 200, 400_008);
+        var frame = pos.east().below();
+        var source = ChunkPos.containing(pos);
+        var edge = ChunkPos.containing(frame);
+        chunks.addTicketWithRadius(TicketType.PORTAL, source, 0);
+        level.getChunk(pos);
+        level.getChunk(frame);
+        var kind = MachineKind.INDUSTRIAL_REACTOR;
+        level.setBlockAndUpdate(pos, ModContent.MACHINES.get(kind).get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
+        var machine = (MachineBlockEntity) Objects.requireNonNull(level.getBlockEntity(pos));
+        machine.setIndustrialBlueprint(IndustrialBlueprint.defaultFor(kind));
+        var initial = IndustrialStructure.constructionView(machine);
+        h.assertTrue(initial.hint().entries().stream().anyMatch(e -> e.position().equals(frame)), "The planned frame must cross the chunk boundary");
+        h.setBlock(new BlockPos(2, 2, 2), Blocks.STONE);
+        h.assertTrue(IndustrialStructure.constructionView(machine) == initial, "An unrelated loaded chunk must not evict the observed shell");
+        level.setBlockAndUpdate(frame, ModContent.reactorCasing(kind).defaultBlockState());
+        var built = IndustrialStructure.constructionView(machine);
+        h.assertTrue(built.hint().entries().stream().noneMatch(e -> e.position().equals(frame))
+                        && built.bill().stream().mapToInt(IndustrialBlueprint.PartRequirement::missing).sum()
+                        == initial.bill().stream().mapToInt(IndustrialBlueprint.PartRequirement::missing).sum() - 1,
+                "A manual placement in the next chunk must update hint and bill together");
+        h.startSequence().thenWaitUntil(() -> h.assertTrue(chunks.getChunkNow(edge.x(), edge.z()) == null, "The neighboring chunk must unload"))
+                .thenExecute(() -> {
+                    try {
+                        var absent = IndustrialStructure.constructionView(machine);
+                        h.assertTrue(absent != built && absent.hint().entries().size() == 1
+                                        && chunks.getChunkNow(edge.x(), edge.z()) == null,
+                                "The menu must report an unloaded cell without loading its chunk");
+                        level.getChunk(frame);
+                        var restored = IndustrialStructure.constructionView(machine);
+                        h.assertTrue(restored.hint().equals(built.hint()) && restored.bill().equals(built.bill()),
+                                "Reload must restore the persisted placement to both views");
+                    } finally {
+                        level.setBlockAndUpdate(frame, Blocks.AIR.defaultBlockState());
+                        level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+                        chunks.removeTicketWithRadius(TicketType.PORTAL, source, 0);
+                    }
+                }).thenSucceed();
     }
 
     private static void preReleaseSafeguardsAndExactRebuild(GameTestHelper h) {

@@ -678,56 +678,48 @@ final class MachineExtensions {
                 long neededPrimal = EnergyReactorRecipes.effectiveFuelCost(EnergyReactorRecipes.PRIMAL_UR_PER_CORE_PER_TICK, fuelCores, coolantTier);
                 var localView = PrimalCells.view(primal.stack());
                 long localAmt = localView.readable() ? localView.amount() : 0L;
-                long rawNetAmt = reactorAllowNetworkPrimal && network.ready() ? network.primalAmount() : 0L;
-                long primalReserve = machine.effectivePrimalNetworkReserve();
-                long usableNetAmt = Math.max(0L, rawNetAmt - primalReserve);
-                if (Math.addExact(localAmt, usableNetAmt) < neededPrimal) {
-                    failStatus = reactorAllowNetworkPrimal && Math.addExact(localAmt, rawNetAmt) >= neededPrimal ? "network_reserve" : "missing_primal";
-                    break;
-                }
+                long localNeeded = Math.min(neededPrimal, localAmt);
+                long networkNeeded = neededPrimal - localNeeded;
                 long expectedOut = EnergyReactorRecipes.effectiveOutputPerTick(
                         EnergyReactorRecipes.PRIMAL_FE_PER_CORE, fuelCores, coils, reactorFlux, coolantTier);
                 if (room < Math.min(cap, expectedOut)) {
                     failStatus = "waiting_buffer_room";
                     break;
                 }
-                long netAmt = usableNetAmt;
-                var deepNet = (netAmt > 0L || cooled) ? machine.matterNetwork(true) : null;
-                boolean committed = false;
-                try (var tx = Transaction.openRoot()) {
-                    long left = neededPrimal;
-                    if (localAmt > 0L && left > 0L) {
-                        left -= PrimalCells.debit(primal, left, tx);
-                    }
-                    if (left > 0L && deepNet != null && deepNet.ready()) {
-                        left -= deepNet.debitPrimal(machine, left, tx);
-                    }
-                    if (left == 0L) {
-                        tx.commit();
-                        committed = true;
-                    }
-                }
-                if (!committed) {
+                if (networkNeeded > 0 && !reactorAllowNetworkPrimal) {
                     failStatus = "missing_primal";
                     break;
                 }
-                if (deepNet != null && deepNet.ready()) {
-                    deepNet.markPrimalDrivesChanged();
-                    if (cooled && deepNet.inventory() != null) {
-                        var act = machine.commitNetworkMatter(deepNet, Map.of(coolantKey, coolantNeeded), Map.of());
-                        if (act != null) {
-                            deepNet.markChanged();
-                            machine.publishNetworkActivity(deepNet, act);
-                        } else {
-                            cooled = false;
-                            coolantKey = null;
-                            coolantTier = EnergyReactorRecipes.CoolantTier.NONE;
+                var deepNet = networkNeeded > 0 || cooled ? machine.matterNetwork(true) : null;
+                if (networkNeeded > 0) {
+                    long available = deepNet.primalStorageReadable() ? deepNet.primalAmount() : 0;
+                    if (available < networkNeeded || available - networkNeeded < machine.effectivePrimalNetworkReserve()) {
+                        failStatus = available < networkNeeded ? "missing_primal" : "network_reserve";
+                        break;
+                    }
+                }
+                List<MatterNetworkInventory.MemberActivity> coolantActivity = List.of();
+                try (var tx = Transaction.openRoot()) {
+                    if (PrimalCells.debit(primal, localNeeded, tx) != localNeeded
+                            || networkNeeded > 0 && deepNet.debitPrimal(machine, networkNeeded, tx) != networkNeeded) {
+                        failStatus = "missing_primal";
+                        break;
+                    }
+                    if (cooled) {
+                        var storage = deepNet.inventory();
+                        boolean hasCoolant = deepNet.ready() && storage != null
+                                && storage.amount(coolantKey) - coolantNeeded >= machine.effectiveNetworkReserve(coolantKey);
+                        coolantActivity = hasCoolant ? storage.applyTracked(Map.of(coolantKey, coolantNeeded), Map.of()) : null;
+                        if (coolantActivity == null) {
+                            failStatus = "storage_changed";
+                            break;
                         }
                     }
-                } else {
-                    cooled = false;
-                    coolantKey = null;
-                    coolantTier = EnergyReactorRecipes.CoolantTier.NONE;
+                    tx.commit();
+                }
+                if (!coolantActivity.isEmpty()) {
+                    deepNet.markChanged(coolantActivity);
+                    machine.publishNetworkActivity(deepNet, coolantActivity);
                 }
                 machine.consumeRedstonePulse();
                 produced = Math.min(room, EnergyReactorRecipes.effectiveOutputPerTick(EnergyReactorRecipes.PRIMAL_FE_PER_CORE, fuelCores, coils, reactorFlux, coolantTier));
@@ -919,7 +911,7 @@ final class MachineExtensions {
                 remainingToCredit -= deepNet.creditPrimal(machine, remainingToCredit, tx);
             }
             if (remainingToCredit == 0) {
-                cableActivity = machine.commitNetworkMatter(deepNet, scaledInputs, Map.of());
+                cableActivity = deepNet.inventory().applyTracked(scaledInputs, Map.of());
                 if (cableActivity != null) {
                     tx.commit();
                     committed = true;
@@ -933,9 +925,8 @@ final class MachineExtensions {
             work.processedThisTick = false;
             return;
         }
-        deepNet.markChanged();
-        deepNet.markPrimalDrivesChanged();
-        if (cableActivity != null) machine.publishNetworkActivity(deepNet, cableActivity);
+        deepNet.markChanged(cableActivity);
+        machine.publishNetworkActivity(deepNet, cableActivity);
         machine.completeRunLanes(lanes);
         machine.consumeRedstonePulse();
         work.progress = 0;
@@ -1024,7 +1015,7 @@ final class MachineExtensions {
                 left -= deepNet.debitPrimal(machine, left, tx);
             }
             if (left == 0) {
-                cableActivity = machine.commitNetworkMatter(deepNet, Map.of(), Map.of(plan.target(), outAmount));
+                cableActivity = deepNet.inventory().applyTracked(Map.of(), Map.of(plan.target(), outAmount));
                 if (cableActivity != null) {
                     tx.commit();
                     committed = true;
@@ -1036,9 +1027,8 @@ final class MachineExtensions {
             work.processedThisTick = false;
             return;
         }
-        deepNet.markChanged();
-        deepNet.markPrimalDrivesChanged();
-        if (cableActivity != null) machine.publishNetworkActivity(deepNet, cableActivity);
+        deepNet.markChanged(cableActivity);
+        machine.publishNetworkActivity(deepNet, cableActivity);
         machine.completeRunLanes(lanes);
         machine.consumeRedstonePulse();
         work.progress = 0;
@@ -1285,7 +1275,7 @@ final class MachineExtensions {
             out.addProperty("reactorCoilBonusPct",EnergyReactorRecipes.coilBonusPercent(perf.inductionCoils()));
             out.addProperty("reactorRunning",machine.running());
             var net=machine.matterNetwork(false);
-            out.addProperty("primalTotal",Math.addExact(reserve.readable()?reserve.amount():0L,net.ready()?net.primalAmount():0L));
+            out.addProperty("primalTotal",Math.addExact(reserve.readable()?reserve.amount():0L,net.primalStorageReadable()?net.primalAmount():0L));
         }
         if(machine.kind().decomposition()){
             out.addProperty("leachingMode",leachingMode().id());
@@ -1419,11 +1409,11 @@ final class MachineExtensions {
         if(!IndustrialStructure.isIndustrial(machine.kind()))return out;
         var f=IndustrialStructure.inspect(machine);
         out.addProperty("field",f.performance().field());out.addProperty("precision",f.performance().precision());out.addProperty("processRoom",f.performance().processRoom());
-        var bp=machine.industrialBlueprint();
+        var construction=IndustrialStructure.constructionView(machine);
         out.addProperty("blueprintCustom",machine.hasCustomBlueprint());
-        out.add("blueprint",bp.toJson());
+        out.add("blueprint",construction.blueprint().toJson());
         var bomArr=new JsonArray();
-        for(var req:IndustrialStructure.blueprintBom(machine,bp)){
+        for(var req:construction.bill()){
             var item=new JsonObject();
             item.addProperty("material",req.material().name());
             item.addProperty("blockKey",req.blockKey());

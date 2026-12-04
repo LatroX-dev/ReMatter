@@ -1,6 +1,8 @@
 package dev.latrox.rematter.research;
 
 import dev.latrox.rematter.ReMatter;
+import dev.latrox.rematter.chemistry.ChemistryRegistry;
+import dev.latrox.rematter.chemistry.SubstanceId;
 import dev.latrox.rematter.chemistry.SubstanceKey;
 import dev.latrox.rematter.compat.TeamAccess;
 import dev.latrox.rematter.chemistry.MaterialProfile;
@@ -11,6 +13,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.neoforged.neoforge.common.util.FakePlayer;
@@ -41,17 +45,54 @@ public final class ResearchService {
     }
     /** The explicit ordinary synthesis allowlist remains an independent mandatory permission. */
     public static boolean allowsSynthesis(MinecraftServer server, @Nullable UUID owner, String itemOrFluid) {
-        var chemistry = ReMatter.chemistry();
-        boolean item = chemistry.synthesisPolicy().allowsItem(itemOrFluid);
-        boolean fluid = chemistry.synthesisPolicy().allowsFluid(itemOrFluid);
-        if (!item && !fluid) return false;
-        if (!ResearchConfig.enabled()) return true;
-        if (!realOwner(server, owner) || !ledger(server).writable() || !ResearchAuthority.healthy(server)) return false;
-        var context = context(server, owner);
-        if (item) return ResearchData.current().forItem(itemOrFluid).map(f -> f.startingKnowledge() || ledger(server).knows(context, f.id())).orElse(false);
-        return chemistry.fluidProfile(itemOrFluid).map(profile -> knownSubstances(server, owner).containsAll(profile.matter().keySet())).orElse(false);
+        return permitsSynthesis(ReMatter.chemistry(), ResearchData.current(), itemOrFluid, ResearchConfig.enabled(),
+                () -> realOwner(server, owner) && financialReady(server),
+                family -> ledger(server).knows(context(server, owner), family),
+                keys -> knownSubstances(server, owner).containsAll(keys));
+    }
+
+    private static boolean permitsSynthesis(ChemistryRegistry chemistry, ResearchCatalogue catalogue, String resource,
+            boolean researchEnabled, BooleanSupplier readable, Predicate<String> knownFamily, Predicate<Set<SubstanceKey>> knownMatter) {
+        boolean item = chemistry.synthesisPolicy().allowsItem(resource);
+        if (!item && !chemistry.synthesisPolicy().allowsFluid(resource)) return false;
+        if (!researchEnabled) return true;
+        if (!readable.getAsBoolean()) return false;
+        if (item) return catalogue.forItem(resource).map(f -> f.startingKnowledge() || knownFamily.test(f.id())).orElse(false);
+        return chemistry.fluidProfile(resource).map(f -> knownMatter.test(f.matter().keySet())).orElse(false);
     }
     public static boolean allowsSynthesis(ServerLevel level, @Nullable UUID owner, String itemOrFluid) { return allowsSynthesis(level.getServer(), owner, itemOrFluid); }
+    /** One immutable view of the current owner's permissions for publishing a whole recipe list. */
+    public record RecipeKnowledge(ChemistryRegistry chemistry, ResearchCatalogue catalogue, boolean enabled,
+                                  boolean readable, Set<String> families, Set<SubstanceKey> substances) {
+        public boolean allowsSynthesis(String resource) {
+            return permitsSynthesis(chemistry, catalogue, resource, enabled, () -> readable, families::contains,
+                    keys -> keys.stream().allMatch(this::knowsSubstance));
+        }
+
+        private boolean knowsSubstance(SubstanceKey key) {
+            return substances.contains(key) || catalogue.startingSubstances().contains(key);
+        }
+
+        public boolean knowsProduct(@Nullable SubstanceId product) {
+            if (!enabled || product == null) return true;
+            if (!readable) return false;
+            for (var phase : dev.latrox.rematter.chemistry.Phase.values()) {
+                var key = new SubstanceKey(product, phase);
+                if (knowsSubstance(key)) return true;
+            }
+            return false;
+        }
+    }
+
+    public static RecipeKnowledge recipeKnowledge(MinecraftServer server, UUID owner) {
+        boolean enabled = ResearchConfig.enabled();
+        if (!enabled || !realOwner(server, owner) || !financialReady(server))
+            return new RecipeKnowledge(ReMatter.chemistry(), ResearchData.current(), enabled, false, Set.of(), Set.of());
+        var context = context(server, owner);
+        var data = ledger(server);
+        return new RecipeKnowledge(ReMatter.chemistry(), ResearchData.current(), true, true,
+                data.knownFamilies(context), data.knownSubstances(context));
+    }
     public static Set<String> knownFamilies(MinecraftServer server, @Nullable UUID owner) {
         if (!realOwner(server, owner)) return Set.of();
         var result = new java.util.HashSet<>(ledger(server).knownFamilies(context(server, owner)));
@@ -60,7 +101,7 @@ public final class ResearchService {
     public static Set<SubstanceKey> knownSubstances(MinecraftServer server, @Nullable UUID owner) {
         if (!realOwner(server, owner)) return Set.of();
         var result = new java.util.HashSet<>(ledger(server).knownSubstances(context(server, owner)));
-        ResearchData.current().families().stream().filter(MaterialResearch::startingKnowledge).forEach(f -> result.addAll(f.substances())); return Set.copyOf(result);
+        result.addAll(ResearchData.current().startingSubstances()); return Set.copyOf(result);
     }
     public static boolean knowsProduct(ServerLevel level, @Nullable UUID owner, dev.latrox.rematter.chemistry.@Nullable SubstanceId product) {
         if (!ResearchConfig.enabled() || product == null) return true;

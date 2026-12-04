@@ -87,6 +87,8 @@ public final class MatterNetworkInventory implements MatterStore {
     }
 
     @Override public List<MatterInventory> members() { return members; }
+    /** The access rules for a physical member in this immutable network view. */
+    public MemberPolicy memberPolicy(int index) { return policies.get(index); }
     @Override public boolean canDepositMember(int index, SubstanceKey key) { return policies.get(index).canDeposit(key); }
     @Override public boolean voidsOverflow(SubstanceKey key) {
         if (!restricted) return voidPolicy.accepts(key);
@@ -138,6 +140,42 @@ public final class MatterNetworkInventory implements MatterStore {
             return total;
         }
     }
+
+    /** A repeated read of one substance from this network's fixed membership and relay perspective. */
+    public final class AmountObservation {
+        private final SubstanceKey key;
+        private final List<MatterInventory> sources = new ArrayList<>();
+        private long sourceRevision = -1;
+
+        private AmountObservation(SubstanceKey key) { this.key = Objects.requireNonNull(key); }
+
+        public boolean matches(MatterNetworkInventory inventory, SubstanceKey target) {
+            return MatterNetworkInventory.this == inventory && key.equals(target);
+        }
+
+        public long amount() {
+            synchronized (MatterInventory.MUTATION_LOCK) {
+                long currentRevision = revision();
+                if (sourceRevision != currentRevision) {
+                    validateTotals();
+                    sources.clear();
+                    for (int i = 0; i < members.size(); i++) {
+                        var member = members.get(i);
+                        if (member.occupiesType(key) && policies.get(i).canWithdraw(key)) sources.add(member);
+                    }
+                    sourceRevision = currentRevision;
+                }
+                // A Cell can lose or regain its binding without a quantity revision.
+                // Only amount() decides whether its stored quantity is currently readable.
+                long total = 0;
+                for (var member : sources) total = Math.addExact(total, member.amount(key));
+                return total;
+            }
+        }
+    }
+
+    public AmountObservation observeAmount(SubstanceKey key) { return new AmountObservation(key); }
+
     @Override public Map<SubstanceKey, Long> contents() {
         synchronized (MatterInventory.MUTATION_LOCK) {
             // Aggregates are rebuilt only after a member changed; repeated reads of unchanged stock share one map.

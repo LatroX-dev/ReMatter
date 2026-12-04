@@ -19,10 +19,39 @@ sealed interface TerminalAnchor permits TerminalAnchor.Wired, TerminalAnchor.Wir
         }
     }
 
-    record Wireless(WirelessAccessPointBlockEntity accessPoint, int lockedPlayerSlot,
-                    @Nullable String curioSlot, int curioIndex) implements TerminalAnchor {
+    final class Wireless implements TerminalAnchor {
+        private final WirelessAccessPointBlockEntity accessPoint;
+        private final int lockedPlayerSlot;
+        private final @Nullable String curioSlot;
+        private final int curioIndex;
+        private long nextCharge;
+
+        Wireless(WirelessAccessPointBlockEntity accessPoint, int lockedPlayerSlot, @Nullable String curioSlot, int curioIndex) {
+            this.accessPoint = accessPoint;
+            this.lockedPlayerSlot = lockedPlayerSlot;
+            this.curioSlot = curioSlot;
+            this.curioIndex = curioIndex;
+            this.nextCharge = accessPoint.getLevel().getGameTime() + WirelessMatterTerminalItem.SESSION_INTERVAL_TICKS;
+        }
+
         Wireless(WirelessAccessPointBlockEntity accessPoint, int lockedPlayerSlot) {
             this(accessPoint, lockedPlayerSlot, null, -1);
+        }
+
+        WirelessAccessPointBlockEntity accessPoint() { return accessPoint; }
+        int lockedPlayerSlot() { return lockedPlayerSlot; }
+
+        /** The same session follows the player from the terminal to a remote device and back. */
+        boolean paySessionInterval(Player player, long tick) {
+            if (tick < nextCharge) return true;
+            ItemStack held = resolveStack(player);
+            if (!(held.getItem() instanceof WirelessMatterTerminalItem)) return false;
+            if (!WirelessMatterTerminalItem.consumeEnergy(held, WirelessMatterTerminalItem.SESSION_INTERVAL_COST)) {
+                WirelessMatterTerminalItem.setEnergy(held, 0);
+                return false;
+            }
+            nextCharge = tick + WirelessMatterTerminalItem.SESSION_INTERVAL_TICKS;
+            return true;
         }
 
         ItemStack resolveStack(Player player) {

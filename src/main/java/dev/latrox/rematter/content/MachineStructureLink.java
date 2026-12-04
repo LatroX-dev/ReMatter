@@ -45,18 +45,20 @@ final class MachineStructureLink {
         if (!industrial()) throw new IllegalStateException("Not an industrial controller");
         if (blueprint != null) return blueprint;
         if (machine.getLevel() instanceof ServerLevel) {
-            var current = IndustrialStructure.inspect(machine);
-            if (current.formed()) return IndustrialBlueprint.fromFormation(machine.kind(), current);
-            if (claim != null) {
-                var s = claim.shape();
-                var def = IndustrialBlueprint.defaultFor(machine.kind());
-                return new IndustrialBlueprint(machine.kind(), s.width(), s.height(), s.depth(), s.controllerColumn(),
-                        def.ports(), def.chambers(), def.coils(), def.grinding(), def.mixing(), def.separation());
-            }
-            var inferred = IndustrialStructure.inferPartialBlueprint(machine);
-            if (inferred.isPresent()) return inferred.get();
+            return observedBlueprint(machine.kind(), IndustrialStructure.inspect(machine), claim,
+                    () -> IndustrialStructure.inferPartialBlueprint(machine));
         }
         return IndustrialBlueprint.defaultFor(machine.kind());
+    }
+
+    static IndustrialBlueprint observedBlueprint(MachineKind kind, IndustrialStructure.Formation formation,
+            IndustrialStructure.@Nullable ProtectionClaim claim, java.util.function.Supplier<java.util.Optional<IndustrialBlueprint>> inferred) {
+        if (formation.formed()) return IndustrialBlueprint.fromFormation(kind, formation);
+        if (claim == null) return inferred.get().orElseGet(() -> IndustrialBlueprint.defaultFor(kind));
+        var s = claim.shape();
+        var def = IndustrialBlueprint.defaultFor(kind);
+        return new IndustrialBlueprint(kind, s.width(), s.height(), s.depth(), s.controllerColumn(),
+                def.ports(), def.chambers(), def.coils(), def.grinding(), def.mixing(), def.separation());
     }
 
     void setBlueprint(@Nullable IndustrialBlueprint value) {

@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "type": "reaction",
+  "inputs": [
+    {
+      "substance": "rematter:carbon",
+      "phase": "solid",
+      "amount": 1
+    }
+  ],
+  "outputs": [
+    {
+      "substance": "rematter_tests:gated_carbon",
+      "phase": "solid",
+      "amount": 1
+    }
+  ],
+  "energy": 160,
+  "ticks": 20,
+  "requires_advancement": "minecraft:story/mine_stone"
+}

@@ -16,15 +16,20 @@ import net.minecraft.gametest.framework.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.storage.ServerLevelData;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.phys.BlockHitResult;
@@ -47,6 +52,8 @@ public final class ThroughputRuntimeGameTests {
         TESTS.put("throughput_runtime_generator_fuel_reload_exact",ThroughputRuntimeGameTests::generatorReload);
         TESTS.put("throughput_runtime_generator_full_and_shared_output",ThroughputRuntimeGameTests::generatorOutput);
         TESTS.put("throughput_runtime_link_repair_invalidates_graph",ThroughputRuntimeGameTests::linkRepair);
+        TESTS.put("throughput_runtime_link_cache_drops_unloaded_peer",h -> linkCacheChunkUnload(h, false));
+        TESTS.put("throughput_runtime_dimensional_link_cache_drops_unloaded_peer",h -> linkCacheChunkUnload(h, true));
         TESTS.put("throughput_runtime_link_range_and_owner",ThroughputRuntimeGameTests::linkRangeOwner);
         TESTS.put("throughput_runtime_link_item_dimension_binding",ThroughputRuntimeGameTests::linkDimension);
         TESTS.put("throughput_runtime_native_route_weakest_tier",ThroughputRuntimeGameTests::nativeRouteTier);
@@ -221,11 +228,99 @@ public final class ThroughputRuntimeGameTests {
         h.assertTrue(EntangledLinks.pair(h.getLevel(),a,b,owner.getUUID()),"Own loaded links did not pair");
         var old=origin.matterNetwork(false);h.assertTrue(old.ready()&&old.checkpointStores().equals(List.of(first)),"Pair did not invalidate the cached no-storage graph");
         h.assertTrue(old.throughputTier(origin)==MatterCableBlock.Tier.BASIC,"Entangled link added a faster transfer tier");
+        // An unrelated chunk modification forces cache validation without changing this route.
+        new ChunkRevisions.State().touch();
+        h.assertTrue(origin.matterNetwork(true) == old && first.matterNetwork(true) == old,
+                "Unchanged ordinary Link endpoints must reuse the observed network after validation");
+        var level = h.getLevel();
+        var remoteLink = EntangledLinks.loaded(level, b).orElseThrow();
+        var lever = Blocks.LEVER.defaultBlockState().setValue(BlockStateProperties.ATTACH_FACE, AttachFace.FLOOR);
+        level.setBlockAndUpdate(b.below(2), Blocks.STONE.defaultBlockState());
+        level.setBlockAndUpdate(b.below(), lever);
+        remoteLink.cycleRedstoneMode(owner, true);
+        var paused = origin.matterNetwork(false);
+        h.assertTrue(!paused.ready(), "A remote link set to High with no signal must disconnect immediately");
+        level.setBlockAndUpdate(b.below(), lever.setValue(BlockStateProperties.POWERED, true));
+        var powered = origin.matterNetwork(false);
+        h.assertTrue(!paused.current(origin, false) && powered.ready() && powered.checkpointStores().equals(List.of(first)),
+                "A signal change at the remote peer must reopen a cached, disconnected route in the same tick");
+        level.setBlockAndUpdate(b.below(), lever);
+        h.assertTrue(!powered.current(origin, false) && !origin.matterNetwork(false).ready(),
+                "Dropping the remote signal must immediately revoke the cached storage route");
+        remoteLink.cycleRedstoneMode(owner, false);
         h.assertTrue(EntangledLinks.pair(h.getLevel(),a,c,owner.getUUID()),"Re-pair failed");
         h.assertTrue(EntangledLinks.peer(h.getLevel(),b,owner.getUUID()).isEmpty(),"Old endpoint still has a reciprocal edge");
         var repaired=origin.matterNetwork(false);h.assertTrue(repaired.ready()&&repaired.checkpointStores().equals(List.of(second)),"Re-pair retained stale cached storage");
         h.getLevel().setBlockAndUpdate(c,Blocks.AIR.defaultBlockState());
-        h.assertTrue(EntangledLinks.peer(h.getLevel(),a,owner.getUUID()).isEmpty()&&!origin.matterNetwork(false).ready(),"Removed loaded endpoint remained cached");h.succeed();
+        h.assertTrue(EntangledLinks.peer(h.getLevel(),a,owner.getUUID()).isEmpty()&&!origin.matterNetwork(false).ready(),"Removed loaded endpoint remained cached");
+        link(h, new BlockPos(18,3,8), owner);
+        h.assertTrue(!repaired.current(origin, false) && !origin.matterNetwork(false).ready(),
+                "An unpaired replacement at the same coordinates must not inherit the previous route");
+        h.assertTrue(EntangledLinks.pair(level,a,c,owner.getUUID()) && origin.matterNetwork(false).checkpointStores().equals(List.of(second)),
+                "Pairing the replacement must restore only its current drive");
+        h.succeed();
+    }
+    private static void linkCacheChunkUnload(GameTestHelper h, boolean dimensional) {
+        var owner = owner(h);
+        var level = h.getLevel();
+        var source = dimensional ? Objects.requireNonNull(level.getServer().getLevel(Level.NETHER)) : level;
+        var chunks = level.getChunkSource();
+        var local = new BlockPos(dimensional ? 200_008 : 100_008, 200, 100_008);
+        var remote = local.east(64);
+        var localChunk = ChunkPos.containing(local);
+        var remoteChunk = ChunkPos.containing(remote);
+        // Keep only the source loaded. Minecraft's temporary load ticket for the remote chunk expires normally.
+        source.getChunkSource().addTicketWithRadius(TicketType.PORTAL, localChunk, 0);
+        source.getChunk(local);
+        level.getChunk(remote);
+        source.setBlockAndUpdate(local.west(), ModContent.MACHINES.get(MachineKind.REACTOR).get().defaultBlockState());
+        var origin = (MachineBlockEntity) Objects.requireNonNull(source.getBlockEntity(local.west()));
+        origin.placedBy(owner);
+        var block = dimensional ? PrimalContent.DIMENSIONAL_ENTANGLED_LINK.get() : PrimalContent.ENTANGLED_LINK.get();
+        for (var entry : List.of(Map.entry(source, local), Map.entry(level, remote))) {
+            entry.getKey().setBlockAndUpdate(entry.getValue(), block.defaultBlockState());
+            block.setPlacedBy(entry.getKey(), entry.getValue(), block.defaultBlockState(), owner, new ItemStack(block));
+        }
+        // This fixture uses Rotation.NONE. GameTestHelper.relativePos rotates by an extra 180 degrees in 26.1.
+        var testOrigin = h.absolutePos(BlockPos.ZERO);
+        var drive = drive(h, remote.east().subtract(testOrigin), owner, 111);
+        boolean paired = dimensional ? EntangledLinks.pairDimensional(source, local, level, remote, owner)
+                : EntangledLinks.pair(level, local, remote, owner.getUUID());
+        h.assertTrue(paired, "The loaded, owned endpoints must pair");
+        var before = origin.matterNetwork(true);
+        h.assertTrue(before.ready() && before.checkpointStores().equals(List.of(drive)), "The cached graph must start with the remote drive");
+        var endpoint = Objects.requireNonNull(level.getBlockEntity(remote));
+        var pairedData = endpoint.saveCustomOnly(level.registryAccess());
+        var edited = pairedData.copy();
+        edited.putString("pair", UUID.randomUUID().toString());
+        endpoint.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), edited));
+        h.assertTrue(!before.current(origin, false) && !origin.matterNetwork(false).ready(),
+                "A live NBT edit to the remote pair must revoke the cached route in the same tick");
+        endpoint.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), pairedData));
+        var beforeUnload = origin.matterNetwork(false);
+        h.assertTrue(beforeUnload.ready(), "Restoring the reciprocal pair via NBT must restore the route in the same tick");
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(chunks.getChunkNow(remoteChunk.x(), remoteChunk.z()) == null,
+                        "The remote chunk must unload after its temporary ticket expires"))
+                .thenExecute(() -> {
+                    try {
+                        h.assertTrue(origin.networkLive() && !beforeUnload.current(origin, false) && !origin.matterNetwork(false).ready(),
+                                "Unloading the target must invalidate the live source's cached storage");
+                        h.assertTrue(chunks.getChunkNow(remoteChunk.x(), remoteChunk.z()) == null,
+                                "Validating and rebuilding the network must leave the target chunk unloaded");
+                        level.getChunk(remote);
+                        var restored = origin.matterNetwork(false);
+                        h.assertTrue(restored.ready() && restored.inventory().amount(BuiltinChemistry.WATER) == 111,
+                                "Reload must restore the persisted cell: status=" + restored.status() + ", stock="
+                                        + (restored.ready() ? restored.inventory().amount(BuiltinChemistry.WATER) : -1));
+                    } finally {
+                        level.setBlockAndUpdate(remote.east(), Blocks.AIR.defaultBlockState());
+                        level.setBlockAndUpdate(remote, Blocks.AIR.defaultBlockState());
+                        source.setBlockAndUpdate(local, Blocks.AIR.defaultBlockState());
+                        source.setBlockAndUpdate(local.west(), Blocks.AIR.defaultBlockState());
+                        source.getChunkSource().removeTicketWithRadius(TicketType.PORTAL, localChunk, 0);
+                    }
+                }).thenSucceed();
     }
     private static void linkRangeOwner(GameTestHelper h){
         var owner=owner(h);var foreign=owner(h);var origin=machine(h,new BlockPos(2,3,2),MachineKind.REACTOR,owner);

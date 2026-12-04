@@ -23,6 +23,18 @@ class TerminalDeviceRequestsTest {
         assertFalse(TerminalDeviceRequests.permits(null, new TerminalDeviceActionPayload(1, POSITION, Action.QUEUE_BATCH, RECIPE), 20, 19));
     }
 
+    @Test void requestsMatchTheShownDimensionAndPositionForEachAction() {
+        var nether = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,
+                net.minecraft.resources.Identifier.withDefaultNamespace("the_nether"));
+        var differentDimension = new dev.latrox.rematter.primal.EntangledLinks.DimPos(nether, POSITION);
+        var shown = new TerminalDevicesPayload.Device(POSITION, MachineKind.REACTOR, "working", RECIPE, 1, 200, 1, true);
+        for (var action : Action.values()) {
+            String recipe = action == Action.QUEUE_BATCH ? RECIPE : "";
+            assertTrue(TerminalDeviceRequests.permits(shown, new TerminalDeviceActionPayload(1, shown.location(), action, recipe), 20, 19));
+            assertFalse(TerminalDeviceRequests.permits(shown, new TerminalDeviceActionPayload(1, differentDimension, action, recipe), 20, 19));
+        }
+    }
+
     @Test void queueingRequiresTheShownRecipeAndAQueueableDevice() {
         var queue = new TerminalDeviceActionPayload(1, POSITION, Action.QUEUE_BATCH, RECIPE);
         assertTrue(TerminalDeviceRequests.permits(shown(RECIPE, true), queue, 20, 19));

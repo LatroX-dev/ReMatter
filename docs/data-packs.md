@@ -252,7 +252,9 @@ The standalone defaults and ReForging integration enable nine fuels. One plain M
 
 `rematter:primal_matter` and the Primal source items are reserved. Ordinary profiles, processes, synthesis, fluid adapters and Matter Cells cannot create, spend or export them. Existing unknown or unreadable stored contents remain preserved rather than being reinterpreted. Primal Cells have their own versioned state, payment slot, exact transfers and 16k/64k/256k/1M/4M capacities. Converter targets and 1:1/2:1/4:1 prices are an explicit implementation allowlist; there is no inferred or data-pack-defined converter target category.
 
-Primal Ores use dimension-explicit world generation for Overworld Deepslate, Nether Netherrack and outer End islands, excluding the central island. They appear in newly generated terrain only; existing chunks are not refilled. A removed ordinary substance definition still leaves its stored ID, phase and exact amount preserved.
+Primal Ore generates in new terrain. Overworld deepslate and Nether netherrack each have a 5-in-8 chance per chunk of one placement attempt. The outer End gets five attempts per chunk, restricted to end stone beyond the central island. Each attempt needs suitable terrain at the selected height.
+
+A removed ordinary substance definition still leaves its stored ID, phase and exact amount preserved.
 
 ## Authoring with KubeJS
 

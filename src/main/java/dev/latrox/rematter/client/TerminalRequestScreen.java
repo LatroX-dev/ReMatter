@@ -31,9 +31,11 @@ import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jspecify.annotations.Nullable;
+import org.lwjgl.glfw.GLFW;
 
 /**
  * Multi-step chemistry & allowlisted synthesis batch request screen for wired and wireless Matter Terminals.
@@ -42,6 +44,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class TerminalRequestScreen extends SubstanceScreenLayer {
     private static final int ROW_H = 22;
+    private static final int PLAN_LINE_H = 11;
 
     private enum FilterMode {
         ALL,
@@ -69,6 +72,10 @@ public final class TerminalRequestScreen extends SubstanceScreenLayer {
     private DarkButton submitButton;
     private DarkButton jobsButton;
     private boolean showingJobs;
+    private final ScrollModel planScroll = new ScrollModel(1);
+    private final ScrollBar planBar = new ScrollBar(planScroll);
+    private TerminalBatchPlanPayload renderedPlan;
+    private List<FormattedCharSequence> planLines = List.of();
     private final ScrollModel jobScroll = new ScrollModel(4);
     private final ScrollBar jobBar = new ScrollBar(jobScroll);
     private final List<JobRow> jobRows = new ArrayList<>();
@@ -164,7 +171,7 @@ public final class TerminalRequestScreen extends SubstanceScreenLayer {
         quantityBox.setFilter(v -> v.matches("[0-9]*"));
         quantityBox.setTextColor(UiPalette.TEXT);
         quantityBox.setValue(prevQty);
-        quantityBox.setResponder(v -> requestServerPreview());
+        quantityBox.setResponder(v -> targetChanged());
 
         DarkButton minusBtn = addRenderableWidget(DarkButton.create(
                 Component.literal("-"),
@@ -214,8 +221,17 @@ public final class TerminalRequestScreen extends SubstanceScreenLayer {
 
         jobsButton = addRenderableWidget(DarkButton.icon(
                 UiIcon.MONITOR, tr("jobs"), tr("jobs_hint"), rightColX + rightColWidth - 40, footerY, 18, 18,
-                b -> { showingJobs = !showingJobs; refreshWidgets(); }));
+                b -> {
+                    showingJobs = !showingJobs;
+                    if (!showingJobs) menu.acceptTerminalBatchPlan(TerminalBatchPlanPayload.EMPTY);
+                    requestView();
+                    refreshWidgets();
+                }));
         jobsButton.setAccent(accent);
+
+        int planTop = top + 47;
+        planScroll.setVisibleRows(Math.max(1, (footerY - 9 - planTop) / PLAN_LINE_H));
+        planBar.setBounds(rightColX + rightColWidth - 7, planTop, 5, planScroll.visibleRows() * PLAN_LINE_H);
 
         int jobsTop = top + 57;
         jobScroll.setVisibleRows(Math.max(1, (footerY - jobsTop - 6) / ROW_H));
@@ -242,7 +258,6 @@ public final class TerminalRequestScreen extends SubstanceScreenLayer {
         closeBtn.setAccent(accent);
 
         reloadCatalog();
-        requestServerPreview();
     }
 
     private int requestedBatches() {
@@ -260,6 +275,7 @@ public final class TerminalRequestScreen extends SubstanceScreenLayer {
     }
 
     private void reloadCatalog() {
+        renderedPlan = null;
         shownCatalogue = ClientChemistry.current();
         shownResearchRevision = ClientResearchState.revision();
         shownLanguage = net.minecraft.locale.Language.getInstance();
@@ -310,7 +326,10 @@ public final class TerminalRequestScreen extends SubstanceScreenLayer {
             }
         }
         if (filtered.isEmpty()) {
-            selected = null;
+            if (selected != null) {
+                selected = null;
+                targetChanged();
+            }
         } else {
             scroll.select(idx);
             CatalogTarget nextSelected = filtered.get(scroll.selected());
@@ -319,7 +338,7 @@ public final class TerminalRequestScreen extends SubstanceScreenLayer {
                     || !selected.id().equals(nextSelected.id())
                     || !selected.phase().equals(nextSelected.phase());
             selected = nextSelected;
-            if (changed) requestServerPreview();
+            if (changed) targetChanged();
         }
         refreshWidgets();
     }
@@ -328,36 +347,36 @@ public final class TerminalRequestScreen extends SubstanceScreenLayer {
         int index = scroll.offset() + visibleRow;
         if (index < 0 || index >= filtered.size()) return;
         scroll.select(index);
-        selected = filtered.get(index);
-        requestServerPreview();
+        if (!filtered.get(index).equals(selected)) {
+            selected = filtered.get(index);
+            targetChanged();
+        }
         refreshWidgets();
     }
 
-    private void requestServerPreview() {
+    private void targetChanged() {
+        planScroll.reset();
+        renderedPlan = null;
+        if (!showingJobs) requestView();
+    }
+
+    private void requestView() {
         if (minecraft == null || minecraft.player == null || minecraft.player.containerMenu != menu) return;
-        if (selected == null) {
-            ClientPacketDistributor.sendToServer(new TerminalBatchRequestPayload(
-                    menu.containerId,
-                    TerminalBatchRequestPayload.Action.POLL,
-                    TargetKind.SUBSTANCE,
-                    "",
-                    "",
-                    0,
-                    0));
-            return;
+        pollTicks = 0;
+        ClientPacketDistributor.sendToServer(refreshRequest(menu.containerId, showingJobs, selected, requestedBatches()));
+    }
+
+    static TerminalBatchRequestPayload refreshRequest(int containerId, boolean jobs, @Nullable CatalogTarget target, int quantity) {
+        if (jobs || target == null) {
+            return new TerminalBatchRequestPayload(containerId, TerminalBatchRequestPayload.Action.POLL,
+                    TargetKind.SUBSTANCE, "", "", 0, 0);
         }
-        ClientPacketDistributor.sendToServer(new TerminalBatchRequestPayload(
-                menu.containerId,
-                TerminalBatchRequestPayload.Action.PREVIEW,
-                selected.kind(),
-                selected.id(),
-                selected.phase(),
-                requestedBatches(),
-                0));
+        return new TerminalBatchRequestPayload(containerId, TerminalBatchRequestPayload.Action.PREVIEW,
+                target.kind(), target.id(), target.phase(), quantity, 0);
     }
 
     private void submitCurrentPlan() {
-        if (selected == null || !canSubmitPlan(menu.terminalBatchPlan())) return;
+        if (!canSubmitPlan(menu.terminalBatchPlan())) return;
         ClientPacketDistributor.sendToServer(new TerminalBatchRequestPayload(
                 menu.containerId,
                 TerminalBatchRequestPayload.Action.SUBMIT,
@@ -374,10 +393,7 @@ public final class TerminalRequestScreen extends SubstanceScreenLayer {
         ClientPacketDistributor.sendToServer(new TerminalBatchRequestPayload(
                 menu.containerId,
                 TerminalBatchRequestPayload.Action.CANCEL,
-                selected != null ? selected.kind() : TargetKind.SUBSTANCE,
-                selected != null ? selected.id() : "",
-                selected != null ? selected.phase() : "",
-                selected != null ? requestedBatches() : 0,
+                TargetKind.SUBSTANCE, "", "", 0,
                 jobId));
     }
 
@@ -439,8 +455,7 @@ public final class TerminalRequestScreen extends SubstanceScreenLayer {
         }
         pollTicks++;
         if (pollTicks >= 10) {
-            pollTicks = 0;
-            requestServerPreview();
+            requestView();
         }
         refreshWidgets();
     }
@@ -452,8 +467,8 @@ public final class TerminalRequestScreen extends SubstanceScreenLayer {
 
     @Override
     public boolean mouseScrolled(double x, double y, double dx, double dy) {
-        if (showingJobs && inside(x, y, rightColX, top + 42, rightColWidth, footerY - top - 46)) {
-            jobScroll.wheel(dy);
+        if (inside(x, y, rightColX, top + 42, rightColWidth, footerY - top - 46)) {
+            (showingJobs ? jobScroll : planScroll).wheel(dy);
             refreshWidgets();
             return true;
         }
@@ -477,7 +492,7 @@ public final class TerminalRequestScreen extends SubstanceScreenLayer {
                 return true;
             }
         }
-        if ((showingJobs && jobBar.mouseClicked(event.x(), event.y(), event.button())) || bar.mouseClicked(event.x(), event.y(), event.button())) {
+        if ((showingJobs ? jobBar : planBar).mouseClicked(event.x(), event.y(), event.button()) || bar.mouseClicked(event.x(), event.y(), event.button())) {
             refreshWidgets();
             return true;
         }
@@ -486,7 +501,7 @@ public final class TerminalRequestScreen extends SubstanceScreenLayer {
 
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
-        if ((showingJobs && jobBar.mouseDragged(event.x(), event.y())) || bar.mouseDragged(event.x(), event.y())) {
+        if ((showingJobs ? jobBar : planBar).mouseDragged(event.x(), event.y()) || bar.mouseDragged(event.x(), event.y())) {
             refreshWidgets();
             return true;
         }
@@ -495,7 +510,7 @@ public final class TerminalRequestScreen extends SubstanceScreenLayer {
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
-        return super.mouseReleased(event) | bar.mouseReleased() | jobBar.mouseReleased();
+        return super.mouseReleased(event) | bar.mouseReleased() | jobBar.mouseReleased() | planBar.mouseReleased();
     }
 
     @Override
@@ -512,7 +527,16 @@ public final class TerminalRequestScreen extends SubstanceScreenLayer {
             if (search.keyPressed(event)) return true;
             if (event.key() != 258) return true;
         }
-        return super.keyPressed(event);
+        ScrollModel detailScroll = showingJobs ? jobScroll : planScroll;
+        switch (event.key()) {
+            case GLFW.GLFW_KEY_PAGE_UP -> detailScroll.scroll(-detailScroll.visibleRows());
+            case GLFW.GLFW_KEY_PAGE_DOWN -> detailScroll.scroll(detailScroll.visibleRows());
+            case GLFW.GLFW_KEY_HOME -> detailScroll.setOffset(0);
+            case GLFW.GLFW_KEY_END -> detailScroll.setOffset(detailScroll.maxOffset());
+            default -> { return super.keyPressed(event); }
+        }
+        refreshWidgets();
+        return true;
     }
 
     @Override
@@ -575,73 +599,67 @@ public final class TerminalRequestScreen extends SubstanceScreenLayer {
         int planBoxH = footerY - planBoxY - 4;
         ScreenChrome.inset(g, rightColX, planBoxY, rightColWidth, planBoxH);
         if (showingJobs) drawJobs(g);
-        else drawPlanDetails(g, rightColX + 5, planBoxY + 5, rightColWidth - 10, planBoxH - 10);
+        else drawPlanDetails(g);
 
         super.extractRenderState(g, mx, my, partial);
     }
 
-    private void drawPlanDetails(GuiGraphicsExtractor g, int x, int y, int maxW, int maxH) {
-        int lineY = y;
-        int bottomY = y + maxH;
-        TerminalBatchPlanPayload plan = menu.terminalBatchPlan();
-
-        if (selected == null) {
-            ScreenChrome.twoLines(g, font, tr("select_prompt").getString(), x, lineY, maxW, UiPalette.MUTED);
-            lineY += 24;
-        } else if (!targetUnlocked(selected)) {
-            ScreenChrome.twoLines(g, font, unlockHint(selected).getString(), x, lineY, maxW, UiPalette.WARNING);
-            lineY += 24;
-        } else if (PinnedLabGoal.of(selected, requestedBatches()).matches(plan, menu.containerId)) {
-            int statusColor = plan.status() == TerminalBatchPlanner.Status.READY ? UiPalette.ACCENT : UiPalette.WARNING;
-            Component statusLabel = switch (plan.status()) {
-                case READY -> tr("status.ready");
-                case MISSING_INPUTS -> tr("status.missing_inputs");
-                case MISSING_MACHINES -> tr("status.missing_machines");
-                case REQUIRES_OPEN_AIR -> Component.translatable("status.rematter.requires_open_air");
-                case REQUIRES_CATALYST -> Component.translatable("status.rematter.requires_catalyst");
-                case REQUIRES_PROBE_TARGET -> Component.translatable("status.rematter.requires_probe_target");
-                case REQUIRES_RESEARCH -> Component.translatable("screen.rematter.lab.step_research");
-                case REQUIRES_PRESSURE -> tr("status.requires_pressure");
-                case REQUIRES_FIELD -> tr("status.requires_field");
-                case REQUIRES_ADVANCEMENT -> tr("status.requires_advancement");
-                case FORBIDDEN_TARGET -> tr("status.forbidden_target");
-                case BATCH_LIMIT_EXCEEDED -> tr("status.batch_limit_exceeded");
-            };
-            ScreenChrome.text(g, font, statusLabel.getString(), x, lineY, maxW, statusColor);
-            lineY += 11;
-
-            if (plan.totalEnergy() > 0 && lineY + 10 <= bottomY) {
-                String energyLine = tr("total_energy", Quantities.compact(plan.totalEnergy())).getString();
-                ScreenChrome.text(g, font, energyLine, x, lineY, maxW, UiPalette.MUTED);
-                lineY += 11;
+    private void drawPlanDetails(GuiGraphicsExtractor graphics) {
+        var plan = menu.terminalBatchPlan();
+        if (renderedPlan != plan) {
+            List<Component> details;
+            if (selected == null) {
+                details = List.of(tr("select_prompt"));
+            } else if (PinnedLabGoal.of(selected, requestedBatches()).matches(plan, menu.containerId)) {
+                details = planDetails(plan);
+            } else {
+                details = List.of(Component.translatable("screen.rematter.lab.updating"));
             }
-
-            int shownSteps = 0;
-            for (var step : plan.steps()) {
-                if (lineY + 10 > bottomY || shownSteps >= 5) break;
-                Component choiceLabel = SubstanceNames.choice(step.preferredMachine(), step.choiceId());
-                String stepText = tr("step_line", step.batches(), choiceLabel).getString();
-                ScreenChrome.text(g, font, stepText, x, lineY, maxW, UiPalette.TEXT);
-                lineY += 10;
-                shownSteps++;
-            }
-
-            for (var missing : plan.missingInputs()) {
-                if (lineY + 10 > bottomY) break;
-                Component subName = SubstanceNames.substance(missing.substanceId(), missing.phase(), true);
-                String missText = tr("missing_input", Quantities.compact(missing.missing()), subName).getString();
-                ScreenChrome.text(g, font, missText, x, lineY, maxW, UiPalette.WARNING);
-                lineY += 10;
-            }
-
-            for (MachineKind kind : plan.missingMachines()) {
-                if (lineY + 10 > bottomY) break;
-                Component mName = Component.translatable("block.rematter." + kind.id());
-                ScreenChrome.text(g, font, tr("missing_machine", mName).getString(), x, lineY, maxW, UiPalette.WARNING);
-                lineY += 10;
-            }
+            planLines = details.stream().flatMap(line -> font.split(line, rightColWidth - 17).stream()).toList();
+            planScroll.setSize(planLines.size());
+            renderedPlan = plan;
         }
 
+        int y = top + 47;
+        for (int i = planScroll.offset(); i < planScroll.end(); i++) {
+            graphics.text(font, planLines.get(i), rightColX + 5, y, UiPalette.TEXT, false);
+            y += PLAN_LINE_H;
+        }
+        if (planScroll.scrollable()) planBar.extractRenderState(graphics);
+    }
+
+    static List<Component> planDetails(TerminalBatchPlanPayload plan) {
+        var lines = new ArrayList<Component>();
+        var status = switch (plan.status()) {
+            case REQUIRES_OPEN_AIR -> Component.translatable("status.rematter.requires_open_air");
+            case REQUIRES_CATALYST -> Component.translatable("status.rematter.requires_catalyst");
+            case REQUIRES_PROBE_TARGET -> Component.translatable("status.rematter.requires_probe_target");
+            case REQUIRES_RESEARCH -> plan.targetResearchMissing() ? PinnedLabGoal.unlock(plan.researchSample())
+                    : Component.translatable("screen.rematter.lab.step_research");
+            case READY -> tr("status.ready");
+            case MISSING_INPUTS -> tr("status.missing_inputs");
+            case MISSING_MACHINES -> tr("status.missing_machines");
+            case REQUIRES_PRESSURE -> tr("status.requires_pressure");
+            case REQUIRES_FIELD -> tr("status.requires_field");
+            case REQUIRES_ADVANCEMENT -> tr("status.requires_advancement");
+            case FORBIDDEN_TARGET -> tr("status.forbidden_target");
+            case BATCH_LIMIT_EXCEEDED -> tr("status.batch_limit_exceeded");
+        };
+        int color = plan.status() == TerminalBatchPlanner.Status.READY ? UiPalette.ACCENT : UiPalette.WARNING;
+        lines.add(status.copy().withColor(UiPalette.rgb(color)));
+        for (var missing : plan.missingInputs()) {
+            var name = SubstanceNames.substance(missing.substanceId(), missing.phase(), true);
+            var material = Component.translatable("screen.rematter.lab.material", name, SubstanceNames.phase(missing.phase()));
+            lines.add(tr("missing_input", Quantities.number(missing.missing()), material).copy().withColor(UiPalette.rgb(UiPalette.WARNING)));
+        }
+        for (var machine : plan.missingMachines()) {
+            lines.add(tr("missing_machine", Component.translatable("block.rematter." + machine.id())).copy().withColor(UiPalette.rgb(UiPalette.WARNING)));
+        }
+        if (plan.totalEnergy() > 0) lines.add(tr("total_energy", Quantities.number(plan.totalEnergy())).copy().withColor(UiPalette.rgb(UiPalette.MUTED)));
+        for (var step : plan.steps()) {
+            lines.add(tr("step_line", step.batches(), SubstanceNames.choice(step.preferredMachine(), step.choiceId())));
+        }
+        return lines;
     }
 
     private static final class JobRow {
@@ -680,7 +698,7 @@ public final class TerminalRequestScreen extends SubstanceScreenLayer {
     }
 
     private boolean canSubmitPlan(TerminalBatchPlanPayload plan) {
-        return selected != null && PinnedLabGoal.of(selected, requestedBatches()).matches(plan, menu.containerId)
+        return !showingJobs && selected != null && PinnedLabGoal.of(selected, requestedBatches()).matches(plan, menu.containerId)
                 && plan.status() == TerminalBatchPlanner.Status.READY && !plan.steps().isEmpty()
                 && plan.activeJobs().size() < dev.latrox.rematter.content.TerminalJobCoordinator.MAX_ACTIVE_JOBS_PER_OWNER;
     }

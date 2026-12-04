@@ -54,6 +54,9 @@ public final class OverhaulExpansionGameTests {
         TESTS.put("industrial_auto_builder_constructs_shell_and_mounted_fittings_and_port_canister", OverhaulExpansionGameTests::industrialAutoBuilderAndPortCanister);
         TESTS.put("terminal_multi_step_batch_coordinator_executes_chain_and_supports_cancel", OverhaulExpansionGameTests::terminalBatchCoordinator);
         TESTS.put("terminal_jobs_count_only_their_own_commits_and_preserve_manual_work", OverhaulExpansionGameTests::terminalJobIsolation);
+        TESTS.put("terminal_batch_access_is_scoped_to_network_requester_owner_and_worker", OverhaulExpansionGameTests::terminalBatchAccess);
+        TESTS.put("terminal_reassigns_environment_batches_without_double_payment", OverhaulExpansionGameTests::terminalEnvironmentReassignment);
+        TESTS.put("terminal_gated_process_uses_offline_anchor_and_worker_progression", OverhaulExpansionGameTests::terminalOfflineProgression);
         TESTS.put("pressurized_canister_cross_mod_ae2_fluid_guards_and_mekanism_compat", OverhaulExpansionGameTests::pressurizedCanisterCrossMod);
     }
 
@@ -453,6 +456,157 @@ public final class OverhaulExpansionGameTests {
                     "Manual batches still persist");
             h.assertTrue(inv.amount(BuiltinChemistry.OXYGEN) == 200, "Canceling must preserve completed output");
         });
+    }
+
+    private static void terminalBatchAccess(GameTestHelper h) {
+        try (var primary = MenuPacketCapture.connect(h.getLevel()); var guest = MenuPacketCapture.connect(h.getLevel());
+             var other = MenuPacketCapture.connect(h.getLevel())) {
+            var owner = primary.player();
+            var visitor = guest.player();
+            var level = h.getLevel();
+            var drive = placeMachine(h, new BlockPos(2, 2, 2), MachineKind.DRIVE, Direction.NORTH, owner);
+            drive.setItem(drive.cellSlotForBay(0), new ItemStack(ModContent.MATTER_CELL_4M.get()));
+            var collector = placeMachine(h, new BlockPos(3, 2, 2), MachineKind.ATMOSPHERIC_COLLECTOR, Direction.NORTH, owner);
+            var first = placeMachine(h, new BlockPos(2, 2, 3), MachineKind.TERMINAL, Direction.SOUTH, owner);
+            var second = placeMachine(h, new BlockPos(1, 2, 2), MachineKind.TERMINAL, Direction.WEST, owner);
+            var separate = placeMachine(h, new BlockPos(6, 2, 6), MachineKind.TERMINAL, Direction.NORTH, owner);
+            var anchor = new TerminalAnchor.Wired(first);
+            var alternate = new TerminalAnchor.Wired(second);
+            var isolated = new TerminalAnchor.Wired(separate);
+            owner.setPos(first.getBlockPos().getCenter());
+            visitor.setPos(first.getBlockPos().getCenter());
+            other.player().setPos(first.getBlockPos().getCenter());
+            registerResearchOwner(h, owner);
+            ResearchService.ledger(level.getServer()).learnSubstances(ResearchService.context(level.getServer(), owner.getUUID()), Set.of(BuiltinChemistry.OXYGEN));
+            var kind = TerminalBatchPlanner.TargetKind.SUBSTANCE;
+            var plan = TerminalBatchPlanner.plan(ReMatter.chemistry(), kind, "rematter:oxygen", "gas", 1,
+                    TerminalJobCoordinator.buildNetworkContext(level, owner.getUUID(), visitor, first.matterNetwork(true)));
+            h.assertTrue(plan.executable(), "Public worker is ready for visitor");
+            int id = TerminalJobCoordinator.submit(level, first.getBlockPos(), owner.getUUID(), visitor.getUUID(), kind, "rematter:oxygen", "gas", 1, plan);
+            try {
+                h.assertTrue(id > 0 && collector.queuedBatchCount() == 1, "Visitor submitted a real job to its public worker");
+                h.assertTrue(TerminalJobCoordinator.jobsFor(anchor, visitor).size() == 1
+                        && TerminalJobCoordinator.jobsFor(alternate, owner).size() == 1
+                        && TerminalJobCoordinator.jobsFor(alternate, visitor).size() == 1, "Requester and owner manage it via either connected terminal");
+                h.assertTrue(TerminalJobCoordinator.jobsFor(anchor, other.player()).isEmpty()
+                        && !TerminalJobCoordinator.cancel(anchor, other.player(), id)
+                        && !collector.cancelJob(other.player()), "Another visitor cannot manage this job from either endpoint");
+                owner.setPos(separate.getBlockPos().getCenter());
+                h.assertTrue(TerminalJobCoordinator.jobsFor(isolated, owner).isEmpty()
+                        && !TerminalJobCoordinator.cancel(isolated, owner, id), "An unrelated network of the same owner is isolated");
+                owner.setPos(first.getBlockPos().getCenter());
+                var otherMenu = new MachineMenu(58, other.player().getInventory(), first);
+                other.player().containerMenu = otherMenu;
+                var cancel = new dev.latrox.rematter.network.TerminalBatchRequestPayload(58,
+                        dev.latrox.rematter.network.TerminalBatchRequestPayload.Action.CANCEL, kind, "", "", 0, id);
+                h.assertTrue(otherMenu.handleTerminalBatchRequest(other.player(), cancel)
+                        && other.ofType(dev.latrox.rematter.network.TerminalBatchPlanPayload.class).getLast().activeJobs().isEmpty()
+                        && collector.queuedBatchCount() == 1, "The public menu reveals no foreign job and leaves its actual queue untouched");
+                h.assertTrue(collector.setSecurityMode(owner, SecurityMode.PRIVATE), "Restrict the previously public worker");
+                TerminalJobCoordinator.tickServer(level.getServer());
+                h.assertTrue(collector.queuedBatchCount() == 0 && TerminalJobCoordinator.jobsFor(anchor, visitor).getFirst().status().equals("waiting_worker"),
+                        "A retained public terminal session cannot use the newly private worker");
+                h.assertTrue(!TerminalBatchPlanner.plan(ReMatter.chemistry(), kind, "rematter:oxygen", "gas", 1,
+                        TerminalJobCoordinator.buildNetworkContext(level, owner.getUUID(), visitor, first.matterNetwork(true))).executable(),
+                        "Quote excludes private worker");
+                h.assertTrue(TerminalJobCoordinator.cancel(alternate, visitor, id), "Requester cancels via connected terminal");
+                int ownerCheck = TerminalJobCoordinator.submit(level, first.getBlockPos(), owner.getUUID(), visitor.getUUID(), kind, "rematter:oxygen", "gas", 1, plan);
+                h.assertTrue(TerminalJobCoordinator.cancel(alternate, owner, ownerCheck), "Anchor owner may cancel visitor's job");
+            } finally {TerminalJobCoordinator.cancel(level, owner.getUUID(), id);}
+        }
+        h.succeed();
+    }
+
+    private static void terminalEnvironmentReassignment(GameTestHelper h) {
+        var owner = h.makeMockPlayer(GameType.SURVIVAL);
+        var level = h.getLevel();
+        var ownerId = owner.getUUID();
+        registerResearchOwner(h, owner);
+        ResearchService.ledger(level.getServer()).learnSubstances(ResearchService.context(level.getServer(), ownerId), Set.of(BuiltinChemistry.OXYGEN));
+        var drive = placeMachine(h, new BlockPos(1,2,2), MachineKind.DRIVE, Direction.NORTH, owner);
+        drive.setItem(drive.cellSlotForBay(0), new ItemStack(ModContent.MATTER_CELL_4M.get()));
+        var first = placeMachine(h, new BlockPos(2,2,2), MachineKind.ATMOSPHERIC_COLLECTOR, Direction.NORTH, owner);
+        var backup = placeMachine(h, new BlockPos(3,2,2), MachineKind.ATMOSPHERIC_COLLECTOR, Direction.NORTH, owner);
+        var terminal = placeMachine(h, new BlockPos(1,2,3), MachineKind.TERMINAL, Direction.SOUTH, owner);
+        first.energy().set(first.energyCapacity());
+        backup.energy().set(backup.energyCapacity());
+        level.setBlockAndUpdate(backup.getBlockPos().above(), Blocks.STONE.defaultBlockState());
+        var kind = TerminalBatchPlanner.TargetKind.SUBSTANCE;
+        var plan = TerminalBatchPlanner.plan(ReMatter.chemistry(),kind,"rematter:oxygen","gas",1,
+                TerminalJobCoordinator.buildNetworkContext(level,ownerId,null,terminal.matterNetwork(true)));
+        int job = TerminalJobCoordinator.submit(level, terminal.getBlockPos(), ownerId, kind, "rematter:oxygen","gas",1,plan);
+        h.assertTrue(job > 0 && first.queuedBatchCount() == 1, "The sole open intake starts its batch");
+        h.runAfterDelay(5, () -> {
+            h.assertTrue(first.energy().getAmountAsLong() < first.energyCapacity(), "First collector paid an installment");
+            level.setBlockAndUpdate(first.getBlockPos().above(), Blocks.STONE.defaultBlockState());
+            TerminalJobCoordinator.tickServer(level.getServer());
+            h.assertTrue(first.queuedBatchCount()==0 && first.energy().getAmountAsLong()==first.energyCapacity(),
+                    "Release the blocked worker and refund its unpaid batch's FE");
+            var jobs = TerminalJobCoordinator.jobsFor(level,ownerId);
+            h.assertTrue(jobs.size()==1 && jobs.getFirst().status().equals("requires_open_air") && jobs.getFirst().completedBatches()==0,
+                    "No eligible intake: report missing sky and preserve the unfinished batch");
+            level.setBlockAndUpdate(backup.getBlockPos().above(), Blocks.AIR.defaultBlockState());
+            h.succeedWhen(() -> {
+                var inv = terminal.matterNetwork(false).inventory();
+                h.assertTrue(TerminalJobCoordinator.jobsFor(level,ownerId).isEmpty() && inv!=null && inv.amount(BuiltinChemistry.OXYGEN)==200,
+                        "Replacement collector must finish the one dispatched batch exactly once");
+                h.assertTrue(backup.energy().getAmountAsLong()<backup.energyCapacity() && first.energy().getAmountAsLong()==first.energyCapacity(),
+                        "Only the replacement collector paid the completed batch");
+            });
+        });
+    }
+
+    private static void terminalOfflineProgression(GameTestHelper h) {
+        try (var primary = MenuPacketCapture.connect(h.getLevel()); var guest = MenuPacketCapture.connect(h.getLevel());
+             var coworker = MenuPacketCapture.connect(h.getLevel())) {
+            var level=h.getLevel();
+            var owner=primary.player();
+            var visitor=guest.player();
+            var workerOwner=coworker.player();
+            var drive=placeMachine(h,new BlockPos(1,2,2),MachineKind.DRIVE,Direction.NORTH,owner);
+            drive.setItem(drive.cellSlotForBay(0),new ItemStack(ModContent.MATTER_CELL_4M.get()));
+            var reactor=placeMachine(h,new BlockPos(2,2,2),MachineKind.REACTOR,Direction.NORTH,workerOwner);
+            var terminal=placeMachine(h,new BlockPos(1,2,3),MachineKind.TERMINAL,Direction.SOUTH,owner);
+            var net=terminal.matterNetwork(true);
+            var output=SubstanceKey.of("rematter_tests:gated_carbon",dev.latrox.rematter.chemistry.Phase.SOLID);
+            var carbon=SubstanceKey.of("rematter:carbon",dev.latrox.rematter.chemistry.Phase.SOLID);
+            h.assertTrue(net.inventory()!=null && net.inventory().apply(Map.of(),Map.of(carbon,1L)),"Seed gated reaction input");
+            registerResearchOwner(h,owner);
+            ResearchService.ledger(level.getServer()).learnSubstances(ResearchService.context(level.getServer(),owner.getUUID()),Set.of(output));
+            var gate=Objects.requireNonNull(level.getServer().getAdvancements().get(Identifier.parse("minecraft:story/mine_stone")));
+            Consumer<net.minecraft.server.level.ServerPlayer> earn=player->{
+                for(var criterion:gate.value().criteria().keySet())player.getAdvancements().award(gate,criterion);
+                MachineProgression.capture(player);
+            };
+            earn.accept(visitor);
+            var kind=TerminalBatchPlanner.TargetKind.SUBSTANCE;
+            java.util.function.Supplier<TerminalBatchPlanner.PlanResult> quote=()-> TerminalBatchPlanner.plan(ReMatter.chemistry(),kind,
+                    output.id().toString(),"solid",1,TerminalJobCoordinator.buildNetworkContext(level,owner.getUUID(),visitor,net));
+            h.assertTrue(quote.get().status()==TerminalBatchPlanner.Status.REQUIRES_ADVANCEMENT,"Visitor advancement cannot unlock the anchor owner's machine network");
+            earn.accept(owner);
+            h.assertTrue(level.getServer().getPlayerList().getPlayer(owner.getUUID())==null
+                    && quote.get().status()==TerminalBatchPlanner.Status.REQUIRES_ADVANCEMENT, "Offline owner unlock alone cannot qualify a foreign locked worker");
+            earn.accept(workerOwner);
+            var plan=quote.get();
+            h.assertTrue(plan.executable(),"Both offline progress mirrors authorize the real process");
+            int job=TerminalJobCoordinator.submit(level,terminal.getBlockPos(),owner.getUUID(),visitor.getUUID(),kind,output.id().toString(),"solid",1,plan);
+            try {
+                h.assertTrue(job>0 && reactor.queuedBatchCount()==1,"Dispatcher binds the eligible foreign-owned public reactor");
+                for(var criterion:gate.value().criteria().keySet())workerOwner.getAdvancements().revoke(gate,criterion);
+                MachineProgression.capture(workerOwner);
+                TerminalJobCoordinator.tickServer(level.getServer());
+                h.assertTrue(reactor.queuedBatchCount()==0 && net.inventory().amount(carbon)==1,"Worker unlock revoked before commit releases lease and preserves the input");
+                earn.accept(workerOwner);
+                TerminalJobCoordinator.tickServer(level.getServer());
+                h.assertTrue(reactor.queuedBatchCount() == 1, "Re-earned worker progression resumes the job");
+                for (var criterion : gate.value().criteria().keySet()) owner.getAdvancements().revoke(gate, criterion);
+                MachineProgression.capture(owner);
+                TerminalJobCoordinator.tickServer(level.getServer());
+                h.assertTrue(reactor.queuedBatchCount() == 0 && net.inventory().amount(carbon) == 1,
+                        "Revoked anchor-owner progression also releases the foreign worker's lease");
+            } finally {TerminalJobCoordinator.cancel(level,owner.getUUID(),job);}
+        }
+        h.succeed();
     }
 
     private static final class Ae2RuntimeCheck {

@@ -9,6 +9,7 @@ import com.mojang.serialization.MapLike;
 import com.mojang.serialization.RecordBuilder;
 import java.util.stream.Stream;
 import dev.latrox.rematter.ReMatter;
+import dev.latrox.rematter.primal.EntangledLinks.DimPos;
 import dev.latrox.rematter.automation.AutomationPort;
 import dev.latrox.rematter.chemistry.*;
 import dev.latrox.rematter.content.preparation.*;
@@ -84,7 +85,7 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
         }
     };
     private NonNullList<ItemStack> items = NonNullList.withSize(MachineCellAccess.INVENTORY_SIZE, ItemStack.EMPTY);
-    private final MachineCellBays bays = new MachineCellBays(kind(), this::stack,this::touchObservations);
+    private final MachineCellBays bays = new MachineCellBays(kind(), this::stack, this::touchObservations, this::setChanged);
     private final MachineStorageSession storageSession = new MachineStorageSession();
     private final MachineSideConfig sides = new MachineSideConfig();
     private final MachineWork work = new MachineWork();
@@ -398,7 +399,14 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
         int installed=stack(MachineCellAccess.PARALLEL_SLOT).is(ModContent.PARALLEL_UPGRADE.get())?Math.min(3,stack(MachineCellAccess.PARALLEL_SLOT).getCount()):0;
         return Math.min(1+installed,formation.laneRoom(kind()));
     }
-    public int parallelRunning() { return Math.min(parallelCapacity(),networkJobs?worker.parallelRunning():work.ticket==null?0:work.ticket.remaining()); }
+    private int assignedBatches() {
+        return networkJobs ? worker.parallelRunning() : work.ticket == null ? 0 : work.ticket.remaining();
+    }
+
+    public int parallelRunning() {
+        int assigned = assignedBatches();
+        return assigned == 0 ? 0 : Math.min(assigned, parallelCapacity());
+    }
     public boolean researchAllows(String material){return level instanceof ServerLevel server&&dev.latrox.rematter.research.ResearchService.allowsSynthesis(server,owner,material);}
     boolean knownMaterial(String material){return level instanceof ServerLevel server&&dev.latrox.rematter.research.ResearchData.current().forItem(material).map(f->dev.latrox.rematter.research.ResearchService.knownFamilies(server.getServer(),owner).contains(f.id())).orElse(false);}
     void learnMaterial(String material,dev.latrox.rematter.research.LearningPath path){if(level instanceof ServerLevel server)dev.latrox.rematter.research.ResearchService.learn(server,owner,material,path);}
@@ -408,6 +416,12 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
     }
     String processRestriction(dev.latrox.rematter.chemistry.ProcessRecipe recipe){
         if(recipe.minField()==0)return "";
+        return processRestriction(recipe, product -> level instanceof ServerLevel server &&
+                dev.latrox.rematter.research.ResearchService.knowsProduct(server, owner, product));
+    }
+    String processRestriction(dev.latrox.rematter.chemistry.ProcessRecipe recipe,
+                              java.util.function.Predicate<dev.latrox.rematter.chemistry.SubstanceId> knownProduct){
+        if(recipe.minField()==0)return "";
         boolean reactorMatch = recipe.type() == dev.latrox.rematter.chemistry.ProcessType.TRANSMUTATION
                 ? kind() == MachineKind.TRANSMUTATION_REACTOR
                 : kind() == MachineKind.INDUSTRIAL_REACTOR;
@@ -415,7 +429,7 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
         var hardware=IndustrialStructure.inspect(this).performance();
         if(hardware.field()<recipe.minField())return "requires_field";
         if(!hasCatalyst(recipe.catalyst()))return "requires_catalyst";
-        if(recipe.requiresKnownOutputs()&&!(level instanceof ServerLevel server&&dev.latrox.rematter.research.ResearchService.knowsProduct(server,owner,recipe.product())))return "requires_research";
+        if(recipe.requiresKnownOutputs()&&!knownProduct.test(recipe.product()))return "requires_research";
         return "";
     }
     int recoveryMask(){return (recoverySlot(3)?8:0)|(recoverySlot(4)?16:0);}
@@ -877,6 +891,7 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
     // Package-local discovery access never exposes a mutable aggregate to external callers.
     boolean networkLive() { return isLiveServerMachine(); }
     UUID networkOwner() { return owner; }
+    boolean ownedBy(@Nullable UUID requester) { return requester != null && requester.equals(owner); }
     String networkStorageStatus() { return storageStatus(); }
     int networkCellCount() { return kind().isStorage() ? bays.installed() : 0; }
     List<MatterInventory> localMatterMembers() { return kind().isStorage() && storageStatus().equals("ready") ? matterStore().members() : List.of(); }
@@ -1268,6 +1283,11 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
         return control.toggleRepeat();
     }
     /** Cancels an active or queued manual/terminal job and refunds uncommitted FE up to buffer capacity. */
+    public boolean cancelJob(Player player) {
+        if (!canAccess(player) || (terminalStep != null && !terminalStep.mayCancel(player))) return false;
+        return cancelJob();
+    }
+
     public boolean cancelJob() {
         if (!isLiveServerMachine() || networkJobs) return false;
         if (terminalStep != null) {
@@ -1634,7 +1654,8 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
     }
 
     void publishNetworkActivity(MachineMatterNetwork network, List<MatterNetworkInventory.MemberActivity> activity) {
-        if (activity.isEmpty() || !(level instanceof ServerLevel server)
+        if (activity.isEmpty() || !(level instanceof ServerLevel server) || server.getGameTime() < nextMatterActivityTick
+                || !network.hasCables()
                 || !MatterCableActivity.beginRouteLookup(server) || !network.current(this, false)) return;
         nextMatterActivityTick = level.getGameTime() + 6;
         network.pulseActivity(server, worldPosition, activity);
@@ -1691,17 +1712,15 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
         work.ticket=null;work.reset();storageSession.clear();boundNetwork=null;
     }
 
+    void cacheNetwork(MachineMatterNetwork network) { cachedNetwork = network; }
+
     /**
      * The machine's matter network. One discovery serves every machine it found, so a change costs one bounded
      * scan per network instead of one per machine. A deep check re-reads every node once per game tick.
      */
     MachineMatterNetwork matterNetwork(boolean deep) {
         if (cachedNetwork == null || !cachedNetwork.current(this, deep)) {
-            var network = MachineMatterNetwork.discover(this);
-            for (var machine : network.machines()) {
-                if (network.sharesPerspective(machine)) machine.cachedNetwork = network;
-            }
-            cachedNetwork = network;
+            cachedNetwork = MachineMatterNetwork.discover(this);
         }
         return cachedNetwork;
     }
@@ -1754,21 +1773,21 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
     }
     /** Integrations must revalidate immediately before dispatching an order on the server thread. */
     public boolean isCurrentNetworkWorker(UUID requester, MachineBlockEntity worker) {
-        if (requester == null || !Objects.equals(owner, requester) || !isLiveServerMachine()
-                || worker == null || !worker.isLiveServerMachine()
-                || !Objects.equals(worker.owner, requester)) return false;
+        if (!ownedBy(requester) || !isLiveServerMachine() || worker == null
+                || !worker.ownedBy(requester) || !worker.isLiveServerMachine()) return false;
         var network = matterNetwork(true);
         return network.ready() && network.hasWorker(worker);
     }
     TerminalDevicesPayload.Device terminalDevice() {
         var choice = terminalChoice();
-        String dimId = level instanceof ServerLevel sl ? sl.dimension().identifier().toString() : "minecraft:overworld";
-        return new TerminalDevicesPayload.Device(worldPosition, kind(), work.status, choice == null ? "" : choice.id(),
+        var location = new DimPos(Objects.requireNonNull(level).dimension(), worldPosition);
+        int capacity = parallelCapacity();
+        return new TerminalDevicesPayload.Device(location, kind(), work.status, choice == null ? "" : choice.id(),
                 Math.min(work.progress, work.duration), work.duration,
                 supportsBatchControl() ? control.runState().queuedBatches() : 0, choice != null && canQueueFromTerminal(),
                 settings.target(), targetStock(), !settings.targetSubstance().isEmpty(),
-                Math.min(parallelRunning(), parallelCapacity()), parallelCapacity(),
-                customName, dimId);
+                Math.min(assignedBatches(), capacity), capacity,
+                customName);
     }
     boolean queueFromTerminal(String expectedRecipe) {
         var choice = terminalChoice();
@@ -2061,7 +2080,7 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
                 || !IndustrialStructure.isIndustrial(kind())&&kind().synthesis()&&stack.is(ModContent.PRESSURE_MODULE.get())&&stack.getCount()==1
                 || kind()==MachineKind.DEEP_EXTRACTOR&&stack.is(ModContent.EXTRACTION_FOCUS_UPGRADE.get())&&stack.getCount()==1
                 || kind()==MachineKind.DECOMPOSER&&stack.is(ModContent.ENRICHMENT_UPGRADE.get())&&stack.getCount()==1;
-        if(index==MachineCellAccess.PRIMAL_SLOT)return (kind()==MachineKind.ANALYZER||kind()==MachineKind.PRIMAL_CONVERTER||kind()==MachineKind.ENERGY_REACTOR)&&stack.getItem() instanceof dev.latrox.rematter.primal.PrimalCellItem&&stack.getCount()==1;
+        if(index==MachineCellAccess.PRIMAL_SLOT)return MachineCellAccess.hasPrimalSlot(kind())&&stack.getItem() instanceof dev.latrox.rematter.primal.PrimalCellItem&&stack.getCount()==1;
         if(index==MachineCellAccess.DISCOVERY_SLOT)return kind()==MachineKind.ANALYZER&&stack.is(dev.latrox.rematter.primal.PrimalContent.DISCOVERY_LENS.get())&&stack.getCount()==1
                 || kind()==MachineKind.TRANSMUTATION_REACTOR&&(stack.is(ModContent.PARTICLE_RESONATOR.get())||stack.is(dev.latrox.rematter.primal.PrimalContent.PRIMAL_MATRIX_CORE.get()))&&stack.getCount()==1
                 || kind()==MachineKind.PRIMAL_REACTOR&&PrimalReactorRecipes.isSeed(stack)&&stack.getCount()==1;

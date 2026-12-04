@@ -2,6 +2,8 @@ package dev.latrox.rematter.chemistry;
 
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
 
 /** Explicit renewable environment input, kept separate from element-conserving reactions. */
 public record EnvironmentSource(SubstanceId id, Map<SubstanceKey, Long> outputs, long energy,
@@ -27,5 +29,9 @@ public record EnvironmentSource(SubstanceId id, Map<SubstanceKey, Long> outputs,
         dimensions.forEach(SubstanceId::parse);
     }
     public boolean deepExtraction() { return !probeBelow.isEmpty(); }
+    public boolean matchesLocation(String dimension, BooleanSupplier openAir, Predicate<String> hasProbe) {
+        return dimensions.contains(dimension)
+                && (deepExtraction() ? hasProbe.test(probeBelow) : !requiresOpenAir || openAir.getAsBoolean());
+    }
     public String translationKey() { return ProcessRecipe.translationKey(id); }
 }

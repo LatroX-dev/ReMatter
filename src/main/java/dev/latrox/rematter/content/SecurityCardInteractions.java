@@ -10,6 +10,7 @@ import dev.latrox.rematter.primal.DimensionalEntangledLinkBlockEntity;
 import dev.latrox.rematter.primal.EntangledLinkBlock;
 import dev.latrox.rematter.primal.EntangledLinkBlockEntity;
 import dev.latrox.rematter.primal.EntangledLinks;
+import dev.latrox.rematter.primal.EntangledLinks.DimPos;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -101,7 +102,7 @@ public final class SecurityCardInteractions {
             }
         }
         if (be == null || !isOwnedSecurityDevice(be)) return InteractionResult.FAIL;
-        if (!canAccess(be, player)) {
+        if (!canAccess(be, player) || be instanceof MachineBlockEntity machine && !machine.stillValid(player)) {
             player.sendOverlayMessage(Component.translatable("message.rematter.private_machine"));
             return InteractionResult.FAIL;
         }
@@ -147,31 +148,34 @@ public final class SecurityCardInteractions {
      * Only devices where {@code player} is owner or operator are modified; foreign devices are never touched.
      */
     public static SweepResult sweepNetwork(ServerLevel server, Player player, BlockPos origin, SecurityMode mode) {
-        var visited = new HashSet<BlockPos>();
-        var queue = new ArrayDeque<BlockPos>();
+        var visited = new HashSet<DimPos>();
+        var queue = new ArrayDeque<DimPos>();
         var manageable = Collections.newSetFromMap(new IdentityHashMap<BlockEntity, Boolean>());
-        var manageableCables = new ArrayList<BlockPos>();
+        var manageableCables = new ArrayList<DimPos>();
         var skipped = Collections.newSetFromMap(new IdentityHashMap<BlockEntity, Boolean>());
+        int skippedCables = 0;
 
-        BlockPos start = origin.immutable();
+        DimPos start = new DimPos(server.dimension(), origin);
         visited.add(start);
         queue.add(start);
 
         while (!queue.isEmpty() && visited.size() <= MAX_SWEEP_SCAN) {
-            BlockPos current = queue.removeFirst();
-            if (server.getChunkSource().getChunkNow(current.getX() >> 4, current.getZ() >> 4) == null) continue;
-            BlockState state = server.getBlockState(current);
+            DimPos key = queue.removeFirst();
+            ServerLevel level = key.resolveLevel(server.getServer());
+            BlockPos current = key.pos();
+            if (level == null || level.getChunkSource().getChunkNow(current.getX() >> 4, current.getZ() >> 4) == null) continue;
+            BlockState state = level.getBlockState(current);
             Block block = state.getBlock();
             if (!supportsSecurityCard(block)) continue;
 
-            BlockEntity be = server.getBlockEntity(current);
+            BlockEntity be = level.getBlockEntity(current);
             if (block instanceof MatterCableBlock) {
-                var cableOwner = CableOwners.owner(server, current);
-                var cableMode = CableOwners.mode(server, current);
-                if (!MachineAccess.allows(server, cableOwner, cableMode, player)) continue;
-                if (cableOwner != null && MachineAccess.canManage(cableOwner, player)) {
-                    manageableCables.add(current);
-                }
+                var cableOwner = CableOwners.owner(level, current);
+                var cableMode = CableOwners.mode(level, current);
+                boolean manageCable = cableOwner != null && MachineAccess.canManage(cableOwner, player);
+                if (cableOwner != null && !manageCable) skippedCables++;
+                if (!MachineAccess.allows(level, cableOwner, cableMode, player)) continue;
+                if (manageCable) manageableCables.add(key);
             } else if (be instanceof MachinePortBlockEntity port) {
                 var controller = port.controller(null);
                 if (controller != null && !controller.canAccess(player)) {
@@ -189,10 +193,9 @@ public final class SecurityCardInteractions {
                 continue;
             }
 
-            for (BlockPos next : connectedNeighbors(server, player, current, block, be)) {
-                BlockPos imm = next.immutable();
+            for (DimPos next : connectedNeighbors(level, player, current, block, be)) {
                 if (visited.size() >= MAX_SWEEP_SCAN) break;
-                if (visited.add(imm)) queue.addLast(imm);
+                if (visited.add(next)) queue.addLast(next);
             }
         }
 
@@ -204,24 +207,24 @@ public final class SecurityCardInteractions {
             }
         }
         int cablesChanged = 0;
-        for (BlockPos cablePos : manageableCables) {
-            SecurityMode before = CableOwners.mode(server, cablePos);
-            if (CableOwners.setSecurityMode(server, cablePos, player, mode) && before != mode) {
+        for (DimPos cable : manageableCables) {
+            ServerLevel level = cable.resolveLevel(server.getServer());
+            if (level == null) continue;
+            SecurityMode before = CableOwners.mode(level, cable.pos());
+            if (CableOwners.setSecurityMode(level, cable.pos(), player, mode) && before != mode) {
                 cablesChanged++;
             }
         }
-        int totalOwned = manageable.isEmpty() ? manageableCables.size() : manageable.size();
-        int totalChanged = manageable.isEmpty() ? cablesChanged : changed;
-        return new SweepResult(totalOwned, totalChanged, skipped.size());
+        return new SweepResult(manageable.size() + manageableCables.size(), changed + cablesChanged, skipped.size() + skippedCables);
     }
 
-    private static List<BlockPos> connectedNeighbors(
+    private static List<DimPos> connectedNeighbors(
             ServerLevel server, Player player, BlockPos pos, Block block, @Nullable BlockEntity be) {
-        var neighbors = new ArrayList<BlockPos>(8);
+        var neighbors = new ArrayList<DimPos>(8);
         if (be instanceof MachineBlockEntity machine && IndustrialStructure.isIndustrial(machine.kind())) {
             var formed = IndustrialStructure.inspect(machine);
             if (formed.formed()) {
-                for (var port : formed.ports()) neighbors.add(port.position());
+                for (var port : formed.ports()) neighbors.add(new DimPos(server.dimension(), port.position()));
                 return neighbors;
             }
         }
@@ -231,13 +234,15 @@ public final class SecurityCardInteractions {
             if (server.getChunkSource().getChunkNow(adj.getX() >> 4, adj.getZ() >> 4) != null
                     && server.getBlockState(adj).getBlock() instanceof MatterCableBlock
                     && CableOwners.isSideBlocked(server, adj, dir.getOpposite())) continue;
-            neighbors.add(adj);
+            neighbors.add(new DimPos(server.dimension(), adj));
         }
         if (be instanceof MachinePortBlockEntity port) {
             var controller = port.controller(null);
-            if (controller != null) neighbors.add(controller.getBlockPos());
+            if (controller != null) neighbors.add(new DimPos(server.dimension(), controller.getBlockPos()));
         } else if (be instanceof EntangledLinkBlockEntity) {
-            EntangledLinks.linkedPeerForPlayer(server, pos, player).ifPresent(neighbors::add);
+            EntangledLinks.linkedPeerForPlayer(server, pos, player).ifPresent(peer -> neighbors.add(new DimPos(server.dimension(), peer)));
+        } else if (be instanceof DimensionalEntangledLinkBlockEntity link) {
+            EntangledLinks.linkedDimensionalPeerForPlayer(server, link, player).ifPresent(neighbors::add);
         }
         return neighbors;
     }
@@ -255,7 +260,7 @@ public final class SecurityCardInteractions {
     }
 
     private static boolean canAccess(BlockEntity be, Player player) {
-        if (be instanceof MachineBlockEntity machine) return machine.canAccess(player) && machine.stillValid(player);
+        if (be instanceof MachineBlockEntity machine) return machine.networkLive() && machine.canAccess(player);
         if (be instanceof EnergyCubeBlockEntity cube) return cube.canAccess(player) && !cube.locked();
         if (be instanceof CellTransferStationBlockEntity station) return station.canAccess(player) && !station.locked();
         if (be instanceof WirelessAccessPointBlockEntity ap) return ap.canAccess(player);

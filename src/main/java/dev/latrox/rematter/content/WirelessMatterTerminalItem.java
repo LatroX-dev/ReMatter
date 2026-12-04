@@ -23,6 +23,7 @@ public final class WirelessMatterTerminalItem extends Item {
     public static final int MAX_CHARGE_RATE = 4_000;
     public static final int OPEN_COST = 40;
     public static final int SESSION_INTERVAL_COST = 10;
+    static final int SESSION_INTERVAL_TICKS = 5;
     public static final int MAX_RANGE = 128;
 
     public WirelessMatterTerminalItem(Properties properties) {

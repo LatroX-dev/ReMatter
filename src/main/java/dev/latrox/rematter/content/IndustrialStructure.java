@@ -2,6 +2,7 @@ package dev.latrox.rematter.content;
 
 import java.lang.ref.WeakReference;
 import java.util.*;
+import dev.latrox.rematter.network.StructureHintPayload;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -149,6 +150,7 @@ public final class IndustrialStructure {
         private long rawTick = Long.MIN_VALUE, rawEpoch;
         private @Nullable Settled settled;
         private long settledTick = Long.MIN_VALUE, settledEpoch;
+        private @Nullable ConstructionObservation construction;
     }
     /** A shell after the port rule, valid while its neighbourhood and every neighbour's shell and stake are unchanged. */
     private record Settled(Formation raw, Stamp area, Claimant self, List<Neighbor> neighbors, Formation result) {
@@ -164,6 +166,20 @@ public final class IndustrialStructure {
         }
     }
     private record Neighbor(WeakReference<MachineBlockEntity> machine, Formation raw, Claimant claimant) {}
+    private record NearbyShell(WeakReference<MachineBlockEntity> controller, Formation shell, @Nullable ProtectionClaim claim) {
+        boolean current() {
+            var other = controller.get();
+            return other != null && inspect(other) == shell && Objects.equals(other.industrialProtectionClaim(), claim);
+        }
+    }
+    private record ConstructionInputs(Formation shell, @Nullable IndustrialBlueprint custom, @Nullable ProtectionClaim claim,
+                                      boolean liftableFloor, boolean liftDestinationClear) {}
+    private record ConstructionObservation(ConstructionInputs inputs, Stamp area, List<NearbyShell> neighbors, ConstructionView view) {
+        boolean current(ServerLevel level, ConstructionInputs next) {
+            return inputs.equals(next) && area.matches(level) && neighbors.stream().allMatch(NearbyShell::current);
+        }
+    }
+    record ConstructionView(IndustrialBlueprint blueprint, List<IndustrialBlueprint.PartRequirement> bill, StructureHintPayload hint) {}
     /** One controller's stake in port positions: the ports of its formed shell and its retained protection claim. */
     record Claimant(BlockPos controller, @Nullable UUID owner, Set<BlockPos> ports, @Nullable ProtectionClaim claim) {
         Claimant { ports = Set.copyOf(ports); }
@@ -633,18 +649,33 @@ public final class IndustrialStructure {
     public static Optional<IndustrialBlueprint> inferPartialBlueprint(MachineBlockEntity machine) {
         if (!live(machine)) return Optional.empty();
         var level = (ServerLevel) machine.getLevel();
+        return inferPartial(machine, level, nearbyShells(level, machine, reach(machine).expand(MAX_SIZE - 1)));
+    }
+
+    private static List<NearbyShell> nearbyShells(ServerLevel level, MachineBlockEntity machine, Bounds area) {
+        var neighbors = new ArrayList<NearbyShell>();
+        for (var other : candidates(level, area)) if (other != machine)
+            neighbors.add(new NearbyShell(new WeakReference<>(other), inspect(other), other.industrialProtectionClaim()));
+        return List.copyOf(neighbors);
+    }
+
+    private static Optional<IndustrialBlueprint> inferPartial(MachineBlockEntity machine, ServerLevel level, List<NearbyShell> neighbors) {
+        var occupied = new ArrayList<Bounds>();
+        for (var neighbor : neighbors) {
+            var other = neighbor.controller().get();
+            if (other == null) continue;
+            if (neighbor.shell().formed()) occupied.add(bounds(other, neighbor.shell().shape()));
+            var claim = neighbor.claim();
+            if (claim != null) occupied.add(bounds(other.getBlockPos(), claim.facing(), claim.shape()));
+        }
         var facing = machine.getBlockState().getValue(MachineBlock.FACING);
         var origin = machine.getBlockPos();
-        Materials blocks = (x, y, depth) -> {
+        return IndustrialBlueprint.inferPartial(machine.kind(), (x, y, depth) -> {
             var pos = worldPosition(origin, facing, new Cell(x, y, depth, Role.INTERIOR, null));
-            if (!pos.equals(origin)) {
-                for (var other : controllersUsing(level, pos)) {
-                    if (other != machine) return Material.OTHER;
-                }
-            }
+            if (!level.hasChunkAt(pos)) return Material.UNLOADED;
+            if (!pos.equals(origin)) for (var box : occupied) if (box.contains(pos)) return Material.OTHER;
             return material(level, machine, pos);
-        };
-        return IndustrialBlueprint.inferPartial(machine.kind(), blocks);
+        });
     }
     public static List<IndustrialBlueprint.PartRequirement> blueprintBom(MachineBlockEntity machine, IndustrialBlueprint blueprint) {
         if (!live(machine)) return blueprint.billOfMaterials(List.of());
@@ -654,37 +685,63 @@ public final class IndustrialStructure {
         Materials blocks = IndustrialAutoBuilder.plannedMaterials(level, machine, buildOrigin, lifting);
         return blueprint.billOfMaterials(blueprint.collectAllMismatches(blocks));
     }
-    public static dev.latrox.rematter.network.StructureHintPayload hintFor(int containerId, MachineBlockEntity machine) {
-        if (!live(machine)) return dev.latrox.rematter.network.StructureHintPayload.EMPTY;
-        boolean showOverlay = machine.structurePreviewEnabled();
-        var level = (ServerLevel) machine.getLevel();
-        boolean lifting = IndustrialAutoBuilder.shouldLiftFromGround(level, machine);
-        boolean hasPartial = !machine.hasCustomBlueprint() && !lifting && !inspect(machine).formed()
-                && inferPartialBlueprint(machine).isPresent();
-        if (machine.hasCustomBlueprint() || lifting || hasPartial) {
+    /** A single server observation supplies both the menu's missing parts and its complete material bill. */
+    static ConstructionView constructionView(MachineBlockEntity machine) {
+        if (!live(machine)) {
             var blueprint = machine.industrialBlueprint();
-            var facing = machine.getBlockState().getValue(MachineBlock.FACING);
-            BlockPos buildOrigin = lifting ? machine.getBlockPos().above() : machine.getBlockPos();
-            Materials blocks = IndustrialAutoBuilder.plannedMaterials(level, machine, buildOrigin, lifting);
-            var local = blueprint.collectMismatches(blocks);
-            if (local.isEmpty()) {
-                return new dev.latrox.rematter.network.StructureHintPayload(
-                        containerId, BlockPos.ZERO, "", "", List.of(), false, BlockPos.ZERO, BlockPos.ZERO, false);
-            }
-            var entries = new ArrayList<dev.latrox.rematter.network.StructureHintPayload.Entry>(local.size());
-            for (var entry : local) {
-                entries.add(new dev.latrox.rematter.network.StructureHintPayload.Entry(
-                        worldPosition(buildOrigin, facing, entry.cell()),
-                        expectedBlockKey(machine.kind(), entry.expected()),
-                        entry.orientation()));
-            }
-            var primary = entries.getFirst();
-            var box = bounds(buildOrigin, facing, blueprint.shape());
-            return new dev.latrox.rematter.network.StructureHintPayload(
-                    containerId, primary.position(), primary.expected(), primary.orientation(), entries,
-                    true, new BlockPos(box.minX, box.minY, box.minZ), new BlockPos(box.maxX, box.maxY, box.maxZ), showOverlay);
+            return new ConstructionView(blueprint, blueprint.billOfMaterials(List.of()), StructureHintPayload.EMPTY);
         }
-        return dev.latrox.rematter.network.StructureHintPayload.fromFormation(containerId, inspect(machine), showOverlay);
+        var level = (ServerLevel) machine.getLevel();
+        var shell = inspect(machine);
+        var custom = machine.customIndustrialBlueprint();
+        boolean floor = !shell.formed() && IndustrialAutoBuilder.hasLiftableFloor(level, machine);
+        boolean liftDestinationClear = floor && IndustrialAutoBuilder.clearForPlacement(level.getBlockState(machine.getBlockPos().above()));
+        var inputs = new ConstructionInputs(shell, custom, machine.industrialProtectionClaim(), floor, liftDestinationClear);
+        var seen = OBSERVATIONS.get(machine);
+        if (seen.construction != null && seen.construction.current(level, inputs)) return seen.construction.view();
+
+        // Partial inference excludes occupied cells. A neighbor's formation can change beyond our own chunk footprint.
+        boolean infer = !shell.formed() && (custom == null || floor);
+        var footprint = reach(machine);
+        var area = infer ? footprint.expand(MAX_SIZE - 1) : footprint;
+        var observed = stamp(level, area);
+        var neighbors = infer ? nearbyShells(level, machine, area) : List.<NearbyShell>of();
+        var partial = infer ? inferPartial(machine, level, neighbors) : Optional.<IndustrialBlueprint>empty();
+        var facing = machine.getBlockState().getValue(MachineBlock.FACING);
+        var origin = machine.getBlockPos();
+        var blueprint = custom != null ? custom : MachineStructureLink.observedBlueprint(machine.kind(), shell, inputs.claim(), () -> partial);
+        boolean lifting = floor && partial.isEmpty();
+        var buildOrigin = lifting ? origin.above() : origin;
+        var blocks = IndustrialAutoBuilder.plannedMaterials(level, machine, buildOrigin, lifting);
+        var missing = blueprint.collectAllMismatches(blocks);
+        var hint = custom != null || lifting || partial.isPresent()
+                ? plannedHint(level, machine.kind(), buildOrigin, facing, blueprint, missing)
+                : StructureHintPayload.fromFormation(0, level.dimension().identifier(), shell, true);
+        var view = new ConstructionView(blueprint, blueprint.billOfMaterials(missing), hint);
+        var observation = new ConstructionObservation(inputs, observed, neighbors, view);
+        if (observation.current(level, inputs)) seen.construction = observation;
+        return view;
+    }
+
+    private static StructureHintPayload plannedHint(ServerLevel level, MachineKind kind, BlockPos origin, Direction facing,
+            IndustrialBlueprint blueprint, List<LocalMismatch> missing) {
+        var dimension = level.dimension().identifier();
+        if (missing.isEmpty()) return new StructureHintPayload(0, dimension, BlockPos.ZERO, "", "", List.of(), false, BlockPos.ZERO, BlockPos.ZERO, false);
+        var entries = missing.stream().limit(MAX_HINTS).map(entry -> new StructureHintPayload.Entry(
+                worldPosition(origin, facing, entry.cell()), expectedBlockKey(kind, entry.expected()), entry.orientation())).toList();
+        var first = entries.getFirst();
+        var box = bounds(origin, facing, blueprint.shape());
+        return new StructureHintPayload(0, dimension, first.position(), first.expected(), first.orientation(), entries,
+                true, new BlockPos(box.minX, box.minY, box.minZ), new BlockPos(box.maxX, box.maxY, box.maxZ), true);
+    }
+
+    public static StructureHintPayload hintFor(int containerId, MachineBlockEntity machine) {
+        if (!live(machine)) return StructureHintPayload.EMPTY;
+        var hint = constructionView(machine).hint();
+        boolean overlay = hint.present() && machine.structurePreviewEnabled();
+        if (hint.containerId() == containerId && hint.showOverlay() == overlay) return hint;
+        return new StructureHintPayload(containerId, hint.dimension(), hint.position(), hint.expected(), hint.orientation(),
+                hint.entries(), hint.hasBounds(), hint.minBounds(), hint.maxBounds(), overlay);
     }
     private static Formation scan(ServerLevel level,MachineBlockEntity machine) {
         var facing=machine.getBlockState().getValue(MachineBlock.FACING);
@@ -730,7 +787,11 @@ public final class IndustrialStructure {
                 modules.add(new Module(pos,IndustrialModuleKind.valueOf(module.material.name()),module.x,module.y,module.depth));
             }
         }
-        return new Formation(true,shape,ports,modules,inspection.modules,"ready");
+        var formation = new Formation(true,shape,ports,modules,inspection.modules,"ready");
+        var footprint = bounds(machine, shape);
+        formation.minBounds = new BlockPos(footprint.minX, footprint.minY, footprint.minZ);
+        formation.maxBounds = new BlockPos(footprint.maxX, footprint.maxY, footprint.maxZ);
+        return formation;
     }
     static Material materialAt(ServerLevel level, MachineBlockEntity machine, BlockPos pos) {
         return material(level, machine, pos);

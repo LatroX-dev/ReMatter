@@ -2,6 +2,9 @@ package dev.latrox.rematter.content;
 
 import dev.latrox.rematter.chemistry.MatterInventory;
 import dev.latrox.rematter.chemistry.MatterNetworkInventory;
+import dev.latrox.rematter.chemistry.Phase;
+import dev.latrox.rematter.chemistry.ReservedSubstances;
+import dev.latrox.rematter.chemistry.SubstanceKey;
 import dev.latrox.rematter.primal.DimensionalEntangledLinkBlock;
 import dev.latrox.rematter.primal.DimensionalEntangledLinkBlockEntity;
 import dev.latrox.rematter.primal.EntangledLinkBlock;
@@ -17,6 +20,7 @@ import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -65,9 +69,13 @@ final class MachineMatterNetwork {
     private final int cellCount;
     private final boolean hasThrottlingRelays;
     private final List<MachineBlockEntity> stores;
+    private final List<MachineBlockEntity> primalSources;
+    private final List<MachineBlockEntity> primalDestinations;
+    private final Map<MatterInventory, MachineBlockEntity> cellHosts = new IdentityHashMap<>();
     private final @Nullable MatterNetworkInventory inventory;
-    private final @Nullable Set<MachineBlockEntity> perspectiveMachines;
+    private final @Nullable Set<BlockEntity> perspectiveMembers;
     private final Map<MachineBlockEntity, RelayMemberPolicy> storePolicies;
+    private final long trustEpoch = ChunkRevisions.trustEpoch();
     private long checkedTick = Long.MIN_VALUE, checkedEpoch, rereadTick = Long.MIN_VALUE;
 
     record ChunkStamp(ServerLevel level, ChunkRevisions.Stamp stamp) {
@@ -177,7 +185,7 @@ final class MachineMatterNetwork {
     MachineMatterNetwork(UUID owner, SecurityMode originMode, List<Node> nodes, Set<Edge> edges, List<ChunkStamp> chunks,
                          String status, int storageCount, List<MachineBlockEntity> stores,
                          @Nullable MatterNetworkInventory inventory,
-                         @Nullable Set<MachineBlockEntity> perspectiveMachines,
+                         @Nullable Set<BlockEntity> perspectiveMembers,
                          Map<MachineBlockEntity, RelayMemberPolicy> storePolicies) {
         this.owner = owner;
         this.originMode = Objects.requireNonNull(originMode);
@@ -207,14 +215,32 @@ final class MachineMatterNetwork {
         }
         this.hasThrottlingRelays = throttled;
         this.stores = List.copyOf(stores);
+        for (var node : endpoints) {
+            if (node.entity instanceof MachineBlockEntity machine) {
+                for (var cell : node.inventories) cellHosts.put(cell, machine);
+            }
+        }
         this.inventory = inventory;
-        this.perspectiveMachines = perspectiveMachines;
+        this.perspectiveMembers = perspectiveMembers;
         this.storePolicies = storePolicies;
+        // Primal-only Drives also participate, even when they have no ordinary inventory in stores.
+        var drives = machines.stream().filter(machine -> machine.kind() == MachineKind.DRIVE).toList();
+        primalSources = drives.stream().filter(drive -> policyFor(drive).canWithdrawPrimal()).toList();
+        primalDestinations = drives.stream().filter(drive -> policyFor(drive).canDepositPrimal()).toList();
     }
 
-    /** True when {@code machine} sits in the same unrestricted relay zone as this network's scan origin. */
-    boolean sharesPerspective(MachineBlockEntity machine) {
-        return perspectiveMachines == null || perspectiveMachines.contains(machine);
+    private boolean sharesPerspective(BlockEntity origin) {
+        return members.contains(origin) && (perspectiveMembers == null || perspectiveMembers.contains(origin));
+    }
+
+    private void shareWithEndpoints() {
+        // An incomplete exploration can report a different boundary from each endpoint.
+        if (!managementAvailable()) return;
+        for (var node : endpoints) {
+            if (node.entity instanceof MachineBlockEntity machine && current(machine, false)) machine.cacheNetwork(this);
+            else if (node.entity instanceof WirelessAccessPointBlockEntity ap && current(ap, false)) ap.cacheNetwork(this);
+            else if (node.entity instanceof MatterLevelEmitterBlockEntity emitter && current(emitter, false)) emitter.cacheNetwork(this);
+        }
     }
 
     private RelayMemberPolicy policyFor(MachineBlockEntity store) {
@@ -231,6 +257,13 @@ final class MachineMatterNetwork {
     boolean ready() { return status.equals("ready") && inventory != null; }
     @Nullable MatterNetworkInventory inventory() { return inventory; }
     void markChanged() { stores.forEach(MachineBlockEntity::setChanged); }
+    void markChanged(List<MatterNetworkInventory.MemberActivity> changes) {
+        var touched = new HashSet<MachineBlockEntity>();
+        for (var move : changes) {
+            var host = cellHosts.get(move.inventory());
+            if (host != null && touched.add(host)) host.setChanged();
+        }
+    }
     boolean hasCables() { return !cablePositions.isEmpty(); }
 
     private static @Nullable DimPos machineKey(MachineBlockEntity machine) {
@@ -432,69 +465,54 @@ final class MachineMatterNetwork {
     }
 
     List<MachineBlockEntity> checkpointStores() { return stores; }
+    long reserveStock(MachineSnapshot.StockKey key) {
+        if ("solid".equals(key.phase()) && ReservedSubstances.PRIMAL_MATTER.toString().equals(key.id())) {
+            // A drive holding only Primal Cells has no ordinary matter inventory.
+            return primalStorageReadable() ? primalAmount() : -1;
+        }
+        if (!ready()) return -1;
+        return inventory.amount(SubstanceKey.of(key.id(), Phase.valueOf(key.phase().toUpperCase(Locale.ROOT))));
+    }
+
+    boolean primalStorageReadable() { return managementAvailable() && !"unknown_schema".equals(status); }
+
     long primalAmount() {
         long sum = 0;
-        for (var machine : machines) {
-            if (machine.kind() == MachineKind.DRIVE && policyFor(machine).canWithdrawPrimal()) {
-                sum = Math.addExact(sum, machine.drivePrimalAmount());
-            }
-        }
+        for (var drive : primalSources) sum = Math.addExact(sum, drive.drivePrimalAmount());
         return sum;
     }
     long primalCapacity() {
         long sum = 0;
-        for (var machine : machines) {
-            if (machine.kind() == MachineKind.DRIVE && policyFor(machine).canWithdrawPrimal()) {
-                sum = Math.addExact(sum, machine.drivePrimalCapacity());
-            }
-        }
+        for (var drive : primalSources) sum = Math.addExact(sum, drive.drivePrimalCapacity());
         return sum;
     }
     long primalDepositCapacity() {
         long sum = 0;
-        for (var machine : machines) {
-            if (machine.kind() == MachineKind.DRIVE && policyFor(machine).canDepositPrimal()) {
-                sum = Math.addExact(sum, machine.drivePrimalCapacity());
-            }
-        }
+        for (var drive : primalDestinations) sum = Math.addExact(sum, drive.drivePrimalCapacity());
         return sum;
     }
     long primalFreeSpace() {
         long sum = 0;
-        for (var machine : machines) {
-            if (machine.kind() == MachineKind.DRIVE && policyFor(machine).canDepositPrimal()) {
-                sum = Math.addExact(sum, machine.drivePrimalFreeSpace());
-            }
-        }
+        for (var drive : primalDestinations) sum = Math.addExact(sum, drive.drivePrimalFreeSpace());
         return sum;
     }
     long creditPrimal(MachineBlockEntity origin, long amount, net.neoforged.neoforge.transfer.transaction.TransactionContext tx) {
         if (amount <= 0 || !current(origin, true)) return 0;
         long remaining = amount;
-        for (var machine : machines) {
-            if (machine.kind() != MachineKind.DRIVE || remaining <= 0 || !policyFor(machine).canDepositPrimal()) continue;
-            long added = machine.creditDrivePrimal(remaining, tx);
-            if (added > 0) remaining -= added;
+        for (var drive : primalDestinations) {
+            remaining -= drive.creditDrivePrimal(remaining, tx);
+            if (remaining == 0) break;
         }
         return amount - remaining;
     }
     long debitPrimal(MachineBlockEntity origin, long amount, net.neoforged.neoforge.transfer.transaction.TransactionContext tx) {
         if (amount <= 0 || !current(origin, true)) return 0;
         long remaining = amount;
-        for (var machine : machines) {
-            if (machine.kind() != MachineKind.DRIVE || remaining <= 0 || !policyFor(machine).canWithdrawPrimal()) continue;
-            long taken = machine.debitDrivePrimal(remaining, tx);
-            if (taken > 0) remaining -= taken;
+        for (var drive : primalSources) {
+            remaining -= drive.debitDrivePrimal(remaining, tx);
+            if (remaining == 0) break;
         }
         return amount - remaining;
-    }
-    void markPrimalDrivesChanged() {
-        for (var machine : machines) {
-            if (machine.kind() == MachineKind.DRIVE) {
-                machine.setChanged();
-                machine.sendClientUpdateNow();
-            }
-        }
     }
     java.util.Optional<java.util.UUID> credit(MachineBlockEntity origin, java.util.UUID operation,
                                               dev.latrox.rematter.chemistry.SubstanceKey target, long amount,
@@ -628,27 +646,28 @@ final class MachineMatterNetwork {
     }
 
     boolean current(MachineBlockEntity origin, boolean deep) {
-        if (!members.contains(origin) || !origin.networkLive() || !Objects.equals(owner, origin.networkOwner())
+        if (!sharesPerspective(origin) || !origin.networkLive() || !Objects.equals(owner, origin.networkOwner())
                 || originMode != origin.securityMode()
                 || !(origin.getLevel() instanceof ServerLevel level)) return false;
         return checkLoadedNodes(level, deep);
     }
 
     boolean current(WirelessAccessPointBlockEntity origin, boolean deep) {
-        if (!members.contains(origin) || !origin.networkLive() || !Objects.equals(owner, origin.owner())
+        if (!sharesPerspective(origin) || !origin.networkLive() || !Objects.equals(owner, origin.owner())
                 || originMode != origin.securityMode()
                 || !(origin.getLevel() instanceof ServerLevel level)) return false;
         return checkLoadedNodes(level, deep);
     }
 
     boolean current(MatterLevelEmitterBlockEntity origin, boolean deep) {
-        if (!members.contains(origin) || !origin.networkLive() || !Objects.equals(owner, origin.owner())
+        if (!sharesPerspective(origin) || !origin.networkLive() || !Objects.equals(owner, origin.owner())
                 || originMode != origin.securityMode()
                 || !(origin.getLevel() instanceof ServerLevel level)) return false;
         return checkLoadedNodes(level, deep);
     }
 
     private boolean checkLoadedNodes(ServerLevel originLevel, boolean deep) {
+        if (trustEpoch != ChunkRevisions.trustEpoch()) return false;
         long tick = originLevel.getGameTime(), epoch = ChunkRevisions.epoch();
         if (checkedTick != tick || checkedEpoch != epoch) {
             for (int i = 0, n = chunks.size(); i < n; i++) {
@@ -693,6 +712,7 @@ final class MachineMatterNetwork {
         var network = new Scan(level.getServer(), owner, originMode).run(new DimPos(level.dimension(), originPos));
         network.checkedTick = network.rereadTick = level.getGameTime();
         network.checkedEpoch = ChunkRevisions.epoch();
+        network.shareWithEndpoints();
         return network;
     }
 
@@ -720,7 +740,7 @@ final class MachineMatterNetwork {
                 @Nullable MachineBlockEntity controller, @Nullable Direction outward,
                 String structure, String localStatus, List<MatterInventory> inventories,
                 dev.latrox.rematter.chemistry.VoidPolicy voidPolicy,
-                long expectedRevision, @Nullable DimPos expectedDimPeer) {
+                long expectedRevision, @Nullable DimPos expectedPeer) {
         Node { inventories = List.copyOf(inventories); Objects.requireNonNull(voidPolicy, "voidPolicy"); }
         Node(BlockPos position, Object block, int cableTier, @Nullable BlockEntity entity,
              @Nullable MachineBlockEntity controller, @Nullable Direction outward,
@@ -753,13 +773,15 @@ final class MachineMatterNetwork {
                         && MachineAccess.canLinkCable(level, owner, originMode, relay.owner(), relay.securityMode())
                         && expectedRevision == relay.stateRevision();
             } else if (entity instanceof EntangledLinkBlockEntity link) {
-                return MachineAccess.canLinkCable(level, owner, originMode, link.owner(), link.securityMode())
-                        && localStatus.equals(EntangledLinks.peer(level, position, owner, originMode).map(p -> Long.toString(p.asLong())).orElse(""));
+                return !link.isRemoved() && expectedRevision == link.stateRevision()
+                        && MachineAccess.canLinkCable(level, owner, originMode, link.owner(), link.securityMode())
+                        && Objects.equals(expectedPeer == null ? null : expectedPeer.pos(),
+                                EntangledLinks.peer(level, position, owner, originMode).orElse(null));
             } else if (entity instanceof DimensionalEntangledLinkBlockEntity dlink) {
                 return !dlink.isRemoved()
                         && dlink.stateRevision() == expectedRevision
                         && MachineAccess.canLinkCable(level, owner, originMode, dlink.owner(), dlink.securityMode())
-                        && Objects.equals(expectedDimPeer, EntangledLinks.dimensionalPeer(level, position, owner, originMode).orElse(null));
+                        && Objects.equals(expectedPeer, EntangledLinks.dimensionalPeer(level, position, owner, originMode).orElse(null));
             } else if (entity instanceof MachinePortBlockEntity port) {
                 return !port.isRemoved() && port.acceptsMatter() && port.controller(null) == controller && port.outward() == outward
                         && controller != null && MachineAccess.canConnect(level, owner, originMode, controller.networkOwner(), controller.securityMode());
@@ -851,7 +873,7 @@ final class MachineMatterNetwork {
                 }
             }
 
-            Set<MachineBlockEntity> perspectiveMachines = null;
+            Set<BlockEntity> perspectiveMembers = null;
             Map<MachineBlockEntity, RelayMemberPolicy> storePolicies = Map.of();
             if (!constrainedRelays.isEmpty() && originPos != null) {
                 var fullAdj = new HashMap<DimPos, List<DimPos>>();
@@ -898,13 +920,13 @@ final class MachineMatterNetwork {
                 }
                 if (originZone != null) {
                     var zoneGraph = new ZoneGraph(zoneAdj, nextZone[0]);
-                    var sameZone = Collections.newSetFromMap(new IdentityHashMap<MachineBlockEntity, Boolean>());
+                    var sameZone = Collections.newSetFromMap(new IdentityHashMap<BlockEntity, Boolean>());
                     for (var node : nodes) {
-                        if (node.entity instanceof MachineBlockEntity m && originZone.equals(zoneOf.get(node.key))) {
-                            sameZone.add(m);
+                        if (node.entity != null && originZone.equals(zoneOf.get(node.key))) {
+                            sameZone.add(node.entity);
                         }
                     }
-                    perspectiveMachines = sameZone;
+                    perspectiveMembers = sameZone;
                     var policies = new IdentityHashMap<MachineBlockEntity, RelayMemberPolicy>();
                     for (var sNode : storageNodes) {
                         var store = (MachineBlockEntity) sNode.entity;
@@ -950,7 +972,7 @@ final class MachineMatterNetwork {
             }
             List<MachineBlockEntity> exposedStores = stores.size() <= MAX_STORAGES ? stores : List.of();
             return new MachineMatterNetwork(owner, originMode, nodes, edges, new ArrayList<>(chunks.values()), diagnostic,
-                    Math.min(MAX_STORAGES, storageNodes.size()), exposedStores, inventory, perspectiveMachines, storePolicies);
+                    Math.min(MAX_STORAGES, storageNodes.size()), exposedStores, inventory, perspectiveMembers, storePolicies);
         }
 
         private @Nullable Node read(DimPos key) {
@@ -992,9 +1014,10 @@ final class MachineMatterNetwork {
                 result = new Node(level, key, position, state.getBlock(), -1, relay, null, null, "", relay.revisionToken(), List.of(), noVoid, relay.stateRevision(), null);
             } else if (entity instanceof EntangledLinkBlockEntity link
                     && MachineAccess.canLinkCable(level, owner, originMode, link.owner(), link.securityMode())) {
-                String peer = EntangledLinks.peer(level, position, owner, originMode).map(p -> Long.toString(p.asLong())).orElse("");
-                result = new Node(level, key, position, state.getBlock(), -1, link, null, null, "",
-                        peer + "#" + link.packedPortModes() + ":" + (link.redstoneAllows() ? 1 : 0), List.of(), noVoid, 0L, null);
+                DimPos peer = EntangledLinks.peer(level, position, owner, originMode)
+                        .map(pos -> new DimPos(level.dimension(), pos)).orElse(null);
+                result = new Node(level, key, position, state.getBlock(), -1, link, null, null, "", "",
+                        List.of(), noVoid, link.stateRevision(), peer);
             } else if (entity instanceof DimensionalEntangledLinkBlockEntity dlink
                     && !dlink.isRemoved()
                     && MachineAccess.canLinkCable(level, owner, originMode, dlink.owner(), dlink.securityMode())) {
@@ -1019,7 +1042,7 @@ final class MachineMatterNetwork {
                 for (Direction d : Direction.values()) {
                     if (link.allowsMatter(d)) result.add(new DimPos(dim, node.position.relative(d)));
                 }
-                EntangledLinks.peer(node.level, node.position, owner, originMode).ifPresent(p -> result.add(new DimPos(dim, p)));
+                if (node.expectedPeer != null) result.add(node.expectedPeer);
                 return result;
             }
             if (node.entity instanceof DimensionalEntangledLinkBlockEntity dlink) {
@@ -1027,7 +1050,7 @@ final class MachineMatterNetwork {
                 for (Direction d : Direction.values()) {
                     if (dlink.allowsMatter(d)) result.add(new DimPos(dim, node.position.relative(d)));
                 }
-                if (node.expectedDimPeer != null) result.add(node.expectedDimPeer);
+                if (node.expectedPeer != null) result.add(node.expectedPeer);
                 return result;
             }
             if (node.entity instanceof MachinePortBlockEntity) {
@@ -1069,7 +1092,7 @@ final class MachineMatterNetwork {
                     }
                     return false;
                 }
-                return target.expectedDimPeer != null && target.expectedDimPeer.equals(source.key);
+                return target.expectedPeer != null && target.expectedPeer.equals(source.key);
             }
             if (target.level != source.level) return false;
             if (target.entity instanceof EntangledLinkBlockEntity link) {
@@ -1081,7 +1104,7 @@ final class MachineMatterNetwork {
                     }
                     return false;
                 }
-                return EntangledLinks.peer(target.level, target.position, owner, originMode).filter(source.position::equals).isPresent();
+                return source.key.equals(target.expectedPeer);
             }
             if (target.entity instanceof MachinePortBlockEntity)
                 return source.position.equals(target.controller.getBlockPos()) || source.position.equals(target.position.relative(target.outward));

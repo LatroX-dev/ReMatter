@@ -435,6 +435,9 @@ public final class DimensionalEntangledLinkBlockEntity extends BlockEntity imple
 
     @Override protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
+        bumpRevision();
+        lastRedstoneAllowed = true;
+        if (level instanceof ServerLevel server) ChunkRevisions.touchLoaded(server, worldPosition);
         items.clear();
         owner = null;
         pair = null;
@@ -465,7 +468,7 @@ public final class DimensionalEntangledLinkBlockEntity extends BlockEntity imple
             peerDimension = null;
             peerPos = null;
         }
-        bumpRevision();
+        lastRedstoneAllowed = redstoneAllows();
     }
 
     @Override public Component getDisplayName() {

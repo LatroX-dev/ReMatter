@@ -10,9 +10,10 @@ import dev.latrox.rematter.automation.OrderLedger;
 import dev.latrox.rematter.automation.OrderLedgerCodec;
 import dev.latrox.rematter.automation.StaleOrders;
 import dev.latrox.rematter.chemistry.SubstanceKey;
+import dev.latrox.rematter.research.ResearchService;
 import java.util.ArrayList;
-import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -44,8 +45,17 @@ public final class MachineAutomationHost implements AutomationPort {
     private @Nullable AutomationAdapter adapter;
     private Object chemistryIdentity, recipeIdentity;
     private Map<String,Recipe> catalogue = Map.of();
-    private Map<String,Recipe> eligibleCatalogue = Map.of();
-    private Set<MachineKind> eligibleWorkerKinds = Set.of();
+    private List<Recipe> sortedRecipes = List.of();
+    private List<String> requiredAdvancements = List.of();
+    private record WorkerEquipment(MachineKind kind, int tier, String catalyst, IndustrialPerformance hardware) {
+        static WorkerEquipment of(MachineBlockEntity worker) {
+            var hardware = IndustrialStructure.isIndustrial(worker.kind())
+                    ? IndustrialStructure.inspect(worker).performance() : IndustrialPerformance.EMPTY;
+            return new WorkerEquipment(worker.kind(), worker.crystallizationTier(), worker.installedCatalystId(), hardware);
+        }
+    }
+    private record OfferInputs(Set<WorkerEquipment> equipment, Set<String> advancements, ResearchService.RecipeKnowledge knowledge) {}
+    private @Nullable OfferInputs previousOffer;
     private List<Recipe> eligibleRecipes = List.of();
     private final Map<UUID,MachineBlockEntity> assigned = new HashMap<>();
     private final Map<UUID,Long> completedAt = new HashMap<>();
@@ -196,7 +206,7 @@ public final class MachineAutomationHost implements AutomationPort {
             if(adapter!=null)adapter.tick();
             if(adapter==null||!adapter.connected()) {releaseAll();return;}
             for(var worker:network.workers()) {
-                if(!worker.acceptsNetworkWork()||!worker.networkOrderFree()||assigned.containsValue(worker)
+                if(!worker.ownedBy(ownerId())||!worker.acceptsNetworkWork()||!worker.networkOrderFree()||assigned.containsValue(worker)
                         ||shouldYieldWorker(worker,network))continue;
                 for(var order:ledger.snapshot().orders()) {
                     Recipe current=catalogue.get(order.recipe().id());
@@ -222,7 +232,7 @@ public final class MachineAutomationHost implements AutomationPort {
         return false;
     }
     private boolean hasReadyOrderFor(MachineBlockEntity worker) {
-        if(!active()||adapter==null||!adapter.connected())return false;
+        if(!worker.ownedBy(ownerId())||!active()||adapter==null||!adapter.connected())return false;
         refreshCatalogue();
         for(var order:ledger.snapshot().orders()) {
             var current=catalogue.get(order.recipe().id());
@@ -235,7 +245,7 @@ public final class MachineAutomationHost implements AutomationPort {
         for(var entry:new ArrayList<>(assigned.entrySet())) {
             var order=ledger.order(entry.getKey()).orElse(null);var worker=entry.getValue();
             if(order==null||order.remainingBatches()==0||!Objects.equals(order.workerId(),worker.networkWorkerId())
-                    ||!worker.acceptsNetworkWork()||!worker.hasNetworkOrder(this,entry.getKey())
+                    ||!worker.ownedBy(ownerId())||!worker.acceptsNetworkWork()||!worker.hasNetworkOrder(this,entry.getKey())
                     ||!network.workers().contains(worker)||!Objects.equals(catalogue.get(order.recipe().id()),order.recipe())) release(entry.getKey(),worker);
         }
     }
@@ -273,22 +283,42 @@ public final class MachineAutomationHost implements AutomationPort {
         if(chemistryIdentity==chemistry&&recipeIdentity==recipes)return;
         var next=new LinkedHashMap<String,Recipe>();
         try {
-            for(var recipe:MachineAutomationRecipes.catalogue(level))next.put(recipe.id(),recipe);
+            sortedRecipes=MachineAutomationRecipes.catalogue(level);
+            requiredAdvancements=sortedRecipes.stream().map(Recipe::requiresAdvancement).filter(id->!id.isEmpty()).distinct().toList();
+            for(var recipe:sortedRecipes)next.put(recipe.id(),recipe);
             catalogue=Map.copyOf(next);catalogueInvalid=false;
-        } catch (IllegalArgumentException | ArithmeticException invalid) { catalogue=Map.of();catalogueInvalid=true; }
+        } catch (IllegalArgumentException | ArithmeticException invalid) {
+            sortedRecipes=List.of();requiredAdvancements=List.of();catalogue=Map.of();catalogueInvalid=true;
+        }
+        previousOffer=null;
         chemistryIdentity=chemistry;recipeIdentity=recipes;
     }
     @Override public List<Recipe> recipes() {
-        if(!active())return List.of();refreshCatalogue();
-        var kinds=EnumSet.noneOf(MachineKind.class);
-        for(var worker:machine.matterNetwork(false).workers())if(worker.networkJobs())kinds.add(worker.kind());
-        if(eligibleCatalogue!=catalogue||!eligibleWorkerKinds.equals(kinds)) {
-            eligibleRecipes=catalogue.values().stream().filter(recipe->kinds.stream()
-                    .anyMatch(kind->MachineAutomationRecipes.supports(kind,recipe)))
-                    .sorted(java.util.Comparator.comparing(Recipe::id)).toList();
-            eligibleCatalogue=catalogue;eligibleWorkerKinds=Set.copyOf(kinds);
+        if (!active() || !(machine.getLevel() instanceof ServerLevel level)) return List.of();
+        refreshCatalogue();
+        var workers = new HashMap<WorkerEquipment, MachineBlockEntity>();
+        for (var worker : offeringWorkers()) workers.putIfAbsent(WorkerEquipment.of(worker), worker);
+        if (workers.isEmpty() || sortedRecipes.isEmpty()) return List.of();
+        var granted = new HashSet<String>();
+        for (var advancement : requiredAdvancements) if (machine.progressAllows(advancement)) granted.add(advancement);
+        var knowledge = ResearchService.recipeKnowledge(level.getServer(), ownerId());
+        var inputs = new OfferInputs(Set.copyOf(workers.keySet()), Set.copyOf(granted), knowledge);
+        if (!inputs.equals(previousOffer)) {
+            eligibleRecipes = sortedRecipes.stream()
+                    .filter(recipe -> recipe.requiresAdvancement().isEmpty() || granted.contains(recipe.requiresAdvancement()))
+                    .filter(recipe -> workers.values().stream().anyMatch(worker -> MachineAutomationRecipes.supports(worker, recipe, knowledge)))
+                    .collect(java.util.stream.Collectors.toUnmodifiableList());
+            previousOffer = inputs;
         }
-        return eligibleRecipes.stream().filter(recipe->machine.progressAllows(recipe.requiresAdvancement())).toList();
+        return eligibleRecipes;
+    }
+    private List<MachineBlockEntity> offeringWorkers() {
+        return machine.matterNetwork(false).workers().stream()
+                .filter(worker -> worker.ownedBy(ownerId()) && worker.acceptsNetworkWork()).toList();
+    }
+    private boolean canOffer(Recipe recipe, List<MachineBlockEntity> workers) {
+        return machine.progressAllows(recipe.requiresAdvancement())
+                && workers.stream().anyMatch(worker -> MachineAutomationRecipes.supports(worker, recipe));
     }
     void cancelRestricted(UUID orderId,MachineBlockEntity worker) {
         if(order(orderId,worker)==null)return;
@@ -297,8 +327,9 @@ public final class MachineAutomationHost implements AutomationPort {
     @Override public boolean busy() { return !active()||ledger.busy(); }
     @Override public boolean acceptTransferred(String recipeId,String revision,int batches,Map<Resource,Long> inputs,Action action) {
         if(!active()||Transaction.getCurrentOpenedTransaction()!=null)return false;
-        Recipe current=recipes().stream().filter(recipe->recipe.id().equals(recipeId)&&recipe.revision().equals(revision)).findFirst().orElse(null);
-        if(current==null)return false;
+        refreshCatalogue();
+        Recipe current = catalogue.get(recipeId);
+        if (current == null || !current.revision().equals(revision) || !canOffer(current, offeringWorkers())) return false;
         boolean accepted=ledger.accept(current,batches,inputs,action);
         if(accepted&&action==Action.EXECUTE)changed();return accepted;
     }

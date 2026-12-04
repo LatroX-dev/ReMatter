@@ -49,6 +49,31 @@ class ChemistryViewerTest {
         }
     }
 
+    @Test void environmentNotesUseTheShippedDimensionSkyAndProbeConditions() {
+        var registry = ShippedChemistry.standalone();
+        var entries = entries(registry);
+        for (var source : registry.environmentSources()) {
+            var category = source.deepExtraction() ? ChemistryViewer.Category.DEEP_EXTRACTION : ChemistryViewer.Category.AIR_SEPARATION;
+            var id = ChemistryViewer.recipeId(category, "source", Identifier.parse(source.id().toString()));
+            var entry = entries.stream().filter(recipe -> recipe.id().equals(id)).findFirst().orElseThrow();
+            var notes = entry.notes().stream().map(net.minecraft.network.chat.Component::getContents)
+                    .filter(net.minecraft.network.chat.contents.TranslatableContents.class::isInstance)
+                    .map(net.minecraft.network.chat.contents.TranslatableContents.class::cast).toList();
+            var dimensions = notes.stream().filter(n -> n.getKey().equals("gui.rematter.viewer.source_dimensions"))
+                    .findFirst().orElseThrow();
+            var expected = net.minecraft.network.chat.ComponentUtils.formatList(source.dimensions().stream().sorted().toList(),
+                    dimension -> net.minecraft.network.chat.Component.translatable("gui.rematter.viewer.dimension." + dimension.replace(':', '.')));
+            assertEquals(expected, dimensions.getArgs()[0], source.id().toString());
+            if (source.deepExtraction()) {
+                assertTrue(entry.notes().contains(dev.latrox.rematter.client.SubstanceNames.probeRequirement(source.probeBelow())));
+            }
+            assertEquals(!source.deepExtraction() && source.requiresOpenAir(),
+                    notes.stream().anyMatch(n -> n.getKey().equals("gui.rematter.viewer.source_open_sky")));
+            assertEquals(!source.deepExtraction() && !source.requiresOpenAir(),
+                    notes.stream().anyMatch(n -> n.getKey().equals("gui.rematter.viewer.source_no_sky")));
+        }
+    }
+
     @Test void recipeIdsAreStableUniqueAndSynthetic() {
         var first = entries(ShippedChemistry.standalone());
         var second = entries(ShippedChemistry.load(ShippedChemistry.MAIN_RESOURCES));

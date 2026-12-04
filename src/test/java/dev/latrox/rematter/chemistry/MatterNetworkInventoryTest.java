@@ -5,11 +5,49 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 import static dev.latrox.rematter.chemistry.BuiltinChemistry.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class MatterNetworkInventoryTest {
+    @Test void stockObservationReadsOnlyContributingCellsAndAlwaysChecksTheirLiveBinding() {
+        var bindingChecks = new AtomicInteger();
+        var firstMounted = new AtomicBoolean(true);
+        var cells = new ArrayList<MatterInventory>();
+        for (int i = 0; i < MatterNetworkInventory.MAX_MEMBERS; i++) {
+            boolean first = i == 0;
+            var cell = new MatterInventory(1_000, 4, key -> true, () -> {
+                bindingChecks.incrementAndGet();
+                return !first || firstMounted.get();
+            });
+            cell.insert(first ? COPPER : WATER, 20);
+            cells.add(cell);
+        }
+        var network = new MatterNetworkInventory(cells);
+        var observation = network.observeAmount(COPPER);
+        assertEquals(20, observation.amount());
+        bindingChecks.set(0);
+        for (int tick = 0; tick < 20; tick++) assertEquals(20, observation.amount());
+        assertEquals(20, bindingChecks.get(), "Only the copper Cell needs a live stock read each tick");
+
+        firstMounted.set(false);
+        assertEquals(0, observation.amount());
+        // Even a new observation built while a Cell is detached must see it when rebound.
+        var whileDetached = network.observeAmount(COPPER);
+        assertEquals(0, whileDetached.amount());
+        firstMounted.set(true);
+        assertEquals(20, whileDetached.amount());
+        assertEquals(20, observation.amount());
+
+        var last = cells.getLast();
+        assertEquals(30, last.insert(COPPER, 30));
+        assertEquals(50, observation.amount());
+        assertEquals(20, cells.getFirst().extract(COPPER, 20));
+        assertEquals(30, observation.amount());
+    }
+
     @Test void sixtyFourSixBayDrivesRemainFlatAndCommitAtTheBoundWithoutDuplicatingOwners() {
         var cells = new ArrayList<MatterInventory>();
         for (int index = 0; index < 384; index++) cells.add(cell(100, 2, COPPER, 100));

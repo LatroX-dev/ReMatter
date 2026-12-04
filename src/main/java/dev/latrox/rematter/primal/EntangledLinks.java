@@ -85,22 +85,31 @@ public final class EntangledLinks {
                 || local.pair() == null || local.peerDimension() == null || local.peerPos() == null) {
             return Optional.empty();
         }
-        if (local.peerDimension().equals(level.dimension()) && local.peerPos().equals(position)) {
+        var remote = reciprocalDimensionalPeer(level, local);
+        if (remote == null || !remote.redstoneAllows()
+                || !MachineAccess.canLinkCable(remote.getLevel(), requiredOwner, requiredMode, remote.owner(), remote.securityMode())
+                || !MachineAccess.canConnect(level, local.owner(), local.securityMode(), remote.owner(), remote.securityMode())) {
             return Optional.empty();
         }
-        ServerLevel targetLevel = level.getServer().getLevel(local.peerDimension());
-        if (targetLevel == null) return Optional.empty();
-        var remote = loadedDimensional(targetLevel, local.peerPos()).orElse(null);
-        if (remote == null
-                || !remote.redstoneAllows()
-                || !MachineAccess.canLinkCable(targetLevel, requiredOwner, requiredMode, remote.owner(), remote.securityMode())
-                || !MachineAccess.canConnect(level, local.owner(), local.securityMode(), remote.owner(), remote.securityMode())
-                || !local.pair().equals(remote.pair())
-                || !level.dimension().equals(remote.peerDimension())
-                || !position.equals(remote.peerPos())) {
-            return Optional.empty();
-        }
-        return Optional.of(new DimPos(targetLevel.dimension(), remote.getBlockPos()));
+        return Optional.of(new DimPos(local.peerDimension(), remote.getBlockPos()));
+    }
+
+    /** Security cards follow a loaded physical pair even when transport is paused, as for ordinary links. */
+    public static Optional<DimPos> linkedDimensionalPeerForPlayer(ServerLevel level, DimensionalEntangledLinkBlockEntity local, Player player) {
+        if (!local.canAccess(player)) return Optional.empty();
+        var remote = reciprocalDimensionalPeer(level, local);
+        return remote != null && remote.canAccess(player)
+                ? Optional.of(new DimPos(local.peerDimension(), remote.getBlockPos())) : Optional.empty();
+    }
+
+    private static @Nullable DimensionalEntangledLinkBlockEntity reciprocalDimensionalPeer(ServerLevel level, DimensionalEntangledLinkBlockEntity local) {
+        if (local.isRemoved() || local.getLevel() != level || local.pair() == null || local.peerDimension() == null || local.peerPos() == null
+                || local.peerDimension().equals(level.dimension()) && local.peerPos().equals(local.getBlockPos())) return null;
+        ServerLevel remoteLevel = level.getServer().getLevel(local.peerDimension());
+        if (remoteLevel == null) return null;
+        var remote = loadedDimensional(remoteLevel, local.peerPos()).orElse(null);
+        return remote != null && local.pair().equals(remote.pair()) && level.dimension().equals(remote.peerDimension())
+                && local.getBlockPos().equals(remote.peerPos()) ? remote : null;
     }
 
     public static Optional<BlockPos> linkedPeerForPlayer(ServerLevel level, BlockPos position, Player player) {

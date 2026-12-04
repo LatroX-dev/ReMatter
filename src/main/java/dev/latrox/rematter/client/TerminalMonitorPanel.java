@@ -12,6 +12,7 @@ import dev.latrox.rematter.content.MachineKind;
 import dev.latrox.rematter.content.MachineMenu;
 import dev.latrox.rematter.network.TerminalMonitorPayload;
 import dev.latrox.rematter.network.TerminalMonitorPayload.MonitorRow;
+import dev.latrox.rematter.network.TerminalMonitorPayload.Filter;
 import dev.latrox.rematter.network.TerminalMonitorPayload.RowKind;
 import java.util.ArrayList;
 import java.util.List;
@@ -25,6 +26,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -35,11 +37,8 @@ import org.jspecify.annotations.Nullable;
 final class TerminalMonitorPanel {
     private static final int VISIBLE_ROWS = 6;
 
-    private enum Filter {
-        ALL,
-        RATES,
-        RULES
-    }
+    // Adjacent windows overlap by enough rows to display a full viewport at every offset.
+    private static final int WINDOW_STRIDE = TerminalMonitorPayload.MAX_ROWS - VISIBLE_ROWS + 1;
 
     private final MachineMenu menu;
     private final Font font;
@@ -55,7 +54,7 @@ final class TerminalMonitorPanel {
 
     private Filter activeFilter = Filter.ALL;
     private boolean visible;
-    private List<MonitorRow> filteredRows = List.of();
+    private TerminalMonitorPayload.@Nullable Query lastQuery;
 
     TerminalMonitorPanel(
             MachineMenu menu,
@@ -118,6 +117,7 @@ final class TerminalMonitorPanel {
     }
 
     void setVisible(boolean value) {
+        if (!value) lastQuery = null;
         visible = value;
         for (AbstractWidget widget : widgets) {
             widget.visible = value;
@@ -135,22 +135,18 @@ final class TerminalMonitorPanel {
             filterButtons.get(i).setSelected(Filter.values()[i] == activeFilter);
         }
         TerminalMonitorPayload data = menu.terminalMonitor();
-        if (data.containerId() != menu.containerId) {
-            filteredRows = List.of();
-        } else {
-            filteredRows = data.rows().stream()
-                    .filter(row -> switch (activeFilter) {
-                        case ALL -> true;
-                        case RATES -> row.kind() == RowKind.RATE;
-                        case RULES -> row.kind() != RowKind.RATE;
-                    })
-                    .toList();
+        boolean matching = data.containerId() == menu.containerId && data.filter() == activeFilter;
+        scroll.setSize(matching ? data.totalRows() : 0);
+        int start = (scroll.offset() / WINDOW_STRIDE) * WINDOW_STRIDE;
+        var query = new TerminalMonitorPayload.Query(menu.containerId, activeFilter, start);
+        if (visible && !query.equals(lastQuery)) {
+            ClientPacketDistributor.sendToServer(query);
+            lastQuery = query;
         }
-        scroll.setSize(filteredRows.size());
         for (int i = 0; i < rowWidgets.size(); i++) {
             RowWidget widget = rowWidgets.get(i);
-            int idx = scroll.offset() + i;
-            MonitorRow entry = visible && idx < filteredRows.size() ? filteredRows.get(idx) : null;
+            int idx = scroll.offset() + i - data.firstRow();
+            MonitorRow entry = matching && idx >= 0 && idx < data.rows().size() ? data.rows().get(idx) : null;
             widget.show(entry);
             widget.visible = visible && entry != null;
             widget.active = visible && entry != null;
@@ -241,7 +237,7 @@ final class TerminalMonitorPanel {
             g.fill(relX + 4, relY + 30, relX + 4 + fill, relY + 33, machineAccent(MachineKind.TERMINAL));
         }
 
-        if (filteredRows.isEmpty()) {
+        if (d.containerId() == menu.containerId && d.filter() == activeFilter && d.totalRows() == 0) {
             ScreenChrome.text(g, font, tr("empty").getString(), relX + 4, relY + 72, width - 14, MUTED);
         }
     }

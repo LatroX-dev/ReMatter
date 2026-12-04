@@ -24,12 +24,11 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.ToLongFunction;
-import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -79,12 +78,15 @@ public final class TerminalJobCoordinator {
         boolean connectedTo(MachineBlockEntity candidate) {
             if (worker != candidate || !job.level.isLoaded(job.anchorPos)) return false;
             var network = resolveAnchorNetwork(job.level, job.anchorPos, job.owner);
-            return network != null && network.ready() && network.hasWorker(candidate);
+            return network != null && network.ready() && network.hasWorker(candidate)
+                    && job.mayOperateSource(job.source()) && job.canUse(candidate) && canRunStep(candidate, ReMatter.chemistry(), this);
         }
 
         void release() {
             if (worker != null) worker.releaseTerminalStep(this);
         }
+
+        boolean mayCancel(Player player) { return job.mayManage(player); }
 
         boolean cancelParentJob() {
             return TerminalJobCoordinator.cancel(job.level, job.owner, job.jobId);
@@ -96,6 +98,7 @@ public final class TerminalJobCoordinator {
         final ServerLevel level;
         final BlockPos anchorPos;
         final UUID owner;
+        final UUID requester;
         final TerminalBatchPlanner.TargetKind targetKind;
         final String targetId;
         final String phase;
@@ -107,7 +110,7 @@ public final class TerminalJobCoordinator {
                 int jobId,
                 ServerLevel level,
                 BlockPos anchorPos,
-                UUID owner,
+                UUID owner, UUID requester,
                 TerminalBatchPlanner.TargetKind targetKind,
                 String targetId,
                 String phase,
@@ -117,11 +120,45 @@ public final class TerminalJobCoordinator {
             this.level = level;
             this.anchorPos = anchorPos.immutable();
             this.owner = owner;
+            this.requester = requester;
             this.targetKind = targetKind;
             this.targetId = targetId;
             this.phase = phase;
             this.requestedBatches = requestedBatches;
             this.steps = plannedSteps.stream().map(step -> new StepRuntime(this, step)).toList();
+        }
+
+        @Nullable BlockEntity source() {
+            if (!level.isLoaded(anchorPos)) return null;
+            var be = level.getBlockEntity(anchorPos);
+            if (be instanceof MachineBlockEntity terminal && terminal.kind() == MachineKind.TERMINAL
+                    && owner.equals(terminal.networkOwner())) return terminal;
+            if (be instanceof WirelessAccessPointBlockEntity ap && owner.equals(ap.owner())) return ap;
+            return null;
+        }
+
+        boolean mayManage(Player viewer) {
+            if (!requester.equals(viewer.getUUID()) && !MachineAccess.canManage(owner, viewer)) return false;
+            var source = source();
+            return source instanceof MachineBlockEntity terminal && terminal.canAccess(viewer)
+                    || source instanceof WirelessAccessPointBlockEntity ap && ap.canAccess(viewer);
+        }
+
+        boolean visibleFrom(TerminalAnchor anchor, ServerPlayer viewer, boolean verifyRoute) {
+            if (!mayManage(viewer)) return false;
+            var source = source();
+            return (anchor instanceof TerminalAnchor.Wired wired && source == wired.terminal())
+                    || (anchor instanceof TerminalAnchor.Wireless wireless && source == wireless.accessPoint())
+                    || anchor.matterNetwork(verifyRoute).memberEntities().contains(source);
+        }
+
+        boolean canUse(MachineBlockEntity worker) {
+            return canUseDevice(level, requester, worker.networkOwner(), worker.securityMode());
+        }
+
+        boolean mayOperateSource(@Nullable BlockEntity source) {
+            return source instanceof MachineBlockEntity terminal && canUse(terminal)
+                    || source instanceof WirelessAccessPointBlockEntity ap && canUseDevice(level, requester, ap.owner(), ap.securityMode());
         }
 
         JobSummary summary() {
@@ -183,33 +220,41 @@ public final class TerminalJobCoordinator {
             inv.contents().forEach(stock::put);
         }
         Set<MachineKind> onlineKinds = EnumSet.noneOf(MachineKind.class);
-        Set<MachineKind> skyKinds = EnumSet.noneOf(MachineKind.class);
+        Set<TerminalBatchPlanner.EnvironmentWorker> environmentWorkers = new HashSet<>();
         List<TerminalBatchPlanner.TransmutationWorker> transmutationWorkers = new ArrayList<>();
-        Set<String> activeProbes = new HashSet<>();
         String dimId = level.dimension().identifier().toString();
-        Set<String> candidateProbes = new HashSet<>();
+        Map<String, Set<String>> probesByDimension = new HashMap<>();
         for (EnvironmentSource src : ReMatter.chemistry().environmentSources()) {
-            if (src.deepExtraction() && src.dimensions().contains(dimId)) {
-                candidateProbes.add(src.probeBelow());
+            if (src.deepExtraction()) {
+                for (String dimension : src.dimensions()) {
+                    probesByDimension.computeIfAbsent(dimension, unused -> new HashSet<>()).add(src.probeBelow());
+                }
             }
         }
         int maxField = 0;
         int maxPressure = 1;
-        for (MachineBlockEntity worker : network.workers()) {
-            if (!eligibleTerminalWorker(worker)) {
-                continue;
-            }
+        var workers = network.workers().stream().filter(TerminalJobCoordinator::eligibleTerminalWorker)
+                .filter(worker -> player != null ? worker.canAccess(player)
+                        : canUseDevice(level, owner, worker.networkOwner(), worker.securityMode())).toList();
+        for (MachineBlockEntity worker : workers) {
             onlineKinds.add(worker.kind());
-            if (worker.hasOpenAirAccess()) skyKinds.add(worker.kind());
+            if (MachineRouting.environmentSources(worker.kind()) && worker.getLevel() != null) {
+                String dimension = worker.getLevel().dimension().identifier().toString();
+                boolean extractor = worker.kind() == MachineKind.DEEP_EXTRACTOR;
+                Set<String> probes = new HashSet<>();
+                if (extractor) {
+                    for (String probe : probesByDimension.getOrDefault(dimension, Set.of())) {
+                        if (worker.hasProbeBelow(probe)) probes.add(probe);
+                    }
+                }
+                environmentWorkers.add(new TerminalBatchPlanner.EnvironmentWorker(
+                        worker.kind(), dimension, !extractor && worker.hasOpenAirAccess(), probes));
+            }
             if (worker.kind() == MachineKind.INDUSTRIAL_REACTOR) {
                 maxField = Math.max(maxField, IndustrialStructure.inspect(worker).performance().field());
             } else if (worker.kind() == MachineKind.TRANSMUTATION_REACTOR) {
                 transmutationWorkers.add(new TerminalBatchPlanner.TransmutationWorker(
                         IndustrialStructure.inspect(worker).performance().field(), worker.installedCatalystId()));
-            } else if (worker.kind() == MachineKind.DEEP_EXTRACTOR) {
-                for (String probe : candidateProbes) {
-                    if (worker.hasProbeBelow(probe)) activeProbes.add(probe);
-                }
             }
             if (worker.kind().synthesis()) {
                 maxPressure = Math.max(maxPressure, worker.crystallizationTier());
@@ -225,15 +270,24 @@ public final class TerminalJobCoordinator {
                 maxField,
                 maxPressure,
                 dimId,
-                skyKinds,
+                environmentWorkers,
                 id -> !researchOn || (ResearchService.available(server) && ResearchService.allowsSynthesis(server, owner, id)),
                 key -> !researchOn || knownSubs.contains(key),
-                adv -> hasAdvancement(server, owner, player, adv),
-                transmutationWorkers,
-                activeProbes);
+                (kind, choice, advancement) -> {
+                    if (!MachineProgression.allows(level, owner, advancement)) return false;
+                    boolean hasCapableWorker = false;
+                    for (var worker : workers) {
+                        if (!supportsProduction(worker, ReMatter.chemistry(), kind, choice)) continue;
+                        hasCapableWorker = true;
+                        if (worker.progressAllows(advancement)) return true;
+                    }
+                    // If the hardware itself is missing, let the planner report that requirement.
+                    return !hasCapableWorker;
+                },
+                transmutationWorkers);
     }
 
-    public static int submit(
+    static int submit(
             ServerLevel level,
             BlockPos anchorPos,
             UUID owner,
@@ -242,18 +296,32 @@ public final class TerminalJobCoordinator {
             String phase,
             int requestedBatches,
             TerminalBatchPlanner.PlanResult plan) {
+        return submit(level, anchorPos, owner, owner, targetKind, targetId, phase, requestedBatches, plan);
+    }
+
+    static int submit(ServerLevel level, BlockPos anchorPos, UUID owner, UUID requester,
+                      TerminalBatchPlanner.TargetKind targetKind, String targetId, String phase,
+                      int requestedBatches, TerminalBatchPlanner.PlanResult plan) {
         if (!plan.executable()) return -1;
         var byOwner = JOBS.computeIfAbsent(level.getServer(), ignored -> new HashMap<>());
         List<ActiveJob> list = byOwner.computeIfAbsent(owner, ignored -> new ArrayList<>());
         if (list.size() >= MAX_ACTIVE_JOBS_PER_OWNER) return -1;
         int id = NEXT_JOB_ID.getAndIncrement();
-        ActiveJob job = new ActiveJob(id, level, anchorPos, owner, targetKind, targetId, phase, requestedBatches, plan.steps());
+        ActiveJob job = new ActiveJob(id, level, anchorPos, owner, requester, targetKind, targetId, phase, requestedBatches, plan.steps());
         list.add(job);
         tickJob(job, ReMatter.chemistry());
         return id;
     }
 
-    public static boolean cancel(ServerLevel level, UUID owner, int jobId) {
+    static boolean cancel(TerminalAnchor anchor, ServerPlayer viewer, int jobId) {
+        if (!TerminalNetwork.isValidAnchor(anchor, viewer)) return false;
+        for (var job : ownerJobs(viewer.level(), anchor.owner())) {
+            if (job.jobId == jobId && job.visibleFrom(anchor, viewer, true)) return cancel(job.level, job.owner, jobId);
+        }
+        return false;
+    }
+
+    static boolean cancel(ServerLevel level, UUID owner, int jobId) {
         var byOwner = JOBS.get(level.getServer());
         if (byOwner == null) return false;
         List<ActiveJob> list = byOwner.get(owner);
@@ -269,12 +337,19 @@ public final class TerminalJobCoordinator {
         return false;
     }
 
-    public static List<JobSummary> jobsFor(ServerLevel level, UUID owner) {
+    private static List<ActiveJob> ownerJobs(ServerLevel level, UUID owner) {
         var byOwner = JOBS.get(level.getServer());
-        if (byOwner == null) return List.of();
-        List<ActiveJob> list = byOwner.get(owner);
-        if (list == null || list.isEmpty()) return List.of();
-        return list.stream().map(ActiveJob::summary).toList();
+        return byOwner == null ? List.of() : byOwner.getOrDefault(owner, List.of());
+    }
+
+    static List<JobSummary> jobsFor(TerminalAnchor anchor, ServerPlayer viewer) {
+        if (!TerminalNetwork.isValidAnchor(anchor, viewer)) return List.of();
+        return ownerJobs(viewer.level(), anchor.owner()).stream()
+                .filter(job -> job.visibleFrom(anchor, viewer, false)).map(ActiveJob::summary).toList();
+    }
+
+    static List<JobSummary> jobsFor(ServerLevel level, UUID owner) {
+        return ownerJobs(level, owner).stream().map(ActiveJob::summary).toList();
     }
 
     private static boolean tickJob(ActiveJob job, ChemistryRegistry chemistry) {
@@ -282,6 +357,16 @@ public final class TerminalJobCoordinator {
         if (!job.level.isLoaded(job.anchorPos)) {
             job.steps.forEach(StepRuntime::release);
             job.status = "network_unloaded";
+            return false;
+        }
+        var source = job.source();
+        if (source == null) {
+            job.steps.forEach(StepRuntime::release);
+            return true; // The loaded anchor was removed or changed owner.
+        }
+        if (!job.mayOperateSource(source)) {
+            job.steps.forEach(StepRuntime::release);
+            job.status = "waiting_worker";
             return false;
         }
         MachineMatterNetwork network = resolveAnchorNetwork(job.level, job.anchorPos, job.owner);
@@ -295,7 +380,8 @@ public final class TerminalJobCoordinator {
         boolean anyInFlight = false;
         String blockedReason = null;
         for (StepRuntime rt : job.steps) {
-            if (rt.worker != null && !network.hasWorker(rt.worker)) rt.release();
+            if (rt.worker != null && (!network.hasWorker(rt.worker) || !job.canUse(rt.worker)
+                    || !canRunStep(rt.worker, chemistry, rt))) rt.release();
             if (rt.done()) continue;
             if (rt.worker != null) {
                 anyInFlight = true;
@@ -310,7 +396,7 @@ public final class TerminalJobCoordinator {
             }
             MachineBlockEntity worker = selectWorker(network, chemistry, rt);
             if (worker == null) {
-                if (blockedReason == null) blockedReason = "waiting_worker";
+                if (blockedReason == null) blockedReason = waitingForWorker(network, chemistry, rt);
                 continue;
             }
             if (worker.dispatchTerminalBatches(rt, affordable)) anyInFlight = true;
@@ -363,7 +449,7 @@ public final class TerminalJobCoordinator {
             MachineMatterNetwork network, ChemistryRegistry chemistry, StepRuntime rt) {
         MachineBlockEntity fallback = null;
         for (MachineBlockEntity worker : network.workers()) {
-            if (worker.queuedBatchCount() != 0 || !canRunStep(worker, chemistry, rt.step)) continue;
+            if (worker.queuedBatchCount() != 0 || !rt.job.canUse(worker) || !canRunStep(worker, chemistry, rt)) continue;
             if (worker.selectedId().equals(rt.step.choiceId())) return worker;
             if (fallback == null || worker.kind() == rt.step.preferredMachine()) {
                 fallback = worker;
@@ -381,35 +467,57 @@ public final class TerminalJobCoordinator {
     }
 
     private static boolean canRunStep(
-            MachineBlockEntity worker, ChemistryRegistry chemistry, TerminalBatchPlanner.PlanStep step) {
+            MachineBlockEntity worker, ChemistryRegistry chemistry, StepRuntime runtime) {
+        var step = runtime.step;
         if (!eligibleTerminalWorker(worker)) {
             return false;
         }
-        return switch (step.kind()) {
-            case ENVIRONMENT -> {
-                EnvironmentSource source = chemistry.environmentSource(SubstanceId.parse(step.choiceId())).orElse(null);
-                if (source == null || !MachineRouting.supportsSource(worker.kind(), source)) yield false;
-                if (worker.getLevel() == null || !source.dimensions().contains(worker.getLevel().dimension().identifier().toString())) {
-                    yield false;
-                }
-                yield source.deepExtraction()
-                        ? worker.hasProbeBelow(source.probeBelow())
-                        : (!source.requiresOpenAir() || worker.hasOpenAirAccess());
-            }
-            case PROCESS -> {
-                ProcessRecipe recipe = chemistry.recipe(SubstanceId.parse(step.choiceId())).orElse(null);
-                yield recipe != null && MachineRouting.supports(worker.kind(), recipe) && worker.allowsProcess(recipe);
-            }
-            case SYNTHESIS_ITEM -> worker.kind().synthesis()
-                    && chemistry.synthesisPolicy().requirement(step.choiceId()).tier() <= worker.crystallizationTier();
-            case SYNTHESIS_FLUID -> {
-                if (!worker.kind().synthesis()) yield false;
-                String fluidId = step.choiceId().startsWith(MachineChoices.FLUID_PREFIX)
-                        ? step.choiceId().substring(MachineChoices.FLUID_PREFIX.length())
-                        : step.choiceId();
-                yield chemistry.synthesisPolicy().requirement(fluidId).tier() <= worker.crystallizationTier();
-            }
-        };
+        if (step.kind() == TerminalBatchPlanner.StepKind.ENVIRONMENT) {
+            var source = chemistry.environmentSource(SubstanceId.parse(step.choiceId())).orElse(null);
+            return source != null && MachineRouting.supportsSource(worker.kind(), source) && worker.getLevel() != null
+                    && source.matchesLocation(worker.getLevel().dimension().identifier().toString(),
+                    worker::hasOpenAirAccess, worker::hasProbeBelow);
+        }
+        if (!supportsProduction(worker, chemistry, step.kind(), step.choiceId())) return false;
+        String advancement;
+        if (step.kind() == TerminalBatchPlanner.StepKind.PROCESS) {
+            advancement = chemistry.recipe(SubstanceId.parse(step.choiceId())).orElseThrow().requiresAdvancement();
+        } else {
+            String id = synthesisTarget(step.choiceId());
+            if (!worker.researchAllows(id)) return false;
+            advancement = chemistry.synthesisPolicy().requirement(id).advancement();
+        }
+        return advancement.isEmpty() || (MachineProgression.allows(runtime.job.level, runtime.job.owner, advancement)
+                && worker.progressAllows(advancement));
+    }
+
+    private static boolean supportsProduction(MachineBlockEntity worker, ChemistryRegistry chemistry,
+                                              TerminalBatchPlanner.StepKind kind, String choice) {
+        if (kind == TerminalBatchPlanner.StepKind.PROCESS) {
+            var recipe = chemistry.recipe(SubstanceId.parse(choice)).orElse(null);
+            return recipe != null && MachineRouting.supports(worker.kind(), recipe) && worker.allowsProcess(recipe);
+        }
+        String id = synthesisTarget(choice);
+        return worker.kind().synthesis() && chemistry.synthesisPolicy().allowsMachine(id, worker.kind().id())
+                && chemistry.synthesisPolicy().requirement(id).tier() <= worker.crystallizationTier();
+    }
+
+    private static String synthesisTarget(String choice) {
+        return choice.startsWith(MachineChoices.FLUID_PREFIX) ? choice.substring(MachineChoices.FLUID_PREFIX.length()) : choice;
+    }
+
+    private static String waitingForWorker(MachineMatterNetwork network, ChemistryRegistry chemistry, StepRuntime rt) {
+        if (rt.step.kind() != TerminalBatchPlanner.StepKind.ENVIRONMENT) return "waiting_worker";
+        var source = chemistry.environmentSource(SubstanceId.parse(rt.step.choiceId())).orElse(null);
+        if (source == null) return "waiting_worker";
+        boolean missingSite = false;
+        for (var worker : network.workers()) {
+            if (!rt.job.canUse(worker) || !eligibleTerminalWorker(worker) || !MachineRouting.supportsSource(worker.kind(), source)
+                    || worker.getLevel() == null || !source.dimensions().contains(worker.getLevel().dimension().identifier().toString())) continue;
+            if (canRunStep(worker, chemistry, rt)) return "waiting_worker";
+            missingSite = true;
+        }
+        return missingSite ? (source.deepExtraction() ? "requires_probe_target" : "requires_open_air") : "waiting_worker";
     }
 
     private static @Nullable MachineMatterNetwork resolveAnchorNetwork(
@@ -430,14 +538,10 @@ public final class TerminalJobCoordinator {
         return null;
     }
 
-    private static boolean hasAdvancement(
-            MinecraftServer server, UUID owner, @Nullable ServerPlayer onlinePlayer, String advId) {
-        if (advId.isEmpty()) return true;
-        ServerPlayer target = onlinePlayer != null ? onlinePlayer : server.getPlayerList().getPlayer(owner);
-        if (target == null) return false;
-        Identifier id = Identifier.tryParse(advId);
-        if (id == null) return false;
-        AdvancementHolder holder = server.getAdvancements().get(id);
-        return holder != null && target.getAdvancements().getOrStartProgress(holder).isDone();
+    private static boolean canUseDevice(ServerLevel level, UUID actor, @Nullable UUID deviceOwner, SecurityMode mode) {
+        var online = level.getServer().getPlayerList().getPlayer(actor);
+        if (online != null) return MachineAccess.allows(level, deviceOwner, mode, online);
+        boolean trusted = mode == SecurityMode.TRUSTED && MachineAccess.isTrusted(level, deviceOwner, actor);
+        return MachineAccess.allows(deviceOwner, mode, actor, false, false, trusted);
     }
 }

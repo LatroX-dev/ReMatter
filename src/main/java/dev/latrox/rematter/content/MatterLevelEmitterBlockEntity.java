@@ -1,5 +1,6 @@
 package dev.latrox.rematter.content;
 
+import dev.latrox.rematter.chemistry.MatterNetworkInventory;
 import dev.latrox.rematter.chemistry.Phase;
 import dev.latrox.rematter.chemistry.ReservedSubstances;
 import dev.latrox.rematter.chemistry.SubstanceId;
@@ -42,6 +43,7 @@ public final class MatterLevelEmitterBlockEntity extends BlockEntity implements 
     private long observedStock;
     private boolean networkReady;
     private @Nullable MachineMatterNetwork cachedNetwork;
+    private @Nullable MatterNetworkInventory.AmountObservation stockObservation;
 
     public MatterLevelEmitterBlockEntity(BlockPos pos, BlockState state) {
         super(ModContent.MATTER_LEVEL_EMITTER_ENTITY.get(), pos, state);
@@ -72,9 +74,14 @@ public final class MatterLevelEmitterBlockEntity extends BlockEntity implements 
         return List.of(Direction.DOWN, getBlockState().getValue(MatterLevelEmitterBlock.FACING).getOpposite());
     }
 
+    void cacheNetwork(@Nullable MachineMatterNetwork network) {
+        if (cachedNetwork != network) stockObservation = null;
+        cachedNetwork = network;
+    }
+
     MachineMatterNetwork matterNetwork(boolean deep) {
         if (cachedNetwork == null || !cachedNetwork.current(this, deep)) {
-            cachedNetwork = MachineMatterNetwork.discover(this);
+            cacheNetwork(MachineMatterNetwork.discover(this));
         }
         return cachedNetwork;
     }
@@ -89,7 +96,7 @@ public final class MatterLevelEmitterBlockEntity extends BlockEntity implements 
         if (!networkLive() || player.isSpectator() || !canManageSecurity(player) || next == null) return false;
         if (securityMode == next) return true;
         securityMode = next;
-        cachedNetwork = null;
+        cacheNetwork(null);
         setChanged();
         touchTopology();
         refreshOutputNow();
@@ -138,13 +145,13 @@ public final class MatterLevelEmitterBlockEntity extends BlockEntity implements 
     private void assignOwner(@Nullable UUID next) {
         if (Objects.equals(owner, next)) return;
         owner = next;
-        cachedNetwork = null;
+        cacheNetwork(null);
         setChanged();
         touchTopology();
     }
 
     public void afterRotation(ServerLevel server, Direction previousFacing) {
-        cachedNetwork = null;
+        cacheNetwork(null);
         setChanged();
         touchTopology();
         if (getBlockState().getBlock() instanceof MatterLevelEmitterBlock emitterBlock) {
@@ -214,7 +221,10 @@ public final class MatterLevelEmitterBlockEntity extends BlockEntity implements 
                 observedStock = 0L;
                 return false;
             }
-            observedStock = inv.amount(target);
+            if (stockObservation == null || !stockObservation.matches(inv, target)) {
+                stockObservation = inv.observeAmount(target);
+            }
+            observedStock = stockObservation.amount();
         }
         return emitWhenBelow ? observedStock < threshold : observedStock >= threshold;
     }
@@ -244,7 +254,7 @@ public final class MatterLevelEmitterBlockEntity extends BlockEntity implements 
     }
 
     @Override public void setRemoved() {
-        cachedNetwork = null;
+        cacheNetwork(null);
         if (level instanceof ServerLevel server) ChunkRevisions.touchLoaded(server, worldPosition);
         super.setRemoved();
     }
@@ -265,7 +275,7 @@ public final class MatterLevelEmitterBlockEntity extends BlockEntity implements 
 
     @Override protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        cachedNetwork = null;
+        cacheNetwork(null);
         owner = null;
         securityMode = SecurityMode.PUBLIC;
         customName = "";

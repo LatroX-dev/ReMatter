@@ -1,7 +1,7 @@
 package dev.latrox.rematter.content;
 
 import java.util.List;
-import net.minecraft.core.BlockPos;
+import dev.latrox.rematter.primal.EntangledLinks.DimPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
@@ -42,7 +42,8 @@ final class TerminalNetwork {
     /** A deep check re-reads every node of the route; requests that act on a device use it. */
     static List<MachineBlockEntity> devices(TerminalAnchor anchor, Player player, boolean deep) {
         if (!isValidAnchor(anchor, player)) return List.of();
-        return anchor.matterNetwork(deep).manageableMachines();
+        return anchor.matterNetwork(deep).manageableMachines().stream()
+                .filter(machine -> machine.canAccess(player)).toList();
     }
 
     static boolean canManage(TerminalAnchor anchor, MachineBlockEntity device, Player player) {
@@ -50,15 +51,10 @@ final class TerminalNetwork {
                 && device.canAccess(player) && anchor.matterNetwork(false).canManage(device);
     }
 
-    static @Nullable MachineBlockEntity resolve(TerminalAnchor anchor, Player player, BlockPos position) {
-        return resolve(anchor, player, "", position);
-    }
-
-    static @Nullable MachineBlockEntity resolve(TerminalAnchor anchor, Player player, String dimensionId, BlockPos position) {
+    static @Nullable MachineBlockEntity resolve(TerminalAnchor anchor, Player player, DimPos location) {
         return devices(anchor, player, true).stream()
-                .filter(machine -> machine.getBlockPos().equals(position)
-                        && (dimensionId == null || dimensionId.isEmpty()
-                            || (machine.getLevel() != null && machine.getLevel().dimension().identifier().toString().equals(dimensionId))))
+                .filter(machine -> location.pos().equals(machine.getBlockPos()) && machine.getLevel() != null
+                        && location.dimension().equals(machine.getLevel().dimension()))
                 .findFirst().orElse(null);
     }
 

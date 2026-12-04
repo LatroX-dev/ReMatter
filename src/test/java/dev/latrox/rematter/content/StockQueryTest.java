@@ -98,6 +98,18 @@ class StockQueryTest {
         var favorite=new StockKey("test:material_399","liquid");
         assertEquals(1,query("material_39",Set.of("liquid"),true,Set.of(favorite),Set.of()).matches(STOCK));
     }
+
+    @Test void windowCountsBeyondTheLimitInOneTraversalAndKeepsFavoritePriority() {
+        var favorite = new StockKey("test:material_399", "liquid");
+        var query = query("  MATERIAL_39  ", Set.of("liquid"), false, Set.of(favorite), Set.of());
+        var iterator = STOCK.iterator();
+        Iterable<SubstanceKey> once = () -> iterator;
+        var window = query.window(once, 2);
+        assertEquals(10, window.matchingTypes());
+        assertEquals(List.of(key("test:material_390", Phase.LIQUID), key("test:material_399", Phase.LIQUID)), window.rows());
+        assertEquals(new StockQuery.Window(List.of(), 10), query.window(STOCK, 0));
+        assertEquals(new StockQuery.Window(List.of(), STOCK.size()), StockQuery.ALL.window(STOCK, 0));
+    }
     @Test void truncatedTranslatedNamesRetainTheLowerBoundFlagWithoutInventingMatches() {
         var bounded=new StockQuery("translated",Set.of("gas"),false,Set.of(),Set.of("test:zinc_vapor"),true);
         assertTrue(bounded.namesTruncated());assertEquals(1,bounded.matches(STOCK));

@@ -370,8 +370,11 @@ def write_ores(out):
             {"type": "minecraft:item", "name": "rematter:primal_shard", "conditions": [{"condition": "minecraft:survives_explosion"}]}]}]}]})
         out.json(DATA / f"rematter/worldgen/configured_feature/{name}.json", {"type": "minecraft:ore", "config": {"size": 3, "discard_chance_on_air_exposure": 0,
             "targets": [{"target": {"predicate_type": "minecraft:block_match", "block": host}, "state": {"Name": "rematter:" + name}}]}})
+        # Five attempts per outer End chunk, or one attempt in five eighths of Overworld and Nether chunks.
+        attempts = 5 if dimension == "minecraft:the_end" else {
+            "type": "minecraft:weighted_list", "distribution": [{"data": 0, "weight": 3}, {"data": 1, "weight": 5}]}
         out.json(DATA / f"rematter/worldgen/placed_feature/{name}.json", {"feature": "rematter:" + name, "placement": [
-            ({"type": "minecraft:count", "count": 4} if dimension == "minecraft:the_end" else {"type": "minecraft:rarity_filter", "chance": 2}), {"type": "minecraft:in_square"},
+            {"type": "minecraft:count", "count": attempts}, {"type": "minecraft:in_square"},
             {"type": "minecraft:height_range", "height": {"type": "minecraft:uniform", "min_inclusive": {"absolute": low}, "max_inclusive": {"absolute": high}}},
             # The largest vanilla size-3 ore vein fits within16 blocks. This margin protects every block, not only its anchor.
             {"type": "rematter:primal_dimension", "dimension": dimension, "minimum_radius": 1040 if dimension == "minecraft:the_end" else 0}, {"type": "minecraft:biome"}]})

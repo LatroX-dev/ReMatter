@@ -8,18 +8,22 @@ import java.util.List;
 import java.util.function.IntFunction;
 import java.util.stream.IntStream;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.transfer.transaction.RootCommitJournal;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 /** The Drive's cell bays: mounted cell caches over the machine's item slots and the store built from them. */
 final class MachineCellBays {
     private final MachineKind kind;
     private final IntFunction<ItemStack> slots;
     private final MatterCellRack cells;
+    private final RootCommitJournal primalChanges;
     private final MatterInventory unavailable = new MatterInventory(1,1,key->false);
 
-    MachineCellBays(MachineKind kind, IntFunction<ItemStack> slots,Runnable membershipChanged) {
+    MachineCellBays(MachineKind kind, IntFunction<ItemStack> slots, Runnable membershipChanged, Runnable markChanged) {
         this.kind = kind;
         this.slots = slots;
         cells=new MatterCellRack(membershipChanged);
+        primalChanges = new RootCommitJournal(markChanged);
     }
 
     int count() { return MachineCellAccess.bayCount(kind); }
@@ -96,7 +100,7 @@ final class MachineCellBays {
     long primalAmount(){long sum=0;for(int bay=0;bay<count();bay++)sum=Math.addExact(sum,PrimalCells.view(stack(bay)).amount());return sum;}
     long primalCapacity(){long sum=0;for(int bay=0;bay<count();bay++)sum=Math.addExact(sum,PrimalCells.view(stack(bay)).capacity());return sum;}
     long primalFreeSpace(){long sum=0;for(int bay=0;bay<count();bay++){var v=PrimalCells.view(stack(bay));if(v.readable())sum=Math.addExact(sum,Math.max(0L,v.capacity()-v.amount()));}return sum;}
-    long creditPrimal(long amount,net.neoforged.neoforge.transfer.transaction.TransactionContext tx){
+    long creditPrimal(long amount, TransactionContext tx){
         long remaining=amount;
         for(int bay=0;bay<count()&&remaining>0;bay++){
             int b=bay;
@@ -104,9 +108,10 @@ final class MachineCellBays {
             long added=PrimalCells.credit(new PrimalCells.Journal(()->stack(b)),remaining,tx);
             remaining-=added;
         }
+        if (remaining < amount) primalChanges.updateSnapshots(tx);
         return amount-remaining;
     }
-    long debitPrimal(long amount,net.neoforged.neoforge.transfer.transaction.TransactionContext tx){
+    long debitPrimal(long amount, TransactionContext tx){
         long remaining=amount;
         for(int bay=0;bay<count()&&remaining>0;bay++){
             int b=bay;
@@ -114,6 +119,7 @@ final class MachineCellBays {
             long taken=PrimalCells.debit(new PrimalCells.Journal(()->stack(b)),remaining,tx);
             remaining-=taken;
         }
+        if (remaining < amount) primalChanges.updateSnapshots(tx);
         return amount-remaining;
     }
     List<MachineSnapshot.CellView> views() { return IntStream.range(0, count()).mapToObj(this::view).toList(); }

@@ -25,12 +25,25 @@ public record StockQuery(String text, Set<String> phases, boolean favoritesOnly,
         this(text,phases,favoritesOnly,favorites,named,false);
     }
 
-    public boolean matches(SubstanceKey key) {
-        String search=text.strip().toLowerCase(Locale.ROOT);String id=key.id().toString();String phase=key.phase().name().toLowerCase(Locale.ROOT);
-        return (phases.isEmpty()||phases.contains(phase))&&(!favoritesOnly||favorites.contains(new StockKey(id,phase)))
-                &&(search.isEmpty()||id.toLowerCase(Locale.ROOT).contains(search)||phase.contains(search)||named.contains(id));
+    private int rank(SubstanceKey key, String search) {
+        String id = key.id().toString();
+        String phase = key.phase().name().toLowerCase(Locale.ROOT);
+        boolean favorite = !favorites.isEmpty() && favorites.contains(new StockKey(id, phase));
+        boolean shown = (phases.isEmpty() || phases.contains(phase)) && (!favoritesOnly || favorite)
+                && (search.isEmpty() || id.contains(search) || phase.contains(search) || named.contains(id));
+        return (shown ? 0 : 2) + (favorite ? 0 : 1);
     }
-    public int matches(Iterable<SubstanceKey> keys) {int count=0;for(var key:keys)if(matches(key))count++;return count;}
+
+    public boolean matches(SubstanceKey key) {
+        return rank(key, text.strip().toLowerCase(Locale.ROOT)) < 2;
+    }
+
+    public int matches(Iterable<SubstanceKey> keys) {
+        String search = text.strip().toLowerCase(Locale.ROOT);
+        int count = 0;
+        for (var key : keys) if (rank(key, search) < 2) count++;
+        return count;
+    }
 
     public StockQuery {
         phases = Set.copyOf(phases); favorites = Set.copyOf(favorites); named = Set.copyOf(named);
@@ -53,17 +66,30 @@ public record StockQuery(String text, Set<String> phases, boolean favoritesOnly,
      */
     public List<SubstanceKey> select(Iterable<SubstanceKey> sortedKeys, int limit) {
         if (limit <= 0) return List.of();
+        return window(sortedKeys, limit).rows();
+    }
+
+    record Window(List<SubstanceKey> rows, int matchingTypes) {
+        Window { rows = List.copyOf(rows); }
+    }
+
+    /** Selects the display window and counts matches beyond it in the same pass. */
+    Window window(Iterable<SubstanceKey> sortedKeys, int limit) {
+        limit = Math.max(0, limit);
         String search = text.strip().toLowerCase(Locale.ROOT);
-        List<List<SubstanceKey>> ranks = List.of(new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
-        for (var key : sortedKeys) {
-            String id = key.id().toString();
-            String phase = key.phase().name().toLowerCase(Locale.ROOT);
-            boolean favorite = favorites.contains(new StockKey(id, phase));
-            boolean shown = matches(key);
-            var rank = ranks.get((shown ? 0 : 2) + (favorite ? 0 : 1));
-            if (rank.size() < limit) rank.add(key);
+        if (sortedKeys instanceof List<SubstanceKey> keys && search.isEmpty()
+                && phases.isEmpty() && favorites.isEmpty() && !favoritesOnly) {
+            return new Window(keys.subList(0, Math.min(limit, keys.size())), keys.size());
         }
-        var selected = new ArrayList<SubstanceKey>(limit);
+        List<List<SubstanceKey>> ranks = List.of(new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+        int matching = 0;
+        for (var key : sortedKeys) {
+            int priority = rank(key, search);
+            if (priority < 2) matching++;
+            var group = ranks.get(priority);
+            if (group.size() < limit) group.add(key);
+        }
+        var selected = new ArrayList<SubstanceKey>();
         for (var rank : ranks) {
             for (var key : rank) {
                 if (selected.size() == limit) break;
@@ -71,6 +97,6 @@ public record StockQuery(String text, Set<String> phases, boolean favoritesOnly,
             }
         }
         selected.sort(null);
-        return List.copyOf(selected);
+        return new Window(selected, matching);
     }
 }

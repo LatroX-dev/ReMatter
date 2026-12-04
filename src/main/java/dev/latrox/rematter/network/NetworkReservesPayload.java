@@ -1,16 +1,20 @@
 package dev.latrox.rematter.network;
 
 import dev.latrox.rematter.ReMatter;
+import dev.latrox.rematter.chemistry.SubstanceId;
 import dev.latrox.rematter.client.ClientNetworkReserves;
 import dev.latrox.rematter.content.MachineKind;
 import dev.latrox.rematter.content.MachineMenu;
 import dev.latrox.rematter.content.MachineSnapshot;
 import dev.latrox.rematter.content.MachineSnapshot.StockKey;
 import dev.latrox.rematter.content.NetworkReservesSavedData;
+import dev.latrox.rematter.content.StockQuery;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
@@ -90,6 +94,36 @@ public final class NetworkReservesPayload {
         @Override public Type<Update> type() { return TYPE; }
     }
 
+    private static final StreamCodec<RegistryFriendlyByteBuf, StockKey> KEY_CODEC = StreamCodec.composite(
+            ByteBufCodecs.stringUtf8(MachineSnapshot.MAX_SUBSTANCE_ID_LENGTH), StockKey::id,
+            ByteBufCodecs.stringUtf8(8), StockKey::phase, StockKey::new);
+
+    /** Only the selected row needs an exact lookup beyond the terminal's bounded stock list. */
+    public record Watch(int containerId, Optional<StockKey> key) implements CustomPacketPayload {
+        public static final Type<Watch> TYPE = new Type<>(Identifier.fromNamespaceAndPath(ReMatter.MOD_ID, "reserve_stock_watch"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Watch> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, Watch::containerId, ByteBufCodecs.optional(KEY_CODEC), Watch::key, Watch::new);
+
+        public Watch {
+            key.ifPresent(value -> {
+                if (!StockQuery.PHASES.contains(value.phase()) || value.id().length() > MachineSnapshot.MAX_SUBSTANCE_ID_LENGTH) {
+                    throw new IllegalArgumentException("Invalid reserve stock key");
+                }
+                SubstanceId.parse(value.id());
+            });
+        }
+        @Override public Type<Watch> type() { return TYPE; }
+    }
+
+    /** -1 means the network cannot currently provide a readable balance. */
+    public record Balance(int containerId, StockKey key, long amount) implements CustomPacketPayload {
+        public static final Type<Balance> TYPE = new Type<>(Identifier.fromNamespaceAndPath(ReMatter.MOD_ID, "reserve_stock_balance"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Balance> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, Balance::containerId, KEY_CODEC, Balance::key,
+                ByteBufCodecs.VAR_LONG, Balance::amount, Balance::new);
+        @Override public Type<Balance> type() { return TYPE; }
+    }
+
     public static void syncToPlayer(ServerPlayer player, UUID owner) {
         var server = player.level().getServer();
         if (server == null || owner == null) return;
@@ -107,6 +141,17 @@ public final class NetworkReservesPayload {
         registrar.playToClient(Sync.TYPE, Sync.CODEC, (payload, context) -> context.enqueueWork(() -> {
             ClientNetworkReserves.acceptServerSync(payload.reserves());
         }));
+        registrar.playToServer(Watch.TYPE, Watch.CODEC, (payload, context) -> {
+            if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof MachineMenu menu
+                    && menu.containerId == payload.containerId() && menu.kind() == MachineKind.TERMINAL && menu.stillValid(player)) {
+                menu.watchReserveStock(payload.key().orElse(null));
+            }
+        });
+        registrar.playToClient(Balance.TYPE, Balance.CODEC, (payload, context) -> {
+            if (context.player().containerMenu instanceof MachineMenu menu && menu.containerId == payload.containerId()) {
+                menu.acceptReserveBalance(payload);
+            }
+        });
         registrar.playToServer(Update.TYPE, Update.CODEC, (payload, context) -> {
             if (context.player() instanceof ServerPlayer player
                     && player.containerMenu instanceof MachineMenu menu

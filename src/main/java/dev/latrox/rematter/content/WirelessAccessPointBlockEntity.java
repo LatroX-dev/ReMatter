@@ -210,6 +210,8 @@ public final class WirelessAccessPointBlockEntity extends BlockEntity implements
         return List.of(Direction.DOWN);
     }
 
+    void cacheNetwork(MachineMatterNetwork network) { cachedNetwork = network; }
+
     MachineMatterNetwork matterNetwork(boolean deep) {
         if (cachedNetwork == null || !cachedNetwork.current(this, deep)) {
             cachedNetwork = MachineMatterNetwork.discover(this);

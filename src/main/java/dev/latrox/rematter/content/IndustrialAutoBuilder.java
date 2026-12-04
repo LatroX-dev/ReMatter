@@ -51,12 +51,19 @@ public final class IndustrialAutoBuilder {
     public static boolean shouldLiftFromGround(ServerLevel level, MachineBlockEntity controller) {
         if (!IndustrialStructure.isIndustrial(controller.kind())) return false;
         if (IndustrialStructure.inspect(controller).formed()) return false;
+        return hasLiftableFloor(level, controller) && IndustrialStructure.inferPartialBlueprint(controller).isEmpty();
+    }
+
+    static boolean hasLiftableFloor(ServerLevel level, MachineBlockEntity controller) {
         BlockPos below = controller.getBlockPos().below();
         if (!level.hasChunkAt(below)) return false;
         BlockState belowState = level.getBlockState(below);
-        if (belowState.isAir() || (belowState.canBeReplaced() && belowState.getFluidState().isEmpty())) return false;
-        if (belowState.is(ModContent.reactorCasing(controller.kind()))) return false;
-        return IndustrialStructure.inferPartialBlueprint(controller).isEmpty();
+        if (clearForPlacement(belowState)) return false;
+        return !belowState.is(ModContent.reactorCasing(controller.kind()));
+    }
+
+    static boolean clearForPlacement(BlockState state) {
+        return state.isAir() || state.canBeReplaced() && state.getFluidState().isEmpty();
     }
 
     public static BlockPos effectiveOrigin(ServerLevel level, MachineBlockEntity controller) {
@@ -74,9 +81,7 @@ public final class IndustrialAutoBuilder {
                 if (x == 0 && y == 0 && depth == 0) {
                     if (!level.hasChunkAt(worldPos)) return IndustrialStructure.Material.UNLOADED;
                     BlockState above = level.getBlockState(worldPos);
-                    return above.isAir() || (above.canBeReplaced() && above.getFluidState().isEmpty())
-                            ? IndustrialStructure.Material.CONTROLLER
-                            : IndustrialStructure.Material.OTHER;
+                    return clearForPlacement(above) ? IndustrialStructure.Material.CONTROLLER : IndustrialStructure.Material.OTHER;
                 }
                 if (worldPos.equals(oldOrigin)) {
                     return IndustrialStructure.Material.AIR;
@@ -327,7 +332,7 @@ public final class IndustrialAutoBuilder {
         if (formed) {
             if (player instanceof ServerPlayer serverPlayer && serverPlayer.connection != null) {
                 int cid = serverPlayer.containerMenu instanceof MachineMenu mm ? mm.containerId : 0;
-                PacketDistributor.sendToPlayer(serverPlayer, StructureHintPayload.fromFormation(cid, finalFormation, false));
+                PacketDistributor.sendToPlayer(serverPlayer, StructureHintPayload.fromFormation(cid, level.dimension().identifier(), finalFormation, false));
             }
             player.sendOverlayMessage(Component.translatable("message.rematter.auto_build.complete", placed));
             ModSounds.play(level, origin, ModSounds.STRUCTURE_FORMED);

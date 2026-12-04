@@ -82,7 +82,7 @@ class StructureDiagnosticsTest {
                 new StructureHintPayload.Entry(new BlockPos(12, 70, -7), "rematter:field_coil", "up"),
                 new StructureHintPayload.Entry(new BlockPos(12, 72, -7), "rematter:reaction_chamber", "down"));
         var payload = new StructureHintPayload(
-                7,
+                7, net.minecraft.resources.Identifier.withDefaultNamespace("the_nether"),
                 new BlockPos(11, 70, -8),
                 "rematter:reactor_casing",
                 "",
@@ -99,7 +99,7 @@ class StructureDiagnosticsTest {
             assertEquals(0, buf.readableBytes());
 
             StructureHintPayload hidden = new StructureHintPayload(
-                    7, payload.position(), payload.expected(), payload.orientation(),
+                    7, payload.dimension(), payload.position(), payload.expected(), payload.orientation(),
                     entries, true, payload.minBounds(), payload.maxBounds(), false);
             StructureHintPayload.CODEC.encode(buf, hidden);
             StructureHintPayload decodedHidden = StructureHintPayload.CODEC.decode(buf);

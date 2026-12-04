@@ -7,6 +7,7 @@ import dev.latrox.rematter.content.StockQuery;
 import io.netty.buffer.Unpooled;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -43,6 +44,33 @@ class TerminalPayloadCodecTest {
         return new TerminalDevicesPayload.Device(position, MachineKind.REACTOR, "working", RECIPE, 30, 40, 2, true);
     }
 
+    @Test void reserveSelectionAndBalanceRoundTrip() {
+        var key = new MachineSnapshot.StockKey("rematter:primal_matter", "solid");
+        var watch = new NetworkReservesPayload.Watch(9, Optional.of(key));
+        var stop = new NetworkReservesPayload.Watch(9, Optional.empty());
+        assertEquals(watch, roundTrip(NetworkReservesPayload.Watch.CODEC, watch));
+        assertEquals(stop, roundTrip(NetworkReservesPayload.Watch.CODEC, stop));
+        for (long amount : List.of(-1L, 0L, 1_300L)) {
+            var balance = new NetworkReservesPayload.Balance(9, key, amount);
+            assertEquals(balance, roundTrip(NetworkReservesPayload.Balance.CODEC, balance));
+        }
+    }
+
+    @Test void monitorQueriesAndScrolledWindowsRoundTrip() {
+        var query = new TerminalMonitorPayload.Query(9, TerminalMonitorPayload.Filter.RULES, 64);
+        assertEquals(query, roundTrip(TerminalMonitorPayload.Query.CODEC, query));
+        var row = new TerminalMonitorPayload.MonitorRow(TerminalMonitorPayload.RowKind.TARGET_CAP,
+                "rematter:hydrogen", "gas", true, "chemical_processor", 30, 50, true, false);
+        var view = new TerminalMonitorPayload(9, 6, 1, 2, 0, false, 1, 1, 0, 0, 30, 100,
+                query.filter(), 64, 65, List.of(row));
+        assertEquals(view, roundTrip(TerminalMonitorPayload.CODEC, view));
+        assertRejected(TerminalMonitorPayload.Query.CODEC, buf -> {
+            buf.writeVarInt(9);
+            buf.writeEnum(TerminalMonitorPayload.Filter.RULES);
+            buf.writeVarInt(-1);
+        });
+    }
+
     @Test void clientRequestsRoundTripAndOnlyQueuesNameARecipe() {
         var queue = new TerminalDeviceActionPayload(4, POSITION, TerminalDeviceActionPayload.Action.QUEUE_BATCH, RECIPE);
         assertEquals(queue, roundTrip(TerminalDeviceActionPayload.CODEC, queue));
@@ -62,23 +90,50 @@ class TerminalPayloadCodecTest {
 
     @Test void oversizedOrUnknownClientRequestsAreRejectedWhileDecoding() {
         assertRejected(TerminalDeviceActionPayload.CODEC, buffer -> {
-            buffer.writeVarInt(4); buffer.writeBlockPos(POSITION); buffer.writeVarInt(TerminalDeviceActionPayload.Action.values().length);
+            buffer.writeVarInt(4); TerminalDevicesPayload.writeLocation(buffer, TerminalDevicesPayload.locationOf("minecraft:overworld", POSITION)); buffer.writeVarInt(TerminalDeviceActionPayload.Action.values().length);
             buffer.writeUtf("");
         });
         assertRejected(TerminalDeviceActionPayload.CODEC, buffer -> {
-            buffer.writeVarInt(4); buffer.writeBlockPos(POSITION); buffer.writeEnum(TerminalDeviceActionPayload.Action.QUEUE_BATCH);
+            buffer.writeVarInt(4); TerminalDevicesPayload.writeLocation(buffer, TerminalDevicesPayload.locationOf("minecraft:overworld", POSITION)); buffer.writeEnum(TerminalDeviceActionPayload.Action.QUEUE_BATCH);
             buffer.writeUtf("a".repeat(MachineSnapshot.MAX_CHOICE_ID_LENGTH + 1));
         });
     }
 
     @Test void deviceChangesRoundTripWithTheirTotalAndRemovals() {
-        var change = new TerminalDevicesPayload(9, false, 700, List.of(device(POSITION)), List.of(POSITION.above()));
+        var change = new TerminalDevicesPayload(9, false, 700, List.of(device(POSITION)), List.of(TerminalDevicesPayload.locationOf("minecraft:the_nether", POSITION.above())));
         var decoded = roundTrip(TerminalDevicesPayload.CODEC, change);
         assertEquals(change, decoded);
         assertEquals(700, decoded.total());
         var listing = new TerminalDevicesPayload.Listing(9, 700, decoded.changed());
         assertTrue(listing.truncated());
         assertFalse(new TerminalDevicesPayload.Listing(9, 1, decoded.changed()).truncated());
+    }
+
+    @Test void sameCoordinatesInTwoDimensionsStayDistinctAcrossChangesAndRemoval() {
+        var local = device(POSITION);
+        var other = TerminalDevicesPayload.locationOf("minecraft:the_nether", POSITION);
+        var remote = new TerminalDevicesPayload.Device(other, MachineKind.REACTOR, "paused", RECIPE,
+                0, 40, 0, true, 0, 0, false, 0, 1, "Nether Reactor");
+        var server = new dev.latrox.rematter.content.SyncedRows<>(TerminalDevicesPayload.Device::location);
+        var client = new dev.latrox.rematter.content.SyncedRows<>(TerminalDevicesPayload.Device::location);
+        var both = server.update(List.of(remote, local));
+        var first = roundTrip(TerminalDevicesPayload.CODEC,
+                new TerminalDevicesPayload(5, true, 2, both.changed(), both.removed()));
+        client.apply(first.reset(), first.changed(), first.removed());
+        assertEquals(List.of(local, remote), client.values());
+        assertTrue(server.update(List.of(local, remote)).isEmpty());
+
+        var change = server.update(List.of(remote));
+        var delta = roundTrip(TerminalDevicesPayload.CODEC,
+                new TerminalDevicesPayload(5, false, 1, change.changed(), change.removed()));
+        assertEquals(List.of(local.location()), delta.removed());
+        client.apply(delta.reset(), delta.changed(), delta.removed());
+        assertEquals(List.of(remote), client.values());
+        for (var action : TerminalDeviceActionPayload.Action.values()) {
+            var request = new TerminalDeviceActionPayload(5, remote.location(), action,
+                    action == TerminalDeviceActionPayload.Action.QUEUE_BATCH ? RECIPE : "");
+            assertEquals(request, roundTrip(TerminalDeviceActionPayload.CODEC, request));
+        }
     }
 
     @Test void deviceListsAndRowsStayWithinTheirBounds() {

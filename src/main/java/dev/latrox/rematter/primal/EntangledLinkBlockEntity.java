@@ -48,6 +48,9 @@ public final class EntangledLinkBlockEntity extends BlockEntity implements MenuP
     private @Nullable BlockPos peer;
     private SecurityMode securityMode = SecurityMode.PUBLIC;
     private RedstoneMode redstoneMode = RedstoneMode.IGNORED;
+    private long stateRevision;
+    public long stateRevision() { return stateRevision; }
+
     private boolean lastRedstoneAllowed = true;
     private String customName = "";
     private int portModes = DEFAULT_PORT_MODES;
@@ -311,6 +314,7 @@ public final class EntangledLinkBlockEntity extends BlockEntity implements MenuP
         }
     }
     private void endpointChanged() {
+        stateRevision++;
         setChanged();
         if (level instanceof ServerLevel server) ChunkRevisions.touchLoaded(server, worldPosition);
     }
@@ -324,6 +328,10 @@ public final class EntangledLinkBlockEntity extends BlockEntity implements MenuP
         if (pair != null && peer != null) { output.putString("pair", pair.toString()); output.putLong("peer", peer.asLong()); }
     }
     @Override protected void loadAdditional(ValueInput input) {
+        stateRevision++;
+        lastRedstoneAllowed = true;
+        // A live /data edit reloads this same entity without a block or chunk lifecycle event.
+        if (level instanceof ServerLevel server) ChunkRevisions.touchLoaded(server, worldPosition);
         super.loadAdditional(input); owner = null; pair = null; peer = null; securityMode = SecurityMode.PUBLIC; redstoneMode = RedstoneMode.IGNORED; customName = ""; portModes = DEFAULT_PORT_MODES;
         if (input.getIntOr("schema", -1) != 1) return;
         try {
@@ -335,5 +343,6 @@ public final class EntangledLinkBlockEntity extends BlockEntity implements MenuP
             var savedPair = input.getString("pair");
             if (savedPair.isPresent()) { pair = UUID.fromString(savedPair.get()); peer = BlockPos.of(input.getLongOr("peer", 0)); }
         } catch (IllegalArgumentException invalid) { pair = null; peer = null; }
+        lastRedstoneAllowed = redstoneAllows();
     }
 }

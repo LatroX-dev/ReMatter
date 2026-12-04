@@ -33,6 +33,7 @@ final class NetworkJobWorker {
     boolean shouldYield(String backend, boolean otherBackendReady) { return lease.shouldYield(backend, otherBackendReady); }
 
     boolean tryBind(MachineAutomationHost host, UUID order) {
+        if (!machine.ownedBy(host.ownerId())) return false;
         if (lease.matches(host, order)) return true;
         if (lease.current().isPresent() || !machine.acceptsNetworkWork() || !host.active()) return false;
         var topology = machine.matterNetwork(true);

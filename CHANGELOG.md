@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.53.0
+
+This release improves Matter Terminals, industrial construction previews and network automation for Minecraft 26.1.2 on NeoForge. Primal Ore is more common in newly generated terrain.
+
+**Multiplayer compatibility.** Update the server and all clients together. This release changes the network messages for device lists, device actions, the terminal monitor and construction hints.
+
+- Large terminal stock lists now count search matches as they select visible rows. Opening the monitor also skips recipe and target lookups for workers whose settings are outside the visible window.
+- Matter Level Emitters track the cells holding their selected substance and keep checking that those cells are still accessible.
+- Industrial controllers reuse the same construction plan for the on-screen hints and the list of missing parts. Both update together when the blueprint or the surrounding structure changes.
+- Primal Ore gets 25% more placement attempts in newly generated terrain across the Overworld, Nether and outer End.
+- The Energy Reactor can draw fuel from Drives containing only Primal Cells. The Primal Reactor accepts a local Primal Cell.
+- Terminals scope batch jobs to their network and participants, respect device visibility in the monitor, and reassign environmental work when an intake or probe loses access. Remote construction hints follow the controller's dimension.
+- The monitor preserves valid stock rates when relay filters change. Switching wireless terminal views preserves the session's energy billing interval.
+- Automation patterns require an eligible machine with the necessary upgrades and research. Trusted routes refresh when FTB Teams membership changes, and Security Card feedback includes changed cables.
+- Matter Terminals can plan environmental production across Dimensional Entangled Links. JEI and EMI show each source's allowed dimensions and intake or probe conditions.
+- Network Reserves shows the selected substance's live network balance, including Primal Matter in accessible Drives. The terminal monitor can scroll through stock rates and configured rules beyond the first 64 rows.
+- The production preview lists missing materials and machines before the full sequence of steps. Opening the job list now requests job status without recalculating the selected recipe.
+- The terminal identifies devices by dimension and coordinates. Machines at matching coordinates in two dimensions can be opened and controlled independently. The monitor keeps its stock history while closed and computes rates when they are shown.
+- Entangled networks reuse their topology across ticks. An Anchor Upgrade keeps every chunk of a formed industrial machine loaded, and the Security Card follows loaded dimensional link pairs.
+- AE2 and Refined Storage interfaces offer and assign recipes from processing machines belonging to the interface owner, including on shared matter networks.
+- A Primal-fueled Energy Reactor uses its local cell first. Network fuel transfers mark the affected Drives for saving on commit, and construction previews send updates when their contents change.
+
 ## 0.52.1
 
 Targeted follow-up release for **Minecraft 26.1.2**, **NeoForge 26.1.2.126**, and **Java 25**, moving chemical ore leaching exclusively to the **Industrial Decomposer** (`Off` by default) and making device text/search inputs click-to-focus.

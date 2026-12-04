@@ -10,6 +10,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 /**
@@ -30,13 +31,51 @@ public record TerminalMonitorPayload(
         int totalEmitters,
         long used,
         long capacity,
+        Filter filter,
+        int firstRow,
+        int totalRows,
         List<MonitorRow> rows
 ) implements CustomPacketPayload {
     public static final int MAX_ROWS = 64;
     public static final TerminalMonitorPayload EMPTY = new TerminalMonitorPayload(
-            -1, 0, 0, 0, 0, false, 0, 0, 0, 0, 0, 0, List.of());
+            -1, 0, 0, 0, 0, false, 0, 0, 0, 0, 0, 0, Filter.ALL, 0, 0, List.of());
     public static final Type<TerminalMonitorPayload> TYPE =
             new Type<>(Identifier.fromNamespaceAndPath(ReMatter.MOD_ID, "terminal_monitor"));
+
+    public enum Filter {
+        ALL, RATES, RULES;
+
+        public boolean includes(RowKind kind) {
+            return switch (this) {
+                case ALL -> true;
+                case RATES -> kind == RowKind.RATE;
+                case RULES -> kind != RowKind.RATE;
+            };
+        }
+    }
+
+    /** Updates only the requested view. The server sends it on the next normal menu refresh. */
+    public record Query(int containerId, Filter filter, int firstRow) implements CustomPacketPayload {
+        public Query {
+            Objects.requireNonNull(filter);
+            if (firstRow < 0) throw new IllegalArgumentException("Invalid monitor offset");
+        }
+
+        public static final Type<Query> TYPE = new Type<>(Identifier.fromNamespaceAndPath(ReMatter.MOD_ID, "terminal_monitor_query"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Query> CODEC = new StreamCodec<>() {
+            @Override public Query decode(RegistryFriendlyByteBuf buf) {
+                return new Query(buf.readVarInt(), buf.readEnum(Filter.class), buf.readVarInt());
+            }
+
+            @Override public void encode(RegistryFriendlyByteBuf buf, Query query) {
+                buf.writeVarInt(query.containerId());
+                buf.writeEnum(query.filter());
+                buf.writeVarInt(query.firstRow());
+            }
+        };
+
+        @Override public Type<Query> type() { return TYPE; }
+    }
 
     public enum RowKind {
         RATE,
@@ -65,7 +104,11 @@ public record TerminalMonitorPayload(
     }
 
     public TerminalMonitorPayload {
+        Objects.requireNonNull(filter);
         rows = List.copyOf(rows);
+        if (firstRow < 0 || totalRows < firstRow || rows.size() != Math.min(MAX_ROWS, totalRows - firstRow)) {
+            throw new IllegalArgumentException("Invalid monitor window");
+        }
     }
 
     public static final StreamCodec<RegistryFriendlyByteBuf, TerminalMonitorPayload> CODEC = new StreamCodec<>() {
@@ -83,6 +126,9 @@ public record TerminalMonitorPayload(
             int totalEmitters = buf.readVarInt();
             long used = buf.readVarLong();
             long capacity = buf.readVarLong();
+            Filter filter = buf.readEnum(Filter.class);
+            int firstRow = buf.readVarInt();
+            int totalRows = buf.readVarInt();
             int count = MachineSnapshot.count(buf, MAX_ROWS);
             var rows = new ArrayList<MonitorRow>(count);
             for (int i = 0; i < count; i++) {
@@ -99,7 +145,7 @@ public record TerminalMonitorPayload(
             }
             return new TerminalMonitorPayload(
                     containerId, nodes, drives, finiteCells, voidCells, voidUnrestricted,
-                    activeWorkers, totalWorkers, activeEmitters, totalEmitters, used, capacity, rows);
+                    activeWorkers, totalWorkers, activeEmitters, totalEmitters, used, capacity, filter, firstRow, totalRows, rows);
         }
 
         @Override
@@ -116,6 +162,9 @@ public record TerminalMonitorPayload(
             buf.writeVarInt(payload.totalEmitters());
             buf.writeVarLong(payload.used());
             buf.writeVarLong(payload.capacity());
+            buf.writeEnum(payload.filter());
+            buf.writeVarInt(payload.firstRow());
+            buf.writeVarInt(payload.totalRows());
             buf.writeVarInt(payload.rows().size());
             for (MonitorRow row : payload.rows()) {
                 buf.writeEnum(row.kind());
@@ -132,7 +181,14 @@ public record TerminalMonitorPayload(
     };
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        event.registrar("1").playToClient(TYPE, CODEC, (payload, context) -> {
+        var registrar = event.registrar("2");
+        registrar.playToServer(Query.TYPE, Query.CODEC, (query, context) -> {
+            if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof MachineMenu menu
+                    && menu.containerId == query.containerId()) {
+                menu.acceptMonitorQuery(query);
+            }
+        });
+        registrar.playToClient(TYPE, CODEC, (payload, context) -> {
             if (context.player().containerMenu instanceof MachineMenu menu
                     && menu.containerId == payload.containerId()) {
                 menu.acceptTerminalMonitor(payload);

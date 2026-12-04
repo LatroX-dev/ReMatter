@@ -2,6 +2,8 @@ package dev.latrox.rematter.content;
 
 import dev.latrox.rematter.celltransfer.CellTransferStationBlockEntity;
 import dev.latrox.rematter.chemistry.BuiltinChemistry;
+import dev.latrox.rematter.chemistry.Phase;
+import dev.latrox.rematter.chemistry.SubstanceKey;
 import dev.latrox.rematter.chemistry.ReservedSubstances;
 import dev.latrox.rematter.compat.CrystalFuelDisplay;
 import dev.latrox.rematter.content.generation.CrystalFuelData;
@@ -11,6 +13,7 @@ import dev.latrox.rematter.network.TerminalMonitorPayload;
 import dev.latrox.rematter.primal.PrimalCellData;
 import dev.latrox.rematter.primal.PrimalContent;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -51,10 +54,12 @@ public final class StorageAndGadgetsGameTests {
         TESTS.put("portable_energy_cell_docks_and_recharges_inventory_without_battery_ping_pong", StorageAndGadgetsGameTests::portableEnergyCell);
         TESTS.put("matter_level_emitter_tracks_ordinary_and_primal_stock_with_directional_redstone", StorageAndGadgetsGameTests::matterLevelEmitter);
         TESTS.put("machine_sound_mute_and_crystal_fuel_displays_behave_consistently", StorageAndGadgetsGameTests::soundMuteAndCrystalFuelDisplays);
+        TESTS.put("industrial_menu_sends_only_changed_structure_hints", StorageAndGadgetsGameTests::deduplicatedHintPackets);
         TESTS.put("industrial_controller_blueprint_and_preview_toggle_sync_and_copy", StorageAndGadgetsGameTests::industrialBlueprintAndPreviewToggle);
         TESTS.put("pressurized_canister_transfers_liquid_and_gas_matter_and_fluids_without_mixing", StorageAndGadgetsGameTests::pressurizedCanisterTransfers);
         TESTS.put("configuration_card_stamps_cell_filters_across_offhand_station_and_drive_bays", StorageAndGadgetsGameTests::configurationCardCellFilters);
         TESTS.put("wrench_diagnostics_and_terminal_monitor_enforce_ownership_and_track_rates", StorageAndGadgetsGameTests::wrenchDiagnosticsAndTerminalMonitor);
+        TESTS.put("wireless_billing_follows_the_session_across_views", StorageAndGadgetsGameTests::wirelessBilling);
     }
 
     private static Identifier id(String path) { return Identifier.fromNamespaceAndPath("rematter_tests", path); }
@@ -279,6 +284,33 @@ public final class StorageAndGadgetsGameTests {
                 "Configuration Card failed to paste Matter Level Emitter setup");
         h.assertTrue(primalKey.equals(copyEmitter.target()) && copyEmitter.threshold() == 2_000L && !copyEmitter.emitWhenBelow(),
                 "Pasted Matter Level Emitter setup did not match source");
+
+        h.setBlock(cableRel, ModContent.MATTER_CABLE_RELAY.get().defaultBlockState()
+                .setValue(MatterCableRelayBlock.FACING, Direction.NORTH));
+        var relay = h.getBlockEntity(cableRel, MatterCableRelayBlockEntity.class);
+        var relayOwner = h.makeMockPlayer(GameType.SURVIVAL);
+        relay.placedBy(relayOwner);
+        emitter.configure(BuiltinChemistry.COPPER, 1, false);
+        h.assertTrue(emitter.emitting() && emitter.observedStock() == 400, "The open relay must expose copper");
+        relay.configure(MatterCableRelayBlockEntity.GateMode.ALWAYS_OPEN, MatterCableRelayBlockEntity.ChannelMode.BOTH,
+                MatterCableRelayBlockEntity.DirectionMode.BIDIRECTIONAL, 0, 0, MatterCableRelayBlockEntity.STATE_ALL,
+                true, List.of(BuiltinChemistry.WATER), "");
+        emitter.serverTick();
+        h.assertTrue(!emitter.emitting() && emitter.observedStock() == 0,
+                "Changing only relay access must immediately hide the unchanged copper stock");
+        relay.configure(MatterCableRelayBlockEntity.GateMode.ALWAYS_OPEN, MatterCableRelayBlockEntity.ChannelMode.BOTH,
+                MatterCableRelayBlockEntity.DirectionMode.BIDIRECTIONAL, 0, 0, MatterCableRelayBlockEntity.STATE_ALL,
+                true, List.of(BuiltinChemistry.COPPER), "");
+        emitter.serverTick();
+        h.assertTrue(emitter.emitting() && emitter.observedStock() == 400, "Granting copper access must restore the signal");
+        h.assertTrue(relay.setSecurityMode(relayOwner, SecurityMode.PRIVATE), "The relay owner must be able to revoke access");
+        emitter.serverTick();
+        h.assertTrue(!emitter.emitting() && emitter.observedStock() == 0, "A foreign private relay must hide the drive");
+        h.assertTrue(relay.setSecurityMode(relayOwner, SecurityMode.PUBLIC), "The relay owner must be able to restore access");
+        emitter.serverTick();
+        h.assertTrue(emitter.emitting() && emitter.observedStock() == 400, "The reopened public route must restore copper");
+        emitter.configure(BuiltinChemistry.WATER, 1, false);
+        h.assertTrue(!emitter.emitting() && emitter.observedStock() == 0, "A new target must replace the copper reading");
         h.succeed();
     }
 
@@ -326,6 +358,90 @@ public final class StorageAndGadgetsGameTests {
         h.assertTrue(indFirst.energy() == 32_000L && indFirst.rate() == 2_048 && indFirst.ticks() == 16,
                 "Unexpected industrial Matrix Crystal display stats: " + indFirst);
         h.succeed();
+    }
+
+    private static void wirelessBilling(GameTestHelper h) {
+        var connection = MenuPacketCapture.connect(h.getLevel());
+        var player = connection.player();
+        var drive = placeMachine(h, new BlockPos(2, 2, 2), MachineKind.DRIVE, Direction.NORTH, player);
+        drive.setItem(drive.cellSlotForBay(0), new ItemStack(ModContent.MATTER_CELL_4M.get()));
+        var cable = new BlockPos(2, 2, 3);
+        h.setBlock(cable, ModContent.MATTER_CABLE.get());
+        CableOwners.set(h.getLevel(), h.absolutePos(cable), player.getUUID());
+        var apPos = cable.above();
+        h.setBlock(apPos, ModContent.WIRELESS_ACCESS_POINT.get());
+        var ap = h.getBlockEntity(apPos, WirelessAccessPointBlockEntity.class);
+        ap.placedBy(player);
+        try (var tx = Transaction.openRoot()) {
+            Objects.requireNonNull(ap.sidedEnergy(Direction.DOWN)).insert(8_000, tx);
+            tx.commit();
+        }
+        ap.serverTick();
+        h.assertTrue(ap.matterNetwork(true).canManage(drive), "The wireless AP must reach the remote Drive");
+        player.setPos(h.absolutePos(apPos).getCenter());
+        var held = new ItemStack(ModContent.WIRELESS_MATTER_TERMINAL.get());
+        held.set(WirelessTerminalData.LINK.get(), WirelessTerminalData.of(h.getLevel().dimension(), h.absolutePos(apPos)));
+        WirelessMatterTerminalItem.setEnergy(held, 100);
+        player.getInventory().setItem(0, held);
+        var anchor = new TerminalAnchor.Wireless(ap, 0);
+        var menu = new MachineMenu(7, player.getInventory(), anchor);
+        player.containerMenu = menu;
+        menu.broadcastChanges();
+        h.runAfterDelay(3, () -> {
+            h.assertTrue(menu.clickMenuButton(player, MachineMenu.OPEN_TERMINAL_DEVICES), "Devices tab must open");
+            h.assertTrue(WirelessMatterTerminalItem.energy(held) == 100, "A refresh must not charge early");
+        });
+        h.runAfterDelay(5, () -> {
+            menu.broadcastChanges();
+            h.assertTrue(WirelessMatterTerminalItem.energy(held) == 90, "The session fee is due despite the tab refresh");
+            h.assertTrue(connection.ofType(dev.latrox.rematter.network.NetworkReservesPayload.Sync.class).size() == 1,
+                    "Tab changes must not repeat the initial reserves packet");
+        });
+        h.runAfterDelay(8, () -> {
+            var remote = new MachineMenu(8, player.getInventory(), drive, anchor);
+            player.containerMenu = remote;
+            h.assertTrue(remote.stillValid(player), "The remote Drive must be accessible throughout this session");
+            remote.broadcastChanges();
+        });
+        h.runAfterDelay(10, () -> {
+            player.containerMenu.broadcastChanges();
+            player.containerMenu.broadcastChanges();
+            h.assertTrue(WirelessMatterTerminalItem.energy(held) == 80, "Remote navigation preserves the next single charge");
+            connection.close();
+            h.succeed();
+        });
+    }
+
+    private static void deduplicatedHintPackets(GameTestHelper h) {
+        var connection = MenuPacketCapture.connect(h.getLevel());
+        var owner = connection.player();
+        var controller = placeMachine(h, new BlockPos(2, 3, 2), MachineKind.INDUSTRIAL_REACTOR, Direction.NORTH, owner);
+        owner.setPos(controller.getBlockPos().getCenter());
+        var menu = new MachineMenu(7, owner.getInventory(), controller);
+        owner.containerMenu = menu;
+        var hintType = dev.latrox.rematter.network.StructureHintPayload.class;
+        menu.broadcastChanges();
+        h.assertTrue(connection.ofType(hintType).size() == 1, "The initial broadcast sends the diagnostics");
+        h.runAfterDelay(12, () -> {
+            menu.broadcastChanges();
+            h.assertTrue(connection.ofType(hintType).size() == 1, "An unchanged full sampling interval sends no second packet");
+        });
+        h.runAfterDelay(25, () -> {
+            menu.broadcastChanges();
+            h.assertTrue(connection.ofType(hintType).size() == 1, "Unchanged diagnostics send one packet across 25 ticks");
+            h.assertTrue(menu.clickMenuButton(owner, MachineMenu.TOGGLE_STRUCTURE_PREVIEW), "Enable preview from the menu");
+            var enabled = connection.ofType(hintType);
+            h.assertTrue(enabled.size() == 2 && enabled.getLast().showOverlay() && enabled.getLast().present(), "Send the enabled overlay immediately");
+        });
+        h.runAfterDelay(50, () -> {
+            menu.broadcastChanges();
+            h.assertTrue(connection.ofType(hintType).size() == 2, "Unchanged visible overlay sends no third packet");
+            h.assertTrue(menu.clickMenuButton(owner, MachineMenu.TOGGLE_STRUCTURE_PREVIEW), "Disable preview from the menu");
+            var disabled = connection.ofType(hintType);
+            h.assertTrue(disabled.size() == 3 && !disabled.getLast().showOverlay(), "Send the disabled overlay immediately");
+            connection.close();
+            h.succeed();
+        });
     }
 
     private static void industrialBlueprintAndPreviewToggle(GameTestHelper h) {
@@ -524,7 +640,12 @@ public final class StorageAndGadgetsGameTests {
         var drive = placeMachine(h, driveRel, MachineKind.DRIVE, Direction.SOUTH, owner);
         drive.setItem(drive.cellSlotForBay(0), new ItemStack(ModContent.MATTER_CELL_4M.get()));
         ItemStack voidCell = new ItemStack(ModContent.VOID_MATTER_CELL.get());
-        voidCell.set(CellPartitionData.TYPE.get(), CellPartitionData.allowOnly(Set.of(BuiltinChemistry.OXYGEN)));
+        var changingStocks = new LinkedHashMap<SubstanceKey, Long>();
+        changingStocks.put(BuiltinChemistry.OXYGEN, 1L);
+        for (int i = 0; i < TerminalMonitorPayload.MAX_ROWS; i++) {
+            changingStocks.put(SubstanceKey.of("test:monitor_" + i, Phase.SOLID), 1L);
+        }
+        voidCell.set(CellPartitionData.TYPE.get(), CellPartitionData.allowOnly(changingStocks.keySet()));
         drive.setItem(drive.cellSlotForBay(1), voidCell);
 
         h.setBlock(cableRel, ModContent.MATTER_CABLE.get());
@@ -564,11 +685,11 @@ public final class StorageAndGadgetsGameTests {
 
         // 2. TerminalMonitorCollector reports drives, finite/void cells, target caps, emitters, and rolling rates.
         var rateTracker = new NetworkRateTracker();
-        TerminalMonitorCollector.collect(drive.matterNetwork(true), rateTracker, 100L, 7);
+        TerminalMonitorCollector.collect(drive.matterNetwork(true), owner, rateTracker, 100L, 7);
         h.assertTrue(inv.apply(Map.of(), Map.of(BuiltinChemistry.HYDROGEN, 600L)), "Failed to add +600 HYDROGEN");
         net.markChanged();
 
-        var monitor = TerminalMonitorCollector.collect(drive.matterNetwork(true), rateTracker, 160L, 7);
+        var monitor = TerminalMonitorCollector.collect(drive.matterNetwork(true), owner, rateTracker, 160L, 7);
         h.assertTrue(monitor.drives() == 1 && monitor.finiteCells() == 1 && monitor.voidCells() == 1
                         && monitor.totalWorkers() == 1 && monitor.totalEmitters() == 1 && monitor.activeEmitters() == 1,
                 "Unexpected TerminalMonitorPayload summary counts: " + monitor);
@@ -590,6 +711,45 @@ public final class StorageAndGadgetsGameTests {
         h.assertTrue(hasRate && hasCap && hasEmitter && hasVoid,
                 "TerminalMonitorCollector missing expected rows (rate=" + hasRate
                         + ", cap=" + hasCap + ", emitter=" + hasEmitter + ", void=" + hasVoid + ")");
+        h.assertTrue(inv.apply(Map.of(), changingStocks), "Failed to seed monitor pagination stocks");
+        net.markChanged();
+        var monitoredNetwork = drive.matterNetwork(true);
+        var all = TerminalMonitorCollector.collect(monitoredNetwork, owner, rateTracker, 180L, 7);
+        h.assertTrue(all.rows().size() == TerminalMonitorPayload.MAX_ROWS && all.rows().stream()
+                        .allMatch(row -> row.kind() == TerminalMonitorPayload.RowKind.RATE),
+                "A busy network should fill the first All window with active rates");
+        var rules = TerminalMonitorCollector.collect(monitoredNetwork, owner, rateTracker, 180L, 7,
+                TerminalMonitorPayload.Filter.RULES, 0);
+        h.assertTrue(rules.totalRows() == changingStocks.size() + 2 && rules.rows().size() == TerminalMonitorPayload.MAX_ROWS
+                        && rules.rows().stream().noneMatch(row -> row.kind() == TerminalMonitorPayload.RowKind.RATE),
+                "Rules must be counted before the row limit, independent of the number of active rates");
+        var tail = TerminalMonitorCollector.collect(monitoredNetwork, owner, rateTracker, 180L, 7,
+                TerminalMonitorPayload.Filter.RULES, TerminalMonitorPayload.MAX_ROWS);
+        var shownVoidKeys = java.util.stream.Stream.concat(rules.rows().stream(), tail.rows().stream())
+                .filter(row -> row.kind() == TerminalMonitorPayload.RowKind.VOID_OVERFLOW)
+                .map(TerminalMonitorPayload.MonitorRow::substanceId)
+                .collect(java.util.stream.Collectors.toSet());
+        h.assertTrue(tail.firstRow() == TerminalMonitorPayload.MAX_ROWS && tail.rows().size() == 3
+                        && changingStocks.keySet().stream().allMatch(key -> shownVoidKeys.contains(key.id().toString())),
+                "Later scroll windows must expose every remaining filtered rule");
+        var pastEnd = TerminalMonitorCollector.collect(monitoredNetwork, owner, rateTracker, 180L, 7,
+                TerminalMonitorPayload.Filter.RULES, Integer.MAX_VALUE);
+        h.assertTrue(pastEnd.rows().isEmpty() && pastEnd.firstRow() == pastEnd.totalRows(),
+                "Outdated scroll offsets must report the current size after a network shrinks");
+        reactor.setSecurityMode(owner, SecurityMode.PRIVATE);
+        emitter.setSecurityMode(owner, SecurityMode.PRIVATE);
+        drive.setSecurityMode(owner, SecurityMode.PRIVATE);
+        var privateDevices = drive.matterNetwork(true);
+        var guestRules = TerminalMonitorCollector.collect(privateDevices, stranger, new NetworkRateTracker(),
+                181L, 7, TerminalMonitorPayload.Filter.RULES, 0);
+        h.assertTrue(guestRules.totalRows() == 0 && guestRules.totalWorkers() == 0 && guestRules.totalEmitters() == 0
+                        && guestRules.drives() == 0 && guestRules.voidCells() == 0,
+                "A guest may see network stock but private device rules and counts are restricted to permitted viewers");
+        var ownerRules = TerminalMonitorCollector.collect(privateDevices, owner, rateTracker,
+                181L, 7, TerminalMonitorPayload.Filter.RULES, 0);
+        h.assertTrue(ownerRules.totalRows() == rules.totalRows() && ownerRules.totalWorkers() == 1
+                        && ownerRules.totalEmitters() == 1 && ownerRules.drives() == 1,
+                "The owner must retain all device diagnostics on the same network");
         h.succeed();
     }
 }

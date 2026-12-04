@@ -4,6 +4,7 @@ import dev.latrox.rematter.ReMatter;
 import dev.latrox.rematter.content.IndustrialModuleBlock;
 import dev.latrox.rematter.content.IndustrialModuleKind;
 import dev.latrox.rematter.content.MachineBlock;
+import dev.latrox.rematter.content.MachineMenu;
 import dev.latrox.rematter.content.ModContent;
 import dev.latrox.rematter.network.StructureHintPayload;
 import java.util.ArrayList;
@@ -32,30 +33,48 @@ public final class ClientStructureHints {
     private record RenderHint(List<WireBox> boxes) {}
 
     private static final ContextKey<RenderHint> KEY = new ContextKey<>(Identifier.fromNamespaceAndPath(ReMatter.MOD_ID, "construction_hint"));
-    private static StructureHintPayload hint = StructureHintPayload.EMPTY;
+    private static final Overlay overlay = new Overlay();
     private static ClientLevel level;
-    private static long expires;
+
+    static final class Overlay {
+        private StructureHintPayload hint = StructureHintPayload.EMPTY;
+        private long expires;
+
+        void accept(StructureHintPayload value, long now) {
+            hint = value.showOverlay() && value.present() ? value : StructureHintPayload.EMPTY;
+            expires = now + ACTIVE_PERSIST_TICKS;
+        }
+
+        void keepWhileOpen(StructureHintPayload displayed, long now) {
+            if (hint == displayed && hint.present()) expires = now + ACTIVE_PERSIST_TICKS;
+        }
+
+        boolean visible(Identifier dimension, long now) {
+            return hint.present() && hint.dimension().equals(dimension) && now <= expires;
+        }
+    }
 
     private ClientStructureHints() {}
 
     public static void accept(StructureHintPayload value) {
-        if (!value.showOverlay() || !value.present()) {
-            clear();
-            return;
-        }
-        hint = value;
         level = Minecraft.getInstance().level;
-        expires = level == null ? 0 : level.getGameTime() + ACTIVE_PERSIST_TICKS;
+        overlay.accept(value, level == null ? 0 : level.getGameTime());
     }
 
     public static void clear() {
-        hint = StructureHintPayload.EMPTY;
-        expires = 0;
+        overlay.accept(StructureHintPayload.EMPTY, 0);
+        level = null;
+    }
+
+    @SubscribeEvent public static void tick(net.neoforged.neoforge.client.event.ClientTickEvent.Post event) {
+        var client = Minecraft.getInstance();
+        if (level != null && level == client.level && client.player != null && client.player.containerMenu instanceof MachineMenu menu) {
+            overlay.keepWhileOpen(menu.structureHint(), level.getGameTime());
+        }
     }
 
     @SubscribeEvent public static void logout(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
         clear();
-        level = null;
     }
 
     public static boolean satisfied(BlockState state, String expected) {
@@ -131,7 +150,8 @@ public final class ClientStructureHints {
 
     @SubscribeEvent public static void extract(ExtractLevelRenderStateEvent event) {
         var boxes = new ArrayList<WireBox>();
-        if (hint.present() && hint.showOverlay() && level == event.getLevel() && level.getGameTime() <= expires
+        var hint = overlay.hint;
+        if (level != null && level == event.getLevel() && overlay.visible(level.dimension().identifier(), level.getGameTime())
                 && hint.position().getCenter().distanceToSqr(event.getCamera().position()) < 128 * 128) {
             var cam = event.getCamera().position();
             boolean primaryAssigned = false;

@@ -20,6 +20,7 @@ public final class ResearchCatalogue {
     public static final ResearchCatalogue EMPTY = new ResearchCatalogue(java.util.List.of());
     private final Map<String, MaterialResearch> families;
     private final Map<String, String> itemFamilies;
+    private final Set<SubstanceKey> startingSubstances;
     private final String fingerprint;
     public ResearchCatalogue(Collection<MaterialResearch> values) {
         var map = new TreeMap<String, MaterialResearch>(); var items = new TreeMap<String, String>();
@@ -30,6 +31,8 @@ public final class ResearchCatalogue {
         }
         if (map.size() > 8_192 || items.size() > ChemistryRegistry.MAX_MATERIAL_PROFILES) throw new IllegalArgumentException("Research catalogue too large");
         families = java.util.Collections.unmodifiableMap(map); itemFamilies = Map.copyOf(items);
+        startingSubstances = map.values().stream().filter(MaterialResearch::startingKnowledge)
+                .flatMap(family -> family.substances().stream()).collect(java.util.stream.Collectors.toUnmodifiableSet());
         StringBuilder signature = new StringBuilder("research-v1;");
         map.values().forEach(value -> signature.append(value.id()).append('|').append(new TreeSet<>(value.items()))
                 .append('|').append(new TreeSet<>(value.substances())).append('|').append(value.derive())
@@ -38,6 +41,7 @@ public final class ResearchCatalogue {
         fingerprint = hash(signature.toString());
     }
     public Collection<MaterialResearch> families() { return families.values(); }
+    Set<SubstanceKey> startingSubstances() { return startingSubstances; }
     public Optional<MaterialResearch> family(String id) { return Optional.ofNullable(families.get(id)); }
     public Optional<MaterialResearch> forItem(String itemId) { return family(itemFamilies.getOrDefault(itemId, "")); }
     public String fingerprint() { return fingerprint; }

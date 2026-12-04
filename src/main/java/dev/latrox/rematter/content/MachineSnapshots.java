@@ -98,14 +98,16 @@ final class MachineSnapshots {
                 displayed = profile.matter();
         }
         var entries = new ArrayList<MachineSnapshot.Entry>();
-        var sorted = new TreeMap<>(displayed);
-        var keys = sorted.keySet().stream().filter(key -> key.id().toString().length() <= MachineSnapshot.MAX_SUBSTANCE_ID_LENGTH).toList();
-        for (var key : query.select(keys, limit)) {
-            entries.add(new MachineSnapshot.Entry(key.id().toString(), phase(key), sorted.get(key), registry.isKnown(key)));
+        var keys = displayed.keySet().stream()
+                .filter(key -> key.id().namespace().length() + 1 + key.id().path().length() <= MachineSnapshot.MAX_SUBSTANCE_ID_LENGTH)
+                .sorted().toList();
+        var window = query.window(keys, limit);
+        for (var key : window.rows()) {
+            entries.add(new MachineSnapshot.Entry(key.id().toString(), phase(key), displayed.get(key), registry.isKnown(key)));
         }
         String origin = store == null ? "none" : machine != null && machine.kind().isStorage() ? "local" : "network";
         return new Stock(source.independent() || store != null, displayed.size(), store == null ? 0 : store.total(),
-                store == null ? 0 : store.capacity(), origin, entries, query.matches(keys), query.namesTruncated());
+                store == null ? 0 : store.capacity(), origin, entries, window.matchingTypes(), query.namesTruncated());
     }
 
     static MachineProgressPayload progress(MachineBlockEntity machine, int containerId) {

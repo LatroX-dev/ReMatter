@@ -77,11 +77,8 @@ final class MachineOperations {
                     : (kind == MachineKind.DEEP_EXTRACTOR && machine.hasExtractionFocus() ? Math.max(1L, source.energy() / 2L) : source.energy());
             int baseTicks = kind == MachineKind.ATMOSPHERIC_COLLECTOR ? Math.max(20, source.ticks() / 2) : source.ticks();
             return new Operation(choice.id(),Map.of(),source.outputs(),machine.cost(baseEnergy),baseTicks,
-                    () -> source.dimensions().contains(machine.getLevel().dimension().identifier().toString())
-                            && (source.deepExtraction()
-                                ? machine.hasProbeBelow(source.probeBelow())
-                                : (!source.requiresOpenAir()||machine.getLevel().getBlockState(airIntake()).isAir()
-                                    && machine.getLevel().canSeeSky(airIntake()))), () -> {});
+                    () -> source.matchesLocation(machine.getLevel().dimension().identifier().toString(),
+                            machine::hasOpenAirAccess, machine::hasProbeBelow), () -> {});
         }
         var recipe = registry.recipe(SubstanceId.parse(choice.id())).orElse(null);
         if (recipe == null || !MachineRouting.supports(kind,recipe)) return null;
@@ -348,14 +345,6 @@ final class MachineOperations {
     }
 
     private PreparationInput preparationInput() { return new PreparationInput(machine.stack(0), machine.stack(3), machine.stack(4)); }
-    private net.minecraft.core.BlockPos airIntake() {
-        if (IndustrialStructure.isIndustrial(machine.kind())) {
-            var shape = IndustrialStructure.inspect(machine).shape();
-            if (shape != null) return machine.getBlockPos().above(shape.height() - 1);
-        }
-        return machine.getBlockPos().above();
-    }
-
     private boolean fitsOutput(ItemStack result) {
         ItemStack output = machine.stack(1);
         int maximum = Math.min(machine.getMaxStackSize(), result.getMaxStackSize());

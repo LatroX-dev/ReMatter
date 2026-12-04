@@ -5,6 +5,10 @@ public final class MachineCellAccess {
     public static final int DRIVE_BAYS = 6;
     public static final int DRIVE_ROWS = 3;
     private MachineCellAccess() {}
+    public static boolean hasPrimalSlot(MachineKind kind) {
+        return kind == MachineKind.ANALYZER || kind == MachineKind.PRIMAL_CONVERTER
+                || kind == MachineKind.PRIMAL_REACTOR || kind.isEnergyReactor();
+    }
     public static int slot(MachineKind kind) {
         return kind.isStorage() ? 0 : -1;
     }

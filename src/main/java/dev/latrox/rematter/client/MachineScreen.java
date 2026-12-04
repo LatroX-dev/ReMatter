@@ -183,7 +183,7 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
     private static Component lines(List<Component> values){var text=Component.empty();for(var value:values){if(!text.getSiblings().isEmpty())text.append("\n");text.append(value);}return text;}
     private boolean validSelection(){var s=menu.snapshot();return s.selected()>=0&&!s.preview().id().isEmpty()&&s.selectedId().equals(s.preview().id())&&!s.status().equals("selection_unavailable");}
     private void send(int action){if(minecraft.gameMode!=null)minecraft.gameMode.handleInventoryButtonClick(menu.containerId,action);}
-    private void deviceAction(TerminalDevicesPayload.Device device,TerminalDeviceActionPayload.Action action){if(device!=null)ClientPacketDistributor.sendToServer(new TerminalDeviceActionPayload(menu.containerId,device.position(),action,action==TerminalDeviceActionPayload.Action.QUEUE_BATCH?device.recipeId():"",device.dimensionId()));}
+    private void deviceAction(TerminalDevicesPayload.Device device,TerminalDeviceActionPayload.Action action){if(device!=null)ClientPacketDistributor.sendToServer(new TerminalDeviceActionPayload(menu.containerId,device.location(),action,action==TerminalDeviceActionPayload.Action.QUEUE_BATCH?device.recipeId():""));}
     private List<MachineSnapshot.Entry> entries(){
         var stock=menu.stock();var catalogue=ClientChemistry.current();var language=net.minecraft.locale.Language.getInstance();
         var filter=new StockFilter(search.getValue(),phaseFilter,favoritesOnly);int revision=StockFavorites.get().revision();
@@ -315,7 +315,7 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
             String query=search.getValue().strip().toLowerCase(Locale.ROOT);
             shownDevices=menu.terminalDevices().devices().stream().filter(d->{
                 String dimTag=CustomNames.shortDimensionLabel(d.dimensionId());
-                String haystack=(d.customName()+" "+Component.translatable("block.rematter."+d.kind().id()).getString()+" "+SubstanceNames.choice(d.kind(),d.recipeId()).getString()+" "+dimTag+" "+d.position().toShortString()).toLowerCase(Locale.ROOT);
+                String haystack=(d.customName()+" "+Component.translatable("block.rematter."+d.kind().id()).getString()+" "+SubstanceNames.choice(d.kind(),d.recipeId()).getString()+" "+dimTag+" "+d.dimensionId()+" "+d.position().toShortString()).toLowerCase(Locale.ROOT);
                 return haystack.contains(query);
             }).toList();
             deviceScroll.setSize(shownDevices.size());deviceBar.setBounds(leftPos+183,topPos+42,5,150);
@@ -1123,8 +1123,7 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
                 MutableComponent tip=value.customName().isEmpty()
                         ? Component.translatable("block.rematter."+value.kind().id()).copy()
                         : Component.literal(value.customName()).append("\n").append(Component.translatable("block.rematter."+value.kind().id()));
-                String dimTag=CustomNames.shortDimensionLabel(value.dimensionId());
-                String loc=dimTag.isEmpty()?value.position().toShortString():dimTag+" · "+value.position().toShortString();
+                String loc=value.dimensionId()+" · "+value.position().toShortString();
                 open.setTooltip(Tooltip.create(tip.append("\n").append(Component.literal(loc)).append("\n").append(ui("open_hint"))));
             }
         }

@@ -1,12 +1,17 @@
 package dev.latrox.rematter.content;
 
 import dev.latrox.rematter.ReMatter;
+import dev.latrox.rematter.chemistry.Phase;
+import dev.latrox.rematter.chemistry.SubstanceKey;
+import dev.latrox.rematter.research.ResearchService;
 import dev.latrox.rematter.energy.EnergyCubeBlockEntity;
 import dev.latrox.rematter.energy.EnergyCubeTier;
 import dev.latrox.rematter.energy.EnergyMatrixCellTier;
 import dev.latrox.rematter.energy.EnergyMatrixProviderTier;
 import dev.latrox.rematter.network.MachineActionPayload;
 import dev.latrox.rematter.network.TerminalDevicesPayload;
+import dev.latrox.rematter.network.TerminalDeviceActionPayload;
+import dev.latrox.rematter.network.TerminalBatchRequestPayload;
 import dev.latrox.rematter.primal.DimensionalEntangledLinkBlock;
 import dev.latrox.rematter.primal.DimensionalEntangledLinkBlockEntity;
 import dev.latrox.rematter.primal.EntangledLinkBlockEntity;
@@ -17,6 +22,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -31,6 +37,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -64,6 +71,7 @@ public final class DimensionalAndAnchorGameTests {
     private static final Map<String, Consumer<GameTestHelper>> TESTS = new LinkedHashMap<>();
     static {
         TESTS.put("dimensional_entangled_link_cross_dimension_matter_and_energy", DimensionalAndAnchorGameTests::dimensionalLinkCrossDimension);
+        TESTS.put("terminal_addresses_same_coordinates_across_dimensions", DimensionalAndAnchorGameTests::sameCoordinatesAcrossDimensions);
         TESTS.put("wireless_dimensional_card_and_anchor_upgrade_cross_dimension", DimensionalAndAnchorGameTests::wirelessDimensionalCardAndAnchor);
         TESTS.put("spatial_anchor_machine_anchor_and_quota_enforcement", DimensionalAndAnchorGameTests::spatialAnchorAndQuota);
         TESTS.put("custom_device_names_and_entangled_64_block_range", DimensionalAndAnchorGameTests::customNamesAndRange);
@@ -103,6 +111,133 @@ public final class DimensionalAndAnchorGameTests {
         try (var tx = Transaction.openRoot()) {
             Objects.requireNonNull(cube.sidedEnergy(Direction.UP)).insert(amount, tx);
             tx.commit();
+        }
+    }
+
+    private static void sameCoordinatesAcrossDimensions(GameTestHelper h) {
+        var connection = MenuPacketCapture.connect(h.getLevel());
+        var owner = connection.player();
+        var overworld = h.getLevel();
+        var nether = Objects.requireNonNull(overworld.getServer().getLevel(Level.NETHER));
+        var origin = h.absolutePos(new BlockPos(2, 2, 2));
+        var reactor = new BlockPos(origin.getX(), 245, origin.getZ());
+        var cable = reactor.east();
+        var link = cable.east();
+        var terminalPos = cable.north();
+        try {
+            for (var level : List.of(overworld, nether)) {
+                level.getChunk(reactor);
+                level.getChunk(link);
+                placeMachine(level, reactor, MachineKind.REACTOR, Direction.NORTH, owner);
+                level.setBlockAndUpdate(cable, ModContent.RESONANT_MATTER_CABLE.get().defaultBlockState());
+                CableOwners.set(level, cable, owner.getUUID());
+                level.setBlockAndUpdate(link, PrimalContent.DIMENSIONAL_ENTANGLED_LINK.get().defaultBlockState());
+                ((DimensionalEntangledLinkBlockEntity) level.getBlockEntity(link)).placedBy(owner, ItemStack.EMPTY);
+            }
+            var terminal = placeMachine(overworld, terminalPos, MachineKind.TERMINAL, Direction.NORTH, owner);
+            owner.setPos(terminalPos.getCenter());
+            h.assertTrue(EntangledLinks.pairDimensional(overworld, link, nether, link, owner), "Link equal coordinates in distinct dimensions");
+            var anchor = new TerminalAnchor.Wired(terminal);
+            var locations = TerminalNetwork.devices(anchor, owner, true).stream()
+                    .filter(device -> device.getBlockPos().equals(reactor)).map(device -> device.terminalDevice().location()).toList();
+            var local = new EntangledLinks.DimPos(overworld.dimension(), reactor);
+            var remote = new EntangledLinks.DimPos(nether.dimension(), reactor);
+            h.assertTrue(locations.equals(List.of(local, remote)), "Both identical coordinates must be listed in stable dimension order");
+            h.assertTrue(TerminalNetwork.resolve(anchor, owner, local) == overworld.getBlockEntity(reactor), "Local action resolves Overworld reactor");
+            h.assertTrue(TerminalNetwork.resolve(anchor, owner, remote) == nether.getBlockEntity(reactor), "Remote action resolves Nether reactor");
+            var remoteWorker = (MachineBlockEntity) nether.getBlockEntity(reactor);
+            var localWorker = (MachineBlockEntity) overworld.getBlockEntity(reactor);
+            String recipe = "rematter:water_electrolysis";
+            h.assertTrue(remoteWorker.selectRecipe(recipe) && localWorker.selectRecipe(recipe), "Set matching recipes at both addresses");
+            var menu = new MachineMenu(7, owner.getInventory(), terminal);
+            owner.containerMenu = menu;
+            h.assertTrue(menu.clickMenuButton(owner, MachineMenu.OPEN_TERMINAL_DEVICES), "Open the terminal device list");
+            var rows = connection.ofType(TerminalDevicesPayload.class).getLast().changed();
+            h.assertTrue(rows.size() == 2 && rows.getFirst().location().equals(local) && rows.getLast().location().equals(remote),
+                    "Outgoing initial list contains both dimension keys in order");
+            h.assertTrue(menu.useTerminalDevice(owner, new TerminalDeviceActionPayload(7, remote, TerminalDeviceActionPayload.Action.QUEUE_BATCH, recipe)),
+                    "Dispatch one batch to the Nether reactor");
+            h.assertTrue(remoteWorker.queuedBatchCount() == 1 && localWorker.queuedBatchCount() == 0, "Only remote reactor queues the batch");
+
+            verifyDevicePrivacy(h, owner, terminal, localWorker, remoteWorker, recipe);
+
+            // Reopening the terminal creates an independent menu session and a fresh device listing.
+            var reopened = new MachineMenu(8, owner.getInventory(), terminal);
+            owner.containerMenu = reopened;
+            reopened.clickMenuButton(owner, MachineMenu.OPEN_TERMINAL_DEVICES);
+            h.assertTrue(reopened.useTerminalDevice(owner, new TerminalDeviceActionPayload(8, remote, TerminalDeviceActionPayload.Action.CANCEL_JOB, "")),
+                    "Cancel the remote reactor batch");
+            h.assertTrue(remoteWorker.queuedBatchCount() == 0, "Cancellation reached the Nether reactor");
+
+            var last = new MachineMenu(9, owner.getInventory(), terminal);
+            owner.containerMenu = last;
+            last.clickMenuButton(owner, MachineMenu.OPEN_TERMINAL_DEVICES);
+            h.assertTrue(last.useTerminalDevice(owner, new TerminalDeviceActionPayload(9, remote, TerminalDeviceActionPayload.Action.OPEN, "")),
+                    "Open the remote reactor");
+            h.assertTrue(owner.containerMenu.getSlot(0).container == remoteWorker, "Remote menu belongs to the selected Nether reactor");
+            nether.setBlockAndUpdate(reactor, Blocks.AIR.defaultBlockState());
+            h.assertTrue(TerminalNetwork.resolve(anchor, owner, remote) == null, "Removed remote location must disappear");
+            h.assertTrue(TerminalNetwork.resolve(anchor, owner, local) == overworld.getBlockEntity(reactor), "Local machine survives remote removal");
+        } finally {
+            connection.close();
+            overworld.setBlockAndUpdate(terminalPos, Blocks.AIR.defaultBlockState());
+            for (var level : List.of(overworld, nether)) {
+                for (var pos : List.of(reactor, cable, link)) level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+            }
+        }
+        h.succeed();
+    }
+
+    private static void verifyDevicePrivacy(GameTestHelper h, ServerPlayer owner, MachineBlockEntity terminal,
+            MachineBlockEntity local, MachineBlockEntity remote, String recipe) {
+        try (var connection = MenuPacketCapture.connect(h.getLevel())) {
+            var visitor = connection.player();
+            visitor.setPos(terminal.getBlockPos().getCenter());
+            var remoteKey = remote.terminalDevice().location();
+            var localKey = local.terminalDevice().location();
+            var actions = TerminalDeviceActionPayload.Action.values();
+            var previouslyOpen = new java.util.EnumMap<TerminalDeviceActionPayload.Action, MachineMenu>(TerminalDeviceActionPayload.Action.class);
+            for (var action : actions) {
+                var menu = new MachineMenu(20 + action.ordinal(), visitor.getInventory(), terminal);
+                visitor.containerMenu = menu;
+                h.assertTrue(menu.clickMenuButton(visitor, MachineMenu.OPEN_TERMINAL_DEVICES), "Visitor can use the public terminal");
+                h.assertTrue(connection.ofType(TerminalDevicesPayload.class).getLast().changed().stream()
+                        .anyMatch(row -> row.location().equals(remoteKey) && row.canQueue() && row.queuedBatches() == 1),
+                        "The initially public remote machine is listed with available actions");
+                previouslyOpen.put(action, menu);
+            }
+
+            h.assertTrue(remote.setSecurityMode(owner, SecurityMode.PRIVATE), "Owner can restrict the remote machine");
+            h.assertTrue(terminal.canAccess(visitor) && !remote.canAccess(visitor) && remote.canAccess(owner),
+                    "Only the owner may operate the private target behind the public terminal");
+            var anchor = new TerminalAnchor.Wired(terminal);
+            h.assertTrue(TerminalNetwork.resolve(anchor, visitor, remoteKey) == null, "A fresh lookup omits the private target");
+            var ownerMenu = new MachineMenu(31, owner.getInventory(), terminal);
+            owner.containerMenu = ownerMenu;
+            ownerMenu.clickMenuButton(owner, MachineMenu.OPEN_TERMINAL_DEVICES);
+            int before = remote.queuedBatchCount();
+            h.assertTrue(ownerMenu.useTerminalDevice(owner, new TerminalDeviceActionPayload(31, remoteKey,
+                    TerminalDeviceActionPayload.Action.QUEUE_BATCH, recipe)), "The owner queues a new job on the private machine");
+            int queued = remote.queuedBatchCount();
+            h.assertTrue(queued == before + 1, "The owner's new job is present");
+            for (var action : actions) {
+                var menu = previouslyOpen.get(action);
+                visitor.containerMenu = menu;
+                h.assertFalse(menu.useTerminalDevice(visitor, new TerminalDeviceActionPayload(menu.containerId, remoteKey,
+                        action, action == TerminalDeviceActionPayload.Action.QUEUE_BATCH ? recipe : "")),
+                        "An already open visitor menu must respect changed device permissions for " + action);
+                h.assertTrue(visitor.containerMenu == menu, "Denied " + action + " leaves the visitor's menu open");
+                h.assertTrue(remote.queuedBatchCount() == queued, "Denied " + action + " preserves the owner's queued jobs");
+            }
+            var refreshed = new MachineMenu(30, visitor.getInventory(), terminal);
+            visitor.containerMenu = refreshed;
+            refreshed.clickMenuButton(visitor, MachineMenu.OPEN_TERMINAL_DEVICES);
+            var view = connection.ofType(TerminalDevicesPayload.class).getLast();
+            h.assertTrue(view.total() == 1 && view.changed().size() == 1 && view.changed().getFirst().location().equals(localKey),
+                    "Public terminal lists only the machine this visitor may use");
+            h.assertTrue(refreshed.useTerminalDevice(visitor, new TerminalDeviceActionPayload(30, localKey,
+                    TerminalDeviceActionPayload.Action.OPEN, "")) && visitor.containerMenu.getSlot(0).container == local,
+                    "The accessible machine at the same coordinates remains usable");
         }
     }
 
@@ -185,29 +320,126 @@ public final class DimensionalAndAnchorGameTests {
             h.assertTrue(neCube.energy() > 0L,
                     "FE must transfer across Overworld -> Nether Dimensional Entangled Link (neCube=" + neCube.energy() + ")");
 
+            var terminal = placeMachine(overworld, owCablePos.north(), MachineKind.TERMINAL, Direction.NORTH, owner);
+            verifyRemoteSource(h, terminal, neMachine, owner, "rematter:sulfur_dioxide", "rematter:nether_fumes");
+
+            var stamp = SecurityCardInteractions.sweepNetwork(overworld, owner, owDrivePos, SecurityMode.TRUSTED);
+            h.assertTrue(stamp.changed() > 0 && neMachine.securityMode() == SecurityMode.TRUSTED
+                            && neLink.securityMode() == SecurityMode.TRUSTED && CableOwners.mode(nether, neCablePos) == SecurityMode.TRUSTED,
+                    "Security Card must stamp owned devices and cable in the linked dimension");
+            var visitor = h.makeMockPlayer(GameType.SURVIVAL);
+            neLink.setSecurityMode(owner, SecurityMode.PRIVATE);
+            owLink.setSecurityMode(owner, SecurityMode.PUBLIC);
+            h.assertTrue(EntangledLinks.linkedDimensionalPeerForPlayer(overworld, owLink, visitor).isEmpty(),
+                    "A player without access to the remote link must not traverse it");
+            var bridge = placeMachine(nether, neMachinePos.east(), MachineKind.REACTOR, Direction.NORTH, visitor);
+            var behind = placeMachine(nether, neMachinePos.east(2), MachineKind.REACTOR, Direction.NORTH, owner);
+            for (var start : List.of(overworld, nether)) {
+                var startPos = start == overworld ? owDrivePos : neMachinePos;
+                for (var target : List.of(SecurityMode.PUBLIC, SecurityMode.PRIVATE, SecurityMode.PUBLIC)) {
+                    SecurityCardInteractions.sweepNetwork(start, owner, startPos, target);
+                    h.assertTrue(owDrive.securityMode() == target && owLink.securityMode() == target
+                                    && CableOwners.mode(overworld, owCablePos) == target && neLink.securityMode() == target
+                                    && CableOwners.mode(nether, neCablePos) == target && neMachine.securityMode() == target
+                                    && behind.securityMode() == target && bridge.securityMode() == SecurityMode.PUBLIC,
+                            "Sweep from " + start.dimension().identifier() + " must apply " + target
+                                    + " across both links and traverse the accessible foreign bridge without changing its mode");
+                }
+            }
+            bridge.setSecurityMode(visitor, SecurityMode.PRIVATE);
+            SecurityCardInteractions.sweepNetwork(overworld, owner, owDrivePos, SecurityMode.PRIVATE);
+            h.assertTrue(behind.securityMode() == SecurityMode.PUBLIC && bridge.securityMode() == SecurityMode.PRIVATE,
+                    "A foreign private bridge must block the sweep to a machine behind it");
+            SecurityCardInteractions.sweepNetwork(overworld, owner, owDrivePos, SecurityMode.PUBLIC);
+
             // Verify unpairing / severed remote does NOT break local Overworld network!
             owLink.clearPair();
             neLink.clearPair();
             h.assertTrue(owDrive.matterNetwork(true).ready(), "Local Overworld Drive must remain healthy after unpairing remote link");
             h.assertFalse(neMachine.matterNetwork(true).ready(), "Unpaired Nether machine must lose Overworld Drive access");
+            verifyEndVoidExtraction(h, terminal, owLink, owner);
         } finally {
             ChunkAnchorManager.release(nether, neLinkPos);
             ChunkAnchorManager.release(overworld, owLinkPos);
-            for (BlockPos p : List.of(neLinkPos, neCablePos, neMachinePos, neCubePos)) {
+            for (BlockPos p : List.of(neLinkPos, neCablePos, neMachinePos, neCubePos, neMachinePos.east(), neMachinePos.east(2))) {
                 nether.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
             }
         }
         h.succeed();
     }
 
+    private static void verifyEndVoidExtraction(GameTestHelper h, MachineBlockEntity terminal,
+            DimensionalEntangledLinkBlockEntity overworldLink, Player owner) {
+        var overworld = h.getLevel();
+        var end = Objects.requireNonNull(overworld.getServer().getLevel(Level.END));
+        var endLink = new BlockPos(320, end.getMinY() + 1, 320);
+        var endCable = endLink.east();
+        var endMachine = endCable.east();
+        var stratum = endMachine.below();
+        end.getChunk(endLink);
+        var originalStratum = end.getBlockState(stratum);
+        try {
+            end.setBlock(endLink, PrimalContent.DIMENSIONAL_ENTANGLED_LINK.get().defaultBlockState(), Block.UPDATE_ALL);
+            ((DimensionalEntangledLinkBlockEntity) Objects.requireNonNull(end.getBlockEntity(endLink))).placedBy(owner, ItemStack.EMPTY);
+            end.setBlock(endCable, ModContent.RESONANT_MATTER_CABLE.get().defaultBlockState(), Block.UPDATE_ALL);
+            CableOwners.set(end, endCable, owner.getUUID());
+            var extractor = placeMachine(end, endMachine, MachineKind.DEEP_EXTRACTOR, Direction.NORTH, owner);
+            end.setBlock(stratum, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            h.assertTrue(EntangledLinks.pairDimensional(overworld, overworldLink.getBlockPos(), end, endLink, owner),
+                    "End Deep-Core Extractor must connect to the Overworld terminal");
+            verifyRemoteSource(h, terminal, extractor, owner, "rematter:void_condensate", "rematter:void_condensation");
+
+            end.setBlock(stratum, Blocks.END_STONE.defaultBlockState(), Block.UPDATE_ALL);
+            var context = TerminalJobCoordinator.buildNetworkContext(overworld, owner.getUUID(), null, terminal.matterNetwork(true));
+            var blocked = TerminalBatchPlanner.plan(ReMatter.chemistry(), TerminalBatchPlanner.TargetKind.SUBSTANCE,
+                    "rematter:void_condensate", "gas", 150, context);
+            h.assertTrue(blocked.status() == TerminalBatchPlanner.Status.REQUIRES_PROBE_TARGET,
+                    "The Overworld terminal must see the blocked End void probe");
+        } finally {
+            overworldLink.clearPair();
+            for (var pos : List.of(endMachine, endCable, endLink)) end.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            end.setBlock(stratum, originalStratum, Block.UPDATE_ALL);
+        }
+    }
+
+    private static void verifyRemoteSource(GameTestHelper h, MachineBlockEntity terminal, MachineBlockEntity worker,
+            Player owner, String substanceId, String sourceId) {
+        var overworld = h.getLevel();
+        var server = overworld.getServer();
+        var ownerId = owner.getUUID();
+        var substance = SubstanceKey.of(substanceId, Phase.GAS);
+        var source = ReMatter.chemistry().environmentSource(dev.latrox.rematter.chemistry.SubstanceId.parse(sourceId)).orElseThrow();
+        int amount = Math.toIntExact(source.outputs().get(substance));
+        ResearchService.ledger(server).visit(ownerId, overworld.dimension().identifier().toString());
+        ResearchService.ledger(server).learnSubstances(ResearchService.context(server, ownerId), Set.of(substance));
+        var context = TerminalJobCoordinator.buildNetworkContext(overworld, ownerId, null, terminal.matterNetwork(true));
+        var target = TerminalBatchPlanner.TargetKind.SUBSTANCE;
+        var plan = TerminalBatchPlanner.plan(ReMatter.chemistry(), target, substanceId, "gas", amount, context);
+        h.assertTrue(plan.executable() && plan.steps().getFirst().choiceId().equals(sourceId),
+                "Overworld terminal must plan the remote source " + sourceId);
+        worker.energy().set(worker.energyCapacity());
+        int job = TerminalJobCoordinator.submit(overworld, terminal.getBlockPos(), ownerId, target, substanceId, "gas", amount, plan);
+        try {
+            h.assertTrue(job > 0 && worker.queuedBatchCount() == 1, "Remote worker must accept the source job");
+            for (int tick = 0; tick <= source.ticks(); tick++) worker.serverTick();
+            h.assertTrue(Objects.requireNonNull(terminal.matterNetwork(true).inventory()).amount(substance) == amount,
+                    "Expected one paid batch of " + substanceId + " in the Overworld Drive");
+        } finally {
+            TerminalJobCoordinator.cancel(overworld, ownerId, job);
+        }
+    }
+
     private static void wirelessDimensionalCardAndAnchor(GameTestHelper h) {
         var owner = h.makeMockPlayer(GameType.SURVIVAL);
         ServerLevel overworld = h.getLevel();
         BlockPos apPos = h.absolutePos(new BlockPos(2, 2, 2));
-        BlockPos drivePos = h.absolutePos(new BlockPos(2, 1, 2));
+        BlockPos cablePos = apPos.below();
+        BlockPos drivePos = cablePos.west();
 
         try {
-            var drive = placeMachine(overworld, drivePos, MachineKind.DRIVE, Direction.NORTH, owner);
+            overworld.setBlock(cablePos, ModContent.MATTER_CABLE.get().defaultBlockState(), Block.UPDATE_ALL);
+            CableOwners.set(overworld, cablePos, owner.getUUID());
+            var drive = placeMachine(overworld, drivePos, MachineKind.DRIVE, Direction.WEST, owner);
             drive.setItem(drive.cellSlotForBay(0), new ItemStack(ModContent.MATTER_CELL_4M.get()));
 
             overworld.setBlock(apPos, ModContent.WIRELESS_ACCESS_POINT.get().defaultBlockState(), Block.UPDATE_ALL);
@@ -251,6 +483,35 @@ public final class DimensionalAndAnchorGameTests {
             ap.serverTick();
             h.assertTrue(ap.anchorStatus().active() && ap.anchorStatus().forcedChunks() == 1,
                     "Powered AP Anchor Upgrade must force exactly 1 chunk, got " + ap.anchorStatus());
+
+            // A handheld in another dimension submits against the AP's level and coordinates.
+            var nether = Objects.requireNonNull(overworld.getServer().getLevel(Level.NETHER));
+            var remote = net.neoforged.neoforge.common.util.FakePlayerFactory.get(nether, owner.getGameProfile());
+            var handheld = new ItemStack(ModContent.WIRELESS_MATTER_TERMINAL.get());
+            WirelessMatterTerminalItem.setEnergy(handheld, WirelessMatterTerminalItem.CAPACITY);
+            handheld.set(WirelessTerminalData.LINK.get(), WirelessTerminalData.of(overworld.dimension(), apPos));
+            var savedStack = remote.getInventory().getItem(0);
+            remote.getInventory().setItem(0, handheld);
+            var menu = new MachineMenu(13, remote.getInventory(), new TerminalAnchor.Wireless(ap, 0));
+            remote.containerMenu = menu;
+            var collector = placeMachine(overworld, cablePos.east(), MachineKind.ATMOSPHERIC_COLLECTOR, Direction.EAST, owner);
+            var carbon = SubstanceKey.of("rematter:carbon_dioxide", Phase.GAS);
+            var server = overworld.getServer();
+            var ownerId = owner.getUUID();
+            ResearchService.ledger(server).visit(ownerId, overworld.dimension().identifier().toString());
+            ResearchService.ledger(server).learnSubstances(ResearchService.context(server, ownerId), Set.of(carbon));
+            try {
+                var request = new TerminalBatchRequestPayload(menu.containerId, TerminalBatchRequestPayload.Action.SUBMIT,
+                        TerminalBatchPlanner.TargetKind.SUBSTANCE, carbon.id().toString(), "gas", 1, 0);
+                h.assertTrue(menu.handleTerminalBatchRequest(remote, request), "Remote wireless request must be accepted");
+                h.assertTrue(collector.queuedBatchCount() == 1, "The AP must dispatch to its Overworld collector from a Nether player");
+            } finally {
+                for (var job : TerminalJobCoordinator.jobsFor(overworld, ownerId)) {
+                    TerminalJobCoordinator.cancel(overworld, ownerId, job.jobId());
+                }
+                remote.containerMenu = remote.inventoryMenu;
+                remote.getInventory().setItem(0, savedStack);
+            }
 
             // Drain power to zero -> Anchor Upgrade must release the chunk ticket!
             for (int t = 0; t < 20; t++) ap.serverTick();
@@ -324,6 +585,16 @@ public final class DimensionalAndAnchorGameTests {
             level.setBlock(anchor1Pos, ModContent.SPATIAL_ANCHOR.get().defaultBlockState(), Block.UPDATE_ALL);
             var a1 = (SpatialAnchorBlockEntity) Objects.requireNonNull(level.getBlockEntity(anchor1Pos));
             a1.placedBy(owner, ItemStack.EMPTY);
+            var adjacentCable = anchor1Pos.west();
+            level.setBlock(adjacentCable, ModContent.MATTER_CABLE.get().defaultBlockState(), Block.UPDATE_ALL);
+            CableOwners.set(level, adjacentCable, h.makeMockPlayer(GameType.SURVIVAL).getUUID());
+            var eastArm = MatterCableBlock.DEVICE_BY_DIRECTION.get(Direction.EAST);
+            h.assertTrue(level.getBlockState(adjacentCable).getValue(eastArm), "Foreign public cable must connect to a public Spatial Anchor");
+            a1.setSecurityMode(owner, SecurityMode.PRIVATE);
+            h.assertFalse(level.getBlockState(adjacentCable).getValue(eastArm), "Making an anchor private must immediately disconnect its foreign cable");
+            a1.setSecurityMode(owner, SecurityMode.PUBLIC);
+            h.assertTrue(level.getBlockState(adjacentCable).getValue(eastArm), "Relaxing anchor security must restore its loaded cable connection");
+            level.removeBlock(adjacentCable, false);
             a1.serverTick();
             h.assertTrue("missing_power".equals(a1.anchorStatus().reason()) && !a1.anchorStatus().active(),
                     "Unpowered Spatial Anchor must report missing_power, got " + a1.anchorStatus().reason());
@@ -442,10 +713,7 @@ public final class DimensionalAndAnchorGameTests {
         // Terminal devices list exposes customName and dimensionId!
         var listed = TerminalNetwork.devices(new TerminalAnchor.Wired(terminal), owner, true);
         var entry = listed.stream().filter(m -> m == decomp).findFirst().orElseThrow();
-        var deviceRow = new TerminalDevicesPayload.Device(
-                entry.getBlockPos(), entry.kind(), entry.work().status, "", 0, 0, 0, false,
-                0L, 0L, false, 0, 1, entry.customName(),
-                entry.getLevel().dimension().identifier().toString());
+        var deviceRow = entry.terminalDevice();
         h.assertTrue("Iron Decomposer #1".equals(deviceRow.customName()), "Terminal device row must carry customName");
         h.assertTrue("minecraft:overworld".equals(deviceRow.dimensionId()), "Terminal device row must carry dimensionId");
 

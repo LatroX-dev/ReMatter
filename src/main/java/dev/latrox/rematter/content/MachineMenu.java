@@ -1,11 +1,14 @@
 package dev.latrox.rematter.content;
 
 import dev.latrox.rematter.ReMatter;
+import dev.latrox.rematter.primal.EntangledLinks.DimPos;
 import dev.latrox.rematter.content.preparation.PreparationTier;
 import dev.latrox.rematter.network.MachineProgressPayload;
 import dev.latrox.rematter.network.MachineStockPayload;
+import dev.latrox.rematter.network.NetworkReservesPayload;
 import dev.latrox.rematter.network.TerminalDeviceActionPayload;
 import dev.latrox.rematter.network.TerminalDevicesPayload;
+import dev.latrox.rematter.network.TerminalMonitorPayload;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -65,12 +68,15 @@ public final class MachineMenu extends AbstractContainerMenu {
     private final DataSlot canManageSecurity = DataSlot.standalone();
     private final DataSlot[] portModes = new DataSlot[MachinePortMode.Side.values().length];
     private boolean wirelessBatteryDepleted;
+    private boolean initialViewsSent;
     /** Server: the last views sent. Client: the last views received. */
     private MachineSnapshot snapshot = MachineSnapshot.EMPTY;
     private MachineProgressPayload progress = MachineProgressPayload.EMPTY;
     private final SyncedRows<MachineSnapshot.StockKey, MachineSnapshot.Entry> stockRows = new SyncedRows<>(MachineSnapshot.Entry::key);
-    private final SyncedRows<BlockPos, TerminalDevicesPayload.Device> deviceRows = new SyncedRows<>(TerminalDevicesPayload.Device::position);
+    private final SyncedRows<DimPos, TerminalDevicesPayload.Device> deviceRows = new SyncedRows<>(TerminalDevicesPayload.Device::location);
     private Stock stock = Stock.EMPTY;
+    private MachineSnapshot.@Nullable StockKey watchedReserve;
+    private NetworkReservesPayload.@Nullable Balance reserveBalance;
     /** Server: the viewer's stock query, its cached rows and the rows last diffed against the client. */
     private StockQuery stockQuery = StockQuery.ALL;
     private final MachineSnapshots.StockView stockView = new MachineSnapshots.StockView();
@@ -85,6 +91,8 @@ public final class MachineMenu extends AbstractContainerMenu {
     private boolean stockSent, devicesSent;
     private boolean observingTerminal;
     private boolean observingMonitor;
+    private TerminalMonitorPayload.Filter monitorFilter = TerminalMonitorPayload.Filter.ALL;
+    private int monitorFirstRow;
     private boolean chunkMapRequested;
     private boolean lastAnchorInstalled;
     private long lastTerminalAction = Long.MIN_VALUE;
@@ -102,7 +110,11 @@ public final class MachineMenu extends AbstractContainerMenu {
     }
     private dev.latrox.rematter.network.StructureHintPayload structureHint=dev.latrox.rematter.network.StructureHintPayload.EMPTY;
     public dev.latrox.rematter.network.StructureHintPayload structureHint() {return structureHint;}
-    public void acceptStructureHint(dev.latrox.rematter.network.StructureHintPayload value) {structureHint=value;}
+    public boolean acceptStructureHint(dev.latrox.rematter.network.StructureHintPayload value) {
+        if (value.equals(structureHint)) return false;
+        structureHint = value;
+        return true;
+    }
     private dev.latrox.rematter.network.MachineSettingsPayload settings=dev.latrox.rematter.network.MachineSettingsPayload.EMPTY;
     public dev.latrox.rematter.network.MachineSettingsPayload settings() {return settings;}
     public void acceptSettings(dev.latrox.rematter.network.MachineSettingsPayload value) {settings=value;}
@@ -136,7 +148,7 @@ public final class MachineMenu extends AbstractContainerMenu {
         if (buf.readBoolean()) {
             var hint = dev.latrox.rematter.network.StructureHintPayload.CODEC.decode(buf);
             structureHint = new dev.latrox.rematter.network.StructureHintPayload(
-                    id, hint.position(), hint.expected(), hint.orientation(),
+                    id, hint.dimension(), hint.position(), hint.expected(), hint.orientation(),
                     hint.entries(), hint.hasBounds(), hint.minBounds(), hint.maxBounds(), hint.showOverlay());
             String initExtras = buf.readUtf(dev.latrox.rematter.network.MachineExtraPayload.MAX_CHARS);
             extras = com.google.gson.JsonParser.parseString(initExtras).getAsJsonObject();
@@ -296,7 +308,7 @@ public final class MachineMenu extends AbstractContainerMenu {
                 if(index==MachineCellAccess.DISCOVERY_SLOT)return view==View.MAIN&&(kind()==MachineKind.ANALYZER||kind()==MachineKind.TRANSMUTATION_REACTOR||kind()==MachineKind.PRIMAL_REACTOR)||view==View.CONFIGURATION&&diskRole()&&hasItem();
                 if(index==MachineCellAccess.MASS_COMPRESSION_SLOT)return view==View.UPGRADES&&(kind()==MachineKind.PRIMAL_REACTOR||kind()==MachineKind.INDUSTRIAL_DECOMPOSER)||view==View.CONFIGURATION&&diskRole()&&hasItem();
                 if(index==MachineCellAccess.ANCHOR_SLOT)return view==View.ANCHOR&&supportsAnchorUpgrade()||view==View.CONFIGURATION&&diskRole()&&hasItem();
-                return view==View.MAIN&&(kind()==MachineKind.ANALYZER||kind()==MachineKind.PRIMAL_CONVERTER||kind().isEnergyReactor())||view==View.CONFIGURATION&&diskRole()&&hasItem();
+                return view==View.MAIN&&MachineCellAccess.hasPrimalSlot(kind())||view==View.CONFIGURATION&&diskRole()&&hasItem();
             }
         };
     }
@@ -341,7 +353,7 @@ public final class MachineMenu extends AbstractContainerMenu {
                 || !IndustrialStructure.isIndustrial(kind())&&kind().synthesis()&&stack.is(ModContent.PRESSURE_MODULE.get())
                 || kind()==MachineKind.DEEP_EXTRACTOR&&stack.is(ModContent.EXTRACTION_FOCUS_UPGRADE.get())
                 || kind()==MachineKind.DECOMPOSER&&stack.is(ModContent.ENRICHMENT_UPGRADE.get());
-        if(slot==MachineCellAccess.PRIMAL_SLOT)return (kind()==MachineKind.ANALYZER||kind()==MachineKind.PRIMAL_CONVERTER||kind().isEnergyReactor())&&stack.getItem() instanceof dev.latrox.rematter.primal.PrimalCellItem;
+        if(slot==MachineCellAccess.PRIMAL_SLOT)return MachineCellAccess.hasPrimalSlot(kind())&&stack.getItem() instanceof dev.latrox.rematter.primal.PrimalCellItem;
         if(slot==MachineCellAccess.DISCOVERY_SLOT)return kind()==MachineKind.ANALYZER&&stack.is(dev.latrox.rematter.primal.PrimalContent.DISCOVERY_LENS.get())
                 || kind()==MachineKind.TRANSMUTATION_REACTOR&&(stack.is(ModContent.PARTICLE_RESONATOR.get())||stack.is(dev.latrox.rematter.primal.PrimalContent.PRIMAL_MATRIX_CORE.get()))
                 || kind()==MachineKind.PRIMAL_REACTOR&&PrimalReactorRecipes.isSeed(stack);
@@ -436,7 +448,15 @@ public final class MachineMenu extends AbstractContainerMenu {
     }
     public dev.latrox.rematter.network.TerminalMonitorPayload terminalMonitor() { return terminalMonitor; }
     public void acceptTerminalMonitor(dev.latrox.rematter.network.TerminalMonitorPayload value) { terminalMonitor = value; }
+    public void acceptMonitorQuery(TerminalMonitorPayload.Query query) {
+        if (!observingMonitor || query.containerId() != containerId) return;
+        monitorFilter = query.filter();
+        monitorFirstRow = query.firstRow();
+    }
+
     public void resetTerminalMonitor() {
+        monitorFilter = TerminalMonitorPayload.Filter.ALL;
+        monitorFirstRow = 0;
         sentMonitor = null;
         terminalMonitor = dev.latrox.rematter.network.TerminalMonitorPayload.EMPTY;
     }
@@ -477,15 +497,15 @@ public final class MachineMenu extends AbstractContainerMenu {
         if (!observingTerminal || anchor == null || kind() != MachineKind.TERMINAL
                 || user.containerMenu != this || request.containerId() != containerId
                 || !TerminalNetwork.isValidAnchor(anchor, user)) return false;
-        var shown = deviceRows.get(request.position());
+        var shown = deviceRows.get(request.location());
         long tick = user.level().getGameTime();
         if (!TerminalDeviceRequests.permits(shown, request, tick, lastTerminalAction)) return false;
         lastTerminalAction = tick;
-        var device = TerminalNetwork.resolve(anchor, user, request.dimensionId(), request.position());
+        var device = TerminalNetwork.resolve(anchor, user, request.location());
         if (device == null || device.kind() != shown.kind()) return false;
         if (request.action() == TerminalDeviceActionPayload.Action.OPEN) return TerminalNetwork.open(anchor, device, user);
         if (request.action() == TerminalDeviceActionPayload.Action.CANCEL_JOB) {
-            if (!device.cancelJob()) return false;
+            if (!device.cancelJob(user)) return false;
             nextSnapshot = 0;
             broadcastChanges();
             return true;
@@ -499,44 +519,39 @@ public final class MachineMenu extends AbstractContainerMenu {
     public boolean handleTerminalBatchRequest(
             ServerPlayer user, dev.latrox.rematter.network.TerminalBatchRequestPayload request) {
         if (user.containerMenu != this || request.containerId() != containerId || user.isSpectator() || !stillValid(user)) return false;
-        var serverLevel = user.level();
         var anchor = activeTerminalAnchor();
         boolean pin = request.action() == dev.latrox.rematter.network.TerminalBatchRequestPayload.Action.PIN_PREVIEW;
         UUID owner;
-        BlockPos anchorPos;
-        MachineMatterNetwork network;
+        net.minecraft.world.level.block.entity.BlockEntity requestAnchor;
         if (pin) {
             if (machine == null || (kind() != MachineKind.DRIVE && kind() != MachineKind.REACTOR)
                     || !machine.canAccess(user)) return false;
             owner = machine.networkOwner();
-            anchorPos = machine.getBlockPos();
-            network = machine.matterNetwork(false);
+            requestAnchor = machine;
         } else {
             if (anchor == null || kind() != MachineKind.TERMINAL || !TerminalNetwork.isValidAnchor(anchor, user)) return false;
-            owner = switch (anchor) {
-                case TerminalAnchor.Wired wired -> wired.terminal().networkOwner();
-                case TerminalAnchor.Wireless wireless -> wireless.accessPoint().owner();
+            owner = anchor.owner();
+            requestAnchor = switch (anchor) {
+                case TerminalAnchor.Wired wired -> wired.terminal();
+                case TerminalAnchor.Wireless wireless -> wireless.accessPoint();
             };
-            anchorPos = switch (anchor) {
-                case TerminalAnchor.Wired wired -> wired.terminal().getBlockPos();
-                case TerminalAnchor.Wireless wireless -> wireless.accessPoint().getBlockPos();
-            };
-            network = anchor.matterNetwork(true);
         }
-        if (owner == null) return false;
+        if (owner == null || !(requestAnchor.getLevel() instanceof net.minecraft.server.level.ServerLevel serverLevel)) return false;
         var chemistry = ReMatter.chemistry();
         if (request.action() == dev.latrox.rematter.network.TerminalBatchRequestPayload.Action.CANCEL) {
-            TerminalJobCoordinator.cancel(serverLevel, owner, request.jobId());
+            TerminalJobCoordinator.cancel(anchor, user, request.jobId());
         }
 
         TerminalBatchPlanner.PlanResult result;
         boolean targetResearchMissing = false;
         String sample = "";
         List<LabGoalMaterials.Row> materials = List.of();
-        if (request.targetId().isEmpty() || request.batches() <= 0) {
+        if (request.action() == dev.latrox.rematter.network.TerminalBatchRequestPayload.Action.POLL
+                || request.targetId().isEmpty() || request.batches() <= 0) {
             result = new TerminalBatchPlanner.PlanResult(
                     TerminalBatchPlanner.Status.FORBIDDEN_TARGET, List.of(), List.of(), List.of(), 0L, 0);
         } else {
+            var network = pin ? machine.matterNetwork(false) : anchor.matterNetwork(true);
             var ctx = TerminalJobCoordinator.buildNetworkContext(serverLevel, owner, user, network);
             result = TerminalBatchPlanner.plan(
                     chemistry, request.targetKind(), request.targetId(), request.phase(), request.batches(), ctx);
@@ -559,10 +574,10 @@ public final class MachineMenu extends AbstractContainerMenu {
             if (request.action() == dev.latrox.rematter.network.TerminalBatchRequestPayload.Action.SUBMIT
                     && result.executable()) {
                 int jobId = TerminalJobCoordinator.submit(
-                        serverLevel, anchorPos, owner,
+                        serverLevel, requestAnchor.getBlockPos(), owner, user.getUUID(),
                         request.targetKind(), request.targetId(), request.phase(), request.batches(), result);
                 if (jobId > 0) {
-                    ModSounds.play(serverLevel, user.blockPosition(), ModSounds.TERMINAL_ORDER);
+                    ModSounds.play(user.level(), user.blockPosition(), ModSounds.TERMINAL_ORDER);
                     var refreshedCtx = TerminalJobCoordinator.buildNetworkContext(serverLevel, owner, user, anchor.matterNetwork(false));
                     result = TerminalBatchPlanner.plan(
                             chemistry, request.targetKind(), request.targetId(), request.phase(), request.batches(), refreshedCtx);
@@ -578,7 +593,7 @@ public final class MachineMenu extends AbstractContainerMenu {
                         m.missing(),
                         m.available()))
                 .toList();
-        List<TerminalJobCoordinator.JobSummary> activeJobs = pin ? List.of() : TerminalJobCoordinator.jobsFor(serverLevel, owner);
+        List<TerminalJobCoordinator.JobSummary> activeJobs = pin ? List.of() : TerminalJobCoordinator.jobsFor(anchor, user);
         PacketDistributor.sendToPlayer(user, new dev.latrox.rematter.network.TerminalBatchPlanPayload(
                 containerId,
                 request.targetKind(),
@@ -594,7 +609,8 @@ public final class MachineMenu extends AbstractContainerMenu {
                 targetResearchMissing, sample,
                 materials.subList(0, Math.min(materials.size(), dev.latrox.rematter.network.TerminalBatchPlanPayload.MAX_MATERIAL_ROWS)),
                 materials.size()));
-        if (!pin) {
+        if (request.action() == dev.latrox.rematter.network.TerminalBatchRequestPayload.Action.SUBMIT
+                || request.action() == dev.latrox.rematter.network.TerminalBatchRequestPayload.Action.CANCEL) {
             nextSnapshot = 0;
             broadcastChanges();
         }
@@ -622,6 +638,17 @@ public final class MachineMenu extends AbstractContainerMenu {
         if (wirelessRoot && terminal != null) return MachineAccess.canManage(terminal.owner(), user);
         return false;
     }
+    public void watchReserveStock(MachineSnapshot.@Nullable StockKey key) {
+        watchedReserve = key;
+        reserveBalance = null;
+    }
+
+    public NetworkReservesPayload.@Nullable Balance reserveBalance() { return reserveBalance; }
+
+    public void acceptReserveBalance(NetworkReservesPayload.Balance value) {
+        if (value.key().equals(watchedReserve)) reserveBalance = value;
+    }
+
     public void updateGlobalReserve(ServerPlayer user, MachineSnapshot.StockKey key, long amount) {
         if (kind() != MachineKind.TERMINAL || user.containerMenu != this || !stillValid(user) || user.isSpectator()) return;
         UUID owner = null;
@@ -662,25 +689,18 @@ public final class MachineMenu extends AbstractContainerMenu {
         super.broadcastChanges();
         if ((machine == null && !wirelessRoot) || !(player instanceof ServerPlayer serverPlayer)) return;
         long tick = player.level().getGameTime();
+        if (terminal instanceof TerminalAnchor.Wireless wireless && !wireless.paySessionInterval(player, tick)) {
+            wirelessBatteryDepleted = true;
+            serverPlayer.closeContainer();
+            return;
+        }
         if (tick < nextSnapshot) return;
-        boolean initialSync = nextSnapshot == 0;
         nextSnapshot = tick + 5;
-        if (initialSync && kind() == MachineKind.TERMINAL) {
+        if (!initialViewsSent && kind() == MachineKind.TERMINAL) {
             UUID reserveOwner = terminalReserveOwner();
             if (reserveOwner != null) dev.latrox.rematter.network.NetworkReservesPayload.syncToPlayer(serverPlayer, reserveOwner);
         }
-        if (!initialSync && terminal instanceof TerminalAnchor.Wireless wireless) {
-            ItemStack held = wireless.resolveStack(player);
-            if (!(held.getItem() instanceof WirelessMatterTerminalItem)
-                    || !WirelessMatterTerminalItem.consumeEnergy(held, WirelessMatterTerminalItem.SESSION_INTERVAL_COST)) {
-                if (held.getItem() instanceof WirelessMatterTerminalItem) {
-                    WirelessMatterTerminalItem.setEnergy(held, 0);
-                }
-                wirelessBatteryDepleted = true;
-                serverPlayer.closeContainer();
-                return;
-            }
-        }
+        initialViewsSent = true;
         try {
             sendViews(serverPlayer);
         } catch (IllegalArgumentException | ArithmeticException invalid) {
@@ -722,7 +742,7 @@ public final class MachineMenu extends AbstractContainerMenu {
             if(IndustrialStructure.isIndustrial(machine.kind())&&serverPlayer.level().getGameTime()>=nextStructureHint) {
                 nextStructureHint=serverPlayer.level().getGameTime()+10;
                 var hint=IndustrialStructure.hintFor(containerId,machine);
-                structureHint=hint;PacketDistributor.sendToPlayer(serverPlayer,hint);
+                if (acceptStructureHint(hint)) PacketDistributor.sendToPlayer(serverPlayer, hint);
             }
             var nextSettings=new dev.latrox.rematter.network.MachineSettingsPayload(containerId,machine.settings(),machine.ventedTotal(),machine.targetStock(),
                     machine.parallelRunning(),machine.parallelCapacity(),machine.crystallizationTier(),machine.canRemove(serverPlayer));
@@ -739,6 +759,13 @@ public final class MachineMenu extends AbstractContainerMenu {
         } else {
             return;
         }
+        if (terminalNetwork != null && watchedReserve != null) {
+            long amount = terminalNetwork.reserveStock(watchedReserve);
+            if (reserveBalance == null || reserveBalance.amount() != amount) {
+                reserveBalance = new NetworkReservesPayload.Balance(containerId, watchedReserve, amount);
+                PacketDistributor.sendToPlayer(serverPlayer, reserveBalance);
+            }
+        }
         if (nextStock != sentStock) {
             var stockChanges = stockRows.update(nextStock.entries());
             if (!stockSent || !stockChanges.isEmpty() || nextStock.readable() != stock.readable() || nextStock.totalTypes() != stock.totalTypes() || nextStock.matchingTypes()!=stock.matchingTypes()||nextStock.approximate()!=stock.approximate()) {
@@ -752,13 +779,13 @@ public final class MachineMenu extends AbstractContainerMenu {
         if (terminalNetwork != null) {
             long nowTick = serverPlayer.level().getGameTime();
             if (observingMonitor) {
-                var nextMonitor = TerminalMonitorCollector.collect(terminalNetwork, rateTracker, nowTick, containerId);
+                var nextMonitor = TerminalMonitorCollector.collect(terminalNetwork, serverPlayer, rateTracker, nowTick, containerId, monitorFilter, monitorFirstRow);
                 if (!nextMonitor.equals(sentMonitor)) {
                     sentMonitor = nextMonitor;
                     PacketDistributor.sendToPlayer(serverPlayer, nextMonitor);
                 }
             } else {
-                rateTracker.sampleRatesPerMinute(terminalNetwork.ready() ? terminalNetwork.inventory() : null, nowTick);
+                rateTracker.recordSample(terminalNetwork.ready() ? terminalNetwork.inventory() : null, nowTick);
             }
         }
         if (!observingTerminal) return;
@@ -852,7 +879,7 @@ public final class MachineMenu extends AbstractContainerMenu {
                 if (!machine.toggleAutoEject()) return false;
             }
             case CANCEL_JOB -> {
-                if (!machine.cancelJob()) return false;
+                if (!machine.cancelJob(player)) return false;
             }
             case CYCLE_SECURITY -> {
                 if (!machine.cycleSecurityMode(player, true)) return false;
@@ -881,7 +908,7 @@ public final class MachineMenu extends AbstractContainerMenu {
         ItemStack result = original.copy();
         if (index < FIRST_PLAYER_SLOT) {
             if (!moveItemStackTo(original, FIRST_PLAYER_SLOT, slots.size(), true)) return ItemStack.EMPTY;
-        } else if(original.getItem() instanceof dev.latrox.rematter.primal.PrimalCellItem&&(kind()==MachineKind.ANALYZER||kind()==MachineKind.PRIMAL_CONVERTER||kind()==MachineKind.PRIMAL_REACTOR||kind().isEnergyReactor())){
+        } else if(original.getItem() instanceof dev.latrox.rematter.primal.PrimalCellItem&&MachineCellAccess.hasPrimalSlot(kind())){
             if(!slots.get(MachineCellAccess.PRIMAL_SLOT).mayPlace(original)||!moveItemStackTo(original,MachineCellAccess.PRIMAL_SLOT,MachineCellAccess.PRIMAL_SLOT+1,false))return ItemStack.EMPTY;
         } else if(original.is(dev.latrox.rematter.primal.PrimalContent.DISCOVERY_LENS.get())
                 || (kind()==MachineKind.TRANSMUTATION_REACTOR&&(original.is(ModContent.PARTICLE_RESONATOR.get())||original.is(dev.latrox.rematter.primal.PrimalContent.PRIMAL_MATRIX_CORE.get())))

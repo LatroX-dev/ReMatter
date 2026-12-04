@@ -108,28 +108,62 @@ public final class TerminalBatchPlanner {
 
     public record MissingSubstance(SubstanceKey key, long missing, long required, long available) {}
 
+    public record EnvironmentWorker(MachineKind kind, String dimension, boolean openAir, Set<String> probes) {
+        public EnvironmentWorker {
+            probes = Set.copyOf(probes);
+        }
+
+        boolean canRun(EnvironmentSource source) {
+            return MachineRouting.supportsSource(kind, source)
+                    && source.matchesLocation(dimension, () -> openAir, probes::contains);
+        }
+    }
+
+    @FunctionalInterface
+    public interface AdvancementGate {
+        boolean allows(StepKind kind, String choiceId, String advancement);
+    }
+
     public record NetworkContext(
             Map<SubstanceKey, Long> stock,
             Set<MachineKind> onlineKinds,
             int maxFieldCoils,
             int maxPressureTier,
             String dimensionId,
-            Set<MachineKind> skyCapableKinds,
+            Set<EnvironmentWorker> environmentWorkers,
             Predicate<String> allowsSynthesis,
             Predicate<SubstanceKey> knowsSubstance,
-            Predicate<String> hasAdvancement,
-            List<TransmutationWorker> transmutationWorkers,
-            Set<String> activeProbes) {
+            AdvancementGate hasAdvancement,
+            List<TransmutationWorker> transmutationWorkers) {
         public NetworkContext {
             stock = Map.copyOf(stock);
             onlineKinds = onlineKinds.isEmpty() ? Set.of() : EnumSet.copyOf(onlineKinds);
-            skyCapableKinds = skyCapableKinds.isEmpty() ? Set.of() : EnumSet.copyOf(skyCapableKinds);
+            environmentWorkers = Set.copyOf(environmentWorkers);
             Objects.requireNonNull(dimensionId, "dimensionId");
             Objects.requireNonNull(allowsSynthesis, "allowsSynthesis");
             Objects.requireNonNull(knowsSubstance, "knowsSubstance");
             Objects.requireNonNull(hasAdvancement, "hasAdvancement");
             transmutationWorkers = List.copyOf(transmutationWorkers);
-            activeProbes = Set.copyOf(activeProbes);
+        }
+
+        public NetworkContext(Map<SubstanceKey, Long> stock, Set<MachineKind> onlineKinds,
+                int maxFieldCoils, int maxPressureTier, String dimensionId, Set<EnvironmentWorker> environmentWorkers,
+                Predicate<String> allowsSynthesis, Predicate<SubstanceKey> knowsSubstance,
+                Predicate<String> hasAdvancement, List<TransmutationWorker> transmutationWorkers) {
+            this(stock, onlineKinds, maxFieldCoils, maxPressureTier, dimensionId, environmentWorkers,
+                    allowsSynthesis, knowsSubstance, (kind, choice, advancement) -> hasAdvancement.test(advancement), transmutationWorkers);
+        }
+
+        /** A single-dimension network can supply its worker capabilities together. */
+        public NetworkContext(Map<SubstanceKey, Long> stock, Set<MachineKind> onlineKinds,
+                int maxFieldCoils, int maxPressureTier, String dimensionId, Set<MachineKind> skyCapableKinds,
+                Predicate<String> allowsSynthesis, Predicate<SubstanceKey> knowsSubstance,
+                Predicate<String> hasAdvancement, List<TransmutationWorker> transmutationWorkers, Set<String> activeProbes) {
+            this(stock, onlineKinds, maxFieldCoils, maxPressureTier, dimensionId,
+                    onlineKinds.stream().filter(MachineRouting::environmentSources)
+                            .map(kind -> new EnvironmentWorker(kind, dimensionId, skyCapableKinds.contains(kind), activeProbes))
+                            .collect(java.util.stream.Collectors.toSet()),
+                    allowsSynthesis, knowsSubstance, hasAdvancement, transmutationWorkers);
         }
 
         public NetworkContext(
@@ -249,7 +283,7 @@ public final class TerminalBatchPlanner {
         if (profile == null) return empty(Status.FORBIDDEN_TARGET);
         if (!ctx.allowsSynthesis().test(itemId)) return empty(Status.REQUIRES_RESEARCH);
         SynthesisRequirement req = registry.synthesisPolicy().requirement(itemId);
-        if (!req.advancement().isEmpty() && !ctx.hasAdvancement().test(req.advancement())) {
+        if (!req.advancement().isEmpty() && !ctx.hasAdvancement().allows(StepKind.SYNTHESIS_ITEM, itemId, req.advancement())) {
             return empty(Status.REQUIRES_ADVANCEMENT);
         }
         boolean hasSynth = ctx.onlineKinds().contains(MachineKind.INDUSTRIAL_SYNTHESIZER)
@@ -290,7 +324,7 @@ public final class TerminalBatchPlanner {
         if (profile == null) return empty(Status.FORBIDDEN_TARGET);
         if (!ctx.allowsSynthesis().test(fluidId)) return empty(Status.REQUIRES_RESEARCH);
         SynthesisRequirement req = registry.synthesisPolicy().requirement(fluidId);
-        if (!req.advancement().isEmpty() && !ctx.hasAdvancement().test(req.advancement())) {
+        if (!req.advancement().isEmpty() && !ctx.hasAdvancement().allows(StepKind.SYNTHESIS_FLUID, MachineChoices.fluidChoiceId(fluidId), req.advancement())) {
             return empty(Status.REQUIRES_ADVANCEMENT);
         }
         boolean hasSynth = ctx.onlineKinds().contains(MachineKind.INDUSTRIAL_SYNTHESIZER)
@@ -393,14 +427,23 @@ public final class TerminalBatchPlanner {
             // Try renewable routes that a worker here can actually run before planning a chemical process.
             boolean localDeepSource = false;
             boolean localAirSource = false;
+            boolean needsProbe = false;
+            boolean needsOpenAir = false;
             boolean sourceExceedsLimit = false;
             for (EnvironmentSource source : registry.environmentSources()) {
                 Long yield = source.outputs().get(key);
-                if (yield == null || !source.dimensions().contains(ctx.dimensionId())) continue;
+                if (yield == null) continue;
+                boolean hasLocalWorker = ctx.environmentWorkers().stream().anyMatch(worker ->
+                        source.dimensions().contains(worker.dimension()) && MachineRouting.supportsSource(worker.kind(), source));
+                if (!source.dimensions().contains(ctx.dimensionId()) && !hasLocalWorker) continue;
                 if (source.deepExtraction()) localDeepSource = true;
                 else localAirSource = true;
                 MachineKind worker = chooseEnvironmentMachine(source);
-                if (worker == null) continue;
+                if (worker == null) {
+                    if (hasLocalWorker && source.deepExtraction()) needsProbe = true;
+                    if (hasLocalWorker && !source.deepExtraction()) needsOpenAir = true;
+                    continue;
+                }
                 long batches = ceilDiv(neededUnits, yield);
                 if (batches > MAX_STEP_BATCHES) {
                     sourceExceedsLimit = true;
@@ -420,20 +463,9 @@ public final class TerminalBatchPlanner {
                     specialFailure = Status.BATCH_LIMIT_EXCEEDED;
                     return false;
                 }
-                if (localDeepSource && !localAirSource) {
-                    if (ctx.onlineKinds().contains(MachineKind.DEEP_EXTRACTOR)) {
-                        specialFailure = Status.REQUIRES_PROBE_TARGET;
-                    } else {
-                        missingMachines.add(MachineKind.DEEP_EXTRACTOR);
-                    }
-                } else if (ctx.onlineKinds().stream().anyMatch(k ->
-                        k == MachineKind.ATMOSPHERIC_COLLECTOR || k == MachineKind.REACTOR || k == MachineKind.INDUSTRIAL_REACTOR)) {
-                    specialFailure = Status.REQUIRES_OPEN_AIR;
-                } else if (localDeepSource && ctx.onlineKinds().contains(MachineKind.DEEP_EXTRACTOR)) {
-                    specialFailure = Status.REQUIRES_PROBE_TARGET;
-                } else {
-                    missingMachines.add(MachineKind.ATMOSPHERIC_COLLECTOR);
-                }
+                if (needsOpenAir) specialFailure = Status.REQUIRES_OPEN_AIR;
+                else if (needsProbe) specialFailure = Status.REQUIRES_PROBE_TARGET;
+                else missingMachines.add(localAirSource ? MachineKind.ATMOSPHERIC_COLLECTOR : MachineKind.DEEP_EXTRACTOR);
                 return true;
             }
             if (recipe == null) return false;
@@ -465,17 +497,11 @@ public final class TerminalBatchPlanner {
         }
 
         private MachineKind chooseEnvironmentMachine(EnvironmentSource source) {
-            if (source.deepExtraction()) {
-                return ctx.onlineKinds().contains(MachineKind.DEEP_EXTRACTOR)
-                        && ctx.activeProbes().contains(source.probeBelow())
-                        ? MachineKind.DEEP_EXTRACTOR
-                        : null;
-            }
-            for (MachineKind candidate : List.of(
-                    MachineKind.ATMOSPHERIC_COLLECTOR, MachineKind.INDUSTRIAL_REACTOR, MachineKind.REACTOR)) {
-                if (!MachineRouting.supportsSource(candidate, source) || !ctx.onlineKinds().contains(candidate)) continue;
-                if (source.requiresOpenAir() && !ctx.skyCapableKinds().contains(candidate)) continue;
-                return candidate;
+            for (MachineKind candidate : source.deepExtraction() ? List.of(MachineKind.DEEP_EXTRACTOR)
+                    : List.of(MachineKind.ATMOSPHERIC_COLLECTOR, MachineKind.INDUSTRIAL_REACTOR, MachineKind.REACTOR)) {
+                if (ctx.environmentWorkers().stream().anyMatch(worker -> worker.kind() == candidate && worker.canRun(source))) {
+                    return candidate;
+                }
             }
             return null;
         }
@@ -486,7 +512,7 @@ public final class TerminalBatchPlanner {
             for (ProcessRecipe recipe : registry.processes()) {
                 if (!recipe.outputs().containsKey(target)) continue;
                 if (recipe.inputs().keySet().stream().anyMatch(visiting::contains)) continue;
-                if (!recipe.requiresAdvancement().isEmpty() && !ctx.hasAdvancement().test(recipe.requiresAdvancement())) {
+                if (!recipe.requiresAdvancement().isEmpty() && !ctx.hasAdvancement().allows(StepKind.PROCESS, recipe.id().toString(), recipe.requiresAdvancement())) {
                     if (blockedReason == null) blockedReason = Status.REQUIRES_ADVANCEMENT;
                     continue;
                 }

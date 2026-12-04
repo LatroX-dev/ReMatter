@@ -10,7 +10,7 @@ The mod metadata accepts AE2 from 26.1.13-beta up to, but not including, 26.2 an
 
 Connect a **Network Interface** to the native grid and the ReMatter matter network. In its **Configuration**, enable **Automation** and select **Connect: AE2** or **Connect: Refined Storage**. On the connected processing machines, clear their work slots and tanks, then enable **Configuration → Network jobs: On**; upgrades may remain. Supply FE to the processing machines. AE2 also needs a crafting CPU and output storage; RS needs output storage. Both native networks need their normal power supply.
 
-Eligible recipes from the connected machines appear in the native crafting catalogue: preparation, decomposition, permitted item/fluid synthesis and substance processes. Requests consume actual inputs, stored substances and FE. Finished outputs return to the network that requested them; synthesis permissions still apply.
+The Network Interface offers recipes from processing machines owned by the player who placed the interface. This also applies on Public and Trusted matter networks. Eligible recipes include preparation, decomposition, permitted item and fluid synthesis, and substance processes. Requests consume actual inputs, stored substances and FE. Finished outputs return to the network that requested them. Synthesis permissions still apply.
 
 Stored substances appear in AE2 and Refined Storage with their translated name, formula and phase, and RS grids find them by name. A substance whose definition is missing is not offered to either network and cannot be inserted or extracted through the interface; it stays in its Cell.
 
@@ -134,6 +134,14 @@ The default Air Separation recipe produces 200 stored oxygen units for 16,000 ba
 Production targets count either a substance/phase in the connected ReMatter network or the producer's own item/fluid output buffer. AE2 and RS inventories are outside this scope. All producers share reservations for inputs and planned substance outputs; only complete batches fit below the hard target. Manual requests have priority. Industrial controllers accept up to three Parallel Upgrades for four concurrent, fully paid batches in their dedicated Parallel slot alongside Speed and Efficiency Upgrades. Combined structural and Efficiency savings never exceed 25%.
 
 Every ReMatter device and Matter Cable supports **Public** *(default)*, **Trusted**, and **Private** security modes (configurable in device settings, via the dedicated **Security Card** for single blocks or connected networks, or per-player placement defaults via `/rematter security default`). Under **Trusted** mode, both **FTB Teams 26.1.2.5** teammates (checked live, failing closed when the backend is unavailable) and players added with `/rematter trust` can operate devices and share connected networks. Only the owner (or a server operator) can change a device's security mode; advancement checks remain tied to the device's owner.
+
+## Terminal production and stock
+
+A terminal can request environmental production from a loaded machine across a Dimensional Entangled Link. The machine's dimension, sky access and probe determine which source it can run. Check the source in JEI or EMI before choosing a site. In the terminal's production preview, scroll past any missing materials and machines to inspect every planned step.
+
+On a shared network, the requester, the terminal owner and server operators can view or cancel a batch job from an accessible terminal belonging to the same owner on that network. They also need access to the terminal or wireless access point where the job began. Each worker must be accessible to the requester. For a recipe gated by an advancement, both the terminal owner and the worker's owner need that advancement. If a collector loses sky access or an extractor loses its probe target, the terminal can assign the unfinished batch to another eligible machine.
+
+Open **Network Reserves** and select a substance to see the current amount available for withdrawal. For Primal Matter, this includes Primal Cells in accessible Matter Drives. In the terminal monitor, choose **Rules** to browse configured targets, emitters and void overflow even while many stock levels are changing.
 
 ## Reference versions
 

@@ -1,6 +1,7 @@
 package dev.latrox.rematter.compat;
 
 import dev.latrox.rematter.chemistry.ChemistryRegistry;
+import dev.latrox.rematter.chemistry.EnvironmentSource;
 import dev.latrox.rematter.chemistry.MaterialProfile;
 import dev.latrox.rematter.chemistry.ProcessType;
 import dev.latrox.rematter.chemistry.SubstanceKey;
@@ -17,6 +18,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -84,36 +86,36 @@ public final class ChemistryViewer {
     /** {@code process} names the chemical process that a reaction, separation or phase change entry shows. */
     public record Entry(Category category, Identifier id, Optional<Component> process, List<Resource> consumedChoices, Optional<Resource> produced,
                        List<Matter> inputs, List<Matter> outputs, long energy, int ticks, boolean synthesisAllowed,
-                       String requiresAdvancement, int requiredTier, List<String> researchTargets, int minField, String catalyst, String probeBelow,
+                       String requiresAdvancement, int requiredTier, List<String> researchTargets, int minField, String catalyst, Optional<EnvironmentSource> environment,
                        boolean oreProcessingEligible) {
         public Entry(Category category, Identifier id, Optional<Component> process, List<Resource> consumedChoices, Optional<Resource> produced,
                 List<Matter> inputs, List<Matter> outputs, long energy, int ticks, boolean synthesisAllowed,
-                String requiresAdvancement, int requiredTier, List<String> researchTargets, int minField, String catalyst, String probeBelow) {
+                String requiresAdvancement, int requiredTier, List<String> researchTargets, int minField, String catalyst, Optional<EnvironmentSource> environment) {
             this(category, id, process, consumedChoices, produced, inputs, outputs, energy, ticks, synthesisAllowed,
-                    requiresAdvancement, requiredTier, researchTargets, minField, catalyst, probeBelow, false);
+                    requiresAdvancement, requiredTier, researchTargets, minField, catalyst, environment, false);
         }
         public Entry(Category category, Identifier id, Optional<Component> process, List<Resource> consumedChoices, Optional<Resource> produced,
                 List<Matter> inputs, List<Matter> outputs, long energy, int ticks, boolean synthesisAllowed,
                 String requiresAdvancement, int requiredTier, List<String> researchTargets, int minField, String catalyst) {
             this(category, id, process, consumedChoices, produced, inputs, outputs, energy, ticks, synthesisAllowed,
-                    requiresAdvancement, requiredTier, researchTargets, minField, catalyst, "", false);
+                    requiresAdvancement, requiredTier, researchTargets, minField, catalyst, Optional.empty(), false);
         }
         public Entry(Category category, Identifier id, Optional<Component> process, List<Resource> consumedChoices, Optional<Resource> produced,
                 List<Matter> inputs, List<Matter> outputs, long energy, int ticks, boolean synthesisAllowed,
                 String requiresAdvancement, int requiredTier, List<String> researchTargets) {
             this(category, id, process, consumedChoices, produced, inputs, outputs, energy, ticks, synthesisAllowed,
-                    requiresAdvancement, requiredTier, researchTargets, 0, "", "", false);
+                    requiresAdvancement, requiredTier, researchTargets, 0, "", Optional.empty(), false);
         }
         public Entry(Category category, Identifier id, Optional<Component> process, Optional<Resource> consumed, Optional<Resource> produced,
                 List<Matter> inputs, List<Matter> outputs, long energy, int ticks, boolean synthesisAllowed) {
             this(category, id, process, consumed.map(List::of).orElse(List.of()), produced, inputs, outputs, energy, ticks,
-                    synthesisAllowed, "", 1, defaultResearchTargets(synthesisAllowed, consumed, produced), 0, "", "");
+                    synthesisAllowed, "", 1, defaultResearchTargets(synthesisAllowed, consumed, produced), 0, "", Optional.empty());
         }
         public Entry(Category category, Identifier id, Optional<Component> process, Optional<Resource> consumed, Optional<Resource> produced,
                 List<Matter> inputs, List<Matter> outputs, long energy, int ticks, boolean synthesisAllowed,
                 String requiresAdvancement, int requiredTier) {
             this(category, id, process, consumed.map(List::of).orElse(List.of()), produced, inputs, outputs, energy, ticks,
-                    synthesisAllowed, requiresAdvancement, requiredTier, defaultResearchTargets(synthesisAllowed, consumed, produced), 0, "", "");
+                    synthesisAllowed, requiresAdvancement, requiredTier, defaultResearchTargets(synthesisAllowed, consumed, produced), 0, "", Optional.empty());
         }
         public Entry {
             consumedChoices = List.copyOf(consumedChoices);
@@ -121,7 +123,6 @@ public final class ChemistryViewer {
             outputs = List.copyOf(outputs);
             researchTargets = List.copyOf(researchTargets);
             catalyst = catalyst == null ? "" : catalyst;
-            probeBelow = probeBelow == null ? "" : probeBelow;
         }
 
         public Optional<Resource> consumed() {
@@ -139,7 +140,19 @@ public final class ChemistryViewer {
             if(requiredTier>1)notes.add(Component.translatable("gui.rematter.viewer.pressure_required"));
             if(minField>0)notes.add(Component.translatable("gui.rematter.viewer.min_field_required",minField));
             if(!catalyst.isEmpty())notes.add(Component.translatable("gui.rematter.viewer.catalyst_required",SubstanceNames.catalystRequirement(catalyst)));
-            if(!probeBelow.isEmpty())notes.add(SubstanceNames.probeRequirement(probeBelow));
+            environment.ifPresent(source -> {
+                var dimensions = net.minecraft.network.chat.ComponentUtils.formatList(source.dimensions().stream().sorted().toList(), id -> {
+                    var dimension = Identifier.parse(id);
+                    return dimension.getNamespace().equals("minecraft")
+                            && Set.of("overworld", "the_nether", "the_end").contains(dimension.getPath())
+                            ? Component.translatable(dimension.toLanguageKey("gui.rematter.viewer.dimension"))
+                            : Component.translatableWithFallback(dimension.toLanguageKey("dimension"), id);
+                });
+                notes.add(Component.translatable("gui.rematter.viewer.source_dimensions", dimensions));
+                if (source.deepExtraction()) notes.add(SubstanceNames.probeRequirement(source.probeBelow()));
+                else notes.add(Component.translatable(source.requiresOpenAir()
+                        ? "gui.rematter.viewer.source_open_sky" : "gui.rematter.viewer.source_no_sky"));
+            });
             if(!requiresAdvancement.isEmpty())notes.add(Component.translatable("gui.rematter.viewer.advancement_required",requiresAdvancement));
             notes.add(Component.translatable(switch (category) {
                 case DECOMPOSITION -> synthesisAllowed ? "gui.rematter.viewer.synthesis_allowed" : "gui.rematter.viewer.decomposition_only";
@@ -189,7 +202,7 @@ public final class ChemistryViewer {
                 List<String> targets = allowedCanonical ? List.of(policy.canonicalTarget(profile.itemId())) : List.of();
                 result.add(new Entry(Category.DECOMPOSITION, recipeId(Category.DECOMPOSITION, "item", item), Optional.empty(),
                         List.of(resource), Optional.empty(), List.of(), matter, profile.decompositionEnergy(), profile.ticks(),
-                        allowedCanonical, "", 1, targets, 0, "", "", oreEligible));
+                        allowedCanonical, "", 1, targets, 0, "", Optional.empty(), oreEligible));
             }
             if (allowedDirect) {
                 var resource = new Resource(false, item, profile.itemCount());
@@ -222,7 +235,7 @@ public final class ChemistryViewer {
                         : List.of();
                 result.add(new Entry(Category.DECOMPOSITION, recipeId(Category.DECOMPOSITION, "item", primaryId), Optional.empty(),
                         choices, Optional.empty(), List.of(), key.outputs(), key.energy(), key.ticks(),
-                        key.synthesisAllowed(), "", 1, targets, 0, "", "", key.oreEligible()));
+                        key.synthesisAllowed(), "", 1, targets, 0, "", Optional.empty(), key.oreEligible()));
             }
         }
         for (var profile : registry.fluidProfiles()) {
@@ -258,7 +271,7 @@ public final class ChemistryViewer {
             var id=Identifier.parse(source.id().toString());
             var cat = source.deepExtraction() ? Category.DEEP_EXTRACTION : Category.AIR_SEPARATION;
             result.add(new Entry(cat,recipeId(cat,"source",id),
-                    Optional.of(Component.translatable(source.translationKey())),List.of(),Optional.empty(),List.of(),matter(source.outputs()),source.energy(),source.ticks(),false,"",1,List.of(),0,"",source.probeBelow()));
+                    Optional.of(Component.translatable(source.translationKey())),List.of(),Optional.empty(),List.of(),matter(source.outputs()),source.energy(),source.ticks(),false,"",1,List.of(),0,"",Optional.of(source)));
         }
         return List.copyOf(result);
     }

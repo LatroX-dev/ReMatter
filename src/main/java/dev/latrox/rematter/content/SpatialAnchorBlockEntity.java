@@ -231,6 +231,7 @@ public final class SpatialAnchorBlockEntity extends BlockEntity implements MenuP
         if (securityMode == next) return true;
         securityMode = next;
         setChanged();
+        touchTopology();
         return true;
     }
 
@@ -248,6 +249,7 @@ public final class SpatialAnchorBlockEntity extends BlockEntity implements MenuP
         String fromItem = CustomNames.fromStack(stack);
         if (!fromItem.isEmpty()) customName = fromItem;
         setChanged();
+        touchTopology();
         syncChunkAnchor();
     }
 
@@ -255,6 +257,7 @@ public final class SpatialAnchorBlockEntity extends BlockEntity implements MenuP
         if (owner == null && !(player instanceof FakePlayer) && !player.isSpectator()) {
             owner = player.getUUID();
             setChanged();
+            touchTopology();
         }
         boolean allowed = canAccess(player);
         if (!allowed && !player.level().isClientSide()) {
