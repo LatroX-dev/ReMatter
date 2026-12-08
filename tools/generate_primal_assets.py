@@ -66,6 +66,13 @@ ORES = {
     "end_primal_ore": ("minecraft:the_end", "minecraft:end_stone", "#minecraft:is_end", 0, 80,
                        "minecraft:block/end_stone", "minecraft:block/end_stone", "#4a4152"),
 }
+# OreFeature vein size and per-chunk placement attempts by dimension.
+ORE_VEIN_SIZE = 5
+ORE_ATTEMPTS = {
+    "minecraft:overworld": 4,
+    "minecraft:the_nether": 8,
+    "minecraft:the_end": 16,
+}
 
 # The crystal layer of the ore, one character per texel of a 16 x 16 face:
 #   w core, c core halo, l lit facet, b body, d shaded facet, v hollow, e prismatic edge,
@@ -368,15 +375,13 @@ def write_ores(out):
         out.json(DATA / f"rematter/loot_table/blocks/{name}.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:alternatives", "children": [
             {"type": "minecraft:item", "name": "rematter:" + name, "conditions": [silk]},
             {"type": "minecraft:item", "name": "rematter:primal_shard", "conditions": [{"condition": "minecraft:survives_explosion"}]}]}]}]})
-        out.json(DATA / f"rematter/worldgen/configured_feature/{name}.json", {"type": "minecraft:ore", "config": {"size": 3, "discard_chance_on_air_exposure": 0,
+        out.json(DATA / f"rematter/worldgen/configured_feature/{name}.json", {"type": "minecraft:ore", "config": {"size": ORE_VEIN_SIZE, "discard_chance_on_air_exposure": 0,
             "targets": [{"target": {"predicate_type": "minecraft:block_match", "block": host}, "state": {"Name": "rematter:" + name}}]}})
-        # Five attempts per outer End chunk, or one attempt in five eighths of Overworld and Nether chunks.
-        attempts = 5 if dimension == "minecraft:the_end" else {
-            "type": "minecraft:weighted_list", "distribution": [{"data": 0, "weight": 3}, {"data": 1, "weight": 5}]}
+        attempts = ORE_ATTEMPTS[dimension]
         out.json(DATA / f"rematter/worldgen/placed_feature/{name}.json", {"feature": "rematter:" + name, "placement": [
             {"type": "minecraft:count", "count": attempts}, {"type": "minecraft:in_square"},
             {"type": "minecraft:height_range", "height": {"type": "minecraft:uniform", "min_inclusive": {"absolute": low}, "max_inclusive": {"absolute": high}}},
-            # The largest vanilla size-3 ore vein fits within16 blocks. This margin protects every block, not only its anchor.
+            # A vanilla size-5 ore vein fits well within 16 blocks. This margin protects every block, not only its anchor.
             {"type": "rematter:primal_dimension", "dimension": dimension, "minimum_radius": 1040 if dimension == "minecraft:the_end" else 0}, {"type": "minecraft:biome"}]})
         out.json(DATA / f"rematter/neoforge/biome_modifier/{name}.json", {"type": "neoforge:add_features", "biomes": biome, "features": ["rematter:" + name], "step": "underground_ores"})
 
