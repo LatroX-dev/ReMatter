@@ -68,7 +68,8 @@ public final class ClientRouteContext {
         String dim = "";
         if (mc.player != null) {
             var inv = mc.player.getInventory();
-            for (int i = 0; i < inv.getContainerSize(); i++) {
+            int limit = Math.min(net.minecraft.world.entity.player.Inventory.INVENTORY_SIZE, inv.getContainerSize());
+            for (int i = 0; i < limit; i++) {
                 ItemStack stack = inv.getItem(i);
                 if (!RouteJobHandler.isCleanFeedStack(stack)) continue;
                 String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();

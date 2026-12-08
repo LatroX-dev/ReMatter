@@ -21,7 +21,7 @@ Each Matter Drive holds up to six removable cells. A cell records quantities by 
 
 ![The Matter Terminal lists the formulas and quantities available across six connected cells](artwork/listing/screenshots/matter-terminal-stock.jpg)
 
-At the **Matter Terminal**, search the stock by name or filter it by phase. Open **Request Batch** to plan a target across connected machines. Pin the goal to see the next step, missing inputs, energy cost and leftover products as you work. For a recurring job, use **Loop** on the machine or set a stock target in its production settings. The Terminal's **Monitor** tab shows whether a substance is accumulating or being used up.
+At the **Matter Terminal**, search the stock by name or filter it by phase. Open **Request Batch** to plan a target across connected machines, or open the **Synthesis Route Finder** (also reachable from the Synthesizer, Analyzer, Substance Details, or an optional hotkey) to compare non-circular feedstocks, inspect items directly in JEI or EMI, feed clean inventory materials into connected Decomposers, and queue the job. Pin the goal to see the next step, missing inputs, energy cost and leftover products as you work. For a recurring job, use **Loop** on the machine or set a stock target in its production settings. The Terminal's **Monitor** tab shows whether a substance is accumulating or being used up.
 
 ## What to build next
 

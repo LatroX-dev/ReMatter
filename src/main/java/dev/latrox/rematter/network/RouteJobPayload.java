@@ -61,7 +61,10 @@ public record RouteJobPayload(
             String target = buf.readUtf(MachineSnapshot.MAX_CHOICE_ID_LENGTH);
             String phase = buf.readUtf(TerminalBatchRequestPayload.MAX_PHASE_LEN);
             int batches = buf.readVarInt();
-            int feedCount = Math.min(MAX_FEEDS, Math.max(0, buf.readVarInt()));
+            int feedCount = buf.readVarInt();
+            if (feedCount < 0 || feedCount > MAX_FEEDS) {
+                throw new IllegalArgumentException("Route feed count out of bounds: " + feedCount);
+            }
             List<FeedEntry> feeds = new ArrayList<>(feedCount);
             for (int i = 0; i < feedCount; i++) {
                 feeds.add(new FeedEntry(buf.readUtf(MachineSnapshot.MAX_CHOICE_ID_LENGTH), buf.readVarInt()));

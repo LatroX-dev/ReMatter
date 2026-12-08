@@ -130,15 +130,25 @@ public final class RouteJobHandler {
                 return;
             }
             verifiedFeeds.add(Map.entry(item, exactItems));
-            for (var m : profile.matter().entrySet()) {
-                addedMatter.merge(m.getKey(), Math.multiplyExact(m.getValue(), (long) decompBatches), Math::addExact);
+            try {
+                for (var m : profile.matter().entrySet()) {
+                    addedMatter.merge(m.getKey(), Math.multiplyExact(m.getValue(), (long) decompBatches), Math::addExact);
+                }
+            } catch (ArithmeticException overflow) {
+                player.sendOverlayMessage(Component.translatable("message.rematter.route.invalid_feed"));
+                return;
             }
         }
 
         // 2. Plan downstream job against current network stock + matter expected from the fed items
         var baseCtx = TerminalJobCoordinator.buildNetworkContext(resolved.level(), resolved.owner(), player, resolved.network());
         Map<SubstanceKey, Long> virtualStock = new HashMap<>(baseCtx.stock());
-        addedMatter.forEach((k, v) -> virtualStock.merge(k, v, Math::addExact));
+        try {
+            addedMatter.forEach((k, v) -> virtualStock.merge(k, v, Math::addExact));
+        } catch (ArithmeticException overflow) {
+            player.sendOverlayMessage(Component.translatable("message.rematter.route.invalid_feed"));
+            return;
+        }
         var virtualCtx = new TerminalBatchPlanner.NetworkContext(
                 virtualStock,
                 baseCtx.onlineKinds(),
@@ -337,7 +347,8 @@ public final class RouteJobHandler {
 
     private static int countCleanItems(Inventory inv, Item item) {
         int total = 0;
-        for (int i = 0; i < inv.getContainerSize(); i++) {
+        int limit = Math.min(Inventory.INVENTORY_SIZE, inv.getContainerSize());
+        for (int i = 0; i < limit; i++) {
             ItemStack st = inv.getItem(i);
             if (!st.isEmpty() && st.is(item) && isCleanFeedStack(st)) {
                 total += st.getCount();
@@ -348,7 +359,8 @@ public final class RouteJobHandler {
 
     private static void consumeCleanItems(Inventory inv, Item item, int count) {
         int rem = count;
-        for (int i = 0; i < inv.getContainerSize() && rem > 0; i++) {
+        int limit = Math.min(Inventory.INVENTORY_SIZE, inv.getContainerSize());
+        for (int i = 0; i < limit && rem > 0; i++) {
             ItemStack st = inv.getItem(i);
             if (!st.isEmpty() && st.is(item) && isCleanFeedStack(st)) {
                 int take = Math.min(rem, st.getCount());

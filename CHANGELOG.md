@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.54.0
+
+This release adds the **Synthesis Route Finder** with direct job execution, atomic Decomposer feedstock feeding, and native JEI/EMI icon linking, and increases Primal Ore generation rates in newly generated terrain for Minecraft 26.1.2 on NeoForge.
+
+**Multiplayer compatibility.** Update the server and all clients together. This release registers the new `rematter:research_families` and `rematter:route_job` network payloads.
+
+- **Synthesis Route Finder:** Plan non-circular acquisition routes for allowlisted synthesis items, fluids, and chemical substances from the Matter Terminal (**Request Batch**), Material Synthesizer, Analyzer, Substance Details, or an optional unbound-by-default keybind (with live hover lookup over inventory slots and JEI/EMI).
+- **Anti-Circular Filtering & Grouped Profiles:** Automatically excludes the target's own research family and exact-multiple items (such as Slimeball and Slime Block when planning Slimeball), groups identical decomposition profiles (for example, `White Wool (+15 similar)`), and compares inventory hits, single-item synergies, bulk/early feedstocks, Primal shortcuts, and renewable/automated machine chains across the **Fastest**, **Auto**, and **Sources** tabs.
+- **Derivation & Unlock Guidance:** For locked targets, lists known versus missing substances and recommends the fastest single non-family sample to learn missing substances for Analyzer derivation. Also prevents 9× storage blocks from being recommended as unlock samples in lab goal hints.
+- **Direct Job Starting & Atomic Decomposer Feeding:** Start verified network jobs directly from the Route Finder (over a networked machine or a linked Wireless Matter Terminal), or use **Feed & Start** / **Feed Sample** to atomically move clean, un-enchanted, undamaged allowlisted feedstocks from main inventory slots into connected Decomposers and queue the downstream job server-side.
+- **Inline Icons, Rich Tooltips & JEI/EMI Linking:** Both the Route Finder and **Substance Details** (top 5 grouped sources) display inline 16×16 item, fluid-bucket, machine, and substance icons with full item/mod/Discovery-Lens tooltips and grouped profile examples. Left-click opens JEI/EMI recipes, right-click opens uses, middle-click jumps to a material's route, and native `R` / `U` / `A` hover keys work across all entries with clean screen return.
+- **Increased Primal Ore Generation:** Raised Primal Ore in newly generated terrain to size-5 veins (0% air-exposure discard) with `4` placement attempts per chunk in Overworld deepslate, `8` in Nether netherrack, and `16` in outer End stone.
+
 ## 0.53.0
 
 This release improves Matter Terminals, industrial construction previews and network automation for Minecraft 26.1.2 on NeoForge. Primal Ore is more common in newly generated terrain.

@@ -35,8 +35,8 @@ public final class ResearchFamiliesSync {
     private static final int MAX_FAMILIES = 8_192;
     private static final int MAX_LIST = 4_096;
 
-    private static ResearchCatalogue cachedCatalogue;
-    private static Payload cachedPayload;
+    private static volatile ResearchCatalogue cachedCatalogue;
+    private static volatile Payload cachedPayload;
 
     private ResearchFamiliesSync() {}
 
