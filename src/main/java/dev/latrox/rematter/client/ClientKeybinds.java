@@ -2,20 +2,30 @@ package dev.latrox.rematter.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.latrox.rematter.ReMatter;
+import dev.latrox.rematter.content.MachineMenu;
+import dev.latrox.rematter.content.PressurizedCanisterData;
+import dev.latrox.rematter.content.TerminalBatchPlanner.TargetKind;
 import dev.latrox.rematter.network.OpenWirelessTerminalPayload;
+import java.util.Locale;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 
-/** Configurable client hotkeys for ReMatter handheld tools. */
+/** Configurable client hotkeys for ReMatter handheld tools and the Synthesis Route Finder. */
 @EventBusSubscriber(modid = ReMatter.MOD_ID, value = Dist.CLIENT)
 public final class ClientKeybinds {
     public static final KeyMapping.Category CATEGORY =
@@ -30,6 +40,11 @@ public final class ClientKeybinds {
             KeyConflictContext.IN_GAME,
             InputConstants.UNKNOWN,
             CATEGORY);
+    public static final KeyMapping OPEN_ROUTE_FINDER = new KeyMapping(
+            "key.rematter.open_route_finder",
+            KeyConflictContext.UNIVERSAL,
+            InputConstants.UNKNOWN,
+            CATEGORY);
 
     private ClientKeybinds() {}
 
@@ -38,6 +53,7 @@ public final class ClientKeybinds {
         event.registerCategory(CATEGORY);
         event.register(OPEN_WIRELESS_TERMINAL);
         event.register(TOGGLE_DISCOVERY_LENS);
+        event.register(OPEN_ROUTE_FINDER);
     }
 
     @SubscribeEvent
@@ -60,5 +76,65 @@ public final class ClientKeybinds {
                         false);
             }
         }
+        while (OPEN_ROUTE_FINDER.consumeClick()) {
+            ClientRouteContext.open(null, null, null, null, 1);
+        }
+    }
+
+    @SubscribeEvent
+    @SuppressWarnings("removal")
+    public static void onScreenKeyPressed(ScreenEvent.KeyPressed.Pre event) {
+        if (OPEN_ROUTE_FINDER.isUnbound()) return;
+        var keyEvent = event.getKeyEvent();
+        if (!OPEN_ROUTE_FINDER.matches(keyEvent)) return;
+        Screen screen = event.getScreen();
+        if (screen instanceof SynthesisRouteScreen) return;
+        if (screen.getFocused() instanceof EditBox edit && edit.canConsumeInput()) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) return;
+
+        double mx = mc.mouseHandler.getScaledXPos(mc.getWindow());
+        double my = mc.mouseHandler.getScaledYPos(mc.getWindow());
+        MachineMenu openMenu = mc.player.containerMenu instanceof MachineMenu mm ? mm : null;
+
+        // 1. Hovered JEI / EMI ingredient (item, fluid, or ReMatter substance)
+        var viewerTarget = ClientRouteContext.viewerTargetUnderMouse(mx, my);
+        if (viewerTarget.isPresent()) {
+            var t = viewerTarget.get();
+            event.setCanceled(true);
+            ClientRouteContext.open(openMenu, t.kind(), t.id(), t.phase(), 1);
+            return;
+        }
+        // 2. Hovered substance badge inside any ReMatter screen
+        if (screen instanceof SubstanceHoverProvider provider) {
+            var hovered = provider.substanceAt(mx, my);
+            if (hovered.isPresent()) {
+                var key = hovered.get().key();
+                event.setCanceled(true);
+                ClientRouteContext.open(openMenu, TargetKind.SUBSTANCE, key.id().toString(),
+                        key.phase().name().toLowerCase(Locale.ROOT), 1);
+                return;
+            }
+        }
+        // 3. Hovered item slot in any container screen (inventory, chest, machine, crafting table)
+        if (screen instanceof AbstractContainerScreen<?> container) {
+            var slot = container.getSlotUnderMouse();
+            if (slot != null && slot.hasItem()) {
+                ItemStack stack = slot.getItem();
+                if (PressurizedCanisterData.read(stack) instanceof PressurizedCanisterData.State.Matter matter) {
+                    event.setCanceled(true);
+                    ClientRouteContext.open(openMenu, TargetKind.SUBSTANCE, matter.key().id().toString(),
+                            matter.key().phase().name().toLowerCase(Locale.ROOT), 1);
+                    return;
+                }
+                String itemId = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+                event.setCanceled(true);
+                ClientRouteContext.open(openMenu, TargetKind.SYNTHESIS_ITEM, itemId, "", 1);
+                return;
+            }
+        }
+        // 4. General open with search list
+        event.setCanceled(true);
+        ClientRouteContext.open(openMenu, null, null, null, 1);
     }
 }

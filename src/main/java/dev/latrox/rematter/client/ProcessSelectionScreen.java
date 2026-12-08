@@ -55,7 +55,7 @@ public final class ProcessSelectionScreen extends SubstanceScreenLayer {
     private List<ProcessPresentation.Product> focusLookupList;
     private String focusedId="",focusLookupId="",lastClickedId="";
     private EditBox search;
-    private DarkButton confirm,clear,knownTab,lockedTab,craftableTab;
+    private DarkButton confirm,clear,knownTab,lockedTab,craftableTab,routeBtn;
     private final Map<SynthesizerCategory,DarkButton> categoryTabs=new java.util.EnumMap<>(SynthesizerCategory.class);
     private SynthesizerCategory selectedCategory=SynthesizerCategory.ALL;
     private boolean showLocked,onlyCraftable;
@@ -114,7 +114,13 @@ public final class ProcessSelectionScreen extends SubstanceScreenLayer {
             resultButtons.add(addRenderableWidget(new ProductButton(Button.builder(Component.empty(),b->focusResult(index))
                     .bounds(resultsX,resultsTop+row*RESULT_PITCH,resultsWidth-7,RESULT_PITCH))));
         }
-        confirm=addRenderableWidget(DarkButton.labelIcon(UiIcon.CONFIRM,tr("use"),tr("use_hint"),detailX,footerY,detailWidth-52,18,b->selectFocused()));
+        routeBtn=null;
+        confirm=addRenderableWidget(DarkButton.labelIcon(UiIcon.CONFIRM,tr("use"),tr("use_hint"),detailX,footerY,synth?detailWidth-72:detailWidth-52,18,b->selectFocused()));
+        if(synth){
+            routeBtn=addRenderableWidget(DarkButton.icon(UiIcon.LOCATE,Component.translatable("screen.rematter.route.open"),
+                    Component.translatable("screen.rematter.route.open_hint"),detailX+detailWidth-70,footerY,18,18,b->openFocusedRoute()));
+            routeBtn.setAccent(accent);
+        }
         var close=addRenderableWidget(DarkButton.labelIcon(UiIcon.CANCEL,tr("close"),tr("close_hint"),detailX+detailWidth-48,footerY,48,18,b->onClose()));
         confirm.setAccent(accent);clear.setAccent(accent);close.setAccent(accent);
         resultBar.setBounds(resultsX+resultsWidth-5,resultsTop,5,results.visibleRows()*RESULT_PITCH);
@@ -206,6 +212,7 @@ public final class ProcessSelectionScreen extends SubstanceScreenLayer {
             button.visible=button.active=button.product!=null;
         }
         confirm.active=focused()!=null&&(!menu.kind().synthesis()||known(focused()));
+        if(routeBtn!=null)routeBtn.active=focused()!=null;
         if(knownTab!=null){knownTab.setSelected(!showLocked);lockedTab.setSelected(showLocked);}
         if(craftableTab!=null){craftableTab.setSelected(onlyCraftable);}
         for(var entry:categoryTabs.entrySet()){entry.getValue().setSelected(entry.getKey()==selectedCategory);}
@@ -217,6 +224,17 @@ public final class ProcessSelectionScreen extends SubstanceScreenLayer {
             focusedProduct=filtered.stream().filter(p->p.id().equals(focusedId)).findFirst().orElse(null);
         }
         return focusedProduct;
+    }
+    private void openFocusedRoute() {
+        var product=focused();
+        if(product==null)return;
+        String id=product.id();
+        if(id.startsWith(MachineChoices.FLUID_PREFIX)) {
+            ClientRouteContext.open(menu,dev.latrox.rematter.content.TerminalBatchPlanner.TargetKind.SYNTHESIS_FLUID,
+                    id.substring(MachineChoices.FLUID_PREFIX.length()),"",1);
+        } else {
+            ClientRouteContext.open(menu,dev.latrox.rematter.content.TerminalBatchPlanner.TargetKind.SYNTHESIS_ITEM,id,"",1);
+        }
     }
     private void focusResult(int row) {
         int index=results.offset()+row;

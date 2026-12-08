@@ -52,6 +52,7 @@ public final class MachineMenu extends AbstractContainerMenu {
     public enum View { MAIN, MACHINES, MONITOR, CONFIGURATION, RESEARCH, UPGRADES, ANCHOR }
     private final Container inventory;
     private final @Nullable MachineBlockEntity machine;
+    @Nullable MachineBlockEntity machine() { return machine; }
     boolean ownsMachine(MachineBlockEntity candidate) { return machine == candidate; }
     private final @Nullable TerminalAnchor terminal;
     private final boolean wirelessRoot;
@@ -485,7 +486,7 @@ public final class MachineMenu extends AbstractContainerMenu {
         broadcastChanges();
         return true;
     }
-    private @Nullable TerminalAnchor activeTerminalAnchor() {
+    @Nullable TerminalAnchor activeTerminalAnchor() {
         if (wirelessRoot && terminal != null) return terminal;
         if (machine != null && machine.kind() == MachineKind.TERMINAL && terminal == null) {
             return new TerminalAnchor.Wired(machine);

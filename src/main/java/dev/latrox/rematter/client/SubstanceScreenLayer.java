@@ -8,6 +8,8 @@ import net.minecraft.network.chat.Component;
 public abstract class SubstanceScreenLayer extends Screen implements SubstanceHoverProvider {
     private int layoutWidth = -1, layoutHeight = -1;
     protected SubstanceScreenLayer(Component title) { super(title); }
+    /** True when this screen was pushed via {@code pushGuiLayer} over a parent screen or container. */
+    public boolean isOverlayLayer() { return true; }
     protected final void rememberLayout() { layoutWidth = width; layoutHeight = height; }
     /** The container supplies the backdrop; each layer draws its own opaque graphite panel. */
     @Override public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {

@@ -35,7 +35,7 @@ final class ResearchPanel {
     private final ScrollBar bar=new ScrollBar(scroll);
     private List<Family> families=List.of(),filtered=List.of();
     private JsonObject extras=new JsonObject(),session=new JsonObject(),lastSource;
-    private DarkButton known,unknown,load,derive,discover,pause,refund;
+    private DarkButton known,unknown,load,derive,route,discover,pause,refund;
     private Section section=Section.FAMILIES;
     private boolean showKnown,visible=true,awaiting;
     private String selected="",lastSession="";
@@ -62,7 +62,9 @@ final class ResearchPanel {
             rows.add(button(tr("empty"),tr("family_hint"),left,top+62+i*18,width-10,16,b->{int index=scroll.offset()+row;if(index<filtered.size()){selected=filtered.get(index).id;scroll.select(index);updateWidgets();}}));
         }
         bar.setBounds(left+width-6,top+62,6,52);
-        derive=button(tr("derive"),tr("derive_hint"),left,top+height-18,width,18,b->{var family=selectedFamily();if(family!=null)send(MachineActionPayload.Action.DERIVE,family.id,0,true);});
+        derive=button(tr("derive"),tr("derive_hint"),left,top+height-18,width-22,18,b->{var family=selectedFamily();if(family!=null)send(MachineActionPayload.Action.DERIVE,family.id,0,true);});
+        route=icon(UiIcon.LOCATE,Component.translatable("screen.rematter.route.open"),Component.translatable("screen.rematter.route.open_hint"),
+                left+width-18,top+height-18,18,18,b->openSelectedFamilyRoute());
         for(int i=0;i<3;i++){
             final int chosen=i+1;
             int x=left+i*(tabWidth+4);int w=i==2?left+width-x:tabWidth;
@@ -116,6 +118,13 @@ final class ResearchPanel {
         updateWidgets();
     }
     private Family selectedFamily(){return filtered.stream().filter(value->value.id.equals(selected)).findFirst().orElse(null);}
+    private void openSelectedFamilyRoute(){
+        var family=selectedFamily();
+        if(family==null||family.probes.isEmpty())return;
+        var policy=dev.latrox.rematter.network.ClientChemistry.current().synthesisPolicy();
+        String target=family.probes.stream().filter(policy::allowsItem).findFirst().orElse(family.probes.getFirst());
+        ClientRouteContext.open(menu,dev.latrox.rematter.content.TerminalBatchPlanner.TargetKind.SYNTHESIS_ITEM,target,"",1);
+    }
     private void updateWidgets(){
         if(load==null)return;
         for(var widget:widgets){widget.visible=false;widget.active=false;}
@@ -132,6 +141,7 @@ final class ResearchPanel {
             }
             var family=selectedFamily();
             show(derive,true,family!=null&&!family.known&&family.canDerive&&flag(extras,"deriveReady",false)&&number(extras,"primal",0)>=family.primal&&family.primal>0);
+            show(route,true,family!=null&&!family.probes.isEmpty());
             derive.setMessage(family!=null&&family.known?tr("already_known"):tr("derive"));
             derive.setIcon(family!=null&&family.known?UiIcon.KNOWN:UiIcon.DERIVE);
             if(family!=null)derive.setTooltip(Tooltip.create(family.known?tr("already_known"):!family.canDerive?tr("missing_ingredients"):!flag(extras,"deriveReady",false)?tr("derive_network"):number(extras,"primal",0)<family.primal?tr("need_primal",compact(family.primal)):tr("derive_hint")));

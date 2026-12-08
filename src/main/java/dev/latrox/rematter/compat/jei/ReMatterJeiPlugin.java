@@ -82,6 +82,7 @@ public final class ReMatterJeiPlugin implements IModPlugin {
     private final Map<EnergyReactorDisplay, EnergyReactorDisplay> knownEnergyReactor = new HashMap<>();
     private List<EnergyReactorDisplay> visibleEnergyReactor = List.of();
     private IJeiRuntime runtime;
+    private static boolean routeHoverInstalled;
     private final Consumer<ChemistryRegistry> catalogueListener = this::refresh;
     private final Consumer<List<PreparationRecipes.Entry>> preparationListener = this::refreshPreparation;
     private final Consumer<Map<String, dev.latrox.rematter.content.generation.CrystalFuelData.Fuel>> crystalFuelListener = this::refreshCrystalFuels;
@@ -125,6 +126,7 @@ public final class ReMatterJeiPlugin implements IModPlugin {
         registration.addGuiContainerHandler(EntangledLinkScreen.class, new IGuiContainerHandler<EntangledLinkScreen>() {
             @Override public List<Rect2i> getGuiExtraAreas(EntangledLinkScreen screen) { return screen.viewerExclusionAreas(); }
         });
+        var fluidHelper = registration.getJeiHelpers().getPlatformFluidHelper();
         registration.addGenericGuiContainerHandler(
                 AbstractContainerScreen.class,
                 new IGuiContainerHandler<AbstractContainerScreen<?>>() {
@@ -139,6 +141,10 @@ public final class ReMatterJeiPlugin implements IModPlugin {
                             if (hovered.isPresent()) {
                                 return clickableMatter(builder, hovered.get(), mouseX, mouseY);
                             }
+                            var res = provider.resourceAt(mouseX, mouseY);
+                            if (res.isPresent()) {
+                                return clickableResource(builder, fluidHelper, res.get(), mouseX, mouseY);
+                            }
                         }
                         var slot = screen.getSlotUnderMouse();
                         if (slot != null && slot.hasItem()
@@ -150,10 +156,11 @@ public final class ReMatterJeiPlugin implements IModPlugin {
                         return Optional.empty();
                     }
                 });
-        registration.addGuiScreenHandler(ProcessSelectionScreen.class, substanceLayerHandler());
-        registration.addGuiScreenHandler(PrimalTargetScreen.class, substanceLayerHandler());
-        registration.addGuiScreenHandler(SubstanceDetailsScreen.class, substanceLayerHandler());
-        registration.addGuiScreenHandler(NetworkReservesScreen.class, substanceLayerHandler());
+        registration.addGuiScreenHandler(ProcessSelectionScreen.class, substanceLayerHandler(fluidHelper));
+        registration.addGuiScreenHandler(PrimalTargetScreen.class, substanceLayerHandler(fluidHelper));
+        registration.addGuiScreenHandler(SubstanceDetailsScreen.class, substanceLayerHandler(fluidHelper));
+        registration.addGuiScreenHandler(NetworkReservesScreen.class, substanceLayerHandler(fluidHelper));
+        registration.addGuiScreenHandler(dev.latrox.rematter.client.SynthesisRouteScreen.class, substanceLayerHandler(fluidHelper));
     }
 
     private static Optional<? extends IClickableIngredient<?>> clickableMatter(
@@ -162,7 +169,8 @@ public final class ReMatterJeiPlugin implements IModPlugin {
                 .buildWithArea((int) mouseX - 8, (int) mouseY - 8, 16, 16);
     }
 
-    private static <T extends SubstanceScreenLayer> IScreenHandler<T> substanceLayerHandler() {
+    private static <T extends SubstanceScreenLayer> IScreenHandler<T> substanceLayerHandler(
+            mezz.jei.api.helpers.IPlatformFluidHelper<?> fluidHelper) {
         return new IScreenHandler<>() {
             @Override
             public IGuiProperties apply(T screen) {
@@ -181,10 +189,37 @@ public final class ReMatterJeiPlugin implements IModPlugin {
             @Override
             public Optional<? extends IClickableIngredient<?>> getClickableIngredientUnderMouse(
                     IClickableIngredientFactory builder, T screen, double mouseX, double mouseY) {
-                return screen.substanceAt(mouseX, mouseY)
+                var sub = screen.substanceAt(mouseX, mouseY)
                         .flatMap(hover -> clickableMatter(builder, hover, mouseX, mouseY));
+                if (sub.isPresent()) return sub;
+                return screen.resourceAt(mouseX, mouseY).flatMap(res -> clickableResource(builder, fluidHelper, res, mouseX, mouseY));
             }
         };
+    }
+
+    private static Optional<? extends IClickableIngredient<?>> clickableResource(
+            IClickableIngredientFactory builder,
+            mezz.jei.api.helpers.IPlatformFluidHelper<?> fluidHelper,
+            SubstanceHoverProvider.ResourceHover resource, double mouseX, double mouseY) {
+        Identifier key = Identifier.tryParse(resource.id());
+        if (key == null) return Optional.empty();
+        if (resource.fluid()) {
+            if (!net.minecraft.core.registries.BuiltInRegistries.FLUID.containsKey(key)) return Optional.empty();
+            return clickableFluid(builder, fluidHelper, net.minecraft.core.registries.BuiltInRegistries.FLUID.getValue(key), mouseX, mouseY);
+        }
+        if (!net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(key)) return Optional.empty();
+        var stack = new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(key));
+        return builder.createBuilder(mezz.jei.api.constants.VanillaTypes.ITEM_STACK, stack)
+                .buildWithArea((int) mouseX - 8, (int) mouseY - 8, 16, 16);
+    }
+
+    private static <F> Optional<? extends IClickableIngredient<?>> clickableFluid(
+            IClickableIngredientFactory builder,
+            mezz.jei.api.helpers.IPlatformFluidHelper<F> helper,
+            net.minecraft.world.level.material.Fluid fluid, double mouseX, double mouseY) {
+        F stack = helper.create(net.minecraft.core.registries.BuiltInRegistries.FLUID.wrapAsHolder(fluid), helper.bucketVolume());
+        return builder.createBuilder(helper.getFluidIngredientType(), stack)
+                .buildWithArea((int) mouseX - 8, (int) mouseY - 8, 16, 16);
     }
 
     @Override
@@ -256,6 +291,34 @@ public final class ReMatterJeiPlugin implements IModPlugin {
     @Override public void onRuntimeAvailable(IJeiRuntime runtime) {
         if (!enabled()) return;
         this.runtime = runtime;
+        if (!routeHoverInstalled) {
+            routeHoverInstalled = true;
+            dev.latrox.rematter.client.ClientRouteContext.installViewerHoverResolver((mx, my) -> {
+                IJeiRuntime rt = this.runtime;
+                if (rt == null) return Optional.empty();
+                var opt = rt.getIngredientListOverlay().getIngredientUnderMouse()
+                        .or(() -> rt.getBookmarkOverlay().getIngredientUnderMouse());
+                if (opt.isEmpty()) return Optional.empty();
+                Object ing = opt.get().getIngredient();
+                if (ing instanceof MatterIngredient matter) {
+                    var k = matter.key();
+                    return Optional.of(new dev.latrox.rematter.client.ClientRouteContext.HoveredTarget(
+                            dev.latrox.rematter.content.TerminalBatchPlanner.TargetKind.SUBSTANCE,
+                            k.id().toString(), k.phase().name().toLowerCase(java.util.Locale.ROOT)));
+                }
+                if (ing instanceof net.minecraft.world.item.ItemStack stack && !stack.isEmpty()) {
+                    return Optional.of(new dev.latrox.rematter.client.ClientRouteContext.HoveredTarget(
+                            dev.latrox.rematter.content.TerminalBatchPlanner.TargetKind.SYNTHESIS_ITEM,
+                            net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString(), ""));
+                }
+                if (ing instanceof net.neoforged.neoforge.fluids.FluidStack fluid && !fluid.isEmpty()) {
+                    return Optional.of(new dev.latrox.rematter.client.ClientRouteContext.HoveredTarget(
+                            dev.latrox.rematter.content.TerminalBatchPlanner.TargetKind.SYNTHESIS_FLUID,
+                            net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(fluid.getFluid()).toString(), ""));
+                }
+                return Optional.empty();
+            });
+        }
         runtime.getIngredientManager().removeIngredientsAtRuntime(
                 mezz.jei.api.constants.VanillaTypes.ITEM_STACK,
                 List.of(new net.minecraft.world.item.ItemStack(ModContent.AUTOMATION_PATTERN.get()),
@@ -266,6 +329,10 @@ public final class ReMatterJeiPlugin implements IModPlugin {
             @Override public Optional<Component> usesKey() { return keyLabel(ReMatterJeiPlugin.this.runtime, false); }
             @Override public void recipes(SubstanceDetails.Hover value) { showMatter(value, false); }
             @Override public void uses(SubstanceDetails.Hover value) { showMatter(value, true); }
+            @Override public void itemRecipes(net.minecraft.world.item.ItemStack stack) { showItem(stack, false); }
+            @Override public void itemUses(net.minecraft.world.item.ItemStack stack) { showItem(stack, true); }
+            @Override public void fluidRecipes(net.minecraft.world.level.material.Fluid fluid) { showFluid(fluid, false); }
+            @Override public void fluidUses(net.minecraft.world.level.material.Fluid fluid) { showFluid(fluid, true); }
         });
         ClientChemistry.removeListener(catalogueListener);
         ClientChemistry.addListener(catalogueListener);
@@ -292,6 +359,30 @@ public final class ReMatterJeiPlugin implements IModPlugin {
         var role = uses ? RecipeIngredientRole.INPUT : RecipeIngredientRole.OUTPUT;
         var focus = rt.getJeiHelpers().getFocusFactory().createFocus(
                 role, MatterIngredient.TYPE, new MatterIngredient(value.key(), Math.max(1, value.amount())));
+        rt.getRecipesGui().show(focus);
+    }
+
+    private void showItem(net.minecraft.world.item.ItemStack stack, boolean uses) {
+        IJeiRuntime rt = this.runtime;
+        if (rt == null || stack.isEmpty()) return;
+        var role = uses ? RecipeIngredientRole.INPUT : RecipeIngredientRole.OUTPUT;
+        var focus = rt.getJeiHelpers().getFocusFactory().createFocus(
+                role, mezz.jei.api.constants.VanillaTypes.ITEM_STACK, stack);
+        rt.getRecipesGui().show(focus);
+    }
+
+    private void showFluid(net.minecraft.world.level.material.Fluid fluid, boolean uses) {
+        IJeiRuntime rt = this.runtime;
+        if (rt == null || fluid == null) return;
+        showFluidTyped(rt, rt.getJeiHelpers().getPlatformFluidHelper(), fluid, uses);
+    }
+
+    private static <F> void showFluidTyped(
+            IJeiRuntime rt, mezz.jei.api.helpers.IPlatformFluidHelper<F> helper,
+            net.minecraft.world.level.material.Fluid fluid, boolean uses) {
+        F stack = helper.create(net.minecraft.core.registries.BuiltInRegistries.FLUID.wrapAsHolder(fluid), helper.bucketVolume());
+        var role = uses ? RecipeIngredientRole.INPUT : RecipeIngredientRole.OUTPUT;
+        var focus = rt.getJeiHelpers().getFocusFactory().createFocus(role, helper.getFluidIngredientType(), stack);
         rt.getRecipesGui().show(focus);
     }
     @Override public void onRuntimeUnavailable() {

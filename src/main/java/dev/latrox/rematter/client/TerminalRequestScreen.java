@@ -70,6 +70,7 @@ public final class TerminalRequestScreen extends SubstanceScreenLayer {
     private EditBox quantityBox;
     private DarkButton pinButton;
     private DarkButton submitButton;
+    private DarkButton routeButton;
     private DarkButton jobsButton;
     private boolean showingJobs;
     private final ScrollModel planScroll = new ScrollModel(1);
@@ -214,10 +215,19 @@ public final class TerminalRequestScreen extends SubstanceScreenLayer {
                 tr("submit_hint"),
                 rightColX,
                 footerY,
-                rightColWidth - 42,
+                rightColWidth - 62,
                 18,
                 b -> submitCurrentPlan()));
         submitButton.setAccent(accent);
+
+        routeButton = addRenderableWidget(DarkButton.icon(
+                UiIcon.LOCATE, tr("route"), tr("route_hint"), rightColX + rightColWidth - 60, footerY, 18, 18,
+                b -> {
+                    if (selected != null) {
+                        ClientRouteContext.open(menu, selected.kind(), selected.id(), selected.phase(), requestedBatches());
+                    }
+                }));
+        routeButton.setAccent(accent);
 
         jobsButton = addRenderableWidget(DarkButton.icon(
                 UiIcon.MONITOR, tr("jobs"), tr("jobs_hint"), rightColX + rightColWidth - 40, footerY, 18, 18,
@@ -424,6 +434,7 @@ public final class TerminalRequestScreen extends SubstanceScreenLayer {
         pinButton.setMessage(Component.translatable(pinned ? "screen.rematter.lab.unpin" : "screen.rematter.lab.pin"));
         pinButton.setTooltip(Tooltip.create(Component.translatable(pinned ? "screen.rematter.lab.unpin_hint" : "screen.rematter.lab.pin_hint")));
         submitButton.active = canSubmitPlan(plan);
+        routeButton.active = selected != null;
         jobsButton.setSelected(showingJobs);
         var jobs = plan.activeJobs();
         jobScroll.setSize(plan.containerId() == menu.containerId ? jobs.size() : 0);
@@ -611,7 +622,9 @@ public final class TerminalRequestScreen extends SubstanceScreenLayer {
             if (selected == null) {
                 details = List.of(tr("select_prompt"));
             } else if (PinnedLabGoal.of(selected, requestedBatches()).matches(plan, menu.containerId)) {
-                details = planDetails(plan);
+                var enriched = new ArrayList<>(planDetails(plan));
+                appendRouteHints(enriched, plan);
+                details = enriched;
             } else {
                 details = List.of(Component.translatable("screen.rematter.lab.updating"));
             }
@@ -660,6 +673,32 @@ public final class TerminalRequestScreen extends SubstanceScreenLayer {
             lines.add(tr("step_line", step.batches(), SubstanceNames.choice(step.preferredMachine(), step.choiceId())));
         }
         return lines;
+    }
+
+    private void appendRouteHints(List<Component> lines, TerminalBatchPlanPayload plan) {
+        if (selected == null) return;
+        if (plan.status() != TerminalBatchPlanner.Status.MISSING_INPUTS
+                && plan.status() != TerminalBatchPlanner.Status.REQUIRES_RESEARCH) return;
+        var routePlan = dev.latrox.rematter.content.SynthesisRoutePlanner.plan(
+                ClientRouteContext.create(menu), selected.kind(), selected.id(), selected.phase(), requestedBatches());
+        if (routePlan.status() != dev.latrox.rematter.content.SynthesisRoutePlanner.Status.OK) return;
+        if (plan.status() == TerminalBatchPlanner.Status.REQUIRES_RESEARCH && routePlan.unlock().locked()
+                && !routePlan.unlock().bestOneItemSample().isEmpty()) {
+            lines.add(Component.translatable("screen.rematter.terminal.request.route_unlock",
+                    SubstanceNames.item(routePlan.unlock().bestOneItemSample()),
+                    Quantities.number(routePlan.unlock().derivePrimal()))
+                    .copy().withColor(UiPalette.rgb(UiPalette.PRIMAL_LIGHT)));
+        }
+        if (!routePlan.quickRoutes().isEmpty()) {
+            var best = routePlan.quickRoutes().getFirst();
+            if (!best.feedstocks().isEmpty()) {
+                var feed = best.feedstocks().getFirst();
+                Component feedName = feed.fluid() ? SubstanceNames.fluid(feed.id()) : SubstanceNames.item(feed.id());
+                lines.add(Component.translatable("screen.rematter.terminal.request.route_feed",
+                        feed.count(), feedName)
+                        .copy().withColor(UiPalette.rgb(UiPalette.ACCENT)));
+            }
+        }
     }
 
     private static final class JobRow {

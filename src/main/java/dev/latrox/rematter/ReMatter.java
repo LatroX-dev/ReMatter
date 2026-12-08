@@ -35,6 +35,7 @@ public final class ReMatter {
         modBus.addListener(dev.latrox.rematter.network.ResearchKnowledgePayload::register);
         modBus.addListener(dev.latrox.rematter.network.ResearchLearnedPayload::register);
         modBus.addListener(CatalogSync::register);
+        modBus.addListener(dev.latrox.rematter.network.ResearchFamiliesSync::register);
         modBus.addListener(dev.latrox.rematter.network.CrystalFuelSync::register);
         modBus.addListener(dev.latrox.rematter.network.EnergyCubePayload::register);
         modBus.addListener(dev.latrox.rematter.network.CellTransferConfigPayload::register);
@@ -62,10 +63,12 @@ public final class ReMatter {
         modBus.addListener(dev.latrox.rematter.network.TerminalMonitorPayload::register);
         modBus.addListener(dev.latrox.rematter.network.TerminalBatchRequestPayload::register);
         modBus.addListener(dev.latrox.rematter.network.TerminalBatchPlanPayload::register);
+        modBus.addListener(dev.latrox.rematter.network.RouteJobPayload::register);
         modBus.addListener(dev.latrox.rematter.network.OpenWirelessTerminalPayload::register);
         NeoForge.EVENT_BUS.addListener(dev.latrox.rematter.content.generation.CrystalFuelData::register);
         NeoForge.EVENT_BUS.addListener(ChemistryData::register);
         NeoForge.EVENT_BUS.addListener(CatalogSync::sync);
+        NeoForge.EVENT_BUS.addListener(dev.latrox.rematter.network.ResearchFamiliesSync::sync);
         NeoForge.EVENT_BUS.addListener(dev.latrox.rematter.network.CrystalFuelSync::sync);
         NeoForge.EVENT_BUS.addListener(dev.latrox.rematter.network.NetworkReservesPayload::onPlayerLogin);
         NeoForge.EVENT_BUS.addListener(dev.latrox.rematter.content.ChunkAnchorManager::onServerStopped);

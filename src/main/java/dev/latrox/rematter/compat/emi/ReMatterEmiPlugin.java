@@ -53,8 +53,10 @@ public final class ReMatterEmiPlugin implements EmiPlugin {
     private static volatile java.util.Map<String, dev.latrox.rematter.content.generation.CrystalFuelData.Fuel> displayedCrystalFuels = java.util.Map.of();
     private static boolean reloadWarningLogged;
     private static boolean screenHooksInstalled;
+    private static boolean routeHoverInstalled;
     private static ViewerReturn viewerReturn;
-    private record ViewerReturn(net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> container,
+    private record ViewerReturn(net.minecraft.client.gui.screens.Screen anchor,
+                                net.minecraft.world.inventory.@org.jspecify.annotations.Nullable AbstractContainerMenu expectedMenu,
                                 List<net.minecraft.client.gui.screens.Screen> layers) {}
     static {
         ClientChemistry.addListener(catalogue -> {
@@ -97,8 +99,12 @@ public final class ReMatterEmiPlugin implements EmiPlugin {
             @Override public boolean available() { return dev.emi.emi.config.EmiConfig.enabled; }
             @Override public java.util.Optional<Component> recipesKey() { return keyboardBindingText(dev.emi.emi.config.EmiConfig.viewRecipes); }
             @Override public java.util.Optional<Component> usesKey() { return keyboardBindingText(dev.emi.emi.config.EmiConfig.viewUses); }
-            @Override public void recipes(SubstanceDetails.Hover value) { showMatter(value, false); }
-            @Override public void uses(SubstanceDetails.Hover value) { showMatter(value, true); }
+            @Override public void recipes(SubstanceDetails.Hover value) { showEmiStack(matterStack(value), false); }
+            @Override public void uses(SubstanceDetails.Hover value) { showEmiStack(matterStack(value), true); }
+            @Override public void itemRecipes(ItemStack stack) { showEmiStack(EmiStack.of(stack), false); }
+            @Override public void itemUses(ItemStack stack) { showEmiStack(EmiStack.of(stack), true); }
+            @Override public void fluidRecipes(net.minecraft.world.level.material.Fluid fluid) { showEmiStack(EmiStack.of(fluid), false); }
+            @Override public void fluidUses(net.minecraft.world.level.material.Fluid fluid) { showEmiStack(EmiStack.of(fluid), true); }
         });
         registry.addGenericStackProvider((screen, x, y) -> {
             if (screen instanceof SubstanceHoverProvider provider) {
@@ -107,6 +113,11 @@ public final class ReMatterEmiPlugin implements EmiPlugin {
                     // Not mouse-clickable: left click keeps the machine's favourite/filter action and right click opens details.
                     // EMI still discovers this ingredient for its native (including rebound) recipe/use key bindings.
                     return new EmiStackInteraction(matterStack(hovered.get()), null, false);
+                }
+                var resource = provider.resourceAt(x, y);
+                if (resource.isPresent()) {
+                    EmiStack resolved = resolveResource(resource.get());
+                    if (resolved != null) return new EmiStackInteraction(resolved, null, false);
                 }
             }
             if (screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> container) {
@@ -119,10 +130,39 @@ public final class ReMatterEmiPlugin implements EmiPlugin {
             }
             return EmiStackInteraction.EMPTY;
         });
+        if (!routeHoverInstalled) {
+            routeHoverInstalled = true;
+            dev.latrox.rematter.client.ClientRouteContext.installViewerHoverResolver((mx, my) -> {
+                if (!dev.emi.emi.config.EmiConfig.enabled || EmiApi.isSearchFocused()) return java.util.Optional.empty();
+                var hovered = EmiApi.getHoveredStack(true);
+                if (hovered == null || hovered.isEmpty()) return java.util.Optional.empty();
+                var stacks = hovered.getStack().getEmiStacks();
+                if (stacks.isEmpty()) return java.util.Optional.empty();
+                var first = stacks.getFirst();
+                Object key = first.getKey();
+                if (key instanceof dev.latrox.rematter.chemistry.SubstanceKey k) {
+                    return java.util.Optional.of(new dev.latrox.rematter.client.ClientRouteContext.HoveredTarget(
+                            dev.latrox.rematter.content.TerminalBatchPlanner.TargetKind.SUBSTANCE,
+                            k.id().toString(), k.phase().name().toLowerCase(java.util.Locale.ROOT)));
+                }
+                if (key instanceof net.minecraft.world.item.Item item) {
+                    return java.util.Optional.of(new dev.latrox.rematter.client.ClientRouteContext.HoveredTarget(
+                            dev.latrox.rematter.content.TerminalBatchPlanner.TargetKind.SYNTHESIS_ITEM,
+                            BuiltInRegistries.ITEM.getKey(item).toString(), ""));
+                }
+                if (key instanceof net.minecraft.world.level.material.Fluid fluid) {
+                    return java.util.Optional.of(new dev.latrox.rematter.client.ClientRouteContext.HoveredTarget(
+                            dev.latrox.rematter.content.TerminalBatchPlanner.TargetKind.SYNTHESIS_FLUID,
+                            BuiltInRegistries.FLUID.getKey(fluid).toString(), ""));
+                }
+                return java.util.Optional.empty();
+            });
+        }
         registry.addScreenBoundsProvider(ProcessSelectionScreen.class, ReMatterEmiPlugin::substanceBounds);
         registry.addScreenBoundsProvider(PrimalTargetScreen.class, ReMatterEmiPlugin::substanceBounds);
         registry.addScreenBoundsProvider(SubstanceDetailsScreen.class, ReMatterEmiPlugin::substanceBounds);
         registry.addScreenBoundsProvider(NetworkReservesScreen.class, ReMatterEmiPlugin::substanceBounds);
+        registry.addScreenBoundsProvider(dev.latrox.rematter.client.SynthesisRouteScreen.class, ReMatterEmiPlugin::substanceBounds);
         registry.addExclusionArea(MachineScreen.class, (screen, consumer) -> {
             for (var area : screen.viewerExclusionAreas())
                 consumer.accept(new Bounds(area.getX(), area.getY(), area.getWidth(), area.getHeight()));
@@ -244,23 +284,33 @@ public final class ReMatterEmiPlugin implements EmiPlugin {
         return new Bounds(area.getX(), area.getY(), area.getWidth(), area.getHeight());
     }
 
-    /** SEMI requires a real container parent. Pop only our read-only layers, never close the menu. */
-    private static void showMatter(SubstanceDetails.Hover value, boolean uses) {
+    private static EmiStack resolveResource(SubstanceHoverProvider.ResourceHover resource) {
+        Identifier key = Identifier.tryParse(resource.id());
+        if (key == null) return null;
+        if (resource.fluid()) {
+            return BuiltInRegistries.FLUID.containsKey(key) ? EmiStack.of(BuiltInRegistries.FLUID.getValue(key)) : null;
+        }
+        return BuiltInRegistries.ITEM.containsKey(key) ? EmiStack.of(new ItemStack(BuiltInRegistries.ITEM.getValue(key))) : null;
+    }
+
+    /** Pop only overlay layers so the anchor screen stays live for EMI's Back/Close history. */
+    private static void showEmiStack(EmiStack target, boolean uses) {
+        if (target == null || target.isEmpty()) return;
         var minecraft = Minecraft.getInstance();
         var layers = new ArrayList<net.minecraft.client.gui.screens.Screen>();
-        while (minecraft.screen instanceof SubstanceScreenLayer) {
+        while (minecraft.screen instanceof SubstanceScreenLayer layer && layer.isOverlayLayer()) {
             layers.add(minecraft.screen);
             minecraft.popGuiLayer();
         }
-        if (!layers.isEmpty()) {
-            if (!(minecraft.screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> container)) {
-                for (var layer : layers.reversed()) minecraft.pushGuiLayer(layer);
-                return;
-            }
-            viewerReturn = new ViewerReturn(container, List.copyOf(layers.reversed()));
+        if (!layers.isEmpty() && minecraft.screen != null) {
+            net.minecraft.world.inventory.AbstractContainerMenu expectedMenu =
+                    minecraft.screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> container
+                            ? container.getMenu()
+                            : null;
+            viewerReturn = new ViewerReturn(minecraft.screen, expectedMenu, List.copyOf(layers.reversed()));
         }
-        if (uses) EmiApi.displayUses(matterStack(value)); else EmiApi.displayRecipes(matterStack(value));
-        // No matching recipe leaves SEMI on the container; return the details immediately in that case.
+        if (uses) EmiApi.displayUses(target); else EmiApi.displayRecipes(target);
+        // No matching recipe leaves SEMI on the anchor screen; return the layers immediately in that case.
         restoreViewerLayers(null);
     }
 
@@ -269,11 +319,12 @@ public final class ReMatterEmiPlugin implements EmiPlugin {
         var context = viewerReturn;
         if (context == null) return;
         var minecraft = Minecraft.getInstance();
-        if (minecraft.player == null || minecraft.player.containerMenu != context.container().getMenu() || minecraft.screen == null) {
+        if (minecraft.player == null || minecraft.screen == null
+                || (context.expectedMenu() != null && minecraft.player.containerMenu != context.expectedMenu())) {
             viewerReturn = null;
             return;
         }
-        if (minecraft.screen != context.container()) return;
+        if (minecraft.screen != context.anchor()) return;
         viewerReturn = null;
         for (var layer : context.layers()) minecraft.pushGuiLayer(layer);
     }
@@ -287,13 +338,22 @@ public final class ReMatterEmiPlugin implements EmiPlugin {
         boolean uses = dev.emi.emi.config.EmiConfig.viewUses.matchesKey(key.key(), key.scancode());
         if (!recipes && !uses) return;
         var minecraft = Minecraft.getInstance();
-        // SEMI invalidates its mouse cache on normal Screen layers. Use the same public scaled
-        // MouseHandler coordinates as Minecraft's input path, including window/display scaling.
-        var hover = layer.substanceAt(minecraft.mouseHandler.getScaledXPos(minecraft.getWindow()),
-                minecraft.mouseHandler.getScaledYPos(minecraft.getWindow()));
-        if (hover.isEmpty()) return;
-        event.setCanceled(true);
-        showMatter(hover.get(), !recipes && uses);
+        double mx = minecraft.mouseHandler.getScaledXPos(minecraft.getWindow());
+        double my = minecraft.mouseHandler.getScaledYPos(minecraft.getWindow());
+        var hover = layer.substanceAt(mx, my);
+        if (hover.isPresent()) {
+            event.setCanceled(true);
+            showEmiStack(matterStack(hover.get()), !recipes && uses);
+            return;
+        }
+        var resource = layer.resourceAt(mx, my);
+        if (resource.isPresent()) {
+            EmiStack resolved = resolveResource(resource.get());
+            if (resolved != null) {
+                event.setCanceled(true);
+                showEmiStack(resolved, !recipes && uses);
+            }
+        }
     }
 
     private static EmiIngredient ingredient(List<ChemistryViewer.Resource> resources) {

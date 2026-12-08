@@ -24,6 +24,10 @@ public final class SubstanceDetails {
         Optional<Component> usesKey();
         void recipes(Hover value);
         void uses(Hover value);
+        default void itemRecipes(net.minecraft.world.item.ItemStack stack) {}
+        default void itemUses(net.minecraft.world.item.ItemStack stack) {}
+        default void fluidRecipes(net.minecraft.world.level.material.Fluid fluid) {}
+        default void fluidUses(net.minecraft.world.level.material.Fluid fluid) {}
     }
 
     private static volatile Viewer viewer;
@@ -53,6 +57,19 @@ public final class SubstanceDetails {
     }
 
     public static List<Component> information(Hover hover) {
+        var lines = new ArrayList<Component>(informationBase(hover));
+        var sources = topSources(hover);
+        if (!sources.isEmpty()) {
+            lines.add(tr("top_sources"));
+            for (var source : sources) {
+                lines.add(SynthesisRouteScreen.formatSourceOption(source));
+            }
+        }
+        lines.add(tr("read_only"));
+        return lines;
+    }
+
+    public static List<Component> informationBase(Hover hover) {
         var info = SubstanceInformation.inspect(ClientChemistry.current(), hover.key(), hover.amount());
         var lines = new ArrayList<Component>(tooltip(hover, false));
         if (ReservedSubstances.reserved(hover.key())) {
@@ -73,8 +90,13 @@ public final class SubstanceDetails {
                 lines.add(tr("element", name, Quantities.number(element.count())));
             }
         });
-        lines.add(tr("read_only"));
         return lines;
+    }
+
+    public static List<dev.latrox.rematter.content.SynthesisRoutePlanner.SubstanceSourceOption> topSources(Hover hover) {
+        if (ReservedSubstances.reserved(hover.key())) return List.of();
+        return dev.latrox.rematter.content.SynthesisRoutePlanner.topSourcesForSubstance(
+                ClientRouteContext.create(null), hover.key(), java.util.Set.of(), 5);
     }
 
     private static Component kind(dev.latrox.rematter.chemistry.SubstanceKind kind) { return switch(kind) {
@@ -94,4 +116,10 @@ public final class SubstanceDetails {
     }
     public static void recipes(Hover hover) { if (viewerAvailable()) viewer.recipes(hover); }
     public static void uses(Hover hover) { if (viewerAvailable()) viewer.uses(hover); }
+    public static void itemRecipes(net.minecraft.world.item.ItemStack stack) { if (viewerAvailable() && !stack.isEmpty()) viewer.itemRecipes(stack); }
+    public static void itemUses(net.minecraft.world.item.ItemStack stack) { if (viewerAvailable() && !stack.isEmpty()) viewer.itemUses(stack); }
+    public static void fluidRecipes(net.minecraft.world.level.material.Fluid fluid) { if (viewerAvailable() && fluid != null) viewer.fluidRecipes(fluid); }
+    public static void fluidUses(net.minecraft.world.level.material.Fluid fluid) { if (viewerAvailable() && fluid != null) viewer.fluidUses(fluid); }
+    public static Optional<Component> viewerRecipesKey() { return viewerAvailable() ? viewer.recipesKey() : Optional.empty(); }
+    public static Optional<Component> viewerUsesKey() { return viewerAvailable() ? viewer.usesKey() : Optional.empty(); }
 }

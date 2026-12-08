@@ -78,10 +78,15 @@ public final class LabGoalMaterials {
             families = catalogue.families().stream().filter(family -> family.substances().stream()
                     .anyMatch(key -> target.contains(key) && !known.test(key)));
         }
-        // Prefer a different, inexpensive sample over telling a player to acquire their locked target first.
+        // Prefer a different, no-more-expensive sample (e.g. Sand for Glass) without recommending a 9x storage block
+        // like Slime Block to unlock Slimeball.
+        long targetEnergy = kind == TerminalBatchPlanner.TargetKind.SYNTHESIS_ITEM
+                ? chemistry.profile(id).map(MaterialProfile::decompositionEnergy).orElse(Long.MAX_VALUE)
+                : Long.MAX_VALUE;
         return families.flatMap(family -> family.items().stream()).distinct().filter(itemExists)
                 .flatMap(item -> chemistry.profile(item).stream())
-                .min(Comparator.comparing((MaterialProfile profile) -> profile.itemId().equals(id))
+                .min(Comparator.comparing((MaterialProfile profile) -> profile.decompositionEnergy() > targetEnergy)
+                        .thenComparing((MaterialProfile profile) -> profile.itemId().equals(id))
                         .thenComparingLong(MaterialProfile::decompositionEnergy)
                         .thenComparing(MaterialProfile::itemId))
                 .map(MaterialProfile::itemId).orElse("");
