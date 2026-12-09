@@ -23,6 +23,8 @@ Each Matter Drive holds up to six removable cells. A cell records quantities by 
 
 At the **Matter Terminal**, search the stock by name or filter it by phase. Open **Request Batch** to plan a target across connected machines, or open the **Synthesis Route Finder** (also reachable from the Synthesizer, Analyzer, Substance Details, or an optional hotkey) to compare non-circular feedstocks, inspect items directly in JEI or EMI, feed clean inventory materials into connected Decomposers, and queue the job. Pin the goal to see the next step, missing inputs, energy cost and leftover products as you work. For a recurring job, use **Loop** on the machine or set a stock target in its production settings. The Terminal's **Monitor** tab shows whether a substance is accumulating or being used up.
 
+![The Synthesis Route Finder planning Slimeball from inventory White Wool while excluding circular Slimeball and Slime Block feedstocks](artwork/listing/screenshots/synthesis-route-finder.jpg)
+
 ## What to build next
 
 - **Make gas from water.** Use a water bucket on the Decomposer to store 1,000 units of liquid water. One **Water electrolysis** batch in a Chemical Processor converts that stock into 1,000 units of hydrogen and 500 of oxygen. Both gases return to the network.
