@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "rematter:item/pressurized_canister_4",
+    "layer1": "rematter:item/pressurized_canister_fill_4",
+    "layer2": "rematter:item/pressurized_canister_glass"
+  }
+}

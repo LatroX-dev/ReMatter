@@ -1,6 +1,82 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "rematter:item/portable_energy_cell"
+    "type": "minecraft:select",
+    "property": "rematter:portable_energy_cell_state",
+    "cases": [
+      {
+        "when": "0_off",
+        "model": {
+          "type": "minecraft:model",
+          "model": "rematter:item/portable_energy_cell"
+        }
+      },
+      {
+        "when": "0_on",
+        "model": {
+          "type": "minecraft:model",
+          "model": "rematter:item/portable_energy_cell_0_on"
+        }
+      },
+      {
+        "when": "1_off",
+        "model": {
+          "type": "minecraft:model",
+          "model": "rematter:item/portable_energy_cell_1_off"
+        }
+      },
+      {
+        "when": "1_on",
+        "model": {
+          "type": "minecraft:model",
+          "model": "rematter:item/portable_energy_cell_1_on"
+        }
+      },
+      {
+        "when": "2_off",
+        "model": {
+          "type": "minecraft:model",
+          "model": "rematter:item/portable_energy_cell_2_off"
+        }
+      },
+      {
+        "when": "2_on",
+        "model": {
+          "type": "minecraft:model",
+          "model": "rematter:item/portable_energy_cell_2_on"
+        }
+      },
+      {
+        "when": "3_off",
+        "model": {
+          "type": "minecraft:model",
+          "model": "rematter:item/portable_energy_cell_3_off"
+        }
+      },
+      {
+        "when": "3_on",
+        "model": {
+          "type": "minecraft:model",
+          "model": "rematter:item/portable_energy_cell_3_on"
+        }
+      },
+      {
+        "when": "4_off",
+        "model": {
+          "type": "minecraft:model",
+          "model": "rematter:item/portable_energy_cell_4_off"
+        }
+      },
+      {
+        "when": "4_on",
+        "model": {
+          "type": "minecraft:model",
+          "model": "rematter:item/portable_energy_cell_4_on"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "rematter:item/portable_energy_cell"
+    }
   }
 }

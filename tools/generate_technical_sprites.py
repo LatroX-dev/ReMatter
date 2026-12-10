@@ -445,7 +445,7 @@ def optical_circuit(look=None):
     selected = CIRCUIT_LOOK if look is None else look
     if selected not in CIRCUIT_LOOKS:
         raise ValueError(f'Unknown circuit look: {selected}')
-    d = Drawing()
+    d = Drawing(outer_px=3.6)
 
     if selected == 'ic_microchip':
         # Quad-Flat IC Package (QFP): 3 gleaming Lumivex/gold pins on ALL FOUR sides + diamond-glass prism die!
@@ -643,13 +643,21 @@ def automation_pattern():
     return d
 
 
-def diamond_lattice():
-    d = Drawing()
-    # One fused diamond grid with four open cells and a pale matrix foundation.
+DIAMOND_LATTICE_LOOKS = ('gold_sweep', 'gold_laminated', 'symmetric_ribs')
+DIAMOND_LATTICE_LOOK = 'gold_sweep'
+
+
+def diamond_lattice(look=None):
+    selected = DIAMOND_LATTICE_LOOK if look is None else look
+    if selected not in DIAMOND_LATTICE_LOOKS:
+        raise ValueError(f'Unknown diamond_lattice look: {selected}')
+    d = Drawing(outer_px=3.6)
+    # One fused diamond-gold lattice with four open cells on a pale matrix ceramic foundation.
     thickness = 2.3
     bevel = [(2, 0), (22, 0), (24, 2), (24, 22), (22, 24), (2, 24), (0, 22), (0, 2)]
+    rim_fill = 'gold' if selected == 'gold_laminated' else 'ceramic'
     for first, second in zip(bevel[2:6], bevel[3:7]):
-        d.face([(*first, 0), (*second, 0), (*second, thickness), (*first, thickness)], 'ceramic', width=.7)
+        d.face([(*first, 0), (*second, 0), (*second, thickness), (*first, thickness)], rim_fill, width=.7)
     holes = []
     for x in (3.15, 13.45):
         for y in (3.15, 13.45):
@@ -659,13 +667,19 @@ def diamond_lattice():
             d.face([(*far, 0), (*right, 0), (*right, thickness), (*far, thickness)], 'diamond_dark', width=.45)
             d.face([(*far, 0), (*left, 0), (*left, thickness), (*far, thickness)], 'diamond_dark', width=.45)
             holes.append([iso(*point, thickness) for point in (far, right, (x + 7.4, y + 7.4), left)])
-    d.cutout([iso(*point, thickness) for point in bevel], holes, 'diamond', width=.69)
-    d.top_line([(1.7, 10.6), (1.7, 3.2), (3.2, 1.7), (10.6, 1.7)], thickness, 'diamond_light', .75)
-    d.top_line([(12, 4.1), (12, 12), (20, 12)], thickness, 'diamond_light', .64)
-    for joint in ([(17.2, 0), (20.4, 0), (20.4, 2.8), (17.2, 2.8)],
-                  [(0, 16.6), (2.8, 16.6), (2.8, 19.8), (0, 19.8)],
-                  [(21.2, 16.6), (24, 16.6), (24, 19.8), (21.2, 19.8)]):
-        d.top_polygon(joint, thickness, 'gold', width=.51)
+    top_fill = 'diamond' if selected == 'symmetric_ribs' else 'diamond_gold'
+    d.cutout([iso(*point, thickness) for point in bevel], holes, top_fill, width=.69)
+    d.top_line([(1.7, 10.6), (1.7, 3.2), (3.2, 1.7), (10.6, 1.7)], thickness, 'diamond_light', .82)
+    if selected == 'symmetric_ribs':
+        d.top_line([(12, 4.1), (12, 12), (20, 12)], thickness, 'diamond_light', .64)
+        d.top_polygon([(10.1, 10.1), (13.9, 10.1), (13.9, 13.9), (10.1, 13.9)], thickness + .05, 'gold', width=.52)
+        for joint in ([(10.6, 0.2), (13.4, 0.2), (13.4, 3.0), (10.6, 3.0)],
+                      [(10.6, 21.0), (13.4, 21.0), (13.4, 23.8), (10.6, 23.8)],
+                      [(0.2, 10.6), (3.0, 10.6), (3.0, 13.4), (0.2, 13.4)],
+                      [(21.0, 10.6), (23.8, 10.6), (23.8, 13.4), (21.0, 13.4)]):
+            d.top_polygon(joint, thickness + .05, 'gold', width=.48)
+    else:
+        d.top_line([(12, 4.1), (12, 12), (20, 12)], thickness, '#f2d991', .70)
     return d
 
 
@@ -814,11 +828,10 @@ def netherite_sheath(look=None):
 
 
 def main():
-    # The Matrix Cluster, Parallel Upgrade, Pressure Module, Wireless Booster, Energy Core,
-    # and Portable Energy Cell are owned by generate_illustrated_icons.py (with shared checksums).
+    # All nine machine modules/upgrades, smart-cards, Matrix Cluster, Energy Core, Bore Core,
+    # Portable Energy Cell, Pressurized Canister, and Wireless Terminal are owned by generate_illustrated_icons.py.
     for draw in (machine_frame, structural_bars, control_circuit, optical_circuit,
-                 speed_upgrade, efficiency_upgrade, automation_pattern,
-                 diamond_lattice, ender_conductor, netherite_sheath):
+                 automation_pattern, diamond_lattice, ender_conductor, netherite_sheath):
         draw().write(draw.__name__)
 
 

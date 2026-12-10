@@ -1,6 +1,7 @@
 """Orthographic component artwork with dark contours and material gradients."""
 from pathlib import Path
 import math
+import re
 
 from check_assets import strip_ancillary_chunks
 from item_alpha import harden_png_file
@@ -43,6 +44,7 @@ GRADIENTS = {
     'copper_dark': ('#b47150', '#925138', '#663931'),
     'gold': ('#f7d985', '#d8a752', '#976333'),
     'diamond': ('#9adddf', '#60b8cc', '#2d7e9a'),
+    'diamond_gold': ('#b2edf0', '#68bdd0', '#d8ae5e'),
     'diamond_light': ('#dcf4ee', '#9adddf', '#67bace'),
     'diamond_dark': ('#63aec4', '#36798d', '#255466'),
     'ceramic': ('#ece6ce', '#c8c6b1', '#8a9088'),
@@ -64,10 +66,11 @@ def iso(x,y,z=0):
     return ((x-y)*.8660254, (x+y)*.5-z)
 
 class Drawing:
-    def __init__(self):
+    def __init__(self, outer_px=4.0):
         self.parts=[]
         self.points=[]
         self.gradients = set()
+        self.outer_px = outer_px
 
     @staticmethod
     def color(value):
@@ -121,7 +124,7 @@ class Drawing:
 
     def svg(self):
         xs,ys=zip(*self.points)
-        side=max(max(xs)-min(xs),max(ys)-min(ys))+6
+        side=max(max(xs)-min(xs),max(ys)-min(ys))+7.2
         x=(max(xs)+min(xs)-side)/2;y=(max(ys)+min(ys)-side)/2
         definitions = []
         for name in sorted(self.gradients):
@@ -130,8 +133,28 @@ class Drawing:
                             for offset, color in zip(('0', '.55', '1'), colors))
             definitions.append(f'<linearGradient id="shade-{name}" x1="0%" y1="0%" x2="75%" y2="100%">'
                                f'{stops}</linearGradient>')
+        silhouette = []
+        if self.outer_px > 0:
+            ink = P['ink']
+            stroke_units = (2.0 * self.outer_px) * (side / 128.0)
+            for part in self.parts:
+                if part.startswith('<polygon ') or part.startswith('<path '):
+                    if part.startswith('<path ') and 'fill-rule="evenodd"' in part:
+                        # Stroke only the outer perimeter subpath so open cutout windows stay clear.
+                        outer_match = re.search(r'd="(M [^Z]+Z)', part)
+                        if outer_match:
+                            silhouette.append(
+                                f'<path d="{outer_match.group(1)}" fill="none" stroke="{ink}" '
+                                f'stroke-width="{stroke_units:.3f}" stroke-linejoin="round"/>'
+                            )
+                            continue
+                    outlined = re.sub(r'fill="[^"]*"', f'fill="{ink}"', part)
+                    outlined = re.sub(r'stroke="[^"]*"', f'stroke="{ink}"', outlined)
+                    outlined = re.sub(r'stroke-width="[^"]*"', f'stroke-width="{stroke_units:.3f}"', outlined)
+                    silhouette.append(outlined)
         return (f'<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="{x:.5f} {y:.5f} {side:.5f} {side:.5f}">'
-                + '<defs>' + ''.join(definitions) + '</defs>' + ''.join(self.parts) + '</svg>\n')
+                + '<defs>' + ''.join(definitions) + '</defs>'
+                + ''.join(silhouette) + ''.join(self.parts) + '</svg>\n')
 
     def write(self,name):
         import cairosvg

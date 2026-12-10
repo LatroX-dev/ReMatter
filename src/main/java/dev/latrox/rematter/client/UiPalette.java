@@ -61,6 +61,19 @@ public final class UiPalette {
     public static final int SUBSTANCE_GOLD = 0xffe2be55;
     public static final int SUBSTANCE_WATER = 0xff62b5e4;
     public static final int SUBSTANCE_MINERAL = 0xffa8937c;
+    /** Dynamic pressurized canister content hues for common chemistry liquids/gases and vanilla fluids. */
+    public static final int FLUID_WATER = 0xff3f8ee8;
+    public static final int FLUID_LAVA = 0xfff56620;
+    public static final int FLUID_MILK = 0xfff4f0e4;
+    public static final int FLUID_FALLBACK = 0xff54b8f1;
+    public static final int SUBSTANCE_HYDROGEN = 0xff57cddb;
+    public static final int SUBSTANCE_OXYGEN = 0xff6cb8f4;
+    public static final int SUBSTANCE_NITROGEN = 0xff9ea8e8;
+    public static final int SUBSTANCE_CHLORINE = 0xffa6e048;
+    public static final int SUBSTANCE_SULFURIC_ACID = 0xffe6cc46;
+    public static final int SUBSTANCE_AMMONIA = 0xff82e0b4;
+    public static final int SUBSTANCE_METHANE = 0xff5cd2b8;
+    public static final int SUBSTANCE_CARBON_DIOXIDE = 0xffb8c4ce;
 
     public static int machineAccent(MachineKind kind) {
         return switch(kind) {

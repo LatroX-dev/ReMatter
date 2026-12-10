@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<defs><linearGradient id="c-tbl" gradientUnits="userSpaceOnUse" x1="52.0" y1="44.0" x2="76.0" y2="104.0"><stop offset="0" stop-color="#dc894f"/><stop offset="0.72" stop-color="#dc894f"/><stop offset="1" stop-color="#c67b47"/></linearGradient></defs>
+<polygon points="58.50,14.00 78.00,19.00 96.00,36.00 98.00,79.00 91.00,98.00 67.00,113.00 48.00,111.50 33.50,97.00 30.00,49.00 40.00,30.00" fill="#1f1c1e" stroke="#1f1c1e" stroke-width="8.40" stroke-linejoin="round"/>
+<polygon points="30.00,48.50 40.00,30.00 58.50,14.00 62.00,40.00 50.00,45.00" fill="#eec4a7"/>
+<polygon points="58.50,14.00 78.00,19.00 96.00,36.00 96.50,38.00 72.00,42.00 62.00,40.00" fill="#e4a579"/>
+<polygon points="30.00,48.50 50.00,45.00 52.00,82.00 55.00,105.00 48.00,111.50 33.50,97.00" fill="#df925d"/>
+<polygon points="50.00,45.00 62.00,40.00 72.00,42.00 76.00,80.00 69.00,101.00 55.00,105.00 52.00,82.00" fill="url(#c-tbl)"/>
+<polygon points="72.00,42.00 96.50,38.00 98.00,79.00 76.00,80.00" fill="#965d36"/>
+<polygon points="76.00,80.00 98.00,79.00 91.00,98.00 67.00,113.00 48.00,111.50 55.00,105.00 69.00,101.00" fill="#653f24"/>
+<polygon points="39.50,31.50 57.50,16.50 61.50,20.50 47.00,36.50 35.00,45.00" fill="#ffffff" fill-opacity="0.62"/>
+<polygon points="52.00,47.50 56.50,45.50 57.50,76.00 54.00,78.00" fill="#eec4a7" fill-opacity="0.70"/>
+<polygon points="89.00,82.00 94.50,81.00 89.00,95.50 71.00,108.50 68.50,104.50 84.50,93.50" fill="#d1b29f" fill-opacity="0.50"/>
+<polygon points="48.00,107.50 56.00,109.00 66.00,106.00 68.00,111.00 49.50,110.00" fill="#e4a579" fill-opacity="0.52"/>
+<polyline points="31.00,48.50 50.00,45.00 62.00,40.00 72.00,42.00 96.00,38.00" fill="none" stroke="#613c23" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.58"/>
+<polyline points="58.50,15.50 62.00,40.00" fill="none" stroke="#613c23" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.58"/>
+<polyline points="50.00,45.00 52.00,82.00 55.00,105.00" fill="none" stroke="#613c23" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.58"/>
+<polyline points="72.00,42.00 76.00,80.00 69.00,101.00 55.00,105.00" fill="none" stroke="#613c23" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.58"/>
+<polyline points="76.00,80.00 97.00,79.00" fill="none" stroke="#613c23" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.58"/>
+<polygon points="58.50,14.00 78.00,19.00 96.00,36.00 98.00,79.00 91.00,98.00 67.00,113.00 48.00,111.50 33.50,97.00 30.00,49.00 40.00,30.00" fill="none" stroke="#1f1c1e" stroke-width="3.0" stroke-linejoin="round"/>
+</svg>

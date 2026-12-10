@@ -49,13 +49,7 @@ ICON_TRANSLUCENT_MIN_ALPHA = 115  # documented clear-glass icons keep rim opacit
 # Closed provenance exception: these original painted illustrations predate reproducible source drawings.
 # A replacement retires its registry entry; newly added icons cannot join this set.
 ORIGINAL_PAINTED_ICONS = frozenset((
-    'amber_matrix_crystal', 'amethyst_dust', 'argil', 'blue_matrix_crystal', 'copper_dust',
-    'copper_matrix_crystal', 'diamond_matrix_blend', 'diamond_powder', 'ember_matrix_crystal', 'emerald_dust',
-    'ender_conductor_blend', 'ender_pearl_powder', 'gold_dust', 'ice_matrix_crystal', 'iron_dust', 'lapis_dust',
-    'leaf_matrix_crystal', 'lumin', 'lumivex_dust', 'lumivex_ingot', 'matrix_blend', 'matrix_crystal',
-    'mint_matrix_crystal', 'netherite_powder', 'netherite_sheath_blend', 'parallel_upgrade', 'pressure_module',
-    'rhedon', 'rhevon_dust', 'rhevon_ingot', 'silith', 'violet_matrix_crystal', 'virel', 'virelite_blend',
-    'virelite_ceramic',
+    'lumivex_ingot', 'rhevon_ingot',
 ))
 OUTLINE_LUMINANCE = 96  # a silhouette pixel darker than this belongs to the dark outline
 OUTLINE_SHARE = .85
@@ -101,10 +95,20 @@ EXCEPTIONS = {
         'textures/block/terminal_screen_active.png': {
             '#102c32': 'glass of the lit screen: the well with mint mixed in, darker than a straight shade of mint'},
     },
+    # icon -> reason it renders as an internal multi-layer sub-sprite inside a parent item frame rather than spanning >= 96 px
+    'canvas': {
+        'textures/item/pressurized_canister_fill_1.png': 'layer1 dynamic content tint mask inside pressurized_canister sight-glass',
+        'textures/item/pressurized_canister_fill_2.png': 'layer1 dynamic content tint mask inside pressurized_canister sight-glass',
+        'textures/item/pressurized_canister_fill_3.png': 'layer1 dynamic content tint mask inside pressurized_canister sight-glass',
+        'textures/item/pressurized_canister_fill_4.png': 'layer1 dynamic content tint mask inside pressurized_canister sight-glass',
+        'textures/item/pressurized_canister_glass.png': 'layer2 untinted sight-glass ticks and frame drawn over pressurized_canister fill',
+    },
     # icon -> reason its silhouette has no dark outline
     'outline': {
-        'textures/item/matrix_crystal.png':
-            'the uncoloured base crystal is clear glass with a soft grey rim; only a crystal with a hue is opaque',
+        'textures/item/pressurized_canister_fill_1.png': 'neutral white/grey layer1 tint mask composited inside pressurized_canister dark sight-glass bezel',
+        'textures/item/pressurized_canister_fill_2.png': 'neutral white/grey layer1 tint mask composited inside pressurized_canister dark sight-glass bezel',
+        'textures/item/pressurized_canister_fill_3.png': 'neutral white/grey layer1 tint mask composited inside pressurized_canister dark sight-glass bezel',
+        'textures/item/pressurized_canister_fill_4.png': 'neutral white/grey layer1 tint mask composited inside pressurized_canister dark sight-glass bezel',
     },
     # item -> {crystal or '*': the other meaning the guide gives this hue on this item}; see "When a hue is not a
     # crystal" in the guide. Without an entry, a crystal hue on an item needs that crystal in its recipe chain.
@@ -1138,7 +1142,7 @@ def check_icon(tree, problems, name):
             return
         margin = min(min(xs), min(ys), ICON_SIZE - 1 - max(xs), ICON_SIZE - 1 - max(ys))
         span = max(max(xs) - min(xs), max(ys) - min(ys)) + 1
-        if margin < ICON_MARGIN or span < ICON_SPAN:
+        if (margin < ICON_MARGIN or span < ICON_SPAN) and not problems.excepted('canvas', where):
             problems.add('S3 canvas', where, f'the drawing spans {span} px and leaves {margin} px at its tightest side',
                          f'let the longer side cover at least {ICON_SPAN} px and keep {ICON_MARGIN} px clear all round')
             return

@@ -195,7 +195,7 @@ class StyleSamplingTests(unittest.TestCase):
 
 class IconSourceTests(unittest.TestCase):
     def tree(self, root, content=b'original'):
-        path = root / 'src/main/resources/assets/rematter/textures/item/argil.png'
+        path = root / 'src/main/resources/assets/rematter/textures/item/lumivex_ingot.png'
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(content)
         return style.Tree(root), path
@@ -223,7 +223,7 @@ class IconSourceTests(unittest.TestCase):
             root = Path(directory)
             tree, path = self.tree(root)
             self.registry(root, path)
-            (root / 'artwork/argil.svg').write_text('<svg/>')
+            (root / 'artwork/lumivex_ingot.svg').write_text('<svg/>')
             problems = style.Problems()
             style.check_icon_sources(tree, problems)
             self.assertEqual(problems.rules(), ['S3 source'])
@@ -232,7 +232,7 @@ class IconSourceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             tree, path = self.tree(root, b'rendered')
-            master = root / 'artwork/painted-icons/argil.png'
+            master = root / 'artwork/painted-icons/lumivex_ingot.png'
             master.parent.mkdir(parents=True, exist_ok=True)
             master.write_bytes(b'original-master')
             painter = root / 'tools/generate_painted_icons.py'
@@ -241,7 +241,7 @@ class IconSourceTests(unittest.TestCase):
             registry = root / 'artwork/painted-icon-sources.json'
             registry.write_text(json.dumps({
                 'sha256': {},
-                'masters': {'artwork/painted-icons/argil.png': hashlib.sha256(b'original-master').hexdigest()},
+                'masters': {'artwork/painted-icons/lumivex_ingot.png': hashlib.sha256(b'original-master').hexdigest()},
                 'painters': {str(path.relative_to(root)): 'tools/generate_painted_icons.py'},
             }))
             problems = style.Problems()
@@ -250,6 +250,19 @@ class IconSourceTests(unittest.TestCase):
             master.write_bytes(b'tampered-master')
             style.check_icon_sources(tree, problems)
             self.assertEqual(problems.rules(), ['S3 source'])
+
+    def test_deterministic_dust_painter_matches_strict_binary_alpha_and_sha_lock(self):
+        import generate_dust_icons as dust_gen
+        w, h, master_rows, mid = dust_gen._load_master()
+        self.assertEqual((w, h), (128, 128))
+        base, flash, hints, flecks = dust_gen.DUST_SPECS['virelite_blend']
+        a = dust_gen.paint_dust(w, h, master_rows, mid, base, flash, hints, flecks)
+        b = dust_gen.paint_dust(w, h, master_rows, mid, base, flash, hints, flecks)
+        self.assertEqual(a, b)
+        dw, dh, rows = item_alpha.decode_rgba(a)
+        self.assertEqual((dw, dh), (128, 128))
+        alphas = {rows[y][x * 4 + 3] for y in range(128) for x in range(128)}
+        self.assertEqual(alphas, {0, 255})
 
 
 class RecipeReaderTests(unittest.TestCase):

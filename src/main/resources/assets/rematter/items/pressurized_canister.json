@@ -1,6 +1,106 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "rematter:item/pressurized_canister"
+    "type": "minecraft:select",
+    "property": "rematter:pressurized_canister_state",
+    "cases": [
+      {
+        "when": "empty",
+        "model": {
+          "type": "minecraft:model",
+          "model": "rematter:item/pressurized_canister"
+        }
+      },
+      {
+        "when": "locked",
+        "model": {
+          "type": "minecraft:model",
+          "model": "rematter:item/pressurized_canister_locked"
+        }
+      },
+      {
+        "when": "1",
+        "model": {
+          "type": "minecraft:model",
+          "model": "rematter:item/pressurized_canister_1",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -1
+            },
+            {
+              "type": "rematter:pressurized_canister_content"
+            },
+            {
+              "type": "minecraft:constant",
+              "value": -1
+            }
+          ]
+        }
+      },
+      {
+        "when": "2",
+        "model": {
+          "type": "minecraft:model",
+          "model": "rematter:item/pressurized_canister_2",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -1
+            },
+            {
+              "type": "rematter:pressurized_canister_content"
+            },
+            {
+              "type": "minecraft:constant",
+              "value": -1
+            }
+          ]
+        }
+      },
+      {
+        "when": "3",
+        "model": {
+          "type": "minecraft:model",
+          "model": "rematter:item/pressurized_canister_3",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -1
+            },
+            {
+              "type": "rematter:pressurized_canister_content"
+            },
+            {
+              "type": "minecraft:constant",
+              "value": -1
+            }
+          ]
+        }
+      },
+      {
+        "when": "4",
+        "model": {
+          "type": "minecraft:model",
+          "model": "rematter:item/pressurized_canister_4",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -1
+            },
+            {
+              "type": "rematter:pressurized_canister_content"
+            },
+            {
+              "type": "minecraft:constant",
+              "value": -1
+            }
+          ]
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "rematter:item/pressurized_canister"
+    }
   }
 }

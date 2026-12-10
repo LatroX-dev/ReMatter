@@ -84,6 +84,36 @@ public final class SubstanceIcon {
         drawPhase(graphics, x, y + 14, key.phase());
     }
 
+    /** Stable opaque ARGB tint used inside a Pressurized Canister's sight-glass for any stored substance. */
+    public static int canisterColor(SubstanceKey key) {
+        return canisterColor(ClientChemistry.current(), key);
+    }
+
+    static int canisterColor(ChemistryRegistry registry, SubstanceKey key) {
+        if (key == null) return UiPalette.WHITE;
+        var id = key.id();
+        if (id.namespace().equals("rematter")) {
+            switch (id.path()) {
+                case "water": return UiPalette.FLUID_WATER;
+                case "hydrogen": return UiPalette.SUBSTANCE_HYDROGEN;
+                case "oxygen": return UiPalette.SUBSTANCE_OXYGEN;
+                case "nitrogen": return UiPalette.SUBSTANCE_NITROGEN;
+                case "chlorine": return UiPalette.SUBSTANCE_CHLORINE;
+                case "sulfuric_acid", "sulfur_dioxide", "sulfur_trioxide": return UiPalette.SUBSTANCE_SULFURIC_ACID;
+                case "ammonia": return UiPalette.SUBSTANCE_AMMONIA;
+                case "methane": return UiPalette.SUBSTANCE_METHANE;
+                case "carbon_dioxide", "carbon_monoxide": return UiPalette.SUBSTANCE_CARBON_DIOXIDE;
+                default: break;
+            }
+        }
+        var definition = registry.definition(id).orElse(null);
+        if (definition == null || !registry.isKnown(key)) {
+            return UiPalette.WARNING;
+        }
+        boolean fictional = isFictional(id, definition);
+        return UiPalette.withAlpha(accent(fingerprint(id), id, fictional), 255);
+    }
+
     static Style style(SubstanceKey key, ToIntFunction<String> width) {
         Style style = STYLES.get(key);
         if (style != null) return style;

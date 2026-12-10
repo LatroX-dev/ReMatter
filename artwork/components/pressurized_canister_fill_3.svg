@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<defs><clipPath id="ca-fwin"><rect x="42" y="55" width="34" height="40" rx="2"/></clipPath></defs>
+<rect x="42" y="65" width="34" height="31" fill="#ebebeb" clip-path="url(#ca-fwin)"/>
+<rect x="66" y="65" width="10" height="31" fill="#a8a8a8" clip-path="url(#ca-fwin)"/>
+<rect x="42" y="65" width="8" height="31" fill="#ffffff" clip-path="url(#ca-fwin)"/>
+<rect x="42" y="65" width="34" height="3.2" fill="#ffffff" clip-path="url(#ca-fwin)"/>
+</svg>

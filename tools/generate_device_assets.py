@@ -1159,8 +1159,73 @@ def generate(check):
                  "pressurized_canister", "spectrometer_lens",
                  "bore_core", "extraction_focus_upgrade", "enrichment_upgrade", "particle_resonator",
                  "primal_matrix_core", "mass_compression_upgrade"):
-        out.json(ASSETS / f"models/item/{name}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"rematter:item/{name}"}})
-        out.json(ASSETS / f"items/{name}.json", {"model": {"type": "minecraft:model", "model": f"rematter:item/{name}"}})
+        if name == "portable_energy_cell":
+            pec_cases = []
+            for bars in range(5):
+                for auto_on in (False, True):
+                    state = f"{bars}_{'on' if auto_on else 'off'}"
+                    model_name = "portable_energy_cell" if state == "0_off" else f"portable_energy_cell_{state}"
+                    out.json(ASSETS / f"models/item/{model_name}.json", {
+                        "parent": "minecraft:item/generated",
+                        "textures": {"layer0": f"rematter:item/{model_name}"},
+                    })
+                    pec_cases.append({
+                        "when": state,
+                        "model": {"type": "minecraft:model", "model": f"rematter:item/{model_name}"},
+                    })
+            out.json(ASSETS / "items/portable_energy_cell.json", {
+                "model": {
+                    "type": "minecraft:select",
+                    "property": "rematter:portable_energy_cell_state",
+                    "cases": pec_cases,
+                    "fallback": {"type": "minecraft:model", "model": "rematter:item/portable_energy_cell"},
+                }
+            })
+        elif name == "pressurized_canister":
+            out.json(ASSETS / "models/item/pressurized_canister.json", {
+                "parent": "minecraft:item/generated",
+                "textures": {"layer0": "rematter:item/pressurized_canister"},
+            })
+            out.json(ASSETS / "models/item/pressurized_canister_locked.json", {
+                "parent": "minecraft:item/generated",
+                "textures": {"layer0": "rematter:item/pressurized_canister_locked"},
+            })
+            canister_cases = [
+                {"when": "empty", "model": {"type": "minecraft:model", "model": "rematter:item/pressurized_canister"}},
+                {"when": "locked", "model": {"type": "minecraft:model", "model": "rematter:item/pressurized_canister_locked"}},
+            ]
+            for level in range(1, 5):
+                out.json(ASSETS / f"models/item/pressurized_canister_{level}.json", {
+                    "parent": "minecraft:item/generated",
+                    "textures": {
+                        "layer0": f"rematter:item/pressurized_canister_{level}",
+                        "layer1": f"rematter:item/pressurized_canister_fill_{level}",
+                        "layer2": "rematter:item/pressurized_canister_glass",
+                    },
+                })
+                canister_cases.append({
+                    "when": str(level),
+                    "model": {
+                        "type": "minecraft:model",
+                        "model": f"rematter:item/pressurized_canister_{level}",
+                        "tints": [
+                            {"type": "minecraft:constant", "value": -1},
+                            {"type": "rematter:pressurized_canister_content"},
+                            {"type": "minecraft:constant", "value": -1},
+                        ],
+                    },
+                })
+            out.json(ASSETS / "items/pressurized_canister.json", {
+                "model": {
+                    "type": "minecraft:select",
+                    "property": "rematter:pressurized_canister_state",
+                    "cases": canister_cases,
+                    "fallback": {"type": "minecraft:model", "model": "rematter:item/pressurized_canister"},
+                }
+            })
+        else:
+            out.json(ASSETS / f"models/item/{name}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"rematter:item/{name}"}})
+            out.json(ASSETS / f"items/{name}.json", {"model": {"type": "minecraft:model", "model": f"rematter:item/{name}"}})
         if name in ("parallel_upgrade", "primal_matrix_core"):
             continue  # Recipes belong to the industrial / primal generators.
         if name == "pressure_module":
