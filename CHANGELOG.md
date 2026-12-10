@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.55.0
+
+Adds native **ReSource Unified** (`resourceunified`) material compatibility across decomposition, synthesis unification, ore enrichment, and research families for Minecraft 26.1.2 on NeoForge.
+
+**Multiplayer & save compatibility.** Fully protocol- and save-compatible with `0.54.0` and `0.54.1`. Update servers and clients together so server-side material profiles, research families, and synthesis defaults stay aligned. In existing worlds switching to ReSource Unified with a pre-existing `config/rematter-common.toml`, add `"resourceunified"` right after `"minecraft"` in `synthesis.modPriority` (or reset `modPriority` to defaults) so ReSource Unified outputs take priority over other mods; fresh worlds use the new default automatically.
+
+- **Native ReSource Unified Profiles & Synthesis Unification:** Added 646 optional material profiles and synthesis rules gated by `"required_mod": "resourceunified"` (117 allowlisted synthesis targets with `synthesis_group` unification and 529 recovery-only forms such as ores, raw ores, plates, gears, rods, wires, and single-mod signature alloys), plus matching `synthesis_group` pairings on 36 existing AllTheOres and JAOPCA synthesis targets. Packs without ReSource Unified remain unchanged and fall back cleanly to AllTheOres, Mekanism, AE2, and standalone ReMatter powders.
+- **Research Families & Protected Originals:** Updated 132 `material_research` families (including `peridot`, `ruby`, `sapphire`, `sulfur`, `cinnabar`, `salt`, `fluorite`, `graphite`, shared metals, and alloys) with their `resourceunified` item IDs while retaining existing mod entries. `Lumivex` and `Rhevon` remain exclusive ReMatter originals.
+- **Default Synthesis Priority & Cross-Mod Guards:** Placed `"resourceunified"` immediately after `"minecraft"` in `SynthesisConfig.DEFAULT_MOD_PRIORITY`, extended the optional Oritech diamond pulverizer fallback guard with `resourceunified:diamond_dust`, preserved strict stoichiometry for 9× salt blocks, 9× glowstone blocks, and Ender Pearl dust, and classified `resourceunified:raw_cinnabar_ore` and `deepslate_raw_cinnabar_ore` as metal ore blocks in `OreProcessing`.
+
 ## 0.54.1
 
 Fixes hollow and invisible 3D side edges on dropped and held ReMatter items in Minecraft 26.1.2 on NeoForge.
