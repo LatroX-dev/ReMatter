@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.56.0
+
+Overhauls ReMatter's item icons to a crisp, high-contrast cel-shaded visual style aligned with ReSource Unified, and adds live charge, fill-level, and dynamic content-colour displays to the Portable Energy Cell and Pressurized Canister for Minecraft 26.1.2 on NeoForge.
+
+**Multiplayer & save compatibility.** Fully protocol- and save-compatible with `0.55.0`. All new item indicators read existing item components client-side; updating both sides keeps versions aligned.
+
+- **Live Portable Energy Cell Indicator:** The `Portable Energy Cell` icon now reflects its stored FE across five charge-bar stages (`0` to `4` bars) together with its live Auto-Charge status LED (green when enabled, dark when off).
+- **Live Pressurized Canister Fill Level & Dynamic Content Colour:** Redesigned the `Pressurized Canister` as an armored industrial pressure cartridge with a four-stage pressure LED bar, a live four-level sight-glass gauge (`empty`, `1/4`–`4/4`, and `locked`), and dynamic content tinting (`ItemTintSource`) that automatically renders stored chemical liquids/gases in their ReMatter substance colour and physical fluids in their real Minecraft or modded fluid colour.
+- **Redesigned Smart-Cards & Plug-In Machine Modules:** Rebuilt all five data/access cards (`Configuration Card`, `Dimensional Card`, and all three `Security Card` modes) as upright industrial smart-cards and all nine machine modules/upgrades/boosters (`Speed`, `Efficiency`, `Parallel`, `Pressure Module`, `Mass Compression`, `Enrichment`, `Extraction Focus`, `Wireless Booster`, and `Anchor`) on a unified front-facing plug-in module chassis for instant readability at 16–32 px, preserving the smooth 16-frame animations on `Extraction Focus Upgrade` and `Mass Compression Upgrade`.
+- **Style-B Dusts, Crystals & Hardware Icons:** Regenerated all 21 dusts, powders, core minerals, and sintering blends through a deterministic relief painter with clearer colour separation on similar pairs (`Copper`/`Lumivex`, `Iron`/`Argil`, `Virel`/`Virelite Blend`, and dark `Netherite Sheath Blend`), upgraded all nine `Matrix Crystals`, `Matrix Cluster`, `Virelite Ceramic`, `Energy Core`, `Bore Core`, `Wireless Matter Terminal`, and technical SVGs (including a smooth sintered diamond-to-gold sweep on `Diamond Lattice` with clean open cells and crisp pins on `Optical Circuit`). `Lumivex Ingot` and `Rhevon Ingot` remain unchanged.
+
 ## 0.55.0
 
 Adds native **ReSource Unified** (`resourceunified`) material compatibility across decomposition, synthesis unification, ore enrichment, and research families for Minecraft 26.1.2 on NeoForge.
