@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.54.1
+
+Fixes hollow and invisible 3D side edges on dropped and held ReMatter items in Minecraft 26.1.2 on NeoForge.
+
+**Multiplayer compatibility.** Fully protocol- and save-compatible with `0.54.0`. Clients can update independently to get the visual fix; updating both sides keeps versions aligned.
+
+- **Solid 3D Item Edges:** Hardened outer alpha across all 73 illustrated item textures (69 static 128×128 icons and 4 animated 16-frame 128×2048 strips) so Minecraft's extruded 3D item generator places side quads directly on the dark item contour instead of discarded anti-aliased fringe pixels.
+- **Preserved Clear Matrix Crystal Glass:** Kept the uncoloured `Matrix Crystal`'s clear translucent glass body and frosted rim (`alpha >= 115`) while removing low-alpha outer fringe pixels below rim opacity so its 3D edges stay visible above Minecraft's alpha cutout threshold.
+- **Reproducible Asset Pipeline & Style Gate:** Integrated deterministic edge-alpha hardening across all item generators (with immutable painted icon masters locked by checksum) and enforced cutout-safe item alpha across every frame in the automated visual style check.
+
 ## 0.54.0
 
 This release adds the **Synthesis Route Finder** with direct job execution, atomic Decomposer feedstock feeding, and native JEI/EMI icon linking, and increases Primal Ore generation rates in newly generated terrain for Minecraft 26.1.2 on NeoForge.
