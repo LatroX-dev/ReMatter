@@ -1,106 +1,131 @@
 {
   "ice_matrix_crystal": {
     "svg": "d2e3aadef9f63e008695512a1711903b13fbbcad76a2bc11d475dce63b75a44f",
-    "png": "c21d021f233dec33838d647492883882d3b175b3a2224b17ac4ab028fd429d76"
+    "png": "5dd6ea89223a7fa2c72e78c265ad5cb0f8adf13f49556e09170aa6ea1f26c391",
+    "alpha": "cutout"
   },
   "pressure_module": {
     "svg": "0241b2768e14565fda4764180ec3c86b0c96def4ffa362d1ad2a26a32d87f9e4",
-    "png": "5f437c85a21c6ccd19270c9a2f1ff5078700f09421c75be8152bd61b9f771c4a"
+    "png": "7893f3ba21587bf40449773cf700b7151a5181087b98b3365c8c05660fb2118a",
+    "alpha": "cutout"
   },
   "parallel_upgrade": {
     "svg": "24a11d7407d6d6841cffa0cd1e20cca94f5f0fdd95cc3dfa643562ef11d8c315",
-    "png": "ef028be5565efef5d5c01d65605445d360e5999596cd927b69d89c0e541f6328"
+    "png": "1c93b9603bfefd7da7c0d42723508612929d017205687f22ef05c0d39ca2c9b8",
+    "alpha": "cutout"
   },
   "matrix_cluster": {
     "svg": "4f4d6179923667c1174e9eb804225231bfa52879bf94ecd89440f0dbd36b91b6",
-    "png": "b690f821b9b49cd3375b2e9415080bf335568090528f6b7ce0b2af165050e7ab"
+    "png": "292e940945e62fbbe7ba62d18b31dbc67ee85e5f5d59b8bcd5152499c38c8ac6",
+    "alpha": "cutout"
   },
   "matter_wrench": {
     "svg": "b86b555180bb41d0138bcaedc6653d8710423332279feb1453f0198aeb16cbd7",
-    "png": "3065f9f056dde7e56265f81779f22b3ecbf6c4583145204ac87e9d3650fa2150"
+    "png": "81c89977bd60c16b04f062a1f7aaa0fe7e00f9e85f9e5d1c2ec8c44d979e230b",
+    "alpha": "cutout"
   },
   "matter_wrench_rotate": {
     "svg": "99b0e4c412ca2f952a3b77d669aff989e7aaeb8025bc9c493c855ad2d1629517",
-    "png": "e8344312099d13c624b4e63311935a4d6b81888ed364636ed9df9c74d1f9a2e3"
+    "png": "88d4994befba9ad9a99757ba8ee2ecd36091df6d40dad8dd99aaf9c342c507b2",
+    "alpha": "cutout"
   },
   "matter_wrench_dismantle": {
     "svg": "c3de8abbbae9ae3e158d1f3e612830d78c673be500472187ccaac1df06324c12",
-    "png": "af12733f47a69fce184eb27080fd74419f6e95f434dff7bf226bdc0c184672ef"
+    "png": "e99a34a06c5b31314c3d9578c783733312415e9ca54824a1421921e3d34c267e",
+    "alpha": "cutout"
   },
   "configuration_card": {
     "svg": "d5b777da6aafd6e5034f1a877ccc9ace09c96ad786cc5174035cdb3594651cee",
-    "png": "509cc3af5a7dcc63b4c191e4631ad20fa2b0083fc201a378283a466466d2c0af"
+    "png": "c9fc08536ff280e401edd0071579277eabfdc6fb383a163321797234b2100e88",
+    "alpha": "cutout"
   },
   "security_card": {
     "svg": "3be3585b4cf1e1fac357cd42b43af1f67ab40dc63b6c14541a951b00066e211f",
-    "png": "b613bdfd0b3feb68b26d98e961bb6780b46f9292852ea9e9a3ff634a5818b33d"
+    "png": "ebcb85333812bcc8cb07317f312863a50551cc0c09142440d9df94cf5ee5e6af",
+    "alpha": "cutout"
   },
   "security_card_trusted": {
     "svg": "fbb3bd49c8c399f62c5aa44a7776c151364bb1768e8f9a0334b3340017ebbdfd",
-    "png": "f9aa1aa5679764ea0fac54104fc2c32fc36f4d1a7c3cec2239dd1df09b65ade3"
+    "png": "a8d0cfcc621d6365049686655e96ec8c3d0cc5950a5097da2e7533ec0287ce23",
+    "alpha": "cutout"
   },
   "security_card_private": {
     "svg": "5eaf87b36cede3e85daf98af7b34213d08070d4b94b510db21ac450e674bca83",
-    "png": "9dc2050540cbf15a4e6a801b49a141b36e6d080df7a2279931fef971a2aec22c"
+    "png": "f0c75619b1b3bf17ef2d783a00d2b9cebf7bddd176b49d815765c30efa2f451b",
+    "alpha": "cutout"
   },
   "wireless_booster": {
     "svg": "3f7f5bf09903ff8eaa2db7c8c1bf2f7359be6609f962b3870d832e95ead71c1a",
-    "png": "ed06089d5529adad85a460ec6d14c5a25e7fc6e35908b0b6d9b5a48fcb5c45c9"
+    "png": "665ecd88c2c90cf9823c30fb002f65b28a55f01070facc17efae99229b352a72",
+    "alpha": "cutout"
   },
   "dimensional_card": {
     "svg": "c1a5348815b1758da3611a81c1a986f2ce7631868fb0d1c3e29502abad2f7161",
-    "png": "9b192dfc3f1b9cefacb81c258ed5fc112bee2fb993ca18df4f649f58a02b3637"
+    "png": "53c8b33ed1be0c2fbf557f78348967788c55d155d40a5d2d39485cba29a7830b",
+    "alpha": "cutout"
   },
   "anchor_upgrade": {
     "svg": "73220ecb19f539f5db5f6f0a945c5f68e4a5132c18927ef15abbf1c29d45d440",
-    "png": "7f952a2a9b69e97a8ec96e623f0f00eb6db535b25a3873ab457bfdc8b08f5553"
+    "png": "7baf7cc3f9b85698b0a897970afb8c658a7bcca0f7f7023cd6edfaed1a483ce7",
+    "alpha": "cutout"
   },
   "wireless_matter_terminal": {
     "svg": "fc33ed6b6b8a873ebb2bb27136b27d946cbc654fc848e08cee4544d2b347f039",
-    "png": "8cffe051c1216901bdc53ebe6278add4db5af113db5ad07835fecacc6f060405"
+    "png": "aacab1c3385e213cf5a16ca7163308ab9b920648ddee45ca65be6b267c1528e2",
+    "alpha": "cutout"
   },
   "energy_core": {
     "svg": "0ac0d873a9402906a92fada439ac95b3911597a8dc0e293a93dead40c284bab5",
-    "png": "ccd7e48af1e68cc564f6852fbb5bea6edfae98e98c797bfb1c72bd0a8fd0117a"
+    "png": "356d1603edfe9ba83516244d23607c6243796c8fe51be862998e1fafb9f015f6",
+    "alpha": "cutout"
   },
   "portable_energy_cell": {
     "svg": "d036b2c2b8f324c69800a9d54b244f258c6bf967b9d923502ff7a43d81eb3326",
-    "png": "5946386cb7fda14a6a30da10edb03c0488103a4a3dcf92abbdab661e1a77f9b1"
+    "png": "7c09e0a647c937e5c1a86b351d36e32a77c49d4f0cef1f65a583f608cc72c7ea",
+    "alpha": "cutout"
   },
   "pressurized_canister": {
     "svg": "713eb772685f62ad114b1e17ef60a6f7f5ceddd38b6ac6025e2e4fe3c37c7b1a",
-    "png": "4caaf45932ce2542e00ceaaa372b338beb0708291dc1d28944c4260d127f28f9"
+    "png": "c6e1d26674d41305c1f250028d378909cfdd3e5deaf274401b1bb9ef6113a281",
+    "alpha": "cutout"
   },
   "spectrometer_lens": {
     "svg": "d8df5569327949f38f892b95e7a619e8f633f83766708000d7ac71d72031d71f",
-    "png": "8e857e4ebf82579c8175b821fc69813b79669271a3956bba4d17e07e247f2f9c"
+    "png": "8e2ec8e27e071ecfd6fcdc4fb3347ec5f093fa7ca356b77e79053df3fe24615b",
+    "alpha": "cutout"
   },
   "bore_core": {
     "svg": "cf330b579959657041f92e1c75989161ef6f21bdd039a8506aebb011a695e7b2",
-    "png": "d097766b221a80d243bb0d0d8c4bfc7531f306ba450b38551ae242df3d3f6968"
+    "png": "b1b6d96a7aa91f429b86a8a93554791a76f3c529875d69aacf531675bc74e372",
+    "alpha": "cutout"
   },
   "enrichment_upgrade": {
     "svg": "f2f3e6962e481313adcd2942195f88f37f5b750120c0db32b21db57ea3aabc64",
-    "png": "5cbcfb7819f038907f65410ec50a888539092c5c4091669415bcce3b5ac049ff"
+    "png": "e67c07e6151b41cc85b11484affd289405edbbfa0ef1c03ed1a04541287e8271",
+    "alpha": "cutout"
   },
   "extraction_focus_upgrade": {
     "svg": "3e18db42d83284b3da07f2dba7a6738d1cef586431b70df0bc33dec870d7ef85",
-    "png": "ce2a8c847dc30177f5934d5342a108707b7626f91240883a65723c04d4f0950a",
-    "frames": 16
+    "png": "7705f2f28854c6c73bd8e6762d8bcb2086dfbbbb4b49504c1a50fd313adc23ca",
+    "frames": 16,
+    "alpha": "cutout"
   },
   "particle_resonator": {
     "svg": "7a04c26ed747e656f40f39d9798072a027bed4437e0d8bc4b0d84adfe2e72244",
-    "png": "875f866151cd4bc684b675951d994de34b27695f9fa60f4d072a290b5481f649",
-    "frames": 16
+    "png": "df72716315c680242881fea039647e12b1ec0dce9c892055e59460c68545094f",
+    "frames": 16,
+    "alpha": "cutout"
   },
   "primal_matrix_core": {
     "svg": "5c1c5026ddf392c70e9fd4aaee3bc1ebdc705d0a12f05d7258563c0dbf0fe0e6",
-    "png": "2f143d0c866ed4f81ad2014bbcc9d02dd92a531f6c705b4e8c6c34b0ee96f01c",
-    "frames": 16
+    "png": "2436d03c52727af641ba4a35b0de0fc9eb97a72c6b2ce892991d40044fa9f4f6",
+    "frames": 16,
+    "alpha": "cutout"
   },
   "mass_compression_upgrade": {
     "svg": "f90d56fbfaed7898564a7af9261d2dd336a0e2d9ae6f0323423d679fc716e32a",
-    "png": "503a8e806cb6b16ab9e46edbf7afbc22348e00b0e4967eeeb33629ca2398f901",
-    "frames": 16
+    "png": "bfd3112ddb0e1ee7a1fcd6b48969c4ec7d9a73e45cab8d78d26a4fedaea975eb",
+    "frames": 16,
+    "alpha": "cutout"
   }
 }

@@ -15,6 +15,7 @@ TOOLS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TOOLS))
 import check_visual_style as style
 import generate_primal_assets as primal
+import item_alpha
 from hardware_sprites import OwnedFiles, Sheet, SIZE
 from material_tiles import png_bytes
 
@@ -227,6 +228,29 @@ class IconSourceTests(unittest.TestCase):
             style.check_icon_sources(tree, problems)
             self.assertEqual(problems.rules(), ['S3 source'])
 
+    def test_immutable_painted_master_change_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            tree, path = self.tree(root, b'rendered')
+            master = root / 'artwork/painted-icons/argil.png'
+            master.parent.mkdir(parents=True, exist_ok=True)
+            master.write_bytes(b'original-master')
+            painter = root / 'tools/generate_painted_icons.py'
+            painter.parent.mkdir(parents=True, exist_ok=True)
+            painter.write_text('# painter\n')
+            registry = root / 'artwork/painted-icon-sources.json'
+            registry.write_text(json.dumps({
+                'sha256': {},
+                'masters': {'artwork/painted-icons/argil.png': hashlib.sha256(b'original-master').hexdigest()},
+                'painters': {str(path.relative_to(root)): 'tools/generate_painted_icons.py'},
+            }))
+            problems = style.Problems()
+            style.check_icon_sources(tree, problems)
+            self.assertEqual(problems.rules(), [])
+            master.write_bytes(b'tampered-master')
+            style.check_icon_sources(tree, problems)
+            self.assertEqual(problems.rules(), ['S3 source'])
+
 
 class RecipeReaderTests(unittest.TestCase):
     def test_unused_shaped_key_is_not_an_ingredient(self):
@@ -269,6 +293,68 @@ class WrenchVariantTests(unittest.TestCase):
             self.assertFalse(used & crystal_hexes, f'{look} leaked crystal hue: {used & crystal_hexes}')
             seen.add(hashlib.sha256(svg.encode()).hexdigest())
         self.assertEqual(len(seen), len(icons.WRENCH_LOOKS))
+
+
+class ItemAlphaTests(unittest.TestCase):
+    def _rgba_png(self, width, height, fn):
+        return png_bytes(width, height, fn)
+
+    def test_opaque_hardening_binarizes_alpha_preserves_rgb_and_strips_orphans(self):
+        def pixel(x, y):
+            if (x, y) == (4, 4):
+                return (30, 40, 50, 220)  # isolated 1 px orphan -> removed
+            if 10 <= x <= 20 and 10 <= y <= 20:
+                return (22, 27, 34, 180)  # >= 128 -> promoted to 255 with exact RGB
+            if (x, y) == (9, 10):
+                return (22, 27, 34, 127)  # < 128 -> cleared to (0, 0, 0, 0)
+            return (0, 0, 0, 0)
+
+        raw = self._rgba_png(128, 128, pixel)
+        hardened = item_alpha.harden_png_bytes(raw, name='test_item')
+        w, h, rows = item_alpha.decode_rgba(hardened)
+        self.assertEqual((w, h), (128, 128))
+        px = lambda x, y: tuple(rows[y][x * 4:x * 4 + 4])
+        self.assertEqual(px(4, 4), (0, 0, 0, 0))
+        self.assertEqual(px(9, 10), (0, 0, 0, 0))
+        self.assertEqual(px(10, 10), (22, 27, 34, 255))
+        alphas = {rows[y][x * 4 + 3] for y in range(128) for x in range(128)}
+        self.assertEqual(alphas, {0, 255})
+
+    def test_translucent_matrix_crystal_keeps_glass_body_and_removes_low_fringe(self):
+        def pixel(x, y):
+            if 20 <= x <= 30 and 20 <= y <= 30:
+                return (180, 185, 190, 193)  # interior glass kept exact
+            if x == 19 and 20 <= y <= 30:
+                return (40, 51, 62, 90)      # rim fringe 58..114 -> lifted to 115
+            if x == 18 and 20 <= y <= 30:
+                return (40, 51, 62, 40)      # outer fringe < 58 -> cleared
+            return (0, 0, 0, 0)
+
+        raw = self._rgba_png(128, 128, pixel)
+        hardened = item_alpha.harden_png_bytes(raw, name='matrix_crystal')
+        _, _, rows = item_alpha.decode_rgba(hardened)
+        px = lambda x, y: tuple(rows[y][x * 4:x * 4 + 4])
+        self.assertEqual(px(18, 25), (0, 0, 0, 0))
+        self.assertEqual(px(19, 25), (40, 51, 62, 115))
+        self.assertEqual(px(25, 25), (180, 185, 190, 193))
+
+    def test_animated_strip_hardens_frames_independently(self):
+        # Single pixel at y=127 (frame 0) and y=128 (frame 1) must NOT protect each other across the frame seam.
+        def pixel(x, y):
+            if (x, y) in ((50, 127), (50, 128)):
+                return (20, 20, 24, 255)
+            if 10 <= x <= 14 and (10 <= y <= 14 or 138 <= y <= 142):
+                return (20, 20, 24, 200)
+            return (0, 0, 0, 0)
+
+        raw = self._rgba_png(128, 256, pixel)
+        hardened = item_alpha.harden_png_bytes(raw, name='anim_item')
+        _, _, rows = item_alpha.decode_rgba(hardened)
+        px = lambda x, y: tuple(rows[y][x * 4:x * 4 + 4])
+        self.assertEqual(px(50, 127), (0, 0, 0, 0))
+        self.assertEqual(px(50, 128), (0, 0, 0, 0))
+        self.assertEqual(px(12, 12), (20, 20, 24, 255))
+        self.assertEqual(px(12, 140), (20, 20, 24, 255))
 
 
 if __name__ == '__main__':

@@ -45,7 +45,7 @@ SPRITE_COLOURS = 24     # a frame of a pixel-art sprite with more colours than t
 SPRITE_SHADES = 6       # ... and so is one with more shades of a single identity or status colour than this
 ICON_MARGIN = 4         # clear pixels on every side of an illustrated icon
 ICON_SPAN = 96          # the longer side of the drawing covers at least this many pixels
-ICON_SOFT_PIXELS = 64   # an anti-aliased drawing has at least this many partly transparent pixels
+ICON_TRANSLUCENT_MIN_ALPHA = 115  # documented clear-glass icons keep rim opacity well above Minecraft's 0.1 alpha cutout
 # Closed provenance exception: these original painted illustrations predate reproducible source drawings.
 # A replacement retires its registry entry; newly added icons cannot join this set.
 ORIGINAL_PAINTED_ICONS = frozenset((
@@ -92,6 +92,9 @@ EXCEPTIONS = {
         'textures/block/primal_reactor_glass_pane.png': 'the glint of the glass pane is translucent steel',
         'textures/block/energy_matrix_glass_pane.png': 'the glint of the glass pane is translucent steel',
         'textures/block/energy_reactor_glass_pane.png': 'the glint of the glass pane is translucent steel',
+        'textures/item/matrix_crystal.png':
+            'the uncoloured base crystal is clear glass with a soft translucent rim (alpha >= 115); '
+            'outer anti-aliased fringe pixels below rim opacity are removed so 3D item edges stay visible',
     },
     # texture -> {colour: reason} for colours outside the palette
     'colour': {
@@ -1090,6 +1093,33 @@ def check_icon(tree, problems, name):
         return
     all_rows = image.pixels()
     frame_count = image.height // ICON_SIZE if animated else 1
+    for frame_index in range(frame_count):
+        rows = all_rows[frame_index * ICON_SIZE:(frame_index + 1) * ICON_SIZE]
+        semi = sum(1 for row in rows for pixel in row if 0 < pixel[3] < 255)
+        if semi:
+            if not problems.excepted('translucent', where):
+                problems.add('S3 alpha', where, f'frame {frame_index} has {semi} semi-transparent pixels; opaque item '
+                             'icons use binary alpha (0 or 255) so 3D extruded item edges stay solid',
+                             'normalize edge alpha through tools/item_alpha.py and regenerate')
+                return
+            low_fringe = sum(1 for row in rows for pixel in row if 0 < pixel[3] < ICON_TRANSLUCENT_MIN_ALPHA)
+            if low_fringe:
+                problems.add('S3 alpha', where, f'frame {frame_index} has {low_fringe} low-alpha fringe pixels below '
+                             f'{ICON_TRANSLUCENT_MIN_ALPHA}; outer anti-aliasing leaves 3D extruded item edges hollow',
+                             'remove outer fringe pixels below rim opacity through tools/item_alpha.py and regenerate')
+                return
+        orphans = sum(
+            1 for y in range(ICON_SIZE) for x in range(ICON_SIZE)
+            if rows[y][x][3] > 0 and not (
+                (x > 0 and rows[y][x - 1][3] > 0)
+                or (x + 1 < ICON_SIZE and rows[y][x + 1][3] > 0)
+                or (y > 0 and rows[y - 1][x][3] > 0)
+                or (y + 1 < ICON_SIZE and rows[y + 1][x][3] > 0)))
+        if orphans:
+            problems.add('S3 alpha', where, f'frame {frame_index} has {orphans} isolated 1 px pixel'
+                         f'{"s" if orphans != 1 else ""} without an orthogonal neighbour',
+                         'normalize the icon through tools/item_alpha.py and regenerate')
+            return
     sampled = sorted({0, frame_count // 2}) if frame_count > 1 else [0]
     for frame_index in sampled:
         rows = all_rows[frame_index * ICON_SIZE:(frame_index + 1) * ICON_SIZE]
@@ -1112,11 +1142,6 @@ def check_icon(tree, problems, name):
             problems.add('S3 canvas', where, f'the drawing spans {span} px and leaves {margin} px at its tightest side',
                          f'let the longer side cover at least {ICON_SPAN} px and keep {ICON_MARGIN} px clear all round')
             return
-        soft = sum(1 for row in rows for pixel in row if 0 < pixel[3] < 255)
-        if soft < ICON_SOFT_PIXELS:
-            problems.add('S3 illustrated', where, f'only {soft} partly transparent pixels: the edge is not anti-aliased',
-                         'render the icon with anti-aliasing')
-            return
         edge = [rows[y][x] for y in range(ICON_SIZE) for x in range(ICON_SIZE) if solid[y][x] and not (
             0 < y < ICON_SIZE - 1 and 0 < x < ICON_SIZE - 1
             and solid[y - 1][x] and solid[y + 1][x] and solid[y][x - 1] and solid[y][x + 1])]
@@ -1132,19 +1157,36 @@ def check_icon_sources(tree, problems):
     registry = tree.root / 'artwork/painted-icon-sources.json'
     try:
         sources = json.loads(registry.read_text()) if registry.is_file() else {}
-        canonical, painters = sources.get('sha256', {}), sources.get('painters', {})
-        if not isinstance(canonical, dict) or not isinstance(painters, dict):
-            raise ValueError('sha256 and painters must be objects')
+        canonical = sources.get('sha256', {})
+        masters = sources.get('masters', {})
+        painters = sources.get('painters', {})
+        if not isinstance(canonical, dict) or not isinstance(masters, dict) or not isinstance(painters, dict):
+            raise ValueError('sha256, masters and painters must be objects')
     except (ValueError, AttributeError) as error:
         problems.add('S3 source', tree.rel(registry), f'invalid canonical PNG registry: {error}',
                      'restore the closed registry of original painted icons')
-        canonical, painters = {}, {}
+        canonical, masters, painters = {}, {}, {}
     drawings = {path.stem for path in (tree.root / 'artwork').rglob('*.svg')}
     allowed = {f'src/main/resources/assets/{NAMESPACE}/textures/item/{name}.png'
                for name in ORIGINAL_PAINTED_ICONS}
+    allowed_masters = {f'artwork/painted-icons/{name}.png' for name in ORIGINAL_PAINTED_ICONS}
     for key in set(canonical) - allowed:
         problems.add('S3 source', tree.rel(registry), f'{key!r} is not an original painted icon',
                      'create a reproducible source for new artwork instead of extending this exception')
+    for key in set(masters) - allowed_masters:
+        problems.add('S3 source', tree.rel(registry), f'{key!r} is not an original painted icon master',
+                     'create a reproducible source for new artwork instead of extending this exception')
+    for key, expected_sha in masters.items():
+        master_path = tree.root / key if isinstance(key, str) else None
+        if master_path is None or not master_path.is_file():
+            problems.add('S3 source', tree.rel(registry), f'the canonical painted master {key!r} is missing',
+                         'restore the immutable master PNG or remove the retired entry')
+        elif Path(key).stem in drawings:
+            problems.add('S3 source', tree.rel(registry), f'{key} now has a reproducible SVG source',
+                         'remove the retired canonical master entry from the registry')
+        elif hashlib.sha256(master_path.read_bytes()).hexdigest() != expected_sha:
+            problems.add('S3 source', key, 'the immutable painted icon master changed',
+                         'restore the original master PNG or replace the icon with an SVG source')
     for name, path in tree.textures.items():
         if tree.texture_class(name) != 'icon':
             continue
@@ -1967,7 +2009,7 @@ def selftest():
         return [[tuple(seam if 0 in (x, y) or size - 1 in (x, y) else colour) + (255,) for x in range(size)]
                 for y in range(size)]
 
-    def icon(dark=(20, 20, 24), soft=True, size=ICON_SIZE, body=None):
+    def icon(dark=(20, 20, 24), soft=False, size=ICON_SIZE, body=None, orphan=False):
         rows = [[clear] * size for _ in range(size)]
         for y in range(8, size - 8):
             for x in range(8, size - 8):
@@ -1977,6 +2019,8 @@ def selftest():
         if soft:
             for x in range(8, size - 8):
                 rows[7][x] = rows[size - 8][x] = tuple(dark) + (90,)
+        if orphan:
+            rows[4][4] = tuple(dark) + (255,)
         return rows
 
     guide_text = '\n'.join([
@@ -2233,7 +2277,8 @@ def selftest():
         ('soft alpha in a block sprite', put('textures/block/plate.png', [[tuple(shade) + (128,)] * 32] * 32), ['S1 alpha']),
         ('16 px item sprite', put('textures/item/dust.png', small), ['S3 size']),
         ('enlarged 16 px item sprite', put('textures/item/dust.png', enlarged), ['S3 illustrated']),
-        ('icon without anti-aliasing', put('textures/item/dust.png', icon(soft=False)), ['S3 illustrated']),
+        ('icon with semi-transparent outer edge', put('textures/item/dust.png', icon(soft=True)), ['S3 alpha']),
+        ('icon with isolated 1 px orphan pixel', put('textures/item/dust.png', icon(orphan=True)), ['S3 alpha']),
         ('icon without a dark outline', put('textures/item/dust.png', icon(dark=(200, 200, 190))), ['S3 outline']),
         ('animated 16-frame illustrated icon', both(
             put('textures/item/dust.png', icon() * 16),

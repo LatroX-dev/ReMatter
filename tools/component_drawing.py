@@ -3,6 +3,7 @@ from pathlib import Path
 import math
 
 from check_assets import strip_ancillary_chunks
+from item_alpha import harden_png_file
 from machine_palette import CHASSIS, COPPER_CONTACT, MATTE_TRIM, RECESS, hex_color
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -139,5 +140,6 @@ class Drawing:
         source.parent.mkdir(parents=True,exist_ok=True)
         source.write_text(self.svg())
         cairosvg.svg2png(bytestring=source.read_bytes(),write_to=str(target),output_width=128,output_height=128)
+        harden_png_file(target, name=name)
         strip_ancillary_chunks(target)
 

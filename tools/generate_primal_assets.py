@@ -25,6 +25,7 @@ import math
 import struct
 
 from check_assets import strip_ancillary_chunks
+from item_alpha import harden_png_file
 from generated_files import GeneratedFiles
 from recipe_discovery import shaped_discovery
 from family_geometry import Box, ROTATION, build, check_boxes
@@ -649,6 +650,9 @@ def digest(content):
     return hashlib.sha256(content).hexdigest()
 
 
+ALPHA_MODE = "cutout"
+
+
 def render(drawing, target):
     try:
         import cairosvg
@@ -657,6 +661,7 @@ def render(drawing, target):
                          f"and the Cairo library: {error}") from error
     target.parent.mkdir(parents=True, exist_ok=True)
     cairosvg.svg2png(bytestring=drawing, write_to=str(target), output_width=128, output_height=128)
+    harden_png_file(target)
     strip_ancillary_chunks(target)
 
 
@@ -669,8 +674,10 @@ def write_icons(out):
         drawing = ICON_DRAWINGS[name]().encode()
         sprite = ART / f"textures/item/{name}.png"
         out.bytes(DRAWINGS / f"{name}.svg", drawing)
-        current = recorded.get(name, {}).get("drawing") == digest(drawing) and sprite.is_file() \
-            and recorded[name].get("sprite") == digest(sprite.read_bytes())
+        current = (recorded.get(name, {}).get("drawing") == digest(drawing)
+                   and recorded.get(name, {}).get("alpha") == ALPHA_MODE
+                   and sprite.is_file()
+                   and recorded[name].get("sprite") == digest(sprite.read_bytes()))
         if not current:
             if out.check:
                 raise ValueError(f"Generated file differs: {sprite.relative_to(ROOT)} was not rendered from its drawing")
@@ -679,7 +686,7 @@ def write_icons(out):
         if struct.unpack(">IIBB", data[16:26]) != (128, 128, 8, 6):
             raise ValueError(f"{sprite.relative_to(ROOT)} is not a 128-pixel RGBA sprite")
         out.count += 1
-        record[name] = {"drawing": digest(drawing), "sprite": digest(data)}
+        record[name] = {"drawing": digest(drawing), "sprite": digest(data), "alpha": ALPHA_MODE}
         out.json(ART / f"models/item/{name}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"rematter:item/{name}"}})
         out.json(ART / f"items/{name}.json", {"model": {"type": "minecraft:model", "model": f"rematter:item/{name}"}})
     out.json(record_path, record)

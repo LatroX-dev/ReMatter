@@ -22,6 +22,7 @@ GENERATOR_AND_STYLE_CHECKS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("cell_models", ("tools/generate_cell_models.py", "--check")),
     ("component_assets", ("tools/generate_component_assets.py", "--check")),
     ("illustrated_icons", ("tools/generate_illustrated_icons.py", "--check")),
+    ("painted_icons", ("tools/generate_painted_icons.py", "--check")),
     ("advanced_material_icons", ("tools/generate_advanced_material_icons.py", "--check")),
     ("metallurgy_assets", ("tools/generate_metallurgy_assets.py", "--check")),
     ("device_assets", ("tools/generate_device_assets.py", "--check")),

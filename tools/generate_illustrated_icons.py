@@ -21,6 +21,7 @@ from family_palette import (BASE, COPPER, COPPER_DARK, COPPER_LIGHT, HIGHLIGHT, 
 from machine_palette import RGB, hex_color
 from check_assets import strip_ancillary_chunks
 from generated_files import GeneratedFiles
+from item_alpha import harden_png_file
 
 import generate_technical_sprites as technical_sprites
 
@@ -1304,6 +1305,9 @@ def digest(content):
     return hashlib.sha256(content).hexdigest()
 
 
+ALPHA_MODE = 'cutout'
+
+
 def _render_animated_strip(frames_svg, path):
     import io
     import cairosvg
@@ -1315,6 +1319,7 @@ def _render_animated_strip(frames_svg, path):
         strip.paste(frame_img, (0, idx * 128))
     path.parent.mkdir(parents=True, exist_ok=True)
     strip.save(str(path), format='PNG')
+    harden_png_file(path)
     strip_ancillary_chunks(path)
 
 
@@ -1353,13 +1358,15 @@ def generate(check=False):
         out.bytes(ART / (name + '.svg'), source)
         path = TEX / (name + '.png')
         old = record.get(name, {})
-        if old.get('svg') != digest(source) or not path.is_file() or old.get('png') != digest(path.read_bytes()):
+        if (old.get('svg') != digest(source) or old.get('alpha') != ALPHA_MODE
+                or not path.is_file() or old.get('png') != digest(path.read_bytes())):
             if check:
                 raise ValueError(f'Illustrated source or rendered PNG differs: {name}')
             import cairosvg
             cairosvg.svg2png(bytestring=source, write_to=str(path), output_width=128, output_height=128)
+            harden_png_file(path, name=name)
             strip_ancillary_chunks(path)
-        expected[name] = {'svg': digest(source), 'png': digest(path.read_bytes())}
+        expected[name] = {'svg': digest(source), 'png': digest(path.read_bytes()), 'alpha': ALPHA_MODE}
 
     for name, builder, frames, frametime in ANIMATED_ICONS:
         frame_sources = [builder(frame=i, total_frames=frames).encode() for i in range(frames)]
@@ -1368,11 +1375,12 @@ def generate(check=False):
         combined_digest = digest(b'\n'.join(frame_sources))
         path = TEX / (name + '.png')
         old = record.get(name, {})
-        if old.get('svg') != combined_digest or old.get('frames') != frames or not path.is_file() or old.get('png') != digest(path.read_bytes()):
+        if (old.get('svg') != combined_digest or old.get('frames') != frames or old.get('alpha') != ALPHA_MODE
+                or not path.is_file() or old.get('png') != digest(path.read_bytes())):
             if check:
                 raise ValueError(f'Animated illustrated source or rendered PNG differs: {name}')
             _render_animated_strip(frame_sources, path)
-        expected[name] = {'svg': combined_digest, 'png': digest(path.read_bytes()), 'frames': frames}
+        expected[name] = {'svg': combined_digest, 'png': digest(path.read_bytes()), 'frames': frames, 'alpha': ALPHA_MODE}
 
     out.json(RECORD, expected)
     print(f"{'Verified' if check else 'Generated'} {len(expected)} illustrated icons ({technical_sprites.UPGRADE_CHASSIS_LOOK} upgrade "
