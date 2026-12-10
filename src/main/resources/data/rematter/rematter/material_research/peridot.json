@@ -9,7 +9,15 @@
     "alltheores:peridot",
     "alltheores:peridot_block",
     "alltheores:peridot_dust",
-    "alltheores:peridot_ore"
+    "alltheores:peridot_ore",
+    "resourceunified:deepslate_peridot_ore",
+    "resourceunified:end_peridot_ore",
+    "resourceunified:nether_peridot_ore",
+    "resourceunified:other_peridot_ore",
+    "resourceunified:peridot_block",
+    "resourceunified:peridot_dust",
+    "resourceunified:peridot_gem",
+    "resourceunified:peridot_ore"
   ],
   "substances": [
     {

@@ -3,7 +3,9 @@
   "name": "Azurite",
   "items": [
     "colossal_reactors:azurite_block",
-    "colossal_reactors:azurite_ingot"
+    "colossal_reactors:azurite_ingot",
+    "resourceunified:azurite_block",
+    "resourceunified:azurite_ingot"
   ],
   "substances": [
     {

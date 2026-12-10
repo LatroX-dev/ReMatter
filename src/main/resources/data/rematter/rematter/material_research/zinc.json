@@ -35,7 +35,23 @@
     "infinity_nexus_mod:zinc_sheet",
     "infinity_nexus_mod:zinc_wire",
     "jaopca:oritech_small_clumps.zinc",
-    "jaopca:tiny_dusts.zinc"
+    "jaopca:tiny_dusts.zinc",
+    "resourceunified:deepslate_zinc_ore",
+    "resourceunified:end_zinc_ore",
+    "resourceunified:nether_zinc_ore",
+    "resourceunified:other_zinc_ore",
+    "resourceunified:raw_zinc",
+    "resourceunified:raw_zinc_block",
+    "resourceunified:zinc_block",
+    "resourceunified:zinc_dust",
+    "resourceunified:zinc_gear",
+    "resourceunified:zinc_ingot",
+    "resourceunified:zinc_nugget",
+    "resourceunified:zinc_ore",
+    "resourceunified:zinc_plate",
+    "resourceunified:zinc_rod",
+    "resourceunified:zinc_small_processing_clump",
+    "resourceunified:zinc_tiny_dust"
   ],
   "substances": [
     {

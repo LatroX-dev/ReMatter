@@ -27,7 +27,25 @@
     "oritech:raw_platinum",
     "oritech:raw_platinum_block",
     "oritech:small_platinum_clump",
-    "oritech:small_platinum_dust"
+    "oritech:small_platinum_dust",
+    "resourceunified:deepslate_platinum_ore",
+    "resourceunified:end_platinum_ore",
+    "resourceunified:nether_platinum_ore",
+    "resourceunified:other_platinum_ore",
+    "resourceunified:platinum_block",
+    "resourceunified:platinum_dust",
+    "resourceunified:platinum_gear",
+    "resourceunified:platinum_ingot",
+    "resourceunified:platinum_nugget",
+    "resourceunified:platinum_ore",
+    "resourceunified:platinum_plate",
+    "resourceunified:platinum_processing_clump",
+    "resourceunified:platinum_processing_gem",
+    "resourceunified:platinum_rod",
+    "resourceunified:platinum_small_dust",
+    "resourceunified:platinum_small_processing_clump",
+    "resourceunified:raw_platinum",
+    "resourceunified:raw_platinum_block"
   ],
   "substances": [
     {

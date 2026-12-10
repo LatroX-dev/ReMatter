@@ -16,7 +16,12 @@
     "minecraft:netherite_block",
     "minecraft:netherite_ingot",
     "occultism:netherite_dust",
-    "rematter:netherite_powder"
+    "rematter:netherite_powder",
+    "resourceunified:netherite_dust",
+    "resourceunified:netherite_gear",
+    "resourceunified:netherite_plate",
+    "resourceunified:netherite_rod",
+    "resourceunified:netherite_wire"
   ],
   "substances": [
     {

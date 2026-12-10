@@ -51,6 +51,28 @@ class ResearchCatalogueTest {
         assertTrue(ResearchCatalogue.parse("rematter:certus_quartz", read("certus_quartz"), chemistry).isEmpty());
         assertFalse(chemistry.synthesisPolicy().allowsItem("minecraft:glass"));
     }
+    @Test void reSourceUnifiedFamiliesResolveWithoutAllTheOresWhileKeepingOriginalsExclusive() throws Exception {
+        var reSourceOnly = dev.latrox.rematter.chemistry.ShippedChemistry.load(
+                mod -> !mod.equals("alltheores") && !mod.equals("jaopca"), true, dev.latrox.rematter.chemistry.ShippedChemistry.MAIN_RESOURCES);
+        for (var check : Map.of(
+                "peridot", "resourceunified:peridot_gem",
+                "ruby", "resourceunified:ruby_gem",
+                "sapphire", "resourceunified:sapphire_gem",
+                "sulfur", "resourceunified:sulfur_dust",
+                "cinnabar", "resourceunified:cinnabar_gem",
+                "salt", "resourceunified:salt_dust",
+                "fluorite", "resourceunified:fluorite_gem",
+                "bronze", "resourceunified:bronze_ingot",
+                "steel", "resourceunified:steel_ingot"
+        ).entrySet()) {
+            var family = ResearchCatalogue.parse("rematter:" + check.getKey(), read(check.getKey()), reSourceOnly).orElseThrow();
+            assertTrue(family.items().contains(check.getValue()), check.getKey() + " missing " + check.getValue());
+        }
+        for (String original : List.of("lumivex", "rhevon")) {
+            var family = ResearchCatalogue.parse("rematter:" + original, read(original), reSourceOnly).orElseThrow();
+            assertTrue(family.items().stream().noneMatch(id -> id.startsWith("resourceunified:")), original);
+        }
+    }
     @Test void duplicateMembershipAndDefinitionChangesAreObservable() {
         var first = family("sand", DiscoveryTier.I, ""); var other = new MaterialResearch("rematter:other", "Other", first.items(), first.substances(), true, false, null, "", 4_000);
         assertThrows(IllegalArgumentException.class, () -> new ResearchCatalogue(List.of(first, other)));

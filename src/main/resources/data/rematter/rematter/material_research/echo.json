@@ -4,7 +4,8 @@
   "items": [
     "jaopca:storage_blocks.echo",
     "minecraft:echo_shard",
-    "occultism:echo_dust"
+    "occultism:echo_dust",
+    "resourceunified:echo_block"
   ],
   "substances": [
     {

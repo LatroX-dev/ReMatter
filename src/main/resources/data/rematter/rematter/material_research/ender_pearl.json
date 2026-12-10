@@ -6,7 +6,9 @@
     "enderio:powdered_ender_pearl",
     "jaopca:storage_blocks.ender_pearl",
     "minecraft:ender_pearl",
-    "rematter:ender_pearl_powder"
+    "rematter:ender_pearl_powder",
+    "resourceunified:ender_pearl_block",
+    "resourceunified:ender_pearl_dust"
   ],
   "substances": [
     {

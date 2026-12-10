@@ -12,6 +12,9 @@
     "oritech:silicon",
     "oritech:silicon_block",
     "refinedstorage:silicon",
+    "resourceunified:silicon",
+    "resourceunified:silicon_block",
+    "resourceunified:silicon_gem",
     "stellaris:silicon"
   ],
   "substances": [

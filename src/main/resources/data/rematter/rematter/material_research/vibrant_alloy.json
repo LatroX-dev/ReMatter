@@ -5,7 +5,11 @@
     "enderio:vibrant_alloy_block",
     "enderio:vibrant_alloy_ingot",
     "enderio:vibrant_alloy_nugget",
-    "enderio:vibrant_gear"
+    "enderio:vibrant_gear",
+    "resourceunified:vibrant_alloy_block",
+    "resourceunified:vibrant_alloy_ingot",
+    "resourceunified:vibrant_alloy_nugget",
+    "resourceunified:vibrant_gear"
   ],
   "substances": [
     {

@@ -4,7 +4,10 @@
   "items": [
     "nautec:aquarine_copper_block",
     "nautec:aquarine_copper_ingot",
-    "nautec:aquarine_copper_nugget"
+    "nautec:aquarine_copper_nugget",
+    "resourceunified:aquarine_copper_block",
+    "resourceunified:aquarine_copper_ingot",
+    "resourceunified:aquarine_copper_nugget"
   ],
   "substances": [
     {

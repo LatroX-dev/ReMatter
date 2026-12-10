@@ -3,7 +3,9 @@
   "name": "Plastic",
   "items": [
     "oritech:plastic",
-    "oritech:plastic_sheet"
+    "oritech:plastic_sheet",
+    "resourceunified:plastic_block",
+    "resourceunified:plastic_plate"
   ],
   "substances": [
     {

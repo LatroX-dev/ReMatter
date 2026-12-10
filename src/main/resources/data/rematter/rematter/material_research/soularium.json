@@ -4,7 +4,10 @@
   "items": [
     "enderio:soularium_block",
     "enderio:soularium_ingot",
-    "enderio:soularium_nugget"
+    "enderio:soularium_nugget",
+    "resourceunified:soularium_block",
+    "resourceunified:soularium_ingot",
+    "resourceunified:soularium_nugget"
   ],
   "substances": [
     {

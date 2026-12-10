@@ -4,7 +4,10 @@
   "items": [
     "oritech:adamant",
     "oritech:adamant_dust",
-    "oritech:adamant_ingot"
+    "oritech:adamant_ingot",
+    "resourceunified:adamant_block",
+    "resourceunified:adamant_dust",
+    "resourceunified:adamant_ingot"
   ],
   "substances": [
     {

@@ -4,7 +4,10 @@
   "items": [
     "oritech:duratium",
     "oritech:duratium_dust",
-    "oritech:duratium_ingot"
+    "oritech:duratium_ingot",
+    "resourceunified:duratium_block",
+    "resourceunified:duratium_dust",
+    "resourceunified:duratium_ingot"
   ],
   "substances": [
     {

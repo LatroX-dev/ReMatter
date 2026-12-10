@@ -3,5 +3,6 @@
   "required_mod": "jaopca",
   "required_item": "jaopca:storage_blocks.lithium",
   "item": "jaopca:storage_blocks.lithium",
-  "category": "raw_material"
+  "category": "raw_material",
+  "synthesis_group": "material_block:lithium"
 }

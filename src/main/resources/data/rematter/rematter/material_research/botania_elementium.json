@@ -4,7 +4,10 @@
   "items": [
     "botania:elementium_block",
     "botania:elementium_ingot",
-    "botania:elementium_nugget"
+    "botania:elementium_nugget",
+    "resourceunified:elementium_block",
+    "resourceunified:elementium_ingot",
+    "resourceunified:elementium_nugget"
   ],
   "substances": [
     {

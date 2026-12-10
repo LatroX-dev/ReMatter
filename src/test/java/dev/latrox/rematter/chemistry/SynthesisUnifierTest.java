@@ -22,33 +22,39 @@ class SynthesisUnifierTest {
         assertEquals(raw.profiles().size(), unified.profiles().size(),
                 "Unification must never remove Decomposer or Analyzer profiles");
 
-        // Canonical winners matching ReForging priority (minecraft -> alltheores -> mekanism -> ae2 -> ... -> rematter -> jaopca)
-        assertTrue(unified.synthesisPolicy().allowsItem("alltheores:copper_dust"));
-        assertTrue(unified.synthesisPolicy().allowsItem("alltheores:iron_dust"));
-        assertTrue(unified.synthesisPolicy().allowsItem("alltheores:gold_dust"));
-        assertTrue(unified.synthesisPolicy().allowsItem("alltheores:steel_ingot"));
-        assertTrue(unified.synthesisPolicy().allowsItem("alltheores:tin_ingot"));
-        assertTrue(unified.synthesisPolicy().allowsItem("alltheores:lead_ingot"));
-        assertTrue(unified.synthesisPolicy().allowsItem("alltheores:silver_ingot"));
-        assertTrue(unified.synthesisPolicy().allowsItem("mekanism:dust_quartz"));
-        assertTrue(unified.synthesisPolicy().allowsItem("ae2:silicon"));
+        // Canonical winners matching default priority (minecraft -> resourceunified -> alltheores -> mekanism -> ae2 -> ... -> rematter -> jaopca)
+        assertTrue(unified.synthesisPolicy().allowsItem("resourceunified:copper_dust"));
+        assertTrue(unified.synthesisPolicy().allowsItem("resourceunified:iron_dust"));
+        assertTrue(unified.synthesisPolicy().allowsItem("resourceunified:gold_dust"));
+        assertTrue(unified.synthesisPolicy().allowsItem("resourceunified:steel_ingot"));
+        assertTrue(unified.synthesisPolicy().allowsItem("resourceunified:tin_ingot"));
+        assertTrue(unified.synthesisPolicy().allowsItem("resourceunified:lead_ingot"));
+        assertTrue(unified.synthesisPolicy().allowsItem("resourceunified:silver_ingot"));
+        assertTrue(unified.synthesisPolicy().allowsItem("resourceunified:quartz_dust"));
+        assertTrue(unified.synthesisPolicy().allowsItem("resourceunified:silicon"));
         assertTrue(unified.synthesisPolicy().allowsItem("ae2:ender_dust"));
-        assertTrue(unified.synthesisPolicy().allowsItem("alltheores:salt_dust"));
+        assertTrue(unified.synthesisPolicy().allowsItem("resourceunified:salt_dust"));
+        assertTrue(unified.synthesisPolicy().allowsItem("resourceunified:glowstone_block"));
 
         // Non-canonical duplicates are hidden from synthesis, remain in Decomposer, and alias to canonical target.
         for (var entry : Map.ofEntries(
-                Map.entry("rematter:copper_dust", "alltheores:copper_dust"),
-                Map.entry("mekanism:dust_iron", "alltheores:iron_dust"),
-                Map.entry("oritech:steel_ingot", "alltheores:steel_ingot"),
-                Map.entry("enderio:powdered_quartz", "mekanism:dust_quartz"),
-                Map.entry("enderio:silicon", "ae2:silicon"),
-                Map.entry("stellaris:silicon", "ae2:silicon"),
+                Map.entry("alltheores:copper_dust", "resourceunified:copper_dust"),
+                Map.entry("rematter:copper_dust", "resourceunified:copper_dust"),
+                Map.entry("mekanism:dust_iron", "resourceunified:iron_dust"),
+                Map.entry("oritech:steel_ingot", "resourceunified:steel_ingot"),
+                Map.entry("mekanism:dust_quartz", "resourceunified:quartz_dust"),
+                Map.entry("enderio:powdered_quartz", "resourceunified:quartz_dust"),
+                Map.entry("ae2:silicon", "resourceunified:silicon"),
+                Map.entry("enderio:silicon", "resourceunified:silicon"),
+                Map.entry("stellaris:silicon", "resourceunified:silicon"),
                 Map.entry("rematter:ender_pearl_powder", "ae2:ender_dust"),
-                Map.entry("bakeries:salt", "alltheores:salt_dust"),
-                Map.entry("croptopia:salt", "alltheores:salt_dust"),
-                Map.entry("mekanism:salt", "alltheores:salt_dust"),
-                Map.entry("nautec:salt", "alltheores:salt_dust"),
-                Map.entry("refurbished_furniture:sea_salt", "alltheores:salt_dust")
+                Map.entry("alltheores:salt_dust", "resourceunified:salt_dust"),
+                Map.entry("bakeries:salt", "resourceunified:salt_dust"),
+                Map.entry("croptopia:salt", "resourceunified:salt_dust"),
+                Map.entry("mekanism:salt", "resourceunified:salt_dust"),
+                Map.entry("nautec:salt", "resourceunified:salt_dust"),
+                Map.entry("refurbished_furniture:sea_salt", "resourceunified:salt_dust"),
+                Map.entry("jaopca:storage_blocks.glowstone", "resourceunified:glowstone_block")
         ).entrySet()) {
             assertTrue(unified.profile(entry.getKey()).isPresent(), "Decomposer must retain " + entry.getKey());
             assertFalse(unified.synthesisPolicy().allowsItem(entry.getKey()), "Duplicate must not be offered: " + entry.getKey());
@@ -56,13 +62,16 @@ class SynthesisUnifierTest {
         }
         assertTrue(unified.profile("croptopia:salt_ore").isPresent());
         assertFalse(unified.synthesisPolicy().allowsItem("croptopia:salt_ore"));
+        assertTrue(unified.profile("resourceunified:ender_pearl_dust").isPresent());
+        assertEquals(9, unified.profile("resourceunified:ender_pearl_dust").orElseThrow().itemCount());
+        assertFalse(unified.synthesisPolicy().allowsItem("resourceunified:ender_pearl_dust"));
 
         // Distinct natural materials are never collapsed together.
         for (String distinct : List.of(
                 "minecraft:oak_log", "minecraft:birch_log", "minecraft:spruce_log",
                 "minecraft:stone", "minecraft:cobblestone", "minecraft:deepslate", "minecraft:cobbled_deepslate",
                 "minecraft:sand", "minecraft:sandstone", "minecraft:glass", "minecraft:gravel",
-                "minecraft:glowstone", "jaopca:storage_blocks.glowstone",
+                "minecraft:glowstone", "resourceunified:glowstone_block",
                 "minecraft:white_wool", "minecraft:red_wool", "minecraft:blue_wool",
                 "minecraft:red_dye", "minecraft:blue_dye", "minecraft:magenta_dye")) {
             assertTrue(unified.synthesisPolicy().allowsItem(distinct), "Distinct natural item must stay synthesizable: " + distinct);
@@ -70,21 +79,82 @@ class SynthesisUnifierTest {
 
         // Compact & industrial synthesizer policy and Automation expose only the canonical copper dust.
         for (MachineKind kind : List.of(MachineKind.SYNTHESIZER, MachineKind.INDUSTRIAL_SYNTHESIZER)) {
-            assertTrue(unified.synthesisPolicy().allowsMachine("alltheores:copper_dust", kind.id()), kind.id());
+            assertTrue(unified.synthesisPolicy().allowsMachine("resourceunified:copper_dust", kind.id()), kind.id());
+            assertFalse(unified.synthesisPolicy().allowsMachine("alltheores:copper_dust", kind.id()), kind.id());
             assertFalse(unified.synthesisPolicy().allowsMachine("rematter:copper_dust", kind.id()), kind.id());
             assertFalse(unified.synthesisPolicy().allowsMachine("mekanism:dust_copper", kind.id()), kind.id());
         }
 
         var automationIds = AutomationRecipeCatalogue.chemistry(unified, id -> true, id -> true).stream()
                 .map(r -> r.id()).collect(java.util.stream.Collectors.toSet());
-        assertTrue(automationIds.contains("rematter:automation/synthesize_item/alltheores/copper_dust"));
+        assertTrue(automationIds.contains("rematter:automation/synthesize_item/resourceunified/copper_dust"));
+        assertFalse(automationIds.contains("rematter:automation/synthesize_item/alltheores/copper_dust"));
         assertFalse(automationIds.contains("rematter:automation/synthesize_item/rematter/copper_dust"));
         assertTrue(automationIds.contains("rematter:automation/decompose_item/rematter/copper_dust"));
+        assertTrue(automationIds.contains("rematter:automation/decompose_item/resourceunified/copper_dust"));
 
         // Wire payload fits comfortably within network limit.
         byte[] encoded = CatalogWireCodec.encode(unified);
         assertTrue(encoded.length < CatalogWireCodec.MAX_COMPRESSED_BYTES / 4,
                 "Encoded catalogue grew unexpectedly: " + encoded.length + " bytes");
+    }
+
+    @Test
+    void packsWithoutReSourceFallBackCleanlyToAllTheOresMekanismAndAe2() {
+        ChemistryRegistry withoutReSource = ShippedChemistry.load(
+                mod -> !mod.equals("resourceunified"), true, ShippedChemistry.MAIN_RESOURCES);
+        assertTrue(withoutReSource.profiles().stream().noneMatch(p -> p.itemId().startsWith("resourceunified:")));
+        assertTrue(withoutReSource.synthesisPolicy().allowsItem("alltheores:copper_dust"));
+        assertTrue(withoutReSource.synthesisPolicy().allowsItem("alltheores:steel_ingot"));
+        assertTrue(withoutReSource.synthesisPolicy().allowsItem("mekanism:dust_quartz"));
+        assertTrue(withoutReSource.synthesisPolicy().allowsItem("ae2:silicon"));
+        assertTrue(withoutReSource.synthesisPolicy().allowsItem("alltheores:salt_dust"));
+        assertTrue(withoutReSource.synthesisPolicy().allowsItem("jaopca:storage_blocks.glowstone"));
+        assertEquals("alltheores:copper_dust", withoutReSource.synthesisPolicy().canonicalTarget("rematter:copper_dust"));
+        assertEquals("mekanism:dust_quartz", withoutReSource.synthesisPolicy().canonicalTarget("enderio:powdered_quartz"));
+        assertEquals("ae2:silicon", withoutReSource.synthesisPolicy().canonicalTarget("enderio:silicon"));
+    }
+
+    @Test
+    void reSourceUnifiedPacksWithoutAllTheOresOrJaopcaServeCanonicalTargetsAndProtectOriginals() {
+        ChemistryRegistry reSourcePack = ShippedChemistry.load(
+                mod -> !mod.equals("alltheores") && !mod.equals("jaopca"), true, ShippedChemistry.MAIN_RESOURCES);
+
+        assertTrue(reSourcePack.profiles().stream().noneMatch(p -> p.itemId().startsWith("alltheores:") || p.itemId().startsWith("jaopca:")));
+        assertTrue(reSourcePack.profiles().stream().noneMatch(p ->
+                p.itemId().startsWith("resourceunified:lumivex") || p.itemId().startsWith("resourceunified:rhevon")));
+
+        for (String canonical : List.of(
+                "resourceunified:peridot_gem", "resourceunified:ruby_gem", "resourceunified:sapphire_gem",
+                "resourceunified:cinnabar_gem", "resourceunified:sulfur_dust", "resourceunified:salt_dust",
+                "resourceunified:fluorite_gem", "resourceunified:graphite_ingot", "resourceunified:diamond_dust",
+                "resourceunified:bronze_ingot", "resourceunified:steel_ingot", "resourceunified:brass_ingot",
+                "resourceunified:electrum_ingot", "resourceunified:invar_ingot", "resourceunified:lumium_ingot",
+                "resourceunified:signalum_ingot", "resourceunified:enderium_ingot", "resourceunified:silicon")) {
+            assertTrue(reSourcePack.synthesisPolicy().allowsItem(canonical), "Expected canonical ReSource output: " + canonical);
+        }
+
+        // Manufactured forms and single-mod signature outputs stay recovery-only on resourceunified.
+        for (String recoveryOnly : List.of(
+                "resourceunified:iron_plate", "resourceunified:steel_gear", "resourceunified:copper_wire",
+                "resourceunified:aluminum_rod", "resourceunified:tin_ore", "resourceunified:raw_silver",
+                "resourceunified:coal_dust", "resourceunified:ender_pearl_dust",
+                "resourceunified:manasteel_ingot", "resourceunified:dark_steel_ingot", "resourceunified:adamant_ingot",
+                "resourceunified:boron_ingot", "resourceunified:titanium_ingot", "resourceunified:amber_gem")) {
+            assertTrue(reSourcePack.profile(recoveryOnly).isPresent(), "Expected recovery profile: " + recoveryOnly);
+            assertFalse(reSourcePack.synthesisPolicy().allowsItem(recoveryOnly), "Must remain non-synthesizable: " + recoveryOnly);
+        }
+
+        // Native single-mod signature materials retain their own synthesis rules without resourceunified takeover.
+        assertFalse(reSourcePack.synthesisPolicy().allowsItem("botania:manasteel_ingot"));
+        assertTrue(reSourcePack.synthesisPolicy().allowsItem("enderio:dark_steel_ingot"));
+        assertTrue(reSourcePack.synthesisPolicy().allowsItem("oritech:adamant_ingot"));
+        assertTrue(reSourcePack.synthesisPolicy().allowsItem("colossal_reactors:boron_ingot"));
+        assertTrue(reSourcePack.synthesisPolicy().allowsItem("stellaris:titanium_ingot"));
+        assertTrue(reSourcePack.synthesisPolicy().allowsItem("thaumaturge:amber"));
+        // 9x salt block parity with resourceunified:salt_dust
+        assertEquals(ChemistryFixtures.matterFor(reSourcePack.profile("resourceunified:salt_dust").orElseThrow(), 9),
+                reSourcePack.profile("resourceunified:salt_block").orElseThrow().matter());
     }
 
     @Test

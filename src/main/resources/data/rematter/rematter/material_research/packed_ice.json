@@ -4,7 +4,9 @@
   "items": [
     "jaopca:storage_blocks.packed_ice",
     "minecraft:packed_ice",
-    "occultism:crushed_packed_ice"
+    "occultism:crushed_packed_ice",
+    "resourceunified:packed_ice_block",
+    "resourceunified:packed_ice_dust"
   ],
   "substances": [
     {

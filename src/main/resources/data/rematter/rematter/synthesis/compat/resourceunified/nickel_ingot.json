@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "resourceunified",
+  "item": "resourceunified:nickel_ingot",
+  "category": "raw_material",
+  "synthesis_group": "ingot:nickel"
+}

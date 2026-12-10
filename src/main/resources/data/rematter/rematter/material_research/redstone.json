@@ -9,7 +9,8 @@
     "minecraft:redstone_block",
     "minecraft:redstone_ore",
     "regions_unexplored:raw_redstone_block",
-    "rematter:rhedon"
+    "rematter:rhedon",
+    "resourceunified:redstone_enriched"
   ],
   "substances": [
     {

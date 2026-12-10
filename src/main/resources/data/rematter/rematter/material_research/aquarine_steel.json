@@ -3,7 +3,9 @@
   "name": "Aquarine Steel",
   "items": [
     "nautec:aquarine_steel_block",
-    "nautec:aquarine_steel_ingot"
+    "nautec:aquarine_steel_ingot",
+    "resourceunified:aquarine_steel_block",
+    "resourceunified:aquarine_steel_ingot"
   ],
   "substances": [
     {

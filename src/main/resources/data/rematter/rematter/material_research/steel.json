@@ -35,7 +35,15 @@
     "mekanism:nugget_steel",
     "oritech:steel",
     "oritech:steel_dust",
-    "oritech:steel_ingot"
+    "oritech:steel_ingot",
+    "resourceunified:steel_block",
+    "resourceunified:steel_dust",
+    "resourceunified:steel_gear",
+    "resourceunified:steel_ingot",
+    "resourceunified:steel_nugget",
+    "resourceunified:steel_plate",
+    "resourceunified:steel_rod",
+    "resourceunified:steel_wire"
   ],
   "substances": [
     {

@@ -6,7 +6,9 @@
     "forbidden_arcanus:arcane_crystal_block",
     "forbidden_arcanus:arcane_crystal_dust",
     "forbidden_arcanus:arcane_crystal_ore",
-    "forbidden_arcanus:deepslate_arcane_crystal_ore"
+    "forbidden_arcanus:deepslate_arcane_crystal_ore",
+    "resourceunified:arcane_crystal_block",
+    "resourceunified:arcane_crystal_dust"
   ],
   "substances": [
     {

@@ -2,7 +2,8 @@
   "schema": 1,
   "name": "Mekanism Enriched Iron",
   "items": [
-    "mekanism:enriched_iron"
+    "mekanism:enriched_iron",
+    "resourceunified:iron_enriched"
   ],
   "substances": [
     {

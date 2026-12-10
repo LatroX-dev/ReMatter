@@ -16,7 +16,15 @@
     "ftbic:enderium_nugget",
     "ftbic:enderium_plate",
     "ftbic:enderium_rod",
-    "ftbic:enderium_wire"
+    "ftbic:enderium_wire",
+    "resourceunified:enderium_block",
+    "resourceunified:enderium_dust",
+    "resourceunified:enderium_gear",
+    "resourceunified:enderium_ingot",
+    "resourceunified:enderium_nugget",
+    "resourceunified:enderium_plate",
+    "resourceunified:enderium_rod",
+    "resourceunified:enderium_wire"
   ],
   "substances": [
     {

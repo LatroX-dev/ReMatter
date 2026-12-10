@@ -4,7 +4,8 @@
   "items": [
     "botania:blaze_block",
     "minecraft:blaze_powder",
-    "minecraft:blaze_rod"
+    "minecraft:blaze_rod",
+    "resourceunified:blaze_rod_block"
   ],
   "substances": [
     {

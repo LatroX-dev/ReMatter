@@ -4,7 +4,10 @@
   "items": [
     "enderio:conductive_alloy_block",
     "enderio:conductive_alloy_ingot",
-    "enderio:conductive_alloy_nugget"
+    "enderio:conductive_alloy_nugget",
+    "resourceunified:conductive_alloy_block",
+    "resourceunified:conductive_alloy_ingot",
+    "resourceunified:conductive_alloy_nugget"
   ],
   "substances": [
     {

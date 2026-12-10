@@ -3,7 +3,9 @@
   "name": "Lithium",
   "items": [
     "jaopca:storage_blocks.lithium",
-    "mekanism:dust_lithium"
+    "mekanism:dust_lithium",
+    "resourceunified:lithium_block",
+    "resourceunified:lithium_dust"
   ],
   "substances": [
     {

@@ -3,5 +3,6 @@
   "required_mod": "jaopca",
   "required_item": "jaopca:storage_blocks.otherrock",
   "item": "jaopca:storage_blocks.otherrock",
-  "category": "raw_material"
+  "category": "raw_material",
+  "synthesis_group": "material_block:burnt_otherrock"
 }

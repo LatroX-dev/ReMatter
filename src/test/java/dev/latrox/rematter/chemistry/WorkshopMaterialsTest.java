@@ -174,7 +174,7 @@ class WorkshopMaterialsTest {
 
         var oritech = recipe("compat/oritech/pulverizer/diamond");
         assertGuard(oritech, "oritech");
-        assertFallback(oritech, List.of("alltheores:diamond_dust", "ftbmaterials:diamond_dust"));
+        assertFallback(oritech, List.of("resourceunified:diamond_dust", "alltheores:diamond_dust", "ftbmaterials:diamond_dust"));
     }
 
     @Test void inverseAndPrimalWorkshopRecipesStayOutOfAutomaticNetworkPatterns() throws Exception {

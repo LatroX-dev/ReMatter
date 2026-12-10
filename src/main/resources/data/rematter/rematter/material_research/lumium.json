@@ -8,7 +8,14 @@
     "alltheores:lumium_ingot",
     "alltheores:lumium_nugget",
     "alltheores:lumium_plate",
-    "alltheores:lumium_rod"
+    "alltheores:lumium_rod",
+    "resourceunified:lumium_block",
+    "resourceunified:lumium_dust",
+    "resourceunified:lumium_gear",
+    "resourceunified:lumium_ingot",
+    "resourceunified:lumium_nugget",
+    "resourceunified:lumium_plate",
+    "resourceunified:lumium_rod"
   ],
   "substances": [
     {

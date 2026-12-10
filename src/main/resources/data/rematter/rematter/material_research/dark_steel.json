@@ -5,7 +5,11 @@
     "enderio:dark_bimetal_gear",
     "enderio:dark_steel_block",
     "enderio:dark_steel_ingot",
-    "enderio:dark_steel_nugget"
+    "enderio:dark_steel_nugget",
+    "resourceunified:dark_steel_block",
+    "resourceunified:dark_steel_gear",
+    "resourceunified:dark_steel_ingot",
+    "resourceunified:dark_steel_nugget"
   ],
   "substances": [
     {

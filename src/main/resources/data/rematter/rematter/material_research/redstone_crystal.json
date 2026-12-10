@@ -2,7 +2,8 @@
   "schema": 1,
   "name": "Redstone Crystal",
   "items": [
-    "appflux:redstone_crystal"
+    "appflux:redstone_crystal",
+    "resourceunified:redstone_gem"
   ],
   "substances": [
     {

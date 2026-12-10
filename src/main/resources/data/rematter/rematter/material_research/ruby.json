@@ -9,7 +9,15 @@
     "alltheores:ruby",
     "alltheores:ruby_block",
     "alltheores:ruby_dust",
-    "alltheores:ruby_ore"
+    "alltheores:ruby_ore",
+    "resourceunified:deepslate_ruby_ore",
+    "resourceunified:end_ruby_ore",
+    "resourceunified:nether_ruby_ore",
+    "resourceunified:other_ruby_ore",
+    "resourceunified:ruby_block",
+    "resourceunified:ruby_dust",
+    "resourceunified:ruby_gem",
+    "resourceunified:ruby_ore"
   ],
   "substances": [
     {

@@ -116,6 +116,10 @@ class ReForgingDataTest {
         amounts.put("ftbic:quartz_dust", 1_000L);
         amounts.put("mekanism:dust_quartz", 1_000L);
         amounts.put("oritech:quartz_dust", 1_000L);
+        amounts.put("resourceunified:quartz_dust", 1_000L);
+        amounts.put("resourceunified:quartz_nugget", 1_000L);
+        amounts.put("resourceunified:quartz_ore", 1_000L);
+        amounts.put("resourceunified:deepslate_quartz_ore", 1_000L);
         amounts.put("thaumaturge:nugget_quartz", 1_000L);
         amounts.put("minecraft:nether_quartz_ore", 1_000L);
         amounts.put("thaumaturge:ore_quartz", 1_000L);
@@ -128,18 +132,18 @@ class ReForgingDataTest {
                 "red_quartz", "elf_quartz", "sunny_quartz", "shimmer_quartz")) {
             amounts.put("botania:" + block, 4_000L);
         }
-        Set<String> canonicalSynth = Set.of("minecraft:quartz", "minecraft:quartz_block", "mekanism:dust_quartz", "thaumaturge:nugget_quartz");
-        Set<String> aliasedDusts = Set.of("enderio:powdered_quartz", "ftbic:quartz_dust", "oritech:quartz_dust");
+        Set<String> canonicalSynth = Set.of("minecraft:quartz", "minecraft:quartz_block", "resourceunified:quartz_dust", "thaumaturge:nugget_quartz");
+        Set<String> aliasedDusts = Set.of("enderio:powdered_quartz", "ftbic:quartz_dust", "mekanism:dust_quartz", "oritech:quartz_dust");
         Set<String> actual = registry.profiles().stream().filter(profile -> profile.matter().keySet().equals(Set.of(CRYSTAL)))
                 .map(MaterialProfile::itemId).collect(Collectors.toSet());
         assertEquals(amounts.keySet(), actual);
         amounts.forEach((item, amount) -> {
             var profile = registry.profile(item).orElseThrow();
             assertEquals(Map.of(CRYSTAL, amount), profile.matter(), item);
-            assertEquals(item.equals("thaumaturge:nugget_quartz") ? 9 : 1, profile.itemCount(), item);
+            assertEquals(item.equals("thaumaturge:nugget_quartz") || item.equals("resourceunified:quartz_nugget") ? 9 : 1, profile.itemCount(), item);
             assertEquals(canonicalSynth.contains(item), registry.synthesisPolicy().category(item).isPresent(), item);
             if (aliasedDusts.contains(item)) {
-                assertEquals("mekanism:dust_quartz", registry.synthesisPolicy().canonicalTarget(item), item);
+                assertEquals("resourceunified:quartz_dust", registry.synthesisPolicy().canonicalTarget(item), item);
             }
         });
     }
@@ -400,12 +404,18 @@ class ReForgingDataTest {
         assertEquals(ChemistryFixtures.matterFor(profile(registry, "minecraft:copper_ingot"), 3),
                 ChemistryFixtures.matterFor(profile(registry, "nautec:aquarine_copper_ingot"), 24));
         assertFalse(registry.synthesisPolicy().category("nautec:aquarine_copper_ingot").isPresent());
-        assertEquals(profile(registry, "alltheores:electrum_ingot").matter(),
+        assertEquals(profile(registry, "resourceunified:electrum_ingot").matter(),
+                profile(registry, "alltheores:electrum_ingot").matter());
+        assertEquals(profile(registry, "resourceunified:electrum_ingot").matter(),
                 profile(registry, "oritech:electrum_ingot").matter());
-        assertTrue(registry.synthesisPolicy().allowsItem("alltheores:electrum_ingot"));
-        assertEquals("alltheores:electrum_ingot", registry.synthesisPolicy().canonicalTarget("oritech:electrum_ingot"));
+        assertTrue(registry.synthesisPolicy().allowsItem("resourceunified:electrum_ingot"));
+        assertEquals("resourceunified:electrum_ingot", registry.synthesisPolicy().canonicalTarget("alltheores:electrum_ingot"));
+        assertEquals("resourceunified:electrum_ingot", registry.synthesisPolicy().canonicalTarget("oritech:electrum_ingot"));
+        assertEquals(Map.of(BuiltinChemistry.GOLD, 500L, SubstanceKey.of("rematter:silver", Phase.SOLID), 500L),
+                profile(registry, "resourceunified:electrum_ingot").synthesisMatter());
         assertEquals(Map.of(BuiltinChemistry.GOLD, 500L, SubstanceKey.of("rematter:silver", Phase.SOLID), 500L),
                 profile(registry, "alltheores:electrum_ingot").synthesisMatter());
+        assertFalse(registry.synthesisPolicy().allowsItem("resourceunified:electrum_dust"));
         assertFalse(registry.synthesisPolicy().allowsItem("alltheores:electrum_dust"));
     }
 

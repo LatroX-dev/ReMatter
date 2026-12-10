@@ -4,7 +4,10 @@
   "items": [
     "enderio:pulsating_alloy_block",
     "enderio:pulsating_alloy_ingot",
-    "enderio:pulsating_alloy_nugget"
+    "enderio:pulsating_alloy_nugget",
+    "resourceunified:pulsating_alloy_block",
+    "resourceunified:pulsating_alloy_ingot",
+    "resourceunified:pulsating_alloy_nugget"
   ],
   "substances": [
     {

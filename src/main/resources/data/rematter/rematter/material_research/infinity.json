@@ -9,7 +9,15 @@
     "infinity_nexus_mod:infinity_nugget",
     "infinity_nexus_mod:infinity_ore",
     "infinity_nexus_mod:raw_infinity",
-    "jaopca:raw_storage_blocks.infinity"
+    "jaopca:raw_storage_blocks.infinity",
+    "resourceunified:deepslate_infinity_ore",
+    "resourceunified:infinity_block",
+    "resourceunified:infinity_dust",
+    "resourceunified:infinity_ingot",
+    "resourceunified:infinity_nugget",
+    "resourceunified:infinity_ore",
+    "resourceunified:raw_infinity",
+    "resourceunified:raw_infinity_block"
   ],
   "substances": [
     {

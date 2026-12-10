@@ -3,7 +3,9 @@
   "name": "Insulating Resin",
   "items": [
     "appflux:harden_insulating_resin",
-    "jaopca:storage_blocks.insulating_resin"
+    "jaopca:storage_blocks.insulating_resin",
+    "resourceunified:insulating_resin_block",
+    "resourceunified:insulating_resin_ingot"
   ],
   "substances": [
     {

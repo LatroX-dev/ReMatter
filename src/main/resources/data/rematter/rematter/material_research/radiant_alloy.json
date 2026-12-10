@@ -3,7 +3,8 @@
   "name": "Radiant Alloy",
   "items": [
     "hextale:radiant_alloy_block",
-    "hextale:radiant_alloy_ingot"
+    "hextale:radiant_alloy_ingot",
+    "resourceunified:radiant_alloy_block"
   ],
   "substances": [
     {

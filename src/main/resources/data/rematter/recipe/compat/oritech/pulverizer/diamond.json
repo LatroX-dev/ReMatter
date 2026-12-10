@@ -14,6 +14,14 @@
       "value": {
         "type": "neoforge:registered",
         "registry": "minecraft:item",
+        "value": "resourceunified:diamond_dust"
+      }
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:registered",
+        "registry": "minecraft:item",
         "value": "alltheores:diamond_dust"
       }
     },

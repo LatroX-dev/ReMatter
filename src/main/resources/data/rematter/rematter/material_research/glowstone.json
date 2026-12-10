@@ -5,7 +5,8 @@
     "jaopca:storage_blocks.glowstone",
     "minecraft:glowstone",
     "minecraft:glowstone_dust",
-    "rematter:lumin"
+    "rematter:lumin",
+    "resourceunified:glowstone_block"
   ],
   "substances": [
     {

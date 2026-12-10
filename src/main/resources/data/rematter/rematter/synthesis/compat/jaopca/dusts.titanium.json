@@ -3,5 +3,6 @@
   "required_mod": "jaopca",
   "required_item": "jaopca:dusts.titanium",
   "item": "jaopca:dusts.titanium",
-  "category": "raw_material"
+  "category": "raw_material",
+  "synthesis_group": "dust:titanium"
 }

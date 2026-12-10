@@ -5,7 +5,11 @@
     "enderio:energetic_alloy_block",
     "enderio:energetic_alloy_ingot",
     "enderio:energetic_alloy_nugget",
-    "enderio:energized_gear"
+    "enderio:energized_gear",
+    "resourceunified:energetic_alloy_block",
+    "resourceunified:energetic_alloy_ingot",
+    "resourceunified:energetic_alloy_nugget",
+    "resourceunified:energized_gear"
   ],
   "substances": [
     {

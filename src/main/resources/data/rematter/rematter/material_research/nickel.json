@@ -48,7 +48,26 @@
     "oritech:raw_nickel",
     "oritech:raw_nickel_block",
     "oritech:small_nickel_clump",
-    "oritech:small_nickel_dust"
+    "oritech:small_nickel_dust",
+    "resourceunified:deepslate_nickel_ore",
+    "resourceunified:end_nickel_ore",
+    "resourceunified:nether_nickel_ore",
+    "resourceunified:nickel_block",
+    "resourceunified:nickel_dust",
+    "resourceunified:nickel_gear",
+    "resourceunified:nickel_ingot",
+    "resourceunified:nickel_nugget",
+    "resourceunified:nickel_ore",
+    "resourceunified:nickel_plate",
+    "resourceunified:nickel_processing_clump",
+    "resourceunified:nickel_processing_gem",
+    "resourceunified:nickel_rod",
+    "resourceunified:nickel_small_dust",
+    "resourceunified:nickel_small_processing_clump",
+    "resourceunified:nickel_wire",
+    "resourceunified:other_nickel_ore",
+    "resourceunified:raw_nickel",
+    "resourceunified:raw_nickel_block"
   ],
   "substances": [
     {

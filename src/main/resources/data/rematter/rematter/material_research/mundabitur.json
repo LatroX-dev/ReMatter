@@ -3,7 +3,8 @@
   "name": "Mundabitur",
   "items": [
     "forbidden_arcanus:mundabitur_dust",
-    "jaopca:storage_blocks.mundabitur"
+    "jaopca:storage_blocks.mundabitur",
+    "resourceunified:mundabitur_block"
   ],
   "substances": [
     {

@@ -3,7 +3,8 @@
   "name": "Corrupted Arcane Crystal",
   "items": [
     "forbidden_arcanus:corrupted_arcane_crystal",
-    "forbidden_arcanus:corrupted_arcane_crystal_block"
+    "forbidden_arcanus:corrupted_arcane_crystal_block",
+    "resourceunified:corrupted_arcane_crystal_block"
   ],
   "substances": [
     {

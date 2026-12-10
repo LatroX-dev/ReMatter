@@ -9,7 +9,15 @@
     "mekanism_extras:ingot_naquadah",
     "mekanism_extras:naquadah_ore",
     "mekanism_extras:nugget_naquadah",
-    "mekanism_extras:raw_naquadah"
+    "mekanism_extras:raw_naquadah",
+    "resourceunified:deepslate_naquadah_ore",
+    "resourceunified:end_naquadah_ore",
+    "resourceunified:naquadah_block",
+    "resourceunified:naquadah_dust",
+    "resourceunified:naquadah_ingot",
+    "resourceunified:naquadah_nugget",
+    "resourceunified:raw_naquadah",
+    "resourceunified:raw_naquadah_block"
   ],
   "substances": [
     {

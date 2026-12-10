@@ -52,10 +52,19 @@ class OreProcessingTest {
                 case MINERAL_ORE -> mineralOreCount++;
             }
         }
-        assertEquals(139, oreCount, "Metal ore block count");
-        assertEquals(55, rawCount, "Raw metal ore count");
-        assertEquals(44, rawBlockCount, "Raw metal storage block count");
-        assertEquals(47, mineralOreCount, "Mineral/chemistry/gem/debris ore block count");
+        assertEquals(210, oreCount, "Metal ore block count");
+        assertEquals(75, rawCount, "Raw metal ore count");
+        assertEquals(63, rawBlockCount, "Raw metal storage block count");
+        assertEquals(79, mineralOreCount, "Mineral/chemistry/gem/debris ore block count");
+
+        assertEquals(Optional.of(OreProcessing.InputKind.ORE),
+                OreProcessing.classify(registry.profile("resourceunified:raw_cinnabar_ore").orElseThrow(), policy));
+        assertEquals(Optional.of(OreProcessing.InputKind.ORE),
+                OreProcessing.classify(registry.profile("resourceunified:deepslate_raw_cinnabar_ore").orElseThrow(), policy));
+        assertEquals(Optional.of(OreProcessing.InputKind.RAW),
+                OreProcessing.classify(registry.profile("resourceunified:raw_cinnabar").orElseThrow(), policy));
+        assertEquals(Optional.of(OreProcessing.InputKind.RAW),
+                OreProcessing.classify(registry.profile("ftbic:aluminum_raw_ore").orElseThrow(), policy));
 
         for (String includedMineral : Set.of(
                 "minecraft:diamond_ore",
@@ -66,6 +75,12 @@ class OreProcessingTest {
                 "minecraft:nether_quartz_ore",
                 "alltheores:salt_ore",
                 "alltheores:sulfur_ore",
+                "resourceunified:salt_ore",
+                "resourceunified:sulfur_ore",
+                "resourceunified:fluorite_ore",
+                "resourceunified:peridot_ore",
+                "resourceunified:ruby_ore",
+                "resourceunified:sapphire_ore",
                 "mekanism:fluorite_ore",
                 "minecraft:ancient_debris"
         )) {

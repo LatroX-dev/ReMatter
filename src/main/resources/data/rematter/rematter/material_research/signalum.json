@@ -8,7 +8,14 @@
     "alltheores:signalum_ingot",
     "alltheores:signalum_nugget",
     "alltheores:signalum_plate",
-    "alltheores:signalum_rod"
+    "alltheores:signalum_rod",
+    "resourceunified:signalum_block",
+    "resourceunified:signalum_dust",
+    "resourceunified:signalum_gear",
+    "resourceunified:signalum_ingot",
+    "resourceunified:signalum_nugget",
+    "resourceunified:signalum_plate",
+    "resourceunified:signalum_rod"
   ],
   "substances": [
     {

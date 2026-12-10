@@ -4,7 +4,10 @@
   "items": [
     "extendedae:entro_block",
     "extendedae:entro_crystal",
-    "extendedae:entro_dust"
+    "extendedae:entro_dust",
+    "resourceunified:entro_block",
+    "resourceunified:entro_dust",
+    "resourceunified:entro_gem"
   ],
   "substances": [
     {

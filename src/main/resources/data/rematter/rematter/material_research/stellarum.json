@@ -3,7 +3,9 @@
   "name": "Stellarum",
   "items": [
     "infinity_nexus_mod:infinium_stellarum_block",
-    "infinity_nexus_mod:infinium_stellarum_ingot"
+    "infinity_nexus_mod:infinium_stellarum_ingot",
+    "resourceunified:infinium_stellarum_block",
+    "resourceunified:infinium_stellarum_ingot"
   ],
   "substances": [
     {

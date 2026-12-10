@@ -17,21 +17,25 @@ class AlloyBatchTest {
 
     @Test
     void fourBronzeRecoverTheCheaperNativeBatchExactlyAndSinglePiecesAreNotRounded() {
-        MaterialProfile ingot = profile("alltheores:bronze_ingot");
+        MaterialProfile ingot = profile("resourceunified:bronze_ingot");
         assertEquals(Map.of(BuiltinChemistry.COPPER, 3_000L, TIN, 125L), ChemistryFixtures.matterFor(ingot, 4));
         assertThrows(IllegalArgumentException.class, () -> ChemistryFixtures.matterFor(ingot, 1));
-        assertEquals(ChemistryFixtures.matterFor(ingot, 36), ChemistryFixtures.matterFor(profile("alltheores:bronze_block"), 4));
-        assertEquals(ChemistryFixtures.matterFor(ingot, 4), ChemistryFixtures.matterFor(profile("alltheores:bronze_nugget"), 36));
+        assertEquals(ChemistryFixtures.matterFor(ingot, 36), ChemistryFixtures.matterFor(profile("resourceunified:bronze_block"), 4));
+        assertEquals(ChemistryFixtures.matterFor(ingot, 4), ChemistryFixtures.matterFor(profile("resourceunified:bronze_nugget"), 36));
         assertTrue(REGISTRY.synthesisPolicy().allowsItem(ingot.itemId()));
+        assertEquals(ingot.matter(), profile("alltheores:bronze_ingot").matter());
+        assertEquals(ingot.itemId(), REGISTRY.synthesisPolicy().canonicalTarget("alltheores:bronze_ingot"));
     }
 
     @Test
     void invarAndFinishedNetheriteRequireWorstCaseSynthesisCostWhileKeepingDustsLocked() {
-        MaterialProfile invar = profile("alltheores:invar_ingot");
+        MaterialProfile invar = profile("resourceunified:invar_ingot");
         assertEquals(Map.of(BuiltinChemistry.IRON, 1_500L, NICKEL, 1_000L), ChemistryFixtures.matterFor(invar, 3));
         assertEquals(Map.of(BuiltinChemistry.IRON, 2_000L, NICKEL, 1_500L), invar.synthesisMatter());
-        assertEquals(ChemistryFixtures.matterFor(invar, 9), profile("alltheores:invar_block").matter());
-        assertEquals(Map.of(BuiltinChemistry.IRON, 6_000L, NICKEL, 4_500L), profile("alltheores:invar_block").synthesisMatter());
+        assertEquals(ChemistryFixtures.matterFor(invar, 9), profile("resourceunified:invar_block").matter());
+        assertEquals(Map.of(BuiltinChemistry.IRON, 6_000L, NICKEL, 4_500L), profile("resourceunified:invar_block").synthesisMatter());
+        assertEquals(invar.matter(), profile("alltheores:invar_ingot").matter());
+        assertEquals(invar.synthesisMatter(), profile("alltheores:invar_ingot").synthesisMatter());
         // Oritech alloys one iron and one nickel into two invar.
         assertTrue(ChemistryFixtures.matterFor(invar, 6).get(BuiltinChemistry.IRON) <= 3_000L);
         // Two iron and one nickel yield three invar elsewhere.
@@ -43,12 +47,14 @@ class AlloyBatchTest {
         assertEquals(ChemistryFixtures.matterFor(netherite, 9), profile("minecraft:netherite_block").matter());
         assertEquals(Map.of(BuiltinChemistry.GOLD, 36_000L, NETHERIUM, 36_000L), profile("minecraft:netherite_block").synthesisMatter());
 
-        assertTrue(REGISTRY.synthesisPolicy().allowsItem("alltheores:invar_ingot"));
-        assertTrue(REGISTRY.synthesisPolicy().allowsItem("alltheores:invar_block"));
+        assertTrue(REGISTRY.synthesisPolicy().allowsItem("resourceunified:invar_ingot"));
+        assertTrue(REGISTRY.synthesisPolicy().allowsItem("resourceunified:invar_block"));
+        assertEquals("resourceunified:invar_ingot", REGISTRY.synthesisPolicy().canonicalTarget("alltheores:invar_ingot"));
+        assertEquals("resourceunified:invar_block", REGISTRY.synthesisPolicy().canonicalTarget("alltheores:invar_block"));
         assertTrue(REGISTRY.synthesisPolicy().allowsItem("minecraft:netherite_ingot"));
         assertTrue(REGISTRY.synthesisPolicy().allowsItem("minecraft:netherite_block"));
-        for (String item : List.of("ftbic:invar_dust", "alltheores:invar_dust",
-                "mekanism:dust_netherite", "occultism:netherite_dust", "rematter:netherite_powder")) {
+        for (String item : List.of("ftbic:invar_dust", "alltheores:invar_dust", "resourceunified:invar_dust",
+                "mekanism:dust_netherite", "occultism:netherite_dust", "resourceunified:netherite_dust", "rematter:netherite_powder")) {
             assertFalse(REGISTRY.synthesisPolicy().category(item).isPresent(), item);
         }
 

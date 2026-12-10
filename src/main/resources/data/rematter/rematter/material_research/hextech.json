@@ -4,7 +4,8 @@
   "items": [
     "hextale:hextech_crystal",
     "hextale:hextech_dust",
-    "jaopca:storage_blocks.hextech"
+    "jaopca:storage_blocks.hextech",
+    "resourceunified:hextech_block"
   ],
   "substances": [
     {

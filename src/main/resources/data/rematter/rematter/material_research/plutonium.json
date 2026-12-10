@@ -12,7 +12,17 @@
     "ftbic:plutonium_rod",
     "ftbic:plutonium_wire",
     "oritech:plutonium_dust",
-    "oritech:small_plutonium_dust"
+    "oritech:small_plutonium_dust",
+    "resourceunified:plutonium_block",
+    "resourceunified:plutonium_dust",
+    "resourceunified:plutonium_gear",
+    "resourceunified:plutonium_ingot",
+    "resourceunified:plutonium_plate",
+    "resourceunified:plutonium_rod",
+    "resourceunified:plutonium_small_dust",
+    "resourceunified:plutonium_wire",
+    "resourceunified:raw_plutonium",
+    "resourceunified:raw_plutonium_block"
   ],
   "substances": [
     {

@@ -3,7 +3,8 @@
   "name": "Dragonyst",
   "items": [
     "jaopca:storage_blocks.dragonyst",
-    "occultism:dragonyst_dust"
+    "occultism:dragonyst_dust",
+    "resourceunified:dragonyst_block"
   ],
   "substances": [
     {

@@ -5,7 +5,8 @@
     "jaopca:storage_blocks.ferricore",
     "justdirethings:ferricore_block",
     "justdirethings:ferricore_ingot",
-    "justdirethings:raw_ferricore"
+    "justdirethings:raw_ferricore",
+    "resourceunified:ferricore_block"
   ],
   "substances": [
     {

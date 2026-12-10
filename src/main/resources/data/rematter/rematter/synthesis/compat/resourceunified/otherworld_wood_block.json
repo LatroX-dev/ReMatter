@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "resourceunified",
+  "item": "resourceunified:otherworld_wood_block",
+  "category": "raw_material",
+  "synthesis_group": "material_block:otherworld_ashes"
+}

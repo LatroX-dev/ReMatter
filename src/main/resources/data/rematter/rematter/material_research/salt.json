@@ -17,7 +17,14 @@
     "mekanism:block_salt",
     "mekanism:salt",
     "nautec:salt",
-    "refurbished_furniture:sea_salt"
+    "refurbished_furniture:sea_salt",
+    "resourceunified:deepslate_salt_ore",
+    "resourceunified:end_salt_ore",
+    "resourceunified:nether_salt_ore",
+    "resourceunified:other_salt_ore",
+    "resourceunified:salt_block",
+    "resourceunified:salt_dust",
+    "resourceunified:salt_ore"
   ],
   "substances": [
     {

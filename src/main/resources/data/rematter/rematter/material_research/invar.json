@@ -15,7 +15,15 @@
     "ftbic:invar_ingot",
     "ftbic:invar_plate",
     "ftbic:invar_rod",
-    "ftbic:invar_wire"
+    "ftbic:invar_wire",
+    "resourceunified:invar_block",
+    "resourceunified:invar_dust",
+    "resourceunified:invar_gear",
+    "resourceunified:invar_ingot",
+    "resourceunified:invar_nugget",
+    "resourceunified:invar_plate",
+    "resourceunified:invar_rod",
+    "resourceunified:invar_wire"
   ],
   "substances": [
     {

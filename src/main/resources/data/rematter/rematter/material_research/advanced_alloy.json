@@ -4,7 +4,10 @@
   "items": [
     "energizedpower:advanced_alloy_block",
     "energizedpower:advanced_alloy_ingot",
-    "energizedpower:advanced_alloy_plate"
+    "energizedpower:advanced_alloy_plate",
+    "resourceunified:advanced_alloy_block",
+    "resourceunified:advanced_alloy_ingot",
+    "resourceunified:advanced_alloy_plate"
   ],
   "substances": [
     {

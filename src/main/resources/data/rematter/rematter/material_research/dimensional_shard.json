@@ -2,6 +2,10 @@
   "schema": 1,
   "name": "Dimensional Shard",
   "items": [
+    "resourceunified:dimensional_shard_ore",
+    "resourceunified:dimensional_shard_shard",
+    "resourceunified:end_dimensional_shard_ore",
+    "resourceunified:nether_dimensional_shard_ore",
     "rftoolsbase:dimensionalshard",
     "rftoolsbase:dimensionalshard_end",
     "rftoolsbase:dimensionalshard_nether",

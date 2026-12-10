@@ -29,7 +29,27 @@
     "mekanism:osmium_ore",
     "mekanism:raw_osmium",
     "mekanism:shard_osmium",
-    "mekanism_extras:enriched_osmium"
+    "mekanism_extras:enriched_osmium",
+    "resourceunified:deepslate_osmium_ore",
+    "resourceunified:end_osmium_ore",
+    "resourceunified:nether_osmium_ore",
+    "resourceunified:osmium_block",
+    "resourceunified:osmium_clump",
+    "resourceunified:osmium_crystal",
+    "resourceunified:osmium_dirty_dust",
+    "resourceunified:osmium_dust",
+    "resourceunified:osmium_enriched",
+    "resourceunified:osmium_gear",
+    "resourceunified:osmium_ingot",
+    "resourceunified:osmium_nugget",
+    "resourceunified:osmium_ore",
+    "resourceunified:osmium_plate",
+    "resourceunified:osmium_rod",
+    "resourceunified:osmium_shard",
+    "resourceunified:osmium_small_processing_clump",
+    "resourceunified:other_osmium_ore",
+    "resourceunified:raw_osmium",
+    "resourceunified:raw_osmium_block"
   ],
   "substances": [
     {

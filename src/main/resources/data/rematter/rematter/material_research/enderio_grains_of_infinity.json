@@ -2,7 +2,8 @@
   "schema": 1,
   "name": "Enderio Grains Of Infinity",
   "items": [
-    "enderio:grains_of_infinity"
+    "enderio:grains_of_infinity",
+    "resourceunified:grains_of_infinity_dust"
   ],
   "substances": [
     {

@@ -221,15 +221,15 @@ public final class OreProcessing {
         List<String> tokens = List.of(TOKEN_SPLIT.split(itemPath));
         boolean hasRaw = tokens.contains("raw");
         boolean hasBlock = tokens.contains("block") || tokens.contains("blocks");
+        boolean hasOre = tokens.contains("ore") || tokens.contains("ores");
         if (allMetalAllowed && hasPrimaryMetal) {
             if (hasRaw && hasBlock) return Optional.of(InputKind.RAW_BLOCK);
-            if (hasRaw) return Optional.of(InputKind.RAW);
-            if (tokens.contains("ore") || tokens.contains("ores")) return Optional.of(InputKind.ORE);
+            if (hasRaw && (!hasOre || itemPath.endsWith("_raw_ore"))) return Optional.of(InputKind.RAW);
+            if (hasOre) return Optional.of(InputKind.ORE);
             return Optional.empty();
         }
         if (allMineralAllowed && hasPrimaryMineral) {
-            if ("ancient_debris".equals(itemPath)
-                    || ((tokens.contains("ore") || tokens.contains("ores")) && !hasRaw)) {
+            if ("ancient_debris".equals(itemPath) || (hasOre && !hasRaw)) {
                 return Optional.of(InputKind.MINERAL_ORE);
             }
         }

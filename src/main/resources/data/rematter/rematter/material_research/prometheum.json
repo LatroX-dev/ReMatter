@@ -3,7 +3,8 @@
   "name": "Prometheum",
   "items": [
     "jaopca:storage_blocks.prometheum",
-    "oritech:prometheum_ingot"
+    "oritech:prometheum_ingot",
+    "resourceunified:prometheum_block"
   ],
   "substances": [
     {

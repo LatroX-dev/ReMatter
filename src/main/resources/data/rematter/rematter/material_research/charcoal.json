@@ -7,7 +7,9 @@
     "justdirethings:charcoal",
     "mekanism:block_charcoal",
     "mekanism:dust_charcoal",
-    "minecraft:charcoal"
+    "minecraft:charcoal",
+    "resourceunified:charcoal_block",
+    "resourceunified:charcoal_dust"
   ],
   "substances": [
     {

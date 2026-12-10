@@ -51,7 +51,23 @@
     "oritech:copper_gem",
     "oritech:small_copper_clump",
     "oritech:small_copper_dust",
-    "rematter:copper_dust"
+    "rematter:copper_dust",
+    "resourceunified:copper_clump",
+    "resourceunified:copper_crystal",
+    "resourceunified:copper_dirty_dust",
+    "resourceunified:copper_dust",
+    "resourceunified:copper_gear",
+    "resourceunified:copper_plate",
+    "resourceunified:copper_processing_clump",
+    "resourceunified:copper_processing_gem",
+    "resourceunified:copper_rod",
+    "resourceunified:copper_shard",
+    "resourceunified:copper_small_dust",
+    "resourceunified:copper_small_processing_clump",
+    "resourceunified:copper_wire",
+    "resourceunified:energized_copper_ingot",
+    "resourceunified:energized_copper_plate",
+    "resourceunified:energized_copper_wire"
   ],
   "substances": [
     {

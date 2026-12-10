@@ -3,7 +3,9 @@
   "name": "Otherworld Ashes",
   "items": [
     "jaopca:storage_blocks.otherworld_wood",
-    "occultism:otherworld_ashes"
+    "occultism:otherworld_ashes",
+    "resourceunified:otherworld_wood_block",
+    "resourceunified:otherworld_wood_dust"
   ],
   "substances": [
     {

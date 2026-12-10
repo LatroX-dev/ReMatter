@@ -3,7 +3,9 @@
   "name": "Burnt Otherstone",
   "items": [
     "jaopca:storage_blocks.otherstone",
-    "occultism:burnt_otherstone"
+    "occultism:burnt_otherstone",
+    "resourceunified:otherstone_block",
+    "resourceunified:otherstone_dust"
   ],
   "substances": [
     {

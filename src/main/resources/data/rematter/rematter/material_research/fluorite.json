@@ -14,7 +14,15 @@
     "mekanism:deepslate_fluorite_ore",
     "mekanism:dust_fluorite",
     "mekanism:fluorite_gem",
-    "mekanism:fluorite_ore"
+    "mekanism:fluorite_ore",
+    "resourceunified:deepslate_fluorite_ore",
+    "resourceunified:end_fluorite_ore",
+    "resourceunified:fluorite_block",
+    "resourceunified:fluorite_dust",
+    "resourceunified:fluorite_gem",
+    "resourceunified:fluorite_ore",
+    "resourceunified:nether_fluorite_ore",
+    "resourceunified:other_fluorite_ore"
   ],
   "substances": [
     {

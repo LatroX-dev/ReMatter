@@ -10,7 +10,8 @@
     "minecraft:lapis_lazuli",
     "minecraft:lapis_ore",
     "occultism:lapis_dust",
-    "rematter:lapis_dust"
+    "rematter:lapis_dust",
+    "resourceunified:lapis_dust"
   ],
   "substances": [
     {

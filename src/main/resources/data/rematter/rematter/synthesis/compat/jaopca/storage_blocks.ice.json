@@ -3,5 +3,6 @@
   "required_mod": "jaopca",
   "required_item": "jaopca:storage_blocks.ice",
   "item": "jaopca:storage_blocks.ice",
-  "category": "raw_material"
+  "category": "raw_material",
+  "synthesis_group": "material_block:natural_ice"
 }

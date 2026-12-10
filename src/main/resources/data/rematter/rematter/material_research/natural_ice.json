@@ -7,7 +7,9 @@
     "minecraft:snow",
     "minecraft:snow_block",
     "minecraft:snowball",
-    "occultism:crushed_ice"
+    "occultism:crushed_ice",
+    "resourceunified:ice_block",
+    "resourceunified:ice_dust"
   ],
   "substances": [
     {

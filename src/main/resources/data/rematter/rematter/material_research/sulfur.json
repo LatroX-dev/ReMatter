@@ -10,7 +10,14 @@
     "alltheores:sulfur_dust",
     "alltheores:sulfur_ore",
     "jaopca:storage_blocks.sulfur",
-    "mekanism:dust_sulfur"
+    "mekanism:dust_sulfur",
+    "resourceunified:deepslate_sulfur_ore",
+    "resourceunified:end_sulfur_ore",
+    "resourceunified:nether_sulfur_ore",
+    "resourceunified:other_sulfur_ore",
+    "resourceunified:sulfur_block",
+    "resourceunified:sulfur_dust",
+    "resourceunified:sulfur_ore"
   ],
   "substances": [
     {

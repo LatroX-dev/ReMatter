@@ -9,7 +9,8 @@
     "minecraft:coal_block",
     "minecraft:coal_ore",
     "minecraft:deepslate_coal_ore",
-    "oritech:coal_dust"
+    "oritech:coal_dust",
+    "resourceunified:coal_dust"
   ],
   "substances": [
     {

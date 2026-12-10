@@ -5,7 +5,8 @@
     "jaopca:storage_blocks.blazegold",
     "justdirethings:blazegold_block",
     "justdirethings:blazegold_ingot",
-    "justdirethings:raw_blazegold"
+    "justdirethings:raw_blazegold",
+    "resourceunified:blazegold_block"
   ],
   "substances": [
     {

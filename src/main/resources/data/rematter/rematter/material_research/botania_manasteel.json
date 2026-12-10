@@ -4,7 +4,10 @@
   "items": [
     "botania:manasteel_block",
     "botania:manasteel_ingot",
-    "botania:manasteel_nugget"
+    "botania:manasteel_nugget",
+    "resourceunified:manasteel_block",
+    "resourceunified:manasteel_ingot",
+    "resourceunified:manasteel_nugget"
   ],
   "substances": [
     {

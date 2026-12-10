@@ -6,7 +6,11 @@
     "colossal_reactors:graphite_ingot",
     "infinity_nexus_mod:graphite_dust",
     "infinity_nexus_mod:graphite_ingot",
-    "jaopca:storage_blocks.carbon"
+    "jaopca:storage_blocks.carbon",
+    "resourceunified:carbon_block",
+    "resourceunified:carbon_dust",
+    "resourceunified:graphite_block",
+    "resourceunified:graphite_ingot"
   ],
   "substances": [
     {

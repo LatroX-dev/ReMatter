@@ -4,7 +4,10 @@
   "items": [
     "oritech:energite",
     "oritech:energite_dust",
-    "oritech:energite_ingot"
+    "oritech:energite_ingot",
+    "resourceunified:energite_block",
+    "resourceunified:energite_dust",
+    "resourceunified:energite_ingot"
   ],
   "substances": [
     {

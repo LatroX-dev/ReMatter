@@ -8,7 +8,12 @@
     "occultism:iesnium_nugget",
     "occultism:iesnium_ore",
     "occultism:raw_iesnium",
-    "occultism:raw_iesnium_block"
+    "occultism:raw_iesnium_block",
+    "resourceunified:iesnium_block",
+    "resourceunified:iesnium_dust",
+    "resourceunified:iesnium_nugget",
+    "resourceunified:raw_iesnium",
+    "resourceunified:raw_iesnium_block"
   ],
   "substances": [
     {

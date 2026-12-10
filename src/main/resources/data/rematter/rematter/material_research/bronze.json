@@ -26,7 +26,15 @@
     "mekanism:block_bronze",
     "mekanism:dust_bronze",
     "mekanism:ingot_bronze",
-    "mekanism:nugget_bronze"
+    "mekanism:nugget_bronze",
+    "resourceunified:bronze_block",
+    "resourceunified:bronze_dust",
+    "resourceunified:bronze_gear",
+    "resourceunified:bronze_ingot",
+    "resourceunified:bronze_nugget",
+    "resourceunified:bronze_plate",
+    "resourceunified:bronze_rod",
+    "resourceunified:bronze_wire"
   ],
   "substances": [
     {

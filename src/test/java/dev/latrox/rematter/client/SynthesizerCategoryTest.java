@@ -51,8 +51,8 @@ class SynthesizerCategoryTest {
     @Test void classifiesVanillaAndReforgingMaterialsConsistentlyWithoutStoneToCrystalLeakage() {
         ChemistryRegistry registry = ShippedChemistry.standalone();
         assertCategory(registry, "minecraft:iron_ingot", SynthesizerCategory.METALS);
-        assertCategory(registry, "alltheores:bronze_ingot", SynthesizerCategory.METALS);
-        assertCategory(registry, "ae2:silicon", SynthesizerCategory.METALS);
+        assertCategory(registry, "resourceunified:bronze_ingot", SynthesizerCategory.METALS);
+        assertCategory(registry, "resourceunified:silicon", SynthesizerCategory.METALS);
 
         assertCategory(registry, "minecraft:diamond", SynthesizerCategory.CRYSTALS);
         assertCategory(registry, "biomesoplenty:rose_quartz_chunk", SynthesizerCategory.CRYSTALS);

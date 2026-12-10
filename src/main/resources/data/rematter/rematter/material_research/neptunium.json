@@ -4,7 +4,10 @@
   "items": [
     "aquaculture:neptunium_block",
     "aquaculture:neptunium_ingot",
-    "aquaculture:neptunium_nugget"
+    "aquaculture:neptunium_nugget",
+    "resourceunified:neptunium_block",
+    "resourceunified:neptunium_ingot",
+    "resourceunified:neptunium_nugget"
   ],
   "substances": [
     {

@@ -2,6 +2,9 @@
   "schema": 1,
   "name": "Thaumium",
   "items": [
+    "resourceunified:thaumium_block",
+    "resourceunified:thaumium_nugget",
+    "resourceunified:thaumium_plate",
     "thaumaturge:ingot_thaumium",
     "thaumaturge:metal_thaumium",
     "thaumaturge:nugget_thaumium",

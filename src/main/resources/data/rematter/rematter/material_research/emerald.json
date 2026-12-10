@@ -19,7 +19,11 @@
     "occultism:emerald_dust",
     "powah:crystal_spirited",
     "powah:spirited_crystal_block",
-    "rematter:emerald_dust"
+    "rematter:emerald_dust",
+    "resourceunified:emerald_dust",
+    "resourceunified:grains_of_prescience_dust",
+    "resourceunified:grains_of_the_end_dust",
+    "resourceunified:grains_of_vibrancy_dust"
   ],
   "substances": [
     {

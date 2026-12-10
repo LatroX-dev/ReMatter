@@ -3,7 +3,8 @@
   "name": "Occultism Witherite",
   "items": [
     "jaopca:storage_blocks.witherite",
-    "occultism:witherite_dust"
+    "occultism:witherite_dust",
+    "resourceunified:witherite_block"
   ],
   "substances": [
     {

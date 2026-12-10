@@ -12,6 +12,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 public final class SynthesisConfig {
     public static final List<String> DEFAULT_MOD_PRIORITY = List.of(
             "minecraft",
+            "resourceunified",
             "alltheores",
             "mekanism",
             "mekmm",

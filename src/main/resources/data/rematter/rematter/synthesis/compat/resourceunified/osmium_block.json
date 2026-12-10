@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "resourceunified",
+  "item": "resourceunified:osmium_block",
+  "category": "raw_material",
+  "synthesis_group": "material_block:osmium"
+}

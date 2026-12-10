@@ -2,7 +2,8 @@
   "schema": 1,
   "name": "Quantum Alloy Plate",
   "items": [
-    "advanced_ae:quantum_alloy_plate"
+    "advanced_ae:quantum_alloy_plate",
+    "resourceunified:quantum_alloy_plate"
   ],
   "substances": [
     {

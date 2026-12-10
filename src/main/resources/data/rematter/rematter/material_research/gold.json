@@ -53,7 +53,24 @@
     "oritech:gold_gem",
     "oritech:small_gold_clump",
     "oritech:small_gold_dust",
-    "rematter:gold_dust"
+    "rematter:gold_dust",
+    "resourceunified:energized_gold_ingot",
+    "resourceunified:energized_gold_plate",
+    "resourceunified:energized_gold_wire",
+    "resourceunified:gold_clump",
+    "resourceunified:gold_crystal",
+    "resourceunified:gold_dirty_dust",
+    "resourceunified:gold_dust",
+    "resourceunified:gold_enriched",
+    "resourceunified:gold_gear",
+    "resourceunified:gold_plate",
+    "resourceunified:gold_processing_clump",
+    "resourceunified:gold_processing_gem",
+    "resourceunified:gold_rod",
+    "resourceunified:gold_shard",
+    "resourceunified:gold_small_dust",
+    "resourceunified:gold_small_processing_clump",
+    "resourceunified:gold_wire"
   ],
   "substances": [
     {

@@ -125,7 +125,8 @@ def advanced_materials():
         "output": {"id": "rematter:ender_pearl_powder", "count": 1}},
         missing_item("ae2:ender_dust")))
     for name, raw in (("diamond", "minecraft:diamond"), ("netherite", "minecraft:netherite_ingot")):
-        skip_existing = (missing_item("alltheores:diamond_dust"),
+        skip_existing = (missing_item("resourceunified:diamond_dust"),
+                         missing_item("alltheores:diamond_dust"),
                          missing_item("ftbmaterials:diamond_dust")) if name == "diamond" else ()
         recipe("compat/oritech/pulverizer/" + name, optional("oritech", {
             "type": "oritech:pulverizer", "itemInputs": [raw],

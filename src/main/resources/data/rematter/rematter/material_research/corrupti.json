@@ -3,7 +3,9 @@
   "name": "Corrupti",
   "items": [
     "forbidden_arcanus:corrupti_dust",
-    "jaopca:storage_blocks.corrupti"
+    "jaopca:storage_blocks.corrupti",
+    "resourceunified:corrupti_block",
+    "resourceunified:corrupti_dust"
   ],
   "substances": [
     {

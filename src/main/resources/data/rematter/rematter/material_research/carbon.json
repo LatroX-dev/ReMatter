@@ -3,7 +3,8 @@
   "name": "Carbon",
   "items": [
     "mekanism:enriched_carbon",
-    "oritech:carbon_fibre_strands"
+    "oritech:carbon_fibre_strands",
+    "resourceunified:carbon_enriched"
   ],
   "substances": [
     {

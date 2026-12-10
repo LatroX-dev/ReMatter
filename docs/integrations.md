@@ -119,7 +119,7 @@ Each Matter Drive holds up to six portable Cells. An ordinary Cell can hold 4,00
 
 ## Material coverage and pack authoring
 
-The [material catalogue](material-coverage.md) lists the reviewed material families and remaining exclusions. Optional profiles activate only when their required mod is present; generated JAOPCA items additionally require the exact registered item. This is material support, not complete support for those mods' production systems.
+The [material catalogue](material-coverage.md) lists the reviewed material families and remaining exclusions. Optional profiles activate only when their required mod is present; generated JAOPCA items additionally require the exact registered item. Native **ReSource Unified** (`resourceunified`) material profiles, research family entries, and synthesis unification targets activate automatically whenever ReSource Unified is installed, placing `resourceunified` right after `minecraft` in default synthesis mod priority while preserving fallback support for AllTheOres, Mekanism, AE2, and standalone ReMatter powders. This is material support, not complete support for those mods' production systems.
 
 Add or rebalance profiles with [chemistry data packs](data-packs.md). Decomposition does not grant synthesis permission. Every synthesized output needs an explicit allowed category; manufactured components, machines, and equipment remain excluded.
 

@@ -9,7 +9,15 @@
     "alltheores:sapphire",
     "alltheores:sapphire_block",
     "alltheores:sapphire_dust",
-    "alltheores:sapphire_ore"
+    "alltheores:sapphire_ore",
+    "resourceunified:deepslate_sapphire_ore",
+    "resourceunified:end_sapphire_ore",
+    "resourceunified:nether_sapphire_ore",
+    "resourceunified:other_sapphire_ore",
+    "resourceunified:sapphire_block",
+    "resourceunified:sapphire_dust",
+    "resourceunified:sapphire_gem",
+    "resourceunified:sapphire_ore"
   ],
   "substances": [
     {

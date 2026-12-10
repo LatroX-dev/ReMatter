@@ -3,7 +3,9 @@
   "name": "Tough Alloy",
   "items": [
     "colossal_reactors:tough_alloy_block",
-    "colossal_reactors:tough_alloy_ingot"
+    "colossal_reactors:tough_alloy_ingot",
+    "resourceunified:tough_alloy_block",
+    "resourceunified:tough_alloy_ingot"
   ],
   "substances": [
     {

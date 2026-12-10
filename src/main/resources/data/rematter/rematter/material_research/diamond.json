@@ -20,7 +20,13 @@
     "minecraft:diamond_ore",
     "powah:crystal_niotic",
     "powah:niotic_crystal_block",
-    "rematter:diamond_powder"
+    "rematter:diamond_powder",
+    "resourceunified:diamond_dust",
+    "resourceunified:diamond_enriched",
+    "resourceunified:diamond_gear",
+    "resourceunified:diamond_plate",
+    "resourceunified:diamond_rod",
+    "resourceunified:grains_of_pizeallity_dust"
   ],
   "substances": [
     {

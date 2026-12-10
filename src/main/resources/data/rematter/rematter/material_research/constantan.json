@@ -15,7 +15,15 @@
     "ftbic:constantan_ingot",
     "ftbic:constantan_plate",
     "ftbic:constantan_rod",
-    "ftbic:constantan_wire"
+    "ftbic:constantan_wire",
+    "resourceunified:constantan_block",
+    "resourceunified:constantan_dust",
+    "resourceunified:constantan_gear",
+    "resourceunified:constantan_ingot",
+    "resourceunified:constantan_nugget",
+    "resourceunified:constantan_plate",
+    "resourceunified:constantan_rod",
+    "resourceunified:constantan_wire"
   ],
   "substances": [
     {

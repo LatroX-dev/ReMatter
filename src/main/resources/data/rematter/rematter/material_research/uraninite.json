@@ -10,7 +10,8 @@
     "powah:uraninite_ore",
     "powah:uraninite_ore_dense",
     "powah:uraninite_ore_poor",
-    "powah:uraninite_raw"
+    "powah:uraninite_raw",
+    "resourceunified:uraninite_block"
   ],
   "substances": [
     {

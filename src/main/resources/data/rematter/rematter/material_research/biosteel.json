@@ -4,7 +4,9 @@
   "items": [
     "oritech:biosteel",
     "oritech:biosteel_dust",
-    "oritech:biosteel_ingot"
+    "oritech:biosteel_ingot",
+    "resourceunified:biosteel_block",
+    "resourceunified:biosteel_dust"
   ],
   "substances": [
     {

@@ -3,6 +3,9 @@
   "name": "Quicksilver",
   "items": [
     "jaopca:storage_blocks.quicksilver",
+    "resourceunified:quicksilver_block",
+    "resourceunified:quicksilver_gem",
+    "resourceunified:quicksilver_nugget",
     "thaumaturge:nugget_quicksilver",
     "thaumaturge:quicksilver"
   ],

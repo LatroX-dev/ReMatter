@@ -3,6 +3,12 @@
   "name": "Novite",
   "items": [
     "jaopca:dusts.novite",
+    "resourceunified:novite_block",
+    "resourceunified:novite_dust",
+    "resourceunified:novite_ingot",
+    "resourceunified:novite_ore",
+    "resourceunified:raw_novite",
+    "resourceunified:raw_novite_block",
     "stellaris:novite_block",
     "stellaris:novite_ingot",
     "stellaris:novite_ore",

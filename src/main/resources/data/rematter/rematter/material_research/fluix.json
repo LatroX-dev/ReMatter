@@ -5,7 +5,10 @@
     "ae2:fluix_block",
     "ae2:fluix_crystal",
     "ae2:fluix_dust",
-    "jaopca:storage_blocks.fluix"
+    "jaopca:storage_blocks.fluix",
+    "resourceunified:fluix_block",
+    "resourceunified:fluix_dust",
+    "resourceunified:fluix_gem"
   ],
   "substances": [
     {

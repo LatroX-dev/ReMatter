@@ -6,7 +6,9 @@
     "jaopca:storage_blocks.calcite",
     "minecraft:calcite",
     "occultism:crushed_calcite",
-    "regions_unexplored:chalk"
+    "regions_unexplored:chalk",
+    "resourceunified:calcite_block",
+    "resourceunified:calcite_dust"
   ],
   "substances": [
     {

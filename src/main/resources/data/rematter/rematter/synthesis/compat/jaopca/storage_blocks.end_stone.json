@@ -3,5 +3,6 @@
   "required_mod": "jaopca",
   "required_item": "jaopca:storage_blocks.end_stone",
   "item": "jaopca:storage_blocks.end_stone",
-  "category": "raw_material"
+  "category": "raw_material",
+  "synthesis_group": "material_block:end_stone"
 }

@@ -3,7 +3,9 @@
   "name": "Hexsteel",
   "items": [
     "hextale:hexsteel_block",
-    "hextale:hexsteel_ingot"
+    "hextale:hexsteel_ingot",
+    "resourceunified:hexsteel_block",
+    "resourceunified:hexsteel_ingot"
   ],
   "substances": [
     {

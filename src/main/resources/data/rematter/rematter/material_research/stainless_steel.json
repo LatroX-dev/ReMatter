@@ -3,7 +3,9 @@
   "name": "Stainless Steel",
   "items": [
     "colossal_reactors:stainless_steel_block",
-    "colossal_reactors:stainless_steel_ingot"
+    "colossal_reactors:stainless_steel_ingot",
+    "resourceunified:stainless_steel_block",
+    "resourceunified:stainless_steel_ingot"
   ],
   "substances": [
     {

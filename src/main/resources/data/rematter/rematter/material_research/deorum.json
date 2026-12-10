@@ -4,7 +4,9 @@
   "items": [
     "forbidden_arcanus:deorum_block",
     "forbidden_arcanus:deorum_ingot",
-    "forbidden_arcanus:deorum_nugget"
+    "forbidden_arcanus:deorum_nugget",
+    "resourceunified:deorum_block",
+    "resourceunified:deorum_nugget"
   ],
   "substances": [
     {

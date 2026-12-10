@@ -3,5 +3,6 @@
   "required_mod": "jaopca",
   "required_item": "jaopca:storage_blocks.glowstone",
   "item": "jaopca:storage_blocks.glowstone",
-  "category": "raw_material"
+  "category": "raw_material",
+  "synthesis_group": "material_block:glowstone_9x"
 }

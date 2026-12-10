@@ -5,7 +5,11 @@
     "botania:dragonstone",
     "botania:dragonstone_block",
     "botania:mana_diamond",
-    "botania:mana_diamond_block"
+    "botania:mana_diamond_block",
+    "resourceunified:dragonstone_block",
+    "resourceunified:dragonstone_gem",
+    "resourceunified:mana_diamond_block",
+    "resourceunified:mana_diamond_gem"
   ],
   "substances": [
     {

@@ -4,7 +4,9 @@
   "items": [
     "jaopca:storage_blocks.blue_ice",
     "minecraft:blue_ice",
-    "occultism:crushed_blue_ice"
+    "occultism:crushed_blue_ice",
+    "resourceunified:blue_ice_block",
+    "resourceunified:blue_ice_dust"
   ],
   "substances": [
     {

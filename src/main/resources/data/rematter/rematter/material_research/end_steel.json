@@ -4,7 +4,10 @@
   "items": [
     "enderio:end_steel_block",
     "enderio:end_steel_ingot",
-    "enderio:end_steel_nugget"
+    "enderio:end_steel_nugget",
+    "resourceunified:end_steel_block",
+    "resourceunified:end_steel_ingot",
+    "resourceunified:end_steel_nugget"
   ],
   "substances": [
     {

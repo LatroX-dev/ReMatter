@@ -11,7 +11,9 @@
     "minecraft:cracked_polished_blackstone_bricks",
     "minecraft:polished_blackstone",
     "minecraft:polished_blackstone_bricks",
-    "occultism:crushed_blackstone"
+    "occultism:crushed_blackstone",
+    "resourceunified:blackstone_block",
+    "resourceunified:blackstone_dust"
   ],
   "substances": [
     {

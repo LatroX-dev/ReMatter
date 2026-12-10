@@ -10,7 +10,16 @@
     "colossal_reactors:deep_boron_ore",
     "colossal_reactors:raw_boron_block",
     "jaopca:oritech_small_clumps.boron",
-    "jaopca:tiny_dusts.boron"
+    "jaopca:tiny_dusts.boron",
+    "resourceunified:boron_block",
+    "resourceunified:boron_dust",
+    "resourceunified:boron_ingot",
+    "resourceunified:boron_ore",
+    "resourceunified:boron_small_processing_clump",
+    "resourceunified:boron_tiny_dust",
+    "resourceunified:deepslate_boron_ore",
+    "resourceunified:raw_boron",
+    "resourceunified:raw_boron_block"
   ],
   "substances": [
     {

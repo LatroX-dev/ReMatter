@@ -18,7 +18,15 @@
     "ftbic:electrum_wire",
     "oritech:electrum",
     "oritech:electrum_dust",
-    "oritech:electrum_ingot"
+    "oritech:electrum_ingot",
+    "resourceunified:electrum_block",
+    "resourceunified:electrum_dust",
+    "resourceunified:electrum_gear",
+    "resourceunified:electrum_ingot",
+    "resourceunified:electrum_nugget",
+    "resourceunified:electrum_plate",
+    "resourceunified:electrum_rod",
+    "resourceunified:electrum_wire"
   ],
   "substances": [
     {

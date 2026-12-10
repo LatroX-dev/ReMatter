@@ -2,7 +2,8 @@
   "schema": 1,
   "name": "Infused Entro",
   "items": [
-    "extendedae:entro_ingot"
+    "extendedae:entro_ingot",
+    "resourceunified:infused_entro_ingot"
   ],
   "substances": [
     {

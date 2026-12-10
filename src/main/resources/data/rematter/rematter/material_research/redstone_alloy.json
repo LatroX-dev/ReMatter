@@ -5,7 +5,10 @@
     "enderio:redstone_alloy_block",
     "enderio:redstone_alloy_ingot",
     "enderio:redstone_alloy_nugget",
-    "energizedpower:redstone_alloy_ingot"
+    "energizedpower:redstone_alloy_ingot",
+    "resourceunified:redstone_alloy_block",
+    "resourceunified:redstone_alloy_ingot",
+    "resourceunified:redstone_alloy_nugget"
   ],
   "substances": [
     {

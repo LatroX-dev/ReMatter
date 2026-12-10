@@ -29,7 +29,24 @@
     "ftbic:iridium_wire",
     "infinity_nexus_mod:iridium_ingot",
     "jaopca:oritech_small_clumps.iridium",
-    "jaopca:tiny_dusts.iridium"
+    "jaopca:tiny_dusts.iridium",
+    "resourceunified:deepslate_iridium_ore",
+    "resourceunified:end_iridium_ore",
+    "resourceunified:iridium_block",
+    "resourceunified:iridium_dust",
+    "resourceunified:iridium_gear",
+    "resourceunified:iridium_ingot",
+    "resourceunified:iridium_nugget",
+    "resourceunified:iridium_ore",
+    "resourceunified:iridium_plate",
+    "resourceunified:iridium_rod",
+    "resourceunified:iridium_small_processing_clump",
+    "resourceunified:iridium_tiny_dust",
+    "resourceunified:iridium_wire",
+    "resourceunified:nether_iridium_ore",
+    "resourceunified:other_iridium_ore",
+    "resourceunified:raw_iridium",
+    "resourceunified:raw_iridium_block"
   ],
   "substances": [
     {

@@ -3,7 +3,9 @@
   "name": "Fluxite",
   "items": [
     "oritech:fluxite",
-    "oritech:fluxite_block"
+    "oritech:fluxite_block",
+    "resourceunified:fluxite_block",
+    "resourceunified:fluxite_gem"
   ],
   "substances": [
     {

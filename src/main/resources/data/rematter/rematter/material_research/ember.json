@@ -4,7 +4,10 @@
   "items": [
     "appgen:ember_block",
     "appgen:ember_crystal",
-    "appgen:ember_dust"
+    "appgen:ember_dust",
+    "resourceunified:ember_block",
+    "resourceunified:ember_dust",
+    "resourceunified:ember_gem"
   ],
   "substances": [
     {

@@ -3,7 +3,8 @@
   "name": "Celestigem",
   "items": [
     "justdirethings:celestigem",
-    "justdirethings:celestigem_block"
+    "justdirethings:celestigem_block",
+    "resourceunified:celestigem_block"
   ],
   "substances": [
     {

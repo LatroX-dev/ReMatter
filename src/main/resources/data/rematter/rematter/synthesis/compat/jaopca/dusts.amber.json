@@ -3,5 +3,6 @@
   "required_mod": "jaopca",
   "required_item": "jaopca:dusts.amber",
   "item": "jaopca:dusts.amber",
-  "category": "raw_material"
+  "category": "raw_material",
+  "synthesis_group": "dust:amber"
 }

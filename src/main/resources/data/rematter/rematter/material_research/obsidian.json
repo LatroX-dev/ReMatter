@@ -12,7 +12,13 @@
     "mekanism:dust_obsidian",
     "minecraft:obsidian",
     "occultism:obsidian_dust",
-    "regions_unexplored:cobalt_obsidian"
+    "regions_unexplored:cobalt_obsidian",
+    "resourceunified:obsidian_block",
+    "resourceunified:obsidian_dust",
+    "resourceunified:obsidian_gear",
+    "resourceunified:obsidian_plate",
+    "resourceunified:obsidian_rod",
+    "resourceunified:obsidian_wire"
   ],
   "substances": [
     {
