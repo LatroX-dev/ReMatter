@@ -179,7 +179,7 @@ A process or synthesis entry may declare `"requires_advancement": "example:miles
 
 Use `"unavailable_with_mods": ["enderio"]` to disable an otherwise permitted document while any named mod is loaded. Required/excluded mod IDs must be valid and the list is bounded. A higher-priority override at the original path may deliberately remove that condition. The shipped quartz-gem and obsidian permissions use it; ReForging restores both with matching native milling fixes.
 
-All ordinary chemical process types run in the Chemical Reactor and Industrial Reactor; `industrial` requirements restrict advanced procedures to a formed industrial chamber (`transmutation` runs exclusively in the **Transmutation Reactor**). Renewable environmental sources are explicit recipes in the same reactors or the **Deep-Core Extractor**. Physical crystal products use the Material Synthesizer with its explicit permission and pressure requirement. Shipped Field-4 industrial routes such as `rematter:quartz_growth` (crystallization) and `rematter:clay_synthesis` (reaction) require a formed Industrial Reactor (`min_field >= 4`) and prior knowledge of the target substance (`requires_known_outputs: true`).
+All ordinary chemical process types run in the Chemical Processor and Chemical Reactor; `industrial` requirements restrict advanced procedures to a formed industrial chamber (`transmutation` runs exclusively in the **Transmutation Reactor**). Any process type may declare a top-level `"catalyst": "rematter:platinum_catalyst"` (or `"rematter:nickel_catalyst"`, or a custom item ID), requiring that non-consumed catalyst item in the machine's Catalyst slot without changing elemental conservation. Renewable environmental sources are explicit recipes in the same reactors or the **Deep-Core Extractor**. Physical crystal products use the Material Synthesizer with its explicit permission and pressure requirement. Shipped Field-4 industrial routes such as `rematter:quartz_growth` (crystallization) and `rematter:clay_synthesis` (reaction) require a formed Industrial Reactor (`min_field >= 4`) and prior knowledge of the target substance (`requires_known_outputs: true`).
 
 ## Renewable environmental sources
 
@@ -197,7 +197,7 @@ A source has no material inputs and therefore is not a balanced chemical process
 }
 ```
 
-Atmospheric sources (without `probe_below`) accept known gas phases, positive bounded quantities, a nonempty dimension allowlist, positive ticks and an affordable complete FE price, with open-air/sky checks above the compact inlet or industrial roof intake. Deep-Core extraction sources declare `"probe_below"` (`deepslate`, `water`, `lava`, or `void`), may output liquids or gases, and run exclusively on the **Deep-Core Extractor** over a matching stratum below. Review complete energy cycles whenever adding renewable sources. Gas disposal is a separate owner-selected machine setting and never deletes existing stored quantities.
+Atmospheric sources (without `probe_below`) accept known gas phases, positive bounded quantities, a nonempty dimension allowlist, positive ticks and an affordable complete FE price, with open-air/sky checks above the compact inlet or industrial roof intake. Deep-Core extraction sources declare `"probe_below"` (`deepslate`, `water`, `lava`, or `void`), may output liquids or gases, and run exclusively on the **Deep-Core Extractor** over a matching stratum below. Any environmental source may also specify optional site constraints: `"biomes"` (array of biome IDs), `"biome_tags"` (array of biome tag IDs, matched inclusively with `biomes`), `"min_y"`, `"max_y"`, and `"required_mod"` for mod-dimension sources. Review complete energy cycles whenever adding renewable sources. Gas disposal is a separate owner-selected machine setting and never deletes existing stored quantities.
 
 ## Material research families
 
@@ -241,14 +241,14 @@ The fuel catalogue accepts only plain Matrix Crystal plus its eight coloured var
   "schema_version": 1,
   "item": "rematter:matrix_crystal",
   "count": 1,
-  "energy": 32000,
+  "energy": 64000,
   "enabled": true
 }
 ```
 
-`count` is 1–64 and `energy` is 1–1,000,000,000 FE per complete consumed count. `disabled: true` or `enabled: false` disables an entry. Duplicate targets at different paths reject the fuel reload; override the original path. Fuels cannot add arbitrary items or Primal resources. Both generators get the same total FE, at 256 or 2,048 FE/t with 640,000 or 2,560,000 FE internal buffers; unspent energy from consumed fuel is saved independently and is never repriced by a fuel reload. Fresh crystals wait until their full yield fits in free buffer space (or until the buffer is empty for oversized overrides); full output pauses cleanly.
+`count` is 1–64 and `energy` is 1–1,000,000,000 FE per complete consumed count. `disabled: true` or `enabled: false` disables an entry. Duplicate targets at different paths reject the fuel reload; override the original path. Fuels cannot add arbitrary items or Primal resources. Both generators get the same total FE, at 256 or 2,048 FE/t with 2,048,000 or 8,192,000 FE internal buffers; unspent energy from consumed fuel is saved independently and is never repriced by a fuel reload. Fresh crystals wait until their full yield fits in free buffer space (or until the buffer is empty for oversized overrides); full output pauses cleanly.
 
-The standalone defaults and ReForging integration enable nine fuels. One plain Matrix Crystal yields 32,000 FE and the Mint variant yields 640,000 FE. The [crystal fuel audit](crystal-fuel-audit.md) lists every yield, preparation chain cost, and closed-cycle safeguard. When setting your own yields, check your pack’s renewable materials, crafting and duplication routes as well.
+The standalone defaults and ReForging integration enable nine fuels. One plain Matrix Crystal yields 64,000 FE and the Mint variant yields 1,280,000 FE. The [crystal fuel audit](crystal-fuel-audit.md) lists every yield, preparation chain cost, and closed-cycle safeguard. When setting your own yields, check your pack’s renewable materials, crafting and duplication routes as well.
 
 `rematter:primal_matter` and the Primal source items are reserved. Ordinary profiles, processes, synthesis, fluid adapters and Matter Cells cannot create, spend or export them. Existing unknown or unreadable stored contents remain preserved rather than being reinterpreted. Primal Cells have their own versioned state, payment slot, exact transfers and 16k/64k/256k/1M/4M capacities. Converter targets and 1:1/2:1/4:1 prices are an explicit implementation allowlist; there is no inferred or data-pack-defined converter target category.
 
@@ -256,9 +256,26 @@ Primal Ore generates in new terrain as size-5 veins with no air-exposure discard
 
 A removed ordinary substance definition still leaves its stored ID, phase and exact amount preserved.
 
+## Endgame reactor fuels and Primal condensation
+
+Energy Reactor matter fuels live under `data/<namespace>/rematter/energy_reactor_fuel/*.json` and Primal Reactor condensation tiers live under `data/<namespace>/rematter/primal_condensation/*.json`. Both reload cleanly on `/reload` and synchronize to clients for screens, JEI, and EMI.
+
+```json
+{
+  "schema_version": 1,
+  "id": "uranium",
+  "fe_per_core_per_tick": 98304,
+  "inputs": [
+    { "substance": "rematter:uranium", "phase": "solid", "amount": 40 }
+  ]
+}
+```
+
+Matter fuels require non-empty, non-reserved inputs and bounded `fe_per_core_per_tick`. Primal condensation tiers require at least two physical phases among their non-reserved inputs (preventing pure `FE -> Ur` synthesis from nothing), positive `primal_output`, `energy`, and `ticks`. Set `"disabled": true` at an existing entry's path to remove it.
+
 ## Authoring with KubeJS
 
-Because every ReMatter substance, profile, synthesis permission, process, research family, crystal fuel and preparation recipe is a standard Minecraft data-pack resource, KubeJS server scripts can generate or override them directly via `ServerEvents.generateData('after_mods', ...)` (and `ServerEvents.recipes(...)` for `rematter:preparation`) without needing a dedicated KubeJS plugin:
+Every ReMatter substance, profile, synthesis permission, process, environmental source, research family, crystal fuel, Energy Reactor matter fuel, Primal condensation tier, and preparation recipe is a standard Minecraft data-pack resource. When KubeJS is installed, ReMatter also loads an optional native KubeJS plugin that exposes a `ReMatter` binding with validated schema-v1 document builders (`ReMatter.process(...)`, `ReMatter.materialProfile(...)`, `ReMatter.fluidProfile(...)`, `ReMatter.energyReactorFuel(...)`, `ReMatter.primalCondensation(...)`, `ReMatter.disable(...)`, and `ReMatter.substances()`) for `ServerEvents.generateData('after_mods', ...)`:
 
 ```js
 // kubejs/server_scripts/rematter_custom.js

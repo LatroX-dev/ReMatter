@@ -13,9 +13,13 @@ import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.anti_ad.mc.ipn.api.IPNIgnore;
+import org.anti_ad.mc.ipn.api.IPNPlayerSideOnly;
 import org.jspecify.annotations.Nullable;
 
 /** Menu for Wireless Access Point: Range Boosters, Dimensional Card, Anchor Upgrade, Terminal dock, custom label & telemetry. */
+@IPNIgnore
+@IPNPlayerSideOnly
 public final class WirelessAccessPointMenu extends AbstractContainerMenu {
     public static final int CYCLE_SECURITY = 0;
     public static final int CYCLE_SECURITY_BACK = 1;
@@ -191,10 +195,16 @@ public final class WirelessAccessPointMenu extends AbstractContainerMenu {
         broadcastChanges();
     }
 
+    private long lastMapSyncTick = Long.MIN_VALUE;
+
     public void sendChunkMap(ServerPlayer sp) {
-        if (accessPoint == null || !(accessPoint.getLevel() instanceof net.minecraft.server.level.ServerLevel server)) return;
+        if (accessPoint == null || sp.isSpectator() || sp.containerMenu != this || !stillValid(sp)
+                || !accessPoint.canAccess(sp) || !(accessPoint.getLevel() instanceof net.minecraft.server.level.ServerLevel server)) return;
+        long now = server.getGameTime();
+        if (lastMapSyncTick != Long.MIN_VALUE && now - lastMapSyncTick < 5L) return;
+        lastMapSyncTick = now;
         var map = ChunkMapSnapshot.capture(server, accessPoint.getBlockPos(), accessPoint.owner(),
-                ChunkAnchorManager.square(accessPoint.getBlockPos(), 0), sp);
+                ChunkAnchorManager.square(accessPoint.getBlockPos(), 0), sp, accessPoint.canManageSecurity(sp));
         PacketDistributor.sendToPlayer(sp, new dev.latrox.rematter.network.ChunkMapPayload.Sync(containerId, map));
     }
 

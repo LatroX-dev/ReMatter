@@ -1,0 +1,27 @@
+{
+  "display": {
+    "title": {
+      "translate": "advancement.rematter.deep_extraction.title"
+    },
+    "description": {
+      "translate": "advancement.rematter.deep_extraction.description"
+    },
+    "icon": {
+      "id": "rematter:deep_extractor"
+    },
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ],
+  "parent": "rematter:progression/proper_tools"
+}

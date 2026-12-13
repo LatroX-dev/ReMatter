@@ -62,7 +62,8 @@ Current mechanism timings that the cues are written against (animation ticks at 
 | Transmutation Reactor | chamber emitter beams pulse | 32 | deep magnetic convergence swell cresting at 0.70 s |
 | Primal Reactor | prismatic gimbal & orbiting motes | 40 | deep gravitational orbital breath cresting at 0.95 s |
 | Energy Reactor | thermal-induction power chamber pulses | 32 | deep power-vault bed + warm thermal-induction flux pulse at 0.72 s |
-| Energy Matrix | silent storage multiblock | — | silent by design, like Energy Cubes and Matter Drive |
+| Wind Generator | 3-blade aerodynamic rotor (nacelle at `y + 2.5`) | 32 | warm muffled nacelle hub + calm aerodynamic blade pass per 120° sweep |
+| Energy Matrix, Thermal Gradient Generator, Photovoltaic Generator, Resonance Generator | silent storage / solid-state passive devices | — | silent by design, like Energy Cubes and Matter Drive |
 
 When a mechanism's timing changes in the renderer, the cue for it changes in the same change.
 
@@ -77,13 +78,15 @@ profile, a per-clip record (checksum, loudness, measurements) and the provenance
 | `workshop-v11` | beds, motion cues and dedicated interaction sounds, archived unchanged |
 | `workshop-v12` | first synthetic draft of the four endgame roles, archived unchanged |
 | `workshop-v13` | deep MOSS-SoundEffect v2.0 + studio builds for the four endgame roles, archived unchanged |
-| `workshop-v14` | the current set: click-free Smooth Rotary Bore for Deep-Core Extractor, dedicated deep Energy Reactor role, and silent Energy Matrix |
+| `workshop-v14` | click-free Smooth Rotary Bore for Deep-Core Extractor, dedicated deep Energy Reactor role, and silent Energy Matrix, archived unchanged |
+| `workshop-v15` | dedicated MOSS-SoundEffect v2.0 + studio Wind Generator role (`wind_turbine_work`, `wind_turbine_cycle`, `wind_turbine_accent`) + silent solid-state passive generators, archived unchanged |
+| `workshop-v16` | the current set: fixes `wind_generator` profile lookup to `wind_turbine`, lowers Wind Generator gains (`0.45 / 0.40 / 0.34`) and attenuation (`12` blocks) for calm multi-turbine installations |
 
 `tools/generate_sound_assets.py` installs the selection into the resource folder and writes `sounds.json`,
 `machine_audio.json` and `artwork/sound-rendered.json`. Three constants at its top select what is installed:
 
 ```python
-ACTIVE_SET = "workshop-v14"
+ACTIVE_SET = "workshop-v16"
 ROLE_OVERRIDES = {}      # machine role -> set, for example {"generator": "studio-v10"}
 EVENT_OVERRIDES = {}     # interaction event -> set, for example {"wrench_configure": "studio-v10"}
 ```

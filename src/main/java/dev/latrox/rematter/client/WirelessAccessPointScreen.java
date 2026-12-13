@@ -19,8 +19,12 @@ import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import org.anti_ad.mc.ipn.api.IPNIgnore;
+import org.anti_ad.mc.ipn.api.IPNPlayerSideOnly;
 
 /** Console for Wireless Access Point: Boosters, Dimensional Card, Terminal dock, Chunk Anchor tab with 5x5 map, and unified Settings tab (General & Access). */
+@IPNIgnore
+@IPNPlayerSideOnly
 public final class WirelessAccessPointScreen extends AbstractContainerScreen<WirelessAccessPointMenu> {
     private enum Tab { MAIN, ANCHOR, SETTINGS }
     private enum SettingsSection { GENERAL, ACCESS }

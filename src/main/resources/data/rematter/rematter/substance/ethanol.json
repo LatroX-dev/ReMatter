@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "translation_key": "substance.rematter.ethanol",
+  "symbol": "C₂H₆O",
+  "kind": "compound",
+  "composition": {
+    "rematter:carbon": 2,
+    "rematter:hydrogen": 6,
+    "rematter:oxygen": 1
+  },
+  "phases": [
+    "liquid"
+  ]
+}

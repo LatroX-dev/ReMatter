@@ -1,0 +1,27 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "rematter:block/thermal_gradient_generator"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "rematter:block/thermal_gradient_generator_active_parts"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "rematter:block/port_plain_left_automatic"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "rematter:block/port_plain_right_automatic"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "rematter:block/port_plain_back_automatic"
+      }
+    ]
+  }
+}

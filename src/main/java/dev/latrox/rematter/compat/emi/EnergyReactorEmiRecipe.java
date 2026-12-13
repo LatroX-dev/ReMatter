@@ -35,11 +35,13 @@ record EnergyReactorEmiRecipe(EmiRecipeCategory category, EnergyReactorDisplay d
     @Override public List<EmiIngredient> getInputs() { return inputs; }
     @Override public List<EmiStack> getOutputs() { return List.of(); }
     @Override public int getDisplayWidth() { return 196; }
-    private int rows() { return Math.max(1, inputs.size()); }
-    @Override public int getDisplayHeight() { return rows() * 20 + 52; }
+    private boolean compact() { return inputs.size() <= 2; }
+    private int rows() { return compact() ? Math.max(1, inputs.size()) : (inputs.size() + 3) / 4; }
+    private int footerY() { return compact() ? rows() * 20 + 18 : rows() * 19 + 20; }
+    @Override public int getDisplayHeight() { return footerY() + 34; }
 
     @Override public void addWidgets(WidgetHolder widgets) {
-        int footer = rows() * 20 + 18;
+        int footer = footerY();
         widgets.addDrawable(0, 0, getDisplayWidth(), getDisplayHeight(), (graphics, mx, my, delta) -> {
             ScreenChrome.panel(graphics, 0, 0, getDisplayWidth(), getDisplayHeight());
             ScreenChrome.inset(graphics, 4, footer - 2, getDisplayWidth() - 8, 32);
@@ -53,12 +55,21 @@ record EnergyReactorEmiRecipe(EmiRecipeCategory category, EnergyReactorDisplay d
 
         for (int i = 0; i < inputs.size(); i++) {
             var ing = inputs.get(i);
-            int y = 16 + i * 20;
-            widgets.addSlot(ing, 6, y);
-            String txt = ing instanceof MatterEmiStack
-                    ? Quantities.number(ing.getAmount()) + " u/t"
-                    : display.consumptionSummary().getString();
-            EmiWidgets.value(widgets, txt, 27, y + 5, 56, UiPalette.ACCENT_BRIGHT);
+            if (compact()) {
+                int y = 16 + i * 20;
+                widgets.addSlot(ing, 6, y);
+                String txt = ing instanceof MatterEmiStack
+                        ? Quantities.number(ing.getAmount()) + " u/t"
+                        : display.consumptionSummary().getString();
+                EmiWidgets.value(widgets, txt, 27, y + 5, 56, UiPalette.ACCENT_BRIGHT);
+            } else {
+                int x = 6 + (i % 4) * 19;
+                int y = 16 + (i / 4) * 19;
+                var slot = widgets.addSlot(ing, x, y);
+                if (ing instanceof MatterEmiStack) {
+                    slot.appendTooltip(Component.literal(Quantities.number(ing.getAmount()) + " u/t"));
+                }
+            }
         }
         widgets.addFillingArrow(86, 18, 1000);
         EmiWidgets.value(widgets, display.outputSummary().getString(), 114, 21, 78,

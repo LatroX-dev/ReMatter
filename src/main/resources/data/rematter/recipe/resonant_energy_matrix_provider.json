@@ -3,16 +3,16 @@
   "category": "misc",
   "pattern": [
     "NMN",
-    "BKB",
-    "DGD"
+    "BPB",
+    "QKQ"
   ],
   "key": {
     "N": "rematter:netherite_sheath",
     "M": "rematter:resonant_matter_cable",
     "B": "rematter:blue_matrix_crystal",
-    "K": "rematter:energy_core",
-    "D": "rematter:diamond_lattice",
-    "G": "rematter:matrix_cluster"
+    "P": "rematter:reinforced_energy_matrix_provider",
+    "Q": "rematter:resonant_circuit",
+    "K": "rematter:energy_core"
   },
   "result": {
     "id": "rematter:resonant_energy_matrix_provider",

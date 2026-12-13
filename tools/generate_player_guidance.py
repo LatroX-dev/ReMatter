@@ -17,6 +17,16 @@ ADVANCEMENTS = (
     ('grown_not_mined', 'minecraft:diamond', 'industrial_scale'),
     ('one_way', 'primal_converter', 'something_older'),
     ('synthesized_lava', 'minecraft:lava_bucket', 'put_it_back'),
+    ('ore_enrichment', 'enrichment_upgrade', 'first_lesson'),
+    ('deep_extraction', 'deep_extractor', 'proper_tools'),
+    ('catalyzed_chemistry', 'platinum_catalyst', 'industrial_scale'),
+    ('route_planner', 'matter_terminal', 'hands_off'),
+    ('network_logistics', 'matter_monitor', 'hands_off'),
+    ('research_shared', 'research_disk', 'on_paper'),
+    ('energy_matrix', 'energy_matrix_controller', 'industrial_scale'),
+    ('energy_reactor', 'energy_reactor_controller', 'energy_matrix'),
+    ('transmutation', 'transmutation_reactor_controller', 'industrial_scale'),
+    ('primal_reactor', 'primal_reactor_controller', 'one_way'),
 )
 
 

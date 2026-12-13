@@ -30,45 +30,18 @@ The energy regression tests use the production pricing function across legal com
 
 The optional `quests/learn_rematter/` chapter adds thirteen lessons and one optional lava-synthesis exercise in the pack's native Embers Questing format. Copy it to `config/embersquesting/books/main/chapters/learn_rematter/` alongside this integration. It uses existing Power Systems grouping and does not replace the book or other chapters. The thirteen lessons detect the listed items. The optional exercise uses the machine owner’s advancement for a completed 1,000 mB lava synthesis batch. It grants team quest credit and unlocks no further lessons. The native `embersquesting:obtainable` item tag recognizes the Matrix Crystal and Parallel Upgrade made by Preparation recipes, whose custom serializer is outside the standard crafting-result scan.
 
-These machines, Matter Cells, recovery items and automation patterns are excluded from Replication scanning, disintegration, and automatic value calculation, and receive an EMC value of zero through the separate Equivox configuration merge:
+These 61 stateful machines, generators, Matter Cells, tanks, canisters, wireless/network devices, recovery items and automation patterns (matching every entry in `reforging:rematter/stateful_machines`) are excluded from Replication scanning, disintegration, and automatic value calculation, and receive an EMC value of zero through the separate Equivox configuration merge:
 
-- `rematter:analyzer`
-- `rematter:decomposer`
-- `rematter:material_synthesizer`
-- `rematter:chemical_processor`
-- `rematter:matter_terminal`
-- `rematter:chemical_reactor_controller`
-- `rematter:decomposer_reactor_controller`
-- `rematter:synthesizer_reactor_controller`
-- `rematter:transmutation_reactor_controller`
-- `rematter:primal_reactor_controller`
-- `rematter:energy_matrix_controller`
-- `rematter:energy_reactor_controller`
-- `rematter:deep_extractor`
-- `rematter:matter_drive`
-- `rematter:material_preparator`
-- `rematter:hand_preparator`
-- `rematter:preparation_reactor_controller`
-- `rematter:sinter_furnace`
-- `rematter:network_interface`
-- `rematter:matter_cell_4m`
-- `rematter:matter_cell_16m`
-- `rematter:matter_cell_64m`
-- `rematter:matter_cell_256m`
-- `rematter:recovered_matter`
-- `rematter:automation_pattern`
-- `rematter:primal_converter`
-- `rematter:crystal_generator`
-- `rematter:industrial_crystal_generator`
-- `rematter:energy_cube`
-- `rematter:reinforced_energy_cube`
-- `rematter:resonant_energy_cube`
-- `rematter:primal_energy_cube`
-- `rematter:cell_transfer_station`
+- **Core & Industrial Machines:** `rematter:analyzer`, `rematter:decomposer`, `rematter:material_synthesizer`, `rematter:chemical_processor`, `rematter:matter_terminal`, `rematter:matter_drive`, `rematter:material_preparator`, `rematter:hand_preparator`, `rematter:sinter_furnace`, `rematter:network_interface`, `rematter:cell_transfer_station`, `rematter:primal_converter`, `rematter:atmospheric_collector`, `rematter:deep_extractor`, `rematter:chemical_reactor_controller`, `rematter:decomposer_reactor_controller`, `rematter:synthesizer_reactor_controller`, `rematter:preparation_reactor_controller`, `rematter:transmutation_reactor_controller`, `rematter:primal_reactor_controller`, `rematter:energy_matrix_controller`, `rematter:energy_reactor_controller`
+- **Generators:** `rematter:crystal_generator`, `rematter:industrial_crystal_generator`, `rematter:thermal_gradient_generator`, `rematter:photovoltaic_generator`, `rematter:wind_generator`, `rematter:resonance_generator`
+- **Energy Cubes & Portable Energy Cells:** `rematter:energy_cube`, `rematter:reinforced_energy_cube`, `rematter:resonant_energy_cube`, `rematter:primal_energy_cube`, `rematter:portable_energy_cell`, `rematter:reinforced_portable_energy_cell`, `rematter:resonant_portable_energy_cell`, `rematter:primal_portable_energy_cell`
+- **Matter Cells, Recovery & Patterns:** `rematter:matter_cell_4m`, `rematter:matter_cell_16m`, `rematter:matter_cell_64m`, `rematter:matter_cell_256m`, `rematter:void_matter_cell`, `rematter:recovered_matter`, `rematter:automation_pattern`
+- **Pressurized Tanks & Canisters:** `rematter:pressurized_tank`, `rematter:reinforced_pressurized_tank`, `rematter:resonant_pressurized_tank`, `rematter:primal_pressurized_tank`, `rematter:pressurized_canister`, `rematter:reinforced_pressurized_canister`, `rematter:resonant_pressurized_canister`, `rematter:primal_pressurized_canister`
+- **Network Control, Links & Tools:** `rematter:configuration_card`, `rematter:wireless_access_point`, `rematter:wireless_matter_terminal`, `rematter:matter_level_emitter`, `rematter:matter_monitor`, `rematter:matter_cable_relay`, `rematter:pipe_valve`, `rematter:spatial_anchor`, `rematter:entangled_link`, `rematter:dimensional_entangled_link`
 
-The exclusions cover empty and filled variants of those exact items. The `reforging:rematter/stateful_machines` tag lists them. Foreign machines, pipes, casings, upgrades, and the guide are unchanged. Existing tag entries and unrelated custom EMC values are preserved.
+The exclusions cover empty and filled variants of those exact 61 items. The `reforging:rematter/stateful_machines` tag lists them. Foreign machines, pipes, casings, upgrades, and the guide are unchanged. Existing tag entries and unrelated custom EMC values are preserved.
 
-The separate `reforging:rematter/primal_items` tag also excludes the three Primal Ores, Primal Shard, all four Primal Cells, Primal Crystal, Discovery Lens and Entangled Link. Both tags feed the Replication deny rules and the exact-ID Equivox merge. The native Productive Bees `dupe_blacklist` block tag also rejects all three Primal Ores in its Quarry/Lumber duplication path. This additive exclusion does not prove unrelated miners, world copying or renewable sources safe; those paths require their own audit. The integration enables the nine crystal fuels listed in the [fuel audit](../../docs/crystal-fuel-audit.md).
+The separate `reforging:rematter/primal_items` tag (14 entries) also excludes the three Primal Ores, Primal Shard, all five Primal Cells (`16k`, `64k`, `256k`, `1m`, `4m`), Primal Crystal, Primal Matrix Core, Discovery Lens, Entangled Link and Dimensional Entangled Link. Both tags feed the Replication deny rules and the exact-ID Equivox merge. The native Productive Bees `dupe_blacklist` block tag also rejects all three Primal Ores in its Quarry/Lumber duplication path. This additive exclusion does not prove unrelated miners, world copying or renewable sources safe; those paths require their own audit. The integration enables the nine crystal fuels listed in the [fuel audit](../../docs/crystal-fuel-audit.md).
 
 Replication's `skip_calculation` tag does not override an explicit matter-value recipe, so third-party matter-value overrides must be checked separately. Do not add these machines or Cells to Equivox's data-component whitelist: copying a machine's identity must not copy stored substances, energy, fluids, inventory, or ownership.
 

@@ -18,14 +18,30 @@ import org.jspecify.annotations.Nullable;
 public final class MatterLevelEmitterPayload {
     private MatterLevelEmitterPayload() {}
 
-    public record Configure(int containerId, @Nullable SubstanceKey target, long threshold, boolean emitWhenBelow)
+    public record Configure(int containerId, MatterLevelEmitterBlockEntity.SensorMode sensorMode,
+                            @Nullable SubstanceKey target, long threshold, boolean emitWhenBelow,
+                            boolean hysteresisEnabled, long resetThreshold, @Nullable Identifier resourceFilter)
             implements CustomPacketPayload {
         public static final Type<Configure> TYPE = new Type<>(
                 Identifier.fromNamespaceAndPath(ReMatter.MOD_ID, "matter_level_emitter_configure"));
 
+        public Configure(int containerId, @Nullable SubstanceKey target, long threshold, boolean emitWhenBelow) {
+            this(containerId, MatterLevelEmitterBlockEntity.SensorMode.SUBSTANCE, target, threshold, emitWhenBelow, false, 0L, null);
+        }
+
+        public Configure(int containerId, MatterLevelEmitterBlockEntity.SensorMode sensorMode,
+                         @Nullable SubstanceKey target, long threshold, boolean emitWhenBelow,
+                         boolean hysteresisEnabled, long resetThreshold) {
+            this(containerId, sensorMode, target, threshold, emitWhenBelow, hysteresisEnabled, resetThreshold, null);
+        }
+
         public Configure {
-            if (containerId < 0 || threshold < 0 || threshold > MatterLevelEmitterBlockEntity.MAX_THRESHOLD
-                    || target != null && target.id().toString().length() > CellPartitionData.MAX_ID_LENGTH) {
+            if (sensorMode == null) sensorMode = MatterLevelEmitterBlockEntity.SensorMode.SUBSTANCE;
+            long max = sensorMode.maxThreshold();
+            if (containerId < 0 || threshold < 0 || threshold > max
+                    || resetThreshold < 0 || resetThreshold > max
+                    || target != null && target.id().toString().length() > CellPartitionData.MAX_ID_LENGTH
+                    || resourceFilter != null && resourceFilter.toString().length() > CellPartitionData.MAX_ID_LENGTH) {
                 throw new IllegalArgumentException("Invalid Matter Level Emitter configuration");
             }
         }
@@ -34,19 +50,35 @@ public final class MatterLevelEmitterPayload {
             @Override
             public Configure decode(RegistryFriendlyByteBuf buf) {
                 int id = buf.readVarInt();
+                var mode = buf.readEnum(MatterLevelEmitterBlockEntity.SensorMode.class);
                 var target = buf.readBoolean() ? CellTransferPayload.readKey(buf) : null;
                 long threshold = buf.readVarLong();
                 boolean below = buf.readBoolean();
-                return new Configure(id, target, threshold, below);
+                boolean hyst = buf.readBoolean();
+                long reset = buf.readVarLong();
+                Identifier filter = null;
+                if (buf.readBoolean()) {
+                    String rawFilter = buf.readUtf(CellPartitionData.MAX_ID_LENGTH);
+                    filter = rawFilter.isEmpty() ? null : Identifier.tryParse(rawFilter);
+                    if (filter == null || filter.toString().length() > CellPartitionData.MAX_ID_LENGTH) {
+                        throw new IllegalArgumentException("Invalid Matter Level Emitter resource filter: " + rawFilter);
+                    }
+                }
+                return new Configure(id, mode, target, threshold, below, hyst, reset, filter);
             }
 
             @Override
             public void encode(RegistryFriendlyByteBuf buf, Configure payload) {
                 buf.writeVarInt(payload.containerId);
+                buf.writeEnum(payload.sensorMode);
                 buf.writeBoolean(payload.target != null);
                 if (payload.target != null) CellTransferPayload.writeKey(buf, payload.target);
                 buf.writeVarLong(payload.threshold);
                 buf.writeBoolean(payload.emitWhenBelow);
+                buf.writeBoolean(payload.hysteresisEnabled);
+                buf.writeVarLong(payload.resetThreshold);
+                buf.writeBoolean(payload.resourceFilter != null);
+                if (payload.resourceFilter != null) buf.writeUtf(payload.resourceFilter.toString(), CellPartitionData.MAX_ID_LENGTH);
             }
         };
 
@@ -69,20 +101,42 @@ public final class MatterLevelEmitterPayload {
         @Override public Type<Rename> type() { return TYPE; }
     }
 
-    public record State(int containerId, @Nullable SubstanceKey target, long threshold, boolean emitWhenBelow,
-                        long observedStock, boolean networkReady, boolean emitting, String customName)
+    public record State(int containerId, MatterLevelEmitterBlockEntity.SensorMode sensorMode,
+                        @Nullable SubstanceKey target, long threshold, boolean emitWhenBelow,
+                        boolean hysteresisEnabled, long resetThreshold,
+                        long observedStock, boolean networkReady, boolean emitting, String customName,
+                        @Nullable Identifier resourceFilter)
             implements CustomPacketPayload {
         public static final Type<State> TYPE = new Type<>(
                 Identifier.fromNamespaceAndPath(ReMatter.MOD_ID, "matter_level_emitter_state"));
 
         public State(int containerId, @Nullable SubstanceKey target, long threshold, boolean emitWhenBelow,
                      long observedStock, boolean networkReady, boolean emitting) {
-            this(containerId, target, threshold, emitWhenBelow, observedStock, networkReady, emitting, "");
+            this(containerId, MatterLevelEmitterBlockEntity.SensorMode.SUBSTANCE, target, threshold, emitWhenBelow,
+                    false, 0L, observedStock, networkReady, emitting, "", null);
+        }
+
+        public State(int containerId, @Nullable SubstanceKey target, long threshold, boolean emitWhenBelow,
+                     long observedStock, boolean networkReady, boolean emitting, String customName) {
+            this(containerId, MatterLevelEmitterBlockEntity.SensorMode.SUBSTANCE, target, threshold, emitWhenBelow,
+                    false, 0L, observedStock, networkReady, emitting, customName, null);
+        }
+
+        public State(int containerId, MatterLevelEmitterBlockEntity.SensorMode sensorMode,
+                     @Nullable SubstanceKey target, long threshold, boolean emitWhenBelow,
+                     boolean hysteresisEnabled, long resetThreshold,
+                     long observedStock, boolean networkReady, boolean emitting, String customName) {
+            this(containerId, sensorMode, target, threshold, emitWhenBelow, hysteresisEnabled, resetThreshold,
+                    observedStock, networkReady, emitting, customName, null);
         }
 
         public State {
-            if (containerId < 0 || threshold < 0 || threshold > MatterLevelEmitterBlockEntity.MAX_THRESHOLD
-                    || observedStock < 0 || target != null && target.id().toString().length() > CellPartitionData.MAX_ID_LENGTH) {
+            if (sensorMode == null) sensorMode = MatterLevelEmitterBlockEntity.SensorMode.SUBSTANCE;
+            long max = sensorMode.maxThreshold();
+            if (containerId < 0 || threshold < 0 || threshold > max
+                    || resetThreshold < 0 || resetThreshold > max
+                    || observedStock < 0 || target != null && target.id().toString().length() > CellPartitionData.MAX_ID_LENGTH
+                    || resourceFilter != null && resourceFilter.toString().length() > CellPartitionData.MAX_ID_LENGTH) {
                 throw new IllegalArgumentException("Invalid Matter Level Emitter state");
             }
             customName = CustomNames.sanitize(customName);
@@ -92,27 +146,43 @@ public final class MatterLevelEmitterPayload {
             @Override
             public State decode(RegistryFriendlyByteBuf buf) {
                 int id = buf.readVarInt();
+                var mode = buf.readEnum(MatterLevelEmitterBlockEntity.SensorMode.class);
                 var target = buf.readBoolean() ? CellTransferPayload.readKey(buf) : null;
                 long threshold = buf.readVarLong();
                 boolean below = buf.readBoolean();
+                boolean hyst = buf.readBoolean();
+                long reset = buf.readVarLong();
                 long stock = buf.readVarLong();
                 boolean ready = buf.readBoolean();
                 boolean emitting = buf.readBoolean();
                 String name = buf.readUtf(CustomNames.MAX_LENGTH);
-                return new State(id, target, threshold, below, stock, ready, emitting, name);
+                Identifier filter = null;
+                if (buf.readBoolean()) {
+                    String rawFilter = buf.readUtf(CellPartitionData.MAX_ID_LENGTH);
+                    filter = rawFilter.isEmpty() ? null : Identifier.tryParse(rawFilter);
+                    if (filter == null || filter.toString().length() > CellPartitionData.MAX_ID_LENGTH) {
+                        throw new IllegalArgumentException("Invalid Matter Level Emitter state resource filter: " + rawFilter);
+                    }
+                }
+                return new State(id, mode, target, threshold, below, hyst, reset, stock, ready, emitting, name, filter);
             }
 
             @Override
             public void encode(RegistryFriendlyByteBuf buf, State payload) {
                 buf.writeVarInt(payload.containerId);
+                buf.writeEnum(payload.sensorMode);
                 buf.writeBoolean(payload.target != null);
                 if (payload.target != null) CellTransferPayload.writeKey(buf, payload.target);
                 buf.writeVarLong(payload.threshold);
                 buf.writeBoolean(payload.emitWhenBelow);
+                buf.writeBoolean(payload.hysteresisEnabled);
+                buf.writeVarLong(payload.resetThreshold);
                 buf.writeVarLong(payload.observedStock);
                 buf.writeBoolean(payload.networkReady);
                 buf.writeBoolean(payload.emitting);
                 buf.writeUtf(payload.customName, CustomNames.MAX_LENGTH);
+                buf.writeBoolean(payload.resourceFilter != null);
+                if (payload.resourceFilter != null) buf.writeUtf(payload.resourceFilter.toString(), CellPartitionData.MAX_ID_LENGTH);
             }
         };
 

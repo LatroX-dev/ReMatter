@@ -359,9 +359,9 @@ def wireless_terminal(look=None):
     return sb.wireless_terminal_svg()
 
 
-def portable_energy_cell(look=None, *, bars=0, auto_on=False):
-    """Portable Energy Cell with live 0..4 Ember charge bars, Auto-Charge LED and Style-B contour."""
-    return sb.portable_energy_cell_svg(Composition, spots, bars=bars, auto_on=auto_on)
+def portable_energy_cell(look=None, *, bars=0, auto_on=False, tier='basic'):
+    """Portable Energy Cell with live 0..4 Ember charge bars, Auto-Charge LED, unified 1A tier trim and Style-B contour."""
+    return sb.portable_energy_cell_svg(Composition, spots, bars=bars, auto_on=auto_on, tier=tier)
 
 
 def energy_core(look=None):
@@ -369,9 +369,9 @@ def energy_core(look=None):
     return sb.energy_core_svg()
 
 
-def pressurized_canister(look=None, *, level=0, locked=False):
+def pressurized_canister(look=None, *, level=0, locked=False, tier='basic'):
     """Armored industrial Pressurized Canister layer-0 body (0=empty, 1..4=climbing pressure LEDs, locked=hazard)."""
-    return sb.pressurized_canister_body_svg(level=level, locked=locked)
+    return sb.pressurized_canister_body_svg(level=level, locked=locked, tier=tier)
 
 
 def spectrometer_lens():
@@ -721,16 +721,28 @@ def generate(check=False):
         ('energy_core', energy_core()),
         ('spectrometer_lens', spectrometer_lens()),
         ('bore_core', bore_core()),
-        # Portable Energy Cell live charge levels (0..4) x Auto-Charge LED (off/on); 0_off is the base icon.
-        ('portable_energy_cell', portable_energy_cell(bars=0, auto_on=False)),
-        ('portable_energy_cell_0_on', portable_energy_cell(bars=0, auto_on=True)),
-        *((f'portable_energy_cell_{bars}_{"on" if auto_on else "off"}',
-           portable_energy_cell(bars=bars, auto_on=auto_on))
-          for bars in range(1, 5) for auto_on in (False, True)),
-        # Pressurized Canister armored body states + dynamic tint fill layers + glass overlay.
-        ('pressurized_canister', pressurized_canister(level=0, locked=False)),
-        ('pressurized_canister_locked', pressurized_canister(level=4, locked=True)),
-        *((f'pressurized_canister_{level}', pressurized_canister(level=level, locked=False)) for level in range(1, 5)),
+        ('research_disk', sb.research_disk_svg()),
+        ('platinum_catalyst', sb.catalyst_mesh_svg('platinum_catalyst')),
+        ('nickel_catalyst', sb.catalyst_mesh_svg('nickel_catalyst')),
+        # Portable Energy Cell (4 tiers) live charge levels (0..4) x Auto-Charge LED (off/on).
+        *(entry
+          for tier_key, prefix in (('basic', ''), ('reinforced', 'reinforced_'), ('resonant', 'resonant_'), ('primal', 'primal_'))
+          for entry in (
+              (f'{prefix}portable_energy_cell', portable_energy_cell(bars=0, auto_on=False, tier=tier_key)),
+              (f'{prefix}portable_energy_cell_0_on', portable_energy_cell(bars=0, auto_on=True, tier=tier_key)),
+              *((f'{prefix}portable_energy_cell_{bars}_{"on" if auto_on else "off"}',
+                 portable_energy_cell(bars=bars, auto_on=auto_on, tier=tier_key))
+                for bars in range(1, 5) for auto_on in (False, True)),
+          )),
+        # Pressurized Canister (4 tiers) armored body states + shared dynamic tint fill layers + glass overlay.
+        *(entry
+          for tier_key, prefix in (('basic', ''), ('reinforced', 'reinforced_'), ('resonant', 'resonant_'), ('primal', 'primal_'))
+          for entry in (
+              (f'{prefix}pressurized_canister', pressurized_canister(level=0, locked=False, tier=tier_key)),
+              (f'{prefix}pressurized_canister_locked', pressurized_canister(level=4, locked=True, tier=tier_key)),
+              *((f'{prefix}pressurized_canister_{level}', pressurized_canister(level=level, locked=False, tier=tier_key))
+                for level in range(1, 5)),
+          )),
         *((f'pressurized_canister_fill_{level}', sb.pressurized_canister_fill_svg(level)) for level in range(1, 5)),
         ('pressurized_canister_glass', sb.pressurized_canister_glass_svg()),
     ]

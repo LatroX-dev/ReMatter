@@ -37,6 +37,7 @@ public final class IndustrialModuleRenderer implements BlockEntityRenderer<Indus
     public static LayerDefinition createLayer(){return LayerDefinition.create(new MeshDefinition(),16,16);}
     @Override public IndustrialModuleRenderState createRenderState(){return new IndustrialModuleRenderState();}
     @Override public int getViewDistance(){return 64;}
+    @Override public boolean shouldRenderOffScreen(){return true;}
     @Override public AABB getRenderBoundingBox(IndustrialModuleBlockEntity module){return module.visuallyFormed()?new AABB(module.getBlockPos()).inflate(8):new AABB(module.getBlockPos());}
     @Override public void extractRenderState(IndustrialModuleBlockEntity module,IndustrialModuleRenderState s,float partialTick,Vec3 cameraPosition,ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress){
         BlockEntityRenderer.super.extractRenderState(module,s,partialTick,cameraPosition,breakProgress);

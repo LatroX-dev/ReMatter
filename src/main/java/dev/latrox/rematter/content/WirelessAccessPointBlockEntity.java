@@ -40,7 +40,8 @@ import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jspecify.annotations.Nullable;
 
 /** Powered Matter Network transceiver with unified Range Upgrade slot (Boosters or Dimensional Card) and Terminal Link/Charge dock. */
-public final class WirelessAccessPointBlockEntity extends BlockEntity implements Container, MenuProvider {
+public final class WirelessAccessPointBlockEntity extends BlockEntity implements net.minecraft.world.WorldlyContainer, MenuProvider {
+    private static final int[] NO_AUTOMATION_SLOTS = new int[0];
     public static final int CAPACITY = 128_000;
     public static final int MAX_INSERT = 8_192;
     public static final int STANDBY_DRAIN = 8;
@@ -178,6 +179,7 @@ public final class WirelessAccessPointBlockEntity extends BlockEntity implements
 
     public boolean redstoneAllows() {
         if (redstoneMode == RedstoneMode.IGNORED || level == null) return true;
+        if (!RedstoneBoundary.signalAreaLoaded(level, worldPosition)) return false;
         boolean sig = level.hasNeighborSignal(worldPosition);
         return redstoneMode == RedstoneMode.HIGH ? sig : !sig;
     }
@@ -372,7 +374,7 @@ public final class WirelessAccessPointBlockEntity extends BlockEntity implements
     @Override public void setRemoved() {
         cachedNetwork = null;
         if (level instanceof ServerLevel server) {
-            ChunkAnchorManager.release(server, worldPosition);
+            ChunkAnchorManager.releaseOnUnload(server, worldPosition);
             ChunkRevisions.touchLoaded(server, worldPosition);
         }
         super.setRemoved();
@@ -510,6 +512,10 @@ public final class WirelessAccessPointBlockEntity extends BlockEntity implements
     @Override public boolean canPlaceItem(int slot, ItemStack stack) {
         return validSlotItem(slot, stack);
     }
+
+    @Override public int[] getSlotsForFace(Direction side) { return NO_AUTOMATION_SLOTS; }
+    @Override public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) { return false; }
+    @Override public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) { return false; }
 
     @Override public int getMaxStackSize() { return MAX_BOOSTERS; }
 

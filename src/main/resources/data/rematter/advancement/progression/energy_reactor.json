@@ -1,0 +1,27 @@
+{
+  "display": {
+    "title": {
+      "translate": "advancement.rematter.energy_reactor.title"
+    },
+    "description": {
+      "translate": "advancement.rematter.energy_reactor.description"
+    },
+    "icon": {
+      "id": "rematter:energy_reactor_controller"
+    },
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ],
+  "parent": "rematter:progression/energy_matrix"
+}

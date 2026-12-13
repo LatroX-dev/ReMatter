@@ -44,7 +44,7 @@ public final class ResearchKnowledgeSync {
         if (event.getEntity() instanceof ServerPlayer player) { var sent = SENT.get(player.level().getServer()); if (sent != null) sent.remove(player.getUUID()); }
     }
     @SubscribeEvent public static void stop(ServerStoppedEvent event) { SENT.remove(event.getServer()); }
-    private static void refresh(ServerPlayer player) {
+    public static void refresh(ServerPlayer player) {
         var server = player.level().getServer(); var owner = player.getUUID();
         var chemistry = ReMatter.chemistry(); boolean enabled = ResearchConfig.enabled(), available = ResearchService.available(server);
         var known = available ? ResearchService.knownSubstances(server, owner) : Set.<SubstanceKey>of();
@@ -53,7 +53,12 @@ public final class ResearchKnowledgeSync {
         var sent = SENT.computeIfAbsent(server, ignored -> new HashMap<>()); var before = sent.get(owner);
         if (before != null && before.fingerprint().equals(key)) return;
         var allowed = new TreeSet<String>();
-        if (available) for (String id : chemistry.synthesisPolicy().entries().keySet()) if (ResearchService.allowsSynthesis(server, owner, id)) allowed.add(id);
+        if (available) {
+            var knowledge = ResearchService.recipeKnowledge(server, owner);
+            for (String id : chemistry.synthesisPolicy().entries().keySet()) {
+                if (knowledge.allowsSynthesis(id)) allowed.add(id);
+            }
+        }
         var state = new ResearchKnowledgeWireCodec.State(enabled, available, allowed, known);
         if (before == null || !before.state().equals(state)) {
             for (var fragment : ResearchKnowledgePayload.chunks(UPDATES.incrementAndGet(), state)) PacketDistributor.sendToPlayer(player, fragment);

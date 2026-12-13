@@ -879,12 +879,13 @@ def write_devices(out):
     for name, keys, pattern in (
         ("primal_cell_16k", {"H": "rematter:cell_housing", "C": "rematter:control_circuit", "V": "rematter:violet_matrix_crystal"}, [" C ", " V ", " H "]),
         ("primal_cell_64k", {"H": "rematter:cell_housing", "C": "rematter:optical_circuit", "V": "rematter:violet_matrix_crystal", "E": "rematter:ender_conductor"}, [" C ", "EVE", " H "]),
-        ("primal_cell_256k", {"H": "rematter:cell_housing", "C": "rematter:primal_crystal", "D": "rematter:diamond_lattice", "N": "rematter:netherite_sheath", "E": "rematter:ender_conductor"}, ["CDC", "EHE", "CNC"]),
-        ("primal_cell_1m", {"H": "rematter:cell_housing", "C": "rematter:primal_crystal", "O": "rematter:optical_circuit", "D": "rematter:diamond_lattice", "N": "rematter:netherite_sheath"}, ["COC", "NHN", "CDC"]),
+        ("primal_cell_256k", {"H": "rematter:cell_housing", "C": "rematter:primal_crystal", "Q": "rematter:resonant_circuit", "N": "rematter:netherite_sheath"}, [" C ", "QHQ", "NCN"]),
+        ("primal_cell_1m", {"H": "rematter:cell_housing", "C": "rematter:primal_crystal", "Q": "rematter:resonant_circuit", "N": "rematter:netherite_sheath"}, ["CQC", "NHN", "CQC"]),
         ("primal_cell_4m", {"H": "rematter:cell_housing", "K": "rematter:primal_matrix_core", "P": "rematter:primal_crystal", "C": "rematter:primal_cell_1m", "N": "rematter:netherite_sheath"}, ["NKN", "CHC", "PNP"]),
         ("primal_matrix_core", {"N": "rematter:netherite_sheath", "P": "rematter:primal_crystal", "R": "rematter:particle_resonator"}, ["NPN", "PRP", "NPN"]),
         ("entangled_link", {"C": "rematter:primal_crystal", "D": "rematter:diamond_lattice", "N": "rematter:netherite_sheath", "E": "rematter:ender_conductor", "F": "rematter:machine_frame"}, ["CEC", "DFD", "CNC"])):
-        out.json(DATA / f"rematter/recipe/{name}.json", {"type": "minecraft:crafting_shaped", "category": "misc", "pattern": pattern, "key": keys, "result": {"id": "rematter:" + name, "count": 2 if name == "entangled_link" else 1}})
+        recipe_type = "rematter:primal_cell_upgrade_shaped" if name == "primal_cell_4m" else "minecraft:crafting_shaped"
+        out.json(DATA / f"rematter/recipe/{name}.json", {"type": recipe_type, "category": "misc", "pattern": pattern, "key": keys, "result": {"id": "rematter:" + name, "count": 2 if name == "entangled_link" else 1}})
         out.json(DATA / f"rematter/advancement/recipes/{name}.json", shaped_discovery(name, pattern, keys))
     sources = ["rematter:" + name for name in ORES] + ["rematter:primal_shard"]
     out.json(DATA / "rematter/tags/item/primal_sources.json", {"replace": False, "values": sources})

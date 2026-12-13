@@ -12,7 +12,9 @@ import dev.latrox.rematter.content.MachineMenu;
 import dev.latrox.rematter.content.TerminalBatchPlanner;
 import dev.latrox.rematter.content.TerminalBatchPlanner.CatalogTarget;
 import dev.latrox.rematter.content.TerminalBatchPlanner.TargetKind;
+import dev.latrox.rematter.content.NetworkStockRulesSavedData.BatchPreset;
 import dev.latrox.rematter.network.ClientChemistry;
+import dev.latrox.rematter.network.NetworkStockRulesPayload;
 import dev.latrox.rematter.network.TerminalBatchPlanPayload;
 import dev.latrox.rematter.network.TerminalBatchRequestPayload;
 import java.util.ArrayList;
@@ -49,7 +51,8 @@ public final class TerminalRequestScreen extends SubstanceScreenLayer {
     private enum FilterMode {
         ALL,
         SUBSTANCES,
-        MATERIALS
+        MATERIALS,
+        PRESETS
     }
 
     private final MachineMenu menu;
@@ -61,14 +64,17 @@ public final class TerminalRequestScreen extends SubstanceScreenLayer {
     private FilterMode activeFilter = FilterMode.ALL;
     private List<CatalogTarget> allTargets = List.of();
     private List<CatalogTarget> filtered = List.of();
+    private List<BatchPreset> filteredPresets = List.of();
     private @Nullable CatalogTarget selected;
     private ChemistryRegistry shownCatalogue;
     private long shownResearchRevision = -1L;
+    private int shownPresetRevision = -1;
     private net.minecraft.locale.Language shownLanguage;
 
     private EditBox search;
     private EditBox quantityBox;
     private DarkButton pinButton;
+    private DarkButton presetButton;
     private DarkButton submitButton;
     private DarkButton routeButton;
     private DarkButton jobsButton;
@@ -134,17 +140,20 @@ public final class TerminalRequestScreen extends SubstanceScreenLayer {
 
         filterButtons.clear();
         FilterMode[] modes = FilterMode.values();
-        String[] modeKeys = {"filter_all", "filter_substances", "filter_materials"};
-        String[] hintKeys = {"filter_all_hint", "filter_substances_hint", "filter_materials_hint"};
-        int pillW = (leftColWidth - 4) / 3;
+        String[] modeKeys = {"filter_all", "filter_substances", "filter_materials", "filter_presets"};
+        String[] hintKeys = {"filter_all_hint", "filter_substances_hint", "filter_materials_hint", "filter_presets_hint"};
+        int pillGap = 2;
+        int pillW = (leftColWidth - pillGap * (modes.length - 1)) / modes.length;
         for (int i = 0; i < modes.length; i++) {
             FilterMode targetMode = modes[i];
+            int px = left + 8 + i * (pillW + pillGap);
+            int pw = (i == modes.length - 1) ? (left + 8 + leftColWidth - px) : pillW;
             DarkButton btn = addRenderableWidget(DarkButton.create(
                     tr(modeKeys[i]),
                     tr(hintKeys[i]),
-                    left + 8 + i * (pillW + 2),
+                    px,
                     top + 41,
-                    pillW,
+                    pw,
                     16,
                     b -> {
                         activeFilter = targetMode;
@@ -203,11 +212,15 @@ public final class TerminalRequestScreen extends SubstanceScreenLayer {
         plus8Btn.setAccent(accent);
 
         pinButton = addRenderableWidget(DarkButton.labelIcon(UiIcon.TARGET, Component.translatable("screen.rematter.lab.pin"),
-                Component.translatable("screen.rematter.lab.pin_hint"), left + 8, footerY, leftColWidth - 5, 18, button -> {
+                Component.translatable("screen.rematter.lab.pin_hint"), left + 8, footerY, leftColWidth - 25, 18, button -> {
                     if (selected != null) PinnedLabGoal.of(selected, requestedBatches()).toggle();
                     refreshWidgets();
                 }));
         pinButton.setAccent(accent);
+
+        presetButton = addRenderableWidget(DarkButton.icon(UiIcon.STAR_OUTLINE, tr("preset_save"), tr("preset_save_hint"),
+                left + 8 + leftColWidth - 23, footerY, 18, 18, button -> toggleCurrentPreset()));
+        presetButton.setAccent(accent);
 
         submitButton = addRenderableWidget(DarkButton.labelIcon(
                 UiIcon.CONFIRM,
@@ -309,20 +322,66 @@ public final class TerminalRequestScreen extends SubstanceScreenLayer {
         applyFilter();
     }
 
+    private @Nullable BatchPreset matchingPreset(@Nullable CatalogTarget target, int batches) {
+        if (target == null) return null;
+        for (BatchPreset p : ClientNetworkStockRules.presets()) {
+            if (p.targetKind() == target.kind() && p.targetId().equals(target.id())
+                    && p.phase().equals(target.phase()) && p.batches() == batches) {
+                return p;
+            }
+        }
+        return null;
+    }
+
+    private void toggleCurrentPreset() {
+        if (selected == null || !menu.canManageSecurity()) return;
+        int batches = requestedBatches();
+        BatchPreset existing = matchingPreset(selected, batches);
+        if (existing != null) {
+            ClientPacketDistributor.sendToServer(new NetworkStockRulesPayload.DeletePreset(menu.containerId, existing.name()));
+            return;
+        }
+        String label = targetDisplayName(selected).getString();
+        String name = batches > 1 ? label + " x" + batches : label;
+        var preset = new BatchPreset(name, selected.kind(), selected.id(), selected.phase(), batches);
+        if (preset.valid()) {
+            ClientPacketDistributor.sendToServer(new NetworkStockRulesPayload.SavePreset(menu.containerId, preset));
+        }
+    }
+
     private void applyFilter() {
+        shownPresetRevision = ClientNetworkStockRules.revision();
         String q = search == null ? "" : search.getValue().strip().toLowerCase(Locale.ROOT);
-        filtered = allTargets.stream()
-                .filter(t -> switch (activeFilter) {
-                    case ALL -> true;
-                    case SUBSTANCES -> t.kind() == TargetKind.SUBSTANCE;
-                    case MATERIALS -> t.kind() != TargetKind.SUBSTANCE;
-                })
-                .filter(t -> q.isEmpty()
-                        || targetDisplayName(t).getString().toLowerCase(Locale.ROOT).contains(q)
-                        || t.id().toLowerCase(Locale.ROOT).contains(q)
-                        || (t.kind() == TargetKind.SUBSTANCE
-                                && SubstanceLabels.matchesSymbol(SubstanceLabels.iconLabel(t.id()), q)))
-                .toList();
+        if (activeFilter == FilterMode.PRESETS) {
+            var matchedPresets = new ArrayList<BatchPreset>();
+            var matchedTargets = new ArrayList<CatalogTarget>();
+            for (BatchPreset p : ClientNetworkStockRules.presets()) {
+                CatalogTarget found = allTargets.stream()
+                        .filter(t -> t.kind() == p.targetKind() && t.id().equals(p.targetId()) && t.phase().equals(p.phase()))
+                        .findFirst().orElse(null);
+                if (found == null) continue;
+                if (!q.isEmpty() && !p.name().toLowerCase(Locale.ROOT).contains(q)
+                        && !p.targetId().toLowerCase(Locale.ROOT).contains(q)) continue;
+                matchedPresets.add(p);
+                matchedTargets.add(found);
+            }
+            filteredPresets = List.copyOf(matchedPresets);
+            filtered = List.copyOf(matchedTargets);
+        } else {
+            filteredPresets = List.of();
+            filtered = allTargets.stream()
+                    .filter(t -> switch (activeFilter) {
+                        case ALL, PRESETS -> true;
+                        case SUBSTANCES -> t.kind() == TargetKind.SUBSTANCE;
+                        case MATERIALS -> t.kind() != TargetKind.SUBSTANCE;
+                    })
+                    .filter(t -> q.isEmpty()
+                            || targetDisplayName(t).getString().toLowerCase(Locale.ROOT).contains(q)
+                            || t.id().toLowerCase(Locale.ROOT).contains(q)
+                            || (t.kind() == TargetKind.SUBSTANCE
+                                    && SubstanceLabels.matchesSymbol(SubstanceLabels.iconLabel(t.id()), q)))
+                    .toList();
+        }
 
         scroll.setSize(filtered.size());
         int idx = 0;
@@ -357,8 +416,17 @@ public final class TerminalRequestScreen extends SubstanceScreenLayer {
         int index = scroll.offset() + visibleRow;
         if (index < 0 || index >= filtered.size()) return;
         scroll.select(index);
-        if (!filtered.get(index).equals(selected)) {
-            selected = filtered.get(index);
+        CatalogTarget next = filtered.get(index);
+        boolean targetDiff = !next.equals(selected);
+        selected = next;
+        if (activeFilter == FilterMode.PRESETS && index < filteredPresets.size()) {
+            int presetBatches = filteredPresets.get(index).batches();
+            if (quantityBox != null && requestedBatches() != presetBatches) {
+                quantityBox.setValue(Integer.toString(presetBatches));
+                targetDiff = false; // quantityBox responder already invokes targetChanged()
+            }
+        }
+        if (targetDiff) {
             targetChanged();
         }
         refreshWidgets();
@@ -418,7 +486,9 @@ public final class TerminalRequestScreen extends SubstanceScreenLayer {
             btn.target = target;
             btn.visible = btn.active = target != null;
             if (target != null) {
-                Component label = targetDisplayName(target);
+                Component label = (activeFilter == FilterMode.PRESETS && idx < filteredPresets.size())
+                        ? Component.literal(filteredPresets.get(idx).name())
+                        : targetDisplayName(target);
                 btn.setMessage(label);
                 Component tip = targetUnlocked(target)
                         ? label.copy().append("\n").append(targetSubtitle(target))
@@ -433,6 +503,11 @@ public final class TerminalRequestScreen extends SubstanceScreenLayer {
         pinButton.setSelected(pinned);
         pinButton.setMessage(Component.translatable(pinned ? "screen.rematter.lab.unpin" : "screen.rematter.lab.pin"));
         pinButton.setTooltip(Tooltip.create(Component.translatable(pinned ? "screen.rematter.lab.unpin_hint" : "screen.rematter.lab.pin_hint")));
+        boolean isPreset = matchingPreset(selected, requestedBatches()) != null;
+        presetButton.active = selected != null && menu.canManageSecurity();
+        presetButton.setSelected(isPreset);
+        presetButton.setIcon(isPreset ? UiIcon.STAR : UiIcon.STAR_OUTLINE);
+        presetButton.setTooltip(Tooltip.create(tr(isPreset ? "preset_remove_hint" : "preset_save_hint")));
         submitButton.active = canSubmitPlan(plan);
         routeButton.active = selected != null;
         jobsButton.setSelected(showingJobs);
@@ -463,6 +538,8 @@ public final class TerminalRequestScreen extends SubstanceScreenLayer {
                 || shownResearchRevision != ClientResearchState.revision()
                 || shownLanguage != net.minecraft.locale.Language.getInstance()) {
             reloadCatalog();
+        } else if (shownPresetRevision != ClientNetworkStockRules.revision()) {
+            applyFilter();
         }
         pollTicks++;
         if (pollTicks >= 10) {

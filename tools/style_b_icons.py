@@ -9,8 +9,9 @@ from __future__ import annotations
 import math
 
 from family_palette import (
-    BASE, COPPER, COPPER_DARK, COPPER_LIGHT, HIGHLIGHT, IVORY, LED,
-    PORT_LIGHT, PORT_METAL, SEAM, SHADE, STEEL, STEEL_DEEP, STEEL_SHADE,
+    BASE, CABLE_TIERS, COPPER, COPPER_DARK, COPPER_LIGHT, HIGHLIGHT, IVORY, LED,
+    PORT_LIGHT, PORT_METAL, PRIMAL_BODY, PRIMAL_COOL, PRIMAL_CORE, PRIMAL_GOLD,
+    PRIMAL_TEAL, PRIMAL_WARM, SEAM, SHADE, STEEL, STEEL_DEEP, STEEL_SHADE,
     TRIM, WELL, lighten, scale,
 )
 from machine_palette import RGB, hex_color
@@ -558,13 +559,30 @@ def module_blade_svg(kind: str, frame: int = 0, total_frames: int = 16) -> str:
     return _svg(parts)
 
 
+def _tier_accent_info(tier: str):
+    """Returns (tier_index_1_to_4, base_hex, hi_hex, lo_hex, is_primal) using ReMatter's unified 1A tier palette."""
+    if tier == 'reinforced':
+        rgb = CABLE_TIERS['reinforced_matter_cable']['stripe']
+        return 2, hex_color(rgb), hex_color(lighten(rgb, 0.36)), hex_color(scale(rgb, 0.62)), False
+    if tier == 'resonant':
+        rgb = CABLE_TIERS['resonant_matter_cable']['stripe']
+        return 3, hex_color(rgb), hex_color(lighten(rgb, 0.36)), hex_color(scale(rgb, 0.62)), False
+    if tier == 'primal':
+        return 4, hex_color(PRIMAL_BODY), hex_color(PRIMAL_CORE), hex_color(scale(PRIMAL_BODY, 0.55)), True
+    rgb = CABLE_TIERS['matter_cable']['stripe']
+    return 1, hex_color(rgb), hex_color(lighten(rgb, 0.36)), hex_color(scale(rgb, 0.62)), False
+
+
 # ---------------------------------------------------------------------------
-# 5. Armored Industrial Pressurized Canister (Live Fill + Dynamic Content Tint)
+# 5. Armored Industrial Pressurized Canister (4 Tiers, Live Fill + Dynamic Content Tint)
 # ---------------------------------------------------------------------------
-def pressurized_canister_body_svg(level: int = 0, *, locked: bool = False) -> str:
+def pressurized_canister_body_svg(level: int = 0, *, locked: bool = False, tier: str = 'basic') -> str:
     """Layer-0 armored industrial pressure tank (0=empty, 1..4=climbing pressure LEDs, locked=hazard)."""
+    tier_idx, t_col, t_hi, t_lo, is_primal = _tier_accent_info(tier)
     mint = hex_color(RGB['mint'])
     mint_hi = hex_color(lighten(RGB['mint'], 0.45))
+    violet = hex_color(RGB['violet'])
+    violet_hi = hex_color(lighten(RGB['violet'], 0.38))
     steel_hi, steel, steel_sh, steel_dp = hex_color(TRIM), hex_color(STEEL), hex_color(STEEL_SHADE), hex_color(STEEL_DEEP)
     cas_hi, cas, cas_lo, well = hex_color(HIGHLIGHT), hex_color(BASE), hex_color(SHADE), hex_color(WELL)
     port_hi = hex_color(PORT_LIGHT)
@@ -579,6 +597,16 @@ def pressurized_canister_body_svg(level: int = 0, *, locked: bool = False) -> st
     top_cap = ((26, 36), (37, 27), (91, 27), (102, 36), (102, 46), (90, 49), (38, 49), (26, 46))
     bot_cap = ((26, 99), (38, 102), (90, 102), (102, 99), (102, 109), (91, 117), (37, 117), (26, 109))
 
+    primal_grad = (
+        f'<linearGradient id="ca-tier" x1="28" y1="30" x2="100" y2="30" gradientUnits="userSpaceOnUse">'
+        f'<stop offset="0" stop-color="{hex_color(PRIMAL_TEAL)}"/><stop offset="0.25" stop-color="{hex_color(PRIMAL_COOL)}"/>'
+        f'<stop offset="0.50" stop-color="{hex_color(PRIMAL_BODY)}"/><stop offset="0.75" stop-color="{hex_color(PRIMAL_WARM)}"/>'
+        f'<stop offset="1" stop-color="{hex_color(PRIMAL_GOLD)}"/></linearGradient>'
+    ) if is_primal else (
+        f'<linearGradient id="ca-tier" x1="28" y1="30" x2="100" y2="30" gradientUnits="userSpaceOnUse">'
+        f'<stop offset="0" stop-color="{t_hi}"/><stop offset="0.35" stop-color="{t_col}"/><stop offset="1" stop-color="{t_lo}"/></linearGradient>'
+    )
+
     l0 = [
         '<defs>'
         f'<linearGradient id="ca-steel" x1="26" y1="30" x2="102" y2="30" gradientUnits="userSpaceOnUse">'
@@ -589,6 +617,7 @@ def pressurized_canister_body_svg(level: int = 0, *, locked: bool = False) -> st
         f'<stop offset="0.58" stop-color="{cas}"/><stop offset="1" stop-color="{cas_lo}"/></linearGradient>'
         f'<linearGradient id="ca-cu" x1="46" y1="9" x2="82" y2="26" gradientUnits="userSpaceOnUse">'
         f'<stop offset="0" stop-color="{cu_hi}"/><stop offset="0.50" stop-color="{cu}"/><stop offset="1" stop-color="{cu_lo}"/></linearGradient>'
+        + primal_grad +
         '</defs>',
         f'<polygon points="{_pts(nozzle)}" fill="{INK}" stroke="{INK}" stroke-width="8.4" stroke-linejoin="round"/>',
         f'<polygon points="{_pts(valve_blk)}" fill="{INK}" stroke="{INK}" stroke-width="8.4" stroke-linejoin="round"/>',
@@ -598,22 +627,24 @@ def pressurized_canister_body_svg(level: int = 0, *, locked: bool = False) -> st
         f'<polygon points="{_pts(nozzle)}" fill="url(#ca-cu)" stroke="{INK}" stroke-width="2.2" stroke-linejoin="round"/>',
         f'<line x1="55" y1="12" x2="71" y2="12" stroke="{ivory}" stroke-width="1.8" stroke-linecap="round"/>',
         f'<polygon points="{_pts(valve_blk)}" fill="url(#ca-steel)" stroke="{INK}" stroke-width="2.2" stroke-linejoin="round"/>',
-        f'<rect x="55" y="20" width="18" height="7" rx="1.5" fill="{cas}" stroke="{INK}" stroke-width="1.6"/>',
+        f'<rect x="52" y="20" width="24" height="7" rx="1.5" fill="url(#ca-tier)" stroke="{INK}" stroke-width="1.6"/>',
         f'<polygon points="{_pts(body)}" fill="url(#ca-cas)" stroke="{INK}" stroke-width="2.2" stroke-linejoin="round"/>',
         f'<rect x="31" y="49" width="6" height="51" fill="{cas_hi}" fill-opacity="0.45"/>',
         f'<rect x="85" y="49" width="13" height="51" fill="{cas_lo}"/>',
         f'<polygon points="{_pts(top_cap)}" fill="url(#ca-steel)" stroke="{INK}" stroke-width="2.2" stroke-linejoin="round"/>',
         f'<polyline points="{_pts(((31, 36), (38, 30), (88, 30)))}" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-opacity="0.75"/>',
         f'<polygon points="{_pts(bot_cap)}" fill="url(#ca-steel)" stroke="{INK}" stroke-width="2.2" stroke-linejoin="round"/>',
-        f'<polyline points="{_pts(((32, 108), (39, 113), (84, 113)))}" fill="none" stroke="{steel_hi}" stroke-width="1.8" stroke-linecap="round" stroke-opacity="0.65"/>',
+        # Unified 1A tier band on lower collar (clear instant tier recognition)
+        f'<rect x="38" y="104" width="52" height="8" rx="1.5" fill="{well}" stroke="{INK}" stroke-width="1.8"/>',
+        f'<rect x="40" y="105.5" width="48" height="5" rx="1" fill="url(#ca-tier)"/>',
         f'<rect x="31" y="38" width="5" height="5" rx="1" fill="{cas}" stroke="{INK}" stroke-width="1.2"/>',
         f'<rect x="92" y="38" width="5" height="5" rx="1" fill="{cas_lo}" stroke="{INK}" stroke-width="1.2"/>',
         f'<rect x="31" y="105" width="5" height="5" rx="1" fill="{cas}" stroke="{INK}" stroke-width="1.2"/>',
         f'<rect x="92" y="105" width="5" height="5" rx="1" fill="{cas_lo}" stroke="{INK}" stroke-width="1.2"/>',
         # Flush Mint Matrix Crystal (#57cddb) pressure-seal strip (>= 120 exact Mint px on every state!)
-        f'<rect x="39" y="36" width="50" height="8" rx="1.5" fill="{well}" stroke="{INK}" stroke-width="1.8"/>',
-        f'<rect x="41" y="37.5" width="46" height="5" rx="1" fill="{mint}"/>',
-        f'<line x1="43" y1="38.6" x2="62" y2="38.6" stroke="{mint_hi}" stroke-width="1.0" stroke-linecap="round"/>',
+        f'<rect x="39" y="35.5" width="50" height="8.5" rx="1.5" fill="{well}" stroke="{INK}" stroke-width="1.8"/>',
+        f'<rect x="41" y="37" width="46" height="5.5" rx="1" fill="{mint}"/>',
+        f'<line x1="43" y1="38.2" x2="62" y2="38.2" stroke="{mint_hi}" stroke-width="1.0" stroke-linecap="round"/>',
         # Recessed armored sight-glass chamber
         f'<rect x="38" y="51" width="42" height="48" rx="4" fill="{well}" stroke="{INK}" stroke-width="2.6"/>',
         f'<rect x="41" y="54" width="36" height="42" rx="2.5" fill="{cas_lo if not locked else red_dp}"/>',
@@ -621,6 +652,18 @@ def pressurized_canister_body_svg(level: int = 0, *, locked: bool = False) -> st
         # Right-cheek flush 4-LED pressure column
         f'<rect x="85" y="53" width="10" height="44" rx="2" fill="{well}" stroke="{INK}" stroke-width="2.0"/>',
     ]
+    # Ivory tier pips on top rim (1..4 pips) + static Violet crystal plate on Primal tier (S5 recipe rule)
+    pip_w = 5
+    pip_gap = 3
+    total_pw = tier_idx * pip_w + (tier_idx - 1) * pip_gap
+    px0 = 64 - total_pw / 2.0
+    for pi in range(tier_idx):
+        l0.append(f'<rect x="{px0 + pi * (pip_w + pip_gap):.1f}" y="29" width="{pip_w}" height="4" rx="0.8" fill="{ivory}" stroke="{INK}" stroke-width="1.0"/>')
+    if is_primal:
+        # Static Violet Matrix Crystal (#b381e8) diamond gem on valve collar (>= 96 exact Violet px!)
+        l0.append(f'<rect x="52" y="19.5" width="24" height="8" rx="1.5" fill="{violet}" stroke="{INK}" stroke-width="1.6"/>')
+        l0.append(f'<line x1="54" y1="21" x2="72" y2="21" stroke="{violet_hi}" stroke-width="1.3" stroke-linecap="round"/>')
+
     for i in range(4):
         bar_num = 4 - i
         by = 56 + i * 10
@@ -641,7 +684,6 @@ def pressurized_canister_body_svg(level: int = 0, *, locked: bool = False) -> st
         ])
 
     if level == 0 or locked:
-        # Empty / locked states render ticks and glass specular directly on layer0.
         l0.extend([
             f'<rect x="44" y="56" width="4.5" height="38" rx="1.5" fill="{cas_hi if not locked else ivory}" fill-opacity="{0.42 if not locked else 0.28}"/>',
             f'<line x1="68" y1="64" x2="76" y2="64" stroke="{INK}" stroke-width="2.2" stroke-linecap="round"/>',
@@ -679,12 +721,14 @@ def pressurized_canister_glass_svg() -> str:
 
 
 # ---------------------------------------------------------------------------
-# 6. Portable Energy Cell (Live 0..4 Bars + Auto-Charge LED)
+# 6. Portable Energy Cell (4 Tiers, Live 0..4 Bars + Auto-Charge LED)
 # ---------------------------------------------------------------------------
-def portable_energy_cell_svg(composition_cls, spots_fn, bars: int = 0, *, auto_on: bool = False) -> str:
+def portable_energy_cell_svg(composition_cls, spots_fn, bars: int = 0, *, auto_on: bool = False, tier: str = 'basic') -> str:
+    tier_idx, t_col, t_hi, t_lo, is_primal = _tier_accent_info(tier)
     ember = hex_color(RGB['ember'])
     ember_hi = hex_color(lighten(RGB['ember'], 0.44))
     ember_lo = hex_color(scale(RGB['ember'], 0.62))
+    violet = hex_color(RGB['violet'])
     green = hex_color(LED['green'])
     led_off = hex_color(STEEL_DEEP)
     ivory = hex_color(IVORY)
@@ -697,6 +741,9 @@ def portable_energy_cell_svg(composition_cls, spots_fn, bars: int = 0, *, auto_o
     chassis_grad = d.gradient('pec-chassis', (24, 18), (104, 114), (port_hi, port, cas, cas_lo))
     steel_grad = d.gradient('pec-steel', (22, 16), (104, 112), (light, steel, shade, deep))
     cu_grad = d.gradient('pec-cu', (38, 8), (88, 30), (cu_hi, cu, cu_lo))
+    tier_stops = (hex_color(PRIMAL_TEAL), hex_color(PRIMAL_COOL), hex_color(PRIMAL_BODY),
+                  hex_color(PRIMAL_WARM), hex_color(PRIMAL_GOLD)) if is_primal else (t_hi, t_col, t_lo)
+    tier_grad = d.gradient('pec-tier', (24, 32), (96, 32), tier_stops)
 
     body = [(25, 28), (33, 21), (88, 21), (101, 30), (101, 108), (89, 117), (33, 117), (25, 109)]
     top_band = [(23, 31), (87, 31), (102, 28), (102, 39), (87, 42), (23, 42)]
@@ -717,20 +764,27 @@ def portable_energy_cell_svg(composition_cls, spots_fn, bars: int = 0, *, auto_o
     d.fill([(86, 34), (99.5, 31), (99.5, 107), (86, 115)], cas_lo)
     d.stroke([(29, 31), (34, 24), (86, 24)], light, 1.9)
     d.shape(top_band, steel_grad, joint=2.1)
-    d.fill([(25, 32.5), (85, 32.5), (85, 36), (25, 36)], light)
+    # Unified 1A tier color inlay on top & bottom collar bands
+    d.fill([(26, 33.5), (84, 33.5), (84, 39.5), (26, 39.5)], tier_grad)
     d.fill([(87, 32.5), (100.5, 29.8), (100.5, 38), (87, 40.8)], deep)
     d.shape(bot_band, steel_grad, joint=2.1)
-    d.fill([(25, 103.5), (85, 103.5), (85, 107), (25, 107)], light)
+    d.fill([(26, 104.5), (84, 104.5), (84, 110.5), (26, 110.5)], tier_grad)
     d.fill([(87, 103.5), (100.5, 99), (100.5, 107), (87, 113.5)], deep)
+    # Ivory tier pips on top header bevel
+    for pi in range(tier_idx):
+        px = 36 + pi * 9
+        d.fill([(px, 24.5), (px + 5.5, 24.5), (px + 5.5, 28.5), (px, 28.5)], ivory)
     d.shape([(34, 46), (78, 46), (78, 98), (34, 98)], well, joint=2.2)
 
     for idx in range(4):
         bar_num = 4 - idx
         by = 50 + idx * 11.5
         if bar_num <= bars:
-            d.fill([(38, by), (74, by), (74, by + 8.5), (38, by + 8.5)], ember)
-            d.fill([(38, by), (74, by), (74, by + 2.2), (38, by + 2.2)], ember_hi)
-            d.fill([(67, by + 2.2), (74, by + 2.2), (74, by + 8.5), (67, by + 8.5)], ember_lo)
+            bar_fill = tier_grad if is_primal else ember
+            d.fill([(38, by), (74, by), (74, by + 8.5), (38, by + 8.5)], bar_fill)
+            if not is_primal:
+                d.fill([(38, by), (74, by), (74, by + 2.2), (38, by + 2.2)], ember_hi)
+                d.fill([(67, by + 2.2), (74, by + 2.2), (74, by + 8.5), (67, by + 8.5)], ember_lo)
             d.stroke([(40, by + 1.5), (50, by + 1.5)], ivory, 1.3)
         else:
             d.fill([(38, by), (74, by), (74, by + 8.5), (38, by + 8.5)], cas_lo)
@@ -739,7 +793,13 @@ def portable_energy_cell_svg(composition_cls, spots_fn, bars: int = 0, *, auto_o
     d.fill([(89, 52), (96, 50), (96, 58), (89, 60)], green if auto_on else led_off)
     if auto_on:
         d.stroke([(90.5, 53.5), (94.5, 52.2)], '#c8ffe0', 1.3)
-    d.shape([(89, 68), (97, 66), (97, 86), (89, 88)], cu_grad, joint=1.6)
+    # Right side Ember core plate (always visible even at 0 charge so S5 Ember crystal identity holds in all states!)
+    d.shape([(89, 64), (97, 62), (97, 78), (89, 80)], ember, joint=1.6)
+    if is_primal:
+        # Static Violet Matrix Crystal plate below Ember plate on Primal tier (S5 recipe rule)
+        d.shape([(89, 82), (97, 80), (97, 94), (89, 96)], violet, joint=1.6)
+    else:
+        d.shape([(89, 82), (97, 80), (97, 94), (89, 96)], cu_grad, joint=1.6)
     return d.svg()
 
 
@@ -930,3 +990,119 @@ def wireless_terminal_svg() -> str:
         f'<rect x="70" y="30" width="30" height="5" rx="1.5" fill="url(#wt-steel)" stroke="{INK}" stroke-width="1.8"/>',
         f'<line x1="73" y1="32" x2="96" y2="32" stroke="{steel_hi}" stroke-width="1.3" stroke-linecap="round"/>',
     ])
+
+
+# ---------------------------------------------------------------------------
+# Research Data Disk (Ice hue) & Reusable Chemical Catalysts (Violet hue)
+# ---------------------------------------------------------------------------
+def research_disk_svg() -> str:
+    """Style-B archival optical Research Data Disk wearing exact Ice Matrix Crystal hue (#d7d1bc)."""
+    ice = hex_color(RGB['ice'])
+    ice_hi = hex_color(lighten(RGB['ice'], 0.36))
+    ice_lo = hex_color(scale(RGB['ice'], 0.66))
+    ice_dp = hex_color(scale(RGB['ice'], 0.30))
+    steel_hi, steel, steel_sh, steel_dp = hex_color(TRIM), hex_color(STEEL), hex_color(STEEL_SHADE), hex_color(STEEL_DEEP)
+    cas_hi, cas, cas_lo, well = hex_color(HIGHLIGHT), hex_color(BASE), hex_color(SHADE), hex_color(WELL)
+    cu_hi, cu, cu_lo = hex_color(COPPER_LIGHT), hex_color(COPPER), hex_color(COPPER_DARK)
+    outer = ((18, 16), (94, 16), (110, 32), (110, 108), (102, 114), (26, 114), (18, 108))
+    return _svg([
+        '<defs>'
+        f'<linearGradient id="rd-body" x1="18" y1="16" x2="110" y2="114" gradientUnits="userSpaceOnUse">'
+        f'<stop offset="0" stop-color="{cas_hi}"/><stop offset="0.55" stop-color="{cas}"/><stop offset="1" stop-color="{cas_lo}"/></linearGradient>'
+        f'<linearGradient id="rd-shutter" x1="34" y1="16" x2="88" y2="42" gradientUnits="userSpaceOnUse">'
+        f'<stop offset="0" stop-color="{steel_hi}"/><stop offset="0.5" stop-color="{steel}"/><stop offset="1" stop-color="{steel_dp}"/></linearGradient>'
+        '</defs>',
+        f'<polygon points="{_pts(outer)}" fill="{INK}" stroke="{INK}" stroke-width="8.6" stroke-linejoin="round"/>',
+        f'<polygon points="{_pts(outer)}" fill="url(#rd-body)" stroke="{INK}" stroke-width="2.4" stroke-linejoin="round"/>',
+        f'<polyline points="{_pts(((22, 105), (22, 20), (92, 20)))}" fill="none" stroke="{steel_hi}" stroke-width="2.2" stroke-linecap="round" stroke-opacity="0.72"/>',
+        # Top sliding metal shutter & data slot
+        f'<rect x="34" y="16" width="52" height="24" rx="2" fill="url(#rd-shutter)" stroke="{INK}" stroke-width="2.2"/>',
+        f'<rect x="64" y="20" width="14" height="16" rx="1.5" fill="{well}" stroke="{INK}" stroke-width="1.8"/>',
+        f'<rect x="39" y="21" width="18" height="5" rx="1" fill="{ice}"/>',
+        # Central recessed optical platter window with exact Ice crystal inlay ring & spindle
+        f'<circle cx="64" cy="74" r="30" fill="{well}" stroke="{INK}" stroke-width="2.6"/>',
+        f'<circle cx="64" cy="74" r="24" fill="{ice_dp}" stroke="{ice_lo}" stroke-width="2.0"/>',
+        f'<circle cx="64" cy="74" r="19" fill="{ice}"/>',
+        f'<path d="M 48,66 A 18,18 0 0 1 76,60 L 70,67 A 10,10 0 0 0 55,70 Z" fill="{ice_hi}"/>',
+        f'<circle cx="64" cy="74" r="10.5" fill="{steel}" stroke="{INK}" stroke-width="2.0"/>',
+        f'<circle cx="64" cy="74" r="4.5" fill="{well}" stroke="{INK}" stroke-width="1.6"/>',
+        # Bottom Ice status plate & copper edge contacts
+        f'<rect x="26" y="102" width="22" height="8" rx="1.5" fill="{ice}" stroke="{INK}" stroke-width="1.6"/>',
+        f'<rect x="54" y="103" width="12" height="8" rx="1.2" fill="{cu_hi}" stroke="{INK}" stroke-width="1.5"/>',
+        f'<rect x="70" y="103" width="12" height="8" rx="1.2" fill="{cu}" stroke="{INK}" stroke-width="1.5"/>',
+        f'<rect x="86" y="103" width="12" height="8" rx="1.2" fill="{cu_lo}" stroke="{INK}" stroke-width="1.5"/>',
+    ])
+
+
+def catalyst_mesh_svg(kind: str) -> str:
+    """Style-B reusable Chemical Reactor catalyst cartridge wearing exact Violet Matrix Crystal hue (#b381e8)."""
+    violet = hex_color(RGB['violet'])
+    violet_hi = hex_color(lighten(RGB['violet'], 0.42))
+    violet_lo = hex_color(scale(RGB['violet'], 0.62))
+    steel_hi, steel, steel_sh, steel_dp = hex_color(TRIM), hex_color(STEEL), hex_color(STEEL_SHADE), hex_color(STEEL_DEEP)
+    cas_hi, cas, cas_lo, well = hex_color(HIGHLIGHT), hex_color(BASE), hex_color(SHADE), hex_color(WELL)
+    cu_hi, cu, cu_lo = hex_color(COPPER_LIGHT), hex_color(COPPER), hex_color(COPPER_DARK)
+    ivory = hex_color(IVORY)
+
+    if kind == 'platinum_catalyst':
+        # Octagonal precision platinum-white woven catalytic gauze mesh with Violet reaction core
+        outer = ((36, 14), (92, 14), (114, 36), (114, 92), (92, 114), (36, 114), (14, 92), (14, 36))
+        inner = ((41, 24), (87, 24), (104, 41), (104, 87), (87, 104), (41, 104), (24, 87), (24, 41))
+        parts = [
+            '<defs>'
+            f'<linearGradient id="pc-fr" x1="14" y1="14" x2="114" y2="114" gradientUnits="userSpaceOnUse">'
+            f'<stop offset="0" stop-color="{steel_hi}"/><stop offset="0.45" stop-color="{steel}"/><stop offset="1" stop-color="{steel_dp}"/></linearGradient>'
+            '</defs>',
+            f'<polygon points="{_pts(outer)}" fill="{INK}" stroke="{INK}" stroke-width="8.8" stroke-linejoin="round"/>',
+            f'<polygon points="{_pts(outer)}" fill="url(#pc-fr)" stroke="{INK}" stroke-width="2.4" stroke-linejoin="round"/>',
+            f'<polyline points="{_pts(((20, 88), (20, 38), (38, 20), (88, 20)))}" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-opacity="0.78"/>',
+            f'<polygon points="{_pts(inner)}" fill="{well}" stroke="{INK}" stroke-width="2.6" stroke-linejoin="round"/>',
+        ]
+        # Bright platinum-ivory woven diagonal catalytic gauze lines
+        for d in range(-42, 43, 14):
+            parts.append(f'<line x1="{max(28, 64 + d - 34)}" y1="{max(28, 64 - d - 34)}" x2="{min(100, 64 + d + 34)}" y2="{min(100, 64 - d + 34)}" stroke="{ivory}" stroke-width="3.2" stroke-linecap="round"/>')
+            parts.append(f'<line x1="{max(28, 64 + d - 34)}" y1="{min(100, 64 + d + 34)}" x2="{min(100, 64 + d + 34)}" y2="{max(28, 64 + d - 34)}" stroke="{steel_hi}" stroke-width="2.6" stroke-linecap="round"/>')
+        # Central faceted Violet Matrix Crystal ring & diamond plate (exact RGB['violet'])
+        parts.extend([
+            f'<polygon points="{_pts(inner)}" fill="none" stroke="{INK}" stroke-width="3.2" stroke-linejoin="round"/>',
+            f'<polygon points="64,43 85,64 64,85 43,64" fill="{violet}" stroke="{INK}" stroke-width="2.8" stroke-linejoin="round"/>',
+            f'<polygon points="64,47 74,57 64,62 54,57" fill="{violet_hi}"/>',
+            f'<polygon points="64,73 74,69 64,81 54,69" fill="{violet_lo}"/>',
+            f'<rect x="55" y="57" width="18" height="14" rx="2" fill="{violet}"/>',
+            # Corner bolts
+            f'<circle cx="40" cy="20" r="3" fill="{cas}" stroke="{INK}" stroke-width="1.4"/>',
+            f'<circle cx="88" cy="20" r="3" fill="{cas}" stroke="{INK}" stroke-width="1.4"/>',
+            f'<circle cx="40" cy="108" r="3" fill="{cas}" stroke="{INK}" stroke-width="1.4"/>',
+            f'<circle cx="88" cy="108" r="3" fill="{cas}" stroke="{INK}" stroke-width="1.4"/>',
+        ])
+        return _svg(parts)
+
+    if kind == 'nickel_catalyst':
+        # Chamfered hexagonal industrial nickel-steel honeycomb catalyst plate with Violet bars
+        outer = ((64, 12), (110, 38), (110, 90), (64, 116), (18, 90), (18, 38))
+        inner = ((64, 24), (99, 44), (99, 84), (64, 104), (29, 84), (29, 44))
+        parts = [
+            '<defs>'
+            f'<linearGradient id="nc-fr" x1="18" y1="12" x2="110" y2="116" gradientUnits="userSpaceOnUse">'
+            f'<stop offset="0" stop-color="{cas_hi}"/><stop offset="0.5" stop-color="{cas}"/><stop offset="1" stop-color="{cas_lo}"/></linearGradient>'
+            '</defs>',
+            f'<polygon points="{_pts(outer)}" fill="{INK}" stroke="{INK}" stroke-width="8.8" stroke-linejoin="round"/>',
+            f'<polygon points="{_pts(outer)}" fill="url(#nc-fr)" stroke="{INK}" stroke-width="2.4" stroke-linejoin="round"/>',
+            f'<polyline points="{_pts(((22, 86), (22, 40), (64, 16), (105, 40)))}" fill="none" stroke="{steel_hi}" stroke-width="2.2" stroke-linecap="round" stroke-opacity="0.72"/>',
+            f'<polygon points="{_pts(inner)}" fill="{steel_sh}" stroke="{INK}" stroke-width="2.6" stroke-linejoin="round"/>',
+        ]
+        # Perforated honeycomb catalyst cells
+        for cx, cy in ((64, 42), (46, 53), (82, 53), (46, 75), (82, 75), (64, 86)):
+            parts.append(f'<circle cx="{cx}" cy="{cy}" r="7.5" fill="{well}" stroke="{steel_hi}" stroke-width="1.8"/>')
+            parts.append(f'<circle cx="{cx}" cy="{cy}" r="3.6" fill="{cu}"/>')
+        # Central Violet reaction core & top/bottom Violet alignment strips (exact RGB['violet'])
+        parts.extend([
+            f'<polygon points="64,49 78,57 78,71 64,79 50,71 50,57" fill="{violet}" stroke="{INK}" stroke-width="2.6" stroke-linejoin="round"/>',
+            f'<polygon points="64,52 75,58 64,63 53,58" fill="{violet_hi}"/>',
+            f'<rect x="54" y="60" width="20" height="10" rx="1.5" fill="{violet}"/>',
+            f'<rect x="54" y="18" width="20" height="6" rx="1.5" fill="{violet}" stroke="{INK}" stroke-width="1.4"/>',
+            f'<rect x="54" y="104" width="20" height="6" rx="1.5" fill="{violet}" stroke="{INK}" stroke-width="1.4"/>',
+        ])
+        return _svg(parts)
+
+    raise ValueError(f'Unknown catalyst kind: {kind}')

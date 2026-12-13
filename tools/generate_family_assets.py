@@ -786,7 +786,8 @@ def generate(check, cable_look=None, cable_anim=None):
                                          'industrial_decomposer_controller*.png', 'industrial_decomposer_controller*.png.mcmeta',
                                          'industrial_synthesizer_controller*.png', 'industrial_synthesizer_controller*.png.mcmeta',
                                          'energy_matrix_reactor_controller*.png', 'energy_matrix_reactor_controller*.png.mcmeta',
-                                         'matter_cable_glow.png.mcmeta', 'reinforced_matter_cable_glow.png.mcmeta', 'resonant_matter_cable_glow.png.mcmeta'])
+                                         'matter_cable_glow.png.mcmeta', 'reinforced_matter_cable_glow.png.mcmeta',
+                                         'resonant_matter_cable_glow.png.mcmeta', 'primal_matter_cable_glow.png.mcmeta'])
     print(('Verified' if check else 'Generated') + f' {out.count} family files;'
           f' {len(result.models)} block models passed the geometry checks in {len(result.compositions)} compositions.')
 

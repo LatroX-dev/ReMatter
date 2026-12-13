@@ -87,10 +87,17 @@ public final class SpatialAnchorBlock extends Block implements EntityBlock {
     }
 
     @Override protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean moved) {
-        ChunkAnchorManager.release(level, pos);
+        if (!level.getBlockState(pos).is(this)) {
+            ChunkAnchorManager.release(level, pos);
+        }
         super.affectNeighborsAfterRemoval(state, level, pos, moved);
         ChunkRevisions.touchLoaded(level, pos);
         MatterCableBlock.refreshLoadedAround(level, pos);
+    }
+
+    @Override public ItemStack getCloneItemStack(net.minecraft.world.level.LevelReader level, BlockPos pos, BlockState state,
+                                                 boolean includeData, Player player) {
+        return includeData ? ItemStack.EMPTY : new ItemStack(this);
     }
 
     @Override protected java.util.List<ItemStack> getDrops(BlockState state, net.minecraft.world.level.storage.loot.LootParams.Builder builder) {

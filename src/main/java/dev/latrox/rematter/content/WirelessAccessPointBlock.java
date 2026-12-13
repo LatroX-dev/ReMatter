@@ -73,8 +73,16 @@ public final class WirelessAccessPointBlock extends Block implements EntityBlock
     }
 
     @Override protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean moved) {
-        ChunkAnchorManager.release(level, pos);
+        if (!level.getBlockState(pos).is(this)) {
+            ChunkAnchorManager.release(level, pos);
+        }
         super.affectNeighborsAfterRemoval(state, level, pos, moved);
+    }
+
+    @Override public ItemStack getCloneItemStack(net.minecraft.world.level.LevelReader level, BlockPos pos, BlockState state,
+                                                 boolean includeData, Player player) {
+        // Never allow creative data-pick to clone foreign owner, upgrade, or security NBT.
+        return includeData ? ItemStack.EMPTY : new ItemStack(this);
     }
 
     @Override public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {

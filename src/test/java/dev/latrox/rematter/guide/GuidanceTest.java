@@ -39,10 +39,11 @@ class GuidanceTest {
         for (String item : ItemGuidance.items()) {
             var spec = ItemGuidance.forItem(item).orElseThrow(); assertTrue(english.has(spec.role().key()), spec.role().key());
             spec.hints().forEach(hint -> assertTrue(english.has(hint.key()), hint.key()));
+            spec.shiftDetails().forEach(detail -> assertTrue(english.has(detail.key()), detail.key()));
         }
     }
     @Test void cableTooltipsMatchActualRatesAndModuleRecipesUseTheirFunctionCrystal() throws Exception {
-        var ids = new String[]{"matter_cable", "reinforced_matter_cable", "resonant_matter_cable"};
+        var ids = new String[]{"matter_cable", "reinforced_matter_cable", "resonant_matter_cable", "primal_matter_cable"};
         for (int i = 0; i < ids.length; i++) {
             var hint = ItemGuidance.forItem("rematter:" + ids[i]).orElseThrow().hints().getFirst();
             assertEquals(java.util.List.of(MatterCableBlock.Tier.values()[i].matterRate(), MatterCableBlock.Tier.values()[i].energyRate()), hint.arguments());

@@ -30,6 +30,7 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
 public final class PressurizedCanisterData {
     public static final int SCHEMA = 1;
     public static final int CAPACITY = 16_000;
+    public static final int MAX_CAPACITY = 1_024_000;
     private static final Identifier EMPTY_FLUID_ID = Identifier.withDefaultNamespace("empty");
 
     public static final Codec<PressurizedCanisterData> CODEC =
@@ -71,7 +72,7 @@ public final class PressurizedCanisterData {
         record Empty() implements State {}
         record Matter(SubstanceKey key, int amount) implements State {
             public Matter {
-                if (!validMatter(key) || amount <= 0 || amount > CAPACITY) {
+                if (!validMatter(key) || amount <= 0 || amount > MAX_CAPACITY) {
                     throw new IllegalArgumentException("Invalid canister matter state");
                 }
             }
@@ -79,7 +80,7 @@ public final class PressurizedCanisterData {
         record Fluid(Identifier fluidId, int amount) implements State {
             public Fluid {
                 Objects.requireNonNull(fluidId);
-                if (fluidId.equals(EMPTY_FLUID_ID) || amount <= 0 || amount > CAPACITY) {
+                if (fluidId.equals(EMPTY_FLUID_ID) || amount <= 0 || amount > MAX_CAPACITY) {
                     throw new IllegalArgumentException("Invalid canister fluid state");
                 }
             }
@@ -89,22 +90,27 @@ public final class PressurizedCanisterData {
 
     public static State read(ItemStack stack) {
         var data = stack.get(TYPE.get());
-        return data == null ? new State.Empty() : data.decode();
+        return data == null ? new State.Empty() : data.decode(PressurizedCanisterItem.capacity(stack));
     }
 
     public static State read(ItemResource resource) {
         var data = resource.get(TYPE.get());
-        return data == null ? new State.Empty() : data.decode();
+        return data == null ? new State.Empty() : data.decode(PressurizedCanisterItem.capacity(resource));
     }
 
     public State decode() {
+        return decode(MAX_CAPACITY);
+    }
+
+    public State decode(int maxCapacity) {
         try {
             if (!(raw.get("schema") instanceof IntTag) || raw.getIntOr("schema", -1) != SCHEMA) {
                 return new State.Locked();
             }
             if (!(raw.get("amount") instanceof IntTag)) return new State.Locked();
             int amount = raw.getIntOr("amount", -1);
-            if (amount <= 0 || amount > CAPACITY) return new State.Locked();
+            int limit = Math.clamp(maxCapacity, 1, MAX_CAPACITY);
+            if (amount <= 0 || amount > limit) return new State.Locked();
             String mode = raw.getString("mode").orElse("");
             return switch (mode) {
                 case "matter" -> {

@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "item": "rematter:photovoltaic_generator",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 2248
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 5500
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 8039
+    }
+  ],
+  "decomposition_energy": 78000,
+  "synthesis_energy": 156000,
+  "ticks": 136
+}

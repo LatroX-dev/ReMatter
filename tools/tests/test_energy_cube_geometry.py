@@ -216,7 +216,7 @@ class EnergyTierProvenanceTests(unittest.TestCase):
         self.recipes = [('recipe/energy_cube.json', [(['rematter:matter_cable'], 1)], ['rematter:energy_cube'], False)]
         self.band = self.stripe
         self.table = ('<!-- check:energy-cable-tiers -->\n| Energy Cube | Cable ingredient | Hex |\n'
-                      '| --- | --- | --- |\n| `energy_cube` | `matter_cable` | `#dc894f` |')
+                      f'| --- | --- | --- |\n| `energy_cube` | `matter_cable` | `{style.rgb_hex(self.stripe)}` |')
 
     def findings(self):
         tree = SimpleNamespace(items={'energy_cube': {}}, blockstates={},

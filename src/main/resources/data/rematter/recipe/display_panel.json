@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GGG",
+    "SRS",
+    "PCP"
+  ],
+  "key": {
+    "G": "minecraft:glass_pane",
+    "S": "rematter:silith",
+    "R": "rematter:rhedon",
+    "P": "minecraft:copper_ingot",
+    "C": "rematter:control_circuit"
+  },
+  "result": {
+    "id": "rematter:display_panel",
+    "count": 2
+  }
+}

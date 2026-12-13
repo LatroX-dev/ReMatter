@@ -102,7 +102,7 @@ public final class ShippedChemistry {
                     if (disabled) sources.remove(id);
                     else sources.put(id, ChemistryDocuments.environmentSource(id, json));
                 }
-                case "crystal_fuel", "material_research" -> { /* Validated by their own closed catalogues. */ }
+                case "crystal_fuel", "material_research", "energy_reactor_fuel", "primal_condensation" -> { /* Validated by their own closed catalogues. */ }
                 default -> throw new IllegalStateException("Unexpected chemistry directory: " + document.getKey());
             }
         }

@@ -34,6 +34,10 @@
       "phase": "solid"
     },
     {
+      "substance": "rematter:enderion",
+      "phase": "solid"
+    },
+    {
       "substance": "rematter:gold",
       "phase": "solid"
     },

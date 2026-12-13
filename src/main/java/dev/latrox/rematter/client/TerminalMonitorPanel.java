@@ -19,23 +19,27 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.function.Consumer;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Network Stock & Automation Monitor panel for wired and wireless Matter Terminals.
- * Displays live cell/worker/emitter telemetry, rolling substance net rates (u/min),
- * machine target caps, Matter Level Emitter thresholds, and Void Cell overflow coverage.
+ * Network Stock, Energy & Automation Monitor panel for wired and wireless Matter Terminals.
+ * Displays live cell/worker/emitter/power telemetry, rolling substance net rates (u/min),
+ * machine target caps, Matter Level Emitter thresholds, Void Cell overflow coverage,
+ * and stalled-machine diagnostics with click-to-highlight world beacons.
  */
 final class TerminalMonitorPanel {
-    private static final int VISIBLE_ROWS = 6;
+    private static final int VISIBLE_ROWS = 5;
 
     // Adjacent windows overlap by enough rows to display a full viewport at every offset.
     private static final int WINDOW_STRIDE = TerminalMonitorPayload.MAX_ROWS - VISIBLE_ROWS + 1;
@@ -80,18 +84,22 @@ final class TerminalMonitorPanel {
         filterButtons.clear();
         rowWidgets.clear();
 
-        int btnW = (width - 8) / 3;
+        int count = Filter.values().length;
+        int gap = 3;
+        int btnW = (width - gap * (count - 1)) / count;
         Filter[] values = Filter.values();
-        String[] keys = {"filter_all", "filter_rates", "filter_rules"};
-        String[] hintKeys = {"filter_all_hint", "filter_rates_hint", "filter_rules_hint"};
+        String[] keys = {"filter_all", "filter_rates", "filter_rules", "filter_stalled"};
+        String[] hintKeys = {"filter_all_hint", "filter_rates_hint", "filter_rules_hint", "filter_stalled_hint"};
         for (int i = 0; i < values.length; i++) {
             Filter target = values[i];
+            int bx = left + i * (btnW + gap);
+            int bw = (i == count - 1) ? (left + width - bx) : btnW;
             DarkButton btn = DarkButton.create(
                     tr(keys[i]),
                     tr(hintKeys[i]),
-                    left + i * (btnW + 4),
-                    top + 42,
-                    btnW,
+                    bx,
+                    top + 52,
+                    bw,
                     16,
                     b -> {
                         activeFilter = target;
@@ -104,7 +112,7 @@ final class TerminalMonitorPanel {
             filterButtons.add(btn);
         }
 
-        int listTop = top + 62;
+        int listTop = top + 72;
         int rowW = width - 8;
         for (int i = 0; i < VISIBLE_ROWS; i++) {
             RowWidget row = new RowWidget(left, listTop + i * 20, rowW);
@@ -200,7 +208,7 @@ final class TerminalMonitorPanel {
 
     void drawBackground(GuiGraphicsExtractor g) {
         if (!visible) return;
-        ScreenChrome.inset(g, left, top, width, 38);
+        ScreenChrome.inset(g, left, top, width, 48);
     }
 
     void extractRenderState(GuiGraphicsExtractor g) {
@@ -219,26 +227,42 @@ final class TerminalMonitorPanel {
                 Quantities.compact(d.capacity()),
                 d.finiteCells(),
                 d.voidCells()).getString();
-        ScreenChrome.text(g, font, storageSummary, relX + 4, relY + 5, width - 8, TEXT);
+        ScreenChrome.text(g, font, storageSummary, relX + 4, relY + 4, width - 8, TEXT);
 
-        String activitySummary = tr(
-                "summary_activity",
-                d.activeWorkers(),
-                d.totalWorkers(),
-                d.activeEmitters(),
-                d.totalEmitters(),
-                d.nodes()).getString();
-        ScreenChrome.text(g, font, activitySummary, relX + 4, relY + 17, width - 8, MUTED);
+        String activitySummary = d.stalledWorkers() > 0
+                ? tr("summary_activity_stalled", d.activeWorkers(), d.totalWorkers(), d.stalledWorkers(), d.activeEmitters(), d.totalEmitters()).getString()
+                : tr("summary_activity", d.activeWorkers(), d.totalWorkers(), d.activeEmitters(), d.totalEmitters(), d.nodes()).getString();
+        ScreenChrome.text(g, font, activitySummary, relX + 4, relY + 15, width - 8, d.stalledWorkers() > 0 ? AMBER : MUTED);
 
-        int barW = width - 8;
-        int fill = d.capacity() > 0 ? (int) Math.clamp((long) barW * d.used() / d.capacity(), 0, barW) : 0;
-        g.fill(relX + 4, relY + 30, relX + 4 + barW, relY + 33, HIGHLIGHT);
-        if (fill > 0) {
-            g.fill(relX + 4, relY + 30, relX + 4 + fill, relY + 33, machineAccent(MachineKind.TERMINAL));
+        long netFlow = d.energyGeneratedPerTick() - d.energyConsumedPerTick();
+        String powerSummary = d.energyCapacity() > 0
+                ? tr("summary_power_full",
+                        Quantities.compact(d.energyGeneratedPerTick()),
+                        Quantities.compact(d.energyConsumedPerTick()),
+                        Quantities.compact(d.energyStored()),
+                        Quantities.compact(d.energyCapacity())).getString()
+                : tr("summary_power_rate",
+                        Quantities.compact(d.energyGeneratedPerTick()),
+                        Quantities.compact(d.energyConsumedPerTick())).getString();
+        int powerColor = netFlow > 0 ? ACCENT_BRIGHT : (netFlow < 0 ? WARNING : MUTED);
+        ScreenChrome.text(g, font, powerSummary, relX + 4, relY + 26, width - 8, powerColor);
+
+        int barW = (width - 12) / 2;
+        int matFill = d.capacity() > 0 ? (int) Math.clamp((long) barW * d.used() / d.capacity(), 0, barW) : 0;
+        g.fill(relX + 4, relY + 39, relX + 4 + barW, relY + 43, HIGHLIGHT);
+        if (matFill > 0) {
+            g.fill(relX + 4, relY + 39, relX + 4 + matFill, relY + 43, machineAccent(MachineKind.TERMINAL));
+        }
+
+        int pwrX = relX + 8 + barW;
+        int pwrFill = d.energyCapacity() > 0 ? (int) Math.clamp((long) barW * d.energyStored() / d.energyCapacity(), 0, barW) : 0;
+        g.fill(pwrX, relY + 39, pwrX + barW, relY + 43, HIGHLIGHT);
+        if (pwrFill > 0) {
+            g.fill(pwrX, relY + 39, pwrX + pwrFill, relY + 43, EMBER);
         }
 
         if (d.containerId() == menu.containerId && d.filter() == activeFilter && d.totalRows() == 0) {
-            ScreenChrome.text(g, font, tr("empty").getString(), relX + 4, relY + 72, width - 14, MUTED);
+            ScreenChrome.text(g, font, tr(activeFilter == Filter.STALLED ? "empty_stalled" : "empty").getString(), relX + 4, relY + 82, width - 14, MUTED);
         }
     }
 
@@ -257,13 +281,28 @@ final class TerminalMonitorPanel {
         RowWidget(int x, int y, int w) {
             super(Button.builder(Component.empty(), b -> {
                 var row = (RowWidget) b;
-                if (row.entry != null) {
-                    SubstanceKey key = parseKey(row.entry.substanceId(), row.entry.phase());
-                    if (key != null) {
-                        SubstanceDetails.open(
-                                new SubstanceDetails.Hover(key, Math.max(0L, row.entry.current())),
-                                machineAccent(MachineKind.TERMINAL));
-                    }
+                if (row.entry == null) return;
+                if (row.entry.kind() == RowKind.STALLED && !row.entry.dimension().isEmpty()) {
+                    try {
+                        Identifier dim = Identifier.parse(row.entry.dimension());
+                        BlockPos pos = BlockPos.of(row.entry.packedPos());
+                        ClientStructureHints.highlightBlock(dim, pos);
+                        var mc = Minecraft.getInstance();
+                        if (mc.player != null) {
+                            boolean sameDim = mc.level != null && mc.level.dimension().identifier().equals(dim);
+                            Component label = row.rowTitle(row.entry);
+                            mc.player.sendOverlayMessage(sameDim
+                                    ? tr("highlighted", label, pos.getX(), pos.getY(), pos.getZ())
+                                    : tr("highlighted_other_dim", label, dim.toString(), pos.getX(), pos.getY(), pos.getZ()));
+                        }
+                    } catch (IllegalArgumentException ignored) {}
+                    return;
+                }
+                SubstanceKey key = parseKey(row.entry.substanceId(), row.entry.phase());
+                if (key != null) {
+                    SubstanceDetails.open(
+                            new SubstanceDetails.Hover(key, Math.max(0L, row.entry.current())),
+                            machineAccent(MachineKind.TERMINAL));
                 }
             }).bounds(x, y, w, 18));
         }
@@ -289,6 +328,7 @@ final class TerminalMonitorPanel {
                     case TARGET_CAP -> UiIcon.MACHINE;
                     case LEVEL_EMITTER -> UiIcon.INFO;
                     case VOID_OVERFLOW -> UiIcon.STOCK;
+                    case STALLED -> UiIcon.STATUS_WAITING;
                 };
                 ScreenChrome.icon(g, fallback, getX() + 1, getY() + 1, rowBadgeColor(entry));
             }
@@ -302,6 +342,15 @@ final class TerminalMonitorPanel {
         }
 
         private Component rowTitle(MonitorRow r) {
+            if (r.kind() == RowKind.STALLED) {
+                int sep = r.contextId().indexOf('|');
+                if (sep >= 0 && sep + 1 < r.contextId().length()) {
+                    return Component.literal(r.contextId().substring(sep + 1));
+                }
+                return r.contextId().isEmpty()
+                        ? tr("stalled_machine")
+                        : Component.translatable("block.rematter." + r.contextId());
+            }
             if (!r.substanceId().isEmpty()) {
                 return SubstanceNames.substance(r.substanceId(), r.phase(), r.known());
             }
@@ -320,6 +369,7 @@ final class TerminalMonitorPanel {
                 case TARGET_CAP -> Quantities.compact(r.current()) + " / " + Quantities.compact(r.limit());
                 case LEVEL_EMITTER -> tr(r.active() ? "badge_emitting" : "badge_idle").getString();
                 case VOID_OVERFLOW -> tr("badge_void", r.limit()).getString();
+                case STALLED -> StatusText.of(r.substanceId(), 0, 0).getString();
             };
         }
 
@@ -329,6 +379,7 @@ final class TerminalMonitorPanel {
                 case TARGET_CAP -> r.active() ? ACCENT : AMBER;
                 case LEVEL_EMITTER -> r.active() ? ACCENT : MUTED;
                 case VOID_OVERFLOW -> VIOLET;
+                case STALLED -> AMBER;
             };
         }
 
@@ -358,6 +409,14 @@ final class TerminalMonitorPanel {
                 case VOID_OVERFLOW -> lines.add(tr(
                         r.substanceId().isEmpty() ? "tip_void_all" : "tip_void_filtered",
                         r.limit()));
+                case STALLED -> {
+                    lines.add(StatusText.of(r.substanceId(), 0, 0));
+                    if (!r.dimension().isEmpty()) {
+                        var pos = BlockPos.of(r.packedPos());
+                        lines.add(tr("tip_stalled_location", r.dimension(), pos.getX(), pos.getY(), pos.getZ()));
+                        lines.add(tr("tip_stalled_highlight"));
+                    }
+                }
             }
             return SubstanceDetails.joined(lines);
         }

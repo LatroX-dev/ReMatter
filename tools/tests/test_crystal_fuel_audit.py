@@ -29,7 +29,7 @@ class CrystalFuelAuditToolTest(unittest.TestCase):
                 "schema_version": 1,
                 "item": "rematter:matrix_crystal",
                 "count": 1,
-                "energy": 1_000_001,
+                "energy": 2_000_001,
                 "enabled": True,
             }))
             with self.assertRaisesRegex(ValueError, "audited ceiling"):

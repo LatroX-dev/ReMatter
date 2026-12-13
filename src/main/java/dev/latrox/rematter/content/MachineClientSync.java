@@ -26,10 +26,10 @@ final class MachineClientSync {
     private int manualStage = -1;
     private boolean manualMixing;
     private MachineSoundLevel clientSoundLevel = MachineSoundLevel.HIGH;
-    private int clientMatrixFill, clientPrimalStability, clientReactorFlux;
-    private boolean clientReactorCooled;
-    private int publishedMatrixFill = -1, publishedPrimalStability = -1, publishedReactorFlux = -1;
-    private boolean publishedReactorCooled;
+    private int clientMatrixFill, clientPrimalStability, clientReactorFlux, clientPassivePermille, clientResonanceUpgrades;
+    private boolean clientReactorCooled, clientResonanceVoid;
+    private int publishedMatrixFill = -1, publishedPrimalStability = -1, publishedReactorFlux = -1, publishedPassivePermille = -1, publishedResonanceUpgrades = -1;
+    private boolean publishedReactorCooled, publishedResonanceVoid;
 
     boolean loadingItemVisuals() { return loadingItemVisuals; }
     void setLoadingItemVisuals(boolean value) { loadingItemVisuals = value; }
@@ -45,6 +45,15 @@ final class MachineClientSync {
     }
     boolean visualReactorCooled(@Nullable Level level, boolean serverCooled) {
         return level != null && level.isClientSide() ? clientReactorCooled : serverCooled;
+    }
+    int visualPassivePermille(@Nullable Level level, int serverPermille) {
+        return level != null && level.isClientSide() ? clientPassivePermille : serverPermille;
+    }
+    boolean visualResonanceVoid(@Nullable Level level, boolean serverVoid) {
+        return level != null && level.isClientSide() ? clientResonanceVoid : serverVoid;
+    }
+    int visualResonanceUpgrades(@Nullable Level level, int serverUpgrades) {
+        return level != null && level.isClientSide() ? clientResonanceUpgrades : serverUpgrades;
     }
     MachineSoundLevel soundLevel(@Nullable Level level, MachineSoundLevel serverLevel) {
         return level != null && level.isClientSide() ? clientSoundLevel : serverLevel;
@@ -94,6 +103,13 @@ final class MachineClientSync {
             tag.putInt("reactor_flux", machine.extensions().reactorFlux());
             tag.putBoolean("reactor_cooled", machine.extensions().reactorCooled());
         }
+        if (kind.passiveGenerator()) {
+            tag.putInt("passive_permille", machine.extensions().passiveOutputPermille());
+            if (kind == MachineKind.RESONANCE_GENERATOR) {
+                tag.putBoolean("resonance_void", machine.extensions().passiveResonanceVoid());
+                tag.putInt("resonance_upgrades", machine.efficiencyUpgradeCount());
+            }
+        }
         structure.write(tag);
     }
 
@@ -134,6 +150,13 @@ final class MachineClientSync {
             clientReactorFlux = Math.clamp(input.getIntOr("reactor_flux", clientReactorFlux), 0, EnergyReactorRecipes.MAX_FLUX);
             clientReactorCooled = input.getBooleanOr("reactor_cooled", clientReactorCooled);
         }
+        if (kind.passiveGenerator()) {
+            clientPassivePermille = Math.clamp(input.getIntOr("passive_permille", clientPassivePermille), 0, 1_000);
+            if (kind == MachineKind.RESONANCE_GENERATOR) {
+                clientResonanceVoid = input.getBooleanOr("resonance_void", clientResonanceVoid);
+                clientResonanceUpgrades = Math.clamp(input.getIntOr("resonance_upgrades", clientResonanceUpgrades), 0, MachineEnergyPolicy.MAX_UPGRADES);
+            }
+        }
         structure.read(input);
     }
 
@@ -153,6 +176,9 @@ final class MachineClientSync {
         };
         if (!machine.isRemoved() && state.getValue(MachineBlock.ACTIVE) != shownActive) {
             level.setBlock(machine.getBlockPos(), state.setValue(MachineBlock.ACTIVE, shownActive), Block.UPDATE_CLIENTS);
+            if (kind.passiveGenerator()) {
+                PassiveGeneratorPartBlock.syncParts(level, machine.getBlockPos(), kind, state.getValue(MachineBlock.FACING), shownActive);
+            }
         }
         if (PreparationTier.isPreparation(kind)
                 && (publishedPreparationStage != work.preparationStage || publishedPreparationMixing != work.preparationMixing)) {
@@ -191,6 +217,18 @@ final class MachineClientSync {
                 publishedReactorCooled = cooled;
                 machine.sendClientUpdateNow();
                 level.updateNeighbourForOutputSignal(machine.getBlockPos(), state.getBlock());
+            }
+        }
+        if (kind.passiveGenerator()) {
+            int permille = machine.extensions().passiveOutputPermille();
+            int bucket = permille == 0 ? 0 : Math.max(1, permille / 25);
+            boolean resVoid = kind == MachineKind.RESONANCE_GENERATOR && machine.extensions().passiveResonanceVoid();
+            int resUpgrades = kind == MachineKind.RESONANCE_GENERATOR ? machine.efficiencyUpgradeCount() : 0;
+            if (bucket != publishedPassivePermille || resVoid != publishedResonanceVoid || resUpgrades != publishedResonanceUpgrades) {
+                publishedPassivePermille = bucket;
+                publishedResonanceVoid = resVoid;
+                publishedResonanceUpgrades = resUpgrades;
+                machine.sendClientUpdateNow();
             }
         }
     }

@@ -410,15 +410,16 @@ public final class DimensionalAndAnchorGameTests {
         var substance = SubstanceKey.of(substanceId, Phase.GAS);
         var source = ReMatter.chemistry().environmentSource(dev.latrox.rematter.chemistry.SubstanceId.parse(sourceId)).orElseThrow();
         int amount = Math.toIntExact(source.outputs().get(substance));
+        int requested = Math.min(amount, TerminalBatchPlanner.MAX_REQUEST_BATCHES);
         ResearchService.ledger(server).visit(ownerId, overworld.dimension().identifier().toString());
         ResearchService.ledger(server).learnSubstances(ResearchService.context(server, ownerId), Set.of(substance));
         var context = TerminalJobCoordinator.buildNetworkContext(overworld, ownerId, null, terminal.matterNetwork(true));
         var target = TerminalBatchPlanner.TargetKind.SUBSTANCE;
-        var plan = TerminalBatchPlanner.plan(ReMatter.chemistry(), target, substanceId, "gas", amount, context);
+        var plan = TerminalBatchPlanner.plan(ReMatter.chemistry(), target, substanceId, "gas", requested, context);
         h.assertTrue(plan.executable() && plan.steps().getFirst().choiceId().equals(sourceId),
                 "Overworld terminal must plan the remote source " + sourceId);
         worker.energy().set(worker.energyCapacity());
-        int job = TerminalJobCoordinator.submit(overworld, terminal.getBlockPos(), ownerId, target, substanceId, "gas", amount, plan);
+        int job = TerminalJobCoordinator.submit(overworld, terminal.getBlockPos(), ownerId, target, substanceId, "gas", requested, plan);
         try {
             h.assertTrue(job > 0 && worker.queuedBatchCount() == 1, "Remote worker must accept the source job");
             for (int tick = 0; tick <= source.ticks(); tick++) worker.serverTick();

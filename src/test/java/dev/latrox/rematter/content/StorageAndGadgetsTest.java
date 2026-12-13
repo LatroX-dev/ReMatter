@@ -213,7 +213,7 @@ class StorageAndGadgetsTest {
         for (String role : List.of(
                 "sinter", "analyzer", "decomposer", "synthesizer",
                 "processor", "chemical_reactor", "hand_preparator", "preparator",
-                "preparation_reactor", "generator", "converter", "atmospheric")) {
+                "preparation_reactor", "generator", "converter", "atmospheric", "wind_turbine")) {
             String primaryKey = role + "_work";
             assertTrue(manifest.has(primaryKey), "Missing working sound event in sounds.json: " + primaryKey);
             assertFalse(silentEvents.contains(primaryKey), "Working sound has no clips: " + primaryKey);
@@ -256,6 +256,6 @@ class StorageAndGadgetsTest {
                 assertTrue(machines.has(kind.id()), "machine_audio.json has no entry for " + kind.id());
             }
         }
-        assertEquals(19, withAudio.size());
+        assertEquals(20, withAudio.size());
     }
 }

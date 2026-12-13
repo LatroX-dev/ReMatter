@@ -14,9 +14,13 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.item.ItemStack;
+import org.anti_ad.mc.ipn.api.IPNIgnore;
+import org.anti_ad.mc.ipn.api.IPNPlayerSideOnly;
 import org.jspecify.annotations.Nullable;
 
 /** Synchronized container menu for regular same-dimension Entangled Link (status, peer coords, distance, unpair, ports, label, security). */
+@IPNIgnore
+@IPNPlayerSideOnly
 public final class EntangledLinkMenu extends AbstractContainerMenu {
     public static final int CYCLE_SECURITY = 1;
     public static final int CYCLE_SECURITY_BACK = 2;

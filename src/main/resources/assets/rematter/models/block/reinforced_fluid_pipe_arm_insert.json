@@ -1,0 +1,135 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "rematter:block/reinforced_fluid_pipe",
+    "pipe": "rematter:block/reinforced_fluid_pipe_insert",
+    "hub": "rematter:block/reinforced_fluid_pipe_hub"
+  },
+  "elements": [
+    {
+      "name": "flange",
+      "from": [
+        5,
+        5,
+        0
+      ],
+      "to": [
+        11,
+        11,
+        1.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hub",
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ],
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#hub",
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
+        },
+        "east": {
+          "texture": "#pipe",
+          "uv": [
+            16,
+            5,
+            14.5,
+            11
+          ]
+        },
+        "west": {
+          "texture": "#pipe",
+          "uv": [
+            14.5,
+            5,
+            16,
+            11
+          ]
+        },
+        "up": {
+          "texture": "#pipe",
+          "uv": [
+            14.5,
+            11,
+            16,
+            5
+          ],
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#pipe",
+          "uv": [
+            16,
+            11,
+            14.5,
+            5
+          ],
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "name": "shaft",
+      "from": [
+        6,
+        6,
+        1.5
+      ],
+      "to": [
+        10,
+        10,
+        5.5
+      ],
+      "faces": {
+        "east": {
+          "texture": "#pipe",
+          "uv": [
+            5.5,
+            6,
+            1.5,
+            10
+          ]
+        },
+        "west": {
+          "texture": "#pipe",
+          "uv": [
+            1.5,
+            6,
+            5.5,
+            10
+          ]
+        },
+        "up": {
+          "texture": "#pipe",
+          "uv": [
+            1.5,
+            10,
+            5.5,
+            6
+          ],
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#pipe",
+          "uv": [
+            5.5,
+            10,
+            1.5,
+            6
+          ],
+          "rotation": 90
+        }
+      }
+    }
+  ]
+}

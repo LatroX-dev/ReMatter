@@ -1,0 +1,30 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "rematter:block/resonance_generator_screen_idle",
+    "screen": "rematter:block/resonance_generator_screen_idle"
+  },
+  "elements": [
+    {
+      "name": "screen",
+      "from": [
+        2.5,
+        4,
+        1
+      ],
+      "to": [
+        13.5,
+        12,
+        1.5
+      ],
+      "neoforge_data": {
+        "ambient_occlusion": false
+      },
+      "faces": {
+        "north": {
+          "texture": "#screen"
+        }
+      }
+    }
+  ]
+}

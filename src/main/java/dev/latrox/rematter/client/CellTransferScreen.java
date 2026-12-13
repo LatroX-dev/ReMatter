@@ -32,6 +32,8 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
  * - Tab 1 (Transfer): uncluttered Source -> Target dock, Transfer/Swap buttons, and Source Cell contents.
  * - Tab 2 (Cell Filter): spacious 3-row substance whitelist editor with a full-width bounded search bar.
  */
+@org.anti_ad.mc.ipn.api.IPNIgnore
+@org.anti_ad.mc.ipn.api.IPNPlayerSideOnly
 public final class CellTransferScreen extends AbstractContainerScreen<CellTransferMenu> implements SubstanceHoverProvider {
     private static final int COLUMNS = 12, TRANSFER_ROWS = 2, FILTER_ROWS = 3, PITCH = 18;
     private static final int GRID_X = 14, TRANSFER_GRID_Y = 90, FILTER_GRID_Y = 63;
@@ -204,6 +206,8 @@ public final class CellTransferScreen extends AbstractContainerScreen<CellTransf
         return policy(selectedCell);
     }
 
+    private int pendingTicks;
+
     private boolean editable() {
         return !menu.locked() && pending < 0;
     }
@@ -211,6 +215,7 @@ public final class CellTransferScreen extends AbstractContainerScreen<CellTransf
     private void send(Action action, int slot, SubstanceKey key, boolean value) {
         if (!editable()) return;
         pending = menu.acknowledgement();
+        pendingTicks = 0;
         ClientPacketDistributor.sendToServer(new CellTransferConfigPayload(menu.containerId, menu.revision(), action, slot, key, value));
         refresh();
     }
@@ -304,8 +309,10 @@ public final class CellTransferScreen extends AbstractContainerScreen<CellTransf
             sourceSlotBtn.active = targetSlotBtn.active = editable();
             sourceSlotBtn.setSelected(selectedCell == 0);
             targetSlotBtn.setSelected(selectedCell == 1);
-            cellAnyBtn.active = cellContentsBtn.active = cellClearBtn.active = cellEditable;
             boolean unrestricted = spec.map(p -> !p.restricted()).orElse(false);
+            cellAnyBtn.active = cellEditable && !unrestricted;
+            cellClearBtn.active = cellEditable && (unrestricted || !spec.get().allowed().isEmpty());
+            cellContentsBtn.active = cellEditable;
             cellAnyBtn.setSelected(spec.isPresent() && unrestricted);
             cellClearBtn.setSelected(spec.isPresent() && !unrestricted && spec.get().allowed().isEmpty());
             cellContentsBtn.setSelected(false);
@@ -357,7 +364,10 @@ public final class CellTransferScreen extends AbstractContainerScreen<CellTransf
     @Override
     protected void containerTick() {
         super.containerTick();
-        if (pending >= 0 && menu.acknowledgement() != pending) pending = -1;
+        if (pending >= 0 && (menu.acknowledgement() != pending || ++pendingTicks >= 5)) {
+            pending = -1;
+            pendingTicks = 0;
+        }
         if (acknowledgement != menu.acknowledgement()
                 || catalogue != ClientChemistry.current()
                 || favoritesRevision != StockFavorites.get().revision()) rebuild();

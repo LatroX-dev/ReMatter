@@ -40,9 +40,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jspecify.annotations.Nullable;
+import org.anti_ad.mc.ipn.api.IPNIgnore;
+import org.anti_ad.mc.ipn.api.IPNPlayerSideOnly;
 import org.lwjgl.glfw.GLFW;
 
 /** Three-tab configuration screen for Matter Cable Relay: Routing (Direction/Gate/Channel/Limits), Matter Filter, and Device Settings. */
+@IPNIgnore
+@IPNPlayerSideOnly
 public final class MatterCableRelayScreen extends AbstractContainerScreen<MatterCableRelayMenu>
         implements SubstanceHoverProvider {
     private static final int W = 236, H = 194;

@@ -2,16 +2,16 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "pattern": [
-    "KCK",
-    "LHL",
-    "O O"
+    "RKR",
+    "CBM",
+    "RCR"
   ],
   "key": {
+    "R": "rematter:rhevon_ingot",
     "K": "rematter:energy_core",
-    "C": "rematter:reinforced_matter_cable",
-    "L": "rematter:lumivex_ingot",
-    "H": "rematter:cell_housing",
-    "O": "rematter:optical_circuit"
+    "C": "rematter:control_circuit",
+    "B": "rematter:structural_bars",
+    "M": "rematter:matter_cable"
   },
   "result": {
     "id": "rematter:portable_energy_cell",

@@ -4,14 +4,14 @@
   "pattern": [
     "KCK",
     "NBN",
-    "DGD"
+    "QGQ"
   ],
   "key": {
     "K": "rematter:energy_core",
     "C": "rematter:resonant_matter_cable",
     "N": "rematter:netherite_sheath",
     "B": "rematter:reinforced_energy_cube",
-    "D": "rematter:diamond_lattice",
+    "Q": "rematter:resonant_circuit",
     "G": "rematter:matrix_cluster"
   },
   "result": {

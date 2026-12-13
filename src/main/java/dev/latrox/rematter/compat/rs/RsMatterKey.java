@@ -16,7 +16,6 @@ import com.refinedmods.refinedstorage.common.api.support.resource.ResourceTag;
 import com.refinedmods.refinedstorage.common.api.support.resource.ResourceType;
 import dev.latrox.rematter.chemistry.Phase;
 import dev.latrox.rematter.chemistry.SubstanceKey;
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -53,17 +52,16 @@ public record RsMatterKey(SubstanceKey substance) implements PlatformResourceKey
             };
         }
         @Override public long normalizeAmount(double amount) {
-            if (!Double.isFinite(amount) || amount < 0 || amount > 9_007_199_254_740_991d) {
-                throw new IllegalArgumentException("Quantity cannot be represented exactly by this UI");
-            }
-            return BigDecimal.valueOf(amount).toBigIntegerExact().longValueExact();
+            if (!Double.isFinite(amount) || amount <= 0.0) return 0L;
+            if (amount >= 9_007_199_254_740_991d) return 9_007_199_254_740_991L;
+            return (long) Math.floor(amount);
         }
         @Override public double getDisplayAmount(long amount) { return amount; }
         @Override public long getInterfaceExportLimit() { return 16_000; }
         @Override public GridOperations createGridOperations(RootStorage root, Actor actor) {
             // Transfers only into/out of explicit InsertableStorage/ExtractableStorage (Pressurized Canisters), never cursor items.
             return new com.refinedmods.refinedstorage.api.network.impl.node.grid.GridOperationsImpl(
-                    root, actor, resource -> dev.latrox.rematter.content.PressurizedCanisterData.CAPACITY, 1_000L);
+                    root, actor, resource -> dev.latrox.rematter.content.PressurizedCanisterTier.PRIMAL.capacity(), 1_000L);
         }
     }
 }

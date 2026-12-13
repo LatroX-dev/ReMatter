@@ -1,0 +1,27 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "type": "rematter:transport_pipe",
+        "center": {
+          "model": "rematter:block/reinforced_fluid_pipe_center"
+        },
+        "straight": {
+          "model": "rematter:block/reinforced_fluid_pipe_straight"
+        },
+        "arm_pipe": {
+          "model": "rematter:block/reinforced_fluid_pipe_arm_pipe"
+        },
+        "arm_normal": {
+          "model": "rematter:block/reinforced_fluid_pipe_arm_normal"
+        },
+        "arm_extract": {
+          "model": "rematter:block/reinforced_fluid_pipe_arm_extract"
+        },
+        "arm_insert": {
+          "model": "rematter:block/reinforced_fluid_pipe_arm_insert"
+        }
+      }
+    }
+  ]
+}

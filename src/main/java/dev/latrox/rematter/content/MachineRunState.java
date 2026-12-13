@@ -35,4 +35,13 @@ public record MachineRunState(boolean repeat, boolean running, int queuedBatches
         int remaining = queuedBatches - 1;
         return new MachineRunState(false, remaining > 0, remaining);
     }
+
+    /** Consumes {@code lanes} committed parallel lanes atomically without crashing if queuedBatches < lanes. */
+    public MachineRunState completedLanes(int lanes) {
+        if (lanes <= 0) return this;
+        if (!running) throw new IllegalStateException("Cannot complete a paused machine");
+        if (repeat) return this;
+        int remaining = Math.max(0, queuedBatches - lanes);
+        return new MachineRunState(false, remaining > 0, remaining);
+    }
 }

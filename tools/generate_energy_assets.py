@@ -46,12 +46,12 @@ RECIPES = {
         'K': SHARED_CORE, 'C': 'rematter:reinforced_matter_cable',
         'L': 'rematter:lumivex_ingot', 'B': 'rematter:energy_cube',
         'O': 'rematter:optical_circuit', 'E': 'rematter:ender_conductor'}),
-    'resonant_energy_cube': ('rematter:energy_upgrade_shaped', ['KCK', 'NBN', 'DGD'], {
+    'resonant_energy_cube': ('rematter:energy_upgrade_shaped', ['KCK', 'NBN', 'QGQ'], {
         'K': SHARED_CORE, 'C': 'rematter:resonant_matter_cable',
         'N': 'rematter:netherite_sheath', 'B': 'rematter:reinforced_energy_cube',
-        'D': 'rematter:diamond_lattice', 'G': 'rematter:matrix_cluster'}),
+        'Q': 'rematter:resonant_circuit', 'G': 'rematter:matrix_cluster'}),
     'primal_energy_cube': ('rematter:energy_upgrade_shaped', ['KCK', 'PBP', 'RVR'], {
-        'K': SHARED_CORE, 'C': 'rematter:resonant_matter_cable',
+        'K': SHARED_CORE, 'C': 'rematter:primal_matter_cable',
         'P': 'rematter:primal_matrix_core', 'B': 'rematter:resonant_energy_cube',
         'R': 'rematter:particle_resonator', 'V': 'rematter:violet_matrix_crystal'}),
 }
@@ -60,13 +60,13 @@ MATRIX_CELLS = {
     'energy_matrix_cell': (1, 'matter_cable'),
     'reinforced_energy_matrix_cell': (2, 'reinforced_matter_cable'),
     'resonant_energy_matrix_cell': (3, 'resonant_matter_cable'),
-    'primal_energy_matrix_cell': (4, 'resonant_matter_cable'),
+    'primal_energy_matrix_cell': (4, 'primal_matter_cable'),
 }
 MATRIX_PROVIDERS = {
     'energy_matrix_provider': (1, 'matter_cable'),
     'reinforced_energy_matrix_provider': (2, 'reinforced_matter_cable'),
     'resonant_energy_matrix_provider': (3, 'resonant_matter_cable'),
-    'primal_energy_matrix_provider': (4, 'resonant_matter_cable'),
+    'primal_energy_matrix_provider': (4, 'primal_matter_cable'),
 }
 MATRIX_RECIPES = {
     'energy_matrix_cell': (['RMR', 'ECE', 'RKR'], {
@@ -76,29 +76,29 @@ MATRIX_RECIPES = {
         'L': 'rematter:lumivex_ingot', 'M': 'rematter:reinforced_matter_cable',
         'E': 'rematter:ember_matrix_crystal', 'C': 'rematter:reinforced_energy_cube',
         'O': 'rematter:optical_circuit', 'K': SHARED_CORE}),
-    'resonant_energy_matrix_cell': (['NMN', 'ECE', 'DKD'], {
+    'resonant_energy_matrix_cell': (['NMN', 'ECE', 'QKQ'], {
         'N': 'rematter:netherite_sheath', 'M': 'rematter:resonant_matter_cable',
         'E': 'rematter:ember_matrix_crystal', 'C': 'rematter:resonant_energy_cube',
-        'D': 'rematter:diamond_lattice', 'K': SHARED_CORE}),
-    'primal_energy_matrix_cell': (['PMP', 'ECE', 'VKV'], {
-        'P': 'rematter:primal_matrix_core', 'M': 'rematter:resonant_matter_cable',
+        'Q': 'rematter:resonant_circuit', 'K': SHARED_CORE}),
+    'primal_energy_matrix_cell': (['QMQ', 'ECE', 'VPV'], {
+        'Q': 'rematter:resonant_circuit', 'M': 'rematter:primal_matter_cable',
         'E': 'rematter:ember_matrix_crystal', 'C': 'rematter:primal_energy_cube',
-        'V': 'rematter:violet_matrix_crystal', 'K': SHARED_CORE}),
+        'V': 'rematter:violet_matrix_crystal', 'P': 'rematter:primal_matrix_core'}),
     'energy_matrix_provider': (['RMR', 'BKB', 'RCR'], {
         'R': 'rematter:rhevon_ingot', 'M': 'rematter:matter_cable',
         'B': 'rematter:blue_matrix_crystal', 'K': SHARED_CORE, 'C': 'rematter:control_circuit'}),
-    'reinforced_energy_matrix_provider': (['LML', 'BKB', 'EOE'], {
+    'reinforced_energy_matrix_provider': (['LML', 'BPB', 'OKO'], {
         'L': 'rematter:lumivex_ingot', 'M': 'rematter:reinforced_matter_cable',
-        'B': 'rematter:blue_matrix_crystal', 'K': SHARED_CORE,
-        'E': 'rematter:ender_conductor', 'O': 'rematter:optical_circuit'}),
-    'resonant_energy_matrix_provider': (['NMN', 'BKB', 'DGD'], {
+        'B': 'rematter:blue_matrix_crystal', 'P': 'rematter:energy_matrix_provider',
+        'O': 'rematter:optical_circuit', 'K': SHARED_CORE}),
+    'resonant_energy_matrix_provider': (['NMN', 'BPB', 'QKQ'], {
         'N': 'rematter:netherite_sheath', 'M': 'rematter:resonant_matter_cable',
-        'B': 'rematter:blue_matrix_crystal', 'K': SHARED_CORE,
-        'D': 'rematter:diamond_lattice', 'G': 'rematter:matrix_cluster'}),
-    'primal_energy_matrix_provider': (['PMP', 'BKB', 'VRV'], {
-        'P': 'rematter:primal_matrix_core', 'M': 'rematter:resonant_matter_cable',
-        'B': 'rematter:blue_matrix_crystal', 'K': SHARED_CORE,
-        'V': 'rematter:violet_matrix_crystal', 'R': 'rematter:particle_resonator'}),
+        'B': 'rematter:blue_matrix_crystal', 'P': 'rematter:reinforced_energy_matrix_provider',
+        'Q': 'rematter:resonant_circuit', 'K': SHARED_CORE}),
+    'primal_energy_matrix_provider': (['QMQ', 'BPB', 'VKV'], {
+        'Q': 'rematter:resonant_circuit', 'M': 'rematter:primal_matter_cable',
+        'B': 'rematter:blue_matrix_crystal', 'P': 'rematter:resonant_energy_matrix_provider',
+        'V': 'rematter:violet_matrix_crystal', 'K': 'rematter:primal_matrix_core'}),
 }
 
 
@@ -113,12 +113,18 @@ def frame_gauge_ticks(image):
 
 
 def front(tier, look, cable, frame=0):
-    """The front face carries the maker's badge, Ember recipe plate and tier marks for clear orientation."""
+    """Balanced dark-graphite Energy Cube front: crisp top & lower-trim 1A tier bands, clean plinth (no copper badge)."""
     image = sealed_frame(BASE)
-    plinth(image, 26)
+    image.rect(2, 26, 30, 31, SHADE)
+    image.row(26, 2, 30, BASE)
     stripe = CABLE_TIERS[cable]['stripe']
+    stripe_hi = lighten(stripe, .22)
+    stripe_lo = scale(stripe, .65)
     if tier == 4:
-        # Tier 4 Primal Energy Cube: animated 5-stop Primal energy bar + resonant cable accents + Ember & Violet plates + 4 pips
+        # Dark graphite recessed channel (v=1..5) framing the animated Primal shimmer + Resonant lugs
+        image.rect(3, 1, 29, 5, SEAM)
+        image.row(1, 4, 6, stripe)
+        image.row(1, 26, 28, stripe)
         image.row(2, 4, 6, stripe)
         image.row(2, 26, 28, stripe)
         shift = (frame * 20) // 16
@@ -128,16 +134,22 @@ def front(tier, look, cable, frame=0):
             c = PRIMAL_CORE if pos == 0 else PRIMAL_CORE_SOFT if pos in (1, 19) else PRIMAL_RING_CYCLE[(pos * len(PRIMAL_RING_CYCLE)) // 20]
             image.px(x, 2, c)
             image.px(x, 3, PRIMAL_LIGHT if c in (PRIMAL_CORE, PRIMAL_CORE_SOFT) else PRIMAL_DEEP)
-        image.row(3, 4, 6, scale(stripe, .6))
-        image.row(3, 26, 28, scale(stripe, .6))
+            image.px(x, 26, c)
+        image.row(3, 4, 6, stripe_lo)
+        image.row(3, 26, 28, stripe_lo)
         frame_gauge_ticks(image)
         image.rect(10, 28, 14, 30, RGB[CRYSTAL])
         image.rect(15, 28, 19, 30, RGB['violet'])
         for mark in range(4):
             image.rect(21 + mark * 2, 28, 22 + mark * 2, 30, IVORY)
     else:
-        image.row(2, 4, 28, stripe)
-        image.row(3, 4, 28, scale(stripe, .6))
+        # High-contrast tier band recessed in a dark graphite channel (v=1..5) + lower plinth trim (v=26)
+        image.rect(3, 1, 29, 5, SEAM)
+        image.row(2, 4, 28, stripe_hi)
+        image.row(3, 4, 28, stripe)
+        image.row(25, 3, 29, SEAM)
+        image.row(26, 4, 28, stripe)
+        image.row(27, 3, 29, SEAM)
         frame_gauge_ticks(image)
         # Recipe identity remains independent from the inherited cable-tier band, even at zero charge.
         image.rect(13, 28, 19, 30, RGB[CRYSTAL])
@@ -148,12 +160,18 @@ def front(tier, look, cable, frame=0):
 
 
 def side(tier, look, cable, frame=0):
-    """Non-front horizontal faces keep the cable-tier band and plain plinth without front badges."""
+    """Balanced dark-graphite side face: crisp top & bottom horizontal tier bands, calm dark graphite posts."""
     image = sealed_frame(BASE)
     image.rect(2, 26, 30, 31, SHADE)
     image.row(26, 2, 30, BASE)
     stripe = CABLE_TIERS[cable]['stripe']
+    stripe_hi = lighten(stripe, .22)
+    stripe_lo = scale(stripe, .65)
     if tier == 4:
+        image.rect(3, 1, 29, 5, SEAM)
+        image.rect(3, 27, 29, 31, SEAM)
+        image.row(1, 4, 6, stripe)
+        image.row(1, 26, 28, stripe)
         image.row(2, 4, 6, stripe)
         image.row(2, 26, 28, stripe)
         shift = (frame * 20) // 16
@@ -163,11 +181,17 @@ def side(tier, look, cable, frame=0):
             c = PRIMAL_CORE if pos == 0 else PRIMAL_CORE_SOFT if pos in (1, 19) else PRIMAL_RING_CYCLE[(pos * len(PRIMAL_RING_CYCLE)) // 20]
             image.px(x, 2, c)
             image.px(x, 3, PRIMAL_LIGHT if c in (PRIMAL_CORE, PRIMAL_CORE_SOFT) else PRIMAL_DEEP)
-        image.row(3, 4, 6, scale(stripe, .6))
-        image.row(3, 26, 28, scale(stripe, .6))
+            image.px(x, 28, c)
+            image.px(x, 29, PRIMAL_DEEP)
+        image.row(3, 4, 6, stripe_lo)
+        image.row(3, 26, 28, stripe_lo)
     else:
-        image.row(2, 4, 28, stripe)
-        image.row(3, 4, 28, scale(stripe, .6))
+        image.rect(3, 1, 29, 5, SEAM)
+        image.row(2, 4, 28, stripe_hi)
+        image.row(3, 4, 28, stripe)
+        image.rect(3, 27, 29, 31, SEAM)
+        image.row(28, 4, 28, stripe_hi)
+        image.row(29, 4, 28, stripe)
     frame_gauge_ticks(image)
     for x in (2, 28): bolt(image, x, 5)
     return image
@@ -237,8 +261,8 @@ def socket(cable, width, mode='energy_input'):
     return image
 
 
-def cap(cable, width, mode='energy_input', mark_front=False):
-    """Top and bottom of a cube whose side is a connection: the plain casing with the same seat, flush."""
+def cap(cable, width, mode='energy_input', mark_front=False, tier=1):
+    """Top and bottom of an Energy Cube: clean dark graphite casing with flush port socket."""
     image, seat = casing_plain(), socket(cable, width, mode)
     if mark_front:
         top_mark(image)
@@ -436,9 +460,11 @@ def matrix_cell_side(tier, cable, frame=0):
     """Side of an Energy Matrix Capacity Cell: 3 vertical capacitor columns + tier cable band + Ivory tier pips."""
     image = casing_plain()
     stripe = CABLE_TIERS[cable]['stripe']
-    # Top & bottom horizontal cable-tier bands
+    # Top & bottom horizontal cable-tier bands framed in dark graphite channels
+    image.rect(3, 1, 29, 5, SEAM)
     image.row(2, 4, 28, stripe)
-    image.row(3, 4, 28, scale(stripe, .6))
+    image.row(3, 4, 28, scale(stripe, .65))
+    image.rect(3, 25, 29, 28, SEAM)
     image.row(26, 4, 28, stripe)
     # Recessed capacitor chamber (5..27 x 6..25)
     image.rect(5, 6, 27, 25, SEAM)
@@ -499,7 +525,9 @@ def matrix_provider_side(tier, cable, frame=0):
     """Side of an Energy Matrix Transfer Provider: Copper induction windings + Blue high-current bus + tier rails."""
     image = casing_plain()
     stripe = CABLE_TIERS[cable]['stripe']
-    # Left & right vertical cable-tier rails (distinguishing Provider silhouette from horizontal Cell bands)
+    # Left & right vertical cable-tier rails framed in dark graphite channels
+    image.rect(1, 3, 4, 29, SEAM)
+    image.rect(28, 3, 31, 29, SEAM)
     image.col(2, 4, 28, stripe)
     image.col(29, 4, 28, stripe)
     # Recessed induction chamber (5..27 x 5..25)
@@ -586,8 +614,8 @@ def assets(look=ENERGY_CUBE_LOOK, port_style=ENERGY_PORT_STYLE):
             art[name + '_side'] = side(tier, look, cable)
         for mode in ENERGY_PORT_MODES:
             art[name + '_socket_' + mode] = socket(cable, ENERGY_PORT_SIZES[port_style], mode)
-            art[name + '_cap_' + mode] = cap(cable, ENERGY_PORT_SIZES[port_style], mode, mark_front=True)
-            art[name + '_bottom_' + mode] = cap(cable, ENERGY_PORT_SIZES[port_style], mode, mark_front=False)
+            art[name + '_cap_' + mode] = cap(cable, ENERGY_PORT_SIZES[port_style], mode, mark_front=True, tier=tier)
+            art[name + '_bottom_' + mode] = cap(cable, ENERGY_PORT_SIZES[port_style], mode, mark_front=False, tier=tier)
         textures = {'inner': 'casing_inner'}
         drawn = family.model(name, 'network', textures, body, body_skin, context=body + source_parts,
                              particle='casing_plain', omit=FACES)
@@ -680,7 +708,8 @@ def generate(check=False):
                  'entries': [{'type': 'minecraft:item', 'name': 'rematter:' + name}],
                  'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
     for name, (pattern, keys) in MATRIX_RECIPES.items():
-        out.json(DATA / f'recipe/{name}.json', {'type': 'minecraft:crafting_shaped', 'category': 'misc', 'pattern': pattern,
+        recipe_type = 'rematter:energy_upgrade_shaped' if any('energy_cube' in v for v in keys.values()) else 'minecraft:crafting_shaped'
+        out.json(DATA / f'recipe/{name}.json', {'type': recipe_type, 'category': 'misc', 'pattern': pattern,
                  'key': keys, 'result': {'id': 'rematter:' + name, 'count': 1}})
         out.json(DATA / f'advancement/recipes/{name}.json', shaped_discovery(name, pattern, keys))
         out.json(DATA / f'loot_table/blocks/{name}.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1,

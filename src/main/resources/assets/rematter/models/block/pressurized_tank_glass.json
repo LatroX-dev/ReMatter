@@ -1,0 +1,117 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "rematter:block/pressurized_tank_glass",
+    "glass": "rematter:block/pressurized_tank_glass"
+  },
+  "elements": [
+    {
+      "name": "glass_north",
+      "from": [
+        2,
+        2.5,
+        1.5
+      ],
+      "to": [
+        14,
+        13.5,
+        2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#glass"
+        }
+      }
+    },
+    {
+      "name": "glass_south",
+      "from": [
+        2,
+        2.5,
+        14
+      ],
+      "to": [
+        14,
+        13.5,
+        14.5
+      ],
+      "faces": {
+        "south": {
+          "texture": "#glass"
+        }
+      }
+    },
+    {
+      "name": "glass_west",
+      "from": [
+        1.5,
+        2.5,
+        2
+      ],
+      "to": [
+        2,
+        13.5,
+        14
+      ],
+      "faces": {
+        "west": {
+          "texture": "#glass"
+        }
+      }
+    },
+    {
+      "name": "glass_east",
+      "from": [
+        14,
+        2.5,
+        2
+      ],
+      "to": [
+        14.5,
+        13.5,
+        14
+      ],
+      "faces": {
+        "east": {
+          "texture": "#glass"
+        }
+      }
+    },
+    {
+      "name": "glass_up",
+      "from": [
+        2.5,
+        14,
+        2.5
+      ],
+      "to": [
+        13.5,
+        14.5,
+        13.5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#glass"
+        }
+      }
+    },
+    {
+      "name": "glass_down",
+      "from": [
+        2.5,
+        1.5,
+        2.5
+      ],
+      "to": [
+        13.5,
+        2,
+        13.5
+      ],
+      "faces": {
+        "down": {
+          "texture": "#glass"
+        }
+      }
+    }
+  ]
+}

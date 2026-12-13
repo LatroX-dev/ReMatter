@@ -6,7 +6,7 @@
   ],
   "substances": [
     {
-      "substance": "rematter:cinderium",
+      "substance": "rematter:clay",
       "phase": "solid"
     },
     {
@@ -14,7 +14,7 @@
       "phase": "solid"
     },
     {
-      "substance": "rematter:enderion",
+      "substance": "rematter:diamond",
       "phase": "solid"
     },
     {

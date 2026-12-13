@@ -84,6 +84,7 @@ public final class DiscoveryLensHudOverlay {
         HitResult fluidPick = mc.player.pick(reach, partial, true);
 
         boolean handledTarget = false;
+        BlockPos surveyedTargetPos = null;
         if (fluidPick instanceof BlockHitResult fluidHit && fluidHit.getType() == HitResult.Type.BLOCK) {
             BlockPos fPos = fluidHit.getBlockPos();
             FluidState fluidState = mc.level.getFluidState(fPos);
@@ -106,6 +107,7 @@ public final class DiscoveryLensHudOverlay {
                                 fluidProfile.matter());
                         appendReportRows(rows, report);
                         handledTarget = true;
+                        surveyedTargetPos = fPos;
                     }
                 }
             }
@@ -114,6 +116,13 @@ public final class DiscoveryLensHudOverlay {
         if (!handledTarget && mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK) {
             BlockPos pos = hit.getBlockPos();
             BlockState state = mc.level.getBlockState(pos);
+            if (state.getBlock() instanceof dev.latrox.rematter.content.PassiveGeneratorPartBlock) {
+                BlockPos basePos = dev.latrox.rematter.content.PassiveGeneratorPartBlock.validBasePos(pos, state);
+                if (basePos != null) {
+                    pos = basePos;
+                    state = mc.level.getBlockState(pos);
+                }
+            }
             if (!state.isAir()) {
                 rows.add(new TextRow(state.getBlock().getName().getString(), UiPalette.TEXT));
                 String blockId = BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
@@ -141,13 +150,31 @@ public final class DiscoveryLensHudOverlay {
                     }
                 }
                 handledTarget = true;
+                surveyedTargetPos = pos;
             }
         }
 
+        if (surveyedTargetPos != null) {
+            appendSiteSurveyRows(mc, chemistry, rows, surveyedTargetPos);
+        }
+
         if (!handledTarget) {
+            BlockPos playerPos = mc.player.blockPosition();
             String dimensionId = mc.level.dimension().identifier().toString();
-            boolean skyVisible = mc.level.canSeeSky(mc.player.blockPosition().above());
-            var sources = DiscoveryLensInspector.inspectAtmosphereCurrent(chemistry, dimensionId, skyVisible);
+            boolean skyVisible = mc.level.canSeeSky(playerPos.above());
+            var biomeHolder = mc.level.getBiome(playerPos);
+            String biomeId = biomeHolder.unwrapKey().map(k -> k.identifier().toString()).orElse("");
+            java.util.function.Predicate<String> hasBiomeTag = tag -> {
+                try {
+                    return biomeHolder.is(net.minecraft.tags.TagKey.create(
+                            net.minecraft.core.registries.Registries.BIOME,
+                            net.minecraft.resources.Identifier.parse(tag)));
+                } catch (IllegalArgumentException ignored) {
+                    return false;
+                }
+            };
+            var sources = DiscoveryLensInspector.inspectAtmosphereCurrent(
+                    chemistry, dimensionId, skyVisible, biomeId, hasBiomeTag, playerPos.getY());
             rows.add(new TextRow(
                     Component.translatable("hud.rematter.discovery_lens.atmosphere").getString(),
                     UiPalette.GAS));
@@ -223,6 +250,70 @@ public final class DiscoveryLensHudOverlay {
             }
             rowY += row.height();
         }
+    }
+
+    private static void appendSiteSurveyRows(Minecraft mc, ChemistryRegistry chemistry, List<Row> rows, BlockPos targetPos) {
+        if (mc.level == null) return;
+        BlockPos extractorPos = targetPos.above();
+        String dimId = mc.level.dimension().identifier().toString();
+        var biomeHolder = mc.level.getBiome(extractorPos);
+        String biomeId = biomeHolder.unwrapKey().map(k -> k.identifier().toString()).orElse("");
+        java.util.function.Predicate<String> hasBiomeTag = tag -> {
+            try {
+                return biomeHolder.is(net.minecraft.tags.TagKey.create(
+                        net.minecraft.core.registries.Registries.BIOME,
+                        net.minecraft.resources.Identifier.parse(tag)));
+            } catch (IllegalArgumentException ignored) {
+                return false;
+            }
+        };
+        java.util.function.Predicate<String> hasProbe = probe -> matchesClientProbe(mc, targetPos, extractorPos, probe);
+        var deepSources = DiscoveryLensInspector.inspectDeepSite(
+                chemistry, dimId, hasProbe, biomeId, hasBiomeTag, extractorPos.getY());
+        if (deepSources.isEmpty()) return;
+        rows.add(new TextRow(
+                Component.translatable("hud.rematter.discovery_lens.site_survey").getString(),
+                UiPalette.ACCENT_BRIGHT));
+        int shown = 0;
+        for (var entry : deepSources) {
+            if (shown >= 2) break;
+            String sourceName = Component.translatable(entry.source().translationKey()).getString();
+            rows.add(new TextRow(sourceName, UiPalette.GAS));
+            shown++;
+        }
+    }
+
+    private static boolean matchesClientProbe(Minecraft mc, BlockPos below, BlockPos extractorPos, String probe) {
+        if (mc.level == null || probe == null || probe.isEmpty()) return false;
+        BlockState state = mc.level.getBlockState(below);
+        return switch (probe) {
+            case "deepslate" -> extractorPos.getY() <= 0
+                    && (state.is(net.minecraft.world.level.block.Blocks.DEEPSLATE)
+                    || state.is(net.minecraft.world.level.block.Blocks.COBBLED_DEEPSLATE)
+                    || state.is(net.minecraft.world.level.block.Blocks.TUFF)
+                    || state.is(net.minecraft.world.level.block.Blocks.BEDROCK));
+            case "water" -> {
+                var f1 = mc.level.getFluidState(below);
+                var f2 = mc.level.getFluidState(below.below());
+                yield f1.is(net.minecraft.tags.FluidTags.WATER) && f1.isSource()
+                        && f2.is(net.minecraft.tags.FluidTags.WATER);
+            }
+            case "lava" -> {
+                var f1 = mc.level.getFluidState(below);
+                yield f1.is(net.minecraft.tags.FluidTags.LAVA) && f1.isSource();
+            }
+            case "void" -> {
+                int minY = mc.level.getMinY();
+                if (below.getY() < minY) yield true;
+                var cursor = new BlockPos.MutableBlockPos(below.getX(), below.getY(), below.getZ());
+                for (int y = below.getY(); y >= minY; y--) {
+                    cursor.setY(y);
+                    if (!mc.level.getBlockState(cursor).isAir()) yield false;
+                }
+                yield true;
+            }
+            default -> false;
+        };
     }
 
     private static void appendReportRows(List<Row> rows, DiscoveryLensInspector.SampleReport report) {

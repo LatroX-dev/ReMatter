@@ -98,6 +98,7 @@ public final class MachinePortBlockEntity extends BlockEntity {
         if (associationChanged || visible != state) {
             level.invalidateCapabilities(worldPosition);
             MatterCableBlock.refreshLoadedAround((ServerLevel)level,worldPosition);
+            TransportPipeBlock.refreshAround((ServerLevel)level,worldPosition);
         }
     }
     public @Nullable EnergyHandler energy(@Nullable Direction side) {
@@ -112,9 +113,11 @@ public final class MachinePortBlockEntity extends BlockEntity {
                 : target.kind().isEnergyReactor()
                 ? target.extensions().reactorPortEnergy()
                 : target.energy();
+        final MachinePortMode boundMode = mode;
         return new PortEnergyHandler(delegate, () -> {
             var expected = reference.get();
             return expected != null
+                    && mode == boundMode
                     && (mode.allows(MachinePortMode.POWER) || mode.allows(MachinePortMode.POWER_OUTPUT))
                     && attached(expected, side);
         });

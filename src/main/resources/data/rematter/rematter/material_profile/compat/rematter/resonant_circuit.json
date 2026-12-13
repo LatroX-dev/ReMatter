@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "item": "rematter:resonant_circuit",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 1250
+    },
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 1031
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 5250
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 1500
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 2750
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 5281
+    }
+  ],
+  "decomposition_energy": 12000,
+  "synthesis_energy": 24000,
+  "ticks": 100
+}

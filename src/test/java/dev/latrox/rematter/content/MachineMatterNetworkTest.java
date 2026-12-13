@@ -16,6 +16,7 @@ class MachineMatterNetworkTest {
     private static final int BASIC = MatterCableBlock.Tier.BASIC.ordinal();
     private static final int REINFORCED = MatterCableBlock.Tier.REINFORCED.ordinal();
     private static final int RESONANT = MatterCableBlock.Tier.RESONANT.ordinal();
+    private static final int PRIMAL = MatterCableBlock.Tier.PRIMAL.ordinal();
     private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-00000000000a");
 
     @Test void oneWeakerForeignCableCannotCapAStrongerNetwork() {
@@ -39,17 +40,19 @@ class MachineMatterNetworkTest {
         assertEquals(FITS, MachineMatterNetwork.nextStage(BASIC, 256, false, BASIC));
         assertEquals(FITS, MachineMatterNetwork.nextStage(BASIC, 384, false, REINFORCED));
         assertEquals(FITS, MachineMatterNetwork.nextStage(BASIC, 512, false, RESONANT));
+        assertEquals(FITS, MachineMatterNetwork.nextStage(BASIC, 1024, false, PRIMAL));
         assertEquals(FITS, MachineMatterNetwork.nextStage(BASIC, 3, false, -1));
     }
     @Test void everyStageProgressesAndTheStrongestTierIsTheLastResort() {
         assertEquals(RESONANT, MachineMatterNetwork.nextStage(REINFORCED, 385, false, REINFORCED));
-        assertEquals(TOO_LARGE, MachineMatterNetwork.nextStage(RESONANT, 513, false, RESONANT));
-        assertEquals(TOO_LARGE, MachineMatterNetwork.nextStage(BASIC, 512, true, BASIC));
-        assertEquals(TOO_LARGE, MachineMatterNetwork.nextStage(RESONANT, 512, true, RESONANT));
+        assertEquals(PRIMAL, MachineMatterNetwork.nextStage(RESONANT, 513, false, RESONANT));
+        assertEquals(TOO_LARGE, MachineMatterNetwork.nextStage(PRIMAL, 1025, false, PRIMAL));
+        assertEquals(TOO_LARGE, MachineMatterNetwork.nextStage(BASIC, 1024, true, BASIC));
+        assertEquals(TOO_LARGE, MachineMatterNetwork.nextStage(PRIMAL, 1024, true, PRIMAL));
         assertEquals(TOO_LARGE, MachineMatterNetwork.nextStage(BASIC, 257, false, -1));
         for (int stage = BASIC; stage < TOO_LARGE; stage++)
-            for (int weakest = stage; weakest <= RESONANT; weakest++) {
-                int next = MachineMatterNetwork.nextStage(stage, 1000, false, weakest);
+            for (int weakest = stage; weakest <= PRIMAL; weakest++) {
+                int next = MachineMatterNetwork.nextStage(stage, 2000, false, weakest);
                 assertTrue(next == TOO_LARGE || next > stage);
             }
     }

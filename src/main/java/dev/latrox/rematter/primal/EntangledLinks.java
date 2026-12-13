@@ -137,7 +137,8 @@ public final class EntangledLinks {
     }
 
     public static boolean pair(ServerLevel level, BlockPos first, BlockPos second, Player player) {
-        if (!level.getServer().isSameThread() || !withinRange(first, second)) return false;
+        if (!level.getServer().isSameThread() || !withinRange(first, second)
+                || !level.mayInteract(player, first) || !level.mayInteract(player, second)) return false;
         var a = loaded(level, first).orElse(null);
         var b = loaded(level, second).orElse(null);
         if (a == null || b == null || !a.canAccess(player) || !b.canAccess(player)
@@ -168,7 +169,8 @@ public final class EntangledLinks {
     }
 
     public static boolean pairDimensional(ServerLevel firstLevel, BlockPos firstPos, ServerLevel secondLevel, BlockPos secondPos, Player player) {
-        if (!firstLevel.getServer().isSameThread()) return false;
+        if (!firstLevel.getServer().isSameThread()
+                || !firstLevel.mayInteract(player, firstPos) || !secondLevel.mayInteract(player, secondPos)) return false;
         if (firstLevel.dimension().equals(secondLevel.dimension()) && firstPos.equals(secondPos)) return false;
         var a = loadedDimensional(firstLevel, firstPos).orElse(null);
         var b = loadedDimensional(secondLevel, secondPos).orElse(null);

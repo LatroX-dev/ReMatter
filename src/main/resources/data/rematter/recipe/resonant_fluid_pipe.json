@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "ENE",
+    "PPP"
+  ],
+  "key": {
+    "P": "rematter:reinforced_fluid_pipe",
+    "E": "rematter:ender_conductor",
+    "N": "rematter:netherite_sheath"
+  },
+  "result": {
+    "id": "rematter:resonant_fluid_pipe",
+    "count": 8
+  }
+}

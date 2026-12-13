@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CCC",
+    "QPQ",
+    "CCC"
+  ],
+  "key": {
+    "C": "rematter:resonant_matter_cable",
+    "Q": "rematter:resonant_circuit",
+    "P": "rematter:primal_crystal"
+  },
+  "result": {
+    "id": "rematter:primal_matter_cable",
+    "count": 8
+  }
+}

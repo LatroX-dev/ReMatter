@@ -178,10 +178,14 @@ public final class ToolSalvage {
             if (host == null || !host.keySet().equals(Set.of("schema", "id", "backend", "ledger", "adapters"))
                     || !(host.get("schema") instanceof IntTag) || host.getIntOr("schema", -1) != 1
                     || !(host.get("id") instanceof StringTag) || !(host.get("backend") instanceof StringTag)
-                    || !(host.get("ledger") instanceof StringTag) || !(host.get("adapters") instanceof CompoundTag adapters)) {
+                    || !(host.get("ledger") instanceof StringTag || host.get("ledger") instanceof net.minecraft.nbt.ByteArrayTag)
+                    || !(host.get("adapters") instanceof CompoundTag adapters)) {
                 return false;
             }
-            var parsedLedger = OrderLedgerCodec.read(host.getStringOr("ledger", ""));
+            var ledgerTag = host.get("ledger");
+            var parsedLedger = ledgerTag instanceof net.minecraft.nbt.ByteArrayTag byteTag
+                    ? OrderLedgerCodec.readBytes(byteTag.getAsByteArray())
+                    : OrderLedgerCodec.read(host.getStringOr("ledger", ""));
             if (!parsedLedger.readable() || !parsedLedger.ledger().orElseThrow().isEmpty()) return false;
             for (String key : adapters.keySet()) {
                 if (!(adapters.get(key) instanceof CompoundTag nested) || !nested.isEmpty()) return false;
@@ -195,7 +199,11 @@ public final class ToolSalvage {
         if (maxDamage <= 0 || damage < 0 || remaining <= 0 || base.isEmpty()) return Optional.empty();
         var scaled = new LinkedHashMap<SubstanceKey, Long>();
         for (var entry : base.entrySet()) {
-            long amount = Math.multiplyExact(entry.getValue(), remaining) / maxDamage;
+            long value = entry.getValue();
+            long quotient = value / maxDamage;
+            long remainder = value % maxDamage;
+            long amount = Math.addExact(Math.multiplyExact(quotient, remaining),
+                    Math.multiplyExact(remainder, remaining) / maxDamage);
             if (amount <= 0) return Optional.empty();
             scaled.put(entry.getKey(), amount);
         }

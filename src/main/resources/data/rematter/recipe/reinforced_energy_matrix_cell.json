@@ -1,5 +1,5 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "rematter:energy_upgrade_shaped",
   "category": "misc",
   "pattern": [
     "LML",

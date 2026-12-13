@@ -1,0 +1,30 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "rematter:block/matter_monitor_side",
+    "screen": "rematter:block/matter_monitor_screen_seam"
+  },
+  "elements": [
+    {
+      "name": "screen",
+      "from": [
+        2,
+        3,
+        12
+      ],
+      "to": [
+        14,
+        13,
+        12.5
+      ],
+      "neoforge_data": {
+        "ambient_occlusion": false
+      },
+      "faces": {
+        "north": {
+          "texture": "#screen"
+        }
+      }
+    }
+  ]
+}

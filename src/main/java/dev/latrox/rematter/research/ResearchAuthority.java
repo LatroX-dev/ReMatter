@@ -27,17 +27,22 @@ import net.minecraft.world.level.storage.LevelResource;
  * Filesystem/codec errors fail closed; an unknown save is never overwritten with an empty account.
  */
 final class ResearchAuthority {
+    static final long MAX_AUTHORITY_BYTES = 64L * 1024L * 1024L;
+    static final long RESERVE_HEADROOM_BYTES = 2L * 1024L * 1024L;
     private static final Map<MinecraftServer, ResearchAuthority> ACTIVE = new java.util.concurrent.ConcurrentHashMap<>();
     private final ResearchSavedData data;
     private final Path path;
     private boolean failed;
+    private long lastWrittenBytes;
     private ResearchAuthority(MinecraftServer server, ResearchSavedData data) {
         this.data = data; path = server.getWorldPath(LevelResource.ROOT).resolve("data/rematter/research-authority.json");
         try {
-            if (!data.ledger().writable()) throw new IOException("Unknown research SavedData schema; raw state preserved");
+            if (!data.ledger().writable()) throw new IOException("Unknown or corrupt research SavedData; raw state preserved");
             if (Files.exists(path)) {
-                if (Files.size(path) > 64 * 1024 * 1024) throw new IOException("Research authority exceeds supported size");
+                long size = Files.size(path);
+                if (size > MAX_AUTHORITY_BYTES) throw new IOException("Research authority exceeds supported size");
                 var durable = readState(path);
+                lastWrittenBytes = size;
                 if (durable.authorityRevision > data.ledger().authorityRevision) data.replaceLedger(durable);
                 else if (durable.authorityRevision < data.ledger().authorityRevision) throw new IOException("Research SavedData is ahead of its durable authority");
             } else if (data.ledger().authorityRevision > 0) throw new IOException("Missing durable research authority");
@@ -72,7 +77,11 @@ final class ResearchAuthority {
         }
     }
     static boolean healthy(MinecraftServer server) { var value = ACTIVE.get(server); return value != null && !value.failed; }
-    static void stopped(MinecraftServer server) { ACTIVE.remove(server); }
+    static boolean hasHeadroomForNewOperation(MinecraftServer server) {
+        var value = ACTIVE.get(server);
+        return value != null && !value.failed && value.lastWrittenBytes <= MAX_AUTHORITY_BYTES - RESERVE_HEADROOM_BYTES;
+    }
+    static void stopped(MinecraftServer server) { ACTIVE.remove(server); ResearchSavedData.stopped(server); }
     private Optional<PrimalCellData.State> reconcile(PrimalCellData.State state, long capacity) {
         if (failed) return Optional.empty();
         return reconcile(ledger(), state, capacity);
@@ -114,27 +123,38 @@ final class ResearchAuthority {
         } catch (RuntimeException invalid) { return Optional.empty(); }
     }
     private void persist() {
-        if (failed || !data.ledger().writable()) throw new IllegalStateException("Research authority unavailable");
-        try { writeState(path, data.ledger().toJson()); }
-        catch (IOException problem) { failed = true; throw new IllegalStateException("Cannot durably record research payment; research cells locked", problem); }
+        if (failed || !data.ledger().writable()) throw new ResearchPersistenceException("Research authority unavailable");
+        try { lastWrittenBytes = writeState(path, data.ledger().toJson()); }
+        catch (IOException problem) {
+            if (problem.getMessage() != null && problem.getMessage().contains("exceeds supported size")) {
+                // Capacity guard tripped BEFORE modifying the file on disk: preserve the last valid authority without locking reads.
+                throw new ResearchPersistenceException("Research authority size limit reached; existing authority preserved", problem);
+            }
+            failed = true;
+            throw new ResearchPersistenceException("Cannot durably record research payment; research cells locked", problem);
+        }
     }
     static ResearchLedger readState(Path path) throws IOException {
-        if (Files.size(path) > 64 * 1024 * 1024) throw new IOException("Research authority exceeds supported size");
+        if (Files.size(path) > MAX_AUTHORITY_BYTES) throw new IOException("Research authority exceeds supported size");
         try {
             var envelope = JsonParser.parseString(Files.readString(path)).getAsJsonObject(); var state = envelope.getAsJsonObject("state");
             if (envelope.get("schema").getAsInt() != 1 || !ResearchCatalogue.hash(state.toString()).equals(envelope.get("sha256").getAsString())) throw new IOException("Invalid research authority checksum/schema");
             var durable = ResearchLedger.fromJson(state); if (!durable.writable()) throw new IOException("Unknown research authority state"); return durable;
         } catch (RuntimeException invalid) { throw new IOException("Invalid research authority document", invalid); }
     }
-    static void writeState(Path path, JsonObject state) throws IOException {
-        writeState(path, state, ResearchAuthority::forceDirectory);
+    static long writeState(Path path, JsonObject state) throws IOException {
+        return writeState(path, state, ResearchAuthority::forceDirectory);
     }
     @FunctionalInterface
     interface DirectorySync { void force(Path directory) throws IOException; }
-    static void writeState(Path path, JsonObject state, DirectorySync directorySync) throws IOException {
+    static long writeState(Path path, JsonObject state, DirectorySync directorySync) throws IOException {
         var envelope = new JsonObject(); envelope.addProperty("schema", 1);
         envelope.addProperty("sha256", ResearchCatalogue.hash(state.toString())); envelope.add("state", state);
-        var bytes = StandardCharsets.UTF_8.encode(envelope.toString()); var temporary = path.resolveSibling(path.getFileName() + ".pending");
+        byte[] rawBytes = envelope.toString().getBytes(StandardCharsets.UTF_8);
+        if (rawBytes.length > MAX_AUTHORITY_BYTES) {
+            throw new IOException("Research authority exceeds supported size (" + rawBytes.length + " > " + MAX_AUTHORITY_BYTES + ")");
+        }
+        var bytes = ByteBuffer.wrap(rawBytes); var temporary = path.resolveSibling(path.getFileName() + ".pending");
         Files.createDirectories(path.getParent());
         try (var channel = FileChannel.open(temporary, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE, StandardOpenOption.SYNC)) {
             while (bytes.hasRemaining()) channel.write(bytes); channel.force(true);
@@ -144,6 +164,7 @@ final class ResearchAuthority {
         // In OpenJDK's Windows provider SYNC also enables FILE_FLAG_WRITE_THROUGH.
         try (var published = FileChannel.open(path, StandardOpenOption.WRITE)) { published.force(true); }
         directorySync.force(path.getParent());
+        return rawBytes.length;
     }
     static void forceDirectory(Path directory) throws IOException {
         // OpenJDK's default Windows provider cannot open directory FileChannels. Its

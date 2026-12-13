@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LSL",
+    "DVD",
+    "LSL"
+  ],
+  "key": {
+    "L": "rematter:lumivex_ingot",
+    "S": "rematter:structural_bars",
+    "D": "rematter:diamond_lattice",
+    "V": "rematter:violet_matrix_crystal"
+  },
+  "result": {
+    "id": "rematter:platinum_catalyst",
+    "count": 1
+  }
+}

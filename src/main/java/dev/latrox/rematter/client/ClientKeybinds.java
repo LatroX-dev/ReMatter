@@ -45,6 +45,11 @@ public final class ClientKeybinds {
             KeyConflictContext.UNIVERSAL,
             InputConstants.UNKNOWN,
             CATEGORY);
+    public static final KeyMapping OPEN_MATTER_ATLAS = new KeyMapping(
+            "key.rematter.open_matter_atlas",
+            KeyConflictContext.IN_GAME,
+            InputConstants.UNKNOWN,
+            CATEGORY);
 
     private ClientKeybinds() {}
 
@@ -54,6 +59,7 @@ public final class ClientKeybinds {
         event.register(OPEN_WIRELESS_TERMINAL);
         event.register(TOGGLE_DISCOVERY_LENS);
         event.register(OPEN_ROUTE_FINDER);
+        event.register(OPEN_MATTER_ATLAS);
     }
 
     @SubscribeEvent
@@ -78,6 +84,9 @@ public final class ClientKeybinds {
         }
         while (OPEN_ROUTE_FINDER.consumeClick()) {
             ClientRouteContext.open(null, null, null, null, 1);
+        }
+        while (OPEN_MATTER_ATLAS.consumeClick()) {
+            minecraft.setScreen(new MatterAtlasScreen(null, UiPalette.ACCENT));
         }
     }
 

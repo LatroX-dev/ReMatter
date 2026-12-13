@@ -47,24 +47,90 @@ public final class WrenchInteractions {
     @SubscribeEvent
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         ItemStack stack = event.getItemStack();
+        Player player = event.getEntity();
+        // Allow bare-mainhand Sneak+Right-Click on ReMatter conduits & configurable port sides even when a
+        // non-block item (Shield, Food, Totem, Tool) is held in the offhand (Vanilla otherwise suppresses useWithoutItem).
+        // Also allow Sneak+Right-Click with a Pressurized Canister on Tanks/Machines/Ports even with an occupied offhand.
+        // Never override an explicit TriState.FALSE veto from protection/claim listeners!
+        if (event.getUseBlock() == net.minecraft.util.TriState.DEFAULT
+                && player != null && !player.isSpectator() && player.isShiftKeyDown()) {
+            BlockState targetState = event.getLevel().getBlockState(event.getPos());
+            if (event.getUseItem() != net.minecraft.util.TriState.FALSE
+                    && stack.getItem() instanceof PressurizedCanisterItem && stack.getCount() == 1
+                    && canisterSneakTarget(targetState)) {
+                event.setUseBlock(net.minecraft.util.TriState.TRUE);
+                return;
+            }
+            if (event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND
+                    && stack.isEmpty()
+                    && !player.getOffhandItem().isEmpty()
+                    && !(player.getOffhandItem().getItem() instanceof net.minecraft.world.item.BlockItem)
+                    && sneakConfigurable(targetState, event.getFace())) {
+                event.setUseBlock(net.minecraft.util.TriState.TRUE);
+                return;
+            }
+        }
+        if (event.getUseBlock() == net.minecraft.util.TriState.FALSE
+                || event.getUseItem() == net.minecraft.util.TriState.FALSE) return;
         if (!(stack.getItem() instanceof MatterWrenchItem)
                 && !stack.is(Tags.Items.TOOLS_WRENCH)
                 && !stack.is(LEGACY_WRENCHES)) return;
-        InteractionResult result = interact(event.getEntity(), event.getLevel(), event.getPos(), stack, event.getHitVec());
+        InteractionResult result = interact(player, event.getLevel(), event.getPos(), stack, event.getHitVec());
         if (result.consumesAction()) {
             event.setCancellationResult(result);
             event.setCanceled(true);
         }
     }
 
+    static boolean canisterSneakTarget(BlockState state) {
+        Block block = state.getBlock();
+        return block instanceof ChemicalTankBlock
+                || block instanceof MachineBlock
+                || (block instanceof MachinePortBlock && state.getValue(MachinePortBlock.FORMED));
+    }
+
+    static boolean sneakConfigurable(BlockState state, @Nullable Direction clickedFace) {
+        Block block = state.getBlock();
+        if (block instanceof TransportPipeBlock || block instanceof MatterCableBlock || block instanceof EnergyCubeBlock) {
+            return true;
+        }
+        if (clickedFace == null) return false;
+        if (block instanceof ChemicalTankBlock) {
+            return ChemicalTankBlock.connectsSide(state, clickedFace);
+        }
+        if (block instanceof MachineBlock mb) {
+            if (!MachinePortMode.configurable(mb.kind())) return false;
+            var side = MachinePortMode.Side.local(state.getValue(MachineBlock.FACING), clickedFace);
+            return PortSides.closed(mb.kind(), side) == null;
+        }
+        if (block instanceof MachinePortBlock) {
+            return state.getValue(MachinePortBlock.FORMED);
+        }
+        if (block instanceof SpatialAnchorBlock) {
+            return SpatialAnchorBlock.connectsSide(state, clickedFace);
+        }
+        if (block instanceof EntangledLinkBlock) {
+            return EntangledLinkBlock.connectsSide(state, clickedFace);
+        }
+        if (block instanceof DimensionalEntangledLinkBlock) {
+            return DimensionalEntangledLinkBlock.connectsSide(state, clickedFace);
+        }
+        return false;
+    }
+
     public static boolean wrenchable(BlockState state) {
         Block block = state.getBlock();
         return block instanceof MachineBlock
+                || block instanceof PassiveGeneratorPartBlock
                 || block instanceof EnergyCubeBlock
                 || block instanceof CellTransferStationBlock
                 || block instanceof WirelessAccessPointBlock
                 || block instanceof MatterLevelEmitterBlock
+                || block instanceof MatterMonitorBlock
+                || block instanceof ChemicalTankBlock
                 || block instanceof MatterCableRelayBlock
+                || block instanceof TransportPipeBlock
+                || block instanceof PipeValveBlock
                 || block instanceof SpatialAnchorBlock
                 || block instanceof MatterCableBlock
                 || block instanceof MachinePortBlock
@@ -90,11 +156,36 @@ public final class WrenchInteractions {
             return InteractionResult.FAIL;
         }
         if (stack.getItem() instanceof MatterWrenchItem) {
-            return switch (MatterWrenchItem.mode(stack)) {
+            WrenchMode mode = MatterWrenchItem.mode(stack);
+            if (state.getBlock() instanceof PassiveGeneratorPartBlock) {
+                if (mode == WrenchMode.PORTS) {
+                    if (!level.isClientSide()) player.sendOverlayMessage(Component.translatable("port.rematter.closed.structure"));
+                    return InteractionResult.SUCCESS;
+                }
+                BlockPos basePos = PassiveGeneratorPartBlock.validBasePos(pos, state);
+                var baseKind = PassiveGeneratorPartBlock.partOf(state);
+                BlockState baseState = basePos == null ? null : level.getBlockState(basePos);
+                if (basePos == null || baseKind == null || !(baseState.getBlock() instanceof MachineBlock mb) || mb.kind() != baseKind.baseKind()) {
+                    return InteractionResult.FAIL;
+                }
+                pos = basePos;
+                state = baseState;
+            }
+            return switch (mode) {
                 case PORTS -> configurePortsOnly(player, level, pos, state, hit);
                 case ROTATE -> rotateOnly(player, level, pos, state);
                 case DISMANTLE -> level instanceof ServerLevel server ? dismantle(player, server, pos, state, stack) : InteractionResult.SUCCESS;
             };
+        }
+        if (state.getBlock() instanceof PassiveGeneratorPartBlock) {
+            BlockPos basePos = PassiveGeneratorPartBlock.validBasePos(pos, state);
+            var baseKind = PassiveGeneratorPartBlock.partOf(state);
+            BlockState baseState = basePos == null ? null : level.getBlockState(basePos);
+            if (basePos == null || baseKind == null || !(baseState.getBlock() instanceof MachineBlock mb) || mb.kind() != baseKind.baseKind()) {
+                return InteractionResult.FAIL;
+            }
+            pos = basePos;
+            state = baseState;
         }
         if (player.isShiftKeyDown()) {
             return level instanceof ServerLevel server ? dismantle(player, server, pos, state, stack) : InteractionResult.SUCCESS;
@@ -204,6 +295,25 @@ public final class WrenchInteractions {
             ModSounds.play(server, pos, ModSounds.WRENCH_CONFIGURE, 1.0F, 0.96F + server.getRandom().nextFloat() * 0.08F);
             return InteractionResult.SUCCESS;
         }
+        if (block instanceof ChemicalTankBlock) {
+            if (!(level instanceof ServerLevel server)) return InteractionResult.SUCCESS;
+            if (!(server.getBlockEntity(pos) instanceof ChemicalTankBlockEntity tank) || !tank.interact(player)) {
+                return InteractionResult.FAIL;
+            }
+            var side = MachinePortMode.Side.local(state.getValue(ChemicalTankBlock.FACING), hit.getDirection());
+            if (side == MachinePortMode.Side.FRONT) {
+                player.sendOverlayMessage(Component.translatable("port.rematter.closed.front"));
+                return InteractionResult.SUCCESS;
+            }
+            if (!tank.cyclePortMode(player, hit.getDirection(), true)) return InteractionResult.FAIL;
+            player.sendSystemMessage(Component.translatable("port.rematter.side_mode", side.label(), tank.portMode(side).label()));
+            ModSounds.play(server, pos, ModSounds.WRENCH_CONFIGURE, 1.0F, 0.96F + server.getRandom().nextFloat() * 0.08F);
+            return InteractionResult.SUCCESS;
+        }
+        if (block instanceof TransportPipeBlock) {
+            if (!(level instanceof ServerLevel server)) return InteractionResult.SUCCESS;
+            return TransportPipeBlock.toggleSideInteraction(player, server, pos, hit);
+        }
         if (block instanceof MatterCableBlock) {
             if (!(level instanceof ServerLevel server)) return InteractionResult.SUCCESS;
             return MatterCableBlock.toggleSideInteraction(player, server, pos, hit);
@@ -275,6 +385,34 @@ public final class WrenchInteractions {
             ModSounds.play(server, pos, ModSounds.WRENCH_ROTATE, 1.0F, 0.96F + server.getRandom().nextFloat() * 0.08F);
             return InteractionResult.SUCCESS;
         }
+        if (block instanceof MatterMonitorBlock) {
+            if (!(level instanceof ServerLevel server)) return InteractionResult.SUCCESS;
+            if (!(server.getBlockEntity(pos) instanceof MatterMonitorBlockEntity monitor) || monitor.locked() || !monitor.interact(player)) {
+                return InteractionResult.FAIL;
+            }
+            if (!monitor.canRemove(player)) {
+                player.sendSystemMessage(Component.translatable("message.rematter.private_machine"));
+                return InteractionResult.FAIL;
+            }
+            Direction previous = state.getValue(MatterMonitorBlock.FACING);
+            Direction next = previous.getClockWise();
+            server.setBlock(pos, state.setValue(MatterMonitorBlock.FACING, next), Block.UPDATE_ALL);
+            monitor.afterRotation(server, previous);
+            ModSounds.play(server, pos, ModSounds.WRENCH_ROTATE, 1.0F, 0.96F + server.getRandom().nextFloat() * 0.08F);
+            return InteractionResult.SUCCESS;
+        }
+        if (block instanceof ChemicalTankBlock) {
+            if (!(level instanceof ServerLevel server)) return InteractionResult.SUCCESS;
+            if (!(server.getBlockEntity(pos) instanceof ChemicalTankBlockEntity tank) || !tank.interact(player)) {
+                return InteractionResult.FAIL;
+            }
+            if (player.isSpectator() || tank.locked()) return InteractionResult.FAIL;
+            Direction next = state.getValue(ChemicalTankBlock.FACING).getClockWise();
+            server.setBlock(pos, state.setValue(ChemicalTankBlock.FACING, next), Block.UPDATE_ALL);
+            tank.afterRotation(server);
+            ModSounds.play(server, pos, ModSounds.WRENCH_ROTATE, 1.0F, 0.96F + server.getRandom().nextFloat() * 0.08F);
+            return InteractionResult.SUCCESS;
+        }
         if (block instanceof MatterCableRelayBlock) {
             if (!(level instanceof ServerLevel server)) return InteractionResult.SUCCESS;
             if (!(server.getBlockEntity(pos) instanceof MatterCableRelayBlockEntity valve) || !valve.interact(player)) {
@@ -296,6 +434,31 @@ public final class WrenchInteractions {
                 };
             }
             server.setBlock(pos, state.setValue(MatterCableRelayBlock.FACING, next), Block.UPDATE_ALL);
+            valve.afterRotation(server);
+            ModSounds.play(server, pos, ModSounds.WRENCH_ROTATE, 1.0F, 0.96F + server.getRandom().nextFloat() * 0.08F);
+            return InteractionResult.SUCCESS;
+        }
+        if (block instanceof PipeValveBlock) {
+            if (!(level instanceof ServerLevel server)) return InteractionResult.SUCCESS;
+            if (!(server.getBlockEntity(pos) instanceof PipeValveBlockEntity valve) || !valve.interact(player)) {
+                return InteractionResult.FAIL;
+            }
+            if (!valve.canRemove(player)) {
+                player.sendSystemMessage(Component.translatable("message.rematter.private_machine"));
+                return InteractionResult.FAIL;
+            }
+            Direction cur = state.getValue(PipeValveBlock.FACING);
+            Direction next;
+            if (valve.isOneWay()) {
+                next = Direction.values()[(cur.ordinal() + 1) % Direction.values().length];
+            } else {
+                next = switch (cur.getAxis()) {
+                    case Z -> Direction.EAST;
+                    case X -> Direction.UP;
+                    case Y -> Direction.NORTH;
+                };
+            }
+            server.setBlock(pos, state.setValue(PipeValveBlock.FACING, next), Block.UPDATE_ALL);
             valve.afterRotation(server);
             ModSounds.play(server, pos, ModSounds.WRENCH_ROTATE, 1.0F, 0.96F + server.getRandom().nextFloat() * 0.08F);
             return InteractionResult.SUCCESS;
@@ -431,12 +594,17 @@ public final class WrenchInteractions {
             }
             return rotateOnly(player, level, pos, state);
         }
-        if (block instanceof MatterCableBlock) {
+        if (block instanceof ChemicalTankBlock) {
+            var side = MachinePortMode.Side.local(state.getValue(ChemicalTankBlock.FACING), hit.getDirection());
+            return side != MachinePortMode.Side.FRONT ? configurePortsOnly(player, level, pos, state, hit) : rotateOnly(player, level, pos, state);
+        }
+        if (block instanceof MatterCableBlock || block instanceof TransportPipeBlock) {
             return configurePortsOnly(player, level, pos, state, hit);
         }
         if (block instanceof CellTransferStationBlock || block instanceof IndustrialModuleBlock
                 || block instanceof WirelessAccessPointBlock || block instanceof MatterLevelEmitterBlock
-                || block instanceof MatterCableRelayBlock) {
+                || block instanceof MatterMonitorBlock
+                || block instanceof MatterCableRelayBlock || block instanceof PipeValveBlock) {
             return rotateOnly(player, level, pos, state);
         }
         return InteractionResult.PASS;
@@ -456,6 +624,8 @@ public final class WrenchInteractions {
 
         List<ItemStack> drops = Block.getDrops(state, server, pos, be, player, wrench);
         boolean keepDrops = !player.isCreative() || hasPortableState(be);
+        // Break and loot hooks may have filled the tank or replaced the block.
+        if (blockChangedOrTankProtected(server, pos, state, be, player)) return InteractionResult.FAIL;
         if (!server.removeBlock(pos, false)) return InteractionResult.FAIL;
         if (keepDrops) {
             for (ItemStack drop : drops) {
@@ -527,15 +697,23 @@ public final class WrenchInteractions {
             }
         }
 
-        // Re-validate live world states after BreakBlockEvent hooks before mutating any block or awarding drops.
-        if (!server.getBlockState(controllerPos).equals(controllerState) || server.getBlockEntity(controllerPos) != controller) {
+        // Re-validate live world states, world border, and per-cell mayInteract after BreakBlockEvent hooks before mutating any block or awarding drops.
+        if (!server.hasChunkAt(controllerPos) || !server.getWorldBorder().isWithinBounds(controllerPos)
+                || !server.mayInteract(player, controllerPos)
+                || !server.getBlockState(controllerPos).equals(controllerState) || server.getBlockEntity(controllerPos) != controller) {
             return InteractionResult.FAIL;
         }
         for (var entry : interiorEntries) {
-            if (!server.getBlockState(entry.pos).equals(entry.state)) return InteractionResult.FAIL;
+            if (!server.hasChunkAt(entry.pos) || !server.getWorldBorder().isWithinBounds(entry.pos)
+                    || !server.mayInteract(player, entry.pos)
+                    || !server.getBlockState(entry.pos).equals(entry.state)
+                    || server.getBlockEntity(entry.pos) != entry.be) return InteractionResult.FAIL;
         }
         for (var entry : shellEntries) {
-            if (!server.getBlockState(entry.pos).equals(entry.state)) return InteractionResult.FAIL;
+            if (!server.hasChunkAt(entry.pos) || !server.getWorldBorder().isWithinBounds(entry.pos)
+                    || !server.mayInteract(player, entry.pos)
+                    || !server.getBlockState(entry.pos).equals(entry.state)
+                    || server.getBlockEntity(entry.pos) != entry.be) return InteractionResult.FAIL;
         }
 
         // Preserve exact layout (including Matrix Cell/Provider tiers, mixed glass & ports) on the controller item.
@@ -606,8 +784,26 @@ public final class WrenchInteractions {
         }
     }
 
+    private static boolean blockChangedOrTankProtected(ServerLevel server, BlockPos pos, BlockState state,
+                                                         @Nullable BlockEntity be, Player player) {
+        return !server.isLoaded(pos) || server.getBlockState(pos) != state || server.getBlockEntity(pos) != be
+                || be instanceof ChemicalTankBlockEntity tank && !tank.canRemove(player)
+                || be instanceof PipeValveBlockEntity valve && !valve.canRemove(player);
+    }
+
     private static boolean canDismantle(Player player, ServerLevel server, BlockPos pos, BlockState state, @Nullable BlockEntity be) {
+        if (!server.getWorldBorder().isWithinBounds(pos) || !server.mayInteract(player, pos)) {
+            return false;
+        }
         if (!MachineProtection.canBreak(server, pos, state, be, player)) {
+            if (be instanceof ChemicalTankBlockEntity tank) {
+                tank.explainRemovalBlock(player);
+                return false;
+            }
+            if (be instanceof PipeValveBlockEntity valve) {
+                valve.explainRemovalBlock(player);
+                return false;
+            }
             boolean cellBlocked = be instanceof MachineBlockEntity machine && machine.canRemove(player) && !machine.canRemoveCell();
             if (!cellBlocked) player.sendSystemMessage(Component.translatable("message.rematter.private_machine"));
             return false;
@@ -618,6 +814,7 @@ public final class WrenchInteractions {
     private static boolean hasPortableState(@Nullable BlockEntity be) {
         return be instanceof MachineBlockEntity m && m.hasStoredResources()
                 || be instanceof EnergyCubeBlockEntity c && c.hasStoredContents()
+                || be instanceof ChemicalTankBlockEntity t && t.hasPortableState()
                 || be instanceof CellTransferStationBlockEntity s && s.hasStoredContents()
                 || be instanceof WirelessAccessPointBlockEntity ap && !ap.isEmpty()
                 || be instanceof DimensionalEntangledLinkBlockEntity d && !d.isEmpty()

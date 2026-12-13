@@ -17,12 +17,8 @@ import org.jspecify.annotations.Nullable;
  * needs no further object to carry them to the deferred geometry pass.
  */
 public final class MachineRenderState extends BlockEntityRenderState implements SubmitNodeCollector.CustomGeometryRenderer {
-    public final ItemStackRenderState inputItem = new ItemStackRenderState();
-    public final ItemStackRenderState secondaryItem = new ItemStackRenderState();
-    public final ItemStackRenderState tertiaryItem = new ItemStackRenderState();
-    public final ItemStackRenderState outputItem = new ItemStackRenderState();
-    public final ItemStackRenderState processInputItem = new ItemStackRenderState();
-    public final ItemStackRenderState processOutputItem = new ItemStackRenderState();
+    public ItemStackRenderState @Nullable [] items;
+    public float @Nullable [] itemScales;
     public boolean hasProcess;
     public int industrialWidth, industrialHeight, industrialDepth, industrialColumn;
     public MachineKind kind = MachineKind.ANALYZER;
@@ -41,13 +37,33 @@ public final class MachineRenderState extends BlockEntityRenderState implements 
     public final dev.latrox.rematter.client.anim.MovingBoxes moving = new dev.latrox.rematter.client.anim.MovingBoxes();
     public double clock, turns;
     public float engage, waiting, progress, handAngle;
-    public final float[] itemScales = new float[6];
     public float phase;
     public float drive;
     public float matrixFill;
     public float primalStability;
     public float reactorFlux;
     public boolean reactorCooled;
+    public float passivePermille;
+    public float rotorAngle;
+    public float resonanceCoreYaw, resonanceOuterYaw, resonanceInnerYaw;
+    /** Up to 9 local-pixel target positions (x, y, z triples) for active Resonance Generator ore tether beams. */
+    public float @Nullable [] resonanceTargets;
+    public int resonanceTargetCount;
+    public boolean resonanceVoidBeam;
+
+    public ItemStackRenderState[] ensureItems() {
+        if (items == null) {
+            items = new ItemStackRenderState[6];
+            for (int i = 0; i < 6; i++) items[i] = new ItemStackRenderState();
+            itemScales = new float[6];
+        }
+        return items;
+    }
+
+    public float[] ensureResonanceTargets() {
+        if (resonanceTargets == null) resonanceTargets = new float[27];
+        return resonanceTargets;
+    }
 
     @Override public void render(PoseStack.Pose pose, VertexConsumer buffer) {
         if (sprites == null) return;

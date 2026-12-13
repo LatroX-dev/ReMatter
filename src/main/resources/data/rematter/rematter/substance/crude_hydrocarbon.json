@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "translation_key": "substance.rematter.crude_hydrocarbon",
+  "symbol": "C₄H₁₀",
+  "kind": "compound",
+  "composition": {
+    "rematter:carbon": 4,
+    "rematter:hydrogen": 10
+  },
+  "phases": [
+    "liquid"
+  ]
+}

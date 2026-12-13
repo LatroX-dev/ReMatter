@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "rematter:fluid_pipe",
+    "rematter:reinforced_fluid_pipe",
+    "rematter:resonant_fluid_pipe",
+    "rematter:pipe_valve",
+    "rematter:pressurized_canister",
+    "rematter:reinforced_pressurized_canister",
+    "rematter:resonant_pressurized_canister",
+    "rematter:primal_pressurized_canister",
+    "rematter:pressurized_tank",
+    "rematter:reinforced_pressurized_tank",
+    "rematter:resonant_pressurized_tank",
+    "rematter:primal_pressurized_tank"
+  ]
+}

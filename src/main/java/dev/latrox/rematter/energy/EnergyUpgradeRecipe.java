@@ -80,10 +80,22 @@ public final class EnergyUpgradeRecipe extends ShapedRecipe {
         return SERIALIZER.get();
     }
 
-    @Override
-    public boolean matches(CraftingInput input, Level level) {
-        if (!super.matches(input, level)) return false;
-        HolderLookup.Provider registries = level == null ? null : level.registryAccess();
+    private boolean resultStoresEnergy() {
+        var out = resultTemplate.item().value();
+        return out instanceof EnergyCubeItem
+                || out instanceof PortableEnergyCellItem
+                || out instanceof WirelessMatterTerminalItem;
+    }
+
+    static boolean isStrictlyEmptySourceCube(ItemStack stack, EnergyCubeTier sourceTier) {
+        var data = stack.get(DataComponents.BLOCK_ENTITY_DATA);
+        if (data == null) return true;
+        if (data.type() != ModContent.ENERGY_CUBE_ENTITY.get()) return false;
+        return EnergyCubeData.isEmptyTag(data.copyTagWithoutId(), sourceTier);
+    }
+
+    private boolean validateEnergyInputs(CraftingInput input, HolderLookup.@Nullable Provider registries) {
+        boolean storesEnergy = resultStoresEnergy();
         EnergyCubeTier targetTier = resultTemplate.item().value() instanceof EnergyCubeItem target ? target.tier() : null;
         int chargeSlotsUsed = 0;
         int dischargeSlotsUsed = 0;
@@ -91,6 +103,11 @@ public final class EnergyUpgradeRecipe extends ShapedRecipe {
             ItemStack stack = input.getItem(i);
             if (stack.isEmpty()) continue;
             if (stack.getItem() instanceof EnergyCubeItem sourceCube) {
+                if (!storesEnergy) {
+                    // Matrix controller/cell recipes cannot preserve FE or slot items: require a readable, strictly empty cube.
+                    if (!isStrictlyEmptySourceCube(stack, sourceCube.tier())) return false;
+                    continue;
+                }
                 if (!isValidSourceCube(stack, sourceCube.tier(), registries)) return false;
                 if (targetTier != null) {
                     var data = stack.get(DataComponents.BLOCK_ENTITY_DATA);
@@ -100,7 +117,7 @@ public final class EnergyUpgradeRecipe extends ShapedRecipe {
                         dischargeSlotsUsed += nonEmptyEntryCount(raw.get("discharge_items"));
                     }
                 } else {
-                    // Non-cube outputs cannot host Energy Cube item bays: refuse cubes carrying items.
+                    // Non-cube energy outputs (Portable Cell / Wireless Terminal) cannot host Energy Cube item bays.
                     var data = stack.get(DataComponents.BLOCK_ENTITY_DATA);
                     if (data != null) {
                         var raw = data.copyTagWithoutId();
@@ -109,12 +126,22 @@ public final class EnergyUpgradeRecipe extends ShapedRecipe {
                         }
                     }
                 }
+            } else if (!storesEnergy) {
+                if (stack.getItem() instanceof PortableEnergyCellItem && PortableEnergyCellItem.energy(stack) > 0) return false;
+                if (stack.getItem() instanceof WirelessMatterTerminalItem && WirelessMatterTerminalItem.energy(stack) > 0) return false;
             }
         }
         if (targetTier != null && (chargeSlotsUsed > targetTier.chargingSlots() || dischargeSlotsUsed > targetTier.dischargingSlots())) {
             return false;
         }
         return true;
+    }
+
+    @Override
+    public boolean matches(CraftingInput input, Level level) {
+        if (!super.matches(input, level)) return false;
+        HolderLookup.Provider registries = level == null ? null : level.registryAccess();
+        return validateEnergyInputs(input, registries);
     }
 
     static boolean isValidSourceCube(ItemStack stack, EnergyCubeTier sourceTier, HolderLookup.@Nullable Provider registries) {
@@ -162,6 +189,7 @@ public final class EnergyUpgradeRecipe extends ShapedRecipe {
 
     @Override
     public ItemStack assemble(CraftingInput input) {
+        if (!validateEnergyInputs(input, null)) return ItemStack.EMPTY;
         ItemStack result = super.assemble(input);
         if (result.isEmpty()) return result;
 
@@ -175,6 +203,7 @@ public final class EnergyUpgradeRecipe extends ShapedRecipe {
         ListTag dischargeItems = new ListTag();
         boolean hasChargeItems = false;
         boolean hasDischargeItems = false;
+        boolean portableAutoCharge = false;
 
         for (int i = 0; i < input.size(); i++) {
             ItemStack stack = input.getItem(i);
@@ -215,6 +244,7 @@ public final class EnergyUpgradeRecipe extends ShapedRecipe {
                 }
             } else if (stack.getItem() instanceof PortableEnergyCellItem) {
                 totalEnergy += PortableEnergyCellItem.energy(stack);
+                if (PortableEnergyCellItem.autoCharge(stack)) portableAutoCharge = true;
             } else if (stack.getItem() instanceof WirelessMatterTerminalItem) {
                 totalEnergy += WirelessMatterTerminalItem.energy(stack);
             }
@@ -244,9 +274,10 @@ public final class EnergyUpgradeRecipe extends ShapedRecipe {
                 }
                 result.set(DataComponents.BLOCK_ENTITY_DATA, TypedEntityData.of(ModContent.ENERGY_CUBE_ENTITY.get(), tag));
             }
-        } else if (result.getItem() instanceof PortableEnergyCellItem) {
-            int clamped = (int) Math.clamp(totalEnergy, 0L, PortableEnergyCellItem.CAPACITY);
+        } else if (result.getItem() instanceof PortableEnergyCellItem targetCell) {
+            int clamped = (int) Math.clamp(totalEnergy, 0L, targetCell.capacity());
             if (clamped > 0) PortableEnergyCellItem.setEnergy(result, clamped);
+            if (portableAutoCharge) PortableEnergyCellItem.setAutoCharge(result, true);
         } else if (result.getItem() instanceof WirelessMatterTerminalItem) {
             int clamped = (int) Math.clamp(totalEnergy, 0L, WirelessMatterTerminalItem.CAPACITY);
             if (clamped > 0) WirelessMatterTerminalItem.setEnergy(result, clamped);

@@ -32,17 +32,22 @@ final class MachineSnapshots {
 
     private record Source(@Nullable MachineMatterNetwork network, @Nullable MatterStore store, boolean independent) {}
 
-    private static Source source(MachineBlockEntity machine) {
+    private static Source source(MachineBlockEntity machine, net.minecraft.world.entity.player.@Nullable Player viewer) {
         MachineKind kind = machine.kind();
         boolean independent = kind == MachineKind.ANALYZER || kind.isEnergyMatrix() || PreparationTier.isPreparation(kind);
         MachineMatterNetwork network = independent ? null : machine.matterNetwork(false);
         MatterStore store = independent ? null : kind.isStorage()
                 ? machine.storageStatus().equals("ready") ? machine.matterStore() : null
-                : network.ready() ? network.inventory() : null;
+                : network.ready()
+                        ? network.telemetryInventory(machine.securityMode(), viewer)
+                        : null;
         return new Source(network, store, independent);
     }
 
-    static Stock stock(MachineBlockEntity machine, int limit) { return stock(machine, source(machine), StockQuery.ALL, limit); }
+    static Stock stock(MachineBlockEntity machine, int limit) { return stock(machine, source(machine, null), StockQuery.ALL, limit); }
+    static Stock stock(MachineBlockEntity machine, net.minecraft.world.entity.player.@Nullable Player viewer, int limit) {
+        return stock(machine, source(machine, viewer), StockQuery.ALL, limit);
+    }
 
     /** A menu's stock rows, rebuilt only after the store, its revision, the catalogue or the viewer's query changed. */
     static final class StockView {
@@ -54,7 +59,11 @@ final class MachineSnapshots {
 
         /** Returns the previous instance while nothing that shapes the rows changed. */
         Stock refresh(MachineBlockEntity machine, StockQuery query, int limit) {
-            var source = source(machine);
+            return refresh(machine, null, query, limit);
+        }
+
+        Stock refresh(MachineBlockEntity machine, net.minecraft.world.entity.player.@Nullable Player viewer, StockQuery query, int limit) {
+            var source = source(machine, viewer);
             var store = source.store();
             long revision = store == null ? 0 : store.revision();
             var registry = ReMatter.chemistry();
@@ -71,7 +80,14 @@ final class MachineSnapshots {
         }
 
         Stock refresh(MachineMatterNetwork network, StockQuery query, int limit) {
-            MatterStore store = network.ready() ? network.inventory() : null;
+            return refresh(network, SecurityMode.PRIVATE, null, query, limit);
+        }
+
+        Stock refresh(MachineMatterNetwork network, SecurityMode anchorMode, net.minecraft.world.entity.player.@Nullable Player viewer,
+                      StockQuery query, int limit) {
+            MatterStore store = network.ready()
+                    ? network.telemetryInventory(anchorMode, viewer)
+                    : null;
             var source = new Source(network, store, false);
             long revision = store == null ? 0 : store.revision();
             var registry = ReMatter.chemistry();
@@ -117,9 +133,9 @@ final class MachineSnapshots {
         return new MachineProgressPayload(containerId, stored, cap, Math.min(work.progress, work.duration), work.duration);
     }
 
-    static MachineBlockEntity.Summary summary(MachineBlockEntity machine, int rows) {
+    static MachineBlockEntity.Summary summary(MachineBlockEntity machine, net.minecraft.world.entity.player.@Nullable Player viewer, int rows) {
         var work = machine.work();
-        var stock = stock(machine, rows);
+        var stock = stock(machine, viewer, rows);
         var host = machine.automationHost();
         return new MachineBlockEntity.Summary(work.status, (int) machine.energy().getAmountAsLong(), Math.min(work.progress, work.duration),
                 work.duration, stock.used(), stock.capacity(), stock.source(), stock.totalTypes(), stock.entries(), machine.automation(),
@@ -127,18 +143,25 @@ final class MachineSnapshots {
                 host == null ? 0 : host.staleOrderCount(), host == null ? 0 : host.quarantinedOrderCount());
     }
 
-    static MachineSnapshot buildWirelessTerminal(MachineMatterNetwork network, int containerId) {
-        MatterStore store = network.ready() ? network.inventory() : null;
+    static MachineSnapshot buildWirelessTerminal(MachineMatterNetwork network, SecurityMode anchorMode,
+                                                 net.minecraft.world.entity.player.@Nullable Player viewer, int containerId) {
+        MatterStore store = network.ready()
+                ? network.telemetryInventory(anchorMode, viewer)
+                : null;
         return new MachineSnapshot(containerId, MachineKind.TERMINAL.ordinal(), network.status(), -1, "", 0, 1,
                 store == null ? 0 : store.total(), store == null ? 0 : store.capacity(), false, false,
                 0, "", false, 0, MachineSnapshot.Preview.EMPTY, store == null ? "none" : "network",
-                MachineSnapshot.StructureView.EMPTY, network.view(), false, "", MachineSnapshot.OrdersView.EMPTY, List.of());
+                MachineSnapshot.StructureView.EMPTY, network.view(anchorMode, viewer), false, "", MachineSnapshot.OrdersView.EMPTY, List.of());
     }
 
     static MachineSnapshot build(MachineBlockEntity machine, int containerId) {
+        return build(machine, null, containerId);
+    }
+
+    static MachineSnapshot build(MachineBlockEntity machine, net.minecraft.world.entity.player.@Nullable Player viewer, int containerId) {
         ChemistryRegistry registry = ReMatter.chemistry();
         MachineKind kind = machine.kind();
-        var source = source(machine);
+        var source = source(machine, viewer);
         var store = source.store();
         int sampleBatch = 1;
         if (kind == MachineKind.ANALYZER || kind.decomposition()) {
@@ -153,8 +176,8 @@ final class MachineSnapshots {
                 chosen == null ? machine.selectedId() : chosen.id(), machine.choices().size(), sampleBatch,
                 store == null ? 0 : store.total(), store == null ? 0 : store.capacity(), machine.automation(), runState.running(),
                 (int) fluids.getAmountAsLong(0), fluidId(fluids.getResource(0)), batches && runState.repeat(), batches ? runState.queuedBatches() : 0,
-                preview(machine, registry, store), store == null ? "none" : kind.isStorage() ? "local" : "network", structure(machine),
-                source.network() == null ? MachineSnapshot.NetworkView.EMPTY : source.network().view(), machine.networkJobs(),
+                preview(machine, registry, store, viewer), store == null ? "none" : kind.isStorage() ? "local" : "network", structure(machine),
+                source.network() == null ? MachineSnapshot.NetworkView.EMPTY : source.network().view(machine.securityMode(), viewer), machine.networkJobs(),
                 kind == MachineKind.NETWORK_INTERFACE ? machine.automationHost().backend() : "", orders(machine, registry), machine.cellViews());
     }
 
@@ -206,7 +229,8 @@ final class MachineSnapshots {
                 formation.formed()?machine.effectiveSavingPercent():0);
     }
 
-    private static MachineSnapshot.Preview preview(MachineBlockEntity machine, ChemistryRegistry registry, @Nullable MatterStore store) {
+    private static MachineSnapshot.Preview preview(MachineBlockEntity machine, ChemistryRegistry registry, @Nullable MatterStore store,
+                                                   net.minecraft.world.entity.player.@Nullable Player viewer) {
         if (machine.networkJobs()) return networkOrderPreview(machine, registry);
         MachineKind kind = machine.kind();
         var operations = machine.operations();
@@ -278,7 +302,7 @@ final class MachineSnapshots {
             }
             var manifest = PrimalReactorRecipes.manifestation(choice.id(), registry).orElse(null);
             if (manifest != null) {
-                long primalAvail = machine.extensions().availablePrimalTotal();
+                long primalAvail = machine.extensions().availablePrimalTotal(viewer);
                 var inRows = List.of(new MachineSnapshot.Amount(
                         dev.latrox.rematter.chemistry.ReservedSubstances.PRIMAL_MATTER.toString(), "solid", manifest.primalCost(), primalAvail, true));
                 var outRows = amounts(registry, store, Map.of(manifest.target(), manifest.outputAmount()));

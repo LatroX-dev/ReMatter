@@ -23,9 +23,13 @@ import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import org.anti_ad.mc.ipn.api.IPNIgnore;
+import org.anti_ad.mc.ipn.api.IPNPlayerSideOnly;
 import org.jspecify.annotations.Nullable;
 
 /** Zero-overlap screen for Dimensional Entangled Link (peer dimension/coords, Chunk Anchor tab with 5x5 map, unified Settings with General, Sides & Access). */
+@IPNIgnore
+@IPNPlayerSideOnly
 public final class DimensionalEntangledLinkScreen extends AbstractContainerScreen<DimensionalEntangledLinkMenu> {
     private enum Tab { MAIN, ANCHOR, SETTINGS }
     private enum SettingsSection { GENERAL, SIDES, ACCESS }
@@ -300,7 +304,10 @@ public final class DimensionalEntangledLinkScreen extends AbstractContainerScree
             } else {
                 ScreenChrome.text(g, font, tr("pair_hint").getString(), 12, 45, 192, MUTED);
             }
-            ScreenChrome.text(g, font, tr("throughput").getString(), 12, 59, 134, ACCENT);
+            var tier = dev.latrox.rematter.content.MatterCableBlock.Tier.PRIMAL;
+            ScreenChrome.text(g, font,
+                    tr("throughput", Quantities.number(tier.matterRate()), Quantities.number(tier.energyRate())).getString(),
+                    12, 64, 192, PRIMAL_LIGHT);
 
             boolean hasAnchor = menu.slots.get(0).hasItem();
             ScreenChrome.icon(g, hasAnchor && menu.anchorActive() ? UiIcon.STATUS_WORKING : hasAnchor ? UiIcon.STATUS_BLOCKED : UiIcon.LOCATE,

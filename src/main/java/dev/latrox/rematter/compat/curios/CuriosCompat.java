@@ -32,12 +32,26 @@ public final class CuriosCompat {
             CuriosApi.registerCurio(ModContent.WIRELESS_MATTER_TERMINAL.get(), new ICurioItem() {
                 @Override public boolean canEquipFromUse(SlotContext slotContext, ItemStack stack) { return false; }
             });
-            CuriosApi.registerCurio(ModContent.PORTABLE_ENERGY_CELL.get(), new ICurioItem() {
+            ICurioItem portableCellCurio = new ICurioItem() {
                 @Override public boolean canEquipFromUse(SlotContext slotContext, ItemStack stack) { return false; }
                 @Override public void curioTick(SlotContext slotContext, ItemStack stack) {
-                    PortableEnergyCellItem.tickInCurio(stack, slotContext.entity());
+                    if (slotContext.entity() instanceof Player player && !player.level().isClientSide()) {
+                        var handler = CuriosApi.getCuriosInventory(player).orElse(null);
+                        if (handler != null) {
+                            handler.findCurio(slotContext.identifier(), slotContext.index()).ifPresent(result -> {
+                                if (result.stack() == stack) {
+                                    String key = "curio:" + player.getUUID() + ":"
+                                            + slotContext.identifier() + ":" + slotContext.index();
+                                    PortableEnergyCellItem.tickInCurio(player, result.getItemAccess(),
+                                            () -> curioStack(player, slotContext.identifier(), slotContext.index()),
+                                            key, stack);
+                                }
+                            });
+                        }
+                    }
                 }
-            });
+            };
+            ModContent.PORTABLE_ENERGY_CELLS.values().forEach(cell -> CuriosApi.registerCurio(cell.get(), portableCellCurio));
             CuriosApi.registerCurio(ModContent.SPECTROMETER_LENS.get(), new ICurioItem() {
                 @Override public boolean canEquipFromUse(SlotContext slotContext, ItemStack stack) { return true; }
             });
@@ -88,33 +102,22 @@ public final class CuriosCompat {
         return handler.findCurio(identifier, index).map(SlotResult::stack).orElse(ItemStack.EMPTY);
     }
 
-    public static int chargeCuriosItems(Player player, ItemStack batteryStack, int budget) {
-        if (budget <= 0) return 0;
+    public static java.util.List<CuriosSupport.CurioTarget> energyTargets(Player player) {
         var handler = CuriosApi.getCuriosInventory(player).orElse(null);
-        if (handler == null) return 0;
-        int remaining = budget;
-        int sentTotal = 0;
+        if (handler == null) return java.util.List.of();
+        var targets = new java.util.ArrayList<CuriosSupport.CurioTarget>();
         for (SlotResult result : handler.findCurios(stack -> !stack.isEmpty())) {
-            if (remaining <= 0) break;
             ItemStack candidate = result.stack();
-            if (candidate.isEmpty() || candidate == batteryStack
+            if (candidate.isEmpty()
                     || candidate.getItem() instanceof PortableEnergyCellItem
                     || candidate.getItem() instanceof EnergyCubeItem) {
                 continue;
             }
-            var sink = result.getItemAccess().getCapability(Capabilities.Energy.ITEM);
-            if (sink == null || sink.getAmountAsLong() >= sink.getCapacityAsLong()) continue;
-            int moved = 0;
-            try (var tx = Transaction.openRoot()) {
-                moved = sink.insert(remaining, tx);
-                if (moved > 0) tx.commit();
-            }
-            if (moved > 0) {
-                remaining -= moved;
-                sentTotal += moved;
-            }
+            String key = "curio:" + player.getUUID() + ":"
+                    + result.slotContext().identifier() + ":" + result.slotContext().index();
+            targets.add(new CuriosSupport.CurioTarget(key, result.getItemAccess(), candidate));
         }
-        return sentTotal;
+        return targets;
     }
 
     private static CuriosSupport.CurioSlot toSlot(SlotResult result) {

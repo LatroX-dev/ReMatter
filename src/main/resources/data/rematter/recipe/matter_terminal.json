@@ -2,12 +2,13 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "GGG",
+    "GDG",
     "BCB",
     "FMF"
   ],
   "key": {
     "G": "minecraft:glass",
+    "D": "rematter:display_panel",
     "B": "rematter:structural_bars",
     "C": "rematter:control_circuit",
     "F": "rematter:machine_frame",

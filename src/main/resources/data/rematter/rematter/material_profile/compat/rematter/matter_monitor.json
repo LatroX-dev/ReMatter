@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "item": "rematter:matter_monitor",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 875
+    },
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 858
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 1916
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 2139
+    }
+  ],
+  "decomposition_energy": 43000,
+  "synthesis_energy": 86000,
+  "ticks": 100
+}

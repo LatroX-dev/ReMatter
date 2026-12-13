@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " G ",
+    "CIC",
+    " R "
+  ],
+  "key": {
+    "G": "minecraft:glass_pane",
+    "C": "rematter:control_circuit",
+    "I": "rematter:ice_matrix_crystal",
+    "R": "rematter:rhevon_ingot"
+  },
+  "result": {
+    "id": "rematter:research_disk",
+    "count": 1
+  }
+}

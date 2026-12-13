@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "VIV",
+    "LFL",
+    "DED"
+  ],
+  "key": {
+    "V": "rematter:virelite_ceramic",
+    "I": "rematter:ice_matrix_crystal",
+    "L": "rematter:lumivex_ingot",
+    "F": "rematter:machine_frame",
+    "D": "rematter:diamond_lattice",
+    "E": "rematter:ember_matrix_crystal"
+  },
+  "result": {
+    "id": "rematter:thermal_gradient_generator",
+    "count": 1
+  }
+}

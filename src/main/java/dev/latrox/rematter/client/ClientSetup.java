@@ -23,24 +23,36 @@ public final class ClientSetup {
         event.register(ModContent.CELL_TRANSFER_MENU.get(), CellTransferScreen::new);
         event.register(ModContent.WIRELESS_ACCESS_POINT_MENU.get(), WirelessAccessPointScreen::new);
         event.register(ModContent.MATTER_LEVEL_EMITTER_MENU.get(), MatterLevelEmitterScreen::new);
+        event.register(ModContent.MATTER_MONITOR_MENU.get(), MatterMonitorScreen::new);
+        event.register(ModContent.CHEMICAL_TANK_MENU.get(), ChemicalTankScreen::new);
         event.register(ModContent.MATTER_CABLE_RELAY_MENU.get(), MatterCableRelayScreen::new);
+        event.register(ModContent.PIPE_VALVE_MENU.get(), PipeValveScreen::new);
         event.register(ModContent.SPATIAL_ANCHOR_MENU.get(), SpatialAnchorScreen::new);
         event.register(ModContent.DIMENSIONAL_LINK_MENU.get(), DimensionalEntangledLinkScreen::new);
         event.register(ModContent.ENTANGLED_LINK_MENU.get(), EntangledLinkScreen::new);
+        event.register(ModContent.CONFIGURATION_CARD_MENU.get(), ConfigurationCardScreen::new);
     }
     @SubscribeEvent public static void registerReloadListeners(AddClientReloadListenersEvent event) {
         // Runs with the first resource load at startup and with every later reload.
         event.addListener(Identifier.fromNamespaceAndPath(ReMatter.MOD_ID, "machine_audio"),
-                (ResourceManagerReloadListener) MachineSoundManager::reload);
+                (ResourceManagerReloadListener) resources -> {
+                    MachineSoundManager.reload(resources);
+                    PressurizedCanisterVisuals.clearCache();
+                    MatterMonitorRenderer.invalidateTextCaches();
+                });
     }
     @SubscribeEvent public static void registerBlockStateModels(RegisterBlockStateModels event) {
         event.registerModel(PortPlatesModel.ID, PortPlatesModel.Unbaked.MAP_CODEC);
         event.registerModel(ConnectedGlassModel.ID, ConnectedGlassModel.Unbaked.MAP_CODEC);
+        event.registerModel(TransportPipeModel.ID, TransportPipeModel.Unbaked.MAP_CODEC);
     }
     @SubscribeEvent public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ModContent.MACHINE_ENTITY.get(), MachineRenderer::new);
         event.registerBlockEntityRenderer(ModContent.CELL_TRANSFER_STATION_ENTITY.get(),CellTransferStationRenderer::new);
         event.registerBlockEntityRenderer(ModContent.INDUSTRIAL_MODULE_ENTITY.get(), IndustrialModuleRenderer::new);
+        event.registerBlockEntityRenderer(ModContent.MATTER_MONITOR_ENTITY.get(), MatterMonitorRenderer::new);
+        event.registerBlockEntityRenderer(ModContent.CHEMICAL_TANK_ENTITY.get(), ChemicalTankRenderer::new);
+        event.registerBlockEntityRenderer(ModContent.TRANSPORT_PIPE_ENTITY.get(), TransportPipeRenderer::new);
     }
     @SubscribeEvent public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(MachineRenderer.LAYER, MachineRenderer::createLayer);

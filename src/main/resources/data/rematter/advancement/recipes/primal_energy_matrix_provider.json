@@ -15,23 +15,23 @@
           },
           {
             "items": [
-              "rematter:energy_core"
-            ],
-            "count": {
-              "min": 1
-            }
-          },
-          {
-            "items": [
-              "rematter:particle_resonator"
-            ],
-            "count": {
-              "min": 1
-            }
-          },
-          {
-            "items": [
               "rematter:primal_matrix_core"
+            ],
+            "count": {
+              "min": 1
+            }
+          },
+          {
+            "items": [
+              "rematter:primal_matter_cable"
+            ],
+            "count": {
+              "min": 1
+            }
+          },
+          {
+            "items": [
+              "rematter:resonant_circuit"
             ],
             "count": {
               "min": 2
@@ -39,7 +39,7 @@
           },
           {
             "items": [
-              "rematter:resonant_matter_cable"
+              "rematter:resonant_energy_matrix_provider"
             ],
             "count": {
               "min": 1

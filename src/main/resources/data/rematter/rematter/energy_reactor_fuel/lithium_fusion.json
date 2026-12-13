@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "id": "lithium_fusion",
+  "fe_per_core_per_tick": 24576,
+  "inputs": [
+    { "substance": "rematter:lithium", "phase": "solid", "amount": 50 },
+    { "substance": "rematter:hydrogen", "phase": "gas", "amount": 50 }
+  ]
+}

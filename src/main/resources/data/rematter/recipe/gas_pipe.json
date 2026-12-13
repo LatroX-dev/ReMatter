@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BBB",
+    "SVS",
+    "BBB"
+  ],
+  "key": {
+    "B": "rematter:structural_bars",
+    "S": "rematter:pressure_seal",
+    "V": "rematter:virelite_ceramic"
+  },
+  "result": {
+    "id": "rematter:gas_pipe",
+    "count": 12
+  }
+}

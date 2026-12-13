@@ -1,0 +1,69 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "rematter:block/photovoltaic_generator_deck_active",
+    "deck": "rematter:block/photovoltaic_generator_deck_active",
+    "strip": "rematter:block/photovoltaic_generator_strip_active",
+    "edge": "rematter:block/photovoltaic_generator_side"
+  },
+  "elements": [
+    {
+      "name": "solar_deck",
+      "from": [
+        0.5,
+        5.5,
+        0.5
+      ],
+      "to": [
+        15.5,
+        6,
+        15.5
+      ],
+      "shade": false,
+      "light_emission": 15,
+      "neoforge_data": {
+        "ambient_occlusion": false
+      },
+      "faces": {
+        "north": {
+          "texture": "#edge"
+        },
+        "south": {
+          "texture": "#edge"
+        },
+        "east": {
+          "texture": "#edge"
+        },
+        "west": {
+          "texture": "#edge"
+        },
+        "up": {
+          "texture": "#deck"
+        }
+      }
+    },
+    {
+      "name": "front_strip",
+      "from": [
+        2,
+        1.5,
+        0.5
+      ],
+      "to": [
+        14,
+        4,
+        1
+      ],
+      "shade": false,
+      "light_emission": 15,
+      "neoforge_data": {
+        "ambient_occlusion": false
+      },
+      "faces": {
+        "north": {
+          "texture": "#strip"
+        }
+      }
+    }
+  ]
+}

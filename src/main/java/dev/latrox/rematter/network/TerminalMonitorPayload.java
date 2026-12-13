@@ -27,10 +27,15 @@ public record TerminalMonitorPayload(
         boolean voidUnrestricted,
         int activeWorkers,
         int totalWorkers,
+        int stalledWorkers,
         int activeEmitters,
         int totalEmitters,
         long used,
         long capacity,
+        long energyGeneratedPerTick,
+        long energyConsumedPerTick,
+        long energyStored,
+        long energyCapacity,
         Filter filter,
         int firstRow,
         int totalRows,
@@ -38,18 +43,28 @@ public record TerminalMonitorPayload(
 ) implements CustomPacketPayload {
     public static final int MAX_ROWS = 64;
     public static final TerminalMonitorPayload EMPTY = new TerminalMonitorPayload(
-            -1, 0, 0, 0, 0, false, 0, 0, 0, 0, 0, 0, Filter.ALL, 0, 0, List.of());
+            -1, 0, 0, 0, 0, false, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, Filter.ALL, 0, 0, List.of());
     public static final Type<TerminalMonitorPayload> TYPE =
             new Type<>(Identifier.fromNamespaceAndPath(ReMatter.MOD_ID, "terminal_monitor"));
 
+    public TerminalMonitorPayload(
+            int containerId, int nodes, int drives, int finiteCells, int voidCells, boolean voidUnrestricted,
+            int activeWorkers, int totalWorkers, int activeEmitters, int totalEmitters, long used, long capacity,
+            Filter filter, int firstRow, int totalRows, List<MonitorRow> rows) {
+        this(containerId, nodes, drives, finiteCells, voidCells, voidUnrestricted,
+                activeWorkers, totalWorkers, 0, activeEmitters, totalEmitters, used, capacity,
+                0L, 0L, 0L, 0L, filter, firstRow, totalRows, rows);
+    }
+
     public enum Filter {
-        ALL, RATES, RULES;
+        ALL, RATES, RULES, STALLED;
 
         public boolean includes(RowKind kind) {
             return switch (this) {
                 case ALL -> true;
                 case RATES -> kind == RowKind.RATE;
-                case RULES -> kind != RowKind.RATE;
+                case RULES -> kind == RowKind.TARGET_CAP || kind == RowKind.LEVEL_EMITTER || kind == RowKind.VOID_OVERFLOW;
+                case STALLED -> kind == RowKind.STALLED;
             };
         }
     }
@@ -81,7 +96,8 @@ public record TerminalMonitorPayload(
         RATE,
         TARGET_CAP,
         LEVEL_EMITTER,
-        VOID_OVERFLOW
+        VOID_OVERFLOW,
+        STALLED
     }
 
     public record MonitorRow(
@@ -93,13 +109,22 @@ public record TerminalMonitorPayload(
             long current,
             long limit,
             boolean active,
-            boolean belowMode
+            boolean belowMode,
+            String dimension,
+            long packedPos
     ) {
+        public MonitorRow(
+                RowKind kind, String substanceId, String phase, boolean known,
+                String contextId, long current, long limit, boolean active, boolean belowMode) {
+            this(kind, substanceId, phase, known, contextId, current, limit, active, belowMode, "", 0L);
+        }
+
         public MonitorRow {
             Objects.requireNonNull(kind);
             Objects.requireNonNull(substanceId);
             Objects.requireNonNull(phase);
             Objects.requireNonNull(contextId);
+            dimension = Objects.requireNonNullElse(dimension, "");
         }
     }
 
@@ -122,10 +147,15 @@ public record TerminalMonitorPayload(
             boolean voidUnrestricted = buf.readBoolean();
             int activeWorkers = buf.readVarInt();
             int totalWorkers = buf.readVarInt();
+            int stalledWorkers = buf.readVarInt();
             int activeEmitters = buf.readVarInt();
             int totalEmitters = buf.readVarInt();
             long used = buf.readVarLong();
             long capacity = buf.readVarLong();
+            long energyGeneratedPerTick = buf.readVarLong();
+            long energyConsumedPerTick = buf.readVarLong();
+            long energyStored = buf.readVarLong();
+            long energyCapacity = buf.readVarLong();
             Filter filter = buf.readEnum(Filter.class);
             int firstRow = buf.readVarInt();
             int totalRows = buf.readVarInt();
@@ -141,11 +171,15 @@ public record TerminalMonitorPayload(
                         buf.readVarLong(),
                         buf.readVarLong(),
                         buf.readBoolean(),
-                        buf.readBoolean()));
+                        buf.readBoolean(),
+                        buf.readUtf(MachineSnapshot.MAX_SUBSTANCE_ID_LENGTH),
+                        buf.readLong()));
             }
             return new TerminalMonitorPayload(
                     containerId, nodes, drives, finiteCells, voidCells, voidUnrestricted,
-                    activeWorkers, totalWorkers, activeEmitters, totalEmitters, used, capacity, filter, firstRow, totalRows, rows);
+                    activeWorkers, totalWorkers, stalledWorkers, activeEmitters, totalEmitters,
+                    used, capacity, energyGeneratedPerTick, energyConsumedPerTick, energyStored, energyCapacity,
+                    filter, firstRow, totalRows, rows);
         }
 
         @Override
@@ -158,10 +192,15 @@ public record TerminalMonitorPayload(
             buf.writeBoolean(payload.voidUnrestricted());
             buf.writeVarInt(payload.activeWorkers());
             buf.writeVarInt(payload.totalWorkers());
+            buf.writeVarInt(payload.stalledWorkers());
             buf.writeVarInt(payload.activeEmitters());
             buf.writeVarInt(payload.totalEmitters());
             buf.writeVarLong(payload.used());
             buf.writeVarLong(payload.capacity());
+            buf.writeVarLong(payload.energyGeneratedPerTick());
+            buf.writeVarLong(payload.energyConsumedPerTick());
+            buf.writeVarLong(payload.energyStored());
+            buf.writeVarLong(payload.energyCapacity());
             buf.writeEnum(payload.filter());
             buf.writeVarInt(payload.firstRow());
             buf.writeVarInt(payload.totalRows());
@@ -176,12 +215,14 @@ public record TerminalMonitorPayload(
                 buf.writeVarLong(row.limit());
                 buf.writeBoolean(row.active());
                 buf.writeBoolean(row.belowMode());
+                buf.writeUtf(row.dimension(), MachineSnapshot.MAX_SUBSTANCE_ID_LENGTH);
+                buf.writeLong(row.packedPos());
             }
         }
     };
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("2");
+        var registrar = event.registrar("3");
         registrar.playToServer(Query.TYPE, Query.CODEC, (query, context) -> {
             if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof MachineMenu menu
                     && menu.containerId == query.containerId()) {

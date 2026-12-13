@@ -19,7 +19,7 @@ public final class PortableEnergyCellData {
                 DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, ReMatter.MOD_ID);
         private static final Supplier<DataComponentType<Integer>> ENERGY =
                 COMPONENTS.registerComponentType("portable_energy",
-                        builder -> builder.persistent(Codec.intRange(0, PortableEnergyCellItem.CAPACITY))
+                        builder -> builder.persistent(Codec.intRange(0, PortableEnergyCellTier.MAX_CAPACITY))
                                 .networkSynchronized(ByteBufCodecs.VAR_INT));
         private static final Supplier<DataComponentType<Boolean>> AUTO_CHARGE =
                 COMPONENTS.registerComponentType("portable_auto_charge",

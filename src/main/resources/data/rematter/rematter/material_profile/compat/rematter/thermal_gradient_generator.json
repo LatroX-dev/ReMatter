@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "item": "rematter:thermal_gradient_generator",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 2062
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 1500
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 2500
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1500
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 4728
+    }
+  ],
+  "decomposition_energy": 80000,
+  "synthesis_energy": 160000,
+  "ticks": 140
+}

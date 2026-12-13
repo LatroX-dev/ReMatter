@@ -13,6 +13,9 @@ item_ids:
   - rematter:virel
   - rematter:lumin
   - rematter:optical_circuit
+  - rematter:resonant_circuit
+  - rematter:pressure_seal
+  - rematter:display_panel
   - rematter:grinding_unit
   - rematter:separation_unit
   - rematter:mixing_basin

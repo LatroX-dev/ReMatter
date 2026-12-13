@@ -2,7 +2,7 @@
   "title": "Make Soil Useful",
   "description": [
     "Decompose dirt and run Soil separation in a Chemical Processor. Keep room for carbon, silica and water. A supported steel ingot consumes 1,000 iron and 10 carbon units in the Synthesizer.",
-    "Silica can become glass; stored water leaves through the Synthesizer fluid tank. A full byproduct pauses the entire batch without consuming part of its input. The Chemical Processor now handles reactions, while separation has its own machine."
+    "Silica can become glass; stored water leaves through the Synthesizer fluid tank. A full byproduct pauses the entire batch without consuming part of its input. The Chemical Processor handles standard reactions, phase changes and base separations, while high-field processes require an Industrial Chemical Reactor."
   ],
   "icon": "rematter:chemical_processor",
   "x": 3.6,

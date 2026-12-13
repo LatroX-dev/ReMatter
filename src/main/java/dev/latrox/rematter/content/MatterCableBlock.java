@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
@@ -37,7 +38,8 @@ public final class MatterCableBlock extends PipeBlock {
     /** north_device ... down_device: true while that side is connected to a machine, a port or an energy block. */
     public static final Map<Direction, BooleanProperty> DEVICE_BY_DIRECTION = deviceProperties();
     public enum Tier {
-        BASIC(256,128,4_096), REINFORCED(384,1_024,65_536), RESONANT(512,8_192,524_288);
+        BASIC(256, 128, 4_096), REINFORCED(384, 1_024, 65_536),
+        RESONANT(512, 8_192, 4_194_304), PRIMAL(1_024, 65_536, 16_777_216);
 
         private final int networkLimit, matterRate, energyRate;
         Tier(int networkLimit,int matterRate,int energyRate) { this.networkLimit=networkLimit;this.matterRate=matterRate;this.energyRate=energyRate; }
@@ -96,42 +98,47 @@ public final class MatterCableBlock extends PipeBlock {
                 MatterCableConnectionPolicy.deviceArm(connected, neighbor.getBlock() instanceof MatterCableBlock));
     }
     private static boolean connects(LevelReader level, BlockPos position, BlockState neighbor, Direction towardsNeighbor) {
-        if(level instanceof ServerLevel server) {
-            BlockPos selfPos=position.relative(towardsNeighbor.getOpposite());
-            if(CableOwners.isSideBlocked(server,selfPos,towardsNeighbor))return false;
-            var owner=CableOwners.owner(server,selfPos);
-            var mode=CableOwners.mode(server,selfPos);
-            if(owner==null&&mode!=SecurityMode.PUBLIC)return false;
-            if(neighbor.getBlock() instanceof MatterCableBlock) {
-                if(CableOwners.isSideBlocked(server,position,towardsNeighbor.getOpposite()))return false;
-                if(!MachineAccess.canLinkCable(server,owner,mode,CableOwners.owner(server,position),CableOwners.mode(server,position)))return false;
-            }
-            if(level.getBlockEntity(position) instanceof MachineBlockEntity machine&&!MachineAccess.canConnectCableToDevice(server,owner,mode,machine.networkOwner(),machine.securityMode()))return false;
-            if(level.getBlockEntity(position) instanceof dev.latrox.rematter.energy.EnergyCubeBlockEntity cube&&!MachineAccess.canConnectCableToDevice(server,owner,mode,cube.owner(),cube.securityMode()))return false;
-            if(level.getBlockEntity(position) instanceof WirelessAccessPointBlockEntity ap&&!MachineAccess.canConnectCableToDevice(server,owner,mode,ap.owner(),ap.securityMode()))return false;
-            if(level.getBlockEntity(position) instanceof MatterLevelEmitterBlockEntity emitter&&!MachineAccess.canConnectCableToDevice(server,owner,mode,emitter.owner(),emitter.securityMode()))return false;
-            if(level.getBlockEntity(position) instanceof MatterCableRelayBlockEntity valve&&!MachineAccess.canLinkCable(server,owner,mode,valve.owner(),valve.securityMode()))return false;
-            if(level.getBlockEntity(position) instanceof SpatialAnchorBlockEntity anchor&&!MachineAccess.canConnectCableToDevice(server,owner,mode,anchor.owner(),anchor.securityMode()))return false;
-            if(level.getBlockEntity(position) instanceof dev.latrox.rematter.primal.EntangledLinkBlockEntity link&&!MachineAccess.canLinkCable(server,owner,mode,link.owner(),link.securityMode()))return false;
-            if(level.getBlockEntity(position) instanceof dev.latrox.rematter.primal.DimensionalEntangledLinkBlockEntity dlink&&!MachineAccess.canLinkCable(server,owner,mode,dlink.owner(),dlink.securityMode()))return false;
-            if(level.getBlockEntity(position) instanceof MachinePortBlockEntity port) {
-                var controller=port.controller(null);if(controller==null||!MachineAccess.canConnectCableToDevice(server,owner,mode,controller.networkOwner(),controller.securityMode()))return false;
+        BlockEntity be = neighbor.hasBlockEntity() ? level.getBlockEntity(position) : null;
+        if (level instanceof ServerLevel server) {
+            BlockPos selfPos = position.relative(towardsNeighbor.getOpposite());
+            if (CableOwners.isSideBlocked(server, selfPos, towardsNeighbor)) return false;
+            var owner = CableOwners.owner(server, selfPos);
+            var mode = CableOwners.mode(server, selfPos);
+            if (owner == null && mode != SecurityMode.PUBLIC) return false;
+            if (neighbor.getBlock() instanceof MatterCableBlock) {
+                if (CableOwners.isSideBlocked(server, position, towardsNeighbor.getOpposite())) return false;
+                if (!MachineAccess.canLinkCable(server, owner, mode, CableOwners.owner(server, position), CableOwners.mode(server, position))) return false;
+            } else if (be != null) {
+                if (be instanceof MachineBlockEntity machine && !MachineAccess.canConnectCableToDevice(server, owner, mode, machine.networkOwner(), machine.securityMode())) return false;
+                else if (be instanceof dev.latrox.rematter.energy.EnergyCubeBlockEntity cube && !MachineAccess.canConnectCableToDevice(server, owner, mode, cube.owner(), cube.securityMode())) return false;
+                else if (be instanceof WirelessAccessPointBlockEntity ap && !MachineAccess.canConnectCableToDevice(server, owner, mode, ap.owner(), ap.securityMode())) return false;
+                else if (be instanceof MatterLevelEmitterBlockEntity emitter && !MachineAccess.canConnectCableToDevice(server, owner, mode, emitter.owner(), emitter.securityMode())) return false;
+                else if (be instanceof MatterMonitorBlockEntity monitor && !MachineAccess.canConnectCableToDevice(server, owner, mode, monitor.owner(), monitor.securityMode())) return false;
+                else if (be instanceof ChemicalTankBlockEntity tank && !MachineAccess.canConnectCableToDevice(server, owner, mode, tank.owner(), tank.securityMode())) return false;
+                else if (be instanceof MatterCableRelayBlockEntity valve && !MachineAccess.canLinkCable(server, owner, mode, valve.owner(), valve.securityMode())) return false;
+                else if (be instanceof SpatialAnchorBlockEntity anchor && !MachineAccess.canConnectCableToDevice(server, owner, mode, anchor.owner(), anchor.securityMode())) return false;
+                else if (be instanceof dev.latrox.rematter.primal.EntangledLinkBlockEntity link && !MachineAccess.canLinkCable(server, owner, mode, link.owner(), link.securityMode())) return false;
+                else if (be instanceof dev.latrox.rematter.primal.DimensionalEntangledLinkBlockEntity dlink && !MachineAccess.canLinkCable(server, owner, mode, dlink.owner(), dlink.securityMode())) return false;
+                else if (be instanceof MachinePortBlockEntity port) {
+                    var controller = port.controller(null);
+                    if (controller == null || !MachineAccess.canConnectCableToDevice(server, owner, mode, controller.networkOwner(), controller.securityMode())) return false;
+                }
             }
         }
         if (neighbor.getBlock() instanceof MatterCableBlock) return true;
         Direction outward = towardsNeighbor.getOpposite();
         if (neighbor.getBlock() instanceof dev.latrox.rematter.primal.EntangledLinkBlock) {
-            return level.getBlockEntity(position) instanceof dev.latrox.rematter.primal.EntangledLinkBlockEntity link
+            return be instanceof dev.latrox.rematter.primal.EntangledLinkBlockEntity link
                     ? link.connectsCable(outward)
                     : dev.latrox.rematter.primal.EntangledLinkBlock.connectsSide(neighbor, outward);
         }
         if (neighbor.getBlock() instanceof dev.latrox.rematter.primal.DimensionalEntangledLinkBlock) {
-            return level.getBlockEntity(position) instanceof dev.latrox.rematter.primal.DimensionalEntangledLinkBlockEntity dlink
+            return be instanceof dev.latrox.rematter.primal.DimensionalEntangledLinkBlockEntity dlink
                     ? dlink.connectsCable(outward)
                     : dev.latrox.rematter.primal.DimensionalEntangledLinkBlock.connectsSide(neighbor, outward);
         }
         if (neighbor.getBlock() instanceof SpatialAnchorBlock) {
-            return level.getBlockEntity(position) instanceof SpatialAnchorBlockEntity anchor
+            return be instanceof SpatialAnchorBlockEntity anchor
                     ? anchor.connectsCable(outward)
                     : SpatialAnchorBlock.connectsSide(neighbor, outward);
         }
@@ -141,13 +148,19 @@ public final class MatterCableBlock extends PipeBlock {
         if (neighbor.getBlock() instanceof MatterLevelEmitterBlock) {
             return MatterLevelEmitterBlock.connectsSide(neighbor, outward);
         }
+        if (neighbor.getBlock() instanceof MatterMonitorBlock) {
+            return MatterMonitorBlock.connectsSide(neighbor, outward);
+        }
+        if (neighbor.getBlock() instanceof ChemicalTankBlock) {
+            return ChemicalTankBlock.connectsMatterSide(level, position, neighbor, outward);
+        }
         if (neighbor.getBlock() instanceof MatterCableRelayBlock) {
             return MatterCableRelayBlock.connectsSide(neighbor, outward);
         }
         if (neighbor.getBlock() instanceof MachineBlock machine) {
             if (!MatterCableConnectionPolicy.acceptsMachine(machine.kind(), neighbor.getValue(MachineBlock.FACING), outward))
                 return false;
-            return !(level.getBlockEntity(position) instanceof MachineBlockEntity entity) || entity.acceptsMatter(outward)
+            return !(be instanceof MachineBlockEntity entity) || entity.acceptsMatter(outward)
                     || MatterCablePower.allowsEndpoint(neighbor, outward)
                     && (entity.allowsPort(outward, MachinePortMode.POWER) || entity.allowsPort(outward, MachinePortMode.POWER_OUTPUT));
         }
@@ -266,7 +279,7 @@ public final class MatterCableBlock extends PipeBlock {
     static net.minecraft.world.InteractionResult toggleSideInteraction(
             net.minecraft.world.entity.player.Player player, ServerLevel server, BlockPos pos,
             net.minecraft.world.phys.BlockHitResult hit) {
-        if (!CableOwners.canRemove(server, pos, player)) {
+        if (!CableOwners.canRemove(server, pos, player) || !server.mayInteract(player, pos)) {
             player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("message.rematter.private_machine"));
             return net.minecraft.world.InteractionResult.FAIL;
         }

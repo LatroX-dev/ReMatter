@@ -49,7 +49,8 @@ final class MekanismCanisterHandler implements ResourceHandler<ChemicalResource>
         if (index < 0 || index >= resources.size() || access.getAmount() != 1) return false;
         if (resources.get(index).isRadioactive()) return false;
         ItemResource item = access.getResource();
-        return item.getItem() instanceof PressurizedCanisterItem && known.test(mappings.get(index).matter());
+        if (!(item.getItem() instanceof PressurizedCanisterItem) || !known.test(mappings.get(index).matter())) return false;
+        return !(PressurizedCanisterData.read(item) instanceof PressurizedCanisterData.State.Locked);
     }
 
     @Override
@@ -74,28 +75,12 @@ final class MekanismCanisterHandler implements ResourceHandler<ChemicalResource>
         if (!slotUsable(index)) return 0;
         if (!resource.isEmpty() && !resources.get(index).equals(resource)) return 0;
         var mapping = mappings.get(index);
-        return switch (PressurizedCanisterData.read(access.getResource())) {
-            case PressurizedCanisterData.State.Empty ignored ->
-                    PressurizedCanisterData.CAPACITY / mapping.unitsPerChemical();
-            case PressurizedCanisterData.State.Matter matter ->
-                    matter.key().equals(mapping.matter())
-                            ? PressurizedCanisterData.CAPACITY / mapping.unitsPerChemical()
-                            : 0;
-            case PressurizedCanisterData.State.Fluid ignored -> 0;
-            case PressurizedCanisterData.State.Locked ignored -> 0;
-        };
+        return PressurizedCanisterItem.capacity(access.getResource()) / mapping.unitsPerChemical();
     }
 
     @Override
     public boolean isValid(int index, ChemicalResource resource) {
-        if (!slotUsable(index) || resource.isEmpty() || !resources.get(index).equals(resource)) return false;
-        var mapping = mappings.get(index);
-        return switch (PressurizedCanisterData.read(access.getResource())) {
-            case PressurizedCanisterData.State.Empty ignored -> true;
-            case PressurizedCanisterData.State.Matter matter -> matter.key().equals(mapping.matter());
-            case PressurizedCanisterData.State.Fluid ignored -> false;
-            case PressurizedCanisterData.State.Locked ignored -> false;
-        };
+        return slotUsable(index) && !resource.isEmpty() && resources.get(index).equals(resource);
     }
 
     @Override
@@ -111,7 +96,8 @@ final class MekanismCanisterHandler implements ResourceHandler<ChemicalResource>
             default -> -1;
         };
         if (current < 0) return 0;
-        int maxChem = (int) ((PressurizedCanisterData.CAPACITY - current) / mapping.unitsPerChemical());
+        int cap = PressurizedCanisterItem.capacity(item);
+        int maxChem = (int) ((cap - current) / mapping.unitsPerChemical());
         int accepted = Math.min(amount, maxChem);
         if (accepted <= 0) return 0;
         int addedUnits = Math.toIntExact(Math.multiplyExact((long) accepted, mapping.unitsPerChemical()));

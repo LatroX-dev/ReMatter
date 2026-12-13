@@ -1,0 +1,27 @@
+{
+  "display": {
+    "title": {
+      "translate": "advancement.rematter.energy_matrix.title"
+    },
+    "description": {
+      "translate": "advancement.rematter.energy_matrix.description"
+    },
+    "icon": {
+      "id": "rematter:energy_matrix_controller"
+    },
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ],
+  "parent": "rematter:progression/industrial_scale"
+}

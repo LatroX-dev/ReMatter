@@ -282,7 +282,7 @@ public final class SynthesisRouteScreen extends SubstanceScreenLayer {
         secondaryActionButton = addRenderableWidget(DarkButton.icon(
                 UiIcon.CONFIRM, tr("action.start_network"), tr("action.start_network_hint"),
                 rightColX + rightColWidth - 42, footerY, 18, 18,
-                b -> triggerNetworkJobOnly()));
+                b -> triggerSecondaryAction()));
         secondaryActionButton.setAccent(accent);
 
         DarkButton closeBtn = addRenderableWidget(DarkButton.icon(
@@ -646,7 +646,10 @@ public final class SynthesisRouteScreen extends SubstanceScreenLayer {
     }
 
     private boolean canDeriveHere() {
+        boolean restricted = menu != null && menu.extras().has("researchRestricted")
+                && menu.extras().get("researchRestricted").getAsBoolean();
         return menu != null && menu.kind() == MachineKind.ANALYZER
+                && !restricted
                 && currentPlan != null && currentPlan.unlock().locked()
                 && currentPlan.unlock().derivable()
                 && currentPlan.unlock().allSubstancesKnown()
@@ -692,29 +695,47 @@ public final class SynthesisRouteScreen extends SubstanceScreenLayer {
         }
         var feedRoute = feedableInventoryRoute();
         boolean remoteReady = ClientRouteContext.canStartRemoteJobs(menu, minecraft != null ? minecraft.player : null);
-        if (remoteReady && !currentPlan.unlock().locked() && feedRoute != null && !currentPlan.deficitMatter().isEmpty()) {
+        boolean stockComplete = menu != null && menu.stock().readable() && menu.stock().complete();
+        if (remoteReady && stockComplete && !currentPlan.unlock().locked() && feedRoute != null && !currentPlan.deficitMatter().isEmpty()) {
             List<RouteJobPayload.FeedEntry> feeds = feedRoute.feedstocks().stream()
-                    .filter(f -> !f.fluid() && f.count() > 0)
+                    .filter(f -> !f.fluid() && f.count() > 0 && f.count() <= RouteJobPayload.FeedEntry.MAX_FEED_COUNT)
                     .limit(RouteJobPayload.MAX_FEEDS)
                     .map(f -> new RouteJobPayload.FeedEntry(f.id(), f.count()))
                     .toList();
-            ClientPacketDistributor.sendToServer(new RouteJobPayload(
-                    menu != null ? menu.containerId : -1,
-                    RouteJobPayload.Action.FEED_AND_START_JOB,
-                    currentPlan.targetKind(), currentPlan.targetId(), currentPlan.phase(), requestedQty(), feeds));
-            return;
+            if (!feeds.isEmpty()) {
+                ClientPacketDistributor.sendToServer(new RouteJobPayload(
+                        menu != null ? menu.containerId : -1,
+                        RouteJobPayload.Action.FEED_AND_START_JOB,
+                        currentPlan.targetKind(), currentPlan.targetId(), currentPlan.phase(), requestedQty(), feeds));
+                return;
+            }
         }
         if (remoteReady && !currentPlan.unlock().locked()) {
             triggerNetworkJobOnly();
             return;
         }
         if (canSelectInSynthesizer()) {
-            String choiceId = currentPlan.targetKind() == TargetKind.SYNTHESIS_FLUID
-                    ? MachineChoices.fluidChoiceId(currentPlan.targetId()) : currentPlan.targetId();
-            ClientPacketDistributor.sendToServer(new SelectProcessPayload(menu.containerId, choiceId));
-            onClose();
+            selectInLocalSynthesizer();
         }
     }
+
+    private void selectInLocalSynthesizer() {
+        if (!canSelectInSynthesizer()) return;
+        String choiceId = currentPlan.targetKind() == TargetKind.SYNTHESIS_FLUID
+                ? MachineChoices.fluidChoiceId(currentPlan.targetId()) : currentPlan.targetId();
+        ClientPacketDistributor.sendToServer(new SelectProcessPayload(menu.containerId, choiceId));
+        onClose();
+    }
+
+    private void triggerSecondaryAction() {
+        if (secondarySelectsLocal) {
+            selectInLocalSynthesizer();
+        } else {
+            triggerNetworkJobOnly();
+        }
+    }
+
+    private boolean secondarySelectsLocal;
 
     private void triggerNetworkJobOnly() {
         if (currentPlan == null || currentPlan.status() != SynthesisRoutePlanner.Status.OK || currentPlan.unlock().locked()) return;
@@ -748,10 +769,12 @@ public final class SynthesisRouteScreen extends SubstanceScreenLayer {
         pinButton.setMessage(Component.translatable(pinned ? "screen.rematter.lab.unpin" : "screen.rematter.lab.pin"));
 
         boolean remoteReady = ClientRouteContext.canStartRemoteJobs(menu, minecraft != null ? minecraft.player : null);
+        boolean stockComplete = menu != null && menu.stock().readable() && menu.stock().complete();
         boolean ok = currentPlan != null && currentPlan.status() == SynthesisRoutePlanner.Status.OK;
         var feedRoute = feedableInventoryRoute();
 
         secondaryActionButton.visible = secondaryActionButton.active = false;
+        secondarySelectsLocal = false;
         if (!ok) {
             primaryActionButton.active = false;
             primaryActionButton.setIcon(UiIcon.START);
@@ -773,17 +796,31 @@ public final class SynthesisRouteScreen extends SubstanceScreenLayer {
             primaryActionButton.setIcon(UiIcon.LOCKED);
             primaryActionButton.setMessage(tr("action.locked"));
             primaryActionButton.setTooltip(Tooltip.create(tr("action.locked_hint")));
-        } else if (remoteReady && feedRoute != null && !currentPlan.deficitMatter().isEmpty()) {
+        } else if (remoteReady && stockComplete && feedRoute != null && !currentPlan.deficitMatter().isEmpty()) {
             primaryActionButton.active = true;
             primaryActionButton.setIcon(UiIcon.START);
             primaryActionButton.setMessage(tr("action.feed_and_start"));
             primaryActionButton.setTooltip(Tooltip.create(tr("action.feed_and_start_hint")));
+            if (canSelectInSynthesizer() && (menu == null || !menu.routeTerminalAvailable())) {
+                secondarySelectsLocal = true;
+                secondaryActionButton.setIcon(UiIcon.RECIPE);
+                secondaryActionButton.setTooltip(Tooltip.create(tr("action.select_recipe_hint")));
+            } else {
+                secondaryActionButton.setIcon(UiIcon.CONFIRM);
+                secondaryActionButton.setTooltip(Tooltip.create(tr("action.start_network_hint")));
+            }
             secondaryActionButton.visible = secondaryActionButton.active = true;
         } else if (remoteReady) {
             primaryActionButton.active = true;
             primaryActionButton.setIcon(UiIcon.CONFIRM);
             primaryActionButton.setMessage(tr("action.start_job"));
             primaryActionButton.setTooltip(Tooltip.create(tr("action.start_job_hint")));
+            if (canSelectInSynthesizer()) {
+                secondarySelectsLocal = true;
+                secondaryActionButton.setIcon(UiIcon.RECIPE);
+                secondaryActionButton.setTooltip(Tooltip.create(tr("action.select_recipe_hint")));
+                secondaryActionButton.visible = secondaryActionButton.active = true;
+            }
         } else if (canSelectInSynthesizer()) {
             primaryActionButton.active = true;
             primaryActionButton.setIcon(UiIcon.RECIPE);

@@ -3,12 +3,13 @@
   "category": "misc",
   "pattern": [
     "CCC",
-    "CDC",
+    "ENE",
     "CCC"
   ],
   "key": {
     "C": "rematter:reinforced_matter_cable",
-    "D": "rematter:diamond_lattice"
+    "E": "rematter:ender_conductor",
+    "N": "rematter:netherite_sheath"
   },
   "result": {
     "id": "rematter:resonant_matter_cable",

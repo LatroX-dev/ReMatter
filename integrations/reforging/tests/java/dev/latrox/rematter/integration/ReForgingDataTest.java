@@ -188,13 +188,18 @@ class ReForgingDataTest {
             assertTrue(actual.add(entry.get("id").getAsString()), "Duplicate protected item");
         }
         Set<String> expected = Arrays.stream(MachineKind.values()).map(kind -> "rematter:" + kind.id()).collect(Collectors.toSet());
-        Arrays.stream(dev.latrox.rematter.energy.EnergyCubeTier.values()).forEach(tier->expected.add("rematter:"+tier.id()));
+        Arrays.stream(dev.latrox.rematter.energy.EnergyCubeTier.values()).forEach(tier -> expected.add("rematter:" + tier.id()));
+        Arrays.stream(dev.latrox.rematter.content.PressurizedTankTier.values()).forEach(tier -> expected.add("rematter:" + tier.id()));
+        Arrays.stream(dev.latrox.rematter.content.PressurizedCanisterTier.values()).forEach(tier -> expected.add("rematter:" + tier.id()));
+        Arrays.stream(dev.latrox.rematter.content.PortableEnergyCellTier.values()).forEach(tier -> expected.add("rematter:" + tier.id()));
         expected.add("rematter:cell_transfer_station");
         expected.addAll(Set.of("rematter:matter_cell_4m", "rematter:matter_cell_16m", "rematter:matter_cell_64m",
                 "rematter:matter_cell_256m", "rematter:void_matter_cell",
                 "rematter:recovered_matter", "rematter:automation_pattern", "rematter:configuration_card",
                 "rematter:wireless_access_point", "rematter:wireless_matter_terminal",
-                "rematter:portable_energy_cell", "rematter:matter_level_emitter", "rematter:pressurized_canister"));
+                "rematter:matter_level_emitter", "rematter:matter_monitor", "rematter:matter_cable_relay",
+                "rematter:pipe_valve", "rematter:spatial_anchor", "rematter:entangled_link",
+                "rematter:dimensional_entangled_link"));
         assertEquals(expected, actual);
         JsonObject primal = read("data/reforging/tags/item/rematter/primal_items.json");
         assertFalse(primal.get("replace").getAsBoolean());

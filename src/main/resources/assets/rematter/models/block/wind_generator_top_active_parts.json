@@ -1,0 +1,79 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "rematter:block/wind_generator_beacon_active",
+    "beacon": "rematter:block/wind_generator_beacon_active"
+  },
+  "elements": [
+    {
+      "name": "vent_east",
+      "from": [
+        12,
+        9.5,
+        5
+      ],
+      "to": [
+        12.5,
+        12.5,
+        11
+      ],
+      "shade": false,
+      "light_emission": 15,
+      "neoforge_data": {
+        "ambient_occlusion": false
+      },
+      "faces": {
+        "north": {
+          "texture": "#beacon"
+        },
+        "south": {
+          "texture": "#beacon"
+        },
+        "east": {
+          "texture": "#beacon"
+        },
+        "up": {
+          "texture": "#beacon"
+        },
+        "down": {
+          "texture": "#beacon"
+        }
+      }
+    },
+    {
+      "name": "vent_west",
+      "from": [
+        3.5,
+        9.5,
+        5
+      ],
+      "to": [
+        4,
+        12.5,
+        11
+      ],
+      "shade": false,
+      "light_emission": 15,
+      "neoforge_data": {
+        "ambient_occlusion": false
+      },
+      "faces": {
+        "north": {
+          "texture": "#beacon"
+        },
+        "south": {
+          "texture": "#beacon"
+        },
+        "west": {
+          "texture": "#beacon"
+        },
+        "up": {
+          "texture": "#beacon"
+        },
+        "down": {
+          "texture": "#beacon"
+        }
+      }
+    }
+  ]
+}

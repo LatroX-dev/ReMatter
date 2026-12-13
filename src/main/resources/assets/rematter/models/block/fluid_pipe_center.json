@@ -1,0 +1,80 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "rematter:block/fluid_pipe",
+    "hub": "rematter:block/fluid_pipe_hub"
+  },
+  "elements": [
+    {
+      "name": "hub",
+      "from": [
+        5.5,
+        5.5,
+        5.5
+      ],
+      "to": [
+        10.5,
+        10.5,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hub",
+          "uv": [
+            5.5,
+            5.5,
+            10.5,
+            10.5
+          ]
+        },
+        "south": {
+          "texture": "#hub",
+          "uv": [
+            5.5,
+            5.5,
+            10.5,
+            10.5
+          ]
+        },
+        "east": {
+          "texture": "#hub",
+          "uv": [
+            10.5,
+            5.5,
+            5.5,
+            10.5
+          ]
+        },
+        "west": {
+          "texture": "#hub",
+          "uv": [
+            5.5,
+            5.5,
+            10.5,
+            10.5
+          ]
+        },
+        "up": {
+          "texture": "#hub",
+          "uv": [
+            5.5,
+            10.5,
+            10.5,
+            5.5
+          ],
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#hub",
+          "uv": [
+            10.5,
+            10.5,
+            5.5,
+            5.5
+          ],
+          "rotation": 90
+        }
+      }
+    }
+  ]
+}

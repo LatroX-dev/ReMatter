@@ -50,14 +50,20 @@ public final class MovingBoxes implements SubmitNodeCollector.CustomGeometryRend
     }
     @Override public void render(PoseStack.Pose pose,VertexConsumer buffer) {
         if(sprites==null)return;
+        PoseStack scratch=null;
         for(var box:boxes){
             PoseStack.Pose transformed=pose;
             if(box.rotation()!=null){
-                var stack=new PoseStack();stack.last().pose().set(pose.pose());stack.last().normal().set(pose.normal());
-                stack.translate(box.px()/16,box.py()/16,box.pz()/16);stack.mulPose(box.rotation());
-                stack.translate(-box.px()/16,-box.py()/16,-box.pz()/16);transformed=stack.last();
+                if(scratch==null)scratch=new PoseStack();
+                scratch.pushPose();
+                scratch.last().pose().set(pose.pose());scratch.last().normal().set(pose.normal());
+                scratch.translate(box.px()/16,box.py()/16,box.pz()/16);scratch.mulPose(box.rotation());
+                scratch.translate(-box.px()/16,-box.py()/16,-box.pz()/16);transformed=scratch.last();
+                emit(transformed,buffer,box);
+                scratch.popPose();
+            }else{
+                emit(transformed,buffer,box);
             }
-            emit(transformed,buffer,box);
         }
     }
     private int shade(Box b,Direction face) {

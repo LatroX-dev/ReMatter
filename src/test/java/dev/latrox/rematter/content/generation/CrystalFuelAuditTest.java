@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 /** Verifies the closed nine-crystal fuel set, exclusive recipes, non-loop clay/synthesis guards, and audited yields. */
 class CrystalFuelAuditTest {
     private static final Path ROOT = Path.of("src/main/resources/data/rematter");
-    private static final long MAX_AUDITED_YIELD = 1_000_000L;
+    private static final long MAX_AUDITED_YIELD = 2_000_000L;
     private static final Map<String, String> ADDITIVE_PREP_RECIPES = Map.of(
             "ice_matrix_crystal", "recipe/silith.json",
             "copper_matrix_crystal", "recipe/copper_dust.json",

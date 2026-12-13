@@ -5,6 +5,7 @@ import dev.latrox.rematter.chemistry.Phase;
 import dev.latrox.rematter.chemistry.ReservedSubstances;
 import dev.latrox.rematter.chemistry.SubstanceKey;
 import dev.latrox.rematter.client.Quantities;
+import dev.latrox.rematter.content.EnergyReactorFuelData;
 import dev.latrox.rematter.content.EnergyReactorRecipes;
 import dev.latrox.rematter.content.generation.CrystalFuelData;
 import java.util.ArrayList;
@@ -35,21 +36,38 @@ public record EnergyReactorDisplay(Identifier recipeId, Component title, List<Ch
         return itemInputs.stream().map(ItemInput::stack).toList();
     }
 
+    public static Identifier matterRecipeId(String id) {
+        // Preserve existing IDs and distinguish a namespaced fuel from a literal slash in a custom path.
+        String path = id.indexOf(':') < 0 ? "matter/" + id
+                : "matter_namespaced/" + id.replace("_", "__").replace(":", "_c");
+        return Identifier.fromNamespaceAndPath("rematter", "/energy_reactor/" + path);
+    }
+
     public static List<EnergyReactorDisplay> entries(ChemistryRegistry registry) {
-        return entries(registry, CrystalFuelData.fuels());
+        return entries(registry, CrystalFuelData.fuels(), false);
     }
 
     public static List<EnergyReactorDisplay> entries(ChemistryRegistry registry, Map<String, CrystalFuelData.Fuel> fuels) {
+        return entries(registry, fuels, false);
+    }
+
+    /**
+     * Builds all active Energy Reactor viewer routes. When {@code authoritative} is true and {@code fuels} is empty,
+     * the Matrix Crystal mode is omitted instead of falling back to the 9 default crystals.
+     */
+    public static List<EnergyReactorDisplay> entries(ChemistryRegistry registry,
+                                                     Map<String, CrystalFuelData.Fuel> fuels,
+                                                     boolean authoritative) {
         var list = new ArrayList<EnergyReactorDisplay>();
         // 1. Matter fuels
-        for (var fuel : EnergyReactorRecipes.MATTER_FUELS) {
+        for (var fuel : EnergyReactorFuelData.clientFuels()) {
             var matters = fuel.inputsPerCorePerTick().entrySet().stream()
                     .sorted(Map.Entry.comparingByKey())
                     .map(e -> new ChemistryViewer.Matter(e.getKey(), e.getValue()))
                     .toList();
             long cooledFe = EnergyReactorRecipes.effectiveOutputPerTick(fuel.fePerCorePerTick(), 1, 0, EnergyReactorRecipes.MAX_FLUX, true);
             list.add(new EnergyReactorDisplay(
-                    Identifier.fromNamespaceAndPath("rematter", "/energy_reactor/matter/" + fuel.id()),
+                    matterRecipeId(fuel.id()),
                     Component.translatable("gui.rematter.energy_reactor.fuel." + fuel.id()),
                     matters, List.of(), fuel.fePerCorePerTick(), cooledFe, false,
                     Component.translatable("gui.rematter.energy_reactor.per_core_tick"),
@@ -69,7 +87,7 @@ public record EnergyReactorDisplay(Identifier recipeId, Component title, List<Ch
                     Component.translatable("gui.rematter.energy_reactor.output_rate", Quantities.compact(EnergyReactorRecipes.PRIMAL_FE_PER_CORE), Quantities.compact(cooledFe)),
                     Component.translatable("gui.rematter.energy_reactor.note_primal")));
         }
-        // 3. Matrix Crystal fuel mode (exposes all permitted Matrix Crystal variants)
+        // 3. Matrix Crystal fuel mode (omitted when the server authoritatively disabled all crystal fuels)
         var crystalInputs = new ArrayList<ItemInput>();
         if (fuels != null && !fuels.isEmpty()) {
             var sortedFuels = fuels.values().stream()
@@ -80,7 +98,7 @@ public record EnergyReactorDisplay(Identifier recipeId, Component title, List<Ch
                 Item item = BuiltInRegistries.ITEM.getValue(Identifier.parse(fuel.itemId()));
                 if (item != Items.AIR) crystalInputs.add(new ItemInput(item, fuel.count()));
             }
-        } else {
+        } else if (!authoritative) {
             var fallbackIds = CrystalFuelData.ALLOWED.stream()
                     .sorted(Comparator.comparing((String id) -> !id.equals("rematter:matrix_crystal")).thenComparing(id -> id))
                     .toList();
@@ -89,21 +107,24 @@ public record EnergyReactorDisplay(Identifier recipeId, Component title, List<Ch
                 if (item != Items.AIR) crystalInputs.add(new ItemInput(item, 1));
             }
         }
-        long cooledCrystal = EnergyReactorRecipes.effectiveOutputPerTick(EnergyReactorRecipes.CRYSTAL_FE_PER_CORE, 1, 0, EnergyReactorRecipes.MAX_FLUX, true);
-        list.add(new EnergyReactorDisplay(
-                Identifier.fromNamespaceAndPath("rematter", "/energy_reactor/crystal"),
-                Component.translatable("gui.rematter.energy_reactor.fuel.crystal"),
-                List.of(), crystalInputs,
-                EnergyReactorRecipes.CRYSTAL_FE_PER_CORE, cooledCrystal, false,
-                Component.translatable("gui.rematter.energy_reactor.crystal_input"),
-                Component.translatable("gui.rematter.energy_reactor.output_rate", Quantities.compact(EnergyReactorRecipes.CRYSTAL_FE_PER_CORE), Quantities.compact(cooledCrystal)),
-                Component.translatable("gui.rematter.energy_reactor.note_crystal")));
-        // 4. Optional Coolant Overdrive (Water +20%/-15% vs Nitrogen Cryo Overdrive +30%/-20%)
-        for (var coolant : List.of(EnergyReactorRecipes.WATER_COOLANT, EnergyReactorRecipes.NITROGEN_COOLANT)) {
+        if (!crystalInputs.isEmpty()) {
+            long cooledCrystal = EnergyReactorRecipes.effectiveOutputPerTick(EnergyReactorRecipes.CRYSTAL_FE_PER_CORE, 1, 0, EnergyReactorRecipes.MAX_FLUX, true);
+            list.add(new EnergyReactorDisplay(
+                    Identifier.fromNamespaceAndPath("rematter", "/energy_reactor/crystal"),
+                    Component.translatable("gui.rematter.energy_reactor.fuel.crystal"),
+                    List.of(), crystalInputs,
+                    EnergyReactorRecipes.CRYSTAL_FE_PER_CORE, cooledCrystal, false,
+                    Component.translatable("gui.rematter.energy_reactor.crystal_input"),
+                    Component.translatable("gui.rematter.energy_reactor.output_rate", Quantities.compact(EnergyReactorRecipes.CRYSTAL_FE_PER_CORE), Quantities.compact(cooledCrystal)),
+                    Component.translatable("gui.rematter.energy_reactor.note_crystal")));
+        }
+        // 4. Optional Coolant Overdrive (Water +20%/-15% vs Nitrogen Gas/Liquid Cryo Overdrive +30%/-20%)
+        for (var coolant : List.of(EnergyReactorRecipes.WATER_COOLANT, EnergyReactorRecipes.NITROGEN_COOLANT, EnergyReactorRecipes.LIQUID_NITROGEN_COOLANT)) {
             if (!registry.isKnown(coolant)) continue;
             var tier = EnergyReactorRecipes.CoolantTier.fromKey(coolant);
+            String coolantSuffix = coolant.id().path() + (coolant.phase() == Phase.LIQUID && tier == EnergyReactorRecipes.CoolantTier.NITROGEN ? "_liquid" : "");
             list.add(new EnergyReactorDisplay(
-                    Identifier.fromNamespaceAndPath("rematter", "/energy_reactor/coolant/" + coolant.id().path()),
+                    Identifier.fromNamespaceAndPath("rematter", "/energy_reactor/coolant/" + coolantSuffix),
                     Component.translatable(tier == EnergyReactorRecipes.CoolantTier.NITROGEN
                             ? "gui.rematter.energy_reactor.coolant_nitrogen_title"
                             : "gui.rematter.energy_reactor.coolant_water_title"),

@@ -254,6 +254,22 @@ class OrderLedgerTest {
         var rest=ledger.order(id).orElseThrow();
         assertEquals(Map.of(),rest.ownedInputs());assertEquals(Map.of(COPPER,1L,OXYGEN,1L),rest.pendingOutputs());
     }
+    @Test void oversizedLedgerAbove65KiBRoundTripsLosslesslyViaUtf8Bytes() {
+        var ledger = new OrderLedger();
+        String longRev = "r".repeat(120);
+        for (int i = 0; i < 64; i++) {
+            var r = new Recipe("test:big_" + i + "_" + "x".repeat(420), longRev, "chemical_processor",
+                    Map.of(COPPER, 10L + i, SAND, 5L), Map.of(GLASS, 2L, OXYGEN, 3L), 120, 1);
+            assertTrue(ledger.accept(r, 1, r.inputs(), Action.EXECUTE), "order " + i);
+        }
+        String json = OrderLedgerCodec.write(ledger);
+        assertTrue(OrderLedgerCodec.modifiedUtf8Length(json) > OrderLedgerCodec.MAX_NBT_STRING_BYTES,
+                "Test fixture must exceed Java writeUTF 65,535-byte limit");
+        byte[] bytes = OrderLedgerCodec.writeBytes(ledger);
+        var loaded = OrderLedgerCodec.readBytes(bytes);
+        assertTrue(loaded.readable());
+        assertEquals(ledger.snapshot(), loaded.ledger().orElseThrow().snapshot());
+    }
     private static void deliver(OrderLedger ledger,UUID id,Resource resource,long offered,long accepted) {
         assertTrue(ledger.beginDelivery(id,resource,offered));ledger.finishDelivery(id,resource,accepted);
     }

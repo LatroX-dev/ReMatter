@@ -22,6 +22,8 @@ public final class BatchReservations {
         }
         public boolean valid() { return valid && remaining > 0; }
         public int remaining() { return valid() ? remaining : 0; }
+        /** Uncommitted lane count retained even after ticket expiry so paid multi-lane work can pause/save/resume losslessly. */
+        public int lastRemaining() { return Math.max(0, remaining); }
     }
     private final Map<UUID, Ticket> claims = new HashMap<>();
 

@@ -46,7 +46,7 @@ class IndustrialProcessTest {
                 count++;
             }
         }
-        assertEquals(62,count);
+        assertEquals(74,count);
     }
     @Test void referencePackEnablesStandaloneIndustrialAndChemistryProcesses(){
         var registry=ShippedChemistry.load(ShippedChemistry.MAIN_RESOURCES,Path.of("integrations/reforging/datapack"));

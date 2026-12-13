@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<defs><linearGradient id="rd-body" x1="18" y1="16" x2="110" y2="114" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#495059"/><stop offset="0.55" stop-color="#2b2f35"/><stop offset="1" stop-color="#1d2127"/></linearGradient><linearGradient id="rd-shutter" x1="34" y1="16" x2="88" y2="42" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#c3ccce"/><stop offset="0.5" stop-color="#9aa6ab"/><stop offset="1" stop-color="#4a545a"/></linearGradient></defs>
+<polygon points="18.00,16.00 94.00,16.00 110.00,32.00 110.00,108.00 102.00,114.00 26.00,114.00 18.00,108.00" fill="#161b22" stroke="#161b22" stroke-width="8.6" stroke-linejoin="round"/>
+<polygon points="18.00,16.00 94.00,16.00 110.00,32.00 110.00,108.00 102.00,114.00 26.00,114.00 18.00,108.00" fill="url(#rd-body)" stroke="#161b22" stroke-width="2.4" stroke-linejoin="round"/>
+<polyline points="22.00,105.00 22.00,20.00 92.00,20.00" fill="none" stroke="#c3ccce" stroke-width="2.2" stroke-linecap="round" stroke-opacity="0.72"/>
+<rect x="34" y="16" width="52" height="24" rx="2" fill="url(#rd-shutter)" stroke="#161b22" stroke-width="2.2"/>
+<rect x="64" y="20" width="14" height="16" rx="1.5" fill="#0a0d11" stroke="#161b22" stroke-width="1.8"/>
+<rect x="39" y="21" width="18" height="5" rx="1" fill="#d7d1bc"/>
+<circle cx="64" cy="74" r="30" fill="#0a0d11" stroke="#161b22" stroke-width="2.6"/>
+<circle cx="64" cy="74" r="24" fill="#403f38" stroke="#8e8a7c" stroke-width="2.0"/>
+<circle cx="64" cy="74" r="19" fill="#d7d1bc"/>
+<path d="M 48,66 A 18,18 0 0 1 76,60 L 70,67 A 10,10 0 0 0 55,70 Z" fill="#e5e2d4"/>
+<circle cx="64" cy="74" r="10.5" fill="#9aa6ab" stroke="#161b22" stroke-width="2.0"/>
+<circle cx="64" cy="74" r="4.5" fill="#0a0d11" stroke="#161b22" stroke-width="1.6"/>
+<rect x="26" y="102" width="22" height="8" rx="1.5" fill="#d7d1bc" stroke="#161b22" stroke-width="1.6"/>
+<rect x="54" y="103" width="12" height="8" rx="1.2" fill="#c08f71" stroke="#161b22" stroke-width="1.5"/>
+<rect x="70" y="103" width="12" height="8" rx="1.2" fill="#ae6f49" stroke="#161b22" stroke-width="1.5"/>
+<rect x="86" y="103" width="12" height="8" rx="1.2" fill="#7d5035" stroke="#161b22" stroke-width="1.5"/>
+</svg>

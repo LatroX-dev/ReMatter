@@ -2,17 +2,17 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "PMP",
-    "BKB",
-    "VRV"
+    "QMQ",
+    "BPB",
+    "VKV"
   ],
   "key": {
-    "P": "rematter:primal_matrix_core",
-    "M": "rematter:resonant_matter_cable",
+    "Q": "rematter:resonant_circuit",
+    "M": "rematter:primal_matter_cable",
     "B": "rematter:blue_matrix_crystal",
-    "K": "rematter:energy_core",
+    "P": "rematter:resonant_energy_matrix_provider",
     "V": "rematter:violet_matrix_crystal",
-    "R": "rematter:particle_resonator"
+    "K": "rematter:primal_matrix_core"
   },
   "result": {
     "id": "rematter:primal_energy_matrix_provider",

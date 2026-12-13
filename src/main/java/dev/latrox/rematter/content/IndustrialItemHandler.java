@@ -22,12 +22,15 @@ final class IndustrialItemHandler implements ResourceHandler<ItemResource> {
         this(delegate,input,output,preparation,slot->slot==1);
     }
     IndustrialItemHandler(ResourceHandler<ItemResource> delegate,BooleanSupplier input,BooleanSupplier output,boolean preparation,java.util.function.IntPredicate outputSlot){
+        this(delegate, input, output, preparation ? new int[]{0, 3, 4, 1} : new int[]{0, 1}, outputSlot);
+    }
+    IndustrialItemHandler(ResourceHandler<ItemResource> delegate,BooleanSupplier input,BooleanSupplier output,int[] slots,java.util.function.IntPredicate outputSlot){
         this.outputSlot=outputSlot;
         this.delegate = delegate;
         this.allowed = () -> input.getAsBoolean() || output.getAsBoolean();
         this.input = input;
         this.output = output;
-        this.slots = preparation ? new int[]{0, 3, 4, 1} : new int[]{0, 1};
+        this.slots = slots.clone();
     }
     private int slot(int index) { return slots[Objects.checkIndex(index, slots.length)]; }
     @Override public int size() { return slots.length; }

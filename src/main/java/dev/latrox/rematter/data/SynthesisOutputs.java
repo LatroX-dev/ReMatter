@@ -41,7 +41,13 @@ final class SynthesisOutputs {
             "rematter:primal_reactor_glass", "rematter:primal_machine_port",
             "rematter:silith", "rematter:argil", "rematter:rhedon", "rematter:virel", "rematter:lumin",
             "rematter:rhevon_ingot", "rematter:lumivex_ingot", "rematter:automation_pattern", "rematter:recovered_matter",
-            "rematter:guide");
+            "rematter:guide", "rematter:energy_core", "rematter:bore_core",
+            "minecraft:wind_charge", "minecraft:ender_eye");
+    /** Authoritative allowlist of raw/natural dust & blend items in ReMatter's own namespace. */
+    private static final Set<String> ALLOWED_OWN_RAW_ITEMS = Set.of(
+            "rematter:copper_dust", "rematter:iron_dust", "rematter:gold_dust",
+            "rematter:ender_pearl_powder", "rematter:rhevon_dust", "rematter:lumivex_dust",
+            "rematter:virelite_blend");
     private static final Set<String> NATURAL_EXCEPTIONS = Set.of("minecraft:blaze_rod", "minecraft:breeze_rod");
     private static final Set<String> ENDGAME_GLINT_ALLOW = Set.of("minecraft:nether_star");
     private static final Set<String> SPECIAL_LOOT = Set.of(
@@ -118,9 +124,9 @@ final class SynthesisOutputs {
         if (NATURAL_EXCEPTIONS.contains(name)) return false;
         if (dev.latrox.rematter.content.generation.CrystalFuelData.ALLOWED.contains(name)) return true;
         Identifier id = Identifier.parse(name);
+        if (id.getNamespace().equals("rematter") && !ALLOWED_OWN_RAW_ITEMS.contains(name)) return true;
         return Arrays.stream(id.getPath().split("[_/.-]")).anyMatch(MANUFACTURED_PARTS::contains)
-                || PROCESSED_COMPONENTS.contains(name) || SPECIAL_LOOT.contains(name)
-                || id.getNamespace().equals("rematter") && id.getPath().endsWith("_matrix_crystal");
+                || PROCESSED_COMPONENTS.contains(name) || SPECIAL_LOOT.contains(name);
     }
 
     private static void reject(String id, String reason) {

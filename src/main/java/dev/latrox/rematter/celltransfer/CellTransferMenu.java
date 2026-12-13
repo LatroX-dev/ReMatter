@@ -13,9 +13,13 @@ import net.minecraft.world.entity.player.*;
 import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.anti_ad.mc.ipn.api.IPNIgnore;
+import org.anti_ad.mc.ipn.api.IPNPlayerSideOnly;
 import org.jspecify.annotations.Nullable;
 
 /** Two physical Cell slots (0 = Source, 1 = Target), a revision-checked selection and persistent per-Cell policies. */
+@IPNIgnore
+@IPNPlayerSideOnly
 public final class CellTransferMenu extends AbstractContainerMenu {
     public static final int WIDTH = 256, HEIGHT = 224, FIRST_PLAYER_SLOT = 2, PLAYER_X = 48, PLAYER_Y = 143, HOTBAR_Y = 201;
     public static final int CYCLE_SECURITY = 1, CYCLE_SECURITY_BACK = 2;
@@ -112,9 +116,36 @@ public final class CellTransferMenu extends AbstractContainerMenu {
     public void accept(CellTransferPayload payload) {
         if (payload.containerId() == containerId) { received = payload; acknowledgement++; }
     }
+    private long lastRejectedSyncTick = Long.MIN_VALUE;
+
     public boolean configure(Player actor, CellTransferConfigPayload action) {
         boolean changed = station != null && actor.containerMenu == this && action.containerId() == containerId && stillValid(actor) && station.configure(actor, action);
-        sent = null; nextUpdate = 0; broadcastChanges(); return changed;
+        if (changed) {
+            sent = null;
+            nextUpdate = 0;
+            broadcastChanges();
+        } else if (station != null && actor instanceof ServerPlayer server && stillValid(actor)) {
+            long tick = server.level().getGameTime();
+            // Never rebuild the preview when the cached snapshot already matches the station's current revision.
+            if (sent != null && sent.revision() == station.revision()) {
+                if (action.revision() != station.revision() && tick != lastRejectedSyncTick) {
+                    lastRejectedSyncTick = tick;
+                    PacketDistributor.sendToPlayer(server, sent);
+                    nextUpdate = tick + 4;
+                }
+                return false;
+            }
+            if (tick != lastRejectedSyncTick) {
+                lastRejectedSyncTick = tick;
+                var current = station.snapshot(containerId);
+                if (!current.equals(sent)) {
+                    PacketDistributor.sendToPlayer(server, current);
+                    sent = current;
+                    nextUpdate = tick + 4;
+                }
+            }
+        }
+        return changed;
     }
     @Override public boolean clickMenuButton(Player actor, int action) {
         if ((action == CYCLE_SECURITY || action == CYCLE_SECURITY_BACK) && station != null && actor.containerMenu == this && stillValid(actor)) {

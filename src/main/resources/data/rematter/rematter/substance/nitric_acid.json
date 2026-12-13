@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "translation_key": "substance.rematter.nitric_acid",
+  "symbol": "HNO₃",
+  "kind": "compound",
+  "composition": {
+    "rematter:hydrogen": 1,
+    "rematter:nitrogen": 1,
+    "rematter:oxygen": 3
+  },
+  "phases": [
+    "liquid",
+    "gas"
+  ]
+}

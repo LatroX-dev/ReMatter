@@ -1,18 +1,18 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "rematter:energy_upgrade_shaped",
   "category": "misc",
   "pattern": [
-    "PMP",
+    "QMQ",
     "ECE",
-    "VKV"
+    "VPV"
   ],
   "key": {
-    "P": "rematter:primal_matrix_core",
-    "M": "rematter:resonant_matter_cable",
+    "Q": "rematter:resonant_circuit",
+    "M": "rematter:primal_matter_cable",
     "E": "rematter:ember_matrix_crystal",
     "C": "rematter:primal_energy_cube",
     "V": "rematter:violet_matrix_crystal",
-    "K": "rematter:energy_core"
+    "P": "rematter:primal_matrix_core"
   },
   "result": {
     "id": "rematter:primal_energy_matrix_cell",

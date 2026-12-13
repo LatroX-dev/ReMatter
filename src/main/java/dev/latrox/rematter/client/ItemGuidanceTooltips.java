@@ -50,6 +50,17 @@ public final class ItemGuidanceTooltips {
                 event.getToolTip().add(Component.translatable(hint.key(), hint.arguments().toArray())
                         .withStyle(ChatFormatting.GRAY));
             }
+            if (!spec.shiftDetails().isEmpty()) {
+                if (Minecraft.getInstance().hasShiftDown()) {
+                    for (var detail : spec.shiftDetails()) {
+                        event.getToolTip().add(Component.translatable(detail.key(), detail.arguments().toArray())
+                                .withStyle(ChatFormatting.DARK_AQUA));
+                    }
+                } else {
+                    event.getToolTip().add(Component.translatable("tooltip.rematter.guidance.hold_shift")
+                            .withStyle(ChatFormatting.DARK_GRAY));
+                }
+            }
         });
         if (item.equals("rematter:hand_preparator") && stack.has(DataComponents.BLOCK_ENTITY_DATA)) {
             var data = stack.get(DataComponents.BLOCK_ENTITY_DATA).copyTagWithoutId();

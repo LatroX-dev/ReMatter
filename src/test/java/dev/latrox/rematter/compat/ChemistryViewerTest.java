@@ -62,7 +62,13 @@ class ChemistryViewerTest {
             var dimensions = notes.stream().filter(n -> n.getKey().equals("gui.rematter.viewer.source_dimensions"))
                     .findFirst().orElseThrow();
             var expected = net.minecraft.network.chat.ComponentUtils.formatList(source.dimensions().stream().sorted().toList(),
-                    dimension -> net.minecraft.network.chat.Component.translatable("gui.rematter.viewer.dimension." + dimension.replace(':', '.')));
+                    dimension -> {
+                        var dimId = Identifier.parse(dimension);
+                        return dimId.getNamespace().equals("minecraft")
+                                && Set.of("overworld", "the_nether", "the_end").contains(dimId.getPath())
+                                ? net.minecraft.network.chat.Component.translatable(dimId.toLanguageKey("gui.rematter.viewer.dimension"))
+                                : net.minecraft.network.chat.Component.translatableWithFallback(dimId.toLanguageKey("dimension"), dimension);
+                    });
             assertEquals(expected, dimensions.getArgs()[0], source.id().toString());
             if (source.deepExtraction()) {
                 assertTrue(entry.notes().contains(dev.latrox.rematter.client.SubstanceNames.probeRequirement(source.probeBelow())));

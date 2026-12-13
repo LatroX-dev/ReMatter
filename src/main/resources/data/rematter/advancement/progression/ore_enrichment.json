@@ -1,0 +1,27 @@
+{
+  "display": {
+    "title": {
+      "translate": "advancement.rematter.ore_enrichment.title"
+    },
+    "description": {
+      "translate": "advancement.rematter.ore_enrichment.description"
+    },
+    "icon": {
+      "id": "rematter:enrichment_upgrade"
+    },
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ],
+  "parent": "rematter:progression/first_lesson"
+}

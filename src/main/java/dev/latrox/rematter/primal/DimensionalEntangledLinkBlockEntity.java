@@ -51,7 +51,8 @@ import org.jspecify.annotations.Nullable;
  * Cross-dimension & unlimited-distance Entangled Link (Resonant 8,192 u/t & 524,288 FE/t).
  * Purely event-driven (zero BlockEntity ticks) with optional Anchor Upgrade, configurable ports, and custom label.
  */
-public final class DimensionalEntangledLinkBlockEntity extends BlockEntity implements Container, MenuProvider {
+public final class DimensionalEntangledLinkBlockEntity extends BlockEntity implements net.minecraft.world.WorldlyContainer, MenuProvider {
+    private static final int[] NO_AUTOMATION_SLOTS = new int[0];
     public static final int SLOT_ANCHOR = 0;
     public static final List<MachinePortMode> ALLOWED_PORT_MODES = EntangledLinkBlockEntity.ALLOWED_PORT_MODES;
     private static final int DEFAULT_PORT_MODES = PortSides.pack(
@@ -111,6 +112,7 @@ public final class DimensionalEntangledLinkBlockEntity extends BlockEntity imple
 
     public boolean redstoneAllows() {
         if (redstoneMode == RedstoneMode.IGNORED || level == null) return true;
+        if (!dev.latrox.rematter.content.RedstoneBoundary.signalAreaLoaded(level, worldPosition)) return false;
         boolean hasDedicated = false;
         boolean dedicatedSignal = false;
         BlockState state = getBlockState();
@@ -256,11 +258,16 @@ public final class DimensionalEntangledLinkBlockEntity extends BlockEntity imple
     }
 
     public void placedBy(@Nullable LivingEntity placer, ItemStack stack) {
+        // Freshly placed Dimensional Links are never portable containers: clear any foreign NBT owner/pair/upgrade state.
+        pair = null;
+        peerDimension = null;
+        peerPos = null;
+        items.set(SLOT_ANCHOR, ItemStack.EMPTY);
+        securityMode = SecurityMode.PUBLIC;
+        owner = null;
         if (placer instanceof Player player && !(player instanceof FakePlayer)) {
-            if (securityMode == SecurityMode.PUBLIC) {
-                securityMode = MachineAccess.placementDefault(level, placer);
-            }
-            if (owner == null) owner = player.getUUID();
+            securityMode = MachineAccess.placementDefault(level, placer);
+            owner = player.getUUID();
         }
         String fromItem = CustomNames.fromStack(stack);
         if (!fromItem.isEmpty()) customName = fromItem;
@@ -374,7 +381,7 @@ public final class DimensionalEntangledLinkBlockEntity extends BlockEntity imple
     @Override public void setRemoved() {
         bumpRevision();
         if (level instanceof ServerLevel server) {
-            ChunkAnchorManager.release(server, worldPosition);
+            ChunkAnchorManager.releaseOnUnload(server, worldPosition);
             ChunkRevisions.touchLoaded(server, worldPosition);
         }
         super.setRemoved();
@@ -414,6 +421,9 @@ public final class DimensionalEntangledLinkBlockEntity extends BlockEntity imple
     @Override public boolean canPlaceItem(int slot, ItemStack stack) {
         return slot == SLOT_ANCHOR && stack.is(ModContent.ANCHOR_UPGRADE.get());
     }
+    @Override public int[] getSlotsForFace(Direction side) { return NO_AUTOMATION_SLOTS; }
+    @Override public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) { return false; }
+    @Override public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) { return false; }
     @Override public boolean stillValid(Player player) { return canAccess(player) && Container.stillValidBlockEntity(this, player); }
     @Override public void clearContent() { items.clear(); setChanged(); syncChunkAnchor(); }
 

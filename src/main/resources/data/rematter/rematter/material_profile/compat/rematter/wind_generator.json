@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "item": "rematter:wind_generator",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 1500
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 2124
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2500
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 8622
+    }
+  ],
+  "decomposition_energy": 82000,
+  "synthesis_energy": 164000,
+  "ticks": 144
+}

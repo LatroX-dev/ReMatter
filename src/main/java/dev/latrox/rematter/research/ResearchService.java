@@ -27,6 +27,9 @@ public final class ResearchService {
     public static boolean financialReady(MinecraftServer server) {
         return ledger(server).writable() && ResearchAuthority.healthy(server);
     }
+    public static boolean hasHeadroomForNewOperation(MinecraftServer server) {
+        return financialReady(server) && ResearchAuthority.hasHeadroomForNewOperation(server);
+    }
     public static boolean available(MinecraftServer server) {
         return !ResearchConfig.enabled() || ledger(server).writable() && ResearchAuthority.healthy(server);
     }
@@ -91,7 +94,7 @@ public final class ResearchService {
         var context = context(server, owner);
         var data = ledger(server);
         return new RecipeKnowledge(ReMatter.chemistry(), ResearchData.current(), true, true,
-                data.knownFamilies(context), data.knownSubstances(context));
+                data.knownFamilies(context), data.knownSubstances(context, ResearchData.current()));
     }
     public static Set<String> knownFamilies(MinecraftServer server, @Nullable UUID owner) {
         if (!realOwner(server, owner)) return Set.of();
@@ -100,8 +103,9 @@ public final class ResearchService {
     }
     public static Set<SubstanceKey> knownSubstances(MinecraftServer server, @Nullable UUID owner) {
         if (!realOwner(server, owner)) return Set.of();
-        var result = new java.util.HashSet<>(ledger(server).knownSubstances(context(server, owner)));
-        result.addAll(ResearchData.current().startingSubstances()); return Set.copyOf(result);
+        var catalogue = ResearchData.current();
+        var result = new java.util.HashSet<>(ledger(server).knownSubstances(context(server, owner), catalogue));
+        result.addAll(catalogue.startingSubstances()); return Set.copyOf(result);
     }
     public static boolean knowsProduct(ServerLevel level, @Nullable UUID owner, dev.latrox.rematter.chemistry.@Nullable SubstanceId product) {
         if (!ResearchConfig.enabled() || product == null) return true;
@@ -109,25 +113,52 @@ public final class ResearchService {
         return knownSubstances(level, owner).stream().anyMatch(key -> key.id().equals(product));
     }
     public static Set<SubstanceKey> knownSubstances(ServerLevel level, @Nullable UUID owner) { return knownSubstances(level.getServer(), owner); }
+    public static boolean canLearn(MinecraftServer server, @Nullable UUID owner, String itemId, LearningPath path) {
+        if (!realOwner(server, owner)) return true;
+        var data = ledger(server);
+        if (!data.writable()) return false;
+        var catalogue = ResearchData.current();
+        var ctx = context(server, owner);
+        var family = catalogue.forItem(itemId);
+        if (family.isPresent()) {
+            return data.canLearn(ctx, family.get(), path, catalogue);
+        }
+        var fluid = ReMatter.chemistry().fluidProfile(itemId);
+        if (fluid.isEmpty()) return true;
+        return data.canLearnSubstances(ctx, fluid.get().matter().keySet(), catalogue);
+    }
+    public static boolean canLearn(ServerLevel level, @Nullable UUID owner, String itemId, LearningPath path) {
+        return canLearn(level.getServer(), owner, itemId, path);
+    }
     public static boolean learn(MinecraftServer server, @Nullable UUID owner, String itemId, LearningPath path) {
         if (!realOwner(server, owner) || !ledger(server).writable()) return false;
-        var family = ResearchData.current().forItem(itemId);
+        var catalogue = ResearchData.current();
+        var ctx = context(server, owner);
+        var data = ledger(server);
+        var family = catalogue.forItem(itemId);
         if (family.isPresent()) {
-            boolean learned = ledger(server).learn(context(server, owner), family.get(), path);
+            if (!data.canLearn(ctx, family.get(), path, catalogue)) return false;
+            boolean learned = data.learn(ctx, family.get(), path, catalogue);
             if (learned && path.earned()) dev.latrox.rematter.network.ResearchNotifications.emitLearned(server, owner, family.get());
             return learned;
         }
         var fluid = ReMatter.chemistry().fluidProfile(itemId);
         if (fluid.isEmpty()) return false;
-        var learned = fluid.get().matter().keySet(); boolean changed = !knownSubstances(server, owner).containsAll(learned);
-        ledger(server).learnSubstances(context(server, owner), learned); return changed;
+        var learned = fluid.get().matter().keySet();
+        if (!data.canLearnSubstances(ctx, learned, catalogue)) return false;
+        boolean changed = !knownSubstances(server, owner).containsAll(learned);
+        data.learnSubstances(ctx, learned, catalogue); return changed;
     }
     public static boolean learn(ServerLevel level, @Nullable UUID owner, String itemId, LearningPath path) { return learn(level.getServer(), owner, itemId, path); }
     /** Reactor outputs teach only when every exact input substance was already known; imported contents never call this. */
     public static boolean learnProcess(MinecraftServer server, @Nullable UUID owner, Map<SubstanceKey, Long> inputs, Map<SubstanceKey, Long> outputs) {
         if (!realOwner(server, owner) || !ledger(server).writable() || !knownSubstances(server, owner).containsAll(inputs.keySet())
                 || outputs.keySet().stream().anyMatch(key -> !ReMatter.chemistry().isKnown(key) || key.id().toString().equals("rematter:primal_matter"))) return false;
-        ledger(server).learnSubstances(context(server, owner), outputs.keySet()); return true;
+        var catalogue = ResearchData.current();
+        var ctx = context(server, owner);
+        var data = ledger(server);
+        if (!data.canLearnSubstances(ctx, outputs.keySet(), catalogue)) return false;
+        data.learnSubstances(ctx, outputs.keySet(), catalogue); return true;
     }
     public static void recordIndustrial(MinecraftServer server, @Nullable UUID owner, ResearchLedger.Milestone milestone) {
         if (realOwner(server, owner) && ledger(server).writable()) ledger(server).milestone(owner, milestone);
@@ -142,7 +173,8 @@ public final class ResearchService {
             var path = data.path(context, f.id());
             boolean researched = f.startingKnowledge() || data.knows(context, f.id());
             return new MaterialView(f.id(), f.name(), f.items(), f.substances(), researched,
-                    !researched && f.derive() && known.containsAll(f.substances()), path == null ? "" : path.name().toLowerCase(java.util.Locale.ROOT),
+                    !researched && f.derive() && known.containsAll(f.substances()) && data.canLearn(context, f, LearningPath.DERIVATION, ResearchData.current()),
+                    path == null ? "" : path.name().toLowerCase(java.util.Locale.ROOT),
                     f.derivePrimal(), f.discoveryTier() == null ? 0 : f.discoveryTier().ordinal() + 1);
         }).toList();
     }
@@ -155,14 +187,37 @@ public final class ResearchService {
     public static int analysisTicks(MaterialProfile profile) { return Math.multiplyExact(profile.ticks(), 4); }
     /** Explicit administrative grant is allowed to establish an offline test/quest owner; it never counts as earned play. */
     public static boolean adminGrant(MinecraftServer server, UUID owner, String familyId) {
-        var family = ResearchData.current().family(familyId);
-        if (family.isEmpty() || !ledger(server).writable()) return false;
-        ledger(server).visit(owner, "minecraft:overworld");
-        return ledger(server).learn(context(server, owner), family.get(), LearningPath.ADMIN);
+        var catalogue = ResearchData.current();
+        var family = catalogue.family(familyId);
+        var data = ledger(server);
+        if (family.isEmpty() || !data.writable()) return false;
+        var ctx = context(server, owner);
+        if (!data.canLearn(ctx, family.get(), LearningPath.ADMIN, catalogue)) return false;
+        if (data.visited(owner).isEmpty() && !data.visit(owner, "minecraft:overworld")) return false;
+        return data.learn(ctx, family.get(), LearningPath.ADMIN, catalogue);
+    }
+
+    /** Imports shared research families from a Research Data Disk (non-earned; never inflates Discovery minimums or creates matter). */
+    public static int importShared(MinecraftServer server, UUID recipient, java.util.Collection<String> familyIds) {
+        if (!realOwner(server, recipient) || !ledger(server).writable() || familyIds == null || familyIds.isEmpty()) return 0;
+        var catalogue = ResearchData.current();
+        var ctx = context(server, recipient);
+        var data = ledger(server);
+        int learned = 0;
+        for (String id : familyIds) {
+            var family = catalogue.family(id);
+            if (family.isEmpty() || family.get().startingKnowledge()) continue;
+            if (data.knows(ctx, family.get().id())) continue;
+            if (!data.canLearn(ctx, family.get(), LearningPath.SHARED, catalogue)) continue;
+            if (data.learn(ctx, family.get(), LearningPath.SHARED, catalogue)) {
+                learned++;
+            }
+        }
+        return learned;
     }
     /** Mandatory inside a successful session Payment/Refund adapter, before applying its prepared physical cell write. */
     public static void recordCellPayment(MinecraftServer server, UUID owner, PrimalCells.Payment payment, long signedDelta, TransactionContext tx) {
-        if (!server.isSameThread() || !realOwner(server, owner) || !ResearchAuthority.healthy(server)) throw new IllegalStateException("Research authority unavailable");
+        if (!server.isSameThread() || !realOwner(server, owner) || !ResearchAuthority.healthy(server)) throw new ResearchPersistenceException("Research authority unavailable");
         ledger(server).recordCellChange(new ResearchLedger.CellChange(payment.cellId(), payment.operationId(), signedDelta, context(server, owner).identity()), tx);
     }
     public static java.util.List<ResearchLedger.CellChange> cellChanges(MinecraftServer server, UUID cellId) {
@@ -172,11 +227,11 @@ public final class ResearchService {
         return Optional.ofNullable(ledger(server).cellChanges.get(operation));
     }
     public static void recordEnergyPayment(MinecraftServer server, UUID owner, UUID machine, UUID operation, long energy, TransactionContext tx) {
-        if (!server.isSameThread() || !realOwner(server, owner) || !ResearchAuthority.healthy(server)) throw new IllegalStateException("Research authority unavailable");
+        if (!server.isSameThread() || !realOwner(server, owner) || !ResearchAuthority.healthy(server)) throw new ResearchPersistenceException("Research authority unavailable");
         ledger(server).recordEnergyChange(new ResearchLedger.EnergyChange(machine, operation, owner, energy), tx);
     }
     public static java.util.List<ResearchLedger.EnergyChange> energyChanges(MinecraftServer server, UUID machine) {
-        return ledger(server).energyChanges.values().stream().filter(change -> change.machine().equals(machine)).toList();
+        return ledger(server).energyChangesForMachine(machine);
     }
     public static Map<UUID, Long> outstandingEnergy(MinecraftServer server, UUID machine, Map<UUID, Long> localSettledReceipts) {
         return ledger(server).outstandingEnergy(machine, localSettledReceipts);
@@ -192,6 +247,12 @@ public final class ResearchService {
     }
     public static java.util.List<ConversionClaims.View> conversionClaims(MinecraftServer server, UUID owner, UUID machine) {
         return new ConversionClaims(ledger(server)).claims(owner, machine);
+    }
+    public static java.util.List<ConversionClaims.View> openConversionClaims(MinecraftServer server, UUID owner, UUID machine) {
+        return new ConversionClaims(ledger(server)).openClaims(owner, machine);
+    }
+    public static int completedConversionCount(MinecraftServer server, UUID owner, UUID machine) {
+        return new ConversionClaims(ledger(server)).completedClaimCount(owner, machine);
     }
     public static long claimConversion(MinecraftServer server, UUID owner, UUID claim, long maximum, ConversionClaims.OrdinaryOutput output) {
         if (!server.isSameThread() || !realOwner(server, owner) || !ResearchAuthority.healthy(server)) return 0;

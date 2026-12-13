@@ -36,7 +36,7 @@ public final class EnergyCubeItem extends BlockItem {
 
     public long storedEnergy(ItemStack stack) {
         var data = stack.get(DataComponents.BLOCK_ENTITY_DATA);
-        if (data == null) return 0L;
+        if (data == null || data.type() != ModContent.ENERGY_CUBE_ENTITY.get()) return 0L;
         var raw = data.copyTagWithoutId();
         if (!(raw.get("schema") instanceof IntTag) || raw.getIntOr("schema", -1) != EnergyCubeData.SCHEMA) return 0L;
         long energy = EnergyCubeData.readEnergy(raw);
@@ -74,9 +74,19 @@ public final class EnergyCubeItem extends BlockItem {
                     fresh.put("items", emptyItems);
                     return fresh;
                 }
+                if (existing.type() != ModContent.ENERGY_CUBE_ENTITY.get()) {
+                    return null;
+                }
                 var raw = existing.copyTagWithoutId();
-                boolean itemsShape = raw.get("items") instanceof ListTag list && list.size() == tier.chargingSlots();
-                if (EnergyCubeData.rejection(raw, tier, itemsShape, itemsShape ? tier.chargingSlots() : -1) != null) {
+                boolean itemsValid = EnergyCubeData.validPortableItemList(raw.get("items"), tier.chargingSlots());
+                boolean hasDischarge = raw.contains("discharge_items");
+                boolean dischargeValid = !hasDischarge
+                        || EnergyCubeData.validPortableItemList(raw.get("discharge_items"), tier.dischargingSlots());
+                int dischargeCount = hasDischarge
+                        ? (dischargeValid ? tier.dischargingSlots() : -1)
+                        : tier.dischargingSlots();
+                if (EnergyCubeData.rejection(raw, tier, itemsValid, itemsValid ? tier.chargingSlots() : -1,
+                        dischargeValid, dischargeCount) != null) {
                     return null;
                 }
                 return raw;

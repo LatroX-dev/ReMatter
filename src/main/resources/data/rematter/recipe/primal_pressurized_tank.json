@@ -1,0 +1,21 @@
+{
+  "type": "rematter:canister_shaped",
+  "category": "misc",
+  "pattern": [
+    "QPQ",
+    "GTG",
+    "RVR"
+  ],
+  "key": {
+    "Q": "rematter:resonant_circuit",
+    "P": "rematter:primal_matrix_core",
+    "G": "rematter:primal_reactor_glass",
+    "T": "rematter:resonant_pressurized_tank",
+    "R": "rematter:particle_resonator",
+    "V": "rematter:violet_matrix_crystal"
+  },
+  "result": {
+    "id": "rematter:primal_pressurized_tank",
+    "count": 1
+  }
+}

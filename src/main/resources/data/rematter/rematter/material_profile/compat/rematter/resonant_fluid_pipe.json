@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "item": "rematter:resonant_fluid_pipe",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 93
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 125
+    },
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 93
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 843
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 46
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 93
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 281
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 296
+    },
+    {
+      "substance": "rematter:netherium",
+      "phase": "solid",
+      "amount": 125
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 942
+    }
+  ],
+  "decomposition_energy": 8000,
+  "synthesis_energy": 16000,
+  "ticks": 80
+}

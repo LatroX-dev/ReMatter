@@ -67,6 +67,27 @@ final class MachineCellBays {
         return installed ? "ready" : "missing_cell";
     }
 
+    /** True when at least one ordinary or Primal cell is installed and every installed cell is readable. */
+    boolean consolidatable() {
+        boolean any = false;
+        for (int bay = 0; bay < count(); bay++) {
+            var stack = stack(bay);
+            if (stack.isEmpty()) continue;
+            if (stack.getItem() instanceof PrimalCellItem) {
+                if (!PrimalCells.view(stack).readable()) return false;
+                any = true;
+                continue;
+            }
+            if (stack.getItem() instanceof VoidMatterCellItem) {
+                if (VoidMatterCellItem.policy(stack).isEmpty()) return false;
+                continue;
+            }
+            if (!cells.mount(bay).readable(stack)) return false;
+            any = true;
+        }
+        return any;
+    }
+
     java.util.Set<java.util.UUID> establishIdentities(){
         var result=new java.util.HashSet<java.util.UUID>();
         for(int bay=0;bay<count();bay++)if(!(stack(bay).getItem() instanceof PrimalCellItem)&&!(stack(bay).getItem() instanceof VoidMatterCellItem))cells.mount(bay).establishIdentity().ifPresent(result::add);

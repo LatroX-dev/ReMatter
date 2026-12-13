@@ -89,7 +89,33 @@ public final class RouteJobHandler {
         var policy = chemistry.synthesisPolicy();
         Set<String> circular = circularSet(chemistry, payload.targetKind(), payload.targetId());
 
-        // 1. Validate every feedstock entry and verify clean copies exist in player's inventory
+        // 1. Check complete server stock BEFORE pulling any inventory items from the player.
+        var baseCtx = TerminalJobCoordinator.buildNetworkContext(resolved.level(), resolved.owner(), player, resolved.network());
+        var basePlan = TerminalBatchPlanner.plan(
+                chemistry, payload.targetKind(), payload.targetId(), payload.phase(), payload.batches(), baseCtx);
+        if (basePlan.executable()) {
+            // Complete server stock already satisfies the request; never consume unnecessary inventory items.
+            int jobId = TerminalJobCoordinator.submit(
+                    resolved.level(), resolved.anchorPos(), resolved.owner(), player.getUUID(),
+                    payload.targetKind(), payload.targetId(), payload.phase(), payload.batches(), basePlan);
+            if (jobId <= 0) {
+                player.sendOverlayMessage(Component.translatable("message.rematter.route.job_limit"));
+                return;
+            }
+            ModSounds.play(player.level(), player.blockPosition(), ModSounds.TERMINAL_ORDER);
+            player.sendOverlayMessage(Component.translatable("message.rematter.route.job_started", jobId, payload.batches()));
+            return;
+        }
+        if (basePlan.status() != TerminalBatchPlanner.Status.MISSING_INPUTS) {
+            player.sendOverlayMessage(statusMessage(basePlan.status()));
+            return;
+        }
+        Map<SubstanceKey, Long> remainingDeficit = new HashMap<>();
+        for (var miss : basePlan.missingInputs()) {
+            if (miss.missing() > 0L) remainingDeficit.merge(miss.key(), miss.missing(), Math::addExact);
+        }
+
+        // 2. Validate every feedstock entry and trim to only the minimal items actually needed to cover real deficit
         Map<String, Integer> requestedByItem = new LinkedHashMap<>();
         for (var entry : payload.feeds()) {
             requestedByItem.merge(entry.itemId(), entry.count(), Integer::sum);
@@ -117,31 +143,45 @@ public final class RouteJobHandler {
                 player.sendOverlayMessage(Component.translatable("message.rematter.route.invalid_feed"));
                 return;
             }
+            int requestedBatches = count / profile.itemCount();
+            int neededBatches = 0;
+            for (var m : profile.matter().entrySet()) {
+                long def = remainingDeficit.getOrDefault(m.getKey(), 0L);
+                if (def > 0L && m.getValue() > 0L) {
+                    long reqForKey = (def + m.getValue() - 1L) / m.getValue();
+                    neededBatches = (int) Math.max(neededBatches, Math.min(requestedBatches, reqForKey));
+                }
+            }
+            if (neededBatches <= 0) continue;
+            int exactItems = neededBatches * profile.itemCount();
             Item item = BuiltInRegistries.ITEM.getValue(key);
             int cleanOwned = countCleanItems(inv, item);
-            if (cleanOwned < count) {
+            if (cleanOwned < exactItems) {
                 player.sendOverlayMessage(Component.translatable("message.rematter.route.missing_inventory"));
-                return;
-            }
-            int decompBatches = count / profile.itemCount();
-            int exactItems = decompBatches * profile.itemCount();
-            if (exactItems <= 0) {
-                player.sendOverlayMessage(Component.translatable("message.rematter.route.invalid_feed"));
                 return;
             }
             verifiedFeeds.add(Map.entry(item, exactItems));
             try {
                 for (var m : profile.matter().entrySet()) {
-                    addedMatter.merge(m.getKey(), Math.multiplyExact(m.getValue(), (long) decompBatches), Math::addExact);
+                    long produced = Math.multiplyExact(m.getValue(), (long) neededBatches);
+                    addedMatter.merge(m.getKey(), produced, Math::addExact);
+                    long def = remainingDeficit.getOrDefault(m.getKey(), 0L);
+                    if (def > 0L) {
+                        if (produced >= def) remainingDeficit.remove(m.getKey());
+                        else remainingDeficit.put(m.getKey(), def - produced);
+                    }
                 }
             } catch (ArithmeticException overflow) {
                 player.sendOverlayMessage(Component.translatable("message.rematter.route.invalid_feed"));
                 return;
             }
         }
+        if (verifiedFeeds.isEmpty()) {
+            player.sendOverlayMessage(statusMessage(basePlan.status()));
+            return;
+        }
 
-        // 2. Plan downstream job against current network stock + matter expected from the fed items
-        var baseCtx = TerminalJobCoordinator.buildNetworkContext(resolved.level(), resolved.owner(), player, resolved.network());
+        // 3. Plan downstream job against current network stock + matter expected from the needed fed items
         Map<SubstanceKey, Long> virtualStock = new HashMap<>(baseCtx.stock());
         try {
             addedMatter.forEach((k, v) -> virtualStock.merge(k, v, Math::addExact));
@@ -159,7 +199,8 @@ public final class RouteJobHandler {
                 baseCtx.allowsSynthesis(),
                 baseCtx.knowsSubstance(),
                 baseCtx.hasAdvancement(),
-                baseCtx.transmutationWorkers());
+                baseCtx.transmutationWorkers(),
+                baseCtx.chemicalWorkers());
         var plan = TerminalBatchPlanner.plan(
                 chemistry, payload.targetKind(), payload.targetId(), payload.phase(), payload.batches(), virtualCtx);
         if (!plan.executable()) {
@@ -246,18 +287,21 @@ public final class RouteJobHandler {
                     case TerminalAnchor.Wired w -> w.terminal();
                     case TerminalAnchor.Wireless w -> w.accessPoint();
                 };
-                if (be.getLevel() instanceof ServerLevel sl && active.owner() != null) {
+                if (be.getLevel() instanceof ServerLevel sl && active.owner() != null
+                        && sl.mayInteract(player, be.getBlockPos())) {
                     return new ResolvedAnchor(sl, be.getBlockPos(), active.owner(), active.matterNetwork(true));
                 }
             }
             // Also support opening from Synthesizer / Analyzer / Drive connected to a network with an accessible Terminal
             MachineBlockEntity machine = menu.machine();
-            if (machine != null && machine.canAccess(player) && machine.getLevel() instanceof ServerLevel sl) {
+            if (machine != null && machine.canAccess(player) && machine.getLevel() instanceof ServerLevel sl
+                    && sl.mayInteract(player, machine.getBlockPos())) {
                 MachineMatterNetwork net = machine.matterNetwork(true);
                 if (net.ready()) {
                     for (MachineBlockEntity member : net.machines()) {
                         if (member.kind() == MachineKind.TERMINAL && member.canAccess(player)
-                                && member.networkOwner() != null && member.getLevel() instanceof ServerLevel termLevel) {
+                                && member.networkOwner() != null && member.getLevel() instanceof ServerLevel termLevel
+                                && termLevel.mayInteract(player, member.getBlockPos())) {
                             return new ResolvedAnchor(termLevel, member.getBlockPos(), member.networkOwner(), net);
                         }
                     }
@@ -268,7 +312,8 @@ public final class RouteJobHandler {
         var wireless = WirelessMatterTerminalItem.prepareHotkeyOpen(player);
         if (wireless != null && TerminalNetwork.isValidAnchor(wireless, player)) {
             var ap = wireless.accessPoint();
-            if (ap.getLevel() instanceof ServerLevel sl && wireless.owner() != null) {
+            if (ap.getLevel() instanceof ServerLevel sl && wireless.owner() != null
+                    && sl.mayInteract(player, ap.getBlockPos())) {
                 return new ResolvedAnchor(sl, ap.getBlockPos(), wireless.owner(), wireless.matterNetwork(true));
             }
         }
@@ -280,6 +325,8 @@ public final class RouteJobHandler {
         for (MachineBlockEntity worker : network.workers()) {
             if (!worker.kind().decomposition()) continue;
             if (!worker.canAccess(player)) continue;
+            if (!(worker.getLevel() instanceof ServerLevel workerLevel)
+                    || !workerLevel.mayInteract(player, worker.getBlockPos())) continue;
             if (worker.networkJobs() || !worker.industrialStructureReady() || !worker.redstoneAllowsWork()) continue;
             if (!worker.runState().running()) continue;
             list.add(worker);

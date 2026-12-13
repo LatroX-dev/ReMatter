@@ -18,8 +18,12 @@ import dev.latrox.rematter.client.DimensionalEntangledLinkScreen;
 import dev.latrox.rematter.client.EntangledLinkScreen;
 import dev.latrox.rematter.client.EnergyCubeScreen;
 import dev.latrox.rematter.client.MachineScreen;
+import dev.latrox.rematter.client.ChemicalTankScreen;
+import dev.latrox.rematter.client.ConfigurationCardScreen;
 import dev.latrox.rematter.client.MatterLevelEmitterScreen;
+import dev.latrox.rematter.client.MatterMonitorScreen;
 import dev.latrox.rematter.client.MatterCableRelayScreen;
+import dev.latrox.rematter.client.PipeValveScreen;
 import dev.latrox.rematter.client.NetworkReservesScreen;
 import dev.latrox.rematter.client.PrimalTargetScreen;
 import dev.latrox.rematter.client.ProcessSelectionScreen;
@@ -51,6 +55,7 @@ public final class ReMatterEmiPlugin implements EmiPlugin {
     private static volatile ChemistryRegistry displayed;
     private static volatile List<PreparationRecipes.Entry> displayedPreparation = List.of();
     private static volatile java.util.Map<String, dev.latrox.rematter.content.generation.CrystalFuelData.Fuel> displayedCrystalFuels = java.util.Map.of();
+    private static volatile boolean displayedCrystalFuelsSynced;
     private static boolean reloadWarningLogged;
     private static boolean screenHooksInstalled;
     private static boolean routeHoverInstalled;
@@ -66,7 +71,10 @@ public final class ReMatterEmiPlugin implements EmiPlugin {
             if (catalogue != displayedPreparation) refreshRecipes();
         });
         dev.latrox.rematter.network.ClientCrystalFuels.addListener(fuels -> {
-            if (!fuels.equals(displayedCrystalFuels)) refreshRecipes();
+            if (!fuels.equals(displayedCrystalFuels)
+                    || dev.latrox.rematter.network.ClientCrystalFuels.isSynced() != displayedCrystalFuelsSynced) {
+                refreshRecipes();
+            }
         });
     }
 
@@ -175,6 +183,28 @@ public final class ReMatterEmiPlugin implements EmiPlugin {
             for (var area : screen.viewerExclusionAreas())
                 consumer.accept(new Bounds(area.getX(), area.getY(), area.getWidth(), area.getHeight()));
         });
+        registry.addDragDropHandler(ChemicalTankScreen.class, (screen, ingredient, x, y) -> {
+            var bounds = screen.filterDropBounds();
+            if (bounds == null || x < bounds.getX() || x >= bounds.getX() + bounds.getWidth()
+                    || y < bounds.getY() || y >= bounds.getY() + bounds.getHeight()) {
+                return false;
+            }
+            for (var emiStack : ingredient.getEmiStacks()) {
+                Object key = emiStack.getKey();
+                if (key instanceof dev.latrox.rematter.chemistry.SubstanceKey sk) {
+                    var f = dev.latrox.rematter.content.TankFilter.tryMatter(sk);
+                    if (f != null && screen.acceptExternalFilter(f)) return true;
+                } else if (key instanceof net.minecraft.world.level.material.Fluid fluid) {
+                    var fid = BuiltInRegistries.FLUID.getKey(fluid);
+                    var f = dev.latrox.rematter.content.TankFilter.tryFluid(fid);
+                    if (f != null && screen.acceptExternalFilter(f)) return true;
+                } else if (key instanceof net.minecraft.world.item.Item) {
+                    var f = ChemicalTankScreen.filterFromItem(emiStack.getItemStack());
+                    if (f != null && screen.acceptExternalFilter(f)) return true;
+                }
+            }
+            return false;
+        });
         registry.addExclusionArea(WirelessAccessPointScreen.class, (screen, consumer) -> {
             for (var area : screen.viewerExclusionAreas())
                 consumer.accept(new Bounds(area.getX(), area.getY(), area.getWidth(), area.getHeight()));
@@ -183,7 +213,23 @@ public final class ReMatterEmiPlugin implements EmiPlugin {
             for (var area : screen.viewerExclusionAreas())
                 consumer.accept(new Bounds(area.getX(), area.getY(), area.getWidth(), area.getHeight()));
         });
+        registry.addExclusionArea(MatterMonitorScreen.class, (screen, consumer) -> {
+            for (var area : screen.viewerExclusionAreas())
+                consumer.accept(new Bounds(area.getX(), area.getY(), area.getWidth(), area.getHeight()));
+        });
+        registry.addExclusionArea(ConfigurationCardScreen.class, (screen, consumer) -> {
+            for (var area : screen.viewerExclusionAreas())
+                consumer.accept(new Bounds(area.getX(), area.getY(), area.getWidth(), area.getHeight()));
+        });
+        registry.addExclusionArea(ChemicalTankScreen.class, (screen, consumer) -> {
+            for (var area : screen.viewerExclusionAreas())
+                consumer.accept(new Bounds(area.getX(), area.getY(), area.getWidth(), area.getHeight()));
+        });
         registry.addExclusionArea(MatterCableRelayScreen.class, (screen, consumer) -> {
+            for (var area : screen.viewerExclusionAreas())
+                consumer.accept(new Bounds(area.getX(), area.getY(), area.getWidth(), area.getHeight()));
+        });
+        registry.addExclusionArea(PipeValveScreen.class, (screen, consumer) -> {
             for (var area : screen.viewerExclusionAreas())
                 consumer.accept(new Bounds(area.getX(), area.getY(), area.getWidth(), area.getHeight()));
         });
@@ -203,6 +249,7 @@ public final class ReMatterEmiPlugin implements EmiPlugin {
         displayed = catalogue;
         displayedPreparation = PreparationRecipes.clientRecipes();
         displayedCrystalFuels = dev.latrox.rematter.network.ClientCrystalFuels.current();
+        displayedCrystalFuelsSynced = dev.latrox.rematter.network.ClientCrystalFuels.isSynced();
         var preparationCategories = new EnumMap<MachineKind, EmiRecipeCategory>(MachineKind.class);
         for (var machine : PreparationDisplay.MACHINES) {
             var preparation = new EmiRecipeCategory(Identifier.fromNamespaceAndPath("rematter", "preparation/" + machine.id()),
@@ -235,8 +282,19 @@ public final class ReMatterEmiPlugin implements EmiPlugin {
         registry.addWorkstation(energyReactorCategory, (EmiStack) energyReactorCategory.icon);
         registry.removeEmiStacks(EmiStack.of(ModContent.AUTOMATION_PATTERN.get()));
         registry.removeEmiStacks(EmiStack.of(ModContent.RECOVERED_MATTER.get()));
-        for (var reactorEntry : EnergyReactorDisplay.entries(catalogue, displayedCrystalFuels)) {
+        for (var reactorEntry : EnergyReactorDisplay.entries(catalogue, displayedCrystalFuels, displayedCrystalFuelsSynced)) {
             registry.addRecipe(new EnergyReactorEmiRecipe(energyReactorCategory, reactorEntry));
+        }
+        var passiveGenCategory = new EmiRecipeCategory(Identifier.fromNamespaceAndPath("rematter", "passive_generation"),
+                EmiStack.of(ModContent.MACHINES.get(MachineKind.THERMAL_GRADIENT_GENERATOR).get())) {
+            @Override public Component getName() { return Component.translatable("gui.rematter.passive_gen.category"); }
+        };
+        registry.addCategory(passiveGenCategory);
+        for (var machine : dev.latrox.rematter.compat.PassiveGeneratorDisplay.MACHINES) {
+            registry.addWorkstation(passiveGenCategory, EmiStack.of(ModContent.MACHINES.get(machine).get()));
+        }
+        for (var passiveEntry : dev.latrox.rematter.compat.PassiveGeneratorDisplay.entries()) {
+            registry.addRecipe(new PassiveGeneratorEmiRecipe(passiveGenCategory, passiveEntry));
         }
         var categories = new EnumMap<ChemistryViewer.Category, EmiRecipeCategory>(ChemistryViewer.Category.class);
         for (var value : ChemistryViewer.Category.values()) {
@@ -259,7 +317,7 @@ public final class ReMatterEmiPlugin implements EmiPlugin {
             entry.produced().ifPresent(resource -> outputs.add(stack(resource)));
             entry.outputs().forEach(matter -> outputs.add(new MatterEmiStack(matter.key(), matter.amount())));
             registry.addRecipe(new ChemistryEmiRecipe(categories.get(entry.category()), entry.id(), inputs, outputs,
-                    entry.energy(), entry.ticks(), entry.notes(), entry.researchTargets()));
+                    entry.energy(), entry.ticks(), entry.notes(), entry.researchTargets(), entry.requiredKnownProduct()));
         }
     }
 

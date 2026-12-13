@@ -42,6 +42,12 @@ dependencies {
     compileOnly('curse.maven:ftb-teams-404468:9405340') { transitive = false }
     compileOnly('curse.maven:ftb-library-404465:9456005') { transitive = false }
     compileOnly('curse.maven:curios-309927:8463519') { transitive = false }
+    compileOnly('maven.modrinth:cc-tweaked:AX1iOJxi') { transitive = false }
+    compileOnly('maven.modrinth:integrated-dynamics:tjlMrCqW') { transitive = false }
+    compileOnly('maven.modrinth:cyclops-core:Bs1xmqhA') { transitive = false }
+    compileOnly('maven.modrinth:common-capabilities:4Cmr8fXx') { transitive = false }
+    compileOnly('maven.modrinth:kubejs:ti729rEI') { transitive = false }
+    compileOnly('maven.modrinth:rhino:SqkDvOLG') { transitive = false }
     testImplementation platform('org.junit:junit-bom:5.14.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testImplementation 'com.google.code.gson:gson:2.13.2'
@@ -53,14 +59,19 @@ tasks.named('test', Test) {
     useJUnitPlatform()
 }
 
-sourceSets.test {
-    java.srcDir 'integrations/reforging/tests/java'
-    resources.srcDir 'integrations/reforging/datapack'
-    compileClasspath += sourceSets.main.compileClasspath
-    runtimeClasspath += sourceSets.main.compileClasspath
-}
-
 sourceSets {
+    ipnStub {
+        java.srcDir 'src/ipnStub/java'
+    }
+    main {
+        compileClasspath += sourceSets.ipnStub.output
+    }
+    test {
+        java.srcDir 'integrations/reforging/tests/java'
+        resources.srcDir 'integrations/reforging/datapack'
+        compileClasspath += sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.compileClasspath
+    }
     gameTest {
         compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
         runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
@@ -138,6 +149,7 @@ tasks.named('wrapper', Wrapper) {
 
 // Distribute both license notices with binary and source artifacts.
 tasks.withType(Jar).configureEach {
+    exclude 'org/anti_ad/**'
     from(rootProject.projectDir) {
         include 'COPYING', 'COPYING.LESSER', 'LICENSE-ASSETS.md'
         into 'META-INF'

@@ -59,11 +59,16 @@ public final class SecurityCardInteractions {
 
     public static boolean supportsSecurityCard(Block block) {
         return block instanceof MachineBlock
+                || block instanceof PassiveGeneratorPartBlock
                 || block instanceof EnergyCubeBlock
                 || block instanceof CellTransferStationBlock
                 || block instanceof WirelessAccessPointBlock
                 || block instanceof MatterLevelEmitterBlock
                 || block instanceof MatterCableRelayBlock
+                || block instanceof PipeValveBlock
+                || block instanceof TransportPipeBlock
+                || block instanceof ChemicalTankBlock
+                || block instanceof MatterMonitorBlock
                 || block instanceof SpatialAnchorBlock
                 || block instanceof EntangledLinkBlock
                 || block instanceof DimensionalEntangledLinkBlock
@@ -80,6 +85,17 @@ public final class SecurityCardInteractions {
         }
         if (!(level instanceof ServerLevel server)) return InteractionResult.SUCCESS;
 
+        if (block instanceof PassiveGeneratorPartBlock) {
+            BlockPos basePos = PassiveGeneratorPartBlock.validBasePos(pos, state);
+            var part = PassiveGeneratorPartBlock.partOf(state);
+            BlockState baseState = basePos == null ? null : level.getBlockState(basePos);
+            if (basePos == null || part == null || !(baseState.getBlock() instanceof MachineBlock mb) || mb.kind() != part.baseKind()) {
+                return InteractionResult.FAIL;
+            }
+            pos = basePos;
+            state = baseState;
+            block = state.getBlock();
+        }
         SecurityMode mode = SecurityCardItem.mode(stack);
         if (player.isShiftKeyDown()) {
             return applyNetwork(player, server, pos, mode);
@@ -102,6 +118,9 @@ public final class SecurityCardInteractions {
             }
         }
         if (be == null || !isOwnedSecurityDevice(be)) return InteractionResult.FAIL;
+        if (!(be.getLevel() instanceof ServerLevel targetLevel) || !targetLevel.mayInteract(player, be.getBlockPos())) {
+            return InteractionResult.FAIL;
+        }
         if (!canAccess(be, player) || be instanceof MachineBlockEntity machine && !machine.stillValid(player)) {
             player.sendOverlayMessage(Component.translatable("message.rematter.private_machine"));
             return InteractionResult.FAIL;
@@ -200,7 +219,12 @@ public final class SecurityCardInteractions {
         }
 
         int changed = 0;
+        int protectedSkipped = 0;
         for (BlockEntity device : manageable) {
+            if (!(device.getLevel() instanceof ServerLevel targetLevel) || !targetLevel.mayInteract(player, device.getBlockPos())) {
+                protectedSkipped++;
+                continue;
+            }
             SecurityMode before = currentMode(device);
             if (applyMode(device, player, mode) && before != mode) {
                 changed++;
@@ -209,13 +233,17 @@ public final class SecurityCardInteractions {
         int cablesChanged = 0;
         for (DimPos cable : manageableCables) {
             ServerLevel level = cable.resolveLevel(server.getServer());
-            if (level == null) continue;
+            if (level == null || !level.mayInteract(player, cable.pos())) {
+                protectedSkipped++;
+                continue;
+            }
             SecurityMode before = CableOwners.mode(level, cable.pos());
             if (CableOwners.setSecurityMode(level, cable.pos(), player, mode) && before != mode) {
                 cablesChanged++;
             }
         }
-        return new SweepResult(manageable.size() + manageableCables.size(), changed + cablesChanged, skipped.size() + skippedCables);
+        int totalEditable = Math.max(0, manageable.size() + manageableCables.size() - protectedSkipped);
+        return new SweepResult(totalEditable, changed + cablesChanged, skipped.size() + skippedCables + protectedSkipped);
     }
 
     private static List<DimPos> connectedNeighbors(
@@ -253,7 +281,11 @@ public final class SecurityCardInteractions {
                 || be instanceof CellTransferStationBlockEntity
                 || be instanceof WirelessAccessPointBlockEntity
                 || be instanceof MatterLevelEmitterBlockEntity
+                || be instanceof MatterMonitorBlockEntity
+                || be instanceof ChemicalTankBlockEntity
                 || be instanceof MatterCableRelayBlockEntity
+                || be instanceof PipeValveBlockEntity
+                || be instanceof TransportPipeBlockEntity
                 || be instanceof SpatialAnchorBlockEntity
                 || be instanceof EntangledLinkBlockEntity
                 || be instanceof DimensionalEntangledLinkBlockEntity;
@@ -265,7 +297,11 @@ public final class SecurityCardInteractions {
         if (be instanceof CellTransferStationBlockEntity station) return station.canAccess(player) && !station.locked();
         if (be instanceof WirelessAccessPointBlockEntity ap) return ap.canAccess(player);
         if (be instanceof MatterLevelEmitterBlockEntity emitter) return emitter.canAccess(player);
+        if (be instanceof MatterMonitorBlockEntity monitor) return monitor.canAccess(player);
+        if (be instanceof ChemicalTankBlockEntity tank) return tank.canAccess(player);
         if (be instanceof MatterCableRelayBlockEntity valve) return valve.canAccess(player);
+        if (be instanceof PipeValveBlockEntity valve) return valve.canAccess(player);
+        if (be instanceof TransportPipeBlockEntity pipe) return pipe.canAccess(player);
         if (be instanceof SpatialAnchorBlockEntity anchor) return anchor.canAccess(player);
         if (be instanceof EntangledLinkBlockEntity link) return link.canAccess(player);
         if (be instanceof DimensionalEntangledLinkBlockEntity dlink) return dlink.canAccess(player);
@@ -278,7 +314,11 @@ public final class SecurityCardInteractions {
         if (be instanceof CellTransferStationBlockEntity station) return !station.locked() && station.canManageSecurity(player);
         if (be instanceof WirelessAccessPointBlockEntity ap) return ap.canManageSecurity(player);
         if (be instanceof MatterLevelEmitterBlockEntity emitter) return emitter.canManageSecurity(player);
+        if (be instanceof MatterMonitorBlockEntity monitor) return monitor.canManageSecurity(player);
+        if (be instanceof ChemicalTankBlockEntity tank) return tank.canManageSecurity(player);
         if (be instanceof MatterCableRelayBlockEntity valve) return valve.canManageSecurity(player);
+        if (be instanceof PipeValveBlockEntity valve) return valve.canManageSecurity(player);
+        if (be instanceof TransportPipeBlockEntity pipe) return pipe.canManageSecurity(player);
         if (be instanceof SpatialAnchorBlockEntity anchor) return anchor.canManageSecurity(player);
         if (be instanceof EntangledLinkBlockEntity link) return link.canManageSecurity(player);
         if (be instanceof DimensionalEntangledLinkBlockEntity dlink) return dlink.canManageSecurity(player);
@@ -291,7 +331,11 @@ public final class SecurityCardInteractions {
         if (be instanceof CellTransferStationBlockEntity station) return station.securityMode();
         if (be instanceof WirelessAccessPointBlockEntity ap) return ap.securityMode();
         if (be instanceof MatterLevelEmitterBlockEntity emitter) return emitter.securityMode();
+        if (be instanceof MatterMonitorBlockEntity monitor) return monitor.securityMode();
+        if (be instanceof ChemicalTankBlockEntity tank) return tank.securityMode();
         if (be instanceof MatterCableRelayBlockEntity valve) return valve.securityMode();
+        if (be instanceof PipeValveBlockEntity valve) return valve.securityMode();
+        if (be instanceof TransportPipeBlockEntity pipe) return pipe.securityMode();
         if (be instanceof SpatialAnchorBlockEntity anchor) return anchor.securityMode();
         if (be instanceof EntangledLinkBlockEntity link) return link.securityMode();
         if (be instanceof DimensionalEntangledLinkBlockEntity dlink) return dlink.securityMode();
@@ -304,7 +348,11 @@ public final class SecurityCardInteractions {
         if (be instanceof CellTransferStationBlockEntity station) return station.setSecurityMode(player, mode);
         if (be instanceof WirelessAccessPointBlockEntity ap) return ap.setSecurityMode(player, mode);
         if (be instanceof MatterLevelEmitterBlockEntity emitter) return emitter.setSecurityMode(player, mode);
+        if (be instanceof MatterMonitorBlockEntity monitor) return monitor.setSecurityMode(player, mode);
+        if (be instanceof ChemicalTankBlockEntity tank) return tank.setSecurityMode(player, mode);
         if (be instanceof MatterCableRelayBlockEntity valve) return valve.setSecurityMode(player, mode);
+        if (be instanceof PipeValveBlockEntity valve) return valve.setSecurityMode(player, mode);
+        if (be instanceof TransportPipeBlockEntity pipe) return pipe.setSecurityMode(player, mode);
         if (be instanceof SpatialAnchorBlockEntity anchor) return anchor.setSecurityMode(player, mode);
         if (be instanceof EntangledLinkBlockEntity link) return link.setSecurityMode(player, mode);
         if (be instanceof DimensionalEntangledLinkBlockEntity dlink) return dlink.setSecurityMode(player, mode);
@@ -317,7 +365,10 @@ public final class SecurityCardInteractions {
         if (be instanceof CellTransferStationBlockEntity station) return station.getDisplayName();
         if (be instanceof WirelessAccessPointBlockEntity ap) return ap.getDisplayName();
         if (be instanceof MatterLevelEmitterBlockEntity emitter) return emitter.getDisplayName();
+        if (be instanceof MatterMonitorBlockEntity monitor) return monitor.getDisplayName();
+        if (be instanceof ChemicalTankBlockEntity tank) return tank.getDisplayName();
         if (be instanceof MatterCableRelayBlockEntity valve) return valve.getDisplayName();
+        if (be instanceof PipeValveBlockEntity valve) return valve.getDisplayName();
         if (be instanceof SpatialAnchorBlockEntity anchor) return anchor.getDisplayName();
         if (be instanceof EntangledLinkBlockEntity link) return link.getDisplayName();
         if (be instanceof DimensionalEntangledLinkBlockEntity dlink) return dlink.getDisplayName();

@@ -41,7 +41,9 @@ public final class AutomationResourceHandler<T extends Resource> implements Reso
     }
     @Override public long getCapacityAsLong(int index, T resource) {
         Objects.checkIndex(index, slots);
-        return enabled() ? delegate.getCapacityAsLong(index, resource) : 0;
+        if (!enabled()) return 0;
+        if (!resource.isEmpty() && !isValid(index, resource)) return 0;
+        return delegate.getCapacityAsLong(index, resource);
     }
     @Override public boolean isValid(int index, T resource) {
         Objects.checkIndex(index, slots);

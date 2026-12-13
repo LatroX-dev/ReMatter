@@ -29,6 +29,12 @@ public final class WrenchDiagnostics {
         BlockState state = level.getBlockState(pos);
         if (!WrenchInteractions.wrenchable(state)) return null;
 
+        if (state.getBlock() instanceof PassiveGeneratorPartBlock) {
+            var base = PassiveGeneratorPartBlock.baseEntity(level, pos, state);
+            if (base != null) return inspectMachine(base.getBlockPos(), face, player, base);
+            return new WrenchDiagnosticPayload(
+                    pos, face, false, "structure_incomplete", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, false, -1);
+        }
         BlockEntity be = level.getBlockEntity(pos);
         if (be instanceof MachineBlockEntity machine) {
             return inspectMachine(pos, face, player, machine);
@@ -94,8 +100,8 @@ public final class WrenchDiagnostics {
                 default -> "unpaired";
             };
             return new WrenchDiagnosticPayload(
-                    pos, face, false, status, 0, 0, MatterCableBlock.Tier.RESONANT.energyRate(), 0, 0,
-                    MatterCableBlock.Tier.RESONANT.matterRate(), 0, 0,
+                    pos, face, false, status, 0, 0, MatterCableBlock.Tier.PRIMAL.energyRate(), 0, 0,
+                    MatterCableBlock.Tier.PRIMAL.matterRate(), 0, 0,
                     diag.state().ordinal(), Math.max(0, diag.distance()), dlink.hasAnchorUpgrade(), -1);
         }
         if (be instanceof SpatialAnchorBlockEntity anchor) {

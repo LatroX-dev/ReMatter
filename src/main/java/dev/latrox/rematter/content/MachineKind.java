@@ -16,6 +16,10 @@ public enum MachineKind {
     PRIMAL_CONVERTER("primal_converter"),
     CRYSTAL_GENERATOR("crystal_generator"),
     INDUSTRIAL_CRYSTAL_GENERATOR("industrial_crystal_generator"),
+    THERMAL_GRADIENT_GENERATOR("thermal_gradient_generator"),
+    PHOTOVOLTAIC_GENERATOR("photovoltaic_generator"),
+    WIND_GENERATOR("wind_generator"),
+    RESONANCE_GENERATOR("resonance_generator"),
     ATMOSPHERIC_COLLECTOR("atmospheric_collector"),
     DEEP_EXTRACTOR("deep_extractor"),
     INDUSTRIAL_DECOMPOSER("decomposer_reactor_controller"),
@@ -36,7 +40,10 @@ public enum MachineKind {
     public boolean decomposition() { return this == DECOMPOSER || this == INDUSTRIAL_DECOMPOSER; }
     public boolean synthesis() { return this == SYNTHESIZER || this == INDUSTRIAL_SYNTHESIZER; }
     public boolean selectable() { return synthesis() || this == REACTOR || this == INDUSTRIAL_REACTOR || this == ATMOSPHERIC_COLLECTOR || this == DEEP_EXTRACTOR || this == TRANSMUTATION_REACTOR || this == PRIMAL_REACTOR; }
-    public boolean generator(){return this==CRYSTAL_GENERATOR||this==INDUSTRIAL_CRYSTAL_GENERATOR;}
+    public boolean crystalGenerator() { return this == CRYSTAL_GENERATOR || this == INDUSTRIAL_CRYSTAL_GENERATOR; }
+    public boolean passiveGenerator() { return this == THERMAL_GRADIENT_GENERATOR || this == PHOTOVOLTAIC_GENERATOR || this == WIND_GENERATOR || this == RESONANCE_GENERATOR; }
+    public boolean generator() { return crystalGenerator() || passiveGenerator(); }
+    public boolean hasChargeSlot() { return generator() || isEnergyMatrix() || isEnergyReactor(); }
     public boolean processes() { return !generator() && !isStorage() && !isEnergyMatrix() && !isEnergyReactor() && this != TERMINAL && this != NETWORK_INTERFACE; }
     public boolean supportsNetworkJobs() { return processes() && this != PRIMAL_CONVERTER && this != PRIMAL_REACTOR && this != DEEP_EXTRACTOR && this != ANALYZER && this != HAND_PREPARATOR; }
 }

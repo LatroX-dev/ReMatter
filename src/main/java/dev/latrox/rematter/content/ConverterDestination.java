@@ -19,8 +19,13 @@ final class ConverterDestination {
     }
     private ConverterDestination(){}
     static View observe(MachineMatterNetwork network,SubstanceKey target,long amount){
+        return observe(network,target,amount,null,SecurityMode.PRIVATE);
+    }
+    static View observe(MachineMatterNetwork network,SubstanceKey target,long amount,
+                        net.minecraft.world.entity.player.@org.jspecify.annotations.Nullable Player viewer,SecurityMode audience){
         if(!network.ready())return missing(network.status());
         for(var store:network.depositStores(target)){
+            if(viewer!=null&&!network.visible(audience,store,viewer))continue;
             int bay=store.conversionBay(target,amount);
             if(bay<0)continue;
             var cell=store.cellViews().get(bay);

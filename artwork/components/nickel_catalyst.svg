@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<defs><linearGradient id="nc-fr" x1="18" y1="12" x2="110" y2="116" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#495059"/><stop offset="0.5" stop-color="#2b2f35"/><stop offset="1" stop-color="#1d2127"/></linearGradient></defs>
+<polygon points="64.00,12.00 110.00,38.00 110.00,90.00 64.00,116.00 18.00,90.00 18.00,38.00" fill="#161b22" stroke="#161b22" stroke-width="8.8" stroke-linejoin="round"/>
+<polygon points="64.00,12.00 110.00,38.00 110.00,90.00 64.00,116.00 18.00,90.00 18.00,38.00" fill="url(#nc-fr)" stroke="#161b22" stroke-width="2.4" stroke-linejoin="round"/>
+<polyline points="22.00,86.00 22.00,40.00 64.00,16.00 105.00,40.00" fill="none" stroke="#c3ccce" stroke-width="2.2" stroke-linecap="round" stroke-opacity="0.72"/>
+<polygon points="64.00,24.00 99.00,44.00 99.00,84.00 64.00,104.00 29.00,84.00 29.00,44.00" fill="#6b777d" stroke="#161b22" stroke-width="2.6" stroke-linejoin="round"/>
+<circle cx="64" cy="42" r="7.5" fill="#0a0d11" stroke="#c3ccce" stroke-width="1.8"/>
+<circle cx="64" cy="42" r="3.6" fill="#ae6f49"/>
+<circle cx="46" cy="53" r="7.5" fill="#0a0d11" stroke="#c3ccce" stroke-width="1.8"/>
+<circle cx="46" cy="53" r="3.6" fill="#ae6f49"/>
+<circle cx="82" cy="53" r="7.5" fill="#0a0d11" stroke="#c3ccce" stroke-width="1.8"/>
+<circle cx="82" cy="53" r="3.6" fill="#ae6f49"/>
+<circle cx="46" cy="75" r="7.5" fill="#0a0d11" stroke="#c3ccce" stroke-width="1.8"/>
+<circle cx="46" cy="75" r="3.6" fill="#ae6f49"/>
+<circle cx="82" cy="75" r="7.5" fill="#0a0d11" stroke="#c3ccce" stroke-width="1.8"/>
+<circle cx="82" cy="75" r="3.6" fill="#ae6f49"/>
+<circle cx="64" cy="86" r="7.5" fill="#0a0d11" stroke="#c3ccce" stroke-width="1.8"/>
+<circle cx="64" cy="86" r="3.6" fill="#ae6f49"/>
+<polygon points="64,49 78,57 78,71 64,79 50,71 50,57" fill="#b381e8" stroke="#161b22" stroke-width="2.6" stroke-linejoin="round"/>
+<polygon points="64,52 75,58 64,63 53,58" fill="#d3b6f2"/>
+<rect x="54" y="60" width="20" height="10" rx="1.5" fill="#b381e8"/>
+<rect x="54" y="18" width="20" height="6" rx="1.5" fill="#b381e8" stroke="#161b22" stroke-width="1.4"/>
+<rect x="54" y="104" width="20" height="6" rx="1.5" fill="#b381e8" stroke="#161b22" stroke-width="1.4"/>
+</svg>

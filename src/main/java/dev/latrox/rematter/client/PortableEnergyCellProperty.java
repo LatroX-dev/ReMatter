@@ -44,10 +44,10 @@ public final class PortableEnergyCellProperty implements SelectItemModelProperty
     @Override
     public String get(ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity owner,
                       int seed, ItemDisplayContext context) {
-        if (!(stack.getItem() instanceof PortableEnergyCellItem)) {
+        if (!(stack.getItem() instanceof PortableEnergyCellItem cell)) {
             return "0_off";
         }
-        return stateFor(PortableEnergyCellItem.energy(stack), PortableEnergyCellItem.CAPACITY,
+        return stateFor(PortableEnergyCellItem.energy(stack), cell.capacity(),
                 PortableEnergyCellItem.autoCharge(stack));
     }
 

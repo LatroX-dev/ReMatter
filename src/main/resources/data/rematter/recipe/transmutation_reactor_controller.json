@@ -12,7 +12,7 @@
     "E": "rematter:ember_matrix_crystal",
     "F": "rematter:machine_frame",
     "N": "rematter:netherite_sheath",
-    "Q": "rematter:optical_circuit"
+    "Q": "rematter:resonant_circuit"
   },
   "result": {
     "id": "rematter:transmutation_reactor_controller",

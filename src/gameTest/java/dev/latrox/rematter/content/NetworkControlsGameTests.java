@@ -316,11 +316,11 @@ public final class NetworkControlsGameTests {
         h.assertTrue(drive.matterNetwork(true).inventory().amount(water) == 5_000L,
                 "CoolantMode.OFF must consume zero water");
 
-        // 2. Per-machine reserve protects stock even when global reserve is lowered (2 cores * 40 U/t = 80 U/t -> stops at 4840 >= 4800)
+        // 2. Per-machine reserve protects stock even when global reserve is lowered (flux-scaled Uranium stops at >= 4800)
         reserves.set(owner.getUUID(), new StockKey("rematter:uranium", "solid"), 0L);
         h.assertTrue(ctrl.configure(owner, new MachineSettings(0L, "", "", Set.of(), 4_800L)),
                 "Energy Reactor must accept per-machine networkReserve");
-        for (int i = 0; i < 10; i++) ctrl.serverTick();
+        for (int i = 0; i < 15; i++) ctrl.serverTick();
         long uAfter = drive.matterNetwork(true).inventory().amount(uranium);
         h.assertTrue(uAfter >= 4_800L && uAfter < 5_000L,
                 "Reactor must burn Uranium down to >= 4800 floor and stop, got " + uAfter);
@@ -392,14 +392,27 @@ public final class NetworkControlsGameTests {
         h.assertTrue(ctrl.extensions().reactorEnergy() == cap - 1L,
                 "MATTER at cap-1 must preserve reactorEnergy");
 
-        // Verify EMI/JEI EnergyReactorDisplay exposes all 7 entries (3 Matter fuels + Primal + Crystal + 2 Coolants)
+        // Verify EMI/JEI EnergyReactorDisplay exposes all 8 entries (3 Matter fuels + Primal + Crystal + 3 Coolants)
         var displays = dev.latrox.rematter.compat.EnergyReactorDisplay.entries(ReMatter.chemistry());
-        h.assertTrue(displays.size() == 7, "Expected 7 EnergyReactorDisplay entries, got " + displays.size());
-        h.assertTrue(displays.stream().filter(dev.latrox.rematter.compat.EnergyReactorDisplay::coolantEntry).count() == 2L,
-                "Expected 2 coolant EnergyReactorDisplay entries");
+        h.assertTrue(displays.size() == 8, "Expected 8 EnergyReactorDisplay entries, got " + displays.size());
+        h.assertTrue(displays.stream().filter(dev.latrox.rematter.compat.EnergyReactorDisplay::coolantEntry).count() == 3L,
+                "Expected 3 coolant EnergyReactorDisplay entries");
         var crystalEntry = displays.stream().filter(d -> d.recipeId().getPath().equals("/energy_reactor/crystal")).findFirst().orElseThrow();
         h.assertTrue(crystalEntry.itemInputs().size() == 9,
                 "Expected all 9 Matrix Crystal fuels in EnergyReactorDisplay, got " + crystalEntry.itemInputs().size());
+
+        // 6. Formed PUBLIC Energy Reactor connected to PRIVATE Drive must hide Drive Primal stock from non-owner viewer!
+        ctrl.setSecurityMode(owner, SecurityMode.PUBLIC);
+        drive.setSecurityMode(owner, SecurityMode.PRIVATE);
+        var stranger = h.makeMockPlayer(GameType.SURVIVAL);
+        stranger.setUUID(java.util.UUID.randomUUID());
+        long localLeft = PrimalCells.view(ctrl.getItem(12)).amount();
+        MatterCableBlock.refreshLoadedAround(h.getLevel(), ctrl.getBlockPos());
+        long bobViewPrimal = ctrl.extensions().view(stranger, 0, 0, false).get("primalTotal").getAsLong();
+        long ownerViewPrimal = ctrl.extensions().view(owner, 0, 0, false).get("primalTotal").getAsLong();
+        h.assertTrue(bobViewPrimal == localLeft && ownerViewPrimal == localLeft + 10_000L,
+                "Formed PUBLIC Energy Reactor must hide PRIVATE Drive Primal from non-owner! bob="
+                        + bobViewPrimal + " owner=" + ownerViewPrimal + " local=" + localLeft);
 
         // Clean up global reserves for this owner
         reserves.set(owner.getUUID(), new StockKey("rematter:uranium", "solid"), 0L);

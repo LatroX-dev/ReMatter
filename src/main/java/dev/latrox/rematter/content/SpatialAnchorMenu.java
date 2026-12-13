@@ -11,9 +11,13 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.anti_ad.mc.ipn.api.IPNIgnore;
+import org.anti_ad.mc.ipn.api.IPNPlayerSideOnly;
 import org.jspecify.annotations.Nullable;
 
 /** Synchronized container menu for Spatial Anchor (25-bit 5x5 chunk mask, redstone, 32-bit FE, chunk quota, live 5x5 map, ports, security, custom name). */
+@IPNIgnore
+@IPNPlayerSideOnly
 public final class SpatialAnchorMenu extends AbstractContainerMenu {
     public static final int CYCLE_SECURITY = 1;
     public static final int CYCLE_SECURITY_BACK = 2;
@@ -119,18 +123,29 @@ public final class SpatialAnchorMenu extends AbstractContainerMenu {
         };
     }
 
+    private long lastMapSyncTick = Long.MIN_VALUE;
+    private boolean pendingMapSync;
+
     public void sendChunkMap(ServerPlayer sp) {
-        if (anchor == null || !(anchor.getLevel() instanceof ServerLevel server)) return;
+        if (anchor == null || sp.isSpectator() || sp.containerMenu != this || !stillValid(sp)
+                || !anchor.canAccess(sp) || !(anchor.getLevel() instanceof ServerLevel server)) return;
+        long now = server.getGameTime();
+        if (initialMapSent && lastMapSyncTick != Long.MIN_VALUE && now - lastMapSyncTick < 5L) {
+            pendingMapSync = true;
+            return;
+        }
+        lastMapSyncTick = now;
         initialMapSent = true;
+        pendingMapSync = false;
         var map = ChunkMapSnapshot.capture(server, anchor.getBlockPos(), anchor.owner(),
-                anchor.desiredChunkSet(), sp);
+                anchor.desiredChunkSet(), sp, anchor.canManageSecurity(sp));
         PacketDistributor.sendToPlayer(sp, new ChunkMapPayload.Sync(containerId, map));
     }
 
     @Override public void broadcastChanges() {
         syncFromAnchor();
         super.broadcastChanges();
-        if (!initialMapSent && anchor != null && player instanceof ServerPlayer sp) {
+        if ((!initialMapSent || pendingMapSync) && anchor != null && player instanceof ServerPlayer sp) {
             sendChunkMap(sp);
         }
     }

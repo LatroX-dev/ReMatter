@@ -14,11 +14,14 @@ import dev.latrox.rematter.content.MachineClientAudio;
 import dev.latrox.rematter.content.MachineKind;
 import dev.latrox.rematter.content.ModSounds;
 import java.io.IOException;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 import net.minecraft.client.Minecraft;
@@ -102,6 +105,9 @@ public final class MachineSoundManager {
                 focus = ChamberFocus.ofController(pos.getX(), pos.getY(), pos.getZ(), facing.getStepX(), facing.getStepZ(),
                         machine.industrialWidth(), machine.industrialHeight(), machine.industrialDepth(), machine.industrialControllerColumn());
             }
+            if (machine != null && machine.kind() == MachineKind.WIND_GENERATOR) {
+                return new Spot(pos.getX() + 0.5, pos.getY() + 2.5, pos.getZ() + 0.5, null);
+            }
             return voice.profile().chamber() && focus != null ? new Spot(focus.x(), focus.y(), focus.z(), focus)
                     : new Spot(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, focus);
         }
@@ -174,16 +180,153 @@ public final class MachineSoundManager {
 
         // Ticks run before this frame's real-time delta is measured; the committed frame time is what was drawn last.
         double clock = AnimClock.lastFrame();
+
+        // Phase 1: refresh live block/gain/hold/sound-channel state for every controller before cluster election (P2-09 / P2-10).
+        var preIter = ACTIVE.entrySet().iterator();
+        while (preIter.hasNext()) {
+            var controller = preIter.next().getValue();
+            controller.refreshState(mc);
+            if (controller.isFinished()) {
+                preIter.remove();
+            }
+        }
+        if (ACTIVE.isEmpty()) return;
+
+        // Phase 2: build connected-component wind leaders from the freshly updated snapshot.
+        Map<BlockPos, Double> windDistSq = null;
+        for (var entry : ACTIVE.entrySet()) {
+            MachineAudioController controller = entry.getValue();
+            if (controller.level == mc.level && controller.kind == MachineKind.WIND_GENERATOR && controller.isBedEligible()) {
+                if (windDistSq == null) windDistSq = new HashMap<>(8);
+                windDistSq.put(entry.getKey(), mc.player.distanceToSqr(controller.spot.x(), controller.spot.y(), controller.spot.z()));
+            }
+        }
+        Set<BlockPos> windLeaders = windDistSq == null ? Set.of() : selectWindBedLeaders(windDistSq);
+
+        // Phase 3: apply bed leadership, motion cues, and accents.
+        Map<Long, List<BlockPos>> spatialGrid = ACTIVE.size() > 16 ? buildSpatialGrid(mc.level) : null;
         var iterator = ACTIVE.entrySet().iterator();
         while (iterator.hasNext()) {
             var entry = iterator.next();
             MachineAudioController controller = entry.getValue();
-            float clusterGain = 1.0F / (float) Math.sqrt(nearbyClusterSize(mc.level, entry.getKey()));
-            controller.tick(mc, clusterGain, clock);
+            int cluster = spatialGrid != null
+                    ? nearbyClusterSizeGrid(spatialGrid, entry.getKey())
+                    : nearbyClusterSize(mc.level, entry.getKey());
+            float clusterGain = 1.0F / (float) Math.sqrt(cluster);
+            boolean allowBed = controller.kind != MachineKind.WIND_GENERATOR
+                    || windLeaders.contains(entry.getKey());
+            controller.tickAudio(mc, clusterGain, allowBed, clock);
             if (controller.isFinished()) {
                 iterator.remove();
             }
         }
+    }
+
+    /**
+     * Prevents comb-filtering / flanging when several Wind Generators stand in the same connected cluster:
+     * partitions eligible turbines into connected components under {@link #CLUSTER_DISTANCE_SQR} and elects
+     * exactly ONE global closest leader per component (breaking ties deterministically by {@link BlockPos#asLong()}).
+     */
+    public static Set<BlockPos> selectWindBedLeaders(Map<BlockPos, Double> activeDistSqByPos) {
+        if (activeDistSqByPos.isEmpty()) return Set.of();
+        if (activeDistSqByPos.size() == 1) return Set.copyOf(activeDistSqByPos.keySet());
+        Map<Long, List<BlockPos>> grid = activeDistSqByPos.size() > 16 ? buildPosGrid(activeDistSqByPos.keySet()) : null;
+        var visited = new HashSet<BlockPos>(activeDistSqByPos.size() * 2);
+        var leaders = new HashSet<BlockPos>();
+        var queue = new ArrayDeque<BlockPos>();
+        for (var startEntry : activeDistSqByPos.entrySet()) {
+            BlockPos start = startEntry.getKey();
+            if (!visited.add(start)) continue;
+            BlockPos bestPos = start;
+            double bestDist = startEntry.getValue();
+            queue.add(start);
+            while (!queue.isEmpty()) {
+                BlockPos cur = queue.poll();
+                if (grid != null) {
+                    int cx = cur.getX() >> 4, cy = cur.getY() >> 4, cz = cur.getZ() >> 4;
+                    for (int dx = -1; dx <= 1; dx++) {
+                        for (int dy = -1; dy <= 1; dy++) {
+                            for (int dz = -1; dz <= 1; dz++) {
+                                var bucket = grid.get(spatialCellKey(cx + dx, cy + dy, cz + dz));
+                                if (bucket == null) continue;
+                                for (BlockPos cand : bucket) {
+                                    if (cand.distSqr(cur) <= CLUSTER_DISTANCE_SQR && visited.add(cand)) {
+                                        queue.add(cand);
+                                        double d = activeDistSqByPos.get(cand);
+                                        if (isBetterLeader(cand, d, bestPos, bestDist)) {
+                                            bestPos = cand;
+                                            bestDist = d;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    for (var other : activeDistSqByPos.entrySet()) {
+                        BlockPos cand = other.getKey();
+                        if (cand.distSqr(cur) <= CLUSTER_DISTANCE_SQR && visited.add(cand)) {
+                            queue.add(cand);
+                            double d = other.getValue();
+                            if (isBetterLeader(cand, d, bestPos, bestDist)) {
+                                bestPos = cand;
+                                bestDist = d;
+                            }
+                        }
+                    }
+                }
+            }
+            leaders.add(bestPos);
+        }
+        return Set.copyOf(leaders);
+    }
+
+    private static boolean isBetterLeader(BlockPos cand, double candDist, BlockPos best, double bestDist) {
+        return candDist < bestDist - 1.0e-4
+                || (Math.abs(candDist - bestDist) <= 1.0e-4 && cand.asLong() < best.asLong());
+    }
+
+    private static Map<Long, List<BlockPos>> buildPosGrid(Set<BlockPos> positions) {
+        var grid = new HashMap<Long, List<BlockPos>>();
+        for (BlockPos pos : positions) {
+            long cell = spatialCellKey(pos.getX() >> 4, pos.getY() >> 4, pos.getZ() >> 4);
+            grid.computeIfAbsent(cell, ignored -> new ArrayList<>(4)).add(pos);
+        }
+        return grid;
+    }
+
+    private static long spatialCellKey(int cx, int cy, int cz) {
+        return (((long) cx & 0x3FFFFFL) << 42) | (((long) cy & 0xFFFFFL) << 22) | ((long) cz & 0x3FFFFFL);
+    }
+
+    private static Map<Long, List<BlockPos>> buildSpatialGrid(ClientLevel level) {
+        var grid = new HashMap<Long, List<BlockPos>>();
+        for (var entry : ACTIVE.entrySet()) {
+            MachineAudioController controller = entry.getValue();
+            if (controller.level == level && controller.isAudible()) {
+                BlockPos pos = entry.getKey();
+                long cell = spatialCellKey(pos.getX() >> 4, pos.getY() >> 4, pos.getZ() >> 4);
+                grid.computeIfAbsent(cell, ignored -> new ArrayList<>(4)).add(pos);
+            }
+        }
+        return grid;
+    }
+
+    private static int nearbyClusterSizeGrid(Map<Long, List<BlockPos>> grid, BlockPos center) {
+        int cx = center.getX() >> 4, cy = center.getY() >> 4, cz = center.getZ() >> 4;
+        int count = 0;
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dy = -1; dy <= 1; dy++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    var bucket = grid.get(spatialCellKey(cx + dx, cy + dy, cz + dz));
+                    if (bucket == null) continue;
+                    for (BlockPos pos : bucket) {
+                        if (pos.distSqr(center) <= CLUSTER_DISTANCE_SQR) count++;
+                    }
+                }
+            }
+        }
+        return Math.max(1, count);
     }
 
     private static void clearAll() {
@@ -248,9 +391,12 @@ public final class MachineSoundManager {
         private final List<ClipInstance> liveCues = new ArrayList<>(MAX_LIVE_CUES);
         private Spot spot;
         private int startDelayTicks;
+        private int bedRetryCooldown;
         private int accentCooldown;
         private int holdTicks;
         private boolean fastStop;
+        private boolean stoppedThisTick;
+        private @Nullable MachineBlockEntity cachedMachine;
         private float lastMachineGain = 1.0F;
         private float currentGain = MASTER_GAIN;
 
@@ -263,15 +409,27 @@ public final class MachineSoundManager {
             this.spot = spot;
             var profiles = voice.profile().cues();
             this.cues = new MotionCue[profiles.size()];
-            for (int i = 0; i < cues.length; i++) cues[i] = new MotionCue(profiles.get(i).period(), profiles.get(i).phase());
+            double phaseOffset = kind == MachineKind.WIND_GENERATOR ? MachineMotions.windPhaseOffset(pos) : 0.0;
+            for (int i = 0; i < cues.length; i++) {
+                cues[i] = new MotionCue(profiles.get(i).period(), profiles.get(i).phase() + phaseOffset);
+            }
             this.heard = new WorkEnvelope[cues.length];
             this.holdTicks = loop.hold();
             this.startDelayTicks = startDelayTicks;
-            this.accentCooldown = voice.profile().accent() == null ? 0 : voice.profile().accent().offset();
+            int baseAccentOffset = voice.profile().accent() == null ? 0 : voice.profile().accent().offset();
+            if (kind == MachineKind.WIND_GENERATOR && voice.profile().accent() != null) {
+                int span = Math.max(1, voice.profile().accent().interval());
+                baseAccentOffset = (baseAccentOffset + (int) Math.floorMod(pos.asLong() * 17L, span)) % span;
+            }
+            this.accentCooldown = baseAccentOffset;
         }
 
         private boolean matches(ClientLevel currentLevel, MachineKind expectedKind) {
             return this.level == currentLevel && this.kind == expectedKind && !this.fastStop;
+        }
+
+        private boolean isBedEligible() {
+            return !stoppedThisTick && holdTicks > 0 && !fastStop && bedRetryCooldown <= 0;
         }
 
         private boolean isAudible() {
@@ -291,6 +449,9 @@ public final class MachineSoundManager {
         private void stopImmediately() {
             this.holdTicks = 0;
             this.fastStop = true;
+            this.stoppedThisTick = true;
+            this.bedRetryCooldown = 0;
+            this.cachedMachine = null;
             if (primaryLoop != null) {
                 primaryLoop.forceStop();
                 primaryLoop = null;
@@ -305,33 +466,32 @@ public final class MachineSoundManager {
             liveCues.clear();
         }
 
-        private void tick(Minecraft mc, float clusterGain, double clock) {
+        /** Updates world state, hold counters, and SoundEngine channel liveness prior to cluster election. */
+        private void refreshState(Minecraft mc) {
+            stoppedThisTick = false;
+            cachedMachine = null;
             if (mc.level != level || mc.player == null) {
                 stopImmediately();
                 return;
             }
-
             BlockState state = level.getBlockState(pos);
             boolean blockMatches = state.getBlock() instanceof MachineBlock machineBlock && machineBlock.kind() == kind;
             if (!blockMatches) {
                 stopImmediately();
                 return;
             }
-
             MachineBlockEntity machine = level.getBlockEntity(pos) instanceof MachineBlockEntity found ? found : null;
+            cachedMachine = machine;
             // A structure that forms or breaks while it sounds moves its source between the chamber and the controller.
             this.spot = Spot.of(pos, state, machine, voice);
             if (mc.player.distanceToSqr(spot.x(), spot.y(), spot.z()) > MAX_HEARING_DISTANCE_SQR * 1.35) {
                 stopImmediately();
                 return;
             }
-
             float machineGain = machine != null ? machine.soundGain() : 1.0F;
             if (machineGain > 0.0F) {
                 lastMachineGain = machineGain;
             }
-            this.currentGain = MASTER_GAIN * clusterGain * lastMachineGain;
-
             if (machineGain <= 0.0F) {
                 holdTicks = 0;
                 fastStop = true;
@@ -342,12 +502,22 @@ public final class MachineSoundManager {
                 holdTicks--;
             }
 
-            if (primaryLoop != null && primaryLoop.isStopped()) {
+            if (bedRetryCooldown > 0) {
+                bedRetryCooldown--;
+            }
+            // Drop beds that were stopped, rejected, or cleared by SoundEngine.stopAll / voice exhaustion (P2-10).
+            if (primaryLoop != null && (primaryLoop.isStopped() || !mc.getSoundManager().isActive(primaryLoop))) {
+                primaryLoop.forceStop();
                 primaryLoop = null;
             }
             // A clip that plays to its end is dropped by the sound engine without ever being marked as stopped.
             liveAccents.removeIf(clip -> clip.isStopped() || !mc.getSoundManager().isActive(clip));
             liveCues.removeIf(clip -> clip.isStopped() || !mc.getSoundManager().isActive(clip));
+        }
+
+        private void tickAudio(Minecraft mc, float clusterGain, boolean allowBed, double clock) {
+            if (stoppedThisTick) return;
+            this.currentGain = MASTER_GAIN * clusterGain * lastMachineGain;
 
             if (holdTicks <= 0) {
                 // The mechanism moves on unheard; a controller that resumes takes its first sample as a new one does.
@@ -370,13 +540,25 @@ public final class MachineSoundManager {
                 return;
             }
 
-            if (primaryLoop == null) {
-                primaryLoop = new LoopingBedInstance(this, voice.loop(), loop);
-                mc.getSoundManager().play(primaryLoop);
-            } else {
-                primaryLoop.resumeIfFading();
+            if (allowBed) {
+                if (primaryLoop == null) {
+                    if (bedRetryCooldown <= 0) {
+                        LoopingBedInstance candidate = new LoopingBedInstance(this, voice.loop(), loop);
+                        if (mc.getSoundManager().play(candidate) != SoundEngine.PlayResult.NOT_STARTED) {
+                            primaryLoop = candidate;
+                        } else {
+                            candidate.forceStop();
+                            bedRetryCooldown = 20;
+                        }
+                    }
+                } else {
+                    primaryLoop.resumeIfFading();
+                }
+            } else if (primaryLoop != null) {
+                primaryLoop.beginFadeOut(loop.fadeOut());
             }
 
+            MachineBlockEntity machine = cachedMachine;
             if (machine != null) {
                 followMotion(mc, machine, clock);
             }

@@ -162,11 +162,11 @@ class StarterProgressionTest {
     }
 
     @Test void componentsStorageAndUnprofiledMatrixMaterialsCannotBeSynthesized() throws Exception {
-        for (String component : List.of("hand_preparator", "material_preparator", "preparation_reactor_controller", "sinter_furnace", "machine_frame", "structural_bars", "control_circuit", "optical_circuit", "energy_core", "cell_housing", "matter_drive", "matter_cell_4m", "matter_cell_16m", "matter_cell_64m", "matter_cell_256m", "void_matter_cell", "matrix_blend", "matrix_crystal", "matrix_cluster", "silith", "argil", "rhedon", "virel", "lumin", "diamond_lattice", "ender_conductor", "netherite_sheath")) {
+        for (String component : List.of("hand_preparator", "material_preparator", "preparation_reactor_controller", "sinter_furnace", "machine_frame", "structural_bars", "control_circuit", "optical_circuit", "resonant_circuit", "pressure_seal", "display_panel", "energy_core", "cell_housing", "matter_drive", "matter_cell_4m", "matter_cell_16m", "matter_cell_64m", "matter_cell_256m", "void_matter_cell", "matrix_blend", "matrix_crystal", "matrix_cluster", "silith", "argil", "rhedon", "virel", "lumin", "diamond_lattice", "ender_conductor", "netherite_sheath")) {
             assertFalse(ShippedChemistry.standalone().synthesisPolicy().allowsItem("rematter:" + component));
             assertTrue(ShippedChemistry.standalone().profile("rematter:" + component).isPresent(), component);
         }
-        Set<String> forbidden = Set.of("rematter:hand_preparator", "rematter:material_preparator", "rematter:preparation_reactor_controller", "rematter:sinter_furnace", "rematter:machine_frame", "rematter:structural_bars", "rematter:control_circuit", "rematter:optical_circuit", "rematter:energy_core", "rematter:cell_housing", "rematter:matter_drive",
+        Set<String> forbidden = Set.of("rematter:hand_preparator", "rematter:material_preparator", "rematter:preparation_reactor_controller", "rematter:sinter_furnace", "rematter:machine_frame", "rematter:structural_bars", "rematter:control_circuit", "rematter:optical_circuit", "rematter:resonant_circuit", "rematter:pressure_seal", "rematter:display_panel", "rematter:energy_core", "rematter:cell_housing", "rematter:matter_drive",
                 "rematter:matter_cell_4m", "rematter:matter_cell_16m", "rematter:matter_cell_64m", "rematter:matter_cell_256m", "rematter:void_matter_cell",
                 "rematter:matrix_blend", "rematter:matrix_crystal", "rematter:matrix_cluster",
                 "rematter:silith", "rematter:argil", "rematter:rhedon", "rematter:virel", "rematter:lumin",
@@ -218,19 +218,21 @@ class StarterProgressionTest {
             for (Path file : files.filter(path -> path.toString().endsWith(".json")).toList()) {
                 var crafting = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
                 String type = crafting.get("type").getAsString();
-                if (type.startsWith("minecraft:crafting_") || type.equals("rematter:energy_upgrade_shaped")) {
+                if (type.startsWith("minecraft:crafting_")
+                        || type.equals("rematter:energy_upgrade_shaped")
+                        || type.equals("rematter:canister_shaped")) {
                     String relative = recipeRoot.relativize(file).toString().replace('\\', '/');
                     names.add(relative.substring(0, relative.length() - ".json".length()));
                 }
             }
         }
-        assertTrue(names.containsAll(Set.of("machine_frame", "structural_bars", "control_circuit", "optical_circuit", "cell_housing",
+        assertTrue(names.containsAll(Set.of("machine_frame", "structural_bars", "control_circuit", "optical_circuit", "resonant_circuit", "pressure_seal", "display_panel", "cell_housing",
                 "matrix_cluster", "guide", "matter_cell_4m", "matter_cell_16m", "matter_cell_64m",
                 "analyzer", "decomposer", "material_synthesizer", "matter_drive", "cell_rack", "matter_terminal",
                 "hand_preparator", "material_preparator", "preparation_reactor_controller", "sinter_furnace",
                 "chemical_processor", "chemical_reactor_controller", "network_interface", "grinding_unit", "separation_unit",
                 "mixing_basin", "field_coil", "reaction_chamber", "reactor_casing", "reactor_glass", "machine_port",
-                "matter_cable", "reinforced_matter_cable", "resonant_matter_cable", "speed_upgrade", "efficiency_upgrade")));
+                "matter_cable", "reinforced_matter_cable", "resonant_matter_cable", "primal_matter_cable", "speed_upgrade", "efficiency_upgrade")));
         for (String retired : Set.of("electrolyzer", "separator", "thermal_processor", "crystallizer", "air_separator"))
             assertFalse(names.contains(retired), "Retired specialist reappeared in crafting: " + retired);
         names.addAll(List.of("matrix_crystal", "ice_matrix_crystal", "copper_matrix_crystal", "amber_matrix_crystal",

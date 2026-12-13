@@ -42,18 +42,18 @@ MOD_SOUNDS = ROOT / "src/main/java/dev/latrox/rematter/content/ModSounds.java"
 
 # ---------------------------------------------------------------------------------------------------------------
 # The switch. "studio-v10" is the set that shipped until 2026-11-17; "workshop-v11" follows the visible mechanisms.
-ACTIVE_SET = "workshop-v14"
+ACTIVE_SET = "workshop-v16"
 ROLE_OVERRIDES: dict[str, str] = {}      # for example {"generator": "studio-v10"}
 EVENT_OVERRIDES: dict[str, str] = {}     # for example {"wrench_configure": "studio-v10"}
 # ---------------------------------------------------------------------------------------------------------------
 
 # Newest first: an interaction event that the chosen set neither defines nor aliases comes from the first set here
 # that has it, so no registered event is ever without a sound.
-FALLBACK_ORDER = ("workshop-v14", "workshop-v13", "workshop-v12", "workshop-v11", "studio-v10")
+FALLBACK_ORDER = ("workshop-v16", "workshop-v15", "workshop-v14", "workshop-v13", "workshop-v12", "workshop-v11", "studio-v10")
 
 MACHINE_ROLES = ("sinter", "analyzer", "decomposer", "synthesizer", "processor", "chemical_reactor", "hand_preparator",
                  "preparator", "preparation_reactor", "generator", "converter", "atmospheric",
-                 "deep_extractor", "transmutation_reactor", "primal_reactor", "energy_reactor")
+                 "deep_extractor", "transmutation_reactor", "primal_reactor", "energy_reactor", "wind_turbine")
 ROLE_EVENT_SUFFIXES = ("work", "accent", "cycle")
 INTERACTION_EVENTS = (
     "wrench_configure", "wrench_rotate", "wrench_mode", "wrench_dismantle", "port_cycle",
@@ -74,16 +74,18 @@ MACHINE_KINDS = {
     "hand_preparator": "hand_preparator", "material_preparator": "preparator",
     "preparation_reactor_controller": "preparation_reactor", "sinter_furnace": "sinter",
     "crystal_generator": "generator", "industrial_crystal_generator": "generator",
+    "wind_generator": "wind_turbine",
     "primal_converter": "converter", "atmospheric_collector": "atmospheric",
     "deep_extractor": "deep_extractor",
 }
-PROFILE_ALIASES = {
+PROFILE_ALIASES: dict[str, str | tuple[str, ...]] = {
     "decomposer_reactor_controller": "chemical_reactor_controller",
     "synthesizer_reactor_controller": "chemical_reactor_controller",
     "transmutation_reactor_controller": "chemical_reactor_controller",
     "primal_reactor_controller": "primal_converter",
     "energy_reactor_controller": "primal_converter",
     "deep_extractor": "atmospheric_collector",
+    "wind_generator": ("wind_turbine", "atmospheric_collector"),
 }
 
 # Limits for clips that carry measurements in their set record (the earlier set carries only a few numbers).
@@ -168,7 +170,20 @@ def resolve(active: str, role_overrides: dict[str, str], event_overrides: dict[s
     for kind, role in MACHINE_KINDS.items():
         set_id = role_overrides.get(role, active)
         table = sets[set_id]["machine_audio"]
-        profile = dict(table.get(kind) or table[PROFILE_ALIASES[kind]])
+        raw = table.get(kind)
+        if raw is None:
+            alias = PROFILE_ALIASES[kind]
+            candidates = (alias,) if isinstance(alias, str) else alias
+            has_own_role = f"{role}_work" in sets[set_id]["events"]
+            for candidate in candidates:
+                if kind == "wind_generator" and has_own_role and candidate != "wind_turbine":
+                    continue
+                if candidate in table:
+                    raw = table[candidate]
+                    break
+        if raw is None:
+            raise ValueError(f"Machine '{kind}' has no audio profile in set '{set_id}'")
+        profile = dict(raw)
         profile["set"] = set_id
         for block in [profile.get("loop"), profile.get("accent"), *profile.get("cues", [])]:
             if block and block["event"].removeprefix("rematter:") not in chosen:

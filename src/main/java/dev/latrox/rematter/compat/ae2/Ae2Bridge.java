@@ -135,9 +135,10 @@ public final class Ae2Bridge implements AutomationAdapter, IStorageProvider, ICr
             node.ifPresent(grid -> grid.getStorageService().invalidateCache());
         }
         var stock = active ? port.availableEntries() : Map.<SubstanceKey, Long>of();
-        if (!stock.equals(lastStock)) {
-            lastStock = Map.copyOf(stock);
-            node.ifPresent(grid -> grid.getStorageService().invalidateCache());
+        if (stock != lastStock) {
+            boolean changed = !stock.equals(lastStock);
+            lastStock = (port instanceof dev.latrox.rematter.content.MachineAutomationHost) ? stock : Map.copyOf(stock);
+            if (changed) node.ifPresent(grid -> grid.getStorageService().invalidateCache());
         }
         if (active) deliverHeldResources();
     }

@@ -195,6 +195,7 @@ public final class ClientMatterCablePulses {
             case BASIC -> UiPalette.CABLE_BASIC;
             case REINFORCED -> UiPalette.CABLE_REINFORCED;
             case RESONANT -> UiPalette.CABLE_RESONANT;
+            case PRIMAL -> UiPalette.CABLE_PRIMAL;
         };
     }
 

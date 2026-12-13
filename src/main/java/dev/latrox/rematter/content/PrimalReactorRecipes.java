@@ -41,14 +41,21 @@ public final class PrimalReactorRecipes {
         public Map<SubstanceKey, Long> effectiveInputs(boolean compressed) {
             if (!compressed) return inputs;
             var scaled = new LinkedHashMap<SubstanceKey, Long>(inputs.size());
+            long pct = 100L - MASS_COMPRESSION_DISCOUNT_PERCENT;
             for (var entry : inputs.entrySet()) {
-                scaled.put(entry.getKey(), Math.max(1L, entry.getValue() * (100L - MASS_COMPRESSION_DISCOUNT_PERCENT) / 100L));
+                scaled.put(entry.getKey(), scalePercent(entry.getValue(), pct));
             }
             return Map.copyOf(scaled);
         }
 
         public long effectiveEnergy(boolean compressed) {
-            return compressed ? Math.max(1L, energy * (100L - MASS_COMPRESSION_DISCOUNT_PERCENT) / 100L) : energy;
+            return compressed ? scalePercent(energy, 100L - MASS_COMPRESSION_DISCOUNT_PERCENT) : energy;
+        }
+
+        private static long scalePercent(long value, long percent) {
+            long q = value / 100L;
+            long r = value % 100L;
+            return Math.max(1L, q * percent + (r * percent) / 100L);
         }
     }
 
@@ -74,8 +81,9 @@ public final class PrimalReactorRecipes {
     private PrimalReactorRecipes() {}
 
     public static List<CondensationTier> availableTiers(ChemistryRegistry registry) {
-        var out = new ArrayList<CondensationTier>(CONDENSATION_TIERS.size());
-        for (var tier : CONDENSATION_TIERS) {
+        var tiers = PrimalCondensationData.activeTiers();
+        var out = new ArrayList<CondensationTier>(tiers.size());
+        for (var tier : tiers) {
             if (tier.inputs().keySet().stream().allMatch(registry::isKnown)) out.add(tier);
         }
         return List.copyOf(out);

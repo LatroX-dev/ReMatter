@@ -15,15 +15,15 @@
           },
           {
             "items": [
-              "rematter:ender_conductor"
+              "rematter:energy_core"
             ],
             "count": {
-              "min": 2
+              "min": 1
             }
           },
           {
             "items": [
-              "rematter:energy_core"
+              "rematter:energy_matrix_provider"
             ],
             "count": {
               "min": 1
@@ -42,7 +42,7 @@
               "rematter:optical_circuit"
             ],
             "count": {
-              "min": 1
+              "min": 2
             }
           },
           {

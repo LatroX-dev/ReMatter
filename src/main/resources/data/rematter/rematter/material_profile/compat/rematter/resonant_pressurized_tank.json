@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "item": "rematter:resonant_pressurized_tank",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 5750
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 3500
+    },
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 6811
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 21750
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 2125
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 7000
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 10500
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 14375
+    },
+    {
+      "substance": "rematter:netherium",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 32767
+    }
+  ],
+  "decomposition_energy": 640000,
+  "synthesis_energy": 1280000,
+  "ticks": 720
+}

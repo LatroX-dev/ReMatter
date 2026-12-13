@@ -1,0 +1,35 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "rematter:block/primal_pressurized_tank"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "rematter:block/pressurized_tank_glass"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "rematter:block/pressurized_tank_nozzle_left_automatic"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "rematter:block/pressurized_tank_nozzle_back_automatic"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "rematter:block/pressurized_tank_nozzle_right_automatic"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "rematter:block/pressurized_tank_nozzle_top_automatic"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "rematter:block/pressurized_tank_nozzle_bottom_automatic"
+      }
+    ]
+  }
+}

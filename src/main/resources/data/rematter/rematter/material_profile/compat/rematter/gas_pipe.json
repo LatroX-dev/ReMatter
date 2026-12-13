@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "item": "rematter:gas_pipe",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 41
+    },
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 41
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 125
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 41
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 395
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 173
+    }
+  ],
+  "decomposition_energy": 4000,
+  "synthesis_energy": 8000,
+  "ticks": 80
+}

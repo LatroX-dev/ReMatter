@@ -7,14 +7,6 @@
         "items": [
           {
             "items": [
-              "rematter:diamond_lattice"
-            ],
-            "count": {
-              "min": 2
-            }
-          },
-          {
-            "items": [
               "rematter:ember_matrix_crystal"
             ],
             "count": {
@@ -32,6 +24,14 @@
           {
             "items": [
               "rematter:netherite_sheath"
+            ],
+            "count": {
+              "min": 2
+            }
+          },
+          {
+            "items": [
+              "rematter:resonant_circuit"
             ],
             "count": {
               "min": 2

@@ -1,0 +1,21 @@
+{
+  "type": "rematter:canister_shaped",
+  "category": "misc",
+  "pattern": [
+    "NSN",
+    "GTG",
+    "QMQ"
+  ],
+  "key": {
+    "N": "rematter:netherite_sheath",
+    "S": "rematter:pressure_seal",
+    "G": "minecraft:glass",
+    "T": "rematter:reinforced_pressurized_tank",
+    "Q": "rematter:resonant_circuit",
+    "M": "rematter:matrix_cluster"
+  },
+  "result": {
+    "id": "rematter:resonant_pressurized_tank",
+    "count": 1
+  }
+}

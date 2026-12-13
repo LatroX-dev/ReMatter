@@ -143,7 +143,8 @@ class OreProcessingTest {
         assertEquals(OreProcessing.LeachingMode.OXYGEN, OreProcessing.LeachingMode.AUTO.next(true));
         assertEquals(OreProcessing.LeachingMode.HCL, OreProcessing.LeachingMode.OXYGEN.next(true));
         assertEquals(OreProcessing.LeachingMode.SULFURIC_ACID, OreProcessing.LeachingMode.HCL.next(true));
-        assertEquals(OreProcessing.LeachingMode.OFF, OreProcessing.LeachingMode.SULFURIC_ACID.next(true));
+        assertEquals(OreProcessing.LeachingMode.AQUA_REGIA, OreProcessing.LeachingMode.SULFURIC_ACID.next(true));
+        assertEquals(OreProcessing.LeachingMode.OFF, OreProcessing.LeachingMode.AQUA_REGIA.next(true));
     }
 
     @Test

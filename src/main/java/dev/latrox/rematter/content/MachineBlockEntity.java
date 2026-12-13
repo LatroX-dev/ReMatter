@@ -62,7 +62,7 @@ import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
  * Server-owned machine state and tick orchestration. Inputs remain untouched until the entire output can commit.
  * Pricing, operations, selection, cell bays, network jobs, side roles, visuals and menu views live in collaborators.
  */
-public final class MachineBlockEntity extends BlockEntity implements WorldlyContainer, MenuProvider {
+public class MachineBlockEntity extends BlockEntity implements WorldlyContainer, MenuProvider {
     private static final Map<ServerLevel, BatchReservations> PLANNING = new java.util.WeakHashMap<>();
     public static final int MAX_ENERGY_CAPACITY = MatterLimits.MAX_MACHINE_ENERGY;
     public static final int TANK_CAPACITY = MatterLimits.MACHINE_FLUID;
@@ -115,23 +115,36 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
     /** Not saved: spaces the product chime of a Material Synthesizer whose batches follow each other closely. */
     private long nextSynthesizerChime;
     private boolean committingOwnedState;
+    /** Transient: suppresses drops while IndustrialAutoBuilder moves a temporary lifted controller. */
+    private boolean suppressTemporaryDrops;
+    void setSuppressTemporaryDrops(boolean suppress) { suppressTemporaryDrops = suppress; }
+    boolean suppressTemporaryDrops() { return suppressTemporaryDrops; }
     /** Whether this tick found the matter network of a Terminal or a Network Interface ready. */
     private boolean networkOnline;
     private final MachineClientSync clientSync = new MachineClientSync();
     private RedstoneMode redstoneMode = RedstoneMode.IGNORED;
-    private boolean redstonePoweredLastTick, redstonePulsePending, redstoneSampled;
+    private boolean redstonePoweredLastTick, redstonePulsePending, redstoneSampled, redstoneSignalUnknown;
+    private long redstoneSampleTick = Long.MIN_VALUE;
     private TerminalJobCoordinator.@Nullable StepRuntime terminalStep;
+    /** Persisted actor UUID when a non-owner starts/queues manual work on a PUBLIC/shared machine. */
+    private @Nullable UUID manualBatchRequester;
     private MachineSoundLevel soundLevel = MachineSoundLevel.HIGH;
 
-    private final ControllerEnergyBudget energyBudget=new ControllerEnergyBudget();
+    private boolean ticking;
+    private final ControllerEnergyBudget energyBudget;
     private final MachineExtensions extensions=new MachineExtensions(this);
     MachineExtensions extensions(){return extensions;}
     private final ControllerThroughput transferWork=new ControllerThroughput();
-    private final DynamicEnergyHandler energy = new DynamicEnergyHandler();
+    private final DynamicEnergyHandler energy;
 
     private final class DynamicEnergyHandler extends SimpleEnergyHandler {
-        private DynamicEnergyHandler() { super(MatterLimits.COMPACT_MACHINE_ENERGY, ControllerEnergyBudget.MAX_INPUT, 0); }
+        private DynamicEnergyHandler(int maxInsert) { super(MatterLimits.COMPACT_MACHINE_ENERGY, maxInsert, 0); }
         void syncCapacity(int nextCapacity) { this.capacity = nextCapacity; }
+        void setSilent(int nextEnergy) {
+            int cap = energyCapacity();
+            this.capacity = cap;
+            this.energy = Math.clamp(nextEnergy, 0, cap);
+        }
         @Override public long getCapacityAsLong() {
             int cap = energyCapacity();
             this.capacity = cap;
@@ -146,6 +159,8 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
         }
         @Override protected void onEnergyChanged(int previous) { if (!committingOwnedState) setChanged(); }
     }
+    void setEnergySilent(int nextEnergy) { energy.setSilent(nextEnergy); }
+    void publishEnergyChanged() { if (!committingOwnedState && isLiveServerMachine()) setChanged(); }
     private final FluidStacksResourceHandler fluids = new FluidStacksResourceHandler(1, TANK_CAPACITY) {
         @Override public boolean isValid(int index, FluidResource resource) {
             return isLiveServerMachine() && !networkJobs && (kind().decomposition() || kind().synthesis())
@@ -163,9 +178,13 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
         setChanged();
     });
     private final RootCommitJournal itemVisualCommit = new RootCommitJournal(this::publishItemVisuals);
+    private final MatterStoreJournal matterStoreJournal = new MatterStoreJournal(this::matterStore, this::setChanged);
 
     public MachineBlockEntity(BlockPos pos, BlockState state) {
         super(ModContent.MACHINE_ENTITY.get(), pos, state);
+        int maxInput = ControllerEnergyBudget.maxInput(kind());
+        energyBudget = new ControllerEnergyBudget(maxInput);
+        energy = new DynamicEnergyHandler(maxInput);
         items = NonNullList.withSize(MachineCellAccess.inventorySize(kind()), ItemStack.EMPTY);
         energy.syncCapacity(energyCapacity());
     }
@@ -177,7 +196,7 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
         return stack.is(ModContent.SPEED_UPGRADE.get()) ? Math.clamp(stack.getCount(), 0, MachineEnergyPolicy.MAX_UPGRADES) : 0;
     }
     public int efficiencyUpgradeCount() {
-        if (!MachineEnergyPolicy.supportsUpgrades(kind()) || items.size() <= MachineCellAccess.EFFICIENCY_SLOT) return 0;
+        if (!MachineEnergyPolicy.supportsEfficiencyUpgrade(kind()) || items.size() <= MachineCellAccess.EFFICIENCY_SLOT) return 0;
         ItemStack stack = items.get(MachineCellAccess.EFFICIENCY_SLOT);
         return stack.is(ModContent.EFFICIENCY_UPGRADE.get()) ? Math.clamp(stack.getCount(), 0, MachineEnergyPolicy.MAX_UPGRADES) : 0;
     }
@@ -218,6 +237,7 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
         else current.grow(1);
         if (!player.hasInfiniteMaterials()) held.shrink(1);
         syncEnergyCapacity();
+        if (slot == MachineCellAccess.EFFICIENCY_SLOT && kind() == MachineKind.RESONANCE_GENERATOR) extensions.invalidatePassiveEval();
         if (slot == MachineCellAccess.ANCHOR_SLOT) syncChunkAnchor();
         setChanged();
         ModSounds.play(level, worldPosition, ModSounds.PORT_CYCLE);
@@ -267,7 +287,12 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
     }
     @Override public void onLoad() {
         super.onLoad();
-        if (level instanceof ServerLevel) syncChunkAnchor();
+        if (level instanceof ServerLevel server) {
+            syncChunkAnchor();
+            if (dev.latrox.rematter.content.generation.PassiveGenerators.extraHeight(kind()) > 0) {
+                server.scheduleTick(worldPosition, getBlockState().getBlock(), 1);
+            }
+        }
     }
     long drivePrimalAmount(){return kind()==MachineKind.DRIVE?bays.primalAmount():0;}
     long drivePrimalCapacity(){return kind()==MachineKind.DRIVE?bays.primalCapacity():0;}
@@ -310,6 +335,8 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
     public int visualPrimalStability(){return clientSync.visualPrimalStability(level, extensions.primalStability());}
     public int visualReactorFlux(){return clientSync.visualReactorFlux(level, extensions.reactorFlux());}
     public boolean visualReactorCooled(){return clientSync.visualReactorCooled(level, extensions.reactorCooled());}
+    public int visualPassivePermille(){return clientSync.visualPassivePermille(level, extensions.passiveOutputPermille());}
+    public dev.latrox.rematter.content.generation.PassiveGenerators.Evaluation passiveEvaluation(){return extensions.passiveEvaluation();}
     String installedCatalystId(){
         ItemStack focus=stack(MachineCellAccess.DISCOVERY_SLOT);
         return focus.isEmpty()?"":BuiltInRegistries.ITEM.getKey(focus.getItem()).toString();
@@ -322,6 +349,51 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
         if(id.equals(required))return true;
         return "rematter:particle_resonator".equals(required)
                 && focus.is(dev.latrox.rematter.primal.PrimalContent.PRIMAL_MATRIX_CORE.get());
+    }
+    public static boolean isChemistryCatalyst(ItemStack stack, ChemistryRegistry registry) {
+        if (stack.isEmpty()) return false;
+        if (stack.is(ModContent.PLATINUM_CATALYST.get()) || stack.is(ModContent.NICKEL_CATALYST.get())) return true;
+        String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+        return registry.processes().stream()
+                .anyMatch(p -> p.type() != dev.latrox.rematter.chemistry.ProcessType.TRANSMUTATION && id.equals(p.catalyst()));
+    }
+    String biomeId() {
+        if (level == null) return "";
+        return level.getBiome(worldPosition).unwrapKey().map(k -> k.identifier().toString()).orElse("");
+    }
+    boolean hasBiomeTag(String tagId) {
+        if (level == null || tagId == null || tagId.isEmpty()) return false;
+        try {
+            var tagKey = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BIOME, Identifier.parse(tagId));
+            return level.getBiome(worldPosition).is(tagKey);
+        } catch (IllegalArgumentException ignored) {
+            return false;
+        }
+    }
+    boolean matchesEnvironment(dev.latrox.rematter.chemistry.EnvironmentSource source) {
+        if (level == null) return false;
+        return source.matchesLocation(
+                level.dimension().identifier().toString(),
+                this::hasOpenAirAccess,
+                this::hasProbeBelow,
+                this::biomeId,
+                this::hasBiomeTag,
+                worldPosition.getY());
+    }
+    public record ReactorTelemetry(int flux, long generatedPerTick, long energyStored, long energyCapacity, boolean cooled) {}
+    public String machineStatus() { return work.status == null ? "idle" : work.status; }
+    public ReactorTelemetry reactorTelemetry() {
+        return new ReactorTelemetry(
+                extensions.reactorFlux(),
+                extensions.reactorGenRate(),
+                extensions.reactorEnergy(),
+                extensions.reactorCapacity(),
+                extensions.reactorCooled());
+    }
+    void awardOwnerGuidance(dev.latrox.rematter.guide.GuidanceEvent event) {
+        if (level instanceof ServerLevel server && owner != null) {
+            dev.latrox.rematter.guide.GuidanceProgress.award(server, owner, event);
+        }
     }
     boolean syncSelectionCatalogue(ChemistryRegistry registry){
         if(registry!=lastRegistry){
@@ -341,8 +413,8 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
         return true;
     }
     void completeRunLanes(int lanes){
-        if(!supportsBatchControl())return;
-        for(int i=0;i<lanes;i++)control.runState(control.runState().completed());
+        if(!supportsBatchControl()||lanes<=0)return;
+        if(control.runState().running())control.runState(control.runState().completedLanes(lanes));
     }
     boolean hasProbeBelow(String probe){
         if(level==null||probe==null||probe.isEmpty())return false;
@@ -409,19 +481,20 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
     }
     public boolean researchAllows(String material){return level instanceof ServerLevel server&&dev.latrox.rematter.research.ResearchService.allowsSynthesis(server,owner,material);}
     boolean knownMaterial(String material){return level instanceof ServerLevel server&&dev.latrox.rematter.research.ResearchData.current().forItem(material).map(f->dev.latrox.rematter.research.ResearchService.knownFamilies(server.getServer(),owner).contains(f.id())).orElse(false);}
+    boolean canLearnMaterial(String material,dev.latrox.rematter.research.LearningPath path){return !(level instanceof ServerLevel server)||dev.latrox.rematter.research.ResearchService.canLearn(server,owner,material,path);}
     void learnMaterial(String material,dev.latrox.rematter.research.LearningPath path){if(level instanceof ServerLevel server)dev.latrox.rematter.research.ResearchService.learn(server,owner,material,path);}
     void learnProcess(Map<SubstanceKey,Long> inputs,Map<SubstanceKey,Long> outputs){if(level instanceof ServerLevel server)dev.latrox.rematter.research.ResearchService.learnProcess(server.getServer(),owner,inputs,outputs);}
     boolean allowsProcess(dev.latrox.rematter.chemistry.ProcessRecipe recipe){
         return processRestriction(recipe).isEmpty();
     }
     String processRestriction(dev.latrox.rematter.chemistry.ProcessRecipe recipe){
-        if(recipe.minField()==0)return "";
+        if(recipe.minField()==0)return hasCatalyst(recipe.catalyst())?"":"requires_catalyst";
         return processRestriction(recipe, product -> level instanceof ServerLevel server &&
                 dev.latrox.rematter.research.ResearchService.knowsProduct(server, owner, product));
     }
     String processRestriction(dev.latrox.rematter.chemistry.ProcessRecipe recipe,
                               java.util.function.Predicate<dev.latrox.rematter.chemistry.SubstanceId> knownProduct){
-        if(recipe.minField()==0)return "";
+        if(recipe.minField()==0)return hasCatalyst(recipe.catalyst())?"":"requires_catalyst";
         boolean reactorMatch = recipe.type() == dev.latrox.rematter.chemistry.ProcessType.TRANSMUTATION
                 ? kind() == MachineKind.TRANSMUTATION_REACTOR
                 : kind() == MachineKind.INDUSTRIAL_REACTOR;
@@ -442,8 +515,8 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
     }
     void addRecoveryOutputs(int mask){preparationRecoveryMask|=mask&24;setChanged();}
     boolean preparationPermits(dev.latrox.rematter.content.preparation.PreparationRecipe recipe){
-        if(!PreparationTier.permits(kind(),recipe.minimumTier(),recipe.process()))return false;
-        if(!IndustrialStructure.isIndustrial(kind()))return recipe.minPrecision()==0;
+        if(!PreparationTier.permits(kind(),recipe.minimumTier(),recipe.process(),recipe.minPrecision()))return false;
+        if(!IndustrialStructure.isIndustrial(kind()))return true;
         var formation=IndustrialStructure.inspect(this);return formation.formed()&&formation.performance().precision()>=recipe.minPrecision()&&formation.performance().jobCapacity(recipe.steps())>0;
     }
     int capacityForInputs(Map<SubstanceKey,Long> inputs,int requested){
@@ -459,17 +532,21 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
         var operation=operations.operation(ReMatter.chemistry());if(operation==null)return false;
         boolean storage=kind()!=MachineKind.ANALYZER&&!PreparationTier.isPreparation(kind());
         var network=storage?matterNetwork(false):null;
-        return (network==null||network.ready())&&operations.readiness(storage,network==null?null:network.inventory(),operation).equals("ready");
+        var activeStore=network==null?null:activeNetworkInventory(network);
+        return (network==null||(network.ready()&&activeStore!=null))&&operations.readiness(storage,activeStore,operation).equals("ready");
     }
     static void clearPlanning() { PLANNING.clear(); }
     private BatchReservations planning() { return PLANNING.computeIfAbsent((ServerLevel)level,ignored->new BatchReservations()); }
     public boolean configure(Player player,MachineSettings next) {
         boolean reserveOnly = kind().isEnergyReactor() || kind() == MachineKind.PRIMAL_CONVERTER;
         if(!isLiveServerMachine()||player.isSpectator()||!canAccess(player)||(!reserveOnly&&(!kind().processes()||kind()==MachineKind.ANALYZER||PreparationTier.manual(kind()))))return false;
+        if (terminalStep != null && !terminalStep.mayCancel(player)) return false;
+        if (next.networkReserve() != settings.networkReserve() && !canManageSecurity(player)) return false;
         if (reserveOnly) {
             if (next.target() != 0 || !next.targetSubstance().isEmpty() || !next.ventedGases().isEmpty()) return false;
             if (next.equals(settings)) return true;
             settings = next;
+            onActorConfigured(player);
             setChanged();
             return true;
         }
@@ -491,8 +568,19 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
         if (targetChanged) interruptTerminalStep();
         settings=next;resetProgress();
         if(targetChanged) {
-            if(next.target()>0)control.runState(MachineRunState.automatic());
-            else if(hadTarget)control.runState(MachineRunState.manual());
+            if(next.target()>0) {
+                control.runState(MachineRunState.automatic());
+                updateManualBatchRequester(player, true);
+            } else if(hadTarget) {
+                control.runState(MachineRunState.manual());
+                if (work.progress == 0 && work.energyPaid == 0) manualBatchRequester = null;
+            }
+        }
+        // Any effective setting change by a non-owner while work can continue (including active terminalStep,
+        // manual queue after clearing a stale target, or Primal Reactor) must bind store access to that actor.
+        if (!ownedBy(player.getUUID()) && (control.runState().running() || control.runState().queuedBatches() > 0
+                || targetActive() || terminalStep != null || kind() == MachineKind.PRIMAL_REACTOR)) {
+            manualBatchRequester = player.getUUID();
         }
         setChanged();return true;
     }
@@ -534,6 +622,11 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
             touchObservations();
             MatterCableBlock.refreshLoadedAround(server, worldPosition);
         }
+        if (previous.allows(MachinePortMode.FLUID_INPUT) != next.allows(MachinePortMode.FLUID_INPUT)
+                || previous.allows(MachinePortMode.FLUID_OUTPUT) != next.allows(MachinePortMode.FLUID_OUTPUT)
+                || previous.allows(MachinePortMode.CHEMICAL) != next.allows(MachinePortMode.CHEMICAL)) {
+            TransportPipeBlock.refreshAround(server, worldPosition);
+        }
         level.invalidateCapabilities(worldPosition);
         sendClientUpdate();
         return true;
@@ -563,6 +656,7 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
                 () -> kind().decomposition() && allowsPort(side, MachinePortMode.FLUID_INPUT),
                 () -> allowsPort(side, MachinePortMode.FLUID_OUTPUT), 1, FluidResource.EMPTY);
     }
+    ResourceHandler<FluidResource> fluidTank() { return fluids; }
     ResourceHandler<FluidResource> industrialFluids() {
         return new AutomationResourceHandler<>(automatedFluids,
                 () -> kind().decomposition() && automationAllowed(),
@@ -572,10 +666,17 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
         if (kind().decomposition()) return fluids;
         return new AutomationResourceHandler<>(fluids, () -> false, () -> true, 1, FluidResource.EMPTY);
     }
+    private int[] externalItemSlots(boolean preparation) {
+        if (kind().isEnergyMatrix() || kind().passiveGenerator()) return new int[0];
+        if (kind().hasChargeSlot()) return new int[]{0};
+        return preparation ? new int[]{0, 3, 4, 1} : new int[]{0, 1};
+    }
     public ResourceHandler<ItemResource> automatedItems(Direction side) {
         Objects.requireNonNull(side);
         return new IndustrialItemHandler(VanillaContainerWrapper.of(this),
-                () -> allowsItemInput(side), () -> allowsItemOutput(side), PreparationTier.isPreparation(kind()),slot->slot==1||recoverySlot(slot));
+                () -> allowsItemInput(side), () -> allowsItemOutput(side),
+                externalItemSlots(PreparationTier.isPreparation(kind())),
+                slot -> (!kind().hasChargeSlot() && slot == 1) || recoverySlot(slot));
     }
     @Nullable ResourceHandler<ItemResource> sidedItems(@Nullable Direction side) {
         if (side == null || !automation || IndustrialStructure.isIndustrial(kind()) || kind().isStorage()
@@ -583,7 +684,10 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
         return automatedItems(side);
     }
     ResourceHandler<ItemResource> industrialItems() {
-        return new IndustrialItemHandler(VanillaContainerWrapper.of(this),this::automationAllowed,this::automationAllowed,PreparationTier.industrial(kind()),slot->slot==1||recoverySlot(slot));
+        return new IndustrialItemHandler(VanillaContainerWrapper.of(this),
+                this::automationAllowed, this::automationAllowed,
+                externalItemSlots(PreparationTier.industrial(kind())),
+                slot -> (!kind().hasChargeSlot() && slot == 1) || recoverySlot(slot));
     }
     public boolean automation() { return automation; }
     public static boolean supportsAutoEject(MachineKind kind) {
@@ -607,6 +711,7 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
         try {
             Direction front = getBlockState().getValue(MachineBlock.FACING);
             for (var side : MachinePortMode.Side.values()) {
+                if (!isLiveServerMachine()) return;
                 if (!PortSides.available(kind(), side)) continue;
                 MachinePortMode mode = portMode(side);
                 if (mode != MachinePortMode.ITEM_OUTPUT && mode != MachinePortMode.FLUID_OUTPUT) continue;
@@ -617,16 +722,14 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
                     var target = server.getCapability(net.neoforged.neoforge.capabilities.Capabilities.Item.BLOCK, neighborPos, worldDir.getOpposite());
                     if (target != null) {
                         ItemStack out = items.get(1);
-                        int moved = 0;
-                        try (var tx = Transaction.openRoot()) {
-                            moved = target.insert(ItemResource.of(out), out.getCount(), tx);
-                            if (moved > 0) tx.commit();
+                        ItemResource resource = ItemResource.of(out);
+                        int available = out.getCount();
+                        int accepted;
+                        try (var sim = Transaction.openRoot()) {
+                            accepted = target.insert(resource, available, sim);
                         }
-                        if (moved > 0) {
-                            out.shrink(moved);
-                            if (out.isEmpty()) items.set(1, ItemStack.EMPTY);
-                            setChanged();
-                            publishItemVisuals();
+                        if (accepted > 0 && isLiveServerMachine()) {
+                            transferItemOutputAtomically(target, resource, accepted);
                         }
                     }
                 } else if (mode == MachinePortMode.FLUID_OUTPUT && fluids.getAmountAsLong(0) > 0) {
@@ -634,21 +737,65 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
                     if (target != null) {
                         FluidResource resource = fluids.getResource(0);
                         int available = (int) Math.min(Integer.MAX_VALUE, fluids.getAmountAsLong(0));
-                        int moved = 0;
-                        try (var tx = Transaction.openRoot()) {
-                            moved = target.insert(resource, available, tx);
-                            if (moved > 0) tx.commit();
+                        int accepted;
+                        try (var sim = Transaction.openRoot()) {
+                            accepted = target.insert(resource, available, sim);
                         }
-                        if (moved > 0) {
-                            int remaining = available - moved;
-                            fluids.set(0, remaining > 0 ? resource : FluidResource.EMPTY, remaining);
-                            setChanged();
+                        if (accepted > 0 && isLiveServerMachine()) {
+                            transferFluidOutputAtomically(target, resource, accepted);
                         }
                     }
                 }
             }
         } finally {
             pushingOutputs = false;
+        }
+    }
+    private void transferItemOutputAtomically(ResourceHandler<ItemResource> target, ItemResource resource, int requested) {
+        var source = VanillaContainerWrapper.of(this);
+        int retry = 0;
+        try (var tx = Transaction.openRoot()) {
+            int taken = source.extract(1, resource, requested, tx);
+            if (taken > 0) {
+                int inserted = target.insert(resource, taken, tx);
+                if (inserted == taken) {
+                    itemVisualCommit.updateSnapshots(tx);
+                    tx.commit();
+                    return;
+                }
+                if (inserted > 0 && inserted < taken) retry = inserted;
+            }
+        }
+        if (retry > 0 && isLiveServerMachine()) {
+            try (var tx = Transaction.openRoot()) {
+                int taken = source.extract(1, resource, retry, tx);
+                if (taken == retry && target.insert(resource, taken, tx) == taken) {
+                    itemVisualCommit.updateSnapshots(tx);
+                    tx.commit();
+                }
+            }
+        }
+    }
+    private void transferFluidOutputAtomically(ResourceHandler<FluidResource> target, FluidResource resource, int requested) {
+        int retry = 0;
+        try (var tx = Transaction.openRoot()) {
+            int taken = fluids.extract(0, resource, requested, tx);
+            if (taken > 0) {
+                int inserted = target.insert(resource, taken, tx);
+                if (inserted == taken) {
+                    tx.commit();
+                    return;
+                }
+                if (inserted > 0 && inserted < taken) retry = inserted;
+            }
+        }
+        if (retry > 0 && isLiveServerMachine()) {
+            try (var tx = Transaction.openRoot()) {
+                int taken = fluids.extract(0, resource, retry, tx);
+                if (taken == retry && target.insert(resource, taken, tx) == taken) {
+                    tx.commit();
+                }
+            }
         }
     }
     private boolean automationAllowed() {
@@ -716,7 +863,10 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
         if (automationHost != null) automationHost.close();
         work.processedThisTick = false;
         structure.removed();
-        if (level instanceof ServerLevel server) ChunkAnchorManager.release(server, worldPosition);
+        if (level instanceof ServerLevel server) {
+            ChunkAnchorManager.releaseOnUnload(server, worldPosition);
+            PassiveGeneratorPartBlock.clearFailedPlacement(server, worldPosition, kind());
+        }
         super.setRemoved();
     }
     /** MachineBlock carries the complete inventory in one block item, as a portable container. */
@@ -752,28 +902,56 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
         setSoundLevel(muted ? MachineSoundLevel.MUTED : MachineSoundLevel.HIGH);
     }
     public boolean cycleRedstoneMode() {
+        return cycleRedstoneMode(null);
+    }
+    public boolean cycleRedstoneMode(@Nullable Player actor) {
         if (!isLiveServerMachine() || !RedstoneMode.controllable(kind())) return false;
-        setRedstoneMode(redstoneMode.next());
+        if (terminalStep != null && actor != null && !terminalStep.mayCancel(actor)) return false;
+        RedstoneMode next = RedstoneMode.supportsPulse(kind()) ? redstoneMode.next() : redstoneMode.stepSimple(true);
+        setRedstoneMode(next);
+        if (actor != null && !ownedBy(actor.getUUID()) && (control.runState().running() || targetActive())) {
+            manualBatchRequester = actor.getUUID();
+        }
         return true;
     }
     public void setRedstoneMode(RedstoneMode mode) {
         if (!RedstoneMode.controllable(kind())) return;
-        redstoneMode = Objects.requireNonNull(mode);
+        RedstoneMode sanitized = Objects.requireNonNull(mode);
+        if (!RedstoneMode.supportsPulse(kind()) && sanitized == RedstoneMode.PULSE) {
+            sanitized = RedstoneMode.IGNORED;
+        }
+        redstoneMode = sanitized;
         redstonePulsePending = false;
-        if (level != null) {
-            redstonePoweredLastTick = isRedstonePowered();
+        redstoneSampleTick = Long.MIN_VALUE;
+        redstoneSignalUnknown = false;
+        if (level != null && redstoneMode != RedstoneMode.IGNORED) {
+            sampleRedstoneSignal(level.getGameTime());
             redstoneSampled = true;
+        } else {
+            redstoneSampled = false;
+            redstonePoweredLastTick = false;
         }
         setChanged();
     }
+    private boolean signalAreaLoaded(BlockPos center) {
+        if (!(level instanceof ServerLevel server)) return level != null;
+        var chunkSource = server.getChunkSource();
+        int minCx = (center.getX() - 3) >> 4, maxCx = (center.getX() + 3) >> 4;
+        int minCz = (center.getZ() - 3) >> 4, maxCz = (center.getZ() + 3) >> 4;
+        for (int cx = minCx; cx <= maxCx; cx++) {
+            for (int cz = minCz; cz <= maxCz; cz++) {
+                if (chunkSource.getChunkNow(cx, cz) == null) return false;
+            }
+        }
+        return true;
+    }
     /**
-     * Evaluates Redstone control signal.
-     * - On formed multiblocks: controller always accepts redstone; dedicated REDSTONE ports take precedence over AUTOMATIC ports.
-     * - On compact machines: if any side is set to REDSTONE, only those dedicated REDSTONE sides trigger Redstone control;
-     *   otherwise any neighboring signal triggers Redstone control.
+     * Evaluates Redstone control signal without force-loading unloaded neighbor chunks.
+     * Returns {@code null} when a required signal border chunk is not loaded.
      */
-    boolean isRedstonePowered() {
-        if (level == null) return false;
+    @Nullable Boolean evaluateRedstoneSignal() {
+        if (level == null) return Boolean.FALSE;
+        if (!signalAreaLoaded(worldPosition)) return null;
         if (!IndustrialStructure.isIndustrial(kind())) {
             if (MachinePortMode.configurable(kind())) {
                 Direction front = getBlockState().getValue(MachineBlock.FACING);
@@ -793,28 +971,58 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
             }
             return level.hasNeighborSignal(worldPosition);
         }
-        if (level.hasNeighborSignal(worldPosition)) return true;
+        if (level.hasNeighborSignal(worldPosition)) return Boolean.TRUE;
         var formation = IndustrialStructure.inspect(this);
-        if (!formation.formed()) return false;
+        if (!formation.formed()) return Boolean.FALSE;
         boolean hasDedicated = false;
         boolean dedicatedSignal = false;
         boolean autoSignal = false;
+        boolean sawUnknown = false;
         for (var port : formation.ports()) {
+            if (level instanceof ServerLevel server
+                    && server.getChunkSource().getChunkNow(port.position().getX() >> 4, port.position().getZ() >> 4) == null) {
+                sawUnknown = true;
+                continue;
+            }
             if (!(level.getBlockEntity(port.position()) instanceof MachinePortBlockEntity pbe)) continue;
             var mode = pbe.mode();
             if (mode == MachinePortMode.REDSTONE) {
                 hasDedicated = true;
+                if (!signalAreaLoaded(port.position())) { sawUnknown = true; continue; }
                 if (!dedicatedSignal && level.hasNeighborSignal(port.position())) dedicatedSignal = true;
             } else if (mode == MachinePortMode.AUTOMATIC) {
+                if (!signalAreaLoaded(port.position())) { sawUnknown = true; continue; }
                 if (!autoSignal && level.hasNeighborSignal(port.position())) autoSignal = true;
             }
         }
-        return hasDedicated ? dedicatedSignal : autoSignal;
+        if (hasDedicated) return dedicatedSignal ? Boolean.TRUE : (sawUnknown ? null : Boolean.FALSE);
+        return autoSignal ? Boolean.TRUE : (sawUnknown ? null : Boolean.FALSE);
+    }
+    boolean isRedstonePowered() {
+        Boolean signal = evaluateRedstoneSignal();
+        return Boolean.TRUE.equals(signal);
+    }
+    private void sampleRedstoneSignal(long gameTime) {
+        Boolean signal = evaluateRedstoneSignal();
+        redstoneSampleTick = gameTime;
+        if (signal == null) {
+            redstoneSignalUnknown = true;
+            return;
+        }
+        redstoneSignalUnknown = false;
+        if (redstoneSampled && signal && !redstonePoweredLastTick && redstoneMode == RedstoneMode.PULSE) {
+            redstonePulsePending = true;
+        }
+        redstonePoweredLastTick = signal;
     }
     boolean redstoneAllowsWork() {
         if (!RedstoneMode.controllable(kind()) || redstoneMode == RedstoneMode.IGNORED) return true;
-        boolean powered = isRedstonePowered();
-        return redstoneMode.permits(powered, redstonePulsePending);
+        if (level != null && redstoneSampleTick != level.getGameTime()) {
+            sampleRedstoneSignal(level.getGameTime());
+            redstoneSampled = true;
+        }
+        if (redstoneSignalUnknown) return false;
+        return redstoneMode.permits(redstonePoweredLastTick, redstonePulsePending);
     }
     boolean redstoneAllowsGenerator(boolean burningBatchInProgress) {
         if (redstoneMode == RedstoneMode.PULSE && burningBatchInProgress) return true;
@@ -824,12 +1032,8 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
         if (redstoneMode == RedstoneMode.PULSE) redstonePulsePending = false;
     }
     private void sampleRedstone() {
-        if (!RedstoneMode.controllable(kind()) || level == null) return;
-        boolean powered = isRedstonePowered();
-        if (redstoneSampled && powered && !redstonePoweredLastTick && redstoneMode == RedstoneMode.PULSE) {
-            redstonePulsePending = true;
-        }
-        redstonePoweredLastTick = powered;
+        if (!RedstoneMode.controllable(kind()) || level == null || redstoneMode == RedstoneMode.IGNORED) return;
+        sampleRedstoneSignal(level.getGameTime());
         redstoneSampled = true;
     }
     long effectiveNetworkReserve(SubstanceKey key) {
@@ -871,6 +1075,11 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
     }
     void afterRotation(ServerLevel server) {
         structure.refresh();
+        if (kind().passiveGenerator()) {
+            PassiveGeneratorPartBlock.syncParts(server, worldPosition, kind(),
+                    getBlockState().getValue(MachineBlock.FACING), getBlockState().getValue(MachineBlock.ACTIVE));
+            extensions.invalidatePassiveEval();
+        }
         touchObservations();
         server.invalidateCapabilities(worldPosition);
         MatterCableBlock.refreshLoadedAround(server, worldPosition);
@@ -930,7 +1139,10 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
         touchObservations();
         syncChunkAnchor();
         if (level != null) level.invalidateCapabilities(worldPosition);
-        if (level instanceof ServerLevel server) MatterCableBlock.refreshLoadedAround(server, worldPosition);
+        if (level instanceof ServerLevel server) {
+            MatterCableBlock.refreshLoadedAround(server, worldPosition);
+            TransportPipeBlock.refreshAround(server, worldPosition);
+        }
     }
     public SecurityMode securityMode() { return securityMode; }
     public boolean canManageSecurity(Player player) { return MachineAccess.canManage(owner, player); }
@@ -941,7 +1153,10 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
         setChanged();
         touchObservations();
         if (level != null) level.invalidateCapabilities(worldPosition);
-        if (level instanceof ServerLevel server) MatterCableBlock.refreshLoadedAround(server, worldPosition);
+        if (level instanceof ServerLevel server) {
+            MatterCableBlock.refreshLoadedAround(server, worldPosition);
+            TransportPipeBlock.refreshAround(server, worldPosition);
+        }
         return true;
     }
     public boolean cycleSecurityMode(Player player, boolean forward) {
@@ -961,6 +1176,8 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
     }
     /** The full local store has stable, flat, independently persisted cell members. */
     public MatterStore matterStore() { return bays.store(); }
+    /** Single shared NeoForge SnapshotJournal for ALL transactional accesses to this Drive's local store. */
+    public MatterStoreJournal matterStoreJournal() { return matterStoreJournal; }
     public int cellSlot() { return MachineCellAccess.slot(kind()); }
     public int cellBayCount() { return bays.count(); }
     public int cellSlotForBay(int bay) { return MachineCellAccess.slotForBay(kind(), bay); }
@@ -970,6 +1187,34 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
     public List<MachineSnapshot.CellView> cellViews() { return bays.views(); }
     public boolean chemicalAutomationAllowed() {
         return kind().isStorage() && storageStatus().equals("ready") && automationAllowed();
+    }
+    /** Centralized access check for ReMatter Gas Pipes & Level Emitters reaching this Drive's CHEMICAL port. */
+    public boolean allowsGasPipeAccess(@Nullable Direction side, @Nullable UUID actorOwner, SecurityMode actorMode) {
+        if (side == null || !isLiveServerMachine() || !chemicalAutomationAllowed()
+                || !allowsPort(side, MachinePortMode.CHEMICAL)) {
+            return false;
+        }
+        return MachineMatterNetwork.visible(actorMode, securityMode)
+                && MachineAccess.canConnectCableToDevice(level, actorOwner, actorMode, networkOwner(), securityMode);
+    }
+    /** Centralized access check for ReMatter Fluid Pipes & Level Emitters reaching this machine's fluid port. */
+    public boolean allowsFluidPipeAccess(@Nullable Direction side, @Nullable UUID actorOwner, SecurityMode actorMode) {
+        if (side == null || !isLiveServerMachine() || !automationAllowed() || IndustrialStructure.isIndustrial(kind())) {
+            return false;
+        }
+        boolean supportsTank = kind().decomposition() || kind().synthesis()
+                || (kind() == MachineKind.NETWORK_INTERFACE && fluids.getAmountAsLong(0) > 0);
+        if (!supportsTank || (!allowsPort(side, MachinePortMode.FLUID_INPUT) && !allowsPort(side, MachinePortMode.FLUID_OUTPUT))) {
+            return false;
+        }
+        return MachineMatterNetwork.visible(actorMode, securityMode)
+                && MachineAccess.canConnectCableToDevice(level, actorOwner, actorMode, networkOwner(), securityMode);
+    }
+    public boolean visualResonanceVoid() {
+        return clientSync.visualResonanceVoid(level, extensions.passiveResonanceVoid());
+    }
+    public int visualResonanceUpgrades() {
+        return clientSync.visualResonanceUpgrades(level, efficiencyUpgradeCount());
     }
     public boolean canRemoveCell() {
         for (int slot : cellSlots()) if (!canRemoveCell(slot)) return false;
@@ -1003,6 +1248,29 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
     String storageStatus() {
         return kind().isStorage() ? bays.status() : "ready";
     }
+    private static final int MAX_NETWORK_CONSOLIDATION_OPS = 2_048;
+
+    private static boolean ordinaryCellHasMatter(ItemStack stack) {
+        if (!(stack.getItem() instanceof MatterCellItem item)) return false;
+        var data = stack.get(MatterCellData.TYPE.get());
+        if (data == null) return false;
+        return data.resolve(item.capacity()).map(s -> !s.contents().isEmpty()).orElse(false);
+    }
+
+    private static boolean ordinaryCellHasFreeSpace(ItemStack stack) {
+        if (!(stack.getItem() instanceof MatterCellItem item)) return false;
+        var data = stack.get(MatterCellData.TYPE.get());
+        if (data == null) return true;
+        var resolved = data.resolve(item.capacity());
+        if (resolved.isEmpty()) return false;
+        long used = 0L;
+        for (var row : resolved.get().contents()) {
+            used += row.quantity();
+            if (used >= item.capacity()) return false;
+        }
+        return used < item.capacity();
+    }
+
     public boolean consolidateCells(Player player) {
         if (!isLiveServerMachine()
                 || !(level instanceof ServerLevel server)
@@ -1011,7 +1279,7 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
                 || !canAccess(player)
                 || !stillValid(player)
                 || Transaction.getCurrentOpenedTransaction() != null
-                || !bays.status().equals("ready")) {
+                || !bays.consolidatable()) {
             return false;
         }
         int bayCount = MachineCellAccess.DRIVE_BAYS;
@@ -1059,11 +1327,19 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
                 primalJournals[b] = new dev.latrox.rematter.primal.PrimalCells.Journal(() -> stack(slot));
             }
             try (var tx = Transaction.openRoot()) {
-                // Pass 1: pull matching substances into partitioned cells first (narrowest partition first).
-                for (int target : restrictedTargets) {
+                // Pass 1: pull matching substances into partitioned cells first (narrowest partition first),
+                // drawing strictly from unrestricted cells and strictly lower-priority (broader/later) partitioned cells.
+                for (int tIdx = 0; tIdx < restrictedTargets.size(); tIdx++) {
+                    int target = restrictedTargets.get(tIdx);
                     int targetSlot = MachineCellAccess.slotForBay(MachineKind.DRIVE, target);
-                    for (int source : sourceCandidates) {
-                        if (source == target) continue;
+                    for (int source : unrestrictedBays) {
+                        int sourceSlot = MachineCellAccess.slotForBay(MachineKind.DRIVE, source);
+                        movedOrdinary = Math.addExact(movedOrdinary, MatterCellTransfers.move(
+                                server, captured[source], captured[target],
+                                () -> stack(sourceSlot), () -> stack(targetSlot), permitted, tx));
+                    }
+                    for (int sIdx = restrictedTargets.size() - 1; sIdx > tIdx; sIdx--) {
+                        int source = restrictedTargets.get(sIdx);
                         int sourceSlot = MachineCellAccess.slotForBay(MachineKind.DRIVE, source);
                         movedOrdinary = Math.addExact(movedOrdinary, MatterCellTransfers.move(
                                 server, captured[source], captured[target],
@@ -1108,11 +1384,200 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
         ModSounds.play(level, worldPosition, ModSounds.CELL_TRANSFER);
         return true;
     }
+
+    /**
+     * Atomically consolidates cells across all accessible Matter Drives on a valid connected network
+     * inside a single root transaction: pulls matching substances into partitioned cells first
+     * (narrowest partition first), then coalesces unrestricted cells and Primal cells.
+     * Respects relay filters/one-way diodes (staying strictly intra-drive whenever constrained relays exist),
+     * uses O(1) pair validation with one final network/bay validation before commit, and bounds work per click.
+     */
+    public static boolean consolidateNetworkCells(MachineMatterNetwork network, Player player) {
+        if (network == null || player == null || player.isSpectator()
+                || Transaction.getCurrentOpenedTransaction() != null
+                || !network.managementAvailable()
+                || "unknown_schema".equals(network.status())) {
+            return false;
+        }
+        var drives = new ArrayList<MachineBlockEntity>();
+        for (var m : network.machines()) {
+            if (m.kind() == MachineKind.DRIVE && m.isLiveServerMachine() && m.canAccess(player)
+                    && m.bays.consolidatable() && m.level instanceof ServerLevel) {
+                drives.add(m);
+            }
+        }
+        if (drives.isEmpty()) return false;
+        drives.sort(Comparator.comparing((MachineBlockEntity m) -> m.level.dimension().identifier().toString())
+                .thenComparing(BlockEntity::getBlockPos));
+
+        record RelayStamp(MatterCableRelayBlockEntity relay, long revision) {}
+        var relayStamps = new ArrayList<RelayStamp>();
+        boolean relayConstrained = false;
+        for (var member : network.memberEntities()) {
+            if (member instanceof MatterCableRelayBlockEntity relay) {
+                relayStamps.add(new RelayStamp(relay, relay.stateRevision()));
+                if (relay.hasRoutingConstraint() || relay.matterLimit() > 0 || !relay.allowsMatter()) {
+                    relayConstrained = true;
+                }
+            }
+        }
+        boolean allowCrossDrive = drives.size() >= 2 && !relayConstrained;
+
+        record DriveBay(MachineBlockEntity drive, int bay, int slot, ItemStack captured) {}
+        var allBays = new ArrayList<DriveBay>(drives.size() * MachineCellAccess.DRIVE_BAYS);
+        for (var d : drives) {
+            d.bays.flush();
+            d.bays.unmountAll();
+            for (int bay = 0; bay < MachineCellAccess.DRIVE_BAYS; bay++) {
+                int slot = MachineCellAccess.slotForBay(MachineKind.DRIVE, bay);
+                allBays.add(new DriveBay(d, bay, slot, d.stack(slot)));
+            }
+        }
+        long movedOrdinary = 0L;
+        long movedPrimal = 0L;
+        var touched = new HashSet<MachineBlockEntity>();
+        boolean committed = false;
+        try {
+            java.util.function.BooleanSupplier allValid = () -> {
+                for (var rs : relayStamps) {
+                    if (rs.relay.isRemoved() || rs.relay.stateRevision() != rs.revision) return false;
+                }
+                for (var entry : allBays) {
+                    if (!entry.drive.isLiveServerMachine() || !entry.drive.canAccess(player)) return false;
+                    ItemStack cur = entry.drive.stack(entry.slot);
+                    if (cur != entry.captured || (!cur.isEmpty() && cur.getCount() != 1)) return false;
+                }
+                return true;
+            };
+            var restricted = new ArrayList<DriveBay>();
+            var unrestricted = new ArrayList<DriveBay>();
+            var primal = new ArrayList<DriveBay>();
+            for (var entry : allBays) {
+                ItemStack s = entry.captured;
+                if (s.getItem() instanceof MatterCellItem) {
+                    var spec = CellPartitionData.read(s);
+                    if (spec.isEmpty()) return false;
+                    if (spec.get().restricted()) restricted.add(entry);
+                    else unrestricted.add(entry);
+                } else if (s.getItem() instanceof dev.latrox.rematter.primal.PrimalCellItem) {
+                    if (!dev.latrox.rematter.primal.PrimalCells.view(s).readable()) return false;
+                    primal.add(entry);
+                }
+            }
+            restricted.sort(Comparator.<DriveBay>comparingInt(
+                    e -> CellPartitionData.read(e.captured).map(sp -> sp.allowed().size()).orElse(Integer.MAX_VALUE)));
+            var sources = new ArrayList<DriveBay>(unrestricted);
+            for (int i = restricted.size() - 1; i >= 0; i--) sources.add(restricted.get(i));
+
+            var primalJournals = new ArrayList<dev.latrox.rematter.primal.PrimalCells.Journal>(primal.size());
+            for (var entry : primal) {
+                primalJournals.add(new dev.latrox.rematter.primal.PrimalCells.Journal(() -> entry.drive.stack(entry.slot)));
+            }
+            int ops = 0;
+            try (var tx = Transaction.openRoot()) {
+                // Pass 1: pull matching substances into partitioned cells first (narrowest partition first),
+                // drawing strictly from unrestricted cells and lower-priority (broader/later) partitioned cells.
+                for (int tIdx = 0; tIdx < restricted.size(); tIdx++) {
+                    if (ops >= MAX_NETWORK_CONSOLIDATION_OPS) break;
+                    var target = restricted.get(tIdx);
+                    if (!ordinaryCellHasFreeSpace(target.captured)) continue;
+                    var targetServer = (ServerLevel) target.drive.level;
+                    var eligibleSources = new ArrayList<DriveBay>(unrestricted.size() + Math.max(0, restricted.size() - 1 - tIdx));
+                    eligibleSources.addAll(unrestricted);
+                    for (int sIdx = restricted.size() - 1; sIdx > tIdx; sIdx--) {
+                        eligibleSources.add(restricted.get(sIdx));
+                    }
+                    for (var source : eligibleSources) {
+                        if (ops >= MAX_NETWORK_CONSOLIDATION_OPS) break;
+                        if (!allowCrossDrive && source.drive != target.drive) continue;
+                        if (!ordinaryCellHasMatter(source.captured)) continue;
+                        ops++;
+                        java.util.function.BooleanSupplier pairPermitted = () ->
+                                source.drive.isLiveServerMachine() && target.drive.isLiveServerMachine()
+                                        && source.drive.canAccess(player) && target.drive.canAccess(player)
+                                        && source.drive.stack(source.slot) == source.captured
+                                        && target.drive.stack(target.slot) == target.captured
+                                        && source.captured.getCount() == 1 && target.captured.getCount() == 1;
+                        long moved = MatterCellTransfers.move(targetServer, source.captured, target.captured,
+                                () -> source.drive.stack(source.slot), () -> target.drive.stack(target.slot), pairPermitted, tx);
+                        if (moved > 0L) {
+                            movedOrdinary = Math.addExact(movedOrdinary, moved);
+                            touched.add(source.drive);
+                            touched.add(target.drive);
+                            if (!ordinaryCellHasFreeSpace(target.captured)) break;
+                        }
+                    }
+                }
+                // Pass 2: coalesce unrestricted ordinary cells forward toward earlier drives/bays.
+                for (int i = 0; i < unrestricted.size() && ops < MAX_NETWORK_CONSOLIDATION_OPS; i++) {
+                    var target = unrestricted.get(i);
+                    if (!ordinaryCellHasFreeSpace(target.captured)) continue;
+                    var targetServer = (ServerLevel) target.drive.level;
+                    for (int j = unrestricted.size() - 1; j > i && ops < MAX_NETWORK_CONSOLIDATION_OPS; j--) {
+                        var source = unrestricted.get(j);
+                        if (!allowCrossDrive && source.drive != target.drive) continue;
+                        if (!ordinaryCellHasMatter(source.captured)) continue;
+                        ops++;
+                        java.util.function.BooleanSupplier pairPermitted = () ->
+                                source.drive.isLiveServerMachine() && target.drive.isLiveServerMachine()
+                                        && source.drive.canAccess(player) && target.drive.canAccess(player)
+                                        && source.drive.stack(source.slot) == source.captured
+                                        && target.drive.stack(target.slot) == target.captured
+                                        && source.captured.getCount() == 1 && target.captured.getCount() == 1;
+                        long moved = MatterCellTransfers.move(targetServer, source.captured, target.captured,
+                                () -> source.drive.stack(source.slot), () -> target.drive.stack(target.slot), pairPermitted, tx);
+                        if (moved > 0L) {
+                            movedOrdinary = Math.addExact(movedOrdinary, moved);
+                            touched.add(source.drive);
+                            touched.add(target.drive);
+                            if (!ordinaryCellHasFreeSpace(target.captured)) break;
+                        }
+                    }
+                }
+                // Pass 3: coalesce Primal cells forward toward earlier drives/bays.
+                for (int i = 0; i < primal.size() && ops < MAX_NETWORK_CONSOLIDATION_OPS; i++) {
+                    var target = primal.get(i);
+                    for (int j = primal.size() - 1; j > i && ops < MAX_NETWORK_CONSOLIDATION_OPS; j--) {
+                        var source = primal.get(j);
+                        if (!allowCrossDrive && source.drive != target.drive) continue;
+                        if (dev.latrox.rematter.primal.PrimalCells.view(source.captured).amount() <= 0L) continue;
+                        ops++;
+                        long moved = dev.latrox.rematter.primal.PrimalCells.transfer(
+                                primalJournals.get(j), primalJournals.get(i), Long.MAX_VALUE, tx);
+                        if (moved > 0L) {
+                            movedPrimal = Math.addExact(movedPrimal, moved);
+                            touched.add(target.drive);
+                            touched.add(source.drive);
+                        }
+                    }
+                }
+                if (allValid.getAsBoolean() && (movedOrdinary > 0L || movedPrimal > 0L)) {
+                    tx.commit();
+                    committed = true;
+                }
+            }
+        } finally {
+            for (var d : drives) {
+                d.bays.mountAll();
+                if (committed && touched.contains(d)) {
+                    d.touchObservations();
+                    if (d.level != null) {
+                        d.level.invalidateCapabilities(d.worldPosition);
+                        d.sendClientUpdate();
+                    }
+                    d.setChanged();
+                }
+            }
+        }
+        if (committed) {
+            ModSounds.play(player.level(), player.blockPosition(), ModSounds.CELL_TRANSFER);
+        }
+        return committed;
+    }
     @Override public void setChanged() {
         if (bays != null) bays.flush();
         super.setChanged();
         publishItemVisuals();
-        if (isLiveServerMachine()) level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
     }
     /** Cached, component-free display stacks. Renderers must treat these as read-only. */
     public ItemStack visibleInputItem() { return visuals.input(); }
@@ -1238,20 +1703,45 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
     public boolean networkJobs() { return networkJobs; }
     public boolean supportsNetworkJobs() { return kind().supportsNetworkJobs(); }
     public boolean toggleNetworkJobs() {
+        return toggleNetworkJobs(null);
+    }
+    public boolean toggleNetworkJobs(@Nullable Player actor) {
         if (!isLiveServerMachine() || !supportsNetworkJobs()) return false;
+        if (actor != null && (!canManageSecurity(actor) || (terminalStep != null && !terminalStep.mayCancel(actor)))) return false;
         interruptTerminalStep();
         worker.release(); networkJobs = !networkJobs;
         control.runState(control.runState().pause()); resetProgress(); work.processedThisTick = false;
         level.invalidateCapabilities(worldPosition); setChanged(); return true;
     }
     UUID networkWorkerId() { return worker.id(); }
+    static boolean isNetworkWorkEquipmentSlot(MachineKind kind, int slot) {
+        if (slot == 2 || slot == MachineCellAccess.EFFICIENCY_SLOT || slot == MachineCellAccess.PARALLEL_SLOT
+                || slot == MachineCellAccess.MASS_COMPRESSION_SLOT || slot == MachineCellAccess.ANCHOR_SLOT) {
+            return true;
+        }
+        return slot == MachineCellAccess.DISCOVERY_SLOT
+                && (kind == MachineKind.REACTOR || kind == MachineKind.INDUSTRIAL_REACTOR || kind == MachineKind.TRANSMUTATION_REACTOR);
+    }
+    private static boolean validCatalystEquipment(MachineKind kind, ItemStack stack, ChemistryRegistry registry) {
+        if (stack.isEmpty()) return true;
+        if (stack.getCount() != 1) return false;
+        if (kind == MachineKind.REACTOR || kind == MachineKind.INDUSTRIAL_REACTOR) return isChemistryCatalyst(stack, registry);
+        if (kind == MachineKind.TRANSMUTATION_REACTOR) {
+            return stack.is(ModContent.PARTICLE_RESONATOR.get())
+                    || stack.is(dev.latrox.rematter.primal.PrimalContent.PRIMAL_MATRIX_CORE.get());
+        }
+        return false;
+    }
     boolean acceptsNetworkWork() {
         if (!networkJobs || !supportsNetworkJobs() || !isLiveServerMachine() || !industrialStructureReady()
                 || fluids.getAmountAsLong(0) != 0) return false;
-        for (int slot = 0; slot < items.size(); slot++)
-            if (slot != 2 && slot != MachineCellAccess.EFFICIENCY_SLOT && slot != MachineCellAccess.PARALLEL_SLOT
-                    && slot != MachineCellAccess.MASS_COMPRESSION_SLOT && slot != MachineCellAccess.ANCHOR_SLOT
-                    && !items.get(slot).isEmpty()) return false;
+        var registry = ReMatter.chemistry();
+        for (int slot = 0; slot < items.size(); slot++) {
+            ItemStack stack = items.get(slot);
+            if (stack.isEmpty()) continue;
+            if (!isNetworkWorkEquipmentSlot(kind(), slot)) return false;
+            if (slot == MachineCellAccess.DISCOVERY_SLOT && !validCatalystEquipment(kind(), stack, registry)) return false;
+        }
         return true;
     }
     boolean tryBindNetworkOrder(MachineAutomationHost host, UUID order) { return worker.tryBind(host, order); }
@@ -1268,19 +1758,69 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
         setChanged();
     }
     public void toggleRunning() {
-        if (networkJobs) { toggleNetworkJobs(); return; }
+        toggleRunning(null);
+    }
+    public void toggleRunning(@Nullable Player actor) {
+        if (terminalStep != null && actor != null && !terminalStep.mayCancel(actor)) return;
+        if (networkJobs) { toggleNetworkJobs(actor); return; }
+        updateManualBatchRequester(actor, !control.runState().running());
         control.toggleRunning();
+        if (!control.runState().running() && work.progress == 0 && work.energyPaid == 0 && !targetActive()) manualBatchRequester = null;
     }
     public boolean requestBatch() {
+        return requestBatch(null);
+    }
+    public boolean requestBatch(@Nullable Player actor) {
         if (networkJobs) return false;
+        if (terminalStep != null && actor != null && !terminalStep.mayCancel(actor)) return false;
         interruptTerminalStep();
-        return control.requestBatch();
+        boolean starting = !control.runState().running() && work.progress == 0 && work.energyPaid == 0;
+        if (!control.requestBatch()) return false;
+        updateManualBatchRequester(actor, starting);
+        return true;
     }
 
     public boolean toggleRepeat() {
+        return toggleRepeat(null);
+    }
+    public boolean toggleRepeat(@Nullable Player actor) {
         if (networkJobs) return false;
+        if (terminalStep != null && actor != null && !terminalStep.mayCancel(actor)) return false;
         interruptTerminalStep();
-        return control.toggleRepeat();
+        boolean starting = !control.runState().running() && work.progress == 0 && work.energyPaid == 0;
+        if (!control.toggleRepeat()) return false;
+        updateManualBatchRequester(actor, starting);
+        if (!control.runState().running() && work.progress == 0 && work.energyPaid == 0 && !targetActive()) manualBatchRequester = null;
+        return true;
+    }
+
+    void onActorConfigured(@Nullable Player actor) {
+        if (actor == null) return;
+        if (!ownedBy(actor.getUUID())) {
+            manualBatchRequester = actor.getUUID();
+        } else if (terminalStep == null) {
+            manualBatchRequester = null;
+        }
+    }
+
+    void clearManualBatchRequester() {
+        manualBatchRequester = null;
+    }
+
+    boolean hasActiveTerminalStep() {
+        return terminalStep != null;
+    }
+
+    private void updateManualBatchRequester(@Nullable Player actor, boolean startingFresh) {
+        if (actor == null) return;
+        UUID actorId = actor.getUUID();
+        boolean isOwner = owner != null && owner.equals(actorId);
+        if (isOwner) {
+            if (startingFresh) manualBatchRequester = null;
+        } else {
+            // Non-owner manual starts/queues strictly bind store access to the requester until the queue drains.
+            manualBatchRequester = actorId;
+        }
     }
     /** Cancels an active or queued manual/terminal job and refunds uncommitted FE up to buffer capacity. */
     public boolean cancelJob(Player player) {
@@ -1300,6 +1840,7 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
             var state = control.runState();
             if (!state.repeat() && state.queuedBatches() == 0 && work.progress == 0 && work.energyPaid == 0) return false;
             control.cancel();
+            manualBatchRequester = null;
             work.status = "awaiting_request";
             work.processedThisTick = false;
             setChanged();
@@ -1315,67 +1856,152 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
         setChanged();
         return true;
     }
-    public void select(int offset) { if (!networkJobs) control.select(offset); }
-    public boolean selectRecipe(String exactId) { return !networkJobs && control.select(exactId); }
+    public void select(int offset) { select(offset, null); }
+    public void select(int offset, @Nullable Player actor) {
+        if (networkJobs || (terminalStep != null && actor != null && !terminalStep.mayCancel(actor))) return;
+        String before = control.selectedId();
+        control.select(offset);
+        if (actor != null && !before.equals(control.selectedId())) {
+            updateManualBatchRequester(actor, !control.runState().running() && work.progress == 0 && work.energyPaid == 0);
+        }
+    }
+    public boolean selectRecipe(String exactId) { return selectRecipe(exactId, null); }
+    public boolean selectRecipe(String exactId, @Nullable Player actor) {
+        if (networkJobs || (terminalStep != null && actor != null && !terminalStep.mayCancel(actor))) return false;
+        String before = control.selectedId();
+        if (!control.select(exactId)) return false;
+        if (actor != null && !before.equals(control.selectedId())) {
+            updateManualBatchRequester(actor, !control.runState().running() && work.progress == 0 && work.energyPaid == 0);
+        }
+        return true;
+    }
     public List<MachineChoices.Choice> choices() { return control.choices(); }
     MachineChoices.@Nullable Choice selectedChoice() { return control.selectedChoice(); }
     int selectedIndex() { return control.selectedIndex(); }
 
     public void serverTick() {
-        if (!isLiveServerMachine()) return;
+        if (!isLiveServerMachine() || ticking) return;
         // A foreign transfer may roll back its member snapshots. Do not complete unrelated work inside it.
         if (Transaction.getCurrentOpenedTransaction() != null) return;
-        sampleRedstone();
-        boolean structureChanged = structure.refresh();
-        if (structureChanged) sendClientUpdate();
-        if (hasAnchorUpgrade() && (structureChanged || (level.getGameTime() & 15L) == 0L)) syncChunkAnchor();
-        if(IndustrialStructure.isIndustrial(kind())&&IndustrialStructure.inspect(this).formed()&&level instanceof ServerLevel server) {
-            if (kind() == MachineKind.INDUSTRIAL_REACTOR) {
-                dev.latrox.rematter.research.ResearchService.recordIndustrial(server, owner, dev.latrox.rematter.research.ResearchLedger.Milestone.INDUSTRIAL_REACTOR);
-            } else if (kind() == MachineKind.INDUSTRIAL_PREPARATOR) {
-                dev.latrox.rematter.research.ResearchService.recordIndustrial(server, owner, dev.latrox.rematter.research.ResearchLedger.Milestone.INDUSTRIAL_PREPARATOR);
-            }
-            guidance(dev.latrox.rematter.guide.GuidanceEvent.INDUSTRIAL_SCALE);
-        }
-        work.processedThisTick = false;
-        work.energyRate = 0;
-        networkOnline = false;
-        visuals.beginTick();
-        if (PreparationTier.isPreparation(kind())) work.preparationStage = -1;
+        ticking = true;
         try {
-            tickMachine();
-            if (autoEject && automationAllowed() && supportsAutoEject(kind())
-                    && Transaction.getCurrentOpenedTransaction() == null && level instanceof ServerLevel server) {
-                pushConfiguredOutputs(server);
+            sampleRedstone();
+            boolean structureChanged = structure.refresh();
+            if (structureChanged) sendClientUpdate();
+            if (hasAnchorUpgrade() && (structureChanged || (level.getGameTime() & 15L) == 0L)) syncChunkAnchor();
+            if(IndustrialStructure.isIndustrial(kind())&&IndustrialStructure.inspect(this).formed()&&level instanceof ServerLevel server) {
+                if (kind() == MachineKind.INDUSTRIAL_REACTOR) {
+                    dev.latrox.rematter.research.ResearchService.recordIndustrial(server, owner, dev.latrox.rematter.research.ResearchLedger.Milestone.INDUSTRIAL_REACTOR);
+                } else if (kind() == MachineKind.INDUSTRIAL_PREPARATOR) {
+                    dev.latrox.rematter.research.ResearchService.recordIndustrial(server, owner, dev.latrox.rematter.research.ResearchLedger.Milestone.INDUSTRIAL_PREPARATOR);
+                }
+                guidance(dev.latrox.rematter.guide.GuidanceEvent.INDUSTRIAL_SCALE);
+                if (kind() == MachineKind.ENERGY_MATRIX) {
+                    guidance(dev.latrox.rematter.guide.GuidanceEvent.ENERGY_MATRIX);
+                }
+            }
+            work.processedThisTick = false;
+            work.energyRate = 0;
+            networkOnline = false;
+            visuals.beginTick();
+            if (PreparationTier.isPreparation(kind())) work.preparationStage = -1;
+            try {
+                tickMachine();
+                if (!isLiveServerMachine()) return;
+                if (autoEject && automationAllowed() && supportsAutoEject(kind())
+                        && Transaction.getCurrentOpenedTransaction() == null && level instanceof ServerLevel server) {
+                    pushConfiguredOutputs(server);
+                }
+                if (!isLiveServerMachine()) return;
+                if (kind() == MachineKind.TERMINAL) {
+                    NetworkStockRuleOrchestrator.tickTerminal(this);
+                }
+            } finally {
+                if (isLiveServerMachine()) {
+                    clientSync.finishTick(this, bays, activity, structure, networkOnline);
+                }
             }
         } finally {
-            clientSync.finishTick(this, bays, activity, structure, networkOnline);
+            ticking = false;
         }
     }
     public boolean crank(Player player) { return crank(player, null); }
     boolean crank(Player player, @Nullable TerminalAnchor terminal) { return clientSync.crank(this, player, terminal); }
 
     boolean applyCopiedSetup(Player player, ConfigurationCardData.MachineSetup setup) {
+        return applyCopiedSetup(player, setup, ConfigurationCardData.MASK_ALL);
+    }
+
+    boolean applyCopiedSetup(Player player, ConfigurationCardData.MachineSetup setup, int applyMask) {
+        return applyCopiedSetup(player, setup, applyMask, ConfigurationCardInteractions.canChangeSecurityViaCard(player, owner));
+    }
+
+    boolean applyCopiedSetup(Player player, ConfigurationCardData.MachineSetup setup, int applyMask, boolean allowSecurity) {
         if (!(level instanceof ServerLevel server) || !isLiveServerMachine() || player.isSpectator() || !canAccess(player)) return false;
-        ensureRegistryLoaded();
-        boolean portsChanged = sides.applyCopied(kind(), setup.packedPorts());
-        setRedstoneMode(setup.redstoneMode());
-        setSoundLevel(setup.soundLevel());
-        if (IndustrialStructure.isIndustrial(kind()) && setup.sourceKind() == kind()) {
-            structure.setBlueprint(setup.blueprint());
-            structure.setPreviewEnabled(setup.structurePreview());
-        }
-        if (automation != setup.automation()) toggleAutomation();
-        if (supportsAutoEject(kind()) && autoEject != setup.autoEject()) toggleAutoEject();
-        if (kind() == MachineKind.INDUSTRIAL_DECOMPOSER && setup.sourceKind() == MachineKind.INDUSTRIAL_DECOMPOSER) setLeachingMode(setup.leachingMode());
-        if (supportsNetworkJobs() && networkJobs != setup.networkJobs()) toggleNetworkJobs();
-        if (!networkJobs) {
-            if (!setup.selection().isEmpty()) selectRecipe(setup.selection());
-            if (!configure(player, setup.settings()) && (!setup.settings().ventedGases().isEmpty() || setup.settings().networkReserve() > 0L) && (setup.settings().ventedGases().isEmpty() || canRemove(player))) {
-                configure(player, new MachineSettings(0, "", "", setup.settings().ventedGases(), setup.settings().networkReserve()));
+        boolean applySides = (applyMask & ConfigurationCardData.MASK_SIDES) != 0;
+        boolean applyRedstone = (applyMask & ConfigurationCardData.MASK_REDSTONE) != 0;
+        boolean applyMode = (applyMask & ConfigurationCardData.MASK_MODE) != 0;
+        boolean applyFilter = (applyMask & ConfigurationCardData.MASK_FILTER) != 0;
+        boolean applySecurity = (applyMask & ConfigurationCardData.MASK_SECURITY) != 0;
+        boolean anyNonSecurity = applySides || applyRedstone || applyMode || applyFilter;
+        boolean canApplySecurity = applySecurity && allowSecurity && setup.securityMode() != null
+                && ConfigurationCardInteractions.canChangeSecurityViaCard(player, owner);
+        if (!anyNonSecurity) {
+            if (!canApplySecurity) return false;
+            boolean ok = setSecurityMode(player, setup.securityMode());
+            if (ok) {
+                server.invalidateCapabilities(worldPosition);
+                sendClientUpdate();
+                setChanged();
             }
-            if (supportsBatchControl() && control.runState().repeat() != setup.repeat()) toggleRepeat();
-            if (running() != setup.running()) toggleRunning();
+            return ok;
+        }
+        if (terminalStep != null && !terminalStep.mayCancel(player)) return false;
+        ensureRegistryLoaded();
+        boolean portsChanged = applySides && sides.applyCopied(kind(), setup.packedPorts());
+        if (applyRedstone) {
+            setRedstoneMode(setup.redstoneMode());
+            setSoundLevel(setup.soundLevel());
+        }
+        if (applyMode) {
+            if (IndustrialStructure.isIndustrial(kind()) && setup.sourceKind() == kind()) {
+                structure.setBlueprint(setup.blueprint());
+                structure.setPreviewEnabled(setup.structurePreview());
+            }
+            if (automation != setup.automation()) toggleAutomation();
+            if (supportsAutoEject(kind()) && autoEject != setup.autoEject()) toggleAutoEject();
+            if (kind() == MachineKind.INDUSTRIAL_DECOMPOSER && setup.sourceKind() == MachineKind.INDUSTRIAL_DECOMPOSER) setLeachingMode(setup.leachingMode());
+            if (supportsNetworkJobs() && networkJobs != setup.networkJobs() && canManageSecurity(player)) toggleNetworkJobs(player);
+        }
+        if (!networkJobs) {
+            if (applyFilter) {
+                if (!setup.selection().isEmpty()) selectRecipe(setup.selection(), player);
+                var appliedSettings = new MachineSettings(
+                        setup.settings().target(),
+                        setup.settings().targetSubstance(),
+                        setup.settings().targetPhase(),
+                        canRemove(player) ? setup.settings().ventedGases() : settings.ventedGases(),
+                        canManageSecurity(player) ? setup.settings().networkReserve() : settings.networkReserve());
+                if (!configure(player, appliedSettings)
+                        && ((canRemove(player) && !setup.settings().ventedGases().isEmpty())
+                                || (canManageSecurity(player) && setup.settings().networkReserve() > 0L))) {
+                    configure(player, new MachineSettings(0, "", "",
+                            canRemove(player) ? setup.settings().ventedGases() : settings.ventedGases(),
+                            canManageSecurity(player) ? setup.settings().networkReserve() : settings.networkReserve()));
+                }
+            }
+            if (applyMode) {
+                if (supportsBatchControl() && control.runState().repeat() != setup.repeat()) toggleRepeat(player);
+                if (running() != setup.running()) toggleRunning(player);
+            }
+            if ((applyRedstone || applyMode || applyFilter) && !ownedBy(player.getUUID())
+                    && (control.runState().running() || targetActive() || terminalStep != null
+                            || kind().isEnergyReactor() || kind() == MachineKind.PRIMAL_REACTOR)) {
+                manualBatchRequester = player.getUUID();
+            }
+        }
+        if (canApplySecurity) {
+            setSecurityMode(player, setup.securityMode());
         }
         if (portsChanged) {
             touchObservations();
@@ -1401,21 +2027,10 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
         mountCell(slot);
         return true;
     }
-    void ensureRegistryLoaded() { if (lastRegistry != ReMatter.chemistry()) tickMachine(); }
-    private void tickMachine() {
-        if(extensions.tick())return;
-        if(kind()==MachineKind.ANALYZER){
-            var profile=MachineOperations.profile(ReMatter.chemistry(),items.get(0));
-            if(profile!=null&&items.get(0).getComponentsPatch().isEmpty()&&knownMaterial(profile.itemId())){
-                completeAnalysis(profile);work.status="analyzed";control.runState(control.runState().pause());return;
-            }
-        }
-        if (kind() == MachineKind.NETWORK_INTERFACE) {
-            var host = automationHost(); host.tick(); work.status = host.status();
-            networkOnline = matterNetwork(false).ready();
-            return;
-        }
-        if (networkJobs) { worker.tick(); return; }
+    void ensureRegistryLoaded() {
+        syncRegistry();
+    }
+    private ChemistryRegistry syncRegistry() {
         ChemistryRegistry registry = ReMatter.chemistry();
         if (!analysis.isEmpty() && !operations.hasValidAnalysis(registry, analysis)) { analysis = AnalysisState.EMPTY; setChanged(); }
         if (registry != lastRegistry) {
@@ -1430,6 +2045,24 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
                 work.status = "selection_unavailable";
             }
         }
+        return registry;
+    }
+    private void tickMachine() {
+        ChemistryRegistry registry = syncRegistry();
+        if(extensions.tick())return;
+        if(kind()==MachineKind.ANALYZER){
+            var profile=MachineOperations.profile(registry,items.get(0));
+            if(profile!=null&&items.get(0).getComponentsPatch().isEmpty()&&knownMaterial(profile.itemId())){
+                if(!analysis.matches(profile.itemId(),true,profile))completeAnalysis(profile);
+                work.status="analyzed";control.runState(control.runState().pause());return;
+            }
+        }
+        if (kind() == MachineKind.NETWORK_INTERFACE) {
+            var host = automationHost(); host.tick(); work.status = host.status();
+            networkOnline = matterNetwork(false).ready();
+            return;
+        }
+        if (networkJobs) { worker.tick(); return; }
         if (control.selectionUnavailable()) {
             if (control.runState().running()) { control.runState(control.runState().pause()); setChanged(); }
             work.status = "selection_unavailable";
@@ -1455,17 +2088,30 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
         // Analysis and physical preparation are independent of the matter network.
         boolean needsStorage = kind() != MachineKind.ANALYZER && !PreparationTier.isPreparation(kind());
         MachineMatterNetwork network = needsStorage ? matterNetwork(false) : null;
-        MatterStore store = network == null ? null : network.inventory();
-        if (network != null && !network.ready()) {
-            if (boundNetwork != null) restartChangedBatch(network.status()); else work.status = network.status();
+        MatterNetworkInventory activeNetInv = network == null ? null : activeNetworkInventory(network);
+        MatterStore store = activeNetInv;
+        if (network != null && (!network.ready() || store == null)) {
+            String missingStatus = network.ready() ? "no_storage" : network.status();
+            if (boundNetwork != null) restartChangedBatch(missingStatus); else work.status = missingStatus;
             return;
         }
-        if (network != null && !acceptsNetwork(network)) {
+        if (network != null && !acceptsNetwork(network, activeNetInv)) {
             restartChangedBatch("storage_changed");
             return;
         }
         var runState = control.runState();
         if (!runState.running()) {
+            // Preserve already-paid lane count independent of ticket validity before releasing so pausing
+            // or idling in a non-ticking FULL chunk never discards paid FE when the buffer is full.
+            if (work.ticket != null) {
+                int paidLanes = work.ticket.lastRemaining();
+                if (work.progress > 0 && work.energyPaid > 0 && paidLanes > 0) {
+                    work.restoredLanes = paidLanes;
+                }
+                planning().release(worker.id());
+                work.ticket = null;
+            }
+            if (work.progress == 0 && work.energyPaid == 0 && !targetActive()) manualBatchRequester = null;
             if (kind() == MachineKind.ANALYZER) {
                 work.status = operations.hasValidAnalysis(registry, analysis) ? "analyzed"
                         : operations.analyzableSample(registry) ? "analysis_needed" : operations.inputStatus(registry);
@@ -1474,13 +2120,31 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
             return;
         }
         if (!redstoneAllowsWork()) {
-            if (work.ticket != null && work.ticket.valid()) planning().touch(work.ticket, level.getGameTime());
+            if (work.ticket != null) {
+                if (work.ticket.valid()) {
+                    planning().touch(work.ticket, level.getGameTime());
+                } else {
+                    int paidLanes = work.ticket.lastRemaining();
+                    if (work.progress > 0 && work.energyPaid > 0 && paidLanes > 0) {
+                        work.restoredLanes = paidLanes;
+                    }
+                    work.ticket = null;
+                }
+            }
             work.status = "redstone_paused";
             return;
         }
         var operation = operations.operation(registry);
         if (operation == null) { work.status = operations.inputStatus(registry); resetProgress(); return; }
-        if(work.ticket!=null&&!work.ticket.valid())resetProgressRetainingTransfer();
+        if (work.ticket != null && !work.ticket.valid()) {
+            int paidLanes = work.ticket.lastRemaining();
+            if (work.progress > 0 && work.energyPaid > 0 && paidLanes > 0) {
+                work.restoredLanes = paidLanes;
+                work.ticket = null;
+            } else {
+                resetProgressRetainingTransfer();
+            }
+        }
         if(targetActive()&&network!=null&&network.hasManualWork(this)) {resetProgress();work.status="manual_priority";return;}
         int speed = speed();
         String fingerprint = operation.signature() + ":" + operation.cost() + ":" + operation.ticks() + ":" + speed + ":" + parallelCapacity();
@@ -1488,7 +2152,7 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
         if (!fingerprint.equals(work.job)) { resetProgressRetainingTransfer(); work.job = fingerprint; }
         work.duration = operation.ticks();
         long firstTickPerBatch = MachineEnergyPolicy.stepEnergy(operation.cost(), 0, speed, work.duration, 0);
-        int activeLanes = work.ticket != null ? work.ticket.remaining() : work.restoredLanes;
+        int activeLanes = work.activeLanes();
         long requiredNow = activeLanes > 0
                 ? MachineEnergyPolicy.stepEnergy(Math.multiplyExact(operation.cost(), activeLanes), work.progress, speed, work.duration, work.energyPaid)
                 : firstTickPerBatch;
@@ -1500,9 +2164,13 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
         }
         if(work.ticket==null) {
             int limit=capacityForInputs(operation.inputs(),parallelCapacity());
-            if(supportsBatchControl()&&!runState.repeat())limit=Math.min(limit,runState.queuedBatches());
             int restoring = work.restoredLanes;
-            if (restoring > 0) limit = Math.min(limit, restoring);
+            if (restoring > 0) {
+                // Already-paid lanes keep their exact restored count; queuedBatches bounds only future work.
+                limit = Math.min(limit, restoring);
+            } else if (supportsBatchControl() && !runState.repeat()) {
+                limit = Math.min(limit, runState.queuedBatches());
+            }
             var outputs=operations.storedOutputs(operation);
             dev.latrox.rematter.chemistry.SubstanceKey targetKey=null;
             if(targetActive()&&!settings.targetSubstance().isEmpty()) {
@@ -1510,10 +2178,14 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
                         dev.latrox.rematter.chemistry.Phase.valueOf(settings.targetPhase().toUpperCase(java.util.Locale.ROOT)));
                 if(!outputs.containsKey(targetKey)) {work.status="target_unavailable";return;}
             }
+            if (activeNetInv != null && restoring == 0 && limit > 1 && (!operation.inputs().isEmpty() || !outputs.isEmpty())) {
+                var feasible = activeNetInv.planTransferKeys(operation.inputs(), outputs, limit);
+                if (feasible != null) limit = Math.min(limit, feasible.plannedLanes());
+            }
             try {
                 final MatterStore activeStore = store;
                 work.ticket=planning().reserve(worker.id(),network==null?this:network.planningKey(),
-                        network==null?Set.of(this):network.planningMembers(),level.getGameTime(),
+                        activeStore==null?Set.of(this):Set.copyOf(activeStore.members()),level.getGameTime(),
                         reserveAdjustedContents(activeStore, operation.inputs()),activeStore==null?Long.MAX_VALUE:activeStore.capacity(),
                         operation.inputs(),outputs,limit,energy.getAmountAsLong(),restoring>0?0L:firstTickPerBatch,operations.physicalLimit(operation),
                         targetActive()?settings.target():0,targetKey,
@@ -1521,7 +2193,11 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
             } catch(ArithmeticException invalidQuantity) {work.status="invalid_quantity";return;}
             if (restoring > 0) {
                 if (work.ticket == null || work.ticket.remaining() != restoring) {
-                    resetProgress(); work.job = fingerprint;
+                    // Preserve already-paid lanes and FE while waiting for temporarily missing/reserved inputs or space.
+                    if (work.ticket != null) {
+                        planning().release(worker.id());
+                        work.ticket = null;
+                    }
                     work.status = targetActive() ? "target_reached" : "resources_reserved";
                     return;
                 }
@@ -1534,11 +2210,16 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
         long totalBatchEnergy = Math.multiplyExact(operation.cost(), work.ticket.remaining());
         long due = MachineEnergyPolicy.stepEnergy(totalBatchEnergy, work.progress, speed, work.duration, work.energyPaid);
         if (energy.getAmountAsLong() < due) { work.status = PreparationTier.isPreparation(kind()) ? "energy" : "insufficient_energy"; return; }
-        boolean transferred=network==null||network.advanceTransfer(this,transferWork,operation.signature(),
-                ControllerThroughput.units(operation.inputs().values(),operation.outputs().values(),work.ticket.remaining()),
-                level.getGameTime(),operation.inputs(),operations.storedOutputs(operation));
+        int plannedLanes = work.ticket.remaining();
+        long perLaneUnits = ControllerThroughput.units(operation.inputs().values(), operation.outputs().values(), 1);
+        var transferProgress = network == null
+                ? new MachineMatterNetwork.TransferProgress(true, plannedLanes)
+                : network.advanceTransferPlanned(this, transferWork, operation.signature(),
+                        perLaneUnits, level.getGameTime(), operation.inputs(), operations.storedOutputs(operation),
+                        plannedLanes, activeStoreFilter());
+        boolean transferred = transferProgress.complete();
         if (due > 0) {
-            energy.set((int) (energy.getAmountAsLong() - due));
+            setEnergySilent((int) (energy.getAmountAsLong() - due));
             work.energyPaid += due;
             work.energyRate = due;
         }
@@ -1556,36 +2237,52 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
         // A deep check must still find the same owner, devices and mounted inventories.
         if (needsStorage) {
             var finalNetwork = matterNetwork(true);
-            if (!finalNetwork.ready() || !acceptsNetwork(finalNetwork)) {
-                restartChangedBatch(finalNetwork.ready() ? "storage_changed" : finalNetwork.status());
+            activeNetInv = activeNetworkInventory(finalNetwork);
+            if (!finalNetwork.ready() || activeNetInv == null || !acceptsNetwork(finalNetwork, activeNetInv)) {
+                restartChangedBatch(!finalNetwork.ready() ? finalNetwork.status() : activeNetInv == null ? "no_storage" : "storage_changed");
                 return;
             }
             network = finalNetwork;
-            store = finalNetwork.inventory();
+            store = activeNetInv;
         }
         reason = operations.readiness(needsStorage, store, operation, 0);
         if (!reason.equals("ready")) { work.status = reason; work.processedThisTick = false; return; }
         var ticket=work.ticket;
-        if(ticket==null||!ticket.valid()) {resetProgress();work.status="storage_changed";return;}
+        if(ticket==null||!ticket.valid()) {
+            if (ticket != null && work.progress > 0 && work.energyPaid > 0 && ticket.lastRemaining() > 0) {
+                work.restoredLanes = ticket.lastRemaining();
+                work.ticket = null;
+            } else {
+                resetProgress();
+            }
+            work.status="storage_changed";
+            return;
+        }
         if (terminalStep != null && !terminalStep.connectedTo(this)) {
             interruptTerminalStep();
             work.status = "storage_changed";
             return;
         }
-        int batches=ticket.remaining();
+        int batches = Math.min(ticket.remaining(), Math.max(1, transferProgress.lanes()));
         for(int batch=0;batch<batches;batch++) {
             long laneCost = operation.cost();
             long unpaid = Math.max(0L, laneCost - work.energyPaid);
             reason=operations.readiness(needsStorage,store,operation,unpaid);
-            if(!reason.equals("ready")) {work.status=reason;work.processedThisTick=false;return;}
+            if(!reason.equals("ready")) {
+                if (batch > 0) transferWork.consumeCompleted(Math.multiplyExact(perLaneUnits, batch));
+                work.status=reason;work.processedThisTick=false;return;
+            }
             long fluidBefore = fluids.getAmountAsLong(0);
             boolean changedOwnedState=false;
             List<MatterNetworkInventory.MemberActivity> cableActivity;
             committingOwnedState=true;
             try {
                 var outputs=operations.storedOutputs(operation);
-                cableActivity=network==null?List.of():commitNetworkMatter(network,operation.inputs(),outputs);
-                if(cableActivity==null) {work.status="output_full";work.processedThisTick=false;return;}
+                cableActivity=network==null?List.of():commitNetworkMatter(activeNetInv,operation.inputs(),outputs);
+                if(cableActivity==null) {
+                    if (batch > 0) transferWork.consumeCompleted(Math.multiplyExact(perLaneUnits, batch));
+                    work.status="output_full";work.processedThisTick=false;return;
+                }
                 changedOwnedState=true;
                 operation.finish().run();
                 long fromPaid = Math.min(work.energyPaid, laneCost);
@@ -1595,7 +2292,9 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
                 long vented=operations.ventedAmount(operation);
                 ventedTotal=vented>Long.MAX_VALUE-ventedTotal?Long.MAX_VALUE:ventedTotal+vented;
                 if (supportsBatchControl()) {
-                    control.runState(control.runState().completed());
+                    if (control.runState().running()) {
+                        control.runState(control.runState().completed());
+                    }
                     if (terminalStep != null) {
                         terminalStep.completedBatches++;
                         if (control.runState().queuedBatches() == 0) {
@@ -1630,6 +2329,12 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
             }
             if(network!=null)publishNetworkActivity(network,cableActivity);
         }
+        if (ticket.valid() && ticket.remaining() > 0) {
+            transferWork.consumeCompleted(Math.multiplyExact(perLaneUnits, batches));
+            work.status = "output_full";
+            work.processedThisTick = false;
+            return;
+        }
         consumeRedstonePulse();
         if (kind() == MachineKind.ANALYZER && soundGain() > 0.0F) ModSounds.play(level, worldPosition, ModSounds.ANALYZER_COMPLETE, soundGain(), 1.0F);
         if (kind().synthesis() && soundGain() > 0.0F && level.getGameTime() >= nextSynthesizerChime) {
@@ -1639,18 +2344,38 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
         transferWork.completed();
         resetProgress();work.status=kind()==MachineKind.ANALYZER?"analyzed":"ready";
         if(kind()==MachineKind.ANALYZER)control.runState(control.runState().pause());
+        if(!control.runState().running() && !targetActive())manualBatchRequester=null;
     }
 
-    /** A null result means no matter was committed. Empty activity still means the commit succeeded. */
+    java.util.function.@Nullable Predicate<MachineBlockEntity> activeStoreFilter() {
+        java.util.function.Predicate<MachineBlockEntity> stepFilter = terminalStep != null ? terminalStep::canUseStore : null;
+        java.util.function.Predicate<MachineBlockEntity> manualFilter = null;
+        if (manualBatchRequester != null && level instanceof ServerLevel sl) {
+            UUID requester = manualBatchRequester;
+            manualFilter = store -> {
+                ServerLevel storeLevel = store.getLevel() instanceof ServerLevel s ? s : sl;
+                return TerminalJobCoordinator.canUseDevice(storeLevel, store.getBlockPos(), requester, store.networkOwner(), store.securityMode());
+            };
+        }
+        if (stepFilter != null && manualFilter != null) return stepFilter.and(manualFilter);
+        return stepFilter != null ? stepFilter : manualFilter;
+    }
+
+    @Nullable MatterNetworkInventory activeNetworkInventory(MachineMatterNetwork network) {
+        var filter = activeStoreFilter();
+        return filter == null ? network.inventory() : network.telemetryInventory(filter);
+    }
+
+    /** A null result means no matter was committed. Always tracks touched cell inventories so drives mark dirty reliably. */
     @Nullable List<MatterNetworkInventory.MemberActivity> commitNetworkMatter(MachineMatterNetwork network,
             Map<SubstanceKey, Long> inputs, Map<SubstanceKey, Long> outputs) {
-        var inventory = network.inventory();
+        return commitNetworkMatter(network.inventory(), inputs, outputs);
+    }
+
+    @Nullable List<MatterNetworkInventory.MemberActivity> commitNetworkMatter(@Nullable MatterNetworkInventory inventory,
+            Map<SubstanceKey, Long> inputs, Map<SubstanceKey, Long> outputs) {
         if (inventory == null) return null;
-        if (level instanceof ServerLevel server && server.getGameTime() >= nextMatterActivityTick
-                && network.hasCables() && MatterCableActivity.canTrack(server)) {
-            return inventory.applyTracked(inputs, outputs);
-        }
-        return inventory.apply(inputs, outputs) ? List.of() : null;
+        return inventory.applyTracked(inputs, outputs);
     }
 
     void publishNetworkActivity(MachineMatterNetwork network, List<MatterNetworkInventory.MemberActivity> activity) {
@@ -1687,11 +2412,17 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
     }
     /** Exact current count in the configured scope. -1 means no readable stock observation. */
     public long targetStock() {
+        return targetStockFor(null);
+    }
+    /** Viewer-scoped target stock so PUBLIC devices never disclose PRIVATE Drive quantities to unauthorized viewers. */
+    public long targetStockFor(@Nullable Player viewer) {
         if(settings.target()==0)return 0;
         if(settings.targetSubstance().isEmpty())return kind().synthesis()&&selectedId().startsWith(MachineChoices.FLUID_PREFIX)
                 ?fluids.getAmountAsLong(0):items.get(1).getCount();
         var network=matterNetwork(false);if(!network.ready()||network.inventory()==null)return -1;
-        return network.inventory().amount(SubstanceKey.of(settings.targetSubstance(),
+        var inv = viewer == null ? network.inventory() : network.telemetryInventory(securityMode, viewer);
+        if (inv == null) return -1;
+        return inv.amount(SubstanceKey.of(settings.targetSubstance(),
                 dev.latrox.rematter.chemistry.Phase.valueOf(settings.targetPhase().toUpperCase(java.util.Locale.ROOT))));
     }
     void resetProgress() { resetProgress(false); }
@@ -1746,21 +2477,12 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
         return accepted;
     }
     static long insertable(MatterStore store, SubstanceKey key, long maximum) {
-        if (maximum <= 0) return 0;
-        long capacity = 0;
-        var members = store.members();
-        for (int i = 0; i < members.size(); i++) {
-            var member = members.get(i);
-            if (!store.canDepositMember(i, key) || !member.hasTypeSpace(Map.of(), Map.of(key, 1L))) continue;
-            long add = Math.min(maximum - capacity, member.freeSpace());
-            capacity += add;
-            if (capacity == maximum) break;
-        }
-        return capacity;
+        return MatterStoreJournal.insertable(store, key, maximum);
     }
-    private boolean acceptsNetwork(MachineMatterNetwork network) {
-        return network.ready() && (boundNetwork == null || boundNetwork.sameTopology(network))
-                && storageSession.accepts(network.inventory());
+    private boolean acceptsNetwork(MachineMatterNetwork network, @Nullable MatterStore activeStore) {
+        return network.ready() && activeStore != null
+                && (boundNetwork == null || boundNetwork.sameTopology(network))
+                && storageSession.accepts(activeStore);
     }
     /**
      * The unpaid batch restarts against the changed network or structure. Nothing was consumed, and the run
@@ -1779,19 +2501,25 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
         return network.ready() && network.hasWorker(worker);
     }
     TerminalDevicesPayload.Device terminalDevice() {
+        return terminalDevice(null);
+    }
+    TerminalDevicesPayload.Device terminalDevice(@Nullable Player viewer) {
         var choice = terminalChoice();
         var location = new DimPos(Objects.requireNonNull(level).dimension(), worldPosition);
         int capacity = parallelCapacity();
         return new TerminalDevicesPayload.Device(location, kind(), work.status, choice == null ? "" : choice.id(),
                 Math.min(work.progress, work.duration), work.duration,
                 supportsBatchControl() ? control.runState().queuedBatches() : 0, choice != null && canQueueFromTerminal(),
-                settings.target(), targetStock(), !settings.targetSubstance().isEmpty(),
+                settings.target(), targetStockFor(viewer), !settings.targetSubstance().isEmpty(),
                 Math.min(assignedBatches(), capacity), capacity,
                 customName);
     }
     boolean queueFromTerminal(String expectedRecipe) {
+        return queueFromTerminal(expectedRecipe, null);
+    }
+    boolean queueFromTerminal(String expectedRecipe, @Nullable Player actor) {
         var choice = terminalChoice();
-        return choice != null && choice.id().equals(expectedRecipe) && canQueueFromTerminal() && requestBatch();
+        return choice != null && choice.id().equals(expectedRecipe) && canQueueFromTerminal() && requestBatch(actor);
     }
     private boolean canQueueFromTerminal() {
         var runState = control.runState();
@@ -1821,6 +2549,7 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
         if (run.repeat() || run.queuedBatches() != 0 || !control.select(step.step.choiceId())) return false;
         int count = Math.min(maxBatches, MachineRunState.MAX_QUEUED_BATCHES);
         control.runState(new MachineRunState(false, true, count));
+        manualBatchRequester = null;
         terminalStep = step;
         step.worker = this;
         setChanged();
@@ -1836,16 +2565,18 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
         terminalStep = null;
         expected.worker = null;
         control.runState(MachineRunState.manual());
+        if (!targetActive()) manualBatchRequester = null;
         resetProgress();
         work.processedThisTick = false;
         setChanged();
     }
 
-    public MachineSnapshot snapshot(int containerId) { return MachineSnapshots.build(this, containerId); }
+    public MachineSnapshot snapshot(int containerId) { return MachineSnapshots.build(this, null, containerId); }
+    MachineSnapshot snapshot(@Nullable Player viewer, int containerId) { return MachineSnapshots.build(this, viewer, containerId); }
     MachineProgressPayload progress(int containerId) { return MachineSnapshots.progress(this, containerId); }
-    /** A short read-only overlay for an owner, without previews, choices or the full stock. */
+    /** A short read-only overlay for a viewer, scoped to drives the viewer is allowed to inspect. */
     public @Nullable Summary summaryFor(Player player, int rows) {
-        return canAccess(player) ? MachineSnapshots.summary(this, rows) : null;
+        return canAccess(player) ? MachineSnapshots.summary(this, player, rows) : null;
     }
     public record Summary(String status, int energy, int progress, int duration, long used, long capacity, String storageSource,
                           int types, List<MachineSnapshot.Entry> entries, boolean automation, int fluidAmount, String fluidId,
@@ -1876,6 +2607,11 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
         output.putBoolean("running", runState.running());
         output.putBoolean("repeat", runState.repeat());
         output.putInt("queued_batches", runState.queuedBatches());
+        if (terminalStep == null && manualBatchRequester != null
+                && (runState.running() || work.progress > 0 || work.energyPaid > 0 || targetActive()
+                        || kind().isEnergyReactor() || kind() == MachineKind.PRIMAL_REACTOR)) {
+            output.putString("batch_requester", manualBatchRequester.toString());
+        }
         output.putString("selection", control.selectedId());
         output.putLong("target",settings.target());
         output.putString("target_substance",settings.targetSubstance());output.putString("target_phase",settings.targetPhase());
@@ -1896,7 +2632,7 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
             savedAnalysis.putString("profile", analysis.profileFingerprint());
         }
         output.store("items", ItemStack.OPTIONAL_CODEC.listOf(), List.copyOf(items));
-        int activeLanes = work.ticket != null && work.ticket.valid() ? work.ticket.remaining() : work.restoredLanes;
+        int activeLanes = work.activeLanes();
         if (work.progress > 0 && work.duration > 0 && !work.job.isEmpty() && !networkJobs && activeLanes > 0) {
             ValueOutput savedWork = output.child("work");
             savedWork.putString("job", work.job);
@@ -1907,7 +2643,7 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
             energy.serialize(output.child("power"));
         } else if (work.energyPaid > 0) {
             int cap = energyCapacity();
-            var savedEnergy = new SimpleEnergyHandler(cap, ControllerEnergyBudget.MAX_INPUT, 0);
+            var savedEnergy = new SimpleEnergyHandler(cap, ControllerEnergyBudget.maxInput(kind()), 0);
             savedEnergy.set((int) Math.min(cap, energy.getAmountAsLong() + work.energyPaid));
             savedEnergy.serialize(output.child("power"));
         } else {
@@ -1944,7 +2680,29 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
         var savedTank = input.childOrEmpty("tank").read(StacksResourceHandler.VALUE_IO_KEY, RAW_TAG_CODEC)
                 .flatMap(raw -> FluidStack.OPTIONAL_CODEC.listOf().parse(context, raw).result());
         String rejection = MachineSchema.rejection(input.getInt("schema"), input.getString("owner"),
-                savedItems.map(List::size), items.size(), savedTank.map(List::size), fluids.size());
+                savedItems.map(List::size), items.size(), savedTank.map(List::size), fluids.size(),
+                input.read("power", RAW_TAG_CODEC));
+        if (rejection == null && savedItems.isPresent()) {
+            var previewStacks = savedItems.get();
+            int expectedEffCount = 0;
+            if (MachineEnergyPolicy.supportsEfficiencyUpgrade(kind())) {
+                ItemStack effStack = previewStacks.size() > MachineCellAccess.EFFICIENCY_SLOT
+                        ? previewStacks.get(MachineCellAccess.EFFICIENCY_SLOT) : ItemStack.EMPTY;
+                if (!IndustrialStructure.isIndustrial(kind()) && MachineEnergyPolicy.supportsUpgrades(kind())
+                        && effStack.isEmpty() && previewStacks.size() > MachineCellAccess.SPEED_SLOT
+                        && previewStacks.get(MachineCellAccess.SPEED_SLOT).is(ModContent.EFFICIENCY_UPGRADE.get())) {
+                    effStack = previewStacks.get(MachineCellAccess.SPEED_SLOT);
+                }
+                if (effStack.is(ModContent.EFFICIENCY_UPGRADE.get())) {
+                    expectedEffCount = Math.clamp(effStack.getCount(), 0, MachineEnergyPolicy.MAX_UPGRADES);
+                }
+            }
+            int expectedCap = MachineEnergyPolicy.energyCapacity(kind(), expectedEffCount);
+            int savedPowerEnergy = input.childOrEmpty("power").getIntOr("energy", 0);
+            if (savedPowerEnergy > expectedCap) {
+                rejection = "saved energy " + savedPowerEnergy + " exceeds capacity " + expectedCap;
+            }
+        }
         unsupportedData = null;
         if (rejection != null) {
             // Keep everything exactly as stored; the machine stays inert and its item carries the data unchanged.
@@ -1966,8 +2724,11 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
             ventedTotal=input.getLongOr("vented_total",0);if(ventedTotal<0)throw new IllegalArgumentException("Invalid vent counter");
             redstoneMode = input.getString("redstone_mode").map(RedstoneMode::load).orElse(RedstoneMode.IGNORED);
             if (!RedstoneMode.controllable(kind())) redstoneMode = RedstoneMode.IGNORED;
+            if (!RedstoneMode.supportsPulse(kind()) && redstoneMode == RedstoneMode.PULSE) redstoneMode = RedstoneMode.IGNORED;
             redstonePulsePending = redstoneMode == RedstoneMode.PULSE && input.getBooleanOr("redstone_pulse", false);
             redstoneSampled = false;
+            redstoneSampleTick = Long.MIN_VALUE;
+            redstoneSignalUnknown = false;
             if (ModSounds.workingSound(kind()) == null) {
                 soundLevel = MachineSoundLevel.HIGH;
             } else {
@@ -1987,6 +2748,18 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
         var runState = MachineRunState.restore(input.getBooleanOr("running", false), input.getBooleanOr("repeat", false),
                 input.getIntOr("queued_batches", 0));
         control.load(selection.equals(savedSelection) ? runState : MachineRunState.manual(), selection);
+        manualBatchRequester = null;
+        var savedRequester = input.getString("batch_requester");
+        if (savedRequester.isPresent()) {
+            UUID parsed = MachineSchema.owner(savedRequester.get());
+            if (parsed == null) {
+                unsupportedData = input.read(STORED_DATA).orElseGet(CompoundTag::new);
+                work.status = "unsupported_data";
+                bays.mountAll();
+                return;
+            }
+            manualBatchRequester = parsed;
+        }
         preparationRecoveryMask=input.getIntOr("preparation_recovery_mask",0)&24;
         structure.load(input);
         try{extensions.load(input);}catch(RuntimeException invalidExtensions){unsupportedData=input.read(STORED_DATA).orElseGet(CompoundTag::new);work.status="unsupported_data";bays.mountAll();return;}
@@ -2001,8 +2774,8 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
             items.set(MachineCellAccess.EFFICIENCY_SLOT, items.get(MachineCellAccess.SPEED_SLOT));
             items.set(MachineCellAccess.SPEED_SLOT, ItemStack.EMPTY);
         }
-        energy.deserialize(input.childOrEmpty("power"));
         syncEnergyCapacity();
+        energy.deserialize(input.childOrEmpty("power"));
         ValueInput savedWork = input.childOrEmpty("work");
         String savedJob = savedWork.getStringOr("job", "");
         int savedProgress = savedWork.getIntOr("progress", 0);
@@ -2030,7 +2803,10 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
         if (MachineCellAccess.isCellSlot(kind(), index) && !prepareCellRemoval(index)) return ItemStack.EMPTY;
         ItemStack result = ContainerHelper.removeItem(items, index, amount);
         if (!result.isEmpty()) {
-            if (index == MachineCellAccess.EFFICIENCY_SLOT) syncEnergyCapacity();
+            if (index == MachineCellAccess.EFFICIENCY_SLOT) {
+                syncEnergyCapacity();
+                if (kind() == MachineKind.RESONANCE_GENERATOR) extensions.invalidatePassiveEval();
+            }
             if (index == MachineCellAccess.ANCHOR_SLOT) syncChunkAnchor();
             if (MachineCellAccess.isCellSlot(kind(), index)) mountCell(index); else setChanged();
         }
@@ -2039,7 +2815,10 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
     @Override public ItemStack removeItemNoUpdate(int index) {
         if (MachineCellAccess.isCellSlot(kind(), index) && !prepareCellRemoval(index)) return ItemStack.EMPTY;
         ItemStack result = ContainerHelper.takeItem(items, index);
-        if (index == MachineCellAccess.EFFICIENCY_SLOT) syncEnergyCapacity();
+        if (index == MachineCellAccess.EFFICIENCY_SLOT) {
+            syncEnergyCapacity();
+            if (kind() == MachineKind.RESONANCE_GENERATOR) extensions.invalidatePassiveEval();
+        }
         if (index == MachineCellAccess.ANCHOR_SLOT) syncChunkAnchor();
         if (MachineCellAccess.isCellSlot(kind(), index)) mountCell(index);
         return result;
@@ -2054,7 +2833,10 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
         }
         if(items.get(index).isEmpty())preparationRecoveryMask&=~(1<<index);
         items.set(index, stack);
-        if (index == MachineCellAccess.EFFICIENCY_SLOT) syncEnergyCapacity();
+        if (index == MachineCellAccess.EFFICIENCY_SLOT) {
+            syncEnergyCapacity();
+            if (kind() == MachineKind.RESONANCE_GENERATOR) extensions.invalidatePassiveEval();
+        }
         if (index == MachineCellAccess.ANCHOR_SLOT) syncChunkAnchor();
         if (index == 0 && kind() == MachineKind.ANALYZER) { analysis = AnalysisState.EMPTY; control.runState(MachineRunState.automatic()); }
         stack.limitSize(getMaxStackSize(stack)); setChanged();
@@ -2073,7 +2855,7 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
     }
     @Override public boolean stillValid(Player player) { return canUse(player) && Container.stillValidBlockEntity(this, player); }
     @Override public boolean canPlaceItem(int index, ItemStack stack) {
-        if (unsupportedData != null || networkJobs && index!=2&&index!=MachineCellAccess.EFFICIENCY_SLOT&&index!=MachineCellAccess.PARALLEL_SLOT&&index!=MachineCellAccess.MASS_COMPRESSION_SLOT&&index!=MachineCellAccess.ANCHOR_SLOT || recoverySlot(index)) return false;
+        if (unsupportedData != null || networkJobs && !isNetworkWorkEquipmentSlot(kind(), index) || recoverySlot(index)) return false;
         if (MachineCellAccess.isCellSlot(kind(), index)) return MachineCellAccess.isMountableBayCell(stack) && stack.getCount() == 1 && canRemoveCell(index);
         if(index==MachineCellAccess.EFFICIENCY_SLOT)return MachineInputPolicy.acceptsEfficiency(kind(),stack);
         if(index==MachineCellAccess.PARALLEL_SLOT)return IndustrialStructure.isIndustrial(kind())&&kind().processes()&&stack.is(ModContent.PARALLEL_UPGRADE.get())
@@ -2082,6 +2864,7 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
                 || kind()==MachineKind.DECOMPOSER&&stack.is(ModContent.ENRICHMENT_UPGRADE.get())&&stack.getCount()==1;
         if(index==MachineCellAccess.PRIMAL_SLOT)return MachineCellAccess.hasPrimalSlot(kind())&&stack.getItem() instanceof dev.latrox.rematter.primal.PrimalCellItem&&stack.getCount()==1;
         if(index==MachineCellAccess.DISCOVERY_SLOT)return kind()==MachineKind.ANALYZER&&stack.is(dev.latrox.rematter.primal.PrimalContent.DISCOVERY_LENS.get())&&stack.getCount()==1
+                || (kind()==MachineKind.REACTOR||kind()==MachineKind.INDUSTRIAL_REACTOR)&&isChemistryCatalyst(stack, ReMatter.chemistry())&&stack.getCount()==1
                 || kind()==MachineKind.TRANSMUTATION_REACTOR&&(stack.is(ModContent.PARTICLE_RESONATOR.get())||stack.is(dev.latrox.rematter.primal.PrimalContent.PRIMAL_MATRIX_CORE.get()))&&stack.getCount()==1
                 || kind()==MachineKind.PRIMAL_REACTOR&&PrimalReactorRecipes.isSeed(stack)&&stack.getCount()==1;
         if(index==MachineCellAccess.MASS_COMPRESSION_SLOT)return (kind()==MachineKind.PRIMAL_REACTOR&&stack.is(ModContent.MASS_COMPRESSION_UPGRADE.get())
@@ -2093,12 +2876,16 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
             return false;
         }
         if(index==0&&(kind()==MachineKind.ANALYZER||kind()==MachineKind.PRIMAL_CONVERTER)&&(stack.getItem() instanceof dev.latrox.rematter.primal.PrimalCellItem||dev.latrox.rematter.primal.PrimalCells.sourceUnits(stack)>0))return true;
-        if(index==0&&(kind().generator()||kind().isEnergyReactor()))return stack.getComponentsPatch().isEmpty()&&dev.latrox.rematter.content.generation.CrystalFuelData.fuels().containsKey(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+        if(index==0&&(kind().crystalGenerator()||kind().isEnergyReactor()))return stack.getComponentsPatch().isEmpty()&&dev.latrox.rematter.content.generation.CrystalFuelData.fuels().containsKey(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+        if(index==1&&kind().hasChargeSlot())return stack.getCount()==1&&dev.latrox.rematter.energy.EnergyCubeBlockEntity.chargeable(stack);
         if (index == 1) return false;
         if (index == 2) return MachineInputPolicy.acceptsUpgrade(kind(), stack);
         return operations.acceptsInput(index, stack, ReMatter.chemistry());
     }
-    @Override public boolean canTakeItem(Container target, int index, ItemStack stack) { return automationAllowed() && !IndustrialStructure.isIndustrial(kind()) && !kind().isStorage() && (index==1||recoverySlot(index)); }
+    @Override public boolean canTakeItem(Container target, int index, ItemStack stack) {
+        return automationAllowed() && !IndustrialStructure.isIndustrial(kind()) && !kind().isStorage()
+                && ((!kind().hasChargeSlot() && index == 1) || recoverySlot(index));
+    }
     private boolean allowsItemInput(Direction side) {
         return automationAllowed() && !kind().isStorage() && !IndustrialStructure.isIndustrial(kind()) && allowsPort(side, MachinePortMode.ITEM_INPUT);
     }
@@ -2107,6 +2894,9 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
     }
     @Override public int[] getSlotsForFace(Direction side) {
         boolean input = allowsItemInput(side), output = allowsItemOutput(side);
+        if (kind().hasChargeSlot()) {
+            return input && kind().crystalGenerator() ? new int[]{0} : new int[0];
+        }
         if (!input) return output ? (PreparationTier.isPreparation(kind())?new int[]{1,3,4}:new int[]{1}) : new int[0];
         if (PreparationTier.isPreparation(kind())) return output ? new int[]{0,3,4,1} : new int[]{0,3,4};
         return output ? new int[]{0, 1} : new int[]{0};
@@ -2115,7 +2905,7 @@ public final class MachineBlockEntity extends BlockEntity implements WorldlyCont
         return allowsItemInput(side) && (index == 0 || PreparationTier.isPreparation(kind()) && (index == 3 || index == 4)) && canPlaceItem(index, stack);
     }
     @Override public boolean canTakeItemThroughFace(int index, ItemStack stack, Direction side) {
-        return allowsItemOutput(side) && (index==1||recoverySlot(index));
+        return allowsItemOutput(side) && ((!kind().hasChargeSlot() && index == 1) || recoverySlot(index));
     }
-    @Override public void clearContent() { for (int slot : cellSlots()) if (!items.get(slot).isEmpty()) return; items.clear(); syncEnergyCapacity(); syncChunkAnchor(); setChanged(); }
+    @Override public void clearContent() { for (int slot : cellSlots()) if (!items.get(slot).isEmpty()) return; items.clear(); syncEnergyCapacity(); if (kind() == MachineKind.RESONANCE_GENERATOR) extensions.invalidatePassiveEval(); syncChunkAnchor(); setChanged(); }
 }

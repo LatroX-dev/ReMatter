@@ -50,5 +50,47 @@ class ControllerThroughputTest {
         // Direct contact without intermediate nodes uses the basic default rate.
         assertEquals(128, ControllerThroughput.bestRate("ctrl", Set.of("drive"), Map.of(), Map.of("ctrl", List.of("drive")), 128));
     }
+    @Test void dynamicLaneShrinkPreservesPaidRelayThroughputOnIdenticalRoute() {
+        var work = new ControllerThroughput();
+        String route = "rematter:water_electrolysis|u:2500|relays:r1";
+        long relaySpent = 0L;
+        // 25 ticks at 100 u/t on 2 lanes (5,000 u total) -> 2,500 u paid.
+        for (int t = 0; t < 25; t++) {
+            relaySpent += work.advanceBounded(route, 5_000L, t, 100L, 100L);
+            assertFalse(work.isComplete());
+        }
+        assertEquals(2_500L, relaySpent);
+        // Stock drops to 1 lane (2,500 u) on the identical route -> already paid 2,500 u satisfies lane 1 with 0 extra relay budget!
+        relaySpent += work.advanceBounded(route, 2_500L, 25, 100L, 100L);
+        assertTrue(work.isComplete());
+        assertEquals(2_500L, relaySpent);
+        work.consumeCompleted(2_500L);
+        assertEquals(0L, work.paid());
+        // Stock replenished -> lane 2 pays exactly 2,500 u (5,000 u total, never 7,500 u).
+        for (int t = 26; t < 51; t++) {
+            relaySpent += work.advanceBounded(route, 2_500L, t, 100L, 100L);
+        }
+        assertTrue(work.isComplete());
+        assertEquals(5_000L, relaySpent);
+        work.completed();
+
+        // Also verify 30 ticks (3,000 u paid) -> shrink to 1 lane -> consumeCompleted(2,500) retains 500 u on same route -> lane 2 pays 2,000 u (total 5,000 u).
+        long spent2 = 0L;
+        for (int t = 100; t < 130; t++) spent2 += work.advanceBounded(route, 5_000L, t, 100L, 100L);
+        assertEquals(3_000L, spent2);
+        spent2 += work.advanceBounded(route, 2_500L, 130, 100L, 100L);
+        assertTrue(work.isComplete());
+        assertEquals(3_000L, spent2);
+        work.consumeCompleted(2_500L);
+        assertEquals(500L, work.paid());
+        for (int t = 131; t < 151; t++) spent2 += work.advanceBounded(route, 2_500L, t, 100L, 100L);
+        assertTrue(work.isComplete());
+        assertEquals(5_000L, spent2);
+        // Changing route resets paid credit cleanly.
+        work.consumeCompleted(2_000L);
+        assertEquals(500L, work.paid());
+        work.advanceBounded("rematter:water_electrolysis|u:2500|relays:r2", 2_500L, 152, 100L, 100L);
+        assertEquals(100L, work.paid());
+    }
     private static void connect(Map<String,List<String>> edges,String a,String b){edges.computeIfAbsent(a,k->new ArrayList<>()).add(b);edges.computeIfAbsent(b,k->new ArrayList<>()).add(a);}
 }

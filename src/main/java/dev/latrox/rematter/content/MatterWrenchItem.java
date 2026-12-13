@@ -10,9 +10,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
-import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 
 /** Precision wrench with explicit Ports, Rotate and Dismantle modes switched via Sneak + Right-Click. */
@@ -51,11 +49,9 @@ public final class MatterWrenchItem extends Item {
         return slotChanged || !ItemStack.isSameItem(oldStack, newStack);
     }
 
-    @Override
-    public InteractionResult useOn(UseOnContext context) {
-        var hit = new BlockHitResult(context.getClickLocation(), context.getClickedFace(), context.getClickedPos(), context.isInside());
-        return WrenchInteractions.interact(context.getPlayer(), context.getLevel(), context.getClickedPos(), context.getItemInHand(), hit);
-    }
+    // Block interactions for Matter Wrench and #c:tools/wrench are dispatched exclusively via
+    // WrenchInteractions.onRightClickBlock so protection/claim listeners setting useBlock=FALSE
+    // cannot be bypassed via ItemStack.useOn().
 
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {

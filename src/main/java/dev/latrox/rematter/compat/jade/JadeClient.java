@@ -35,15 +35,20 @@ final class JadeClient {
 
     static void register(IWailaClientRegistration registration) {
         registration.registerBlockComponent(new StatusTooltip(), MachineBlock.class);
+        registration.registerBlockComponent(new StatusTooltip(), dev.latrox.rematter.content.PassiveGeneratorPartBlock.class);
         registration.registerBlockComponent(new CableTooltip(), MatterCableBlock.class);
         registration.registerBlockComponent(new PortTooltip(), MachinePortBlock.class);
         registration.registerBlockComponent(new EnergyCubeTooltip(), dev.latrox.rematter.energy.EnergyCubeBlock.class);
         registration.registerBlockComponent(new AccessPointTooltip(), dev.latrox.rematter.content.WirelessAccessPointBlock.class);
         registration.registerBlockComponent(new EmitterTooltip(), dev.latrox.rematter.content.MatterLevelEmitterBlock.class);
+        registration.registerBlockComponent(new MonitorTooltip(), dev.latrox.rematter.content.MatterMonitorBlock.class);
+        registration.registerBlockComponent(new ChemicalTankTooltip(), dev.latrox.rematter.content.ChemicalTankBlock.class);
         registration.registerBlockComponent(new EntangledLinkTooltip(), dev.latrox.rematter.primal.EntangledLinkBlock.class);
         registration.registerBlockComponent(new DimensionalLinkTooltip(), dev.latrox.rematter.primal.DimensionalEntangledLinkBlock.class);
         registration.registerBlockComponent(new SpatialAnchorTooltip(), dev.latrox.rematter.content.SpatialAnchorBlock.class);
         registration.registerBlockComponent(new CableRelayTooltip(), dev.latrox.rematter.content.MatterCableRelayBlock.class);
+        registration.registerBlockComponent(new TransportPipeTooltip(), dev.latrox.rematter.content.TransportPipeBlock.class);
+        registration.registerBlockComponent(new PipeValveTooltip(), dev.latrox.rematter.content.PipeValveBlock.class);
         registration.registerBlockComponent(new CellTransferTooltip(), dev.latrox.rematter.celltransfer.CellTransferStationBlock.class);
         registration.registerItemStorageClient(new EmptyView<ItemStack, ItemView>(ReMatterJadePlugin.ITEMS));
         registration.registerFluidStorageClient(new EmptyView<FluidView.Data, FluidView>(ReMatterJadePlugin.FLUIDS));
@@ -133,7 +138,8 @@ final class JadeClient {
                 tooltip.add(closed != null ? Component.translatable("port.rematter.closed." + closed.name().toLowerCase(java.util.Locale.ROOT)).withStyle(ChatFormatting.GRAY)
                         : Component.translatable("port.rematter.mode_message", machine.portMode(side).label()));
             }
-            var machineKind = accessor.getBlockState().getBlock() instanceof MachineBlock block ? block.kind() : null;
+            var machineKind = accessor.getBlockState().getBlock() instanceof MachineBlock block ? block.kind()
+                    : accessor.getBlockState().getBlock() instanceof dev.latrox.rematter.content.PassiveGeneratorPartBlock part ? part.baseKind() : null;
             boolean industrial = machineKind != null && IndustrialStructure.isIndustrial(machineKind);
             if (data.getBooleanOr("energyMatrix", false)) {
                 long mEnergy = data.getLongOr("matrixEnergy", 0L);
@@ -368,17 +374,149 @@ final class JadeClient {
             boolean emitting = data.getBooleanOr("emitting", false);
             boolean ready = data.getBooleanOr("networkReady", false);
             tooltip.add(StatusText.of(emitting ? "emitting" : (ready ? "ready" : "missing_network"), 0, 0));
-            String targetId = data.getStringOr("targetId", "");
-            if (!targetId.isEmpty()) {
-                String phase = data.getStringOr("targetPhase", "solid");
-                Component name = SubstanceLabels.withSymbol(targetId, SubstanceNames.substance(targetId, phase, true));
-                String op = data.getBooleanOr("below", false) ? "<" : "≥";
-                tooltip.add(Component.translatable("jade.rematter.emitter_rule", name, op,
-                        dev.latrox.rematter.client.Quantities.number(data.getLongOr("threshold", 0))).withStyle(ChatFormatting.AQUA));
+            String mode = data.getStringOr("sensorMode", "substance");
+            String op = data.getBooleanOr("below", false) ? "<" : "≥";
+            long thresh = data.getLongOr("threshold", 0);
+            long obs = data.getLongOr("stock", 0);
+            boolean hyst = data.getBooleanOr("hysteresis", false);
+            long reset = data.getLongOr("resetThreshold", 0);
+            if (!"substance".equals(mode)) {
+                Component modeName = Component.translatable("screen.rematter.level_emitter.sensor." + mode);
+                String rf = data.getStringOr("resourceFilter", "");
+                if (!rf.isEmpty() && ("fluid_level".equals(mode) || "gas_level".equals(mode))) {
+                    modeName = Component.literal(modeName.getString() + " (" + rf + ")");
+                }
+                String unit = switch (mode) {
+                    case "energy_percent" -> "%";
+                    case "primal_stock" -> " Ur";
+                    case "fluid_level" -> " mB";
+                    case "gas_level" -> " u";
+                    default -> "";
+                };
+                tooltip.add(Component.translatable("jade.rematter.emitter_rule", modeName, op,
+                        dev.latrox.rematter.client.Quantities.number(thresh) + unit).withStyle(ChatFormatting.AQUA));
+                if (hyst) {
+                    tooltip.add(Component.translatable("jade.rematter.emitter_hysteresis",
+                            dev.latrox.rematter.client.Quantities.number(reset) + unit).withStyle(ChatFormatting.GOLD));
+                }
                 tooltip.add(Component.translatable("jade.rematter.emitter_stock",
-                        dev.latrox.rematter.client.Quantities.number(data.getLongOr("stock", 0))).withStyle(ChatFormatting.GRAY));
+                        dev.latrox.rematter.client.Quantities.number(obs) + unit).withStyle(ChatFormatting.GRAY));
             } else {
-                tooltip.add(Component.translatable("jade.rematter.emitter_unset").withStyle(ChatFormatting.GRAY));
+                String targetId = data.getStringOr("targetId", "");
+                if (!targetId.isEmpty()) {
+                    String phase = data.getStringOr("targetPhase", "solid");
+                    Component name = SubstanceLabels.withSymbol(targetId, SubstanceNames.substance(targetId, phase, true));
+                    tooltip.add(Component.translatable("jade.rematter.emitter_rule", name, op,
+                            dev.latrox.rematter.client.Quantities.number(thresh) + " u").withStyle(ChatFormatting.AQUA));
+                    if (hyst) {
+                        tooltip.add(Component.translatable("jade.rematter.emitter_hysteresis",
+                                dev.latrox.rematter.client.Quantities.number(reset) + " u").withStyle(ChatFormatting.GOLD));
+                    }
+                    tooltip.add(Component.translatable("jade.rematter.emitter_stock",
+                            dev.latrox.rematter.client.Quantities.number(obs) + " u").withStyle(ChatFormatting.GRAY));
+                } else {
+                    tooltip.add(Component.translatable("jade.rematter.emitter_unset").withStyle(ChatFormatting.GRAY));
+                }
+            }
+        }
+    }
+
+    private static final class MonitorTooltip implements IBlockComponentProvider {
+        @Override public Identifier getUid() { return ReMatterJadePlugin.MONITOR; }
+        @Override public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
+            if (!accessor.getServerData().contains(AuxiliaryDataProviders.MONITOR_KEY)) return;
+            CompoundTag data = accessor.getServerData().getCompoundOrEmpty(AuxiliaryDataProviders.MONITOR_KEY);
+            if (data.getBooleanOr("locked", true)) {
+                tooltip.add(Component.translatable("message.rematter.private_machine").withStyle(ChatFormatting.GRAY));
+                return;
+            }
+            String customName = data.getStringOr("customName", "");
+            if (!customName.isEmpty()) tooltip.add(Component.literal(customName).withStyle(ChatFormatting.AQUA));
+            String mode = data.getStringOr("mode", "substance");
+            tooltip.add(Component.translatable("screen.rematter.matter_monitor.mode." + mode).withStyle(ChatFormatting.GOLD));
+            if (!data.getBooleanOr("ready", false)) {
+                tooltip.add(StatusText.of("missing_network", 0, 0));
+                return;
+            }
+            long p = data.getLongOr("p", 0L), s = data.getLongOr("s", 0L), t = data.getLongOr("t", 0L);
+            switch (mode) {
+                case "substance" -> {
+                    String id = data.getStringOr("targetId", "");
+                    if (!id.isEmpty()) {
+                        Component name = SubstanceLabels.withSymbol(id, SubstanceNames.substance(id, data.getStringOr("targetPhase", "solid"), true));
+                        tooltip.add(Component.literal(name.getString() + ": " + dev.latrox.rematter.client.Quantities.number(p)).withStyle(ChatFormatting.AQUA));
+                    }
+                }
+                case "network_energy" -> tooltip.add(Component.translatable("jade.rematter.energy",
+                        dev.latrox.rematter.client.Quantities.compact(p), dev.latrox.rematter.client.Quantities.compact(s)).withStyle(ChatFormatting.GOLD));
+                case "reactor_flux" -> tooltip.add(Component.literal((p / 10L) + "% · +" + dev.latrox.rematter.client.Quantities.compact(t) + " FE/t").withStyle(ChatFormatting.GREEN));
+                case "network_status" -> tooltip.add(Component.literal(p + "/" + s + " active · " + t + " stalled").withStyle(t > 0 ? ChatFormatting.GOLD : ChatFormatting.GREEN));
+            }
+        }
+    }
+
+    private static final class ChemicalTankTooltip implements IBlockComponentProvider {
+        @Override public Identifier getUid() { return ReMatterJadePlugin.CHEMICAL_TANK; }
+        @Override public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
+            if (!accessor.getServerData().contains(AuxiliaryDataProviders.CHEMICAL_TANK_KEY)) return;
+            CompoundTag data = accessor.getServerData().getCompoundOrEmpty(AuxiliaryDataProviders.CHEMICAL_TANK_KEY);
+            if (data.getBooleanOr("locked", true)) {
+                tooltip.add(Component.translatable("message.rematter.private_machine").withStyle(ChatFormatting.GRAY));
+                return;
+            }
+            String customName = data.getStringOr("customName", "");
+            if (!customName.isEmpty()) tooltip.add(Component.literal(customName).withStyle(ChatFormatting.AQUA));
+            tooltip.add(Component.translatable("screen.rematter.chemical_tank.mode." + data.getStringOr("mode", "buffer")).withStyle(ChatFormatting.GRAY));
+            String id = data.getStringOr("subId", "");
+            String contentId = data.getStringOr("contentId", "");
+            long amount = data.getLongOr("amount", 0L);
+            long cap = data.getLongOr("capacity", 64_000L);
+            if (!id.isEmpty() && amount > 0L) {
+                Component name = SubstanceLabels.withSymbol(id, SubstanceNames.substance(id, data.getStringOr("subPhase", "liquid"), true));
+                String kindTag = Component.translatable("screen.rematter.chemical_tank.kind.matter").getString();
+                tooltip.add(Component.literal(name.getString() + " [" + kindTag + "] · "
+                                + dev.latrox.rematter.client.Quantities.number(amount) + " / "
+                                + dev.latrox.rematter.client.Quantities.number(cap) + " u")
+                        .withStyle(ChatFormatting.AQUA));
+            } else if ((!contentId.isEmpty() || data.contains("fluid")) && amount > 0L) {
+                String label = contentId;
+                boolean isFluid = contentId.startsWith("fluid:") || data.contains("fluid");
+                if (data.contains("fluid") && accessor.getLevel() != null) {
+                    var decoded = net.neoforged.neoforge.transfer.fluid.FluidResource.CODEC.parse(
+                            accessor.getLevel().registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE),
+                            data.get("fluid")).result();
+                    if (decoded.isPresent() && !decoded.get().isEmpty()) {
+                        label = dev.latrox.rematter.content.ChemicalTankBlockEntity.fluidDisplayName(decoded.get()).getString();
+                    }
+                } else if (isFluid) {
+                    var fid = Identifier.tryParse(contentId.substring(6));
+                    if (fid != null && net.minecraft.core.registries.BuiltInRegistries.FLUID.containsKey(fid)) {
+                        var fluid = net.minecraft.core.registries.BuiltInRegistries.FLUID.getValue(fid);
+                        if (fluid != net.minecraft.world.level.material.Fluids.EMPTY) {
+                            label = net.neoforged.neoforge.transfer.fluid.FluidResource.of(fluid).getHoverName().getString();
+                        }
+                    }
+                } else if (contentId.startsWith("chem:")) {
+                    label = contentId.substring(5);
+                }
+                String kindTag = Component.translatable(isFluid
+                        ? "screen.rematter.chemical_tank.kind.fluid"
+                        : "screen.rematter.chemical_tank.kind.chemical").getString();
+                String unit = isFluid ? " mB" : " u";
+                tooltip.add(Component.literal(label + " [" + kindTag + "] · "
+                                + dev.latrox.rematter.client.Quantities.number(amount) + " / "
+                                + dev.latrox.rematter.client.Quantities.number(cap) + unit)
+                        .withStyle(isFluid ? ChatFormatting.BLUE : ChatFormatting.AQUA));
+            } else {
+                tooltip.add(Component.translatable("screen.rematter.chemical_tank.empty").withStyle(ChatFormatting.GRAY));
+            }
+            if (data.getBooleanOr("voidExcess", false)) {
+                tooltip.add(Component.translatable("screen.rematter.chemical_tank.void_excess.on").withStyle(ChatFormatting.GOLD));
+            }
+            String sideMode = data.getStringOr("sideMode", "");
+            if (!sideMode.isEmpty() && accessor.showDetails()) {
+                tooltip.add(Component.translatable("port.rematter.mode_message",
+                        Component.translatable("port.rematter.mode." + sideMode)).withStyle(ChatFormatting.GRAY));
             }
         }
     }
@@ -493,6 +631,69 @@ final class JadeClient {
                 tooltip.add(Component.translatable("jade.rematter.cable_relay_filter",
                         Component.translatable(wl ? "screen.rematter.cable_relay.filter_whitelist"
                                 : "screen.rematter.cable_relay.filter_blacklist"),
+                        count).withStyle(ChatFormatting.GOLD));
+            }
+        }
+    }
+
+    private static final class TransportPipeTooltip implements IBlockComponentProvider {
+        @Override public Identifier getUid() { return ReMatterJadePlugin.TRANSPORT_PIPE; }
+        @Override public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
+            if (!accessor.getServerData().contains(AuxiliaryDataProviders.TRANSPORT_PIPE_KEY)) return;
+            CompoundTag data = accessor.getServerData().getCompoundOrEmpty(AuxiliaryDataProviders.TRANSPORT_PIPE_KEY);
+            if (data.getBooleanOr("locked", true)) {
+                tooltip.add(Component.translatable("message.rematter.private_machine").withStyle(ChatFormatting.GRAY));
+                return;
+            }
+            String medium = data.getStringOr("medium", "fluid");
+            int rate = data.getIntOr("rate", 1_000);
+            tooltip.add(Component.translatable("jade.rematter.pipe_rate." + medium,
+                    dev.latrox.rematter.client.Quantities.number(rate)).withStyle(ChatFormatting.AQUA));
+            String side = data.getStringOr("side", "");
+            String sideMode = data.getStringOr("sideMode", "auto");
+            if (!side.isEmpty()) {
+                tooltip.add(Component.translatable("port.rematter.pipe_side_mode",
+                        Component.translatable("direction.rematter." + side),
+                        Component.translatable("port.rematter.pipe_mode." + sideMode)).withStyle(ChatFormatting.GRAY));
+            }
+        }
+    }
+
+    private static final class PipeValveTooltip implements IBlockComponentProvider {
+        @Override public Identifier getUid() { return ReMatterJadePlugin.PIPE_VALVE; }
+        @Override public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
+            if (!accessor.getServerData().contains(AuxiliaryDataProviders.PIPE_VALVE_KEY)) return;
+            CompoundTag data = accessor.getServerData().getCompoundOrEmpty(AuxiliaryDataProviders.PIPE_VALVE_KEY);
+            if (data.getBooleanOr("locked", true)) {
+                tooltip.add(Component.translatable("message.rematter.private_machine").withStyle(ChatFormatting.GRAY));
+                return;
+            }
+            String customName = data.getStringOr("customName", "");
+            if (!customName.isEmpty()) tooltip.add(Component.literal(customName).withStyle(ChatFormatting.AQUA));
+            boolean open = data.getBooleanOr("open", true);
+            tooltip.add(Component.translatable(open ? "screen.rematter.pipe_valve.state_open" : "screen.rematter.pipe_valve.state_closed")
+                    .withStyle(open ? ChatFormatting.GREEN : ChatFormatting.GOLD));
+            String direction = data.getStringOr("direction", "bidirectional");
+            if (direction.equals("one_way")) {
+                tooltip.add(Component.translatable("screen.rematter.pipe_valve.flow_endpoints",
+                        Component.translatable("direction.rematter." + data.getStringOr("inSide", "south")),
+                        Component.translatable("direction.rematter." + data.getStringOr("outSide", "north")))
+                        .withStyle(ChatFormatting.GREEN));
+            } else {
+                tooltip.add(Component.translatable("screen.rematter.pipe_valve.direction.bidirectional")
+                        .withStyle(ChatFormatting.AQUA));
+            }
+            int limit = data.getIntOr("rateLimit", 0);
+            if (limit > 0) {
+                tooltip.add(Component.translatable("jade.rematter.pipe_valve_rate",
+                        dev.latrox.rematter.client.Quantities.compact(limit)).withStyle(ChatFormatting.AQUA));
+            }
+            int count = data.getIntOr("filterCount", 0);
+            boolean wl = data.getBooleanOr("whitelist", false);
+            if (count > 0 || wl) {
+                tooltip.add(Component.translatable("jade.rematter.cable_relay_filter",
+                        Component.translatable(wl ? "screen.rematter.pipe_valve.filter_whitelist"
+                                : "screen.rematter.pipe_valve.filter_blacklist"),
                         count).withStyle(ChatFormatting.GOLD));
             }
         }

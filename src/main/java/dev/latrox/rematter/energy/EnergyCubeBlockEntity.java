@@ -27,6 +27,7 @@ import org.jspecify.annotations.Nullable;
 
 /** A server-owned FE buffer with cross-mod Charge and Discharge item bays. */
 public final class EnergyCubeBlockEntity extends BlockEntity implements WorldlyContainer, MenuProvider {
+    private boolean ticking;
     private int bidirectionalPushDepth;
     private final EnergyCubeTier tier;
     private final NonNullList<ItemStack> items;
@@ -64,6 +65,7 @@ public final class EnergyCubeBlockEntity extends BlockEntity implements WorldlyC
     private final DirectInputJournal[] directInputJournals = new DirectInputJournal[Direction.values().length];
     private @Nullable UUID owner;
     private @Nullable CompoundTag unsupportedData;
+    private int lastComparatorSignal = -1;
     private String customName = "";
     private RedstoneMode redstoneMode = RedstoneMode.IGNORED;
     private boolean automationAllowed = true;
@@ -156,10 +158,16 @@ public final class EnergyCubeBlockEntity extends BlockEntity implements WorldlyC
         throw new IllegalArgumentException("Unknown cube face");
     }
 
-    private boolean installed() {
-        if (!(level instanceof ServerLevel server) || !server.getServer().isSameThread() || isRemoved()) return false;
+    private @Nullable BlockState installedCubeState() {
+        if (!(level instanceof ServerLevel server) || !server.getServer().isSameThread() || isRemoved()) return null;
         var chunk = server.getChunkSource().getChunkNow(worldPosition.getX() >> 4, worldPosition.getZ() >> 4);
-        return chunk != null && chunk.getBlockEntity(worldPosition) == this;
+        if (chunk == null || chunk.getBlockEntity(worldPosition) != this) return null;
+        BlockState state = chunk.getBlockState(worldPosition);
+        return state.getBlock() instanceof EnergyCubeBlock ? state : null;
+    }
+
+    private boolean installed() {
+        return installedCubeState() != null;
     }
 
     private boolean live() { return installed() && !locked() && owner != null; }
@@ -347,7 +355,9 @@ public final class EnergyCubeBlockEntity extends BlockEntity implements WorldlyC
     }
 
     public static boolean chargeable(ItemStack stack) {
-        return !stack.isEmpty() && ItemAccess.forStack(stack.copyWithCount(1)).getCapability(Capabilities.Energy.ITEM) != null;
+        return !stack.isEmpty()
+                && EnergyCubeData.allowsNestedChargeItem(stack)
+                && ItemAccess.forStack(stack.copyWithCount(1)).getCapability(Capabilities.Energy.ITEM) != null;
     }
 
     public static boolean dischargeable(ItemStack stack) {
@@ -382,91 +392,181 @@ public final class EnergyCubeBlockEntity extends BlockEntity implements WorldlyC
         }
     }
 
-    public void serverTick() {
-        if (!live()) return;
-        long gameTime = level.getGameTime();
+    public static int[] allocateFairly(int totalAvailable, int[] capacities) {
+        return EnergyCubeBudget.allocateFairly(totalAvailable, capacities);
+    }
 
-        if (redstoneAllows()) {
-            // 1. Drain items in Discharge Slots into the Cube buffer using the shared input allowance.
-            int dischargeCount = tier.dischargingSlots();
-            int dischargeOffset = tier.chargingSlots();
-            if (energy() < tier.capacity() && dischargeCount > 0) {
-                int start = Math.floorMod(gameTime, dischargeCount);
-                var pendingDischarge = new ArrayList<Integer>();
-                for (int i = 0; i < dischargeCount; i++) {
-                    int slot = dischargeOffset + (start + i) % dischargeCount;
-                    if (items.get(slot).isEmpty()) continue;
-                    var source = ItemAccess.forHandlerIndexStrict(itemHandler, slot).getCapability(Capabilities.Energy.ITEM);
-                    if (source != null && source.getAmountAsLong() > 0) pendingDischarge.add(slot);
+    public void serverTick() {
+        if (ticking || !live() || Transaction.getCurrentOpenedTransaction() != null) return;
+        ticking = true;
+        try {
+            long gameTime = level.getGameTime();
+
+            if (redstoneAllows()) {
+                // 1. Drain items in Discharge Slots into the Cube buffer using the shared input allowance.
+                int dischargeCount = tier.dischargingSlots();
+                int dischargeOffset = tier.chargingSlots();
+                if (live() && redstoneAllows() && energy() < tier.capacity() && dischargeCount > 0) {
+                    int start = Math.floorMod(gameTime, dischargeCount);
+                    var pendingDischarge = new ArrayList<Integer>();
+                    for (int i = 0; i < dischargeCount; i++) {
+                        int slot = dischargeOffset + (start + i) % dischargeCount;
+                        if (items.get(slot).isEmpty()) continue;
+                        var source = ItemAccess.forHandlerIndexStrict(itemHandler, slot).getCapability(Capabilities.Energy.ITEM);
+                        if (source != null && source.getAmountAsLong() > 0) pendingDischarge.add(slot);
+                    }
+                    for (int i = 0; i < pendingDischarge.size() && live() && redstoneAllows()
+                            && energy() < tier.capacity() && inputBudget.remaining(gameTime) > 0; i++) {
+                        var source = ItemAccess.forHandlerIndexStrict(itemHandler, pendingDischarge.get(i)).getCapability(Capabilities.Energy.ITEM);
+                        int available = (int) Math.min(tier.capacity() - energy(), (long) inputBudget.remaining(gameTime));
+                        int offer = Math.max(1, available / (pendingDischarge.size() - i));
+                        if (source != null && available > 0) {
+                            try (var tx = Transaction.openRoot()) {
+                                if (EnergyHandlerUtil.move(source, dischargingSink, Math.min(available, offer), tx) > 0) tx.commit();
+                            }
+                        }
+                    }
                 }
-                for (int i = 0; i < pendingDischarge.size() && energy() < tier.capacity() && inputBudget.remaining(gameTime) > 0; i++) {
-                    var source = ItemAccess.forHandlerIndexStrict(itemHandler, pendingDischarge.get(i)).getCapability(Capabilities.Energy.ITEM);
-                    int available = (int) Math.min(tier.capacity() - energy(), (long) inputBudget.remaining(gameTime));
-                    int offer = Math.max(1, available / (pendingDischarge.size() - i));
-                    if (source != null && available > 0) {
-                        try (var tx = Transaction.openRoot()) {
-                            if (EnergyHandlerUtil.move(source, dischargingSink, Math.min(available, offer), tx) > 0) tx.commit();
+
+                // 2. Charge items in Charge Slots FIRST with fair water-filling so internal charging always has strict priority over external push.
+                int count = tier.chargingSlots(), start = Math.floorMod(gameTime, count);
+                if (live() && redstoneAllows() && energy() > 0 && outputBudget.remaining(gameTime) > 0) {
+                    var pending = new ArrayList<Integer>(count);
+                    int totalAvailable = (int) Math.min(energy(), (long) outputBudget.remaining(gameTime));
+                    for (int i = 0; i < count; i++) {
+                        int slot = (start + i) % count;
+                        if (items.get(slot).isEmpty()) continue;
+                        var sink = ItemAccess.forHandlerIndexStrict(itemHandler, slot).getCapability(Capabilities.Energy.ITEM);
+                        if (sink != null && sink.getAmountAsLong() < sink.getCapacityAsLong()) pending.add(slot);
+                    }
+                    if (!pending.isEmpty() && totalAvailable > 0) {
+                        int[] capacities = new int[pending.size()];
+                        ItemStack[] simStacks = new ItemStack[pending.size()];
+                        for (int i = 0; i < pending.size() && live() && redstoneAllows(); i++) {
+                            int slot = pending.get(i);
+                            simStacks[i] = items.get(slot).copy();
+                            var sink = ItemAccess.forHandlerIndexStrict(itemHandler, slot).getCapability(Capabilities.Energy.ITEM);
+                            if (sink == null) continue;
+                            try (var sim = Transaction.openRoot()) {
+                                capacities[i] = EnergyHandlerUtil.move(chargingSource, sink, totalAvailable, sim);
+                            }
+                        }
+                        if (live() && redstoneAllows()) {
+                            int curAvail = (int) Math.min(energy(), (long) outputBudget.remaining(gameTime));
+                            int[] alloc = allocateFairly(curAvail, capacities);
+                            int[] accepted = new int[pending.size()];
+                            boolean[] canRedistribute = new boolean[pending.size()];
+                            ItemStack[] postPass1Stacks = new ItemStack[pending.size()];
+                            boolean anyShortfall = false;
+                            for (int i = 0; i < pending.size() && live() && redstoneAllows()
+                                    && energy() > 0 && outputBudget.remaining(gameTime) > 0; i++) {
+                                if (alloc[i] <= 0) continue;
+                                int slot = pending.get(i);
+                                ItemStack liveBefore = items.get(slot);
+                                boolean unchangedBeforeMove = !liveBefore.isEmpty()
+                                        && ItemStack.isSameItemSameComponents(liveBefore, simStacks[i]);
+                                var sink = ItemAccess.forHandlerIndexStrict(itemHandler, slot).getCapability(Capabilities.Energy.ITEM);
+                                int available = (int) Math.min(energy(), (long) outputBudget.remaining(gameTime));
+                                int offer = Math.min(available, alloc[i]);
+                                if (sink != null && offer > 0) {
+                                    int moved;
+                                    try (var tx = Transaction.openRoot()) {
+                                        moved = EnergyHandlerUtil.move(chargingSource, sink, offer, tx);
+                                        if (moved > 0) tx.commit();
+                                    }
+                                    accepted[i] = moved;
+                                    if (moved < alloc[i]) anyShortfall = true;
+                                    // Only slots whose pre-move stack matched the simulated item (capacities[i] still valid!)
+                                    // and that have remaining simulated capacity (incl. partial packet-aligned accepts like 400 of 600)
+                                    // may receive Pass-2 redistribution up to capacities[i] - accepted[i].
+                                    if (unchangedBeforeMove && moved < capacities[i]) {
+                                        canRedistribute[i] = true;
+                                        postPass1Stacks[i] = items.get(slot).copy();
+                                    }
+                                } else {
+                                    anyShortfall = true;
+                                }
+                            }
+                            // P2-02 / P2-03: if any slot rejected a partial/packet-aligned share or vanished during a commit callback,
+                            // redistribute leftover FE strictly to unchanged non-saturated slots up to their simulated per-tick capacity.
+                            if (anyShortfall && live() && redstoneAllows() && energy() > 0 && outputBudget.remaining(gameTime) > 0) {
+                                for (int i = 0; i < pending.size() && live() && redstoneAllows()
+                                        && energy() > 0 && outputBudget.remaining(gameTime) > 0; i++) {
+                                    if (!canRedistribute[i]) continue;
+                                    int remainingCap = capacities[i] - accepted[i];
+                                    if (remainingCap <= 0) continue;
+                                    int slot = pending.get(i);
+                                    ItemStack liveNow = items.get(slot);
+                                    if (liveNow.isEmpty() || postPass1Stacks[i] == null
+                                            || !ItemStack.isSameItemSameComponents(liveNow, postPass1Stacks[i])) {
+                                        continue;
+                                    }
+                                    var sink = ItemAccess.forHandlerIndexStrict(itemHandler, slot).getCapability(Capabilities.Energy.ITEM);
+                                    int available = (int) Math.min(Math.min(energy(), (long) outputBudget.remaining(gameTime)), remainingCap);
+                                    if (sink != null && available > 0) {
+                                        try (var tx = Transaction.openRoot()) {
+                                            if (EnergyHandlerUtil.move(chargingSource, sink, available, tx) > 0) tx.commit();
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // 3. Push remaining surplus power out to neighbors from the remaining output allowance.
+                if (live() && redstoneAllows() && energy() > 0 && outputBudget.remaining(gameTime) > 0) {
+                    for (var side : Direction.values()) {
+                        if (!live() || !redstoneAllows() || energy() <= 0 || outputBudget.remaining(gameTime) <= 0) break;
+                        var mode = sideMode(side);
+                        if (!mode.allowsOutput()) continue;
+                        if (mode == EnergyCubeSideMode.INPUT_OUTPUT && lastDirectInputTick[side.ordinal()] >= 0
+                                && gameTime - lastDirectInputTick[side.ordinal()] <= 1) continue;
+                        BlockPos target = worldPosition.relative(side);
+                        if (level.getChunkSource().getChunkNow(target.getX() >> 4, target.getZ() >> 4) == null) continue;
+                        if (level.getBlockEntity(target) instanceof EnergyCubeBlockEntity cube
+                                && !MachineAccess.canConnect(level, owner, securityMode, cube.owner, cube.securityMode)) continue;
+                        var sink = level.getCapability(Capabilities.Energy.BLOCK, target, side.getOpposite());
+                        if (sink != null) {
+                            MatterCablePower.energizeIfCable(sink);
+                            if (mode == EnergyCubeSideMode.INPUT_OUTPUT) bidirectionalPushDepth++;
+                            try (var tx = Transaction.openRoot()) {
+                                if (EnergyHandlerUtil.move(chargingSource, sink, tier.transferRate(), tx) > 0) tx.commit();
+                            } finally {
+                                if (mode == EnergyCubeSideMode.INPUT_OUTPUT) bidirectionalPushDepth--;
+                            }
                         }
                     }
                 }
             }
 
-            // 2. Push power out to neighbors first; item charging shares the remaining output allowance.
-            if (energy() > 0) for (var side : Direction.values()) {
-                var mode = sideMode(side);
-                if (!mode.allowsOutput()) continue;
-                if (mode == EnergyCubeSideMode.INPUT_OUTPUT && lastDirectInputTick[side.ordinal()] >= 0
-                        && gameTime - lastDirectInputTick[side.ordinal()] <= 1) continue;
-                BlockPos target = worldPosition.relative(side);
-                if (level.getChunkSource().getChunkNow(target.getX() >> 4, target.getZ() >> 4) == null) continue;
-                if (level.getBlockEntity(target) instanceof EnergyCubeBlockEntity cube
-                        && !MachineAccess.canConnect(level, owner, securityMode, cube.owner, cube.securityMode)) continue;
-                var sink = level.getCapability(Capabilities.Energy.BLOCK, target, side.getOpposite());
-                if (sink != null) {
-                    MatterCablePower.energizeIfCable(sink);
-                    if (mode == EnergyCubeSideMode.INPUT_OUTPUT) bidirectionalPushDepth++;
-                    try (var tx = Transaction.openRoot()) {
-                        if (EnergyHandlerUtil.move(chargingSource, sink, tier.transferRate(), tx) > 0) tx.commit();
-                    } finally {
-                        if (mode == EnergyCubeSideMode.INPUT_OUTPUT) bidirectionalPushDepth--;
-                    }
-                }
+            publishCharge();
+            BlockState flowState = installedCubeState();
+            if (flowState == null || locked()) return;
+            var shownFlow = flow.sample(gameTime, energy());
+            if (flowState.getValue(EnergyCubeBlock.FLOW) != shownFlow) {
+                level.setBlock(worldPosition, flowState.setValue(EnergyCubeBlock.FLOW, shownFlow), 2);
             }
-
-            // 3. Charge items in Charge Slots from the remaining output allowance.
-            int count = tier.chargingSlots(), start = Math.floorMod(gameTime, count);
-            var pending = new ArrayList<Integer>();
-            for (int i = 0; i < count; i++) {
-                int slot = (start + i) % count;
-                if (items.get(slot).isEmpty()) continue;
-                var sink = ItemAccess.forHandlerIndexStrict(itemHandler, slot).getCapability(Capabilities.Energy.ITEM);
-                if (sink != null && sink.getAmountAsLong() < sink.getCapacityAsLong()) pending.add(slot);
-            }
-            for (int i = 0; i < pending.size() && energy() > 0 && outputBudget.remaining(gameTime) > 0; i++) {
-                var sink = ItemAccess.forHandlerIndexStrict(itemHandler, pending.get(i)).getCapability(Capabilities.Energy.ITEM);
-                int available = (int) Math.min(energy(), (long) outputBudget.remaining(gameTime));
-                int offer = Math.max(1, available / (pending.size() - i));
-                if (sink != null && available > 0) {
-                    try (var tx = Transaction.openRoot()) {
-                        if (EnergyHandlerUtil.move(chargingSource, sink, Math.min(available, offer), tx) > 0) tx.commit();
-                    }
-                }
-            }
+        } finally {
+            ticking = false;
         }
-
-        publishCharge();
-        var shownFlow = flow.sample(gameTime, energy());
-        if (getBlockState().getValue(EnergyCubeBlock.FLOW) != shownFlow)
-            level.setBlock(worldPosition, getBlockState().setValue(EnergyCubeBlock.FLOW, shownFlow), 2);
     }
 
     private void publishCharge() {
-        if (!installed()) return;
+        BlockState state = installedCubeState();
+        if (state == null) return;
         long current = energy();
         int charge = locked() || current <= 0L ? 0 : Math.min(8, 1 + (int) ((7L * current) / tier.capacity()));
-        if (getBlockState().getValue(EnergyCubeBlock.CHARGE) != charge)
-            level.setBlock(worldPosition, getBlockState().setValue(EnergyCubeBlock.CHARGE, charge), 2);
-        level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
+        if (state.getValue(EnergyCubeBlock.CHARGE) != charge) {
+            level.setBlock(worldPosition, state.setValue(EnergyCubeBlock.CHARGE, charge), 2);
+        }
+        state = installedCubeState();
+        if (state == null) return;
+        int nextSignal = dev.latrox.rematter.content.MachineComparators.energyCube(this);
+        if (nextSignal != lastComparatorSignal) {
+            lastComparatorSignal = nextSignal;
+            level.updateNeighbourForOutputSignal(worldPosition, state.getBlock());
+        }
     }
 
     @Override public void preRemoveSideEffects(BlockPos pos, BlockState state) {}

@@ -252,7 +252,7 @@ class ShippedChemistryDataTest {
                     if (ChemistryDocuments.disabled(json)||!ChemistryDocuments.modsMet(json,mod->true)) assertTrue(disabledSynthesis.add(item), "Duplicate disabled permission");
                     else permissions.add(new OptionalPermission(dependency, item, ChemistryDocuments.synthesisCategory(json)));
                 }
-                case "crystal_fuel", "material_research" -> ChemistryDocuments.requireSchema(json);
+                case "crystal_fuel", "material_research", "energy_reactor_fuel", "primal_condensation" -> ChemistryDocuments.requireSchema(json);
                 default -> fail("Unexpected shipped chemistry document: " + relative);
             }
         }

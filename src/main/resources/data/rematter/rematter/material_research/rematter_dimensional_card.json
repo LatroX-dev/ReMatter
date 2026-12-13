@@ -10,7 +10,19 @@
       "phase": "solid"
     },
     {
+      "substance": "rematter:cinderium",
+      "phase": "solid"
+    },
+    {
+      "substance": "rematter:clay",
+      "phase": "solid"
+    },
+    {
       "substance": "rematter:copper",
+      "phase": "solid"
+    },
+    {
+      "substance": "rematter:crystalline_silica",
       "phase": "solid"
     },
     {
@@ -22,7 +34,19 @@
       "phase": "solid"
     },
     {
+      "substance": "rematter:gold",
+      "phase": "solid"
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid"
+    },
+    {
       "substance": "rematter:lapis",
+      "phase": "solid"
+    },
+    {
+      "substance": "rematter:netherium",
       "phase": "solid"
     },
     {

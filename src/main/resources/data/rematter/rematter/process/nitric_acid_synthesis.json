@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "type": "reaction",
+  "catalyst": "rematter:platinum_catalyst",
+  "inputs": [
+    {
+      "substance": "rematter:nitric_oxide",
+      "phase": "gas",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:oxygen",
+      "phase": "gas",
+      "amount": 750
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 500
+    }
+  ],
+  "outputs": [
+    {
+      "substance": "rematter:nitric_acid",
+      "phase": "liquid",
+      "amount": 1000
+    }
+  ],
+  "energy": 56000,
+  "ticks": 480
+}

@@ -5,12 +5,19 @@ import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonToken;
 import java.io.StringReader;
 import java.math.BigDecimal;
+import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.CodingErrorAction;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 import dev.latrox.rematter.automation.AutomationPort.*;
 
 /** Versioned, strict JSON. Unknown or malformed payloads stay opaque and must not become an empty queue. */
 public final class OrderLedgerCodec {
     public static final int MAX_LENGTH=1_048_576;
+    /** Java DataOutput.writeUTF limit for NBT StringTag payloads; larger queues serialize losslessly as ByteArrayTag. */
+    public static final int MAX_NBT_STRING_BYTES = 65_535;
+    private static final int MAX_FIT_NODES = 90_000;
     private OrderLedgerCodec() {}
     public record Loaded(Optional<OrderLedger> ledger,String raw) {
         public Loaded {Objects.requireNonNull(ledger);Objects.requireNonNull(raw);}
@@ -19,7 +26,7 @@ public final class OrderLedgerCodec {
     }
     public static Loaded read(String raw) {
         Objects.requireNonNull(raw);
-        if(raw.length()>MAX_LENGTH)return new Loaded(Optional.empty(),raw);
+        if(raw.length()>MAX_LENGTH || raw.getBytes(StandardCharsets.UTF_8).length>MAX_LENGTH)return new Loaded(Optional.empty(),raw);
         try(var reader=new JsonReader(new StringReader(raw))) {
             reader.setStrictness(Strictness.STRICT);
             var value=readValue(reader,0,new int[]{0});
@@ -31,14 +38,46 @@ public final class OrderLedgerCodec {
             return new Loaded(Optional.of(OrderLedger.restore(new OrderLedger.Snapshot(schema,orders))),raw);
         }catch(Exception unknown){return new Loaded(Optional.empty(),raw);}
     }
+    public static Loaded readBytes(byte[] rawBytes) {
+        Objects.requireNonNull(rawBytes);
+        if (rawBytes.length > MAX_LENGTH) return new Loaded(Optional.empty(), "");
+        try {
+            String decoded = StandardCharsets.UTF_8.newDecoder()
+                    .onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT)
+                    .decode(ByteBuffer.wrap(rawBytes)).toString();
+            return read(decoded);
+        } catch (CharacterCodingException invalid) {
+            return new Loaded(Optional.empty(), "");
+        }
+    }
     public static String write(OrderLedger ledger) {
         var snapshot=ledger.snapshot();var root=new JsonObject();root.addProperty("schema",snapshot.schema());
         var rows=new JsonArray();for(var order:snapshot.orders())rows.add(order(order));root.add("orders",rows);
-        String json=root.toString();if(json.length()>MAX_LENGTH)throw new IllegalStateException("Ledger exceeds persistence bound");return json;
+        String json=root.toString();
+        if(json.length()>MAX_LENGTH || json.getBytes(StandardCharsets.UTF_8).length>MAX_LENGTH)throw new IllegalStateException("Ledger exceeds persistence bound");
+        return json;
     }
-    /** Reserve enough encoded space for all future outputs, acknowledgements and quarantine metadata at acceptance. */
+    public static byte[] writeBytes(OrderLedger ledger) {
+        byte[] bytes = write(ledger).getBytes(StandardCharsets.UTF_8);
+        if (bytes.length > MAX_LENGTH) throw new IllegalStateException("Ledger exceeds persistence bound");
+        return bytes;
+    }
+    /** Exact modified UTF-8 byte count written by Java DataOutput.writeUTF / Minecraft StringTag. */
+    public static int modifiedUtf8Length(String value) {
+        int bytes = 0;
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            if (c >= 0x0001 && c <= 0x007F) bytes += 1;
+            else if (c > 0x07FF) bytes += 3;
+            else bytes += 2;
+        }
+        return bytes;
+    }
+    /** Reserve enough encoded space (both UTF-8 bytes and JSON parser nodes) for all future outputs, acknowledgements and quarantine metadata at acceptance. */
     static boolean fits(OrderLedger.Snapshot snapshot) {
-        long length=64;
+        long bytes=64;
+        long nodes=4;
         for(var order:snapshot.orders()) {
             var envelope=order(order);
             envelope.add("inputs",amounts(ResourceAmounts.multiply(order.recipe().inputs(),order.batches())));
@@ -46,9 +85,19 @@ public final class OrderLedgerCodec {
             envelope.addProperty("progress",order.recipe().ticks());
             envelope.addProperty("worker","00000000-0000-0000-0000-000000000000");
             envelope.addProperty("quarantine","\u0000".repeat(256));
-            length+=envelope.toString().length()+2;
-            if(length>MAX_LENGTH)return false;
+            bytes+=envelope.toString().getBytes(StandardCharsets.UTF_8).length+2L;
+            nodes+=countJsonNodes(envelope);
+            if(bytes>MAX_LENGTH || nodes>MAX_FIT_NODES)return false;
         }return true;
+    }
+    private static long countJsonNodes(JsonElement element) {
+        long count = 1L;
+        if (element.isJsonObject()) {
+            for (var entry : element.getAsJsonObject().entrySet()) count += countJsonNodes(entry.getValue());
+        } else if (element.isJsonArray()) {
+            for (var child : element.getAsJsonArray()) count += countJsonNodes(child);
+        }
+        return count;
     }
     public static JsonObject writeRecipe(Recipe recipe) {
         var json=new JsonObject();json.addProperty("id",recipe.id());json.addProperty("revision",recipe.revision());json.addProperty("worker",recipe.workerKind());

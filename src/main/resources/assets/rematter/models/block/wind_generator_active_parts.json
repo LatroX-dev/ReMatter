@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "rematter:block/wind_generator_screen_active",
+    "screen": "rematter:block/wind_generator_screen_active"
+  },
+  "elements": [
+    {
+      "name": "screen",
+      "from": [
+        2.5,
+        4,
+        1
+      ],
+      "to": [
+        13.5,
+        12,
+        1.5
+      ],
+      "shade": false,
+      "light_emission": 15,
+      "neoforge_data": {
+        "ambient_occlusion": false
+      },
+      "faces": {
+        "north": {
+          "texture": "#screen"
+        }
+      }
+    }
+  ]
+}

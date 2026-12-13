@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "item": "rematter:reinforced_portable_energy_cell",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 6750
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 750
+    },
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 4217
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 19582
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 1500
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 1125
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 1875
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 8500
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 12965
+    }
+  ],
+  "decomposition_energy": 373000,
+  "synthesis_energy": 746000,
+  "ticks": 466
+}

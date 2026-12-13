@@ -86,6 +86,8 @@ def guarded(target, row):
         document["required_mod"] = row["required_mod"]
     if "required_item" in row:
         document["required_item"] = row["required_item"]
+    if "required_fluid" in row:
+        document["required_fluid"] = row["required_fluid"]
     return document
 
 
@@ -351,7 +353,18 @@ def atmosphere_guide(sources, check):
         namespace, path = resource_path(source["id"])
         name = names[f"process.{namespace}.{path}"]
         dimensions = ", ".join(dim for dim in source["dimensions"])
-        intake = "Open sky" if source["requires_open_air"] else "Covered or open"
+        if source.get("required_mod"):
+            dimensions += f" ({source['required_mod']})"
+        intake_parts = ["Open sky" if source["requires_open_air"] else "Covered or open"]
+        if source.get("min_y") is not None and source.get("max_y") is not None:
+            intake_parts.append(f"Y {source['min_y']}..{source['max_y']}")
+        elif source.get("min_y") is not None:
+            intake_parts.append(f"Y >= {source['min_y']}")
+        elif source.get("max_y") is not None:
+            intake_parts.append(f"Y <= {source['max_y']}")
+        if source.get("biomes") or source.get("biome_tags"):
+            intake_parts.append("biome-specific")
+        intake = ", ".join(intake_parts)
         outputs = []
         for entry in source["outputs"]:
             namespace, path = resource_path(entry["substance"])

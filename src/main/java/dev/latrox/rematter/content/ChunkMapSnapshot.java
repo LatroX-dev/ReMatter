@@ -53,8 +53,17 @@ public record ChunkMapSnapshot(
 
     public static ChunkMapSnapshot capture(ServerLevel level, BlockPos origin, @Nullable UUID owner,
                                            Set<ChunkPos> coveredByThis, @Nullable Player viewer) {
+        boolean includeOthers = viewer == null || (owner != null && MachineAccess.canManage(owner, viewer));
+        return capture(level, origin, owner, coveredByThis, viewer, includeOthers);
+    }
+
+    public static ChunkMapSnapshot capture(ServerLevel level, BlockPos origin, @Nullable UUID owner,
+                                           Set<ChunkPos> coveredByThis, @Nullable Player viewer,
+                                           boolean includeOtherAnchors) {
         ChunkPos center = ChunkPos.containing(origin);
-        Set<ChunkPos> others = ChunkAnchorManager.ownerChunksInDimension(level.getServer(), owner, level.dimension(), origin);
+        Set<ChunkPos> others = includeOtherAnchors
+                ? ChunkAnchorManager.ownerChunksInDimension(level.getServer(), owner, level.dimension(), origin)
+                : Set.of();
         byte[] flags = new byte[CHUNK_COUNT];
         int[] colors = new int[COLOR_COUNT];
         var mutable = new BlockPos.MutableBlockPos();
@@ -73,13 +82,20 @@ public record ChunkMapSnapshot(
                 if (chunk != null) {
                     flag |= FLAG_LOADED;
                     int minY = level.getMinY();
+                    int maxY = level.getMaxY();
                     for (int sz = 0; sz < SUB; sz++) {
                         int lz = sz * 4 + 1;
                         int wz = (cz << 4) + lz;
                         for (int sx = 0; sx < SUB; sx++) {
                             int lx = sx * 4 + 1;
                             int wx = (cx << 4) + lx;
-                            int topY = Math.max(minY, chunk.getHeight(Heightmap.Types.WORLD_SURFACE, lx, lz) - 1);
+                            // ChunkAccess.getHeight(WORLD_SURFACE) already returns the surface block Y (firstAvailable - 1).
+                            int surfaceY = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, lx, lz);
+                            if (surfaceY < minY) {
+                                colors[baseIdx + sz * SUB + sx] = 0xFF1A1E24;
+                                continue;
+                            }
+                            int topY = Math.min(maxY, surfaceY);
                             mutable.set(wx, topY, wz);
                             MapColor mapColor = chunk.getBlockState(mutable).getMapColor(level, mutable);
                             int rgb = mapColor == MapColor.NONE ? 0x262B33 : mapColor.col;

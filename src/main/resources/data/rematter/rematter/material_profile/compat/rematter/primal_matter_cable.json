@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "item": "rematter:primal_matter_cable",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 109
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 406
+    },
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 347
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 1921
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 23
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 445
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 437
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 898
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 281
+    },
+    {
+      "substance": "rematter:netherium",
+      "phase": "solid",
+      "amount": 93
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1831
+    }
+  ],
+  "decomposition_energy": 10000,
+  "synthesis_energy": 20000,
+  "ticks": 100
+}

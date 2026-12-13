@@ -2,6 +2,7 @@ package dev.latrox.rematter.content;
 
 import dev.latrox.rematter.ReMatter;
 import dev.latrox.rematter.celltransfer.CellTransferStationBlockEntity;
+import dev.latrox.rematter.energy.EnergyCubeBlock;
 import dev.latrox.rematter.energy.EnergyCubeBlockEntity;
 import dev.latrox.rematter.energy.EnergyMatrixCellBlock;
 import dev.latrox.rematter.energy.EnergyMatrixProviderBlock;
@@ -14,6 +15,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import org.jspecify.annotations.Nullable;
@@ -25,6 +27,8 @@ import org.jspecify.annotations.Nullable;
  */
 @EventBusSubscriber(modid = ReMatter.MOD_ID)
 public final class MachineProtection {
+    private static final ThreadLocal<Boolean> CHECKING_BASE_BREAK = ThreadLocal.withInitial(() -> Boolean.FALSE);
+
     private MachineProtection() {}
 
     /** Shared break-permission check covering every owned ReMatter block and claimed industrial shell part. */
@@ -36,13 +40,29 @@ public final class MachineProtection {
             return false;
         }
         if (be instanceof CellTransferStationBlockEntity station && !station.canRemove(player)) return false;
-        if (be instanceof EnergyCubeBlockEntity cube && !cube.canRemove(player)) return false;
+        if (be instanceof EnergyCubeBlockEntity cube) {
+            if (!cube.canRemove(player)) return false;
+            if (state.getBlock() instanceof EnergyCubeBlock cubeBlock && !cubeBlock.canDropLosslessly(cube, level.registryAccess())) {
+                return false;
+            }
+        }
         if (be instanceof WirelessAccessPointBlockEntity ap && !ap.canRemove(player)) return false;
         if (be instanceof MatterLevelEmitterBlockEntity emitter && !emitter.canRemove(player)) return false;
+        if (be instanceof MatterMonitorBlockEntity monitor && !monitor.canRemove(player)) return false;
+        if (state.getBlock() instanceof MatterMonitorBlock && !(be instanceof MatterMonitorBlockEntity)) return false;
+        if (state.getBlock() instanceof ChemicalTankBlock
+                && (!(be instanceof ChemicalTankBlockEntity tank) || !tank.canRemove(player))) return false;
         if (be instanceof MatterCableRelayBlockEntity relay && !relay.canRemove(player)) return false;
+        if (state.getBlock() instanceof PipeValveBlock
+                && (!(be instanceof PipeValveBlockEntity valve) || !valve.canRemove(player))) return false;
+        if (be instanceof TransportPipeBlockEntity pipe && !pipe.canRemove(player)) return false;
         if (be instanceof SpatialAnchorBlockEntity anchor && !anchor.canRemove(player)) return false;
         if (be instanceof EntangledLinkBlockEntity link && !link.canRemove(player)) return false;
         if (be instanceof DimensionalEntangledLinkBlockEntity dlink && !dlink.canRemove(player)) return false;
+        if (state.getBlock() instanceof PassiveGeneratorPartBlock) {
+            var base = PassiveGeneratorPartBlock.baseEntity(level, pos, state);
+            if (base != null && !base.canRemove(player)) return false;
+        }
         if (shellPart(state)
                 && IndustrialStructure.controllersUsing(level, pos).stream().anyMatch(machine -> !machine.canRemove(player))) {
             return false;
@@ -53,14 +73,50 @@ public final class MachineProtection {
     @SubscribeEvent public static void beforeBreak(BreakBlockEvent event) {
         if (!(event.getLevel() instanceof ServerLevel level)) return;
         BlockPos pos = event.getPos();
-        if (!canBreak(level, pos, level.getBlockState(pos), level.getBlockEntity(pos), event.getPlayer())) {
+        BlockState state = level.getBlockState(pos);
+        if (!canBreak(level, pos, state, level.getBlockEntity(pos), event.getPlayer())) {
+            if (level.getBlockEntity(pos) instanceof ChemicalTankBlockEntity tank) tank.explainRemovalBlock(event.getPlayer());
+            else if (level.getBlockEntity(pos) instanceof PipeValveBlockEntity valve) valve.explainRemovalBlock(event.getPlayer());
             event.setCanceled(true);
             event.setNotifyClient(true);
+            return;
+        }
+        // Breaking an upper passive-generator segment tears down its base block too:
+        // authorize the base position through both mayInteract and BreakBlockEvent so external claim/block protections apply.
+        if (!CHECKING_BASE_BREAK.get() && state.getBlock() instanceof PassiveGeneratorPartBlock partBlock) {
+            BlockPos basePos = PassiveGeneratorPartBlock.validBasePos(pos, state);
+            if (basePos != null) {
+                BlockState baseState = level.getBlockState(basePos);
+                if (baseState.getBlock() instanceof MachineBlock mb && mb.kind() == partBlock.baseKind()) {
+                    if (!level.mayInteract(event.getPlayer(), basePos)) {
+                        event.setCanceled(true);
+                        event.setNotifyClient(true);
+                        return;
+                    }
+                    CHECKING_BASE_BREAK.set(true);
+                    try {
+                        var baseEvent = new BreakBlockEvent(level, basePos, baseState, event.getPlayer());
+                        NeoForge.EVENT_BUS.post(baseEvent);
+                        if (baseEvent.isCanceled()) {
+                            event.setCanceled(true);
+                            event.setNotifyClient(true);
+                        }
+                    } finally {
+                        CHECKING_BASE_BREAK.set(false);
+                    }
+                }
+            }
         }
     }
 
     @SubscribeEvent public static void beforeDetonation(ExplosionEvent.Detonate event) {
         if (event.getLevel() instanceof ServerLevel level) event.getAffectedBlocks().removeIf(pos -> withstandsExplosion(level, pos));
+    }
+
+    @SubscribeEvent public static void beforeLivingDestroy(net.neoforged.neoforge.event.entity.living.LivingDestroyBlockEvent event) {
+        if (event.getEntity().level() instanceof ServerLevel level && withstandsExplosion(level, event.getPos())) {
+            event.setCanceled(true);
+        }
     }
 
     static boolean withstandsExplosion(ServerLevel level, BlockPos pos) {
@@ -69,13 +125,28 @@ public final class MachineProtection {
         BlockEntity be = level.getBlockEntity(pos);
         if (be instanceof MachineBlockEntity machine && machine.networkOwner() != null) return true;
         if (be instanceof CellTransferStationBlockEntity station && station.owner() != null) return true;
-        if (be instanceof EnergyCubeBlockEntity cube && cube.owner() != null) return true;
+        if (be instanceof EnergyCubeBlockEntity cube
+                && (cube.owner() != null || cube.locked()
+                || (state.getBlock() instanceof EnergyCubeBlock cubeBlock && !cubeBlock.canDropLosslessly(cube, level.registryAccess())))) {
+            return true;
+        }
         if (be instanceof WirelessAccessPointBlockEntity ap && ap.owner() != null) return true;
         if (be instanceof MatterLevelEmitterBlockEntity emitter && emitter.owner() != null) return true;
+        if (state.getBlock() instanceof MatterMonitorBlock
+                && (!(be instanceof MatterMonitorBlockEntity monitor) || monitor.owner() != null || monitor.locked())) return true;
+        if (state.getBlock() instanceof ChemicalTankBlock
+                && (!(be instanceof ChemicalTankBlockEntity tank) || tank.owner() != null || tank.hasStoredContents())) return true;
         if (be instanceof MatterCableRelayBlockEntity relay && relay.owner() != null) return true;
+        if (state.getBlock() instanceof PipeValveBlock
+                && (!(be instanceof PipeValveBlockEntity valve) || valve.owner() != null || valve.locked())) return true;
+        if (be instanceof TransportPipeBlockEntity pipe && pipe.owner() != null) return true;
         if (be instanceof SpatialAnchorBlockEntity anchor && anchor.owner() != null) return true;
         if (be instanceof EntangledLinkBlockEntity link && link.owner() != null) return true;
         if (be instanceof DimensionalEntangledLinkBlockEntity dlink && dlink.owner() != null) return true;
+        if (state.getBlock() instanceof PassiveGeneratorPartBlock) {
+            var base = PassiveGeneratorPartBlock.baseEntity(level, pos, state);
+            if (base != null && base.networkOwner() != null) return true;
+        }
         return shellPart(state) && !IndustrialStructure.controllersUsing(level, pos).isEmpty();
     }
 

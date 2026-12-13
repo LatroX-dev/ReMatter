@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "QCQ",
+    "PPP"
+  ],
+  "key": {
+    "P": "rematter:resonant_fluid_pipe",
+    "Q": "rematter:resonant_circuit",
+    "C": "rematter:primal_crystal"
+  },
+  "result": {
+    "id": "rematter:primal_fluid_pipe",
+    "count": 8
+  }
+}

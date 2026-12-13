@@ -7,6 +7,7 @@ navigation:
 item_ids:
   - rematter:analyzer
   - rematter:spectrometer_lens
+  - rematter:research_disk
 ---
 # Learn a material, keep the sample
 
@@ -41,7 +42,17 @@ The machine checks its real owner's effective personal/team knowledge. Leaving a
 
 ## Field spectrometry
 
-Craft an early **Spectrometer Lens** with an Ice Matrix Crystal, Glass Pane, Structural Bars and a Control Circuit. Carry it in either hand, or wear it in a **Curios** `head`, `charm`, or `curio` slot (right-click in air to equip), to project a live **Field Spectrometer** HUD over targeted blocks, source fluids, Primal Ore veins, and harvestable ambient gases. While an active lens is worn in Curios or carried in your inventory, hold **Shift** on any supported item to view its complete substance badges and exact quantities even before researching it. Bind **Controls → ReMatter → Toggle Spectrometer Lens** to switch the HUD and tooltips on or off at any time. Synthesizing materials still requires researching them in the Analyzer or Decomposer.
+Craft an early **Spectrometer Lens** with an Ice Matrix Crystal, Glass Pane, Structural Bars and a Control Circuit. Carry it in either hand, or wear it in a **Curios** `head`, `charm`, or `curio` slot (right-click in air to equip), to project a live **Field Spectrometer** HUD over targeted blocks, source fluids, Primal Ore veins, harvestable ambient gases, and **Deep-Core Extractor** site surveys. While an active lens is worn in Curios or carried in your inventory, hold **Shift** on any supported item to view its complete substance badges and exact quantities even before researching it. Bind **Controls → ReMatter → Toggle Spectrometer Lens** to switch the HUD and tooltips on or off at any time. Synthesizing materials still requires researching them in the Analyzer or Decomposer.
+
+<RecipeFor id="rematter:spectrometer_lens" />
+
+## Matter Atlas and Research Data Disk
+
+Open the interactive **Matter Atlas** from the **Matter Terminal** rail, the **Analyzer → Research** header, or the optional **Open Matter Atlas** keybind to browse the Periodic Table of real elements, Exotic Elements, Compounds, and Mixtures. Select any entry to inspect its research completion state, live network stock, clickable upstream/downstream process graph, and jump straight into **Details** or the **Synthesis Route Finder**.
+
+To share learned material families across co-op players or migrate labs without re-analyzing every material, craft a **Research Data Disk**: **Sneak + Right-Click** in the air to archive your known non-starting families onto the disk, then let another player **Right-Click** to import those families. Disks carry pure information only — never matter or Primal Matter.
+
+<RecipeFor id="rematter:research_disk" />
 
 <RecipeFor id="rematter:spectrometer_lens" />
 

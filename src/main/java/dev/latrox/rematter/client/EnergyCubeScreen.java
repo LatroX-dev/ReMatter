@@ -17,9 +17,13 @@ import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import org.anti_ad.mc.ipn.api.IPNIgnore;
+import org.anti_ad.mc.ipn.api.IPNPlayerSideOnly;
 import org.jspecify.annotations.Nullable;
 
 /** Storage readout, Charge (+) / Discharge (-) bays, and unified Settings tab with General, Sides & Access sub-tabs. */
+@IPNIgnore
+@IPNPlayerSideOnly
 public final class EnergyCubeScreen extends AbstractContainerScreen<EnergyCubeMenu> {
     private enum Tab { STORAGE, SETTINGS }
     private enum SettingsSection { GENERAL, SIDES, ACCESS }

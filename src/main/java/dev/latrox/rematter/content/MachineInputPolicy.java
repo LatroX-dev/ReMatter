@@ -31,7 +31,7 @@ public final class MachineInputPolicy {
     }
 
     public static boolean acceptsEfficiency(MachineKind kind, ItemStack stack) {
-        return MachineEnergyPolicy.supportsUpgrades(kind) && stack.is(ModContent.EFFICIENCY_UPGRADE.get());
+        return MachineEnergyPolicy.supportsEfficiencyUpgrade(kind) && stack.is(ModContent.EFFICIENCY_UPGRADE.get());
     }
 
     public static boolean acceptsAnchor(MachineKind kind) {

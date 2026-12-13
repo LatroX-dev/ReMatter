@@ -41,7 +41,8 @@ public final class BuiltinChemistry {
         element(builder, ALUMINUM, "Al", 1);
         element(builder, CALCIUM, "Ca", 1);
         element(builder, HYDROGEN, "H₂", 2);
-        element(builder, OXYGEN, "O₂", 2);
+        substance(builder, OXYGEN.id(), "O₂", SubstanceKind.ELEMENT,
+                Map.of(OXYGEN.id(), 2L), Set.of(Phase.GAS, Phase.LIQUID));
 
         substance(builder, WATER.id(), "H₂O", SubstanceKind.COMPOUND,
                 Map.of(HYDROGEN.id(), 2L, OXYGEN.id(), 1L), Set.of(Phase.SOLID, Phase.LIQUID, Phase.GAS));

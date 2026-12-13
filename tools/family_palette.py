@@ -77,10 +77,14 @@ ACTIVITY_OFF = rgb('#275c63')
 STANDBY = .45
 
 # Cable tiers differ by stripe colour and by stripe width in texels.
+# Unified Mekanism-aligned tier palette (framed in dark graphite):
+# Basic Mint-Green (#3ef090), Reinforced Coral-Red (#e8644d), Resonant Cyan-Blue (#2adbe1);
+# Primal uses the animated 5-stop PRIMAL_RING_CYCLE.
 CABLE_TIERS = {
-    'matter_cable': {'stripe': RGB['copper'], 'width': 2, 'dashed': False},
-    'reinforced_matter_cable': {'stripe': rgb('#54bfac'), 'width': 4, 'dashed': False},
-    'resonant_matter_cable': {'stripe': rgb('#be8fbb'), 'width': 4, 'dashed': True},
+    'matter_cable': {'stripe': rgb('#3ef090'), 'width': 2, 'dashed': False},
+    'reinforced_matter_cable': {'stripe': rgb('#e8644d'), 'width': 4, 'dashed': False},
+    'resonant_matter_cable': {'stripe': rgb('#2adbe1'), 'width': 4, 'dashed': True},
+    'primal_matter_cable': {'stripe': PRIMAL_BODY, 'width': 4, 'dashed': True, 'primal': True},
 }
 
 # An Energy Cube is built with this cable and inherits only its tier band, never its recipe-crystal identity.
@@ -88,7 +92,7 @@ ENERGY_CABLE_TIERS = {
     'energy_cube': 'matter_cable',
     'reinforced_energy_cube': 'reinforced_matter_cable',
     'resonant_energy_cube': 'resonant_matter_cable',
-    'primal_energy_cube': 'resonant_matter_cable',
+    'primal_energy_cube': 'primal_matter_cable',
 }
 
 

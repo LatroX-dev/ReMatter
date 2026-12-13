@@ -1,0 +1,19 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "rematter:block/photovoltaic_generator"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "rematter:block/photovoltaic_generator_active_parts"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "rematter:block/port_plain_bottom_automatic"
+      }
+    ]
+  }
+}

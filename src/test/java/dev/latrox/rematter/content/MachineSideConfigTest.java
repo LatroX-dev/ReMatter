@@ -33,13 +33,16 @@ class MachineSideConfigTest {
     @Test void forwardAndBackwardVisitTheSameSupportedRolesInOppositeOrder() {
         for (var kind : MachineKind.values()) {
             if (!MachinePortMode.configurable(kind)) continue;
+            Side open = java.util.Arrays.stream(Side.values())
+                    .filter(side -> MachinePortMode.configurable(kind, side))
+                    .findFirst().orElseThrow(() -> new AssertionError("No configurable side for " + kind));
             var sides = new MachineSideConfig();
             var forward = new java.util.ArrayList<MachinePortMode>();
-            do { forward.add(sides.mode(kind, Side.BACK)); sides.cycle(kind, Side.BACK, true); }
-            while (sides.mode(kind, Side.BACK) != MachinePortMode.AUTOMATIC);
+            do { forward.add(sides.mode(kind, open)); sides.cycle(kind, open, true); }
+            while (sides.mode(kind, open) != MachinePortMode.AUTOMATIC);
             var backward = new java.util.ArrayList<MachinePortMode>();
-            do { backward.add(sides.mode(kind, Side.BACK)); sides.cycle(kind, Side.BACK, false); }
-            while (sides.mode(kind, Side.BACK) != MachinePortMode.AUTOMATIC);
+            do { backward.add(sides.mode(kind, open)); sides.cycle(kind, open, false); }
+            while (sides.mode(kind, open) != MachinePortMode.AUTOMATIC);
             assertEquals(EnumSet.copyOf(forward), EnumSet.copyOf(backward), kind.id());
             assertEquals(forward.get(1), backward.get(backward.size() - 1), kind.id());
             assertTrue(forward.contains(MachinePortMode.DISABLED) && forward.contains(MachinePortMode.MATTER), kind.id());

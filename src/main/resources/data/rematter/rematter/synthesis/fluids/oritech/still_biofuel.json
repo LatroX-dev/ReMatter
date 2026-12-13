@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "oritech",
+  "required_fluid": "oritech:still_biofuel",
+  "item": "oritech:still_biofuel",
+  "disabled": true
+}

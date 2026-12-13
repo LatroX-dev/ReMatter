@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DAD",
+    "RFR",
+    "CEC"
+  ],
+  "key": {
+    "D": "rematter:display_panel",
+    "A": "rematter:amber_matrix_crystal",
+    "R": "rematter:rhevon_ingot",
+    "F": "rematter:machine_frame",
+    "C": "rematter:control_circuit",
+    "E": "rematter:ember_matrix_crystal"
+  },
+  "result": {
+    "id": "rematter:photovoltaic_generator",
+    "count": 1
+  }
+}

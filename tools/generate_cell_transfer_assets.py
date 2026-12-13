@@ -30,7 +30,7 @@ KEYS = {
     'M': 'rematter:mint_matrix_crystal',
     'C': 'rematter:control_circuit',
     'F': 'rematter:machine_frame',
-    'B': 'rematter:cell_housing',
+    'B': 'rematter:cell_rack',
 }
 
 # Viewer-left (north face: +x -> u=2..14) is Bay 0 (Source); viewer-right (-x -> u=18..30) is Bay 1 (Target).

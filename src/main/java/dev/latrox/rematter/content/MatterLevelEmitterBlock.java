@@ -87,10 +87,12 @@ public final class MatterLevelEmitterBlock extends Block implements EntityBlock 
         super.affectNeighborsAfterRemoval(state, level, pos, moved);
         notifySignalTarget(level, pos, state.getValue(FACING));
         MatterCableBlock.refreshLoadedAround(level, pos);
+        TransportPipeBlock.refreshAround(level, pos);
     }
 
     @Override protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         MatterCableBlock.refreshLoadedAround(level, pos);
+        TransportPipeBlock.refreshAround(level, pos);
     }
 
     @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
@@ -107,6 +109,11 @@ public final class MatterLevelEmitterBlock extends Block implements EntityBlock 
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof MatterLevelEmitterBlockEntity emitter) {
             emitter.placedBy(placer, stack);
         }
+    }
+
+    @Override public ItemStack getCloneItemStack(net.minecraft.world.level.LevelReader level, BlockPos pos, BlockState state,
+                                                 boolean includeData, Player player) {
+        return includeData ? ItemStack.EMPTY : new ItemStack(this);
     }
 
     @Override protected java.util.List<ItemStack> getDrops(BlockState state, net.minecraft.world.level.storage.loot.LootParams.Builder builder) {

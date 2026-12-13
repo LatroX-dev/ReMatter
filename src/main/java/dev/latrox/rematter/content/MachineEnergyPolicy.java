@@ -29,12 +29,19 @@ public final class MachineEnergyPolicy {
         return kind.processes() && kind != MachineKind.PRIMAL_CONVERTER && !PreparationTier.manual(kind);
     }
 
+    /** Whether this machine accepts Efficiency Upgrades (all upgradable processors plus Resonance Generator). */
+    public static boolean supportsEfficiencyUpgrade(MachineKind kind) {
+        return supportsUpgrades(kind) || kind == MachineKind.RESONANCE_GENERATOR;
+    }
+
     /** Base internal FE capacity of a machine before Efficiency Upgrades. */
     public static int baseEnergyCapacity(MachineKind kind) {
         return switch (kind) {
             case DRIVE, TERMINAL, NETWORK_INTERFACE, HAND_PREPARATOR, ENERGY_MATRIX, ENERGY_REACTOR -> 0;
             case CRYSTAL_GENERATOR -> MatterLimits.GENERATOR_ENERGY;
             case INDUSTRIAL_CRYSTAL_GENERATOR -> MatterLimits.INDUSTRIAL_GENERATOR_ENERGY;
+            case THERMAL_GRADIENT_GENERATOR, PHOTOVOLTAIC_GENERATOR, WIND_GENERATOR -> MatterLimits.PASSIVE_TIER1_ENERGY;
+            case RESONANCE_GENERATOR -> MatterLimits.PASSIVE_TIER2_ENERGY;
             case PRIMAL_CONVERTER -> MatterLimits.CONVERTER_ENERGY;
             case TRANSMUTATION_REACTOR -> MatterLimits.TRANSMUTATION_REACTOR_ENERGY;
             case PRIMAL_REACTOR -> MatterLimits.PRIMAL_REACTOR_ENERGY;
@@ -47,7 +54,7 @@ public final class MachineEnergyPolicy {
     /** Effective internal FE buffer capacity after Efficiency Upgrades. */
     public static int energyCapacity(MachineKind kind, int efficiencyUpgrades) {
         int base = baseEnergyCapacity(kind);
-        if (base == 0 || !supportsUpgrades(kind)) return base;
+        if (base == 0 || !supportsEfficiencyUpgrade(kind)) return base;
         return base * bufferMultiplier(efficiencyUpgrades);
     }
 

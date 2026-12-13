@@ -38,7 +38,7 @@ public record ProcessRecipe(
         if (!catalyst.isEmpty()) SubstanceId.parse(catalyst);
         inputs = MatterAmounts.copy(inputs);
         outputs = MatterAmounts.copy(outputs);
-        if(minField<0||minField>98||minField==0&&(requiresKnownOutputs||product!=null||!catalyst.isEmpty())
+        if(minField<0||minField>98||minField==0&&(requiresKnownOutputs||product!=null)
                 ||minField>0&&(product==null||outputs.keySet().stream().noneMatch(key->key.id().equals(product))))
             throw new IllegalArgumentException("Invalid industrial process capabilities or product");
         if (inputs.isEmpty() || outputs.isEmpty() || energy <= 0 || ticks <= 0) {

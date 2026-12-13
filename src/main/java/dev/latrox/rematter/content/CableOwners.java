@@ -146,12 +146,14 @@ public final class CableOwners {
         BlockPos neighborPos=pos.relative(side);
         boolean neighborIsCable=level.getChunkSource().getChunkNow(neighborPos.getX()>>4,neighborPos.getZ()>>4)!=null
                 &&level.getBlockState(neighborPos).getBlock() instanceof MatterCableBlock;
-        boolean neighborBlocked=neighborIsCable&&isSideBlocked(level,neighborPos,side.getOpposite());
+        boolean canTouchNeighbor=neighborIsCable&&(actor==null
+                ||(canRemove(level,neighborPos,actor)&&level.mayInteract(actor,neighborPos)));
+        boolean neighborBlocked=canTouchNeighbor&&isSideBlocked(level,neighborPos,side.getOpposite());
         boolean selfBlocked=(blockedSides(level,pos)&bit)!=0;
         boolean nowBlocked=!(selfBlocked||neighborBlocked);
         int nextSelf=nowBlocked?(blockedSides(level,pos)|bit):(blockedSides(level,pos)&~bit);
         setBlockedMask(level,pos,nextSelf);
-        if(neighborIsCable&&(actor==null||canRemove(level,neighborPos,actor))) {
+        if(canTouchNeighbor) {
             int oppBit=1<<side.getOpposite().get3DDataValue();
             int nextOpp=nowBlocked?(blockedSides(level,neighborPos)|oppBit):(blockedSides(level,neighborPos)&~oppBit);
             setBlockedMask(level,neighborPos,nextOpp);

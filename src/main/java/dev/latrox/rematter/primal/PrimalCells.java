@@ -44,6 +44,20 @@ public final class PrimalCells {
                     && resolved.amount() <= cell.capacity() && resolved.authorityRevision() >= value.authorityRevision()));
         } catch (RuntimeException invalid) { return Optional.empty(); }
     }
+    /**
+     * Strictly verifies that a Primal Cell stack is empty, readable, fully reconciled with the authority
+     * (all raw receipts confirmed and settled to 0 u with no unsettled authority credits), and carries no foreign components.
+     */
+    public static boolean isEmptySettledCraftInput(ItemStack stack) {
+        if (!(stack.getItem() instanceof PrimalCellItem cell) || stack.getCount() != 1) return false;
+        for (var entry : stack.getComponentsPatch().entrySet()) {
+            if (entry.getKey() != PrimalCellData.TYPE.get()) return false;
+        }
+        var raw = stack.get(PrimalCellData.TYPE.get());
+        if (raw != null && raw.open(cell.capacity()).isEmpty()) return false;
+        var resolved = state(stack).orElse(null);
+        return resolved != null && resolved.amount() == 0L && resolved.receipts().isEmpty();
+    }
     public static long sourceUnits(String itemId) {
         return switch (itemId) {
             case "rematter:primal_shard", "rematter:deepslate_primal_ore", "rematter:nether_primal_ore", "rematter:end_primal_ore" -> SHARD_UNITS;

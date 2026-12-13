@@ -1,0 +1,47 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "rematter:block/pressurized_tank_nozzle_side",
+    "socket": "rematter:block/pressurized_tank_socket_fluid_input",
+    "nozzle": "rematter:block/pressurized_tank_nozzle_side"
+  },
+  "elements": [
+    {
+      "name": "socket_east",
+      "from": [
+        14.5,
+        5,
+        5
+      ],
+      "to": [
+        16,
+        11,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#nozzle"
+        },
+        "south": {
+          "texture": "#nozzle"
+        },
+        "east": {
+          "texture": "#socket",
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ],
+          "cullface": "east"
+        },
+        "up": {
+          "texture": "#nozzle"
+        },
+        "down": {
+          "texture": "#nozzle"
+        }
+      }
+    }
+  ]
+}

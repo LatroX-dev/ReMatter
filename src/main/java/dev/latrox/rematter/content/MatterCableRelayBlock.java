@@ -193,6 +193,11 @@ public final class MatterCableRelayBlock extends Block implements EntityBlock {
         }
     }
 
+    @Override public ItemStack getCloneItemStack(net.minecraft.world.level.LevelReader level, BlockPos pos, BlockState state,
+                                                 boolean includeData, Player player) {
+        return includeData ? ItemStack.EMPTY : new ItemStack(this);
+    }
+
     @Override protected java.util.List<ItemStack> getDrops(BlockState state, net.minecraft.world.level.storage.loot.LootParams.Builder builder) {
         var main = new ItemStack(this);
         if (builder.getOptionalParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_ENTITY) instanceof MatterCableRelayBlockEntity relay) {

@@ -2,15 +2,14 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "COC",
+    "CQC",
     "NHN",
-    "CDC"
+    "CQC"
   ],
   "key": {
     "H": "rematter:cell_housing",
     "C": "rematter:primal_crystal",
-    "O": "rematter:optical_circuit",
-    "D": "rematter:diamond_lattice",
+    "Q": "rematter:resonant_circuit",
     "N": "rematter:netherite_sheath"
   },
   "result": {

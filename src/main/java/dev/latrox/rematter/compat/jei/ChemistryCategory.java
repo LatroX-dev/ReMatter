@@ -96,6 +96,7 @@ final class ChemistryCategory implements IRecipeCategory<ChemistryViewer.Entry> 
         } else if (inside(mouseX,mouseY,160,119)) {
             recipe.notes().forEach(tooltip::add);
             if (!recipe.researchTargets().isEmpty()) tooltip.add(dev.latrox.rematter.client.ResearchDisplay.note(recipe.researchTargets()));
+            recipe.requiredKnownProduct().ifPresent(product -> tooltip.add(dev.latrox.rematter.client.ResearchDisplay.productNote(product)));
         }
     }
     private static void side(ITooltipBuilder tooltip,Optional<ChemistryViewer.Resource> resource,List<ChemistryViewer.Matter> matter,String role) {

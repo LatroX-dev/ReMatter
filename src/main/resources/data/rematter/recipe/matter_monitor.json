@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " D ",
+    "CMC",
+    "AFA"
+  ],
+  "key": {
+    "D": "rematter:display_panel",
+    "C": "rematter:control_circuit",
+    "M": "rematter:mint_matrix_crystal",
+    "A": "rematter:matter_cable",
+    "F": "rematter:machine_frame"
+  },
+  "result": {
+    "id": "rematter:matter_monitor",
+    "count": 2
+  }
+}

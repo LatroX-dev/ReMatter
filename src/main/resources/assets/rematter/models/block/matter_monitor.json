@@ -1,0 +1,28 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "rematter:block/matter_monitor_side",
+    "port": "rematter:block/casing_port"
+  },
+  "elements": [
+    {
+      "name": "housing",
+      "from": [
+        2,
+        3,
+        12.5
+      ],
+      "to": [
+        14,
+        13,
+        16
+      ],
+      "faces": {
+        "south": {
+          "texture": "#port",
+          "cullface": "south"
+        }
+      }
+    }
+  ]
+}

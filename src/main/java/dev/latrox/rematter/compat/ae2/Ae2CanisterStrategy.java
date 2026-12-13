@@ -4,9 +4,9 @@ import appeng.api.behaviors.ContainerItemStrategy;
 import appeng.api.config.Actionable;
 import appeng.api.stacks.GenericStack;
 import dev.latrox.rematter.ReMatter;
-import dev.latrox.rematter.content.ModContent;
 import dev.latrox.rematter.content.ModSounds;
 import dev.latrox.rematter.content.PressurizedCanisterData;
+import dev.latrox.rematter.content.PressurizedCanisterItem;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.minecraft.world.entity.player.Player;
@@ -26,7 +26,7 @@ public final class Ae2CanisterStrategy implements ContainerItemStrategy<MatterKe
 
     @Override
     public @Nullable GenericStack getContainedStack(ItemStack stack) {
-        if (!stack.is(ModContent.PRESSURIZED_CANISTER.get()) || stack.getCount() != 1) return null;
+        if (!(stack.getItem() instanceof PressurizedCanisterItem) || stack.getCount() != 1) return null;
         if (!(PressurizedCanisterData.read(stack) instanceof PressurizedCanisterData.State.Matter matter)) return null;
         if (!PressurizedCanisterData.validMatter(matter.key()) || !ReMatter.chemistry().isKnown(matter.key())) return null;
         return new GenericStack(MatterKey.of(matter.key()), matter.amount());
@@ -35,7 +35,7 @@ public final class Ae2CanisterStrategy implements ContainerItemStrategy<MatterKe
     @Override
     public @Nullable Context findCarriedContext(Player player, AbstractContainerMenu menu) {
         ItemStack carried = menu.getCarried();
-        if (!carried.is(ModContent.PRESSURIZED_CANISTER.get()) || carried.getCount() != 1) return null;
+        if (!(carried.getItem() instanceof PressurizedCanisterItem) || carried.getCount() != 1) return null;
         return new Context(menu::getCarried, menu::setCarried);
     }
 
@@ -44,7 +44,7 @@ public final class Ae2CanisterStrategy implements ContainerItemStrategy<MatterKe
         var inventory = player.getInventory();
         if (slot < 0 || slot >= inventory.getContainerSize()) return null;
         ItemStack stack = inventory.getItem(slot);
-        if (!stack.is(ModContent.PRESSURIZED_CANISTER.get()) || stack.getCount() != 1) return null;
+        if (!(stack.getItem() instanceof PressurizedCanisterItem) || stack.getCount() != 1) return null;
         return new Context(() -> inventory.getItem(slot), updated -> inventory.setItem(slot, updated));
     }
 
@@ -60,7 +60,7 @@ public final class Ae2CanisterStrategy implements ContainerItemStrategy<MatterKe
             return 0;
         }
         ItemStack current = context.get();
-        if (!current.is(ModContent.PRESSURIZED_CANISTER.get()) || current.getCount() != 1) return 0;
+        if (!(current.getItem() instanceof PressurizedCanisterItem) || current.getCount() != 1) return 0;
         if (!(PressurizedCanisterData.read(current) instanceof PressurizedCanisterData.State.Matter matter)
                 || !matter.key().equals(what.substance())) {
             return 0;
@@ -82,7 +82,7 @@ public final class Ae2CanisterStrategy implements ContainerItemStrategy<MatterKe
             return 0;
         }
         ItemStack current = context.get();
-        if (!current.is(ModContent.PRESSURIZED_CANISTER.get()) || current.getCount() != 1) return 0;
+        if (!(current.getItem() instanceof PressurizedCanisterItem canister) || current.getCount() != 1) return 0;
         int existing;
         switch (PressurizedCanisterData.read(current)) {
             case PressurizedCanisterData.State.Empty ignored -> existing = 0;
@@ -94,7 +94,7 @@ public final class Ae2CanisterStrategy implements ContainerItemStrategy<MatterKe
                 return 0;
             }
         }
-        int room = PressurizedCanisterData.CAPACITY - existing;
+        int room = canister.capacity() - existing;
         int accepted = (int) Math.min(amount, room);
         if (accepted <= 0) return 0;
         if (mode == Actionable.MODULATE) {

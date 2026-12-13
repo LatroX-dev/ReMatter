@@ -17,9 +17,13 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import org.anti_ad.mc.ipn.api.IPNIgnore;
+import org.anti_ad.mc.ipn.api.IPNPlayerSideOnly;
 import org.jspecify.annotations.Nullable;
 
 /** Menu for Dimensional Entangled Link (peer dimension/coords, live state, Anchor Upgrade slot, ports, custom name, security). */
+@IPNIgnore
+@IPNPlayerSideOnly
 public final class DimensionalEntangledLinkMenu extends AbstractContainerMenu {
     public static final int CYCLE_SECURITY = 1;
     public static final int CYCLE_SECURITY_BACK = 2;
@@ -171,11 +175,17 @@ public final class DimensionalEntangledLinkMenu extends AbstractContainerMenu {
         return true;
     }
 
+    private long lastMapSyncTick = Long.MIN_VALUE;
+
     public void sendChunkMap(ServerPlayer sp) {
-        if (link == null || !(link.getLevel() instanceof ServerLevel server)) return;
+        if (link == null || sp.isSpectator() || sp.containerMenu != this || !stillValid(sp)
+                || !link.canAccess(sp) || !(link.getLevel() instanceof ServerLevel server)) return;
+        long now = server.getGameTime();
+        if (lastMapSyncTick != Long.MIN_VALUE && now - lastMapSyncTick < 5L) return;
+        lastMapSyncTick = now;
         var map = dev.latrox.rematter.content.ChunkMapSnapshot.capture(
                 server, link.getBlockPos(), link.owner(),
-                dev.latrox.rematter.content.ChunkAnchorManager.square(link.getBlockPos(), 0), sp);
+                dev.latrox.rematter.content.ChunkAnchorManager.square(link.getBlockPos(), 0), sp, link.canManageSecurity(sp));
         net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(sp,
                 new dev.latrox.rematter.network.ChunkMapPayload.Sync(containerId, map));
     }

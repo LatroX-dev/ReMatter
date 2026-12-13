@@ -1,0 +1,27 @@
+{
+  "display": {
+    "title": {
+      "translate": "advancement.rematter.transmutation.title"
+    },
+    "description": {
+      "translate": "advancement.rematter.transmutation.description"
+    },
+    "icon": {
+      "id": "rematter:transmutation_reactor_controller"
+    },
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ],
+  "parent": "rematter:progression/industrial_scale"
+}

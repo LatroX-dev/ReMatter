@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RIR",
+    "SVS",
+    "RIR"
+  ],
+  "key": {
+    "R": "rematter:rhevon_ingot",
+    "I": "minecraft:iron_ingot",
+    "S": "rematter:structural_bars",
+    "V": "rematter:violet_matrix_crystal"
+  },
+  "result": {
+    "id": "rematter:nickel_catalyst",
+    "count": 1
+  }
+}

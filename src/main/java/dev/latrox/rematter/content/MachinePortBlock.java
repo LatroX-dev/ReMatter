@@ -44,7 +44,10 @@ public final class MachinePortBlock extends Block implements EntityBlock {
     @Override protected BlockState mirror(BlockState state,Mirror mirror) { return state.setValue(FACING,mirror.mirror(state.getValue(FACING))); }
     @Override protected MapCodec<? extends Block> codec() { return CODEC; }
     @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new MachinePortBlockEntity(pos, state); }
-    @Override protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) { MatterCableBlock.refreshLoadedAround(level, pos); }
+    @Override protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        MatterCableBlock.refreshLoadedAround(level, pos);
+        TransportPipeBlock.refreshAround(level, pos);
+    }
     @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         if (level.isClientSide() || type != ModContent.MACHINE_PORT_ENTITY.get()) return null;
         return (world, pos, blockState, entity) -> ((MachinePortBlockEntity) entity).serverTick();
@@ -54,11 +57,18 @@ public final class MachinePortBlock extends Block implements EntityBlock {
         if (level.isClientSide()) {
             InteractionResult canisterResult = PressurizedCanisterItem.interactWithMachine(stack, level, pos, player, hand, null);
             if (canisterResult != InteractionResult.TRY_WITH_EMPTY_HAND) return canisterResult;
+            if (player.isShiftKeyDown() && stack.getItem() instanceof PressurizedCanisterItem && stack.getCount() == 1) {
+                return InteractionResult.SUCCESS;
+            }
             return MachineBlock.tryMekanismItem(stack, level, pos, player, hand, null);
+        }
+        if (!level.isClientSide() && !level.mayInteract(player, pos)) {
+            return InteractionResult.CONSUME;
         }
         if (level.getBlockEntity(pos) instanceof MachinePortBlockEntity port) {
             var controller = port.controller(hit.getDirection());
-            if (controller != null) {
+            if (controller != null && controller.getLevel() instanceof ServerLevel ctrlLevel
+                    && ctrlLevel.mayInteract(player, controller.getBlockPos())) {
                 InteractionResult canisterResult = PressurizedCanisterItem.interactWithMachine(stack, level, pos, player, hand, controller);
                 if (canisterResult != InteractionResult.TRY_WITH_EMPTY_HAND) return canisterResult;
                 InteractionResult mekResult = MachineBlock.tryMekanismItem(stack, level, pos, player, hand, controller);
@@ -69,10 +79,13 @@ public final class MachinePortBlock extends Block implements EntityBlock {
                 }
             }
         }
+        if (player.isShiftKeyDown() && stack.getItem() instanceof PressurizedCanisterItem && stack.getCount() == 1) {
+            return InteractionResult.SUCCESS;
+        }
         return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
     @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof MachinePortBlockEntity port) {
+        if (!level.isClientSide() && level.mayInteract(player, pos) && level.getBlockEntity(pos) instanceof MachinePortBlockEntity port) {
             Direction clickSide = hit.getDirection();
             var resolved = port.controller(clickSide);
             if (resolved == null) {
@@ -80,7 +93,10 @@ public final class MachinePortBlock extends Block implements EntityBlock {
                 clickSide = port.outward();
             }
             final var controller = resolved;
-            if (controller != null && clickSide != null && controller.interact(player)) {
+            if (controller != null && clickSide != null
+                    && controller.getLevel() instanceof ServerLevel ctrlLevel
+                    && ctrlLevel.mayInteract(player, controller.getBlockPos())
+                    && controller.interact(player)) {
                 if (player.isShiftKeyDown()) {
                     if (port.cycleMode(player, clickSide)) {
                         player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("port.rematter.mode_message", port.mode().label()));
@@ -88,7 +104,7 @@ public final class MachinePortBlock extends Block implements EntityBlock {
                     }
                 } else player.openMenu(new SimpleMenuProvider((id, inventory, user) -> controller.canAccess(user)
                         ? new MachineMenu(id, inventory, controller, port) : null, controller.getDisplayName()),
-                        buf -> MachineMenu.writeMachineInit(buf, controller, false, -1));
+                        buf -> MachineMenu.writeMachineInit(buf, controller, false, -1, player));
             }
         }
         return InteractionResult.SUCCESS;

@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "id": "rematter:geothermal_mineral_vent",
+  "renewable": true,
+  "outputs": [
+    {
+      "substance": "rematter:mineral_slurry",
+      "phase": "liquid",
+      "amount": 250
+    }
+  ],
+  "energy": 40000,
+  "ticks": 360,
+  "dimensions": [
+    "minecraft:overworld"
+  ],
+  "requires_open_air": false,
+  "probe_below": "lava",
+  "max_y": 0
+}

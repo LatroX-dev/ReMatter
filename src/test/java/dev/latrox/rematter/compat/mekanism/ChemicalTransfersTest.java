@@ -2,6 +2,7 @@ package dev.latrox.rematter.compat.mekanism;
 
 import dev.latrox.rematter.chemistry.BuiltinChemistry;
 import dev.latrox.rematter.chemistry.MatterInventory;
+import dev.latrox.rematter.chemistry.MatterStore;
 import dev.latrox.rematter.chemistry.Phase;
 import dev.latrox.rematter.chemistry.SubstanceKey;
 import dev.latrox.rematter.chemistry.SynthesisCategory;
@@ -383,6 +384,183 @@ class ChemicalTransfersTest {
         // The installed recipe consumes one H2 and one Cl2, i.e. two HCl formula units.
         assertEquals(2, inventory.amount(mapping.matter()));
         assertEquals(1, handler.amount(0));
+    }
+
+    @Test void sharedDriveJournalPreservesPerCellStateAcrossVoidOverflowAndMixedNestedAborts() {
+        // P0-2 Case A: full normal cell (1,000 H2) + H2 void overflow cell in same store
+        MatterInventory normalCell = new MatterInventory(1_000L);
+        normalCell.insert(HYDROGEN, 1_000L);
+        MatterStore store = new MatterStore() {
+            private final java.util.List<MatterInventory> members = java.util.List.of(normalCell);
+            @Override public java.util.List<MatterInventory> members() { return members; }
+            @Override public boolean voidsOverflow(SubstanceKey key) { return HYDROGEN.equals(key); }
+            @Override public boolean canApply(Map<SubstanceKey, Long> consume, Map<SubstanceKey, Long> produce) {
+                for (var e : consume.entrySet()) {
+                    if (normalCell.amount(e.getKey()) < e.getValue()) return false;
+                }
+                return true;
+            }
+            @Override public boolean apply(Map<SubstanceKey, Long> consume, Map<SubstanceKey, Long> produce) {
+                for (var e : consume.entrySet()) {
+                    if (normalCell.amount(e.getKey()) < e.getValue()) return false;
+                }
+                consume.forEach(normalCell::extract);
+                for (var e : produce.entrySet()) {
+                    long room = Math.min(e.getValue(), normalCell.freeSpace());
+                    if (room > 0L) normalCell.insert(e.getKey(), room);
+                    // Overflow is voided when voidsOverflow is true.
+                }
+                return true;
+            }
+            @Override public long amount(SubstanceKey key) { return normalCell.amount(key); }
+            @Override public long capacity() { return normalCell.capacity(); }
+            @Override public long total() { return normalCell.total(); }
+            @Override public long freeSpace() { return normalCell.freeSpace(); }
+            @Override public int typeCount() { return normalCell.typeCount(); }
+            @Override public boolean hasTypeSpace(Map<SubstanceKey, Long> inputs, Map<SubstanceKey, Long> outputs) { return true; }
+            @Override public long revision() { return normalCell.revision(); }
+            @Override public Map<SubstanceKey, Long> contents() { return normalCell.contents(); }
+        };
+        var sharedJournal = new dev.latrox.rematter.content.MatterStoreJournal(() -> store, () -> {});
+        try (Transaction sim = Transaction.openRoot()) {
+            assertEquals(1_000L, sharedJournal.insert(HYDROGEN, 1_000L, sim));
+            // Implicit abort must NOT drain the existing 1,000 u H2 from normalCell!
+        }
+        assertEquals(1_000L, normalCell.amount(HYDROGEN), "Aborted void-overflow insert deleted existing stock");
+
+        // P0-2 Case B (both orders!): mixed Pipe (MatterStoreJournal) + direct Mekanism (ChemicalTransfers) on same Drive
+        MatterInventory cell1 = new MatterInventory(10_000L);
+        MatterInventory cell2 = new MatterInventory(10_000L);
+        var net = new dev.latrox.rematter.chemistry.MatterNetworkInventory(java.util.List.of(cell1, cell2));
+        var driveJournal = new dev.latrox.rematter.content.MatterStoreJournal(() -> net, () -> {});
+        var mekHandler = new ChemicalTransfers(() -> driveJournal, () -> true, key -> true, exported -> true, ChemicalMappings.ALL);
+
+        // Order 1: Pipe child commit (100 H2) -> direct Mekanism root insert (10 H2) -> root abort -> exact 0 in BOTH cells!
+        try (Transaction root = Transaction.openRoot()) {
+            try (Transaction child = Transaction.open(root)) {
+                assertEquals(100L, driveJournal.insert(HYDROGEN, 100L, child));
+                child.commit();
+            }
+            assertEquals(10, mekHandler.insert(0, "mekanism:hydrogen", 10, root));
+            assertEquals(110L, net.amount(HYDROGEN));
+        }
+        assertEquals(0L, cell1.amount(HYDROGEN), "Order 1 root abort duplicated H2 in cell1");
+        assertEquals(0L, cell2.amount(HYDROGEN), "Order 1 root abort duplicated H2 in cell2");
+
+        // Order 2: Pre-existing 50 H2 -> direct Mekanism child commit (10 H2) -> Pipe root insert (100 H2) -> root abort -> exact 50 H2!
+        cell1.insert(HYDROGEN, 50L);
+        try (Transaction root = Transaction.openRoot()) {
+            try (Transaction child = Transaction.open(root)) {
+                assertEquals(10, mekHandler.insert(0, "mekanism:hydrogen", 10, child));
+                child.commit();
+            }
+            assertEquals(100L, driveJournal.insert(HYDROGEN, 100L, root));
+            assertEquals(160L, net.amount(HYDROGEN));
+        }
+        assertEquals(50L, cell1.amount(HYDROGEN), "Order 2 root abort corrupted pre-existing H2 in cell1");
+        assertEquals(0L, cell2.amount(HYDROGEN), "Order 2 root abort shifted H2 into cell2");
+    }
+
+    @Test void scaledGasExactPushNeverWritesUncoveredFractionalRemainders() {
+        // P0-3 regression for factors 2 (HCl), 5 (Osmium), and 10 (Lithium)
+        for (long unit : new long[]{2L, 5L, 10L}) {
+            // Exact Codex counterexample:
+            // Attempt 1 (probe 3*unit): ext sink takes 2*unit, tank takes unit/2 (or 1) -> total 2*unit + frac (not divisible -> abort!)
+            // Attempt 2 (exact 2*unit) with reversed sink order: tank takes frac first, ext takes 1*unit -> total 1*unit + frac -> MUST abort completely!
+            long frac = unit / 2L; // 1 for unit=2, 2 for unit=5, 5 for unit=10
+            long[] sinkCommitted = {0L};
+            int[] callCount = {0};
+            var sinkJournal = new net.neoforged.neoforge.transfer.transaction.SnapshotJournal<Long>() {
+                @Override protected Long createSnapshot() { return sinkCommitted[0]; }
+                @Override protected void revertToSnapshot(Long snap) { sinkCommitted[0] = snap; }
+            };
+            try (Transaction root = Transaction.openRoot()) {
+                int accepted = MekanismCompat.pushScaledGasExact(3L, 1_000L, unit, root, (reqU, tx) -> {
+                    sinkJournal.updateSnapshots(tx);
+                    callCount[0]++;
+                    long written;
+                    if (callCount[0] == 1) {
+                        written = Math.min(reqU, 2L * unit + frac); // probe sees 2*unit + frac
+                    } else {
+                        // Second attempt sees tank (frac) first, then ext can only accept whole multiples of unit!
+                        long rem = Math.max(0L, reqU - frac);
+                        written = frac + (rem / unit) * unit;
+                    }
+                    sinkCommitted[0] += written;
+                    return written;
+                });
+                root.commit();
+                assertEquals(0, accepted, "Uncovered fractional push must return 0 for unit=" + unit);
+            }
+            assertEquals(0L, sinkCommitted[0], "Uncovered fractional push leaked units into sink for unit=" + unit);
+
+            // Clean exact match (ext takes 2*unit cleanly, tank gets 0) + root commit vs root abort!
+            sinkCommitted[0] = 0L;
+            callCount[0] = 0;
+            try (Transaction root = Transaction.openRoot()) {
+                int accepted = MekanismCompat.pushScaledGasExact(3L, 1_000L, unit, root, (reqU, tx) -> {
+                    sinkJournal.updateSnapshots(tx);
+                    callCount[0]++;
+                    long written = callCount[0] == 1 ? Math.min(reqU, 2L * unit + frac) : Math.min(reqU, 2L * unit);
+                    sinkCommitted[0] += written;
+                    return written;
+                });
+                assertEquals(2, accepted, "Exact 2-unit fallback must succeed for unit=" + unit);
+                assertEquals(2L * unit, sinkCommitted[0]);
+                // Abort root -> MUST roll back completely to 0!
+            }
+            assertEquals(0L, sinkCommitted[0], "Root abort must revert exact scaled push for unit=" + unit);
+        }
+    }
+
+    @Test void voidCellOnlyDriveJournalAllowsEmptyMemberSnapshotsAndWeakSupplierReturnsCleanZero() {
+        // P0-2 Pass-2 regression: Drive holding ONLY a matching Void Cell has empty members()!
+        MatterStore voidOnlyStore = new MatterStore() {
+            @Override public java.util.List<MatterInventory> members() { return java.util.List.of(); }
+            @Override public boolean voidsOverflow(SubstanceKey key) { return HYDROGEN.equals(key); }
+            @Override public boolean canApply(Map<SubstanceKey, Long> consume, Map<SubstanceKey, Long> produce) {
+                return consume.isEmpty() && produce.keySet().stream().allMatch(HYDROGEN::equals);
+            }
+            @Override public boolean apply(Map<SubstanceKey, Long> consume, Map<SubstanceKey, Long> produce) {
+                return canApply(consume, produce);
+            }
+            @Override public long amount(SubstanceKey key) { return 0L; }
+            @Override public long capacity() { return 0L; }
+            @Override public long total() { return 0L; }
+            @Override public long freeSpace() { return 0L; }
+            @Override public int typeCount() { return 0; }
+            @Override public boolean hasTypeSpace(Map<SubstanceKey, Long> inputs, Map<SubstanceKey, Long> outputs) { return true; }
+            @Override public long revision() { return 1L; }
+            @Override public Map<SubstanceKey, Long> contents() { return Map.of(); }
+        };
+        AtomicInteger commits = new AtomicInteger();
+        var journal = new dev.latrox.rematter.content.MatterStoreJournal(() -> voidOnlyStore, commits::incrementAndGet);
+        var weakHandler = new ChemicalTransfers(() -> journal, () -> true, key -> true, exported -> true, ChemicalMappings.ALL);
+
+        // Aborted probe MUST NOT throw IllegalArgumentException("Invalid network size")!
+        try (Transaction sim = Transaction.openRoot()) {
+            assertEquals(1_000L, journal.insert(HYDROGEN, 1_000L, sim));
+            assertEquals(500, weakHandler.insert(HYDROGEN_INDEX, "mekanism:hydrogen", 500, sim));
+        }
+        assertEquals(0, commits.get());
+
+        // Committed insert succeeds cleanly!
+        try (Transaction tx = Transaction.openRoot()) {
+            assertEquals(750, weakHandler.insert(HYDROGEN_INDEX, "mekanism:hydrogen", 750, tx));
+            tx.commit();
+        }
+        assertEquals(1, commits.get());
+
+        // P1 Pass-2 regression: GC'd weak supplier (() -> null) returns 0/false cleanly without throwing
+        var clearedHandler = new ChemicalTransfers(() -> null, () -> true, key -> true, exported -> true, ChemicalMappings.ALL);
+        assertEquals(0L, clearedHandler.amount(HYDROGEN_INDEX));
+        assertEquals(0L, clearedHandler.capacity(HYDROGEN_INDEX));
+        assertFalse(clearedHandler.isValid(HYDROGEN_INDEX, "mekanism:hydrogen"));
+        try (Transaction tx = Transaction.openRoot()) {
+            assertEquals(0, clearedHandler.insert(HYDROGEN_INDEX, "mekanism:hydrogen", 100, tx));
+            assertEquals(0, clearedHandler.extract(HYDROGEN_INDEX, "mekanism:hydrogen", 100, tx));
+            tx.commit();
+        }
     }
 
     private static ChemicalTransfers handler(MatterInventory inventory, AtomicInteger commits) {

@@ -23,9 +23,13 @@ import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import org.anti_ad.mc.ipn.api.IPNIgnore;
+import org.anti_ad.mc.ipn.api.IPNPlayerSideOnly;
 import org.jspecify.annotations.Nullable;
 
 /** Compact zero-overlap screen for Spatial Anchor (1x1/3x3/5x5 presets, clickable 5x5 chunk map, FE buffer, unified Settings with General, Sides & Access). */
+@IPNIgnore
+@IPNPlayerSideOnly
 public final class SpatialAnchorScreen extends AbstractContainerScreen<SpatialAnchorMenu> {
     private enum Tab { MAIN, SETTINGS }
     private enum SettingsSection { GENERAL, SIDES, ACCESS }

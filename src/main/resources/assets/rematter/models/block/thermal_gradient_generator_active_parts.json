@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "rematter:block/thermal_gradient_generator_chamber_active",
+    "chamber": "rematter:block/thermal_gradient_generator_chamber_active"
+  },
+  "elements": [
+    {
+      "name": "chamber",
+      "from": [
+        2.5,
+        4,
+        1
+      ],
+      "to": [
+        13.5,
+        12.5,
+        1.5
+      ],
+      "shade": false,
+      "light_emission": 15,
+      "neoforge_data": {
+        "ambient_occlusion": false
+      },
+      "faces": {
+        "north": {
+          "texture": "#chamber"
+        }
+      }
+    }
+  ]
+}

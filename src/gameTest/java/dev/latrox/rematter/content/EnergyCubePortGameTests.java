@@ -139,7 +139,8 @@ public final class EnergyCubePortGameTests {
             CableOwners.set(h.getLevel(),absolute,UUID.randomUUID());cube.serverTick();
             h.assertTrue(cube.energy()==tier.transferRate()&&receiver.energy().getAmountAsLong()==0,"Foreign cable accepted Cube output");
             CableOwners.set(h.getLevel(),absolute,owner.getUUID());cube.serverTick();
-            int moved=Math.min(tier.transferRate(),cable(tier).tier().energyRate());
+            int moved=Math.min(Math.min(tier.transferRate(),cable(tier).tier().energyRate()),
+                    Math.min(ControllerEnergyBudget.maxInput(receiver.kind()),receiver.energyCapacity()));
             h.assertTrue(cube.energy()==tier.transferRate()-moved&&receiver.energy().getAmountAsLong()==moved,"Horizontal Cube output failed native cable delivery");
             h.setBlock(outside,Blocks.AIR);h.setBlock(wire,Blocks.AIR);h.setBlock(pos,Blocks.AIR);
             }

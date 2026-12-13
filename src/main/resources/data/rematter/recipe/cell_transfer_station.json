@@ -11,7 +11,7 @@
     "M": "rematter:mint_matrix_crystal",
     "C": "rematter:control_circuit",
     "F": "rematter:machine_frame",
-    "B": "rematter:cell_housing"
+    "B": "rematter:cell_rack"
   },
   "result": {
     "id": "rematter:cell_transfer_station",

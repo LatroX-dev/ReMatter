@@ -94,6 +94,8 @@ class PortSidesTest {
             String item = Files.readString(ASSETS.resolve("items/" + kind.id() + ".json"));
             for (var side : Side.values()) {
                 if (side == Side.FRONT || side == Side.TOP && kind.openTop()) continue;
+                if (kind.passiveGenerator() && (!PortSides.available(kind, side)
+                        || dev.latrox.rematter.content.generation.PassiveGenerators.extraHeight(kind) > 0)) continue;
                 String key = side.name().toLowerCase(Locale.ROOT);
                 String role = PortSides.initial(kind, side).getSerializedName();
                 assertTrue(item.contains("_" + key + "_" + role + "\""), kind.id() + " item lacks its " + key + " " + role + " side");

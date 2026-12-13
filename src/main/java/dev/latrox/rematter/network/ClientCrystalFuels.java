@@ -19,6 +19,11 @@ public final class ClientCrystalFuels {
         return synced ? current : CrystalFuelData.fuels();
     }
 
+    /** True once the server has authoritatively synchronized the active crystal fuel map (even if empty). */
+    public static boolean isSynced() {
+        return synced;
+    }
+
     public static Optional<CrystalFuelData.Fuel> fuel(String itemId) {
         return Optional.ofNullable(current().get(itemId));
     }

@@ -2,12 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "GRG",
+    "DRD",
     "BCB",
     "FMF"
   ],
   "key": {
-    "G": "minecraft:glass",
+    "D": "rematter:display_panel",
     "R": "rematter:rhevon_ingot",
     "B": "rematter:structural_bars",
     "C": "rematter:control_circuit",

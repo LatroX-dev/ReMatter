@@ -409,7 +409,7 @@ public final class MatterCablePower {
                 if (!relay.connectsDirection(side) || !relay.allowsPower()) return 0;
                 if (relay.isOneWay() && side != relay.inputSide()) return 0;
                 int limit = relay.energyLimit();
-                return limit > 0 ? limit : MatterCableBlock.Tier.RESONANT.energyRate();
+                return limit > 0 ? limit : MatterCableBlock.Tier.PRIMAL.energyRate();
             }
             if (be instanceof EntangledLinkBlockEntity link
                     && link.allowsPower(side)
@@ -419,7 +419,7 @@ public final class MatterCablePower {
             if (be instanceof DimensionalEntangledLinkBlockEntity dlink
                     && dlink.allowsPower(side)
                     && (dlink.owner() != null || dlink.securityMode() == SecurityMode.PUBLIC)) {
-                return MatterCableBlock.Tier.RESONANT.energyRate();
+                return MatterCableBlock.Tier.PRIMAL.energyRate();
             }
             return 0;
         }
@@ -1207,7 +1207,7 @@ public final class MatterCablePower {
                 var nextSec = new NodeSecurity(dlink.owner(), dlink.securityMode());
                 if (!permitsLink(level, fromSecurity, nextSec)) return false;
                 nodeSecurities.put(key, nextSec);
-                rates.put(key, MatterCableBlock.Tier.RESONANT.energyRate());
+                rates.put(key, MatterCableBlock.Tier.PRIMAL.energyRate());
                 dimLinks.put(key, new DimLinkState(level, pos, dlink, originSecurity.owner(), originSecurity.mode(), dlink.stateRevision(),
                         EntangledLinks.dimensionalPeer(level, pos, originSecurity.owner(), originSecurity.mode())));
                 return true;

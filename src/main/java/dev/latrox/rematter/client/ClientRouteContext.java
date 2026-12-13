@@ -131,7 +131,7 @@ public final class ClientRouteContext {
     }
 
     public static boolean canStartRemoteJobs(@Nullable MachineMenu menu, @Nullable Player player) {
-        if (menu != null && menu.snapshot().network().status().equals("ready")) return true;
+        if (menu != null && menu.routeTerminalAvailable() && menu.snapshot().network().status().equals("ready")) return true;
         return hasLinkedWirelessTerminal(player);
     }
 

@@ -166,7 +166,7 @@ final class EnergyReactorPanel {
                 .append("\n").append(tr("modules_detail", extraLong("reactorFuelCores", 0L), coils, coilBonusPct))));
 
         boolean showControl = visible && ("matter".equals(mode) || "primal".equals(mode));
-        coolantBtn.setWidth(showControl ? 102 : width);
+        coolantBtn.setWidth(102);
         fuelControlBtn.visible = fuelControlBtn.active = showControl;
         if ("matter".equals(mode)) {
             fuelControlBtn.setIcon(UiIcon.MATTER);
@@ -222,28 +222,33 @@ final class EnergyReactorPanel {
         int barTw = Math.min(innerW, font.width(barText));
         ScreenChrome.text(g, font, barText, left + (width - barTw) / 2, top + 5, innerW, TEXT);
 
-        // Row 2 (top+21..top+41): Slot 0 sits at left+16..left+34; Slot 12 sits at left+183..left+201.
-        // Fuel marker icon at left..left+16, and Center Flux/Output Telemetry Inset at left+38..left+178 (w=140, h=20).
+        // Row 2 (top+21..top+41): Slot 0 (Fuel) at left+16..left+34; Slot 1 (Charge) at left+126..left+144; Slot 12 (Primal) at left+183..left+201.
+        // Fuel marker icon at left..left+16, Center Telemetry Inset at left+38..left+122 (w=84, h=20), Charge/Flux badge at left+147..left+180 (w=33, h=20).
         String mode = extraString("reactorFuelMode", "crystal");
         ScreenChrome.icon(g, UiIcon.FUEL, left, top + 23, "crystal".equals(mode) ? EMBER : MUTED);
 
         int teleX = left + 38;
-        int teleW = 140;
+        int teleW = 84;
         int teleY = top + 21;
         ScreenChrome.inset(g, teleX, teleY, teleW, 20);
-        String genText = "+" + Quantities.compact(genRate) + " FE/t";
-        ScreenChrome.text(g, font, genText, teleX + 5, teleY + 3, 82, genRate > 0L ? ACCENT : MUTED);
-        String fluxText = tr("flux_short", flux / 10).getString();
-        int fluxTw = Math.min(50, font.width(fluxText));
-        ScreenChrome.text(g, font, fluxText, teleX + teleW - 5 - fluxTw, teleY + 3, 50,
-                flux >= 800 ? AMBER : flux > 0 ? EMBER : MUTED);
-        int fluxBarW = teleW - 10;
+        String genText = "+" + Quantities.compact(genRate) + "/t";
+        ScreenChrome.text(g, font, genText, teleX + 4, teleY + 3, teleW - 8, genRate > 0L ? ACCENT : MUTED);
+        int fluxBarW = teleW - 8;
         int fluxFill = Math.clamp(flux * fluxBarW / EnergyReactorRecipes.MAX_FLUX, 0, fluxBarW);
-        g.fill(teleX + 5, teleY + 13, teleX + 5 + fluxBarW, teleY + 17, HIGHLIGHT);
+        g.fill(teleX + 4, teleY + 13, teleX + 4 + fluxBarW, teleY + 17, HIGHLIGHT);
         if (fluxFill > 0) {
             int fluxCol = cooled ? mix(EMBER, ACCENT, 0.45F) : mix(EMBER, AMBER, flux / 1000F);
-            g.fill(teleX + 5, teleY + 13, teleX + 5 + fluxFill, teleY + 17, fluxCol);
+            g.fill(teleX + 4, teleY + 13, teleX + 4 + fluxFill, teleY + 17, fluxCol);
         }
+
+        int badgeX = left + 147;
+        int badgeW = 33;
+        ScreenChrome.inset(g, badgeX, teleY, badgeW, 20);
+        ScreenChrome.text(g, font, "+", badgeX + 3, teleY + 2, 8, EMBER);
+        String fluxPctText = tr("flux_short", flux / 10).getString();
+        int fluxTw = Math.min(badgeW - 4, font.width(fluxPctText));
+        ScreenChrome.text(g, font, fluxPctText, badgeX + (badgeW - fluxTw) / 2, teleY + 10, badgeW - 4,
+                flux >= 800 ? AMBER : flux > 0 ? EMBER : MUTED);
 
         // Row 3 (top+44..top+60): 3 Fuel Mode buttons (rendered by widgets)
 
@@ -271,7 +276,7 @@ final class EnergyReactorPanel {
             lines.add(tr("gen_out_exact", Quantities.number(genRate), Quantities.number(outRate)));
             lines.add(tr("modules_detail", cores, coils, coilBonusPct));
             g.setComponentTooltipForNextFrame(font, lines, mouseX, mouseY);
-        } else if (inside(mouseX, mouseY, teleX, teleY, teleW, 20)) {
+        } else if (inside(mouseX, mouseY, teleX, teleY, teleW, 20) || inside(mouseX, mouseY, badgeX, teleY, badgeW, 20)) {
             List<Component> lines = new ArrayList<>();
             lines.add(tr("flux_detail", flux / 10, coilBonusPct));
             lines.add(tr("gen_out_exact", Quantities.number(genRate), Quantities.number(outRate)));

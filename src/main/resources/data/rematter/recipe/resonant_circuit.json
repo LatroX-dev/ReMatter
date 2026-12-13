@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LEL",
+    "ODO",
+    "LEL"
+  ],
+  "key": {
+    "L": "rematter:lumivex_ingot",
+    "E": "rematter:ender_conductor",
+    "O": "rematter:optical_circuit",
+    "D": "rematter:diamond_lattice"
+  },
+  "result": {
+    "id": "rematter:resonant_circuit",
+    "count": 2
+  }
+}

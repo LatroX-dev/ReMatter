@@ -56,14 +56,15 @@ public final class MachineRenderer implements BlockEntityRenderer<MachineBlockEn
     enum Detail {
         NONE, ITEMS, CELLS, MECHANISM;
         static Detail of(MachineKind kind){return switch(kind){
-            case TERMINAL,NETWORK_INTERFACE,PRIMAL_CONVERTER,CRYSTAL_GENERATOR,INDUSTRIAL_CRYSTAL_GENERATOR,ENERGY_MATRIX -> NONE;
-            case REACTOR,ATMOSPHERIC_COLLECTOR,DEEP_EXTRACTOR,TRANSMUTATION_REACTOR,PRIMAL_REACTOR,ENERGY_REACTOR -> MECHANISM;
+            case TERMINAL,NETWORK_INTERFACE,PRIMAL_CONVERTER,CRYSTAL_GENERATOR,INDUSTRIAL_CRYSTAL_GENERATOR,THERMAL_GRADIENT_GENERATOR,PHOTOVOLTAIC_GENERATOR,ENERGY_MATRIX -> NONE;
+            case REACTOR,ATMOSPHERIC_COLLECTOR,DEEP_EXTRACTOR,TRANSMUTATION_REACTOR,PRIMAL_REACTOR,ENERGY_REACTOR,WIND_GENERATOR,RESONANCE_GENERATOR -> MECHANISM;
             case DRIVE -> CELLS;
             default -> ITEMS;
         };}
     }
     @Override public MachineRenderState createRenderState(){return new MachineRenderState();}
     @Override public int getViewDistance(){return 64;}
+    @Override public boolean shouldRenderOffScreen(){return true;}
     @Override public boolean shouldRender(MachineBlockEntity machine,Vec3 camera){
         var detail=Detail.of(machine.kind());
         if(detail==Detail.NONE||IndustrialStructure.isIndustrial(machine.kind())&&!machine.industrialFormed())return false;
@@ -71,6 +72,15 @@ public final class MachineRenderer implements BlockEntityRenderer<MachineBlockEn
         return BlockEntityRenderer.super.shouldRender(machine,camera);
     }
     @Override public AABB getRenderBoundingBox(MachineBlockEntity machine){
+        if(machine.kind()==MachineKind.WIND_GENERATOR){
+            var p=machine.getBlockPos();
+            return new AABB(p.getX()-2,p.getY(),p.getZ()-2,p.getX()+3,p.getY()+4.5,p.getZ()+3);
+        }
+        if(machine.kind()==MachineKind.RESONANCE_GENERATOR){
+            var p=machine.getBlockPos();
+            int r = dev.latrox.rematter.content.generation.PassiveGenerators.RESONANCE_MAX_RANGE + 1;
+            return new AABB(p.getX()-r,p.getY()-r,p.getZ()-r,p.getX()+1+r,p.getY()+2+r,p.getZ()+1+r);
+        }
         if(!IndustrialStructure.isIndustrial(machine.kind())||!machine.industrialFormed())return new AABB(machine.getBlockPos());
         var facing=machine.getBlockState().getValue(MachineBlock.FACING);
         var first=machine.getBlockPos().relative(facing.getClockWise(),-machine.industrialControllerColumn()).below();
@@ -100,6 +110,71 @@ public final class MachineRenderer implements BlockEntityRenderer<MachineBlockEn
         state.industrialWidth=machine.industrialWidth();state.industrialHeight=machine.industrialHeight();state.industrialDepth=machine.industrialDepth();state.industrialColumn=machine.industrialControllerColumn();
         state.matrixFill=machine.visualMatrixFill()/1000F;state.primalStability=machine.visualPrimalStability()/1000F;
         state.reactorFlux=machine.visualReactorFlux()/1000F;state.reactorCooled=machine.visualReactorCooled();
+        state.passivePermille=machine.visualPassivePermille()/1000F;
+        if(state.kind==MachineKind.WIND_GENERATOR){
+            // 3 blades -> 120 deg per 32 work turns (1.60 s at tempo 1). +22.1 deg offset places a blade straight
+            // down (180 deg) past the mast at t=0.506 s (mean 100 ms RMS peak of wind_turbine_cycle_1..3: 0.576/0.481/0.461 s).
+            double windOffset = MachineMotions.windPhaseOffset(machine.getBlockPos());
+            double angle = (22.1 + (state.turns - windOffset * 32.0) * (120.0 / 32.0)) % 360.0;
+            state.rotorAngle=(float)(angle < 0.0 ? angle + 360.0 : angle);
+            if(machine.getLevel()!=null){
+                state.lightCoords=LevelRenderer.getLightCoords(machine.getLevel(),machine.getBlockPos().above(2).relative(state.facing));
+            }
+        }else if(state.kind==MachineKind.RESONANCE_GENERATOR&&machine.getLevel()!=null){
+            var lvl = machine.getLevel();
+            state.lightCoords=LevelRenderer.getLightCoords(lvl,machine.getBlockPos().above());
+            // Phase-continuous angular integration so toggling working/active never snaps core or rings.
+            double dt = Double.isNaN(motion.resonanceLastClock) ? 0.0 : Math.clamp(state.clock - motion.resonanceLastClock, 0.0, 5.0);
+            motion.resonanceLastClock = state.clock;
+            float resStrength = Math.max(state.drive, state.passivePermille * state.engage);
+            boolean resWorking = state.active || resStrength > 0.05F;
+            motion.resonanceCoreYaw = (motion.resonanceCoreYaw + dt * (resWorking ? (1.15 + (2.8 + 2.8 * state.passivePermille) * state.drive) : 0.35)) % 360.0;
+            motion.resonanceOuterYaw = (motion.resonanceOuterYaw - dt * (resWorking ? (1.45 + 3.4 * state.drive) : 0.45)) % 360.0;
+            motion.resonanceInnerYaw = (motion.resonanceInnerYaw + dt * (resWorking ? (1.95 + 4.4 * state.drive) : 0.50)) % 360.0;
+            state.resonanceCoreYaw = (float) motion.resonanceCoreYaw;
+            state.resonanceOuterYaw = (float) motion.resonanceOuterYaw;
+            state.resonanceInnerYaw = (float) motion.resonanceInnerYaw;
+            boolean voidSource = state.active && machine.visualResonanceVoid();
+            state.resonanceVoidBeam = voidSource;
+            if (!state.active || voidSource) {
+                state.resonanceTargetCount = 0;
+            } else {
+                long nowTick = lvl.getGameTime();
+                int eff = machine.visualResonanceUpgrades();
+                int stagger = Math.floorMod((int) machine.getBlockPos().asLong(), 10);
+                if (motion.resonanceScanTick == Long.MIN_VALUE || motion.resonanceUpgrades != eff
+                        || (nowTick - motion.resonanceScanTick >= 10L && ((nowTick + stagger) % 10L == 0L || nowTick - motion.resonanceScanTick >= 19L))) {
+                    motion.resonanceScanTick = nowTick;
+                    motion.resonanceUpgrades = eff;
+                    int range = dev.latrox.rematter.content.generation.PassiveGenerators.resonanceRange(eff);
+                    int maxOres = dev.latrox.rematter.content.generation.PassiveGenerators.resonanceMaxOres(eff);
+                    motion.resonanceOres = dev.latrox.rematter.content.generation.PassiveGenerators.findResonanceOres(lvl, machine.getBlockPos(), range, maxOres);
+                }
+                float[] targets = state.ensureResonanceTargets();
+                int count = Math.min(motion.resonanceOres.size(), targets.length / 3);
+                state.resonanceTargetCount = count;
+                BlockPos base = machine.getBlockPos();
+                for (int i = 0; i < count; i++) {
+                    BlockPos ore = motion.resonanceOres.get(i);
+                    int wx = ore.getX() - base.getX();
+                    int wy = ore.getY() - base.getY();
+                    int wz = ore.getZ() - base.getZ();
+                    int lx, lz;
+                    switch (state.facing) {
+                        case SOUTH -> { lx = -wx; lz = -wz; }
+                        case EAST -> { lx = wz; lz = -wx; }
+                        case WEST -> { lx = -wz; lz = wx; }
+                        default -> { lx = wx; lz = wz; }
+                    }
+                    targets[i * 3] = 8.0F + lx * 16.0F;
+                    targets[i * 3 + 1] = 8.0F + wy * 16.0F;
+                    targets[i * 3 + 2] = 8.0F + lz * 16.0F;
+                }
+            }
+        } else {
+            state.resonanceTargetCount = 0;
+            state.resonanceVoidBeam = false;
+        }
         if(IndustrialStructure.isIndustrial(state.kind)&&state.industrialWidth>0&&machine.getLevel()!=null){
             // Chamber hardware and its product are lit where they stand, not inside the opaque controller.
             var right=state.facing.getClockWise();var back=state.facing.getOpposite();var position=machine.getBlockPos();
@@ -118,13 +193,14 @@ public final class MachineRenderer implements BlockEntityRenderer<MachineBlockEn
         if(detail!=Detail.ITEMS)return;
         int seed=(int)machine.getBlockPos().asLong();
         ItemStack[] items={machine.visibleInputItem(),machine.visibleSecondaryItem(),machine.visibleTertiaryItem(),machine.visibleOutputItem(),machine.visibleProcessInputItem(),machine.visibleProcessOutputItem()};
-        ItemStackRenderState[] rendered={state.inputItem,state.secondaryItem,state.tertiaryItem,state.outputItem,state.processInputItem,state.processOutputItem};
+        ItemStackRenderState[] rendered=state.ensureItems();
+        float[] scales=state.itemScales;
         for(int i=0;i<items.length;i++){
-            var fade=motion.items[i];fade.sample(state.clock,items[i]);state.itemScales[i]=fade.scale;
+            var fade=motion.items[i];fade.sample(state.clock,items[i]);scales[i]=fade.scale;
             resolver.updateForTopItem(rendered[i],fade.shown,ItemDisplayContext.FIXED,machine.getLevel(),null,seed+i);
         }
     }
-    private static double period(MachineKind kind){return switch(kind){case REACTOR -> 80;case ANALYZER -> 48;case PREPARATOR, DEEP_EXTRACTOR -> 24;case DECOMPOSER -> 32;case SYNTHESIZER -> 40;default -> 64;};}
+    private static double period(MachineKind kind){return switch(kind){case REACTOR -> 80;case ANALYZER -> 48;case PREPARATOR, DEEP_EXTRACTOR -> 24;case DECOMPOSER, WIND_GENERATOR -> 32;case SYNTHESIZER -> 40;default -> 64;};}
     private static void geometry(MachineRenderState s){
         var m=s.moving;float e=s.engage,p=s.phase,d=s.drive;
         int white=UiPalette.WHITE,lit=MovingBoxes.light(s.lightCoords,d),accent=UiPalette.machineAccent(s.kind);
@@ -173,13 +249,125 @@ public final class MachineRenderer implements BlockEntityRenderer<MachineBlockEn
                 var q=new Quaternionf().rotationZ((float)Math.toRadians(s.handAngle));
                 for(var a:new RendererParts.Part[]{RendererParts.HAND_ARM,RendererParts.HAND_GRIP})m.box(a.x0(),a.y0(),a.z0(),a.x1(),a.y1(),a.z1(),METAL,MovingBoxes.ALL,white,s.lightCoords,10.5F,11.5F,2.5F,q);
             }
+            case WIND_GENERATOR -> windRotor(s);
+            case RESONANCE_GENERATOR -> resonanceCore(s);
             case INDUSTRIAL_REACTOR, INDUSTRIAL_DECOMPOSER, INDUSTRIAL_SYNTHESIZER, INDUSTRIAL_PREPARATOR, TRANSMUTATION_REACTOR, PRIMAL_REACTOR, ENERGY_REACTOR -> field(s);
             default -> { }
         }
-        if(!dev.latrox.rematter.content.IndustrialStructure.isIndustrial(s.kind)){
+        if(!dev.latrox.rematter.content.IndustrialStructure.isIndustrial(s.kind)&&!s.kind.passiveGenerator()){
             var lamp=RendererParts.STATUS;float breath=.8F+.2F*(float)Math.sin(s.clock*Math.PI*2/60);
             int color=UiPalette.mix(UiPalette.multiply(UiPalette.WAITING_LIGHT,s.waiting*breath*(WAITING_LIGHT==WaitingLight.BLUE_BREATH?1:0)),accent,d);
             m.box(lamp.x0(),lamp.y0(),lamp.z0(),lamp.x1(),lamp.y1(),lamp.z1(),MASK,MovingBoxes.ALL^MovingBoxes.SOUTH,color,MovingBoxes.light(s.lightCoords,Math.max(d,s.waiting)),0,0,0,null);
+        }
+    }
+    private static void windRotor(MachineRenderState s){
+        var m=s.moving;
+        float cx=8F,cy=43F,cz=-2.5F;
+        int steel=UiPalette.MOTION_STEEL;
+        int bladeCol=UiPalette.tint(steel,.32F);
+        int mint=UiPalette.machineAccent(MachineKind.WIND_GENERATOR);
+        int tipCol=UiPalette.multiply(mint,.62F+.38F*s.drive);
+        int tipLight=MovingBoxes.light(s.lightCoords,s.drive*.75F);
+        // Rotating drive shaft bridging nacelle front (z=2.0) to rotor hub in front clearance plane (cz=-2.5)
+        var hubRot=new Quaternionf().rotationZ((float)Math.toRadians(s.rotorAngle));
+        m.box(cx-1F,cy-1F,-1.5F,cx+1F,cy+1F,2F,METAL,MovingBoxes.ALL,steel,s.lightCoords,cx,cy,cz,hubRot);
+        // Central rotor hub & Mint aerodynamic spinner cap (strictly inside front 3x3 block plane)
+        m.box(cx-1.5F,cy-1.5F,cz-1.5F,cx+1.5F,cy+1.5F,cz+1.5F,METAL,MovingBoxes.ALL,steel,s.lightCoords,cx,cy,cz,hubRot);
+        m.box(cx-1F,cy-1F,cz-2.5F,cx+1F,cy+1F,cz-1.5F,MASK,MovingBoxes.ALL,tipCol,tipLight,cx,cy,cz,hubRot);
+        // Three 3D aerofoil blades spaced 120 degrees apart (2.5-block rotor diameter, 100% inside 3x3 clearance plane)
+        for(int i=0;i<3;i++){
+            float angle=s.rotorAngle+i*120F;
+            var q=new Quaternionf().rotateZ((float)Math.toRadians(angle)).rotateY((float)Math.toRadians(14F));
+            // Root spar
+            m.box(cx-1F,cy+1F,cz-.5F,cx+1F,cy+6F,cz+.5F,METAL,MovingBoxes.ALL,steel,s.lightCoords,cx,cy,cz,q);
+            // Main aerofoil blade
+            m.box(cx-1.25F,cy+6F,cz-.4F,cx+1.25F,cy+15.5F,cz+.4F,METAL,MovingBoxes.ALL,bladeCol,s.lightCoords,cx,cy,cz,q);
+            // Mint safety/identity tip
+            m.box(cx-1F,cy+15.5F,cz-.4F,cx+1F,cy+20F,cz+.4F,MASK,MovingBoxes.ALL,tipCol,tipLight,cx,cy,cz,q);
+        }
+    }
+    private static void resonanceCore(MachineRenderState s){
+        var m=s.moving;
+        float e=s.engage,d=s.drive;
+        float strength=Math.max(d,s.passivePermille*e);
+        boolean working = s.active || strength > 0.05F;
+        float cx=8F,cz=8F;
+        float bob=.95F*(float)Math.sin(s.clock*Math.PI*2/48.0)*(.28F+.72F*Math.max(e, working ? 0.65F : 0F));
+        // Centered cleanly in the open upper cage (y=16..29 below crown y=29..32)
+        float cy=22.5F+bob;
+        float yaw=s.resonanceCoreYaw;
+        int violet=UiPalette.VIOLET;
+        int coreCol=UiPalette.multiply(UiPalette.mix(violet,UiPalette.PRIMAL_LIGHT,.42F*strength),.52F+.48F*strength);
+        int coreLight=MovingBoxes.light(s.lightCoords,Math.max(.35F,strength));
+        var coreQ=new Quaternionf().rotationZYX((float)Math.PI/4F,(float)Math.PI/4F,(float)Math.toRadians(yaw));
+        float half=1.55F+.35F*strength;
+        m.box(cx-half,cy-half,cz-half,cx+half,cy+half,cz+half,MASK,MovingBoxes.ALL,coreCol,coreLight,cx,cy,cz,coreQ);
+        // Outer counter-rotating Ember harmonic collector ring suspended clear of both core and all 4 corner cage struts
+        float ringYaw=s.resonanceOuterYaw;
+        var ringQ=new Quaternionf().rotateX((float)Math.toRadians(28F)).rotateY((float)Math.toRadians(ringYaw));
+        int ringCol=UiPalette.multiply(UiPalette.EMBER,.48F+.52F*strength);
+        int ringLight=MovingBoxes.light(s.lightCoords,Math.max(.20F,strength*.90F));
+        float r=3.95F,bw=.65F,t=.42F;
+        m.box(cx-r,cy-t,cz-r,cx+r,cy+t,cz-r+bw,MASK,MovingBoxes.ALL,ringCol,ringLight,cx,cy,cz,ringQ);
+        m.box(cx-r,cy-t,cz+r-bw,cx+r,cy+t,cz+r,MASK,MovingBoxes.ALL,ringCol,ringLight,cx,cy,cz,ringQ);
+        m.box(cx-r,cy-t,cz-r+bw,cx-r+bw,cy+t,cz+r-bw,MASK,MovingBoxes.ALL,ringCol,ringLight,cx,cy,cz,ringQ);
+        m.box(cx+r-bw,cy-t,cz-r+bw,cx+r,cy+t,cz+r-bw,MASK,MovingBoxes.ALL,ringCol,ringLight,cx,cy,cz,ringQ);
+        // Inner orthogonal Violet resonance gimbal ring (speeds up clearly when actively harvesting)
+        float innerYaw=s.resonanceInnerYaw;
+        var innerQ=new Quaternionf().rotateZ((float)Math.toRadians(-34F)).rotateY((float)Math.toRadians(innerYaw));
+        int innerCol=UiPalette.multiply(UiPalette.mix(violet,UiPalette.PRIMAL_LIGHT,.25F),.45F+.55F*strength);
+        float ir=2.95F,ibw=.50F,it=.34F;
+        m.box(cx-ir,cy-it,cz-ir,cx+ir,cy+it,cz-ir+ibw,MASK,MovingBoxes.ALL,innerCol,coreLight,cx,cy,cz,innerQ);
+        m.box(cx-ir,cy-it,cz+ir-ibw,cx+ir,cy+it,cz+ir,MASK,MovingBoxes.ALL,innerCol,coreLight,cx,cy,cz,innerQ);
+        m.box(cx-ir,cy-it,cz-ir+ibw,cx-ir+ibw,cy+it,cz+ir-ibw,MASK,MovingBoxes.ALL,innerCol,coreLight,cx,cy,cz,innerQ);
+        m.box(cx+ir-ibw,cy-it,cz-ir+ibw,cx+ir,cy+it,cz+ir-ibw,MASK,MovingBoxes.ALL,innerCol,coreLight,cx,cy,cz,innerQ);
+        // Live vertical induction column + rising pulses between pedestal emitter (y=16) and crown (y=29)
+        if (working) {
+            float beamStrength = Math.max(0.45F, strength);
+            int beamLight = MovingBoxes.light(s.lightCoords, beamStrength);
+            int colTint = UiPalette.multiply(UiPalette.mix(violet, UiPalette.PRIMAL_LIGHT, .30F), .55F + .45F * beamStrength);
+            m.beam(cx, 16.0F, cz, cx, 29.0F, cz, 0.85F, MASK, colTint, beamLight);
+            for (int i = 0; i < 2; i++) {
+                float u = (float) ((s.clock / 22.0 + i * 0.5) % 1.0);
+                float py = 16.5F + 12.0F * u;
+                float fade = WorkEnvelope.ease(u / 0.15) * WorkEnvelope.ease((1.0 - u) / 0.15);
+                float mw = 0.72F * fade;
+                m.box(cx - mw, py - mw, cz - mw, cx + mw, py + mw, cz + mw, MASK, UiPalette.tint(violet, .50F), beamLight);
+            }
+            // Live 3D harmonic tether beams from every Primal Ore within 4-block range directly into the floating core!
+            float[] resTargets = s.resonanceTargets;
+            if (resTargets != null) {
+                for (int i = 0; i < s.resonanceTargetCount; i++) {
+                    float tx = resTargets[i * 3];
+                    float ty = resTargets[i * 3 + 1];
+                    float tz = resTargets[i * 3 + 2];
+                    int tetherCol = UiPalette.multiply(UiPalette.mix(violet, UiPalette.PRIMAL_LIGHT, .25F), .55F + .45F * beamStrength);
+                    m.beam(tx, ty, tz, cx, cy, cz, 0.72F, MASK, tetherCol, beamLight);
+                    // Two glowing energy motes traveling from the Primal Ore block straight into the core
+                    for (int k = 0; k < 2; k++) {
+                        float u = (float) ((s.clock / 28.0 + i * 0.19 + k * 0.5) % 1.0);
+                        float px = tx + (cx - tx) * u;
+                        float py = ty + (cy - ty) * u;
+                        float pz = tz + (cz - tz) * u;
+                        float fade = WorkEnvelope.ease(u / 0.14) * WorkEnvelope.ease((1.0 - u) / 0.14);
+                        float mw = 0.78F * fade;
+                        int moteCol = (k == 0) ? UiPalette.tint(violet, .52F) : UiPalette.tint(UiPalette.EMBER, .38F);
+                        m.box(px - mw, py - mw, pz - mw, px + mw, py + mw, pz + mw, MASK, moteCol, beamLight);
+                    }
+                }
+            }
+            // End Void siphon beam rising from below when harvesting open End Void
+            if (s.resonanceVoidBeam) {
+                int voidCol = UiPalette.multiply(UiPalette.mix(violet, UiPalette.PRIMAL_LIGHT, .35F), .60F + .40F * beamStrength);
+                m.beam(cx, -24.0F, cz, cx, 0.0F, cz, 1.15F, MASK, voidCol, beamLight);
+                for (int k = 0; k < 3; k++) {
+                    float u = (float) ((s.clock / 30.0 + k / 3.0) % 1.0);
+                    float py = -24.0F + 24.0F * u;
+                    float fade = WorkEnvelope.ease(u / 0.14) * WorkEnvelope.ease((1.0 - u) / 0.14);
+                    float mw = 0.90F * fade;
+                    m.box(cx - mw, py - mw, cz - mw, cx + mw, py + mw, cz + mw, MASK, UiPalette.tint(violet, .55F), beamLight);
+                }
+            }
         }
     }
     private static void field(MachineRenderState s){
@@ -261,41 +449,50 @@ public final class MachineRenderer implements BlockEntityRenderer<MachineBlockEn
     @Override public void submit(MachineRenderState s,PoseStack pose,SubmitNodeCollector collector,CameraRenderState camera){
         pose.pushPose();pose.translate(.5F,0,.5F);pose.mulPose(Axis.YP.rotationDegrees(180-s.facing.toYRot()));pose.translate(-.5F,0,-.5F);
         float p=s.progress,e=s.engage;
-        var source=s.processInputItem.isEmpty()?s.inputItem:s.processInputItem;
-        switch(s.kind){
-            case HAND_PREPARATOR -> {floatingItem(source,6,6.4F,5,2.5F*s.itemScales[s.processInputItem.isEmpty()?0:4],0,s,pose,collector);item(s.outputItem,6,8.15F,2.6F,4*s.itemScales[3],1.5F,2.5F,s,pose,collector);}
-            case PREPARATOR -> {
-                if(s.preparationMixing){floatingItem(source,11,10.2F-1.2F*p,5,2.4F*(1-.5F*p)*s.itemScales[4],0,s,pose,collector);floatingItem(s.secondaryItem,10,10.7F,5,1.3F*s.itemScales[1],0,s,pose,collector);}
-                else item(source,5,6.05F,5.5F,2.4F*s.itemScales[s.processInputItem.isEmpty()?0:4],Math.min(2.4F,2.45F-1.5F*press(s.phase)*e),1.8F,s,pose,collector);
-                item(s.outputItem,8,6.15F,2.5F,3.5F*s.itemScales[3],1.5F,2.3F,s,pose,collector);
+        var items=s.items;
+        var scales=s.itemScales;
+        if(items!=null&&scales!=null){
+            var inputItem=items[0];
+            var secondaryItem=items[1];
+            var outputItem=items[3];
+            var processInputItem=items[4];
+            var processOutputItem=items[5];
+            var source=processInputItem.isEmpty()?inputItem:processInputItem;
+            switch(s.kind){
+                case HAND_PREPARATOR -> {floatingItem(source,6,6.4F,5,2.5F*scales[processInputItem.isEmpty()?0:4],0,s,pose,collector);item(outputItem,6,8.15F,2.6F,4*scales[3],1.5F,2.5F,s,pose,collector);}
+                case PREPARATOR -> {
+                    if(s.preparationMixing){floatingItem(source,11,10.2F-1.2F*p,5,2.4F*(1-.5F*p)*scales[4],0,s,pose,collector);floatingItem(secondaryItem,10,10.7F,5,1.3F*scales[1],0,s,pose,collector);}
+                    else item(source,5,6.05F,5.5F,2.4F*scales[processInputItem.isEmpty()?0:4],Math.min(2.4F,2.45F-1.5F*press(s.phase)*e),1.8F,s,pose,collector);
+                    item(outputItem,8,6.15F,2.5F,3.5F*scales[3],1.5F,2.3F,s,pose,collector);
+                }
+                case ANALYZER -> fitted(inputItem,8,8.5F,5.5F,4.2F,4.2F,1.8F,scales[0],s,pose,collector);
+                case DECOMPOSER -> {
+                    float size=3*(1-.6F*p),gap=3-2*bite(s.phase)*e;
+                    fitted(source,8,9.5F,5.5F,Math.min(size,gap),size,2.5F,scales[processInputItem.isEmpty()?0:4],s,pose,collector);
+                }
+                case SYNTHESIZER -> {
+                    float h=3*(.15F+.85F*p)*e;
+                    fitted(processOutputItem,8,6+h/2,5.5F,3,h,2.5F,scales[5],s,pose,collector);
+                    item(outputItem,8,6.15F,2.5F,5*scales[3],2,2.7F,s,pose,collector);
+                }
+                case SINTER_FURNACE -> {
+                    float size=3*(1-WorkEnvelope.ease((p-.85F)/.15F));
+                    floatingItem(source,8,8.6F+.25F*(float)Math.sin(s.turns*Math.PI*2/64)*e,5.5F,size*scales[processInputItem.isEmpty()?0:4],0,s,pose,collector);
+                    item(outputItem,8,6.15F,2.5F,5*scales[3],1.8F,2.5F,s,pose,collector);
+                }
+                case INDUSTRIAL_REACTOR, INDUSTRIAL_DECOMPOSER, INDUSTRIAL_SYNTHESIZER, INDUSTRIAL_PREPARATOR -> {
+                    if(s.industrialHeight>=5){float x=(s.industrialWidth/2F-s.industrialColumn)*16,y=(s.industrialHeight/2F-1)*16,z=s.industrialDepth/2F*16;
+                        float productSize=4,productHeight=3;
+                        if(dev.latrox.rematter.content.IndustrialStructure.usesReactorModules(s.kind)){
+                            float fieldScale=Math.clamp(Math.min(Math.min(s.industrialWidth-2,s.industrialDepth-2),s.industrialHeight-4),1,2.5F);
+                            productSize=Math.min(4,2*fieldScale);
+                            // A tilted core fits inside this sphere; reserve the full bob and half a pixel of air.
+                            productHeight=(float)Math.sqrt(3)*fieldScale+productSize/2+1;
+                        }
+                        floatingItem(processOutputItem.isEmpty()?source:processOutputItem,x,y+productHeight+.5F*(float)Math.sin(s.turns*Math.PI*2/64)*e,z,productSize*e,0,s,pose,collector);}
+                }
+                default -> { }
             }
-            case ANALYZER -> fitted(s.inputItem,8,8.5F,5.5F,4.2F,4.2F,1.8F,s.itemScales[0],s,pose,collector);
-            case DECOMPOSER -> {
-                float size=3*(1-.6F*p),gap=3-2*bite(s.phase)*e;
-                fitted(source,8,9.5F,5.5F,Math.min(size,gap),size,2.5F,s.itemScales[s.processInputItem.isEmpty()?0:4],s,pose,collector);
-            }
-            case SYNTHESIZER -> {
-                float h=3*(.15F+.85F*p)*e;
-                fitted(s.processOutputItem,8,6+h/2,5.5F,3,h,2.5F,s.itemScales[5],s,pose,collector);
-                item(s.outputItem,8,6.15F,2.5F,5*s.itemScales[3],2,2.7F,s,pose,collector);
-            }
-            case SINTER_FURNACE -> {
-                float size=3*(1-WorkEnvelope.ease((p-.85F)/.15F));
-                floatingItem(source,8,8.6F+.25F*(float)Math.sin(s.turns*Math.PI*2/64)*e,5.5F,size*s.itemScales[s.processInputItem.isEmpty()?0:4],0,s,pose,collector);
-                item(s.outputItem,8,6.15F,2.5F,5*s.itemScales[3],1.8F,2.5F,s,pose,collector);
-            }
-            case INDUSTRIAL_REACTOR, INDUSTRIAL_DECOMPOSER, INDUSTRIAL_SYNTHESIZER, INDUSTRIAL_PREPARATOR -> {
-                if(s.industrialHeight>=5){float x=(s.industrialWidth/2F-s.industrialColumn)*16,y=(s.industrialHeight/2F-1)*16,z=s.industrialDepth/2F*16;
-                    float productSize=4,productHeight=3;
-                    if(dev.latrox.rematter.content.IndustrialStructure.usesReactorModules(s.kind)){
-                        float fieldScale=Math.clamp(Math.min(Math.min(s.industrialWidth-2,s.industrialDepth-2),s.industrialHeight-4),1,2.5F);
-                        productSize=Math.min(4,2*fieldScale);
-                        // A tilted core fits inside this sphere; reserve the full bob and half a pixel of air.
-                        productHeight=(float)Math.sqrt(3)*fieldScale+productSize/2+1;
-                    }
-                    floatingItem(s.processOutputItem.isEmpty()?source:s.processOutputItem,x,y+productHeight+.5F*(float)Math.sin(s.turns*Math.PI*2/64)*e,z,productSize*e,0,s,pose,collector);}
-            }
-            default -> { }
         }
         if(s.sprites!=null)collector.submitCustomGeometry(pose,RenderTypes.solidMovingBlock(),s);
         if(!s.moving.boxes().isEmpty())collector.submitCustomGeometry(pose,RenderTypes.solidMovingBlock(),s.moving);
@@ -312,6 +509,11 @@ public final class MachineRenderer implements BlockEntityRenderer<MachineBlockEn
     private static final class Motion {
         final ShownItem[] items={new ShownItem(),new ShownItem(),new ShownItem(),new ShownItem(),new ShownItem(),new ShownItem()};
         final CrankMotion crank=new CrankMotion();
+        long resonanceScanTick = Long.MIN_VALUE;
+        int resonanceUpgrades = -1;
+        java.util.List<BlockPos> resonanceOres = java.util.List.of();
+        double resonanceLastClock = Double.NaN;
+        double resonanceCoreYaw, resonanceOuterYaw, resonanceInnerYaw;
     }
 
     private static final class ShownItem {

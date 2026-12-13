@@ -26,16 +26,31 @@ import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import org.jspecify.annotations.Nullable;
 
 /** Builds the next batch from a machine's inputs or selection. Nothing here consumes or reserves resources. */
-final class MachineOperations {
+public final class MachineOperations {
     static final int ANALYSIS_ENERGY = 500;
     static final int ANALYSIS_TICKS = 40;
 
+    /** Shared pure base FE calculation per machine kind for environmental sources (before upgrades / focus). */
+    public static long environmentBaseEnergy(MachineKind kind, dev.latrox.rematter.chemistry.EnvironmentSource source) {
+        return kind == MachineKind.ATMOSPHERIC_COLLECTOR ? Math.max(1L, source.energy() / 2L) : source.energy();
+    }
+
+    /** Shared pure base duration calculation per machine kind for environmental sources (min 20 ticks for collector). */
+    public static int environmentBaseTicks(MachineKind kind, dev.latrox.rematter.chemistry.EnvironmentSource source) {
+        return kind == MachineKind.ATMOSPHERIC_COLLECTOR ? Math.max(20, source.ticks() / 2) : source.ticks();
+    }
+
     /** One complete batch: matter moved through storage plus a deferred physical commit. */
     record Operation(String signature, Map<SubstanceKey, Long> inputs, Map<SubstanceKey, Long> outputs,
-                     long cost, int ticks, BooleanSupplier ready, Runnable finish, ItemStack visualResult) {
+                     long cost, int ticks, BooleanSupplier ready, Runnable finish, ItemStack visualResult,
+                     dev.latrox.rematter.chemistry.@Nullable EnvironmentSource environmentSource) {
         Operation(String signature, Map<SubstanceKey, Long> inputs, Map<SubstanceKey, Long> outputs,
                   long cost, int ticks, BooleanSupplier ready, Runnable finish) {
-            this(signature, inputs, outputs, cost, ticks, ready, finish, ItemStack.EMPTY);
+            this(signature, inputs, outputs, cost, ticks, ready, finish, ItemStack.EMPTY, null);
+        }
+        Operation(String signature, Map<SubstanceKey, Long> inputs, Map<SubstanceKey, Long> outputs,
+                  long cost, int ticks, BooleanSupplier ready, Runnable finish, ItemStack visualResult) {
+            this(signature, inputs, outputs, cost, ticks, ready, finish, visualResult, null);
         }
         boolean canFinish() { return ready.getAsBoolean(); }
     }
@@ -43,6 +58,25 @@ final class MachineOperations {
     private final MachineBlockEntity machine;
     private final MachineReadiness readiness = new MachineReadiness();
     private @Nullable PreparationRecipe lastPreparationRecipe;
+    private @Nullable Object cachedPrepRecipeMap;
+    private boolean cachedPrepValid;
+    private boolean cachedPrepAssay;
+    private boolean cachedPrepRoles;
+    private String cachedPrepHardware = "";
+    private ItemStack cachedPrepPrimary = ItemStack.EMPTY;
+    private ItemStack cachedPrepSecondary = ItemStack.EMPTY;
+    private ItemStack cachedPrepTertiary = ItemStack.EMPTY;
+    private @Nullable RecipeHolder<PreparationRecipe> cachedPrepResult;
+    private @Nullable Object cachedEligibleCatalogue;
+    private String cachedEligibleHardware = "";
+    private java.util.List<PreparationRecipes.Entry> cachedEligibleEntries = java.util.List.of();
+    private @Nullable PreparationRecipe cachedPlanRecipe;
+    private int cachedPlanMaxStack;
+    private ItemStack cachedPlanSlot0 = ItemStack.EMPTY;
+    private ItemStack cachedPlanSlot1 = ItemStack.EMPTY;
+    private ItemStack cachedPlanSlot3 = ItemStack.EMPTY;
+    private ItemStack cachedPlanSlot4 = ItemStack.EMPTY;
+    private java.util.Optional<PreparationInventoryPlan> cachedPlanResult = java.util.Optional.empty();
     private String restriction="";
 
     MachineOperations(MachineBlockEntity machine) { this.machine = machine; }
@@ -54,7 +88,45 @@ final class MachineOperations {
         return stack.isEmpty() ? null : registry.profile(itemId(stack)).orElse(null);
     }
 
-    void forgetPreparationRecipe() { lastPreparationRecipe = null; }
+    void forgetPreparationRecipe() {
+        lastPreparationRecipe = null;
+        cachedPrepValid = false;
+        cachedPrepResult = null;
+        cachedPrepRecipeMap = null;
+        cachedPrepPrimary = ItemStack.EMPTY;
+        cachedPrepSecondary = ItemStack.EMPTY;
+        cachedPrepTertiary = ItemStack.EMPTY;
+        cachedEligibleCatalogue = null;
+        cachedEligibleHardware = "";
+        cachedEligibleEntries = java.util.List.of();
+        cachedPlanRecipe = null;
+        cachedPlanSlot0 = ItemStack.EMPTY;
+        cachedPlanSlot1 = ItemStack.EMPTY;
+        cachedPlanSlot3 = ItemStack.EMPTY;
+        cachedPlanSlot4 = ItemStack.EMPTY;
+        cachedPlanResult = java.util.Optional.empty();
+    }
+
+    private java.util.Optional<PreparationInventoryPlan> simulatedPreparationPlan(PreparationRecipe recipe) {
+        int maxStack = machine.getMaxStackSize();
+        ItemStack s0 = machine.stack(0), s1 = machine.stack(1), s3 = machine.stack(3), s4 = machine.stack(4);
+        if (cachedPlanRecipe == recipe && cachedPlanMaxStack == maxStack
+                && ItemStack.matches(s0, cachedPlanSlot0)
+                && ItemStack.matches(s1, cachedPlanSlot1)
+                && ItemStack.matches(s3, cachedPlanSlot3)
+                && ItemStack.matches(s4, cachedPlanSlot4)) {
+            return cachedPlanResult;
+        }
+        var plan = PreparationInventoryPlan.simulate(recipe, machine::stack, maxStack);
+        cachedPlanRecipe = recipe;
+        cachedPlanMaxStack = maxStack;
+        cachedPlanSlot0 = s0.copy();
+        cachedPlanSlot1 = s1.copy();
+        cachedPlanSlot3 = s3.copy();
+        cachedPlanSlot4 = s4.copy();
+        cachedPlanResult = plan;
+        return plan;
+    }
     boolean mixingPreparation() { return lastPreparationRecipe != null && !lastPreparationRecipe.singleInput(); }
 
     @Nullable Operation operation(ChemistryRegistry registry) {
@@ -65,20 +137,28 @@ final class MachineOperations {
     private @Nullable Operation operation(ChemistryRegistry registry,boolean enforceAccess) {
         restriction="";
         MachineKind kind = machine.kind();
-        if (PreparationTier.isPreparation(kind)) return machine.assayMode()?assay(registry):preparation();
+        if (PreparationTier.isPreparation(kind)) return machine.assayMode()?assay(registry):preparation(enforceAccess);
         if (kind == MachineKind.ANALYZER || kind.decomposition()) return sample(registry, kind);
         var choice = machine.selectedChoice();
         if (choice == null) return null;
         if (kind.synthesis()) return synthesis(registry, choice,enforceAccess);
-        if (MachineRouting.environmentSources(kind) && registry.environmentSource(SubstanceId.parse(choice.id())).isPresent()) {
+        if (MachineRouting.environmentSources(kind)) {
             var source=registry.environmentSource(SubstanceId.parse(choice.id())).orElse(null);
-            if(source==null||!MachineRouting.supportsSource(kind,source))return null;
-            long baseEnergy = kind == MachineKind.ATMOSPHERIC_COLLECTOR ? Math.max(1L, source.energy() / 2L)
-                    : (kind == MachineKind.DEEP_EXTRACTOR && machine.hasExtractionFocus() ? Math.max(1L, source.energy() / 2L) : source.energy());
-            int baseTicks = kind == MachineKind.ATMOSPHERIC_COLLECTOR ? Math.max(20, source.ticks() / 2) : source.ticks();
-            return new Operation(choice.id(),Map.of(),source.outputs(),machine.cost(baseEnergy),baseTicks,
-                    () -> source.matchesLocation(machine.getLevel().dimension().identifier().toString(),
-                            machine::hasOpenAirAccess, machine::hasProbeBelow), () -> {});
+            if(source!=null){
+                if(!MachineRouting.supportsSource(kind,source))return null;
+                long baseEnergy = environmentBaseEnergy(kind, source);
+                if (kind == MachineKind.DEEP_EXTRACTOR && machine.hasExtractionFocus()) {
+                    baseEnergy = Math.max(1L, baseEnergy / 2L);
+                }
+                int baseTicks = environmentBaseTicks(kind, source);
+                return new Operation(choice.id(),Map.of(),source.outputs(),machine.cost(baseEnergy),baseTicks,
+                        () -> machine.matchesEnvironment(source),
+                        () -> {
+                            if (source.deepExtraction()) {
+                                machine.awardOwnerGuidance(dev.latrox.rematter.guide.GuidanceEvent.DEEP_EXTRACTION);
+                            }
+                        }, ItemStack.EMPTY, source);
+            }
         }
         var recipe = registry.recipe(SubstanceId.parse(choice.id())).orElse(null);
         if (recipe == null || !MachineRouting.supports(kind,recipe)) return null;
@@ -88,23 +168,38 @@ final class MachineOperations {
         }
         if(enforceAccess&&!machine.progressAllows(recipe.requiresAdvancement())) { restriction="requires_advancement";return null; }
         return new Operation(choice.id(), recipe.inputs(), recipe.outputs(), machine.cost(recipe.energy()), recipe.ticks(),
-                () -> machine.progressAllows(recipe.requiresAdvancement())&&machine.allowsProcess(recipe), () -> machine.learnProcess(recipe.inputs(),recipe.outputs()));
+                () -> machine.progressAllows(recipe.requiresAdvancement())&&machine.allowsProcess(recipe), () -> {
+                    machine.learnProcess(recipe.inputs(),recipe.outputs());
+                    if (!recipe.catalyst().isEmpty()) {
+                        machine.awardOwnerGuidance(dev.latrox.rematter.guide.GuidanceEvent.CATALYZED_CHEMISTRY);
+                    }
+                    if (recipe.type() == dev.latrox.rematter.chemistry.ProcessType.TRANSMUTATION) {
+                        machine.awardOwnerGuidance(dev.latrox.rematter.guide.GuidanceEvent.TRANSMUTATION);
+                    }
+                });
     }
 
     private boolean preparationRolesReady() { return !machine.recoverySlot(3)&&!machine.recoverySlot(4); }
 
-    private @Nullable Operation preparation() {
+    private @Nullable Operation preparation(boolean enforceAccess) {
         var holder=preparationRecipe();if(holder==null)return null;
         var recipe=holder.value();var result=recipe.result();
-        if(recipe!=lastPreparationRecipe){machine.resetProgress();lastPreparationRecipe=recipe;}
-        return new Operation(holder.id().identifier().toString(),Map.of(),Map.of(),preparationCost(recipe),recipe.ticks(),
+        String recipeId = holder.id().identifier().toString();
+        if (enforceAccess && recipe != lastPreparationRecipe) {
+            if (!machine.work().job.startsWith(recipeId + ":")) {
+                machine.resetProgress();
+            }
+            lastPreparationRecipe = recipe;
+        }
+        return new Operation(recipeId,Map.of(),Map.of(),preparationCost(recipe),recipe.ticks(),
                 ()->machine.preparationPermits(recipe)&&preparationRolesReady()
-                        &&PreparationInventoryPlan.simulate(recipe,machine::stack,machine.getMaxStackSize()).isPresent(),
+                        &&simulatedPreparationPlan(recipe).isPresent(),
                 ()->{
                     if(!machine.preparationPermits(recipe)||!preparationRolesReady())throw new IllegalStateException("Preparation access changed during batch commit");
                     var plan=PreparationInventoryPlan.simulate(recipe,machine::stack,machine.getMaxStackSize()).orElseThrow(()->new IllegalStateException("Preparation slots changed during batch commit"));
                     if(!plan.commit(machine::stack,machine::putStack))throw new IllegalStateException("Preparation inventory changed during batch commit");
                     machine.addRecoveryOutputs(plan.recoveryMask());
+                    cachedPlanRecipe = null;
                 },result);
     }
 
@@ -113,9 +208,15 @@ final class MachineOperations {
         if(machine.kind()!=MachineKind.INDUSTRIAL_PREPARATOR||!preparationRolesReady())return null;
         var input=machine.stack(0);if(input.isEmpty())return null;
         var plan=AssayPlan.create(registry,input,machine.knownMaterial(itemId(input))).orElse(null);if(plan==null)return null;
+        if (!machine.canLearnMaterial(plan.itemId(), dev.latrox.rematter.research.LearningPath.ASSAY)) {
+            restriction = "research_limit_reached";
+            return null;
+        }
         var result=plan.sample();
         return new Operation("rematter:assay/"+plan.itemId().replace(':','/')+":"+plan.energy(),Map.of(),Map.of(),machine.cost(plan.energy()),plan.ticks(),
-                ()->machine.assayMode()&&preparationRolesReady()&&machine.stack(3).isEmpty()&&machine.stack(4).isEmpty()&&plan.matches(machine.stack(0))&&fitsOutput(result),
+                ()->machine.assayMode()&&preparationRolesReady()&&machine.stack(3).isEmpty()&&machine.stack(4).isEmpty()
+                        &&plan.matches(machine.stack(0))&&fitsOutput(result)
+                        &&machine.canLearnMaterial(plan.itemId(), dev.latrox.rematter.research.LearningPath.ASSAY),
                 ()->{
                     if(!machine.assayMode()||!preparationRolesReady()||!machine.stack(3).isEmpty()||!machine.stack(4).isEmpty()||!plan.matches(machine.stack(0))||!fitsOutput(result))
                         throw new IllegalStateException("Assay inputs or destination changed during batch commit");
@@ -133,6 +234,10 @@ final class MachineOperations {
                 : ToolSalvage.plan(registry, input).orElse(null);
         if (salvage != null) {
             var profile = salvage.profile();
+            if (analyze && !machine.canLearnMaterial(profile.itemId(), dev.latrox.rematter.research.LearningPath.ANALYSIS)) {
+                restriction = "research_limit_reached";
+                return null;
+            }
             int requiredItems = analyze ? 1 : profile.itemCount();
             if (input.getCount() < requiredItems) return null;
             ItemStack expectedStack = input.copyWithCount(1);
@@ -143,7 +248,7 @@ final class MachineOperations {
             long baseEnergy = analyze ? Math.multiplyExact(2, profile.decompositionEnergy()) : profile.decompositionEnergy();
             if (kind.decomposition() && !salvage.damaged()) {
                 var network = machine.matterNetwork(false);
-                var store = network.ready() ? network.inventory() : null;
+                var store = network.ready() ? machine.activeNetworkInventory(network) : null;
                 var orePlan = machine.resolveOreProcessing(registry, profile, store).orElse(null);
                 if (orePlan != null) {
                     if (!orePlan.restriction().isEmpty()) {
@@ -158,11 +263,13 @@ final class MachineOperations {
                     }
                 }
             }
+            final boolean enrichedOre = !analyze && sig.contains(":ore=");
             return new Operation(sig, inputs, outputs,
                     machine.cost(baseEnergy),
                     analyze ? Math.multiplyExact(4, profile.ticks()) : profile.ticks(),
                     () -> machine.stack(0).getCount() >= requiredItems
-                            && ItemStack.isSameItemSameComponents(machine.stack(0), expectedStack),
+                            && ItemStack.isSameItemSameComponents(machine.stack(0), expectedStack)
+                            && (!analyze || machine.canLearnMaterial(profile.itemId(), dev.latrox.rematter.research.LearningPath.ANALYSIS)),
                     () -> {
                         if (analyze) {
                             machine.completeAnalysis(profile);
@@ -171,6 +278,9 @@ final class MachineOperations {
                             machine.stack(0).shrink(requiredItems);
                             if (!salvage.damaged()) {
                                 machine.learnMaterial(profile.itemId(), dev.latrox.rematter.research.LearningPath.DECOMPOSITION);
+                            }
+                            if (enrichedOre) {
+                                machine.awardOwnerGuidance(dev.latrox.rematter.guide.GuidanceEvent.ORE_ENRICHMENT);
                             }
                         }
                     },
@@ -223,19 +333,18 @@ final class MachineOperations {
 
     String readiness(boolean needsStorage, @Nullable MatterStore store, Operation operation, long requiredEnergy) {
         long energy = machine.energy().getAmountAsLong();
-        if(MachineRouting.environmentSources(machine.kind())){
-            var source = dev.latrox.rematter.ReMatter.chemistry().environmentSources().stream()
-                    .filter(s -> s.id().toString().equals(operation.signature())).findFirst().orElse(null);
-            if (source != null && !operation.canFinish()) return source.deepExtraction() ? "requires_probe_target" : "requires_open_air";
+        boolean canFinish = operation.canFinish();
+        if (operation.environmentSource() != null && !canFinish) {
+            return operation.environmentSource().deepExtraction() ? "requires_probe_target" : "requires_open_air";
         }
         if (PreparationTier.isPreparation(machine.kind())) {
             if(!preparationRolesReady())return "output_blocked";
             ItemStack primary = machine.stack(0), secondary = machine.stack(3), tertiary = machine.stack(4);
             return PreparationWork.readiness(!primary.isEmpty(), !secondary.isEmpty(), mixingPreparation(),
                     primary.getComponentsPatch().isEmpty() && secondary.getComponentsPatch().isEmpty() && tertiary.getComponentsPatch().isEmpty(),
-                    true, operation.canFinish(), energy, requiredEnergy);
+                    true, canFinish, energy, requiredEnergy);
         }
-        String status = readiness.checkRepeated(needsStorage, store, operation.inputs(), storedOutputs(operation), operation.canFinish(), energy, requiredEnergy);
+        String status = readiness.checkRepeated(needsStorage, store, operation.inputs(), storedOutputs(operation), canFinish, energy, requiredEnergy);
         if (status.equals("ready") && needsStorage && machine.violatesNetworkReserve(store, operation.inputs())) {
             return "network_reserve";
         }
@@ -313,19 +422,50 @@ final class MachineOperations {
         if(PreparationTier.isPreparation(machine.kind())){
             if(!preparationRolesReady()||machine.recoverySlot(index))return false;
             if(machine.assayMode())return index==0&&!stack.isEmpty()&&stack.getComponentsPatch().isEmpty()&&profile(registry,stack)!=null;
-            return MachineInputPolicy.accepts(machine.kind(),index,stack,preparationInput(),registry,
-                    PreparationRecipes.serverCatalogue(server).entries().stream().filter(entry->machine.preparationPermits(entry.recipe())).toList());
+            var catalogue = PreparationRecipes.serverCatalogue(server);
+            String hw = IndustrialStructure.isIndustrial(machine.kind())
+                    ? IndustrialStructure.inspect(machine).layoutFingerprint() : "";
+            if (cachedEligibleCatalogue != catalogue || !cachedEligibleHardware.equals(hw)) {
+                cachedEligibleCatalogue = catalogue;
+                cachedEligibleHardware = hw;
+                cachedEligibleEntries = catalogue.entries().stream()
+                        .filter(entry -> machine.preparationPermits(entry.recipe())).toList();
+            }
+            return MachineInputPolicy.accepts(machine.kind(),index,stack,preparationInput(),registry,cachedEligibleEntries);
         }
         return MachineInputPolicy.accepts(machine.kind(),index,stack,preparationInput(),registry,PreparationRecipes.serverCatalogue(server).entries());
     }
 
     @Nullable RecipeHolder<PreparationRecipe> preparationRecipe() {
         if (!(machine.getLevel() instanceof ServerLevel server) || !PreparationRecipes.serverCatalogue(server).valid()) return null;
-        if(machine.assayMode()||!preparationRolesReady())return null;
+        boolean assay = machine.assayMode();
+        boolean rolesReady = preparationRolesReady();
+        if (assay || !rolesReady) return null;
+        var recipeMap = server.getServer().getRecipeManager().recipeMap();
+        String hw = IndustrialStructure.isIndustrial(machine.kind())
+                ? IndustrialStructure.inspect(machine).layoutFingerprint() : "";
+        ItemStack p = machine.stack(0), s = machine.stack(3), t = machine.stack(4);
+        if (cachedPrepValid && cachedPrepRecipeMap == recipeMap && cachedPrepAssay == assay
+                && cachedPrepRoles == rolesReady && cachedPrepHardware.equals(hw)
+                && ItemStack.matches(p, cachedPrepPrimary)
+                && ItemStack.matches(s, cachedPrepSecondary)
+                && ItemStack.matches(t, cachedPrepTertiary)) {
+            return cachedPrepResult;
+        }
         // Preserve the server's recipe priority, skipping recipes unavailable to this machine tier.
-        return server.getServer().getRecipeManager().recipeMap()
+        var found = recipeMap
                 .getRecipesFor(PreparationRecipes.TYPE.get(), preparationInput(), server)
                 .filter(holder -> machine.preparationPermits(holder.value())).findFirst().orElse(null);
+        cachedPrepValid = true;
+        cachedPrepRecipeMap = recipeMap;
+        cachedPrepAssay = assay;
+        cachedPrepRoles = rolesReady;
+        cachedPrepHardware = hw;
+        cachedPrepPrimary = p.copy();
+        cachedPrepSecondary = s.copy();
+        cachedPrepTertiary = t.copy();
+        cachedPrepResult = found;
+        return found;
     }
 
     long preparationCost(PreparationRecipe recipe) {
@@ -363,7 +503,7 @@ final class MachineOperations {
             if(!preparationRolesReady())return 0;
             if(machine.assayMode())return operation.canFinish()?1:0;
             var holder=preparationRecipe();if(holder==null)return 0;var recipe=holder.value();
-            if(recipe.results().size()>1)return PreparationInventoryPlan.simulate(recipe,machine::stack,machine.getMaxStackSize()).isPresent()?1:0;
+            if(recipe.results().size()>1)return simulatedPreparationPlan(recipe).isPresent()?1:0;
             long limit=machine.stack(0).getCount()/recipe.primaryCount();
             if(recipe.secondary().isPresent())limit=Math.min(limit,machine.stack(3).getCount()/recipe.secondaryCount());
             if(recipe.tertiary().isPresent())limit=Math.min(limit,machine.stack(4).getCount()/recipe.tertiaryCount());

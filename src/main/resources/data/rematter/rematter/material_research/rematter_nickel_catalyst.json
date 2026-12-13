@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "name": "Rematter Nickel Catalyst",
+  "items": [
+    "rematter:nickel_catalyst"
+  ],
+  "substances": [
+    {
+      "substance": "rematter:amethyst",
+      "phase": "solid"
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid"
+    },
+    {
+      "substance": "rematter:clay",
+      "phase": "solid"
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid"
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid"
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid"
+    }
+  ],
+  "derive": false,
+  "starting_knowledge": false,
+  "discovery_tier": 0,
+  "requires_dimension": ""
+}

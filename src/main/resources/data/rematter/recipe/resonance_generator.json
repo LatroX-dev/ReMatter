@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DVD",
+    "KFK",
+    "QEQ"
+  ],
+  "key": {
+    "D": "rematter:diamond_lattice",
+    "V": "rematter:violet_matrix_crystal",
+    "K": "rematter:ender_conductor",
+    "F": "rematter:machine_frame",
+    "Q": "rematter:resonant_circuit",
+    "E": "rematter:ember_matrix_crystal"
+  },
+  "result": {
+    "id": "rematter:resonance_generator",
+    "count": 1
+  }
+}

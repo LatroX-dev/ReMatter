@@ -101,6 +101,7 @@ public final class EntangledLinkBlockEntity extends BlockEntity implements MenuP
 
     public boolean redstoneAllows() {
         if (redstoneMode == RedstoneMode.IGNORED || level == null) return true;
+        if (!dev.latrox.rematter.content.RedstoneBoundary.signalAreaLoaded(level, worldPosition)) return false;
         boolean hasDedicated = false;
         boolean dedicatedSignal = false;
         BlockState state = getBlockState();
@@ -277,19 +278,22 @@ public final class EntangledLinkBlockEntity extends BlockEntity implements MenuP
         placedBy(placer, ItemStack.EMPTY);
     }
     public void placedBy(@Nullable LivingEntity placer, ItemStack stack) {
+        // Freshly placed links never inherit foreign owner or pair NBT from crafted/picked items.
+        pair = null;
+        peer = null;
+        owner = null;
+        securityMode = SecurityMode.PUBLIC;
         if (placer instanceof Player player && !(player instanceof FakePlayer)) {
-            if (securityMode == SecurityMode.PUBLIC) {
-                securityMode = MachineAccess.placementDefault(level, placer);
-            }
-            claim(player.getUUID());
-            if (level instanceof ServerLevel server) {
-                MatterCableBlock.refreshLoadedAround(server, worldPosition);
-            }
+            securityMode = MachineAccess.placementDefault(level, placer);
+            owner = player.getUUID();
         }
         String fromItem = CustomNames.fromStack(stack);
         if (!fromItem.isEmpty()) {
             customName = fromItem;
-            setChanged();
+        }
+        endpointChanged();
+        if (level instanceof ServerLevel server) {
+            MatterCableBlock.refreshLoadedAround(server, worldPosition);
         }
     }
     void pair(BlockPos target, UUID id) { peer = target.immutable(); pair = id; endpointChanged(); }

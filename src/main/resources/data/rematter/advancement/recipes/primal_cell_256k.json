@@ -15,15 +15,7 @@
           },
           {
             "items": [
-              "rematter:diamond_lattice"
-            ],
-            "count": {
-              "min": 1
-            }
-          },
-          {
-            "items": [
-              "rematter:ender_conductor"
+              "rematter:netherite_sheath"
             ],
             "count": {
               "min": 2
@@ -31,18 +23,18 @@
           },
           {
             "items": [
-              "rematter:netherite_sheath"
+              "rematter:primal_crystal"
             ],
             "count": {
-              "min": 1
+              "min": 2
             }
           },
           {
             "items": [
-              "rematter:primal_crystal"
+              "rematter:resonant_circuit"
             ],
             "count": {
-              "min": 4
+              "min": 2
             }
           }
         ]

@@ -31,6 +31,10 @@ public final class ScrollModel {
         if (selected < offset) offset = Math.max(0, selected);
         else if (selected >= offset + visibleRows) offset = selected - visibleRows + 1;
     }
+    /** Updates the selected row index during background refreshes without snapping the user's scroll offset back. */
+    public void syncSelected(int index) {
+        selected = size == 0 ? -1 : Math.clamp(index, 0, size - 1);
+    }
     /** Three rows per wheel notch, while preserving small trackpad movements. */
     public void wheel(double movement) {
         if (!Double.isFinite(movement)) return;

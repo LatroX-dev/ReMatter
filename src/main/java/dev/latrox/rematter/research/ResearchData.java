@@ -21,7 +21,10 @@ public final class ResearchData {
     public static void stage(ResourceManager manager, ChemistryRegistry chemistry) {
         var values = new java.util.ArrayList<MaterialResearch>();
         documents(manager).forEach((id, json) -> ResearchCatalogue.parse(id, json, chemistry).ifPresent(values::add));
-        STAGED.put(chemistry, new ResearchCatalogue(values));
+        var catalogue = new ResearchCatalogue(values);
+        // Validate full wire encoding (UTF lengths, raw & compressed payload budgets) before reload apply.
+        dev.latrox.rematter.network.ResearchFamiliesSync.encode(catalogue);
+        STAGED.put(chemistry, catalogue);
     }
     /** Called immediately before ChemistryData publishes the same validated registry, on the reload apply thread. */
     public static void publish(ChemistryRegistry chemistry) {

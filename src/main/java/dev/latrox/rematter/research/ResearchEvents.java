@@ -23,8 +23,7 @@ public final class ResearchEvents {
         if (event.getEntity() instanceof ServerPlayer player && !(player instanceof FakePlayer)) {
             var ledger = ResearchService.ledger(player.level().getServer()); if (!ledger.writable()) return;
             ledger.visit(player.getUUID(), player.level().dimension().identifier().toString());
-            var context = ResearchService.context(player.level().getServer(), player.getUUID());
-            ResearchData.current().families().stream().filter(MaterialResearch::startingKnowledge).forEach(f -> ledger.learn(context, f, LearningPath.STARTING));
+            // Starting knowledge is evaluated dynamically from the active catalogue; never persist it permanently on login.
             membership(player);
         }
     }
@@ -40,8 +39,17 @@ public final class ResearchEvents {
     private static void membership(ServerPlayer player) {
         var server = player.level().getServer(); var ledger = ResearchService.ledger(server); if (!ledger.writable()) return;
         var context = ResearchService.context(server, player.getUUID());
-        var previous = MEMBERSHIP.computeIfAbsent(server, ignored -> new HashMap<>()).put(player.getUUID(), context.identity());
-        if (!context.identity().equals(previous)) ledger.contributePersonal(player.getUUID(), context.identity());
+        var serverMembers = MEMBERSHIP.computeIfAbsent(server, ignored -> new HashMap<>());
+        var previous = serverMembers.get(player.getUUID());
+        if (context.identity().equals(previous)) return;
+        try {
+            if (!ledger.contributePersonal(player.getUUID(), context.identity(), ResearchData.current())) {
+                return; // Capacity reached: reject cleanly without mutating or confirming membership so retry stays clean.
+            }
+            serverMembers.put(player.getUUID(), context.identity());
+        } catch (ResearchPersistenceException failed) {
+            ReMatter.LOGGER.warn("Skipped personal research contribution on team membership change for {}: {}", player.getUUID(), failed.getMessage());
+        }
     }
     @SubscribeEvent public static void stopped(ServerStoppedEvent event) { MEMBERSHIP.remove(event.getServer()); ResearchAuthority.stopped(event.getServer()); }
 }

@@ -1,0 +1,21 @@
+{
+  "type": "rematter:energy_upgrade_shaped",
+  "category": "equipment",
+  "pattern": [
+    "KCK",
+    "VBV",
+    "QPQ"
+  ],
+  "key": {
+    "K": "rematter:energy_core",
+    "C": "rematter:primal_matter_cable",
+    "V": "rematter:violet_matrix_crystal",
+    "B": "rematter:resonant_portable_energy_cell",
+    "Q": "rematter:resonant_circuit",
+    "P": "rematter:primal_matrix_core"
+  },
+  "result": {
+    "id": "rematter:primal_portable_energy_cell",
+    "count": 1
+  }
+}

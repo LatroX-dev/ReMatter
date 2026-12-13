@@ -1,0 +1,84 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "rematter:block/primal_matter_cable",
+    "glow": "rematter:block/primal_matter_cable_glow"
+  },
+  "elements": [
+    {
+      "name": "run",
+      "from": [
+        6,
+        6,
+        0
+      ],
+      "to": [
+        10,
+        10,
+        16
+      ],
+      "shade": false,
+      "light_emission": 15,
+      "faces": {
+        "north": {
+          "texture": "#glow",
+          "uv": [
+            0,
+            4,
+            4,
+            8
+          ],
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#glow",
+          "uv": [
+            0,
+            4,
+            4,
+            8
+          ],
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#glow",
+          "uv": [
+            16,
+            0,
+            0,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#glow",
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#glow",
+          "uv": [
+            0,
+            4,
+            16,
+            0
+          ],
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#glow",
+          "uv": [
+            16,
+            4,
+            0,
+            0
+          ],
+          "rotation": 90
+        }
+      }
+    }
+  ]
+}

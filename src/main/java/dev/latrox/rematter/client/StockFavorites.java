@@ -35,7 +35,9 @@ public final class StockFavorites {
 
     private final Path file;
     private final Map<UUID, Set<StockKey>> favorites;
+    private final Map<UUID, Set<StockKey>> sessionFavorites = new HashMap<>();
     private final boolean writable;
+    private boolean serverSynced;
     private int revision;
 
     private StockFavorites(Path file, Map<UUID, Set<StockKey>> favorites, boolean writable) {
@@ -49,6 +51,12 @@ public final class StockFavorites {
         return instance;
     }
 
+    public void clearSession() {
+        sessionFavorites.clear();
+        serverSynced = false;
+        revision++;
+    }
+
     static StockFavorites load(Path file) {
         if (!Files.exists(file)) return new StockFavorites(file, new HashMap<>(), true);
         try {
@@ -59,38 +67,59 @@ public final class StockFavorites {
         }
     }
 
-    public boolean contains(UUID player, StockKey key) { return favorites.getOrDefault(player, Set.of()).contains(key); }
+    private Map<UUID, Set<StockKey>> activeMap() {
+        return serverSynced ? sessionFavorites : favorites;
+    }
+
+    public boolean contains(UUID player, StockKey key) { return activeMap().getOrDefault(player, Set.of()).contains(key); }
 
     public boolean containsSubstance(UUID player, dev.latrox.rematter.chemistry.SubstanceKey key) {
         return contains(player, new StockKey(key.id().toString(), key.phase().name().toLowerCase(java.util.Locale.ROOT)));
     }
 
-    public Set<StockKey> of(UUID player) { return Set.copyOf(favorites.getOrDefault(player, Set.of())); }
+    public Set<StockKey> of(UUID player) { return Set.copyOf(activeMap().getOrDefault(player, Set.of())); }
 
     /** Changes since the screen last filtered its rows. */
     public int revision() { return revision; }
 
     public boolean toggle(UUID player, StockKey key) {
         validate(key);
-        var own = favorites.computeIfAbsent(player, ignored -> new TreeSet<>());
+        var map = activeMap();
+        var own = map.computeIfAbsent(player, ignored -> new TreeSet<>());
         if (!own.remove(key)) {
             if (own.size() >= MAX_PER_PLAYER) return false;
             own.add(key);
         }
-        if (own.isEmpty()) favorites.remove(player);
+        if (own.isEmpty()) map.remove(player);
         revision++;
-        save();
+        if (!serverSynced) save();
         return true;
     }
 
     /**
-     * Applies authoritative server favorites. If this is the initial login sync and the server has none yet,
-     * returns any pre-existing local favorites so the client can migrate them into world SavedData once.
+     * Applies authoritative server favorites into the per-connection session map without polluting the legacy
+     * local file across distinct servers or worlds. One-time migration from a pre-existing legacy file consumes
+     * that legacy entry so it cannot replay onto another empty world or undo a cleared list.
      */
+    public Set<StockKey> acceptLiveServerSync(UUID player, boolean initialLogin, java.util.Collection<StockKey> serverKeys) {
+        return acceptServerSync(player, initialLogin, serverKeys, net.minecraft.client.Minecraft.getInstance().isLocalServer());
+    }
+
     public Set<StockKey> acceptServerSync(UUID player, boolean initialLogin, java.util.Collection<StockKey> serverKeys) {
-        var existingLocal = favorites.getOrDefault(player, Set.of());
-        if (initialLogin && serverKeys.isEmpty() && !existingLocal.isEmpty()) {
-            return Set.copyOf(existingLocal);
+        return acceptServerSync(player, initialLogin, serverKeys, true);
+    }
+
+    public Set<StockKey> acceptServerSync(UUID player, boolean initialLogin, java.util.Collection<StockKey> serverKeys,
+                                          boolean allowLegacyMigration) {
+        serverSynced = true;
+        var legacy = favorites.getOrDefault(player, Set.of());
+        if (allowLegacyMigration && initialLogin && serverKeys.isEmpty() && !legacy.isEmpty()) {
+            var migrated = Set.copyOf(legacy);
+            favorites.remove(player);
+            save();
+            sessionFavorites.put(player, new TreeSet<>(migrated));
+            revision++;
+            return migrated;
         }
         var next = new TreeSet<StockKey>();
         for (var key : serverKeys) {
@@ -101,12 +130,11 @@ public final class StockFavorites {
             } catch (RuntimeException ignored) {}
         }
         if (next.isEmpty()) {
-            favorites.remove(player);
+            sessionFavorites.remove(player);
         } else {
-            favorites.put(player, next);
+            sessionFavorites.put(player, next);
         }
         revision++;
-        save();
         return Set.of();
     }
 

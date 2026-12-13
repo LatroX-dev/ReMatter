@@ -2,16 +2,16 @@
 """Generate upgrade, handheld tool and wireless network models, sprites, recipes and item tags."""
 from pathlib import Path
 import argparse
-from family_geometry import Box, build, check_boxes, mapped_uv
-from family_palette import (BADGE, BADGE_LIGHT, BASE, CABLE_TIERS, COPPER, COPPER_LIGHT, HIGHLIGHT, IVORY, JACKET, LED,
-                            LED_RED_DIM, PORT_DARK, PORT_ENERGY_INPUT, PORT_ENERGY_OUTPUT, PORT_LIGHT, PORT_METAL,
-                            PRIMAL_BODY, PRIMAL_COOL, PRIMAL_CORE,
+from family_geometry import AXIS, FACES, OUTWARD, Box, build, check_boxes, mapped_uv
+from family_palette import (BADGE, BADGE_LIGHT, BASE, CABLE_TIERS, COPPER, COPPER_DARK, COPPER_LIGHT, HIGHLIGHT, IVORY,
+                            JACKET, LED, LED_RED_DIM, PORT_AUTOMATIC, PORT_DARK, PORT_ENERGY_INPUT, PORT_ENERGY_OUTPUT,
+                            PORT_LIGHT, PORT_METAL, PORT_MODES, PRIMAL_BODY, PRIMAL_COOL, PRIMAL_CORE,
                             PRIMAL_CORE_SOFT, PRIMAL_DEEP, PRIMAL_GOLD, PRIMAL_LIGHT, PRIMAL_TEAL, PRIMAL_VOID,
                             PRIMAL_WARM, SEAM, SHADE, STANDBY, STEEL, STEEL_DEEP, STEEL_SHADE, TRIM, WELL,
                             lighten, scale)
-from family_sprites import Sprite, bolt
+from family_sprites import CLEAR, PRIMAL_RING_CYCLE, Sprite, bolt, casing_plain, sealed_frame, plinth
 from work_sprites import strip
-from generate_family_assets import Family, ROTATION
+from generate_family_assets import Family, HORIZONTAL, MODEL, NATURAL, ROTATION
 from generated_files import GeneratedFiles
 from machine_palette import RGB
 import port_plates
@@ -27,9 +27,9 @@ RELAY_LOOKS = ("inline_gate", "valve_drum", "micro_switch")
 RELAY_LOOK = "inline_gate"
 
 
-def recipe(out, name, pattern, keys, *, category="misc", unlock=None, count=1):
+def recipe(out, name, pattern, keys, *, category="misc", unlock=None, count=1, recipe_type="minecraft:crafting_shaped"):
     out.json(DATA / "recipe" / (name + ".json"), {
-        "type": "minecraft:crafting_shaped", "category": category, "pattern": pattern,
+        "type": recipe_type, "category": category, "pattern": pattern,
         "key": keys, "result": {"id": "rematter:" + name, "count": count}})
     if unlock is None:
         out.json(DATA / "advancement/recipes" / (name + ".json"), shaped_discovery(name, pattern, keys))
@@ -294,6 +294,653 @@ def level_emitter_models():
         part_names.append(part_name)
     family.machine("matter_level_emitter", part_names)
     return family, level_emitter_sprites()
+
+
+def matter_monitor_sprites():
+    """Slim wall-mounted telemetry panel: dark recessed screen glass, Mint accent bar, copper maker's badge."""
+    mint = RGB["mint"]
+    mint_hi = lighten(mint, .36)
+    mint_dim = scale(mint, .36)
+
+    # Front bezel & frame sprite (32x32, 2 texels per model pixel).
+    # Extend the beveled frame bands into outer margins (u=0..2, 30..32 and v=0..4, 28..32)
+    # so multi-panel wall bezel continuations stay crisp and seamless across tile borders.
+    front = Sprite(fill=BASE)
+    front.rect(0, 4, 32, 6, STEEL_SHADE)
+    front.row(4, 0, 32, HIGHLIGHT)
+    front.row(5, 0, 32, SHADE)
+    front.rect(0, 26, 32, 28, BASE)
+    front.row(26, 0, 32, HIGHLIGHT)
+    front.row(27, 0, 32, SHADE)
+    front.rect(2, 0, 4, 32, BASE)
+    front.col(2, 0, 32, HIGHLIGHT)
+    front.col(3, 0, 32, SHADE)
+    front.rect(28, 0, 30, 32, BASE)
+    front.col(28, 0, 32, HIGHLIGHT)
+    front.col(29, 0, 32, SHADE)
+    front.ring(2, 4, 30, 28, SEAM)
+    front.bevel(3, 5, 29, 27, HIGHLIGHT, SHADE)
+    # Recessed screen perimeter (u=4..28, v=6..26)
+    front.ring(4, 6, 28, 26, SEAM)
+    front.rect(5, 7, 27, 25, WELL)
+    # Bottom bezel (y=2..3 -> v=26..28): Mint crystal strip + Copper maker's badge
+    front.rect(6, 26, 16, 28, mint)
+    front.row(26, 6, 16, mint_hi)
+    front.rect(18, 26, 26, 28, BADGE)
+    front.row(26, 18, 26, BADGE_LIGHT)
+    # Top bezel (y=13..14 -> v=4..6): subtle steel alignment rail
+    front.rect(8, 4, 24, 6, STEEL_SHADE)
+    front.row(4, 8, 24, TRIM)
+
+    # Side/top/bottom thin panel rim (z=11.5..16 -> u=23..32)
+    side = Sprite(fill=BASE)
+    side.ring(0, 0, 32, 32, SEAM)
+    side.bevel(1, 1, 31, 31, HIGHLIGHT, SHADE)
+    side.rect(23, 4, 25, 28, STEEL_SHADE)
+    side.col(23, 4, 28, TRIM)
+    side.rect(26, 8, 30, 24, PORT_METAL)
+    side.bevel(26, 8, 30, 24, PORT_LIGHT, PORT_DARK)
+    side.rect(27, 13, 29, 19, mint)
+
+    # Idle screen glass: clean dark obsidian well with subtle dark perimeter seam (no distracting baked blocks)
+    idle = Sprite(fill=WELL)
+    idle.ring(4, 6, 28, 26, SEAM)
+
+    # Active screen glass: clean dark obsidian well matching multi-panel walls so live telemetry stays crisp on 1x1
+    active = Sprite(fill=WELL)
+    active.ring(4, 6, 28, 26, SEAM)
+
+    # Seamless multi-panel glass interior: uniform obsidian well with no internal grid lines
+    seam = Sprite(fill=WELL)
+
+    return {
+        "matter_monitor_front": front,
+        "matter_monitor_side": side,
+        "matter_monitor_screen_idle": idle,
+        "matter_monitor_screen_active": active,
+        "matter_monitor_screen_seam": seam,
+    }
+
+
+def matter_monitor_models():
+    family = Family()
+
+    # Core housing (always present at center x=2..14, y=3..13, z=12.5..16)
+    core_boxes = [Box("housing", (2, 3, 12.5), (14, 13, 16))]
+    core_skip = {("housing", "up"), ("housing", "down"), ("housing", "east"), ("housing", "west"), ("housing", "north")}
+    core_drawn = family.model(
+        "matter_monitor", "network", {"port": "casing_port"}, core_boxes,
+        lambda box, face: "port", skip=core_skip, particle="matter_monitor_side",
+    )
+
+    # Solo 1x1 screen parts (idle/active with mint perimeter bars)
+    screen_box = [Box("screen", (2, 3, 12), (14, 13, 12.5), step=True, flat=True)]
+    screen_skip = {("screen", "up"), ("screen", "down"), ("screen", "east"), ("screen", "west"), ("screen", "south")}
+    solo_parts = {}
+    for state, emissive in (("idle", False), ("active", True)):
+        lit = [Box(b.name, b.lo, b.hi, emissive=emissive, step=b.step, flat=True) for b in screen_box]
+        part_name = f"matter_monitor_{state}_parts"
+        solo_parts[state] = family.model(
+            part_name, "part", {"screen": f"matter_monitor_screen_{state}"},
+            lit, lambda box, face: "screen", skip=screen_skip, particle="matter_monitor_side",
+        )
+
+    # Multi-panel seamless interior center screen (pure dark WELL glass)
+    wall_screen_drawn = family.model(
+        "matter_monitor_screen_wall", "part", {"screen": "matter_monitor_screen_seam"},
+        screen_box, lambda box, face: "screen", skip=screen_skip, particle="matter_monitor_side",
+    )
+
+    def bezel_skin(box, face):
+        if face == "north":
+            return "front"
+        return "side"
+
+    def glass_skin(box, face):
+        if box.name == "screen":
+            return "screen"
+        return "side"
+
+    def add_strip(name, housing_lo, housing_hi, front_lo, front_hi, is_glass, skip_faces):
+        if is_glass:
+            boxes = [
+                Box("housing", housing_lo, housing_hi),
+                Box("screen", front_lo, front_hi, step=True, flat=True),
+            ]
+            drawn = family.model(
+                name, "part",
+                {"side": "matter_monitor_side", "screen": "matter_monitor_screen_seam"},
+                boxes, glass_skin, context=boxes, skip=skip_faces, particle="matter_monitor_side",
+            )
+        else:
+            boxes = [
+                Box("housing", housing_lo, housing_hi),
+                Box("bezel", front_lo, front_hi),
+            ]
+            drawn = family.model(
+                name, "part",
+                {"front": "matter_monitor_front", "side": "matter_monitor_side"},
+                boxes, bezel_skin, context=boxes, skip=skip_faces, particle="matter_monitor_side",
+            )
+        return drawn
+
+    # 4 edge strips (viewer-relative: left = model east +X, right = model west -X, up = +Y, down = -Y)
+    edge_models = {
+        "top_closed": add_strip("matter_monitor_top_closed", (2, 13, 12.5), (14, 14, 16), (2, 13, 11.5), (14, 14, 12.5), False,
+                                {("housing", "east"), ("housing", "west"), ("housing", "down"), ("bezel", "east"), ("bezel", "west")}),
+        "top_open": add_strip("matter_monitor_top_open", (2, 13, 12.5), (14, 16, 16), (2, 13, 12), (14, 16, 12.5), True,
+                              {("housing", "east"), ("housing", "west"), ("housing", "down"), ("housing", "up"), ("screen", "east"), ("screen", "west"), ("screen", "down"), ("screen", "up")}),
+        "bottom_closed": add_strip("matter_monitor_bottom_closed", (2, 2, 12.5), (14, 3, 16), (2, 2, 11.5), (14, 3, 12.5), False,
+                                   {("housing", "east"), ("housing", "west"), ("housing", "up"), ("bezel", "east"), ("bezel", "west")}),
+        "bottom_open": add_strip("matter_monitor_bottom_open", (2, 0, 12.5), (14, 3, 16), (2, 0, 12), (14, 3, 12.5), True,
+                                 {("housing", "east"), ("housing", "west"), ("housing", "up"), ("housing", "down"), ("screen", "east"), ("screen", "west"), ("screen", "up"), ("screen", "down")}),
+        "left_closed": add_strip("matter_monitor_left_closed", (14, 3, 12.5), (15, 13, 16), (14, 3, 11.5), (15, 13, 12.5), False,
+                                 {("housing", "up"), ("housing", "down"), ("housing", "west"), ("bezel", "up"), ("bezel", "down")}),
+        "left_open": add_strip("matter_monitor_left_open", (14, 3, 12.5), (16, 13, 16), (14, 3, 12), (16, 13, 12.5), True,
+                               {("housing", "up"), ("housing", "down"), ("housing", "west"), ("housing", "east"), ("screen", "up"), ("screen", "down"), ("screen", "west"), ("screen", "east")}),
+        "right_closed": add_strip("matter_monitor_right_closed", (1, 3, 12.5), (2, 13, 16), (1, 3, 11.5), (2, 13, 12.5), False,
+                                  {("housing", "up"), ("housing", "down"), ("housing", "east"), ("bezel", "up"), ("bezel", "down")}),
+        "right_open": add_strip("matter_monitor_right_open", (0, 3, 12.5), (2, 13, 16), (0, 3, 12), (2, 13, 12.5), True,
+                                {("housing", "up"), ("housing", "down"), ("housing", "east"), ("housing", "west"), ("screen", "up"), ("screen", "down"), ("screen", "east"), ("screen", "west")}),
+    }
+
+    # 4 corner regions: (up_prop, horiz_prop) -> (closed/closed, closed/open, open/closed, open/open)
+    corner_specs = [
+        ("tl", "up", "left", (14, 15), (14, 16), (13, 14), (13, 16), "west", "down", "east", "up"),
+        ("tr", "up", "right", (1, 2), (0, 2), (13, 14), (13, 16), "east", "down", "west", "up"),
+        ("bl", "down", "left", (14, 15), (14, 16), (2, 3), (0, 3), "west", "up", "east", "down"),
+        ("br", "down", "right", (1, 2), (0, 2), (2, 3), (0, 3), "east", "up", "west", "down"),
+    ]
+    corner_models = {}
+    for cname, v_prop, h_prop, x_closed, x_open, y_closed, y_open, in_h, in_v, out_h, out_v in corner_specs:
+        for v_open in (False, True):
+            for h_open in (False, True):
+                xs = x_open if h_open else x_closed
+                ys = y_open if v_open else y_closed
+                is_glass = v_open and h_open
+                tag = f"{cname}_{'o' if v_open else 'c'}{'o' if h_open else 'c'}"
+                mname = f"matter_monitor_corner_{tag}"
+                skips = {("housing", in_h), ("housing", in_v)}
+                if h_open:
+                    skips.add(("housing", out_h))
+                if v_open:
+                    skips.add(("housing", out_v))
+                if is_glass:
+                    skips |= {("screen", in_h), ("screen", in_v), ("screen", out_h), ("screen", out_v)}
+                else:
+                    if h_open:
+                        skips |= {("bezel", in_h), ("bezel", out_h)}
+                    if v_open:
+                        skips |= {("bezel", in_v), ("bezel", out_v)}
+                    if not h_open and not v_open:
+                        skips |= {("bezel", in_h), ("bezel", in_v)}
+                corner_models[tag] = add_strip(
+                    mname,
+                    (xs[0], ys[0], 12.5), (xs[1], ys[1], 16),
+                    (xs[0], ys[0], 12 if is_glass else 11.5), (xs[1], ys[1], 12.5),
+                    is_glass, skips,
+                )
+
+    # Validate compositions for solo 1x1 and full interior multi-panel tile
+    solo_edges = (
+        edge_models["top_closed"] + edge_models["bottom_closed"]
+        + edge_models["left_closed"] + edge_models["right_closed"]
+        + corner_models["tl_cc"] + corner_models["tr_cc"]
+        + corner_models["bl_cc"] + corner_models["br_cc"]
+    )
+    family.compose("matter_monitor solo idle", core_drawn + solo_parts["idle"] + solo_edges)
+    family.compose("matter_monitor solo active", core_drawn + solo_parts["active"] + solo_edges)
+    full_open = (
+        edge_models["top_open"] + edge_models["bottom_open"]
+        + edge_models["left_open"] + edge_models["right_open"]
+        + corner_models["tl_oo"] + corner_models["tr_oo"]
+        + corner_models["bl_oo"] + corner_models["br_oo"]
+    )
+    family.compose("matter_monitor wall interior", core_drawn + wall_screen_drawn + full_open)
+
+    # Flat multipart blockstate (zero nested OR/AND required)
+    mp = []
+    for facing in HORIZONTAL:
+        rot = ROTATION[facing]
+        mp.append({"when": {"facing": facing}, "apply": {"model": MODEL + "matter_monitor", **rot}})
+        # Solo center screen
+        mp.append({"when": {"facing": facing, "up": "false", "down": "false", "left": "false", "right": "false", "active": "false"},
+                   "apply": {"model": MODEL + "matter_monitor_idle_parts", **rot}})
+        mp.append({"when": {"facing": facing, "up": "false", "down": "false", "left": "false", "right": "false", "active": "true"},
+                   "apply": {"model": MODEL + "matter_monitor_active_parts", **rot}})
+        # Connected wall center screen (4 mutually-exclusive flat conditions)
+        for cond in (
+            {"up": "true"},
+            {"up": "false", "down": "true"},
+            {"up": "false", "down": "false", "left": "true"},
+            {"up": "false", "down": "false", "left": "false", "right": "true"},
+        ):
+            mp.append({"when": {"facing": facing, **cond}, "apply": {"model": MODEL + "matter_monitor_screen_wall", **rot}})
+        # 4 edges
+        for prop, stem in (("up", "top"), ("down", "bottom"), ("left", "left"), ("right", "right")):
+            mp.append({"when": {"facing": facing, prop: "false"}, "apply": {"model": MODEL + f"matter_monitor_{stem}_closed", **rot}})
+            mp.append({"when": {"facing": facing, prop: "true"}, "apply": {"model": MODEL + f"matter_monitor_{stem}_open", **rot}})
+        # 4 corners
+        for cname, v_prop, h_prop, *_ in corner_specs:
+            for v_val, vc in (("false", "c"), ("true", "o")):
+                for h_val, hc in (("false", "c"), ("true", "o")):
+                    mp.append({
+                        "when": {"facing": facing, v_prop: v_val, h_prop: h_val},
+                        "apply": {"model": MODEL + f"matter_monitor_corner_{cname}_{vc}{hc}", **rot},
+                    })
+    family.blockstates["matter_monitor"] = {"multipart": mp}
+
+    # Dedicated centered item model (shifted from rear wall z=11.5..16 to center z=5.5..10) so Inventory & EMI/JEI display cleanly!
+    item_body = [
+        Box("housing", (1, 2, 6.5), (15, 14, 10)),
+        Box("bezel_top", (1, 13, 5.5), (15, 14, 6.5)),
+        Box("bezel_bottom", (1, 2, 5.5), (15, 3, 6.5)),
+        Box("bezel_left", (1, 3, 5.5), (2, 13, 6.5)),
+        Box("bezel_right", (14, 3, 5.5), (15, 13, 6.5)),
+    ]
+    item_screen = [Box("screen", (2, 3, 6), (14, 13, 6.5), step=True, flat=True, emissive=True)]
+    def item_skin(box, face):
+        if box.name == "screen":
+            return "screen"
+        if box.name == "housing" and face == "south":
+            return "port"
+        if face == "north":
+            return "front"
+        # Map side thickness neatly onto the side bezel band (u=23..32 in matter_monitor_side)
+        if face in ("east", "west"):
+            u_orig = int(round((box.lo[2] - 5.5) * 2)) + 23
+            v_orig = int(round((16 - box.hi[1]) * 2))
+            return ("side", *mapped_uv(face, box.lo, box.hi, "+z", "-y", (u_orig, v_orig)))
+        u_orig = int(round(box.lo[0] * 2))
+        v_orig = int(round((box.lo[2] - 5.5) * 2)) + 23
+        return ("side", *mapped_uv(face, box.lo, box.hi, "+x", "+z", (u_orig, v_orig)))
+
+    item_all = item_body + item_screen
+    check_boxes("matter_monitor item", item_all)
+    item_els = build(item_all, item_skin, item_all)
+    for el in item_els:
+        el["name"] = el["name"].split("@")[0]
+        for fd in el["faces"].values():
+            fd.pop("cullface", None)
+    family.item_models = {
+        "matter_monitor": {
+            "parent": "minecraft:block/block",
+            "display": {
+                "gui": {"rotation": [16, 202, 0], "translation": [0, 0, 0], "scale": [0.88, 0.88, 0.88]},
+                "ground": {"rotation": [0, 0, 0], "translation": [0, 3, 0], "scale": [0.35, 0.35, 0.35]},
+                "fixed": {"rotation": [0, 180, 0], "translation": [0, 0, 0], "scale": [0.60, 0.60, 0.60]},
+                "thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.42, 0.42, 0.42]},
+                "firstperson_righthand": {"rotation": [0, 205, 0], "translation": [0, 1, 0], "scale": [0.45, 0.45, 0.45]},
+                "firstperson_lefthand": {"rotation": [0, 155, 0], "translation": [0, 1, 0], "scale": [0.45, 0.45, 0.45]},
+            },
+            "textures": {
+                "particle": "rematter:block/matter_monitor_side",
+                "front": "rematter:block/matter_monitor_front",
+                "side": "rematter:block/matter_monitor_side",
+                "port": "rematter:block/casing_port",
+                "screen": "rematter:block/matter_monitor_screen_active",
+            },
+            "elements": item_els,
+        }
+    }
+    family.items["matter_monitor"] = {"model": {"type": "minecraft:model", "model": "rematter:item/matter_monitor"}}
+    return family, matter_monitor_sprites()
+
+
+PRESSURIZED_TANK_TIERS = (
+    ("pressurized_tank", 1, "matter_cable"),
+    ("reinforced_pressurized_tank", 2, "reinforced_matter_cable"),
+    ("resonant_pressurized_tank", 3, "resonant_matter_cable"),
+    ("primal_pressurized_tank", 4, "resonant_matter_cable"),
+)
+TANK_PORT_MODES = ("automatic", "fluid_input", "fluid_output", "chemical", "matter")
+TANK_SOCKET_SIDES = ("left", "back", "right")
+TANK_PORT_SIZE = 6
+
+
+def _tank_rotated_box(name, lo, hi, turns):
+    points = [tuple((lo, hi)[pick][axis] for axis, pick in enumerate((x, y, z)))
+              for x in (0, 1) for y in (0, 1) for z in (0, 1)]
+    for _ in range(turns):
+        points = [(16 - z, y, x) for x, y, z in points]
+    return Box(name, tuple(min(p[i] for p in points) for i in range(3)),
+               tuple(max(p[i] for p in points) for i in range(3)))
+
+
+def _tank_boundary_slabs(body, face):
+    slabs = []
+    for box in body:
+        if not box.on_boundary(face):
+            continue
+        lo, hi = list(box.lo), list(box.hi)
+        axis = AXIS[face]
+        if OUTWARD[face] < 0:
+            hi[axis] = lo[axis] + .5
+        else:
+            lo[axis] = hi[axis] - .5
+        slabs.append(Box("port_face_tank_" + box.name + "_" + face, lo, hi, step=True))
+    return slabs
+
+
+def _tank_top_mark(image):
+    image.rect(10, 2, 22, 6, SEAM)
+    image.rect(11, 3, 21, 5, COPPER)
+    image.row(3, 11, 21, COPPER_LIGHT)
+    image.row(2, 14, 18, IVORY)
+    image.row(3, 13, 19, IVORY)
+    return image
+
+
+def _tank_socket_sprite(mode):
+    """Exact 6x6 ReMatter storage-cube port socket matching Energy Cube & MachinePortMode ring colors."""
+    image = Sprite(16, fill=PORT_DARK)
+    inset = (16 - TANK_PORT_SIZE * 2) // 2  # 2
+    end = 16 - inset  # 14
+    image.ring(inset, inset, end, end, SEAM)
+    image.bevel(inset + 1, inset + 1, end - 1, end - 1, PORT_LIGHT, PORT_METAL)
+    image.rect(inset + 2, inset + 2, end - 2, end - 2, WELL)
+    ring_col = PORT_AUTOMATIC if mode == "automatic" else PORT_MODES[mode]
+    image.ring(inset + 2, inset + 2, end - 2, end - 2, ring_col)
+    if mode in ("fluid_input", "fluid_output"):
+        image.rect(5, 2, 11, 6, WELL)
+        if mode == "fluid_input":
+            image.rect(7, 2, 9, 4, ring_col)
+            image.row(4, 6, 10, ring_col)
+            image.row(5, 7, 9, ring_col)
+        else:
+            image.row(2, 7, 9, ring_col)
+            image.row(3, 6, 10, ring_col)
+            image.rect(7, 4, 9, 6, ring_col)
+    image.rect(6, 6, 10, 10, COPPER)
+    image.bevel(6, 6, 10, 10, COPPER_LIGHT, COPPER_DARK)
+    return image
+
+
+def _tank_ring_top_sprite(tier_num, cable_key, frame=0):
+    """Clean brushed-steel open top/bottom pressure ring (same calm restrained style as Energy Cube top cap)."""
+    image = Sprite(fill=STEEL_SHADE)
+    image.ring(2, 2, 30, 30, SEAM)
+    image.bevel(3, 3, 29, 29, TRIM, STEEL_DEEP)
+    image.ring(4, 4, 28, 28, STEEL)
+    for cx, cy in ((2, 2), (27, 2), (2, 27), (27, 27)):
+        image.rect(cx, cy, cx + 3, cy + 3, STEEL)
+        image.ring(cx, cy, cx + 3, cy + 3, SEAM)
+        image.px(cx + 1, cy + 1, TRIM)
+    image.ring(5, 5, 27, 27, SEAM)
+    image.rect(13, 2, 19, 4, COPPER)
+    image.row(2, 13, 19, COPPER_LIGHT)
+    return image
+
+
+def _tank_nozzle_side_sprite():
+    """Machined brushed-steel projecting pipe port nozzle collar connecting tank vessel (1.5) flush to block face (0/16)."""
+    s = Sprite(fill=STEEL_SHADE)
+    s.ring(0, 0, 32, 32, SEAM)
+    s.bevel(1, 1, 31, 31, TRIM, STEEL_DEEP)
+    s.rect(0, 10, 32, 22, STEEL)
+    s.row(10, 0, 32, SEAM)
+    s.row(11, 0, 32, TRIM)
+    s.row(20, 0, 32, STEEL_DEEP)
+    s.row(21, 0, 32, SEAM)
+    return s
+
+
+def _tank_inner_sprite():
+    """Clean plain brushed steel for inner faces of the Pressurized Tank frame (no tier color inside)."""
+    s = Sprite(fill=STEEL_SHADE)
+    s.ring(0, 0, 32, 32, SEAM)
+    s.bevel(1, 1, 31, 31, TRIM, STEEL_DEEP)
+    s.rect(2, 2, 30, 30, STEEL)
+    return s
+
+
+def _tank_glass_sprite():
+    """Translucent borosilicate containment glass pane for all 6 faces of Pressurized Tanks.
+    Provides clear glass walls, beveled rim refraction, crisp diagonal specular glints and sight-glass ticks
+    while keeping live fluids, lava and gases bright and crisp inside."""
+    glass_tint = (*STEEL, 58)
+    rim_hi = (*TRIM, 138)
+    rim_lo = (*STEEL_SHADE, 96)
+    glint_hi = (*TRIM, 182)
+    glint_lo = (*TRIM, 108)
+    tick_col = (*TRIM, 148)
+
+    s = Sprite(fill=glass_tint)
+    # Inner glass bevel rim matching both side openings (u=4..28, v=5..27) and top/bottom openings (u=5..27, v=5..27)
+    s.row(5, 5, 27, rim_hi)
+    s.col(5, 5, 27, rim_hi)
+    s.row(26, 5, 27, rim_lo)
+    s.col(26, 5, 27, rim_lo)
+    # Crisp upper-left & lower-right borosilicate corner highlights
+    s.rect(6, 6, 8, 7, glint_lo)
+    s.px(6, 7, glint_lo)
+    s.rect(24, 25, 26, 26, glint_lo)
+    # Bold diagonal specular reflection streaks (classic laboratory glass glint)
+    for d in range(8):
+        s.rect(8 + d, 14 - d, 10 + d, 15 - d, glint_hi)
+        s.px(9 + d, 15 - d, glint_lo)
+    for d in range(5):
+        s.rect(17 + d, 23 - d, 19 + d, 24 - d, glint_hi)
+        s.px(18 + d, 24 - d, glint_lo)
+    # Subtle graduated sight-glass volume ticks on right inner margin
+    for vy in (10, 16, 22):
+        s.rect(23, vy, 26, vy + 1, tick_col)
+    return s
+
+
+def _tank_frame_face(tier_num, cable_key, is_front, frame=0):
+    """Brushed-steel Pressure Vessel collar with dark graphite backing channels framing high-contrast tier bands
+    (outside only, no front-left copper badge)."""
+    image = Sprite(fill=STEEL_SHADE)
+    stripe = CABLE_TIERS[cable_key]["stripe"]
+    stripe_hi = lighten(stripe, .22)
+    is_primal = tier_num == 4
+
+    # Brushed steel top ring (v=0..5) & bottom ring (v=27..32)
+    for y0, y1 in ((0, 5), (27, 32)):
+        image.rect(2, y0, 30, y1, STEEL)
+        image.ring(2, y0, 30, y1, SEAM)
+        image.bevel(3, y0 + 1, 29, y1 - 1, TRIM, STEEL_DEEP)
+
+    # Dark graphite recessed channel (x=4..28) behind top (v=1..5) and bottom (v=27..31) tier bars for maximum contrast!
+    image.rect(4, 1, 28, 5, SEAM)
+    image.rect(4, 27, 28, 31, SEAM)
+    if is_primal:
+        shift = (frame * 22) // 16
+        for i in range(22):
+            x = 5 + i
+            pos = (i - shift) % 22
+            c = PRIMAL_CORE if pos == 0 else PRIMAL_CORE_SOFT if pos in (1, 21) else PRIMAL_RING_CYCLE[(pos * len(PRIMAL_RING_CYCLE)) // 22]
+            image.px(x, 2, c)
+            image.px(x, 3, PRIMAL_LIGHT if c in (PRIMAL_CORE, PRIMAL_CORE_SOFT) else PRIMAL_DEEP)
+            if is_front:
+                image.px(x, 27, c)
+                image.px(x, 28, PRIMAL_DEEP)
+            else:
+                image.px(x, 28, c)
+                image.px(x, 29, PRIMAL_DEEP)
+    else:
+        image.row(2, 5, 27, stripe_hi)
+        image.row(3, 5, 27, stripe)
+        if is_front:
+            image.row(27, 5, 27, stripe_hi)
+            image.row(28, 5, 27, stripe)
+        else:
+            image.row(28, 5, 27, stripe_hi)
+            image.row(29, 5, 27, stripe)
+
+    # Pure brushed-steel 1x1 vertical tension tie-rods (clean metal framing the translucent glass walls)
+    for u0, u1 in ((2, 4), (28, 30)):
+        image.rect(u0, 5, u1, 27, STEEL)
+        image.col(u0, 5, 27, TRIM)
+        image.col(u1 - 1, 5, 27, STEEL_DEEP)
+        for vy in (10, 16, 22):
+            image.row(vy, u0, u1, SEAM)
+
+    # Front crystal plate & Ivory tier pips cleanly centered on bottom ring (v=29..31, NO bottom-left copper badge!)
+    if is_front:
+        image.rect(4, 29, 28, 31, SHADE)
+        if is_primal:
+            image.rect(7, 29, 12, 31, RGB["mint"])
+            image.rect(13, 29, 18, 31, RGB["violet"])
+            for mark in range(4):
+                image.rect(20 + mark * 2, 29, 21 + mark * 2, 31, IVORY)
+        else:
+            image.rect(11, 29, 17, 31, RGB["mint"])
+            for mark in range(tier_num):
+                image.rect(19 + mark * 3, 29, 21 + mark * 3, 31, IVORY)
+    else:
+        for bx in (3, 27):
+            bolt(image, bx, 1)
+            bolt(image, bx, 29)
+    return image
+
+
+def pressurized_tank_shared_sprites():
+    sprites = {
+        "pressurized_tank_nozzle_side": _tank_nozzle_side_sprite(),
+        "pressurized_tank_inner": _tank_inner_sprite(),
+        "pressurized_tank_glass": _tank_glass_sprite(),
+    }
+    for mode in TANK_PORT_MODES:
+        sprites[f"pressurized_tank_socket_{mode}"] = _tank_socket_sprite(mode)
+    return sprites
+
+
+def pressurized_tank_sprites(stem, tier_num, cable_key):
+    is_primal = tier_num == 4
+    if is_primal:
+        front_sp = strip(_tank_frame_face(tier_num, cable_key, True, f) for f in range(16))
+        side_sp = strip(_tank_frame_face(tier_num, cable_key, False, f) for f in range(16))
+        ring_sp = _tank_ring_top_sprite(tier_num, cable_key, 0)
+        mcmeta = {
+            f"{stem}_front": {"animation": {"frametime": 3, "interpolate": True}},
+            f"{stem}_side": {"animation": {"frametime": 3, "interpolate": True}},
+        }
+    else:
+        front_sp = _tank_frame_face(tier_num, cable_key, True, 0)
+        side_sp = _tank_frame_face(tier_num, cable_key, False, 0)
+        ring_sp = _tank_ring_top_sprite(tier_num, cable_key, 0)
+        mcmeta = {}
+    sprites = {
+        f"{stem}_front": front_sp,
+        f"{stem}_side": side_sp,
+        f"{stem}_ring": ring_sp,
+    }
+    if tier_num == 1:
+        sprites.update(pressurized_tank_shared_sprites())
+    return sprites, mcmeta
+
+
+def pressurized_tank_models(stem, tier_num, cable_key):
+    """Distinct Open-Frame Industrial Pressure Vessel: transparent on ALL 6 sides (including top & bottom!),
+    with bold 1A tier-colored steel perimeter rings, thin 1x1 tie-rods, and projecting flush ReMatter port nozzles
+    on all 5 connectable sides (left, right, back, top, bottom) that vanish completely when Disabled!"""
+    family = Family()
+    low, high = 8 - TANK_PORT_SIZE / 2, 8 + TANK_PORT_SIZE / 2
+    # Open hollow top & bottom perimeter frames (1..15 outer, 2.5..13.5 OPEN transparent center!) + 4 thin 1x1 tie-rods
+    body = [
+        # Bottom open frame ring (y = 0..2.5)
+        Box("bot_n", (1, 0, 1), (15, 2.5, 2.5)),
+        Box("bot_s", (1, 0, 13.5), (15, 2.5, 15)),
+        Box("bot_w", (1, 0, 2.5), (2.5, 2.5, 13.5)),
+        Box("bot_e", (13.5, 0, 2.5), (15, 2.5, 13.5)),
+        # Top open frame ring (y = 13.5..16)
+        Box("top_n", (1, 13.5, 1), (15, 16, 2.5)),
+        Box("top_s", (1, 13.5, 13.5), (15, 16, 15)),
+        Box("top_w", (1, 13.5, 2.5), (2.5, 16, 13.5)),
+        Box("top_e", (13.5, 13.5, 2.5), (15, 16, 13.5)),
+        # Four slim 1x1 vertical tension tie-rods
+        Box("rod_nw", (1, 2.5, 1), (2, 13.5, 2)),
+        Box("rod_ne", (14, 2.5, 1), (15, 13.5, 2)),
+        Box("rod_sw", (1, 2.5, 14), (2, 13.5, 15)),
+        Box("rod_se", (14, 2.5, 14), (15, 13.5, 15)),
+    ]
+    # Six single-walled translucent borosilicate glass panes seated cleanly inside the steel frame (zero overlap with fluid 2.1..13.9 / 2.5..13.5!)
+    glass_specs = (
+        ("glass_north", (2, 2.5, 1.5), (14, 13.5, 2), "north"),
+        ("glass_south", (2, 2.5, 14), (14, 13.5, 14.5), "south"),
+        ("glass_west", (1.5, 2.5, 2), (2, 13.5, 14), "west"),
+        ("glass_east", (14, 2.5, 2), (14.5, 13.5, 14), "east"),
+        ("glass_up", (2.5, 14, 2.5), (13.5, 14.5, 13.5), "up"),
+        ("glass_down", (2.5, 1.5, 2.5), (13.5, 2, 13.5), "down"),
+    )
+    glass_boxes = [Box(name, lo, hi, step=True) for name, lo, hi, _ in glass_specs]
+    glass_skip = [(name, f) for name, _, _, outward in glass_specs for f in FACES if f != outward]
+    # Identical projecting 6x6 steel port nozzles on ALL 5 connectable sides (left, back, right, top, bottom),
+    # extending flush to 0 / 16 when enabled and vanishing completely for pure translucent glass when disabled!
+    nozzles = {
+        "left": Box("socket_east", (14.5, low, low), (16, high, high)),
+        "back": Box("socket_south", (low, low, 14.5), (high, high, 16)),
+        "right": Box("socket_west", (0, low, low), (1.5, high, high)),
+        "top": Box("socket_up", (low, 14.5, low), (high, 16, high)),
+        "bottom": Box("socket_down", (low, 0, low), (high, 1.5, high)),
+    }
+
+    def body_skin(box, face):
+        if face == "up":
+            return "ring" if box.hi[1] == 16 else "inner"
+        if face == "down":
+            return "ring" if box.lo[1] == 0 else "inner"
+        # Tier color ONLY on the outer faces of the 1..15 tank perimeter; inward faces stay plain brushed steel!
+        if face == "north":
+            return "front" if box.lo[2] == 1 else "inner"
+        if face == "south":
+            return "side" if box.hi[2] == 15 else "inner"
+        if face == "west":
+            return "side" if box.lo[0] == 1 else "inner"
+        if face == "east":
+            return "side" if box.hi[0] == 15 else "inner"
+        return "inner"
+
+    full_body = body + glass_boxes
+    drawn = family.model(stem, "network",
+                         {"front": f"{stem}_front", "side": f"{stem}_side", "ring": f"{stem}_ring",
+                          "inner": "pressurized_tank_inner"},
+                         body, body_skin, context=body, particle=f"{stem}_front")
+    if tier_num == 1:
+        glass_drawn = family.model("pressurized_tank_glass", "network",
+                                   {"glass": "pressurized_tank_glass"},
+                                   glass_boxes, lambda box, face: "glass",
+                                   context=full_body, skip=glass_skip, particle="pressurized_tank_glass")
+        family.compose(f"{stem} glass", drawn + glass_drawn)
+
+    inset = (16 - TANK_PORT_SIZE * 2) // 2
+
+    def nozzle_skin(box, face):
+        if face != box.name.removeprefix("socket_"):
+            return "nozzle"
+        uv, rot = mapped_uv(face, box.lo, box.hi, *NATURAL[face], (inset, inset), 16)
+        return "socket", uv, rot
+
+    ports = {"type": port_plates.TYPE, "default": {}, "sides": {}}
+    for local, nbox in nozzles.items():
+        ports["sides"][local] = {}
+        for mode in TANK_PORT_MODES:
+            mname = f"pressurized_tank_nozzle_{local}_{mode}"
+            if tier_num == 1:
+                family.model(mname, "network",
+                             {"socket": f"pressurized_tank_socket_{mode}", "nozzle": "pressurized_tank_nozzle_side"},
+                             [nbox], nozzle_skin, context=full_body + [nbox], particle="pressurized_tank_nozzle_side")
+            ports["sides"][local][mode] = MODEL + mname
+
+    ports["default"] = {side: "automatic" for side in ports["sides"]}
+    state = [{"when": {"facing": facing}, "apply": {"model": MODEL + stem, **ROTATION[facing]}} for facing in HORIZONTAL]
+    state += [{"when": {"facing": facing}, "apply": {"model": MODEL + "pressurized_tank_glass", **ROTATION[facing]}} for facing in HORIZONTAL]
+    state += [{"when": {"facing": facing}, "apply": {"type": ports["type"], **ROTATION[facing],
+                                                     "default": ports["default"], "sides": ports["sides"]}}
+              for facing in HORIZONTAL]
+    family.blockstates[stem] = {"multipart": state}
+    item_parts = [
+        {"type": "minecraft:model", "model": MODEL + stem},
+        {"type": "minecraft:model", "model": MODEL + "pressurized_tank_glass"},
+    ]
+    for m in port_plates.default_models(ports):
+        item_parts.append({"type": "minecraft:model", "model": m})
+    family.items[stem] = {"model": {"type": "minecraft:composite", "models": item_parts}}
+
+    sprites, mcmeta = pressurized_tank_sprites(stem, tier_num, cable_key)
+    return family, sprites, mcmeta
 
 
 def _relay_mapped_longitudinal(box, face, key):
@@ -1155,16 +1802,21 @@ def generate(check):
     out = GeneratedFiles(ROOT, check)
     for name in ("parallel_upgrade", "pressure_module", "configuration_card",
                  "wireless_booster", "dimensional_card", "anchor_upgrade",
-                 "wireless_matter_terminal", "energy_core", "portable_energy_cell",
-                 "pressurized_canister", "spectrometer_lens",
+                 "wireless_matter_terminal", "energy_core",
+                 "portable_energy_cell", "reinforced_portable_energy_cell",
+                 "resonant_portable_energy_cell", "primal_portable_energy_cell",
+                 "pressurized_canister", "reinforced_pressurized_canister",
+                 "resonant_pressurized_canister", "primal_pressurized_canister",
+                 "spectrometer_lens", "research_disk",
+                 "platinum_catalyst", "nickel_catalyst",
                  "bore_core", "extraction_focus_upgrade", "enrichment_upgrade", "particle_resonator",
                  "primal_matrix_core", "mass_compression_upgrade"):
-        if name == "portable_energy_cell":
+        if name.endswith("portable_energy_cell"):
             pec_cases = []
             for bars in range(5):
                 for auto_on in (False, True):
                     state = f"{bars}_{'on' if auto_on else 'off'}"
-                    model_name = "portable_energy_cell" if state == "0_off" else f"portable_energy_cell_{state}"
+                    model_name = name if state == "0_off" else f"{name}_{state}"
                     out.json(ASSETS / f"models/item/{model_name}.json", {
                         "parent": "minecraft:item/generated",
                         "textures": {"layer0": f"rematter:item/{model_name}"},
@@ -1173,32 +1825,32 @@ def generate(check):
                         "when": state,
                         "model": {"type": "minecraft:model", "model": f"rematter:item/{model_name}"},
                     })
-            out.json(ASSETS / "items/portable_energy_cell.json", {
+            out.json(ASSETS / f"items/{name}.json", {
                 "model": {
                     "type": "minecraft:select",
                     "property": "rematter:portable_energy_cell_state",
                     "cases": pec_cases,
-                    "fallback": {"type": "minecraft:model", "model": "rematter:item/portable_energy_cell"},
+                    "fallback": {"type": "minecraft:model", "model": f"rematter:item/{name}"},
                 }
             })
-        elif name == "pressurized_canister":
-            out.json(ASSETS / "models/item/pressurized_canister.json", {
+        elif name.endswith("pressurized_canister"):
+            out.json(ASSETS / f"models/item/{name}.json", {
                 "parent": "minecraft:item/generated",
-                "textures": {"layer0": "rematter:item/pressurized_canister"},
+                "textures": {"layer0": f"rematter:item/{name}"},
             })
-            out.json(ASSETS / "models/item/pressurized_canister_locked.json", {
+            out.json(ASSETS / f"models/item/{name}_locked.json", {
                 "parent": "minecraft:item/generated",
-                "textures": {"layer0": "rematter:item/pressurized_canister_locked"},
+                "textures": {"layer0": f"rematter:item/{name}_locked"},
             })
             canister_cases = [
-                {"when": "empty", "model": {"type": "minecraft:model", "model": "rematter:item/pressurized_canister"}},
-                {"when": "locked", "model": {"type": "minecraft:model", "model": "rematter:item/pressurized_canister_locked"}},
+                {"when": "empty", "model": {"type": "minecraft:model", "model": f"rematter:item/{name}"}},
+                {"when": "locked", "model": {"type": "minecraft:model", "model": f"rematter:item/{name}_locked"}},
             ]
             for level in range(1, 5):
-                out.json(ASSETS / f"models/item/pressurized_canister_{level}.json", {
+                out.json(ASSETS / f"models/item/{name}_{level}.json", {
                     "parent": "minecraft:item/generated",
                     "textures": {
-                        "layer0": f"rematter:item/pressurized_canister_{level}",
+                        "layer0": f"rematter:item/{name}_{level}",
                         "layer1": f"rematter:item/pressurized_canister_fill_{level}",
                         "layer2": "rematter:item/pressurized_canister_glass",
                     },
@@ -1207,7 +1859,7 @@ def generate(check):
                     "when": str(level),
                     "model": {
                         "type": "minecraft:model",
-                        "model": f"rematter:item/pressurized_canister_{level}",
+                        "model": f"rematter:item/{name}_{level}",
                         "tints": [
                             {"type": "minecraft:constant", "value": -1},
                             {"type": "rematter:pressurized_canister_content"},
@@ -1215,12 +1867,12 @@ def generate(check):
                         ],
                     },
                 })
-            out.json(ASSETS / "items/pressurized_canister.json", {
+            out.json(ASSETS / f"items/{name}.json", {
                 "model": {
                     "type": "minecraft:select",
                     "property": "rematter:pressurized_canister_state",
                     "cases": canister_cases,
-                    "fallback": {"type": "minecraft:model", "model": "rematter:item/pressurized_canister"},
+                    "fallback": {"type": "minecraft:model", "model": f"rematter:item/{name}"},
                 }
             })
         else:
@@ -1241,9 +1893,9 @@ def generate(check):
                 "B": "rematter:blue_matrix_crystal", "E": "#rematter:full_ender_pearl_powders",
                 "C": "rematter:control_circuit", "P": "minecraft:copper_ingot"}, count=2)
         elif name == "dimensional_card":
-            recipe(out, name, ["EPE", "ONO", "WBW"], {
+            recipe(out, name, ["EPE", "QNQ", "WBW"], {
                 "E": "rematter:ender_conductor", "P": "rematter:primal_crystal",
-                "O": "rematter:optical_circuit", "N": "rematter:netherite_sheath",
+                "Q": "rematter:resonant_circuit", "N": "rematter:netherite_sheath",
                 "W": "rematter:wireless_booster", "B": "rematter:blue_matrix_crystal"},
                 unlock="rematter:primal_crystal")
         elif name == "anchor_upgrade":
@@ -1262,20 +1914,69 @@ def generate(check):
                 "V": "rematter:virelite_ceramic", "E": "rematter:ember_matrix_crystal"},
                 unlock="rematter:ember_matrix_crystal")
         elif name == "portable_energy_cell":
-            recipe(out, name, ["KCK", "LHL", "O O"], {
-                "K": "rematter:energy_core", "C": "rematter:reinforced_matter_cable",
-                "L": "rematter:lumivex_ingot", "H": "rematter:cell_housing",
-                "O": "rematter:optical_circuit"}, category="equipment")
+            recipe(out, name, ["RKR", "CBM", "RCR"], {
+                "R": "rematter:rhevon_ingot", "K": "rematter:energy_core",
+                "C": "rematter:control_circuit", "B": "rematter:structural_bars",
+                "M": "rematter:matter_cable"}, category="equipment")
+        elif name == "reinforced_portable_energy_cell":
+            recipe(out, name, ["LCL", "KBK", " O "], {
+                "L": "rematter:lumivex_ingot", "C": "rematter:reinforced_matter_cable",
+                "K": "rematter:energy_core", "B": "rematter:portable_energy_cell",
+                "O": "rematter:optical_circuit"},
+                category="equipment", recipe_type="rematter:energy_upgrade_shaped")
+        elif name == "resonant_portable_energy_cell":
+            recipe(out, name, ["KCK", "QBQ", " N "], {
+                "K": "rematter:energy_core", "C": "rematter:resonant_matter_cable",
+                "Q": "rematter:resonant_circuit", "B": "rematter:reinforced_portable_energy_cell",
+                "N": "rematter:netherite_sheath"},
+                category="equipment", recipe_type="rematter:energy_upgrade_shaped")
+        elif name == "primal_portable_energy_cell":
+            recipe(out, name, ["KCK", "VBV", "QPQ"], {
+                "K": "rematter:energy_core", "C": "rematter:primal_matter_cable",
+                "V": "rematter:violet_matrix_crystal", "B": "rematter:resonant_portable_energy_cell",
+                "Q": "rematter:resonant_circuit", "P": "rematter:primal_matrix_core"},
+                category="equipment", recipe_type="rematter:energy_upgrade_shaped")
         elif name == "pressurized_canister":
-            recipe(out, name, [" C ", "VMV", "RHR"], {
-                "C": "minecraft:copper_ingot", "V": "rematter:virelite_ceramic",
+            recipe(out, name, [" C ", "SMS", "RGR"], {
+                "C": "minecraft:copper_ingot", "S": "rematter:pressure_seal",
                 "M": "rematter:mint_matrix_crystal", "R": "rematter:rhevon_ingot",
-                "H": "rematter:cell_housing"}, category="equipment")
+                "G": "minecraft:glass"}, category="equipment")
+        elif name == "reinforced_pressurized_canister":
+            recipe(out, name, [" S ", "LCL", "ODO"], {
+                "S": "rematter:pressure_seal", "L": "rematter:lumivex_ingot",
+                "C": "rematter:pressurized_canister", "O": "rematter:optical_circuit",
+                "D": "rematter:diamond_lattice"}, category="equipment", recipe_type="rematter:canister_shaped")
+        elif name == "resonant_pressurized_canister":
+            recipe(out, name, [" S ", "NCN", "QGQ"], {
+                "S": "rematter:pressure_seal", "N": "rematter:netherite_sheath",
+                "C": "rematter:reinforced_pressurized_canister", "Q": "rematter:resonant_circuit",
+                "G": "rematter:matrix_cluster"}, category="equipment", recipe_type="rematter:canister_shaped")
+        elif name == "primal_pressurized_canister":
+            recipe(out, name, [" P ", "VCQ", "RSR"], {
+                "P": "rematter:primal_matrix_core", "V": "rematter:violet_matrix_crystal",
+                "C": "rematter:resonant_pressurized_canister", "Q": "rematter:resonant_circuit",
+                "R": "rematter:particle_resonator", "S": "rematter:pressure_seal"},
+                category="equipment", recipe_type="rematter:canister_shaped")
         elif name == "spectrometer_lens":
             recipe(out, name, [" G ", "BIB", " C "], {
                 "G": "minecraft:glass_pane", "B": "rematter:structural_bars",
                 "I": "rematter:ice_matrix_crystal", "C": "rematter:control_circuit"},
                 category="equipment", unlock="rematter:ice_matrix_crystal")
+        elif name == "research_disk":
+            recipe(out, name, [" G ", "CIC", " R "], {
+                "G": "minecraft:glass_pane", "C": "rematter:control_circuit",
+                "I": "rematter:ice_matrix_crystal", "R": "rematter:rhevon_ingot"},
+                category="equipment", unlock="rematter:ice_matrix_crystal")
+        elif name == "platinum_catalyst":
+            recipe(out, name, ["LSL", "DVD", "LSL"], {
+                "L": "rematter:lumivex_ingot", "S": "rematter:structural_bars",
+                "D": "rematter:diamond_lattice", "V": "rematter:violet_matrix_crystal"},
+                unlock="rematter:violet_matrix_crystal")
+        elif name == "nickel_catalyst":
+            recipe(out, name, ["RIR", "SVS", "RIR"], {
+                "R": "rematter:rhevon_ingot", "I": "minecraft:iron_ingot",
+                "S": "rematter:structural_bars", "V": "rematter:violet_matrix_crystal"},
+                unlock="rematter:violet_matrix_crystal")
         elif name == "bore_core":
             recipe(out, name, ["RDR", "DSD", "C C"], {
                 "R": "rematter:rhevon_ingot", "D": "rematter:diamond_lattice",
@@ -1311,6 +2012,30 @@ def generate(check):
                 "R": "minecraft:redstone_torch", "C": "rematter:control_circuit",
                 "F": "rematter:machine_frame", "A": "rematter:matter_cable",
                 "M": "rematter:mint_matrix_crystal"}, 1),
+            ("matter_monitor", matter_monitor_models, [" D ", "CMC", "AFA"], {
+                "D": "rematter:display_panel", "C": "rematter:control_circuit",
+                "M": "rematter:mint_matrix_crystal", "A": "rematter:matter_cable",
+                "F": "rematter:machine_frame"}, 2),
+            ("pressurized_tank", lambda: pressurized_tank_models("pressurized_tank", 1, "matter_cable"),
+             ["RCR", "GSG", "RFR"], {
+                 "R": "rematter:rhevon_ingot", "C": "rematter:pressurized_canister",
+                 "G": "minecraft:glass", "S": "rematter:pressure_seal",
+                 "F": "rematter:machine_frame"}, 1),
+            ("reinforced_pressurized_tank", lambda: pressurized_tank_models("reinforced_pressurized_tank", 2, "reinforced_matter_cable"),
+             ["LSL", "GTG", "ODO"], {
+                 "L": "rematter:lumivex_ingot", "S": "rematter:pressure_seal",
+                 "G": "minecraft:glass", "T": "rematter:pressurized_tank",
+                 "O": "rematter:optical_circuit", "D": "rematter:diamond_lattice"}, 1),
+            ("resonant_pressurized_tank", lambda: pressurized_tank_models("resonant_pressurized_tank", 3, "resonant_matter_cable"),
+             ["NSN", "GTG", "QMQ"], {
+                 "N": "rematter:netherite_sheath", "S": "rematter:pressure_seal",
+                 "G": "minecraft:glass", "T": "rematter:reinforced_pressurized_tank",
+                 "Q": "rematter:resonant_circuit", "M": "rematter:matrix_cluster"}, 1),
+            ("primal_pressurized_tank", lambda: pressurized_tank_models("primal_pressurized_tank", 4, "primal_matter_cable"),
+             ["QPQ", "GTG", "RVR"], {
+                 "Q": "rematter:resonant_circuit", "P": "rematter:primal_matrix_core",
+                 "G": "rematter:primal_reactor_glass", "T": "rematter:resonant_pressurized_tank",
+                 "R": "rematter:particle_resonator", "V": "rematter:violet_matrix_crystal"}, 1),
             ("matter_cable_relay", matter_cable_relay_models, [" R ", "CBC", "AMA"], {
                 "R": "minecraft:redstone", "C": "rematter:control_circuit",
                 "B": "rematter:blue_matrix_crystal", "A": "rematter:matter_cable",
@@ -1319,10 +2044,10 @@ def generate(check):
                 "E": "rematter:ender_conductor", "B": "rematter:blue_matrix_crystal",
                 "F": "rematter:machine_frame", "A": "rematter:anchor_upgrade",
                 "R": "rematter:rhevon_ingot", "K": "rematter:energy_core"}, 1),
-            ("dimensional_entangled_link", dimensional_link_models, ["EBE", "RLR", "ONO"], {
+            ("dimensional_entangled_link", dimensional_link_models, ["EBE", "RLR", "QNQ"], {
                 "E": "rematter:ender_conductor", "B": "rematter:blue_matrix_crystal",
                 "R": "rematter:resonant_matter_cable", "L": "rematter:entangled_link",
-                "O": "rematter:optical_circuit", "N": "rematter:netherite_sheath"}, 2),
+                "Q": "rematter:resonant_circuit", "N": "rematter:netherite_sheath"}, 2),
     ):
         built = builder()
         if len(built) == 3:
@@ -1334,10 +2059,12 @@ def generate(check):
             out.png(ASSETS / f"textures/block/{name}.png", sprite.width, sprite.height, sprite.pixel)
         for name, meta in mcmeta.items():
             out.json(ASSETS / f"textures/block/{name}.png.mcmeta", meta)
-        for folder, files in (("models/block", family.models), ("blockstates", family.blockstates), ("items", family.items)):
+        for folder, files in (("models/block", family.models), ("models/item", getattr(family, "item_models", {})),
+                              ("blockstates", family.blockstates), ("items", family.items)):
             for name, value in files.items():
                 out.json(ASSETS / folder / f"{name}.json", value)
-        recipe(out, block_name, pattern, keys, count=result_count)
+        block_recipe_type = "rematter:canister_shaped" if block_name.endswith("pressurized_tank") else "minecraft:crafting_shaped"
+        recipe(out, block_name, pattern, keys, count=result_count, recipe_type=block_recipe_type)
         out.json(DATA / f"loot_table/blocks/{block_name}.json", {
             "type": "minecraft:block",
             "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"rematter:{block_name}"}],
@@ -1395,14 +2122,56 @@ def generate(check):
     data_root = ROOT / "src/main/resources/data"
     out.json(data_root / "minecraft/tags/item/bookshelf_books.json", {"replace": False, "values": ["rematter:guide"]})
 
-    # Pipe Connector auto-routing support for all three Matter Cable tiers.
+    # Pipe Connector auto-routing support for Matter Cables, Fluid Pipes and Gas Pipes.
     cable_ids = [
         "rematter:matter_cable",
         "rematter:reinforced_matter_cable",
         "rematter:resonant_matter_cable",
     ]
-    out.json(data_root / "pipe_connector/tags/block/pipe_block.json", {"replace": False, "values": cable_ids})
-    out.json(data_root / "pipe_connector/tags/item/placeable_items.json", {"replace": False, "values": cable_ids})
+    fluid_pipe_ids = [
+        "rematter:fluid_pipe",
+        "rematter:reinforced_fluid_pipe",
+        "rematter:resonant_fluid_pipe",
+    ]
+    gas_pipe_ids = [
+        "rematter:gas_pipe",
+        "rematter:reinforced_gas_pipe",
+        "rematter:resonant_gas_pipe",
+    ]
+    tank_ids = [
+        "rematter:pressurized_tank",
+        "rematter:reinforced_pressurized_tank",
+        "rematter:resonant_pressurized_tank",
+        "rematter:primal_pressurized_tank",
+    ]
+    canister_ids = [
+        "rematter:pressurized_canister",
+        "rematter:reinforced_pressurized_canister",
+        "rematter:resonant_pressurized_canister",
+        "rematter:primal_pressurized_canister",
+    ]
+    portable_cell_ids = [
+        "rematter:portable_energy_cell",
+        "rematter:reinforced_portable_energy_cell",
+        "rematter:resonant_portable_energy_cell",
+        "rematter:primal_portable_energy_cell",
+    ]
+    out.json(data_root / "pipe_connector/tags/block/pipe_block.json",
+             {"replace": False, "values": [*cable_ids, *fluid_pipe_ids, *gas_pipe_ids]})
+    out.json(data_root / "pipe_connector/tags/item/placeable_items.json",
+             {"replace": False, "values": [*cable_ids, *fluid_pipe_ids, *gas_pipe_ids]})
+
+    # Curios wearability for Wireless Matter Terminal, all 4 Portable Energy Cell tiers, and Lenses.
+    out.json(data_root / "curios/tags/item/belt.json", {
+        "replace": False, "values": ["rematter:wireless_matter_terminal", *portable_cell_ids]})
+    out.json(data_root / "curios/tags/item/charm.json", {
+        "replace": False,
+        "values": ["rematter:wireless_matter_terminal", *portable_cell_ids,
+                   "rematter:spectrometer_lens", "rematter:discovery_lens"]})
+    out.json(data_root / "curios/tags/item/curio.json", {
+        "replace": False,
+        "values": ["rematter:wireless_matter_terminal", *portable_cell_ids,
+                   "rematter:spectrometer_lens", "rematter:discovery_lens"]})
 
     # AE2 & Applied Mekanistics P2P Tunnel attunements.
     out.json(data_root / "ae2/tags/item/p2p_attunements/fe_p2p_tunnel.json", {
@@ -1416,9 +2185,13 @@ def generate(check):
             "rematter:primal_energy_cube",
         ],
     })
+    out.json(data_root / "ae2/tags/item/p2p_attunements/fluid_p2p_tunnel.json", {
+        "replace": False,
+        "values": [*fluid_pipe_ids, "rematter:pipe_valve", *canister_ids, *tank_ids],
+    })
     out.json(data_root / "appmek/tags/item/p2p_attunements/chemical_p2p_tunnel.json", {
         "replace": False,
-        "values": ["rematter:pressurized_canister"],
+        "values": [*gas_pipe_ids, "rematter:pipe_valve", *canister_ids, *tank_ids],
     })
 
     # Relocation, dupe & security protection tags across major tech/magic/building mods
@@ -1441,6 +2214,8 @@ def generate(check):
         "rematter:energy_reactor_controller",
         "rematter:energy_reactor_port",
         "rematter:entangled_link",
+        "rematter:fluid_pipe",
+        "rematter:gas_pipe",
         "rematter:hand_preparator",
         "rematter:industrial_crystal_generator",
         "rematter:machine_port",
@@ -1450,22 +2225,41 @@ def generate(check):
         "rematter:matter_cable_relay",
         "rematter:matter_drive",
         "rematter:matter_level_emitter",
+        "rematter:matter_monitor",
         "rematter:matter_terminal",
         "rematter:network_interface",
+        "rematter:photovoltaic_generator",
+        "rematter:pipe_valve",
         "rematter:preparation_reactor_controller",
+        "rematter:pressurized_tank",
         "rematter:primal_converter",
         "rematter:primal_energy_cube",
+        "rematter:primal_fluid_pipe",
+        "rematter:primal_gas_pipe",
         "rematter:primal_machine_port",
+        "rematter:primal_matter_cable",
+        "rematter:primal_pressurized_tank",
         "rematter:primal_reactor_controller",
         "rematter:reinforced_energy_cube",
+        "rematter:reinforced_fluid_pipe",
+        "rematter:reinforced_gas_pipe",
         "rematter:reinforced_matter_cable",
+        "rematter:reinforced_pressurized_tank",
+        "rematter:resonance_generator",
+        "rematter:resonance_generator_part",
         "rematter:resonant_energy_cube",
+        "rematter:resonant_fluid_pipe",
+        "rematter:resonant_gas_pipe",
         "rematter:resonant_matter_cable",
+        "rematter:resonant_pressurized_tank",
         "rematter:sinter_furnace",
         "rematter:spatial_anchor",
         "rematter:synthesizer_reactor_controller",
+        "rematter:thermal_gradient_generator",
         "rematter:transmutation_machine_port",
         "rematter:transmutation_reactor_controller",
+        "rematter:wind_generator",
+        "rematter:wind_generator_part",
         "rematter:wireless_access_point",
     ]
     out.json(data_root / "rematter/tags/block/relocation_not_supported.json", {
@@ -1498,7 +2292,10 @@ def generate(check):
         "replace": False,
         "values": [
             *cable_ids,
+            *fluid_pipe_ids,
+            *gas_pipe_ids,
             "rematter:matter_cable_relay",
+            "rematter:pipe_valve",
             "rematter:entangled_link",
             "rematter:dimensional_entangled_link",
             "rematter:spatial_anchor",

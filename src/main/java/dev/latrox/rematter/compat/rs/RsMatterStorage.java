@@ -16,6 +16,8 @@ public final class RsMatterStorage implements ExternalStorageProvider {
     private final AutomationPort port;
     private final Predicate<Actor> permitted;
     private final ExternalStorage storage;
+    private boolean lastActive;
+    private java.util.@org.jspecify.annotations.Nullable Map<dev.latrox.rematter.chemistry.SubstanceKey, Long> lastEntries;
     /** The listing feeds a network-wide RS cache, so only transfers can be checked per actor. */
     public RsMatterStorage(AutomationPort port, Predicate<Actor> permitted) {
         this.port = port;
@@ -25,7 +27,16 @@ public final class RsMatterStorage implements ExternalStorageProvider {
     }
     public ExternalStorage storage() { return storage; }
     /** Host calls on every external inventory change and before lease handoff; ticks also refresh. */
-    public void refresh() { storage.detectChanges(); }
+    public void refresh() {
+        if (port instanceof dev.latrox.rematter.content.MachineAutomationHost) {
+            boolean active = port.active();
+            var entries = active ? port.availableEntries() : java.util.Map.<dev.latrox.rematter.chemistry.SubstanceKey, Long>of();
+            if (lastEntries != null && lastActive == active && entries == lastEntries) return;
+            lastActive = active;
+            lastEntries = entries;
+        }
+        storage.detectChanges();
+    }
     @Override public Iterator<ResourceAmount> iterator() {
         if (!port.active()) return Collections.emptyIterator();
         return port.availableEntries().entrySet().stream().filter(entry -> entry.getValue() > 0)

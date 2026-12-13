@@ -98,6 +98,7 @@ public final class SpatialAnchorBlockEntity extends BlockEntity implements MenuP
     private int chunkMask = MASK_1X1;
     private RedstoneMode redstoneMode = RedstoneMode.IGNORED;
     private ChunkAnchorManager.Status lastStatus = ChunkAnchorManager.Status.IDLE;
+    private boolean anchorMayBeActive = true;
 
     public SpatialAnchorBlockEntity(BlockPos pos, BlockState state) {
         super(ModContent.SPATIAL_ANCHOR_ENTITY.get(), pos, state);
@@ -300,6 +301,7 @@ public final class SpatialAnchorBlockEntity extends BlockEntity implements MenuP
 
     private boolean redstoneAllows(ServerLevel server) {
         if (redstoneMode == RedstoneMode.IGNORED) return true;
+        if (!RedstoneBoundary.signalAreaLoaded(server, worldPosition)) return false;
         boolean hasDedicated = false;
         boolean dedicatedSignal = false;
         BlockState state = getBlockState();
@@ -338,6 +340,7 @@ public final class SpatialAnchorBlockEntity extends BlockEntity implements MenuP
             releaseWithStatus(server, "missing_power");
             return;
         }
+        anchorMayBeActive = true;
         var status = ChunkAnchorManager.sync(server, worldPosition, owner, desiredChunkSet());
         lastStatus = status;
         if (status.active()) {
@@ -369,12 +372,16 @@ public final class SpatialAnchorBlockEntity extends BlockEntity implements MenuP
             releaseWithStatus(server, "missing_power");
             return;
         }
+        anchorMayBeActive = true;
         lastStatus = ChunkAnchorManager.sync(server, worldPosition, owner, desiredChunkSet());
         setActiveState(server, lastStatus.active());
     }
 
     private void releaseWithStatus(ServerLevel server, String reason) {
-        ChunkAnchorManager.release(server, worldPosition);
+        if (anchorMayBeActive) {
+            ChunkAnchorManager.release(server, worldPosition);
+            anchorMayBeActive = false;
+        }
         lastStatus = new ChunkAnchorManager.Status(false, 0,
                 ChunkAnchorManager.ownerChunkCount(server.getServer(), owner),
                 ChunkLoadingConfig.maxChunksPerPlayer(), reason);
@@ -394,7 +401,7 @@ public final class SpatialAnchorBlockEntity extends BlockEntity implements MenuP
     }
 
     @Override public void setRemoved() {
-        if (level instanceof ServerLevel server) ChunkAnchorManager.release(server, worldPosition);
+        if (level instanceof ServerLevel server) ChunkAnchorManager.releaseOnUnload(server, worldPosition);
         super.setRemoved();
     }
 

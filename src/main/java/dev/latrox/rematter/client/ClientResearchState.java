@@ -20,6 +20,9 @@ public final class ClientResearchState {
     public static long revision() { return revision; }
     public static boolean known(String exactItemOrFluidId) { return available() && current.allowedSynthesis().contains(exactItemOrFluidId); }
     public static boolean knownSubstance(SubstanceKey key) { return available() && current.knownSubstances().contains(key); }
+    public static boolean knownProduct(dev.latrox.rematter.chemistry.@org.jspecify.annotations.Nullable SubstanceId product) {
+        return available() && product != null && current.knownSubstances().stream().anyMatch(key -> key.id().equals(product));
+    }
     public static void clear() {
         current = new ResearchKnowledgeWireCodec.State(true, false, Set.of(), Set.of()); ready = false; applied = pending = 0;
         fragments = null; received = compressedLength = 0; revision++;

@@ -3,6 +3,12 @@
   "values": [
     "rematter:matter_cable",
     "rematter:reinforced_matter_cable",
-    "rematter:resonant_matter_cable"
+    "rematter:resonant_matter_cable",
+    "rematter:fluid_pipe",
+    "rematter:reinforced_fluid_pipe",
+    "rematter:resonant_fluid_pipe",
+    "rematter:gas_pipe",
+    "rematter:reinforced_gas_pipe",
+    "rematter:resonant_gas_pipe"
   ]
 }

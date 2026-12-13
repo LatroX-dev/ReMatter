@@ -13,12 +13,29 @@ item_ids:
   - rematter:matter_cell_256m
   - rematter:void_matter_cell
   - rematter:pressurized_canister
+  - rematter:reinforced_pressurized_canister
+  - rematter:resonant_pressurized_canister
+  - rematter:primal_pressurized_canister
   - rematter:matter_terminal
   - rematter:wireless_access_point
   - rematter:wireless_booster
   - rematter:dimensional_card
   - rematter:wireless_matter_terminal
   - rematter:matter_level_emitter
+  - rematter:matter_monitor
+  - rematter:pressurized_tank
+  - rematter:reinforced_pressurized_tank
+  - rematter:resonant_pressurized_tank
+  - rematter:primal_pressurized_tank
+  - rematter:fluid_pipe
+  - rematter:reinforced_fluid_pipe
+  - rematter:resonant_fluid_pipe
+  - rematter:primal_fluid_pipe
+  - rematter:gas_pipe
+  - rematter:reinforced_gas_pipe
+  - rematter:resonant_gas_pipe
+  - rematter:primal_gas_pipe
+  - rematter:pipe_valve
   - rematter:matter_cable_relay
   - rematter:anchor_upgrade
   - rematter:spatial_anchor
@@ -131,7 +148,12 @@ In **Request Batch**, open **Jobs** to see each order's number and completed bat
 
 Stock views in the Terminal, Drive and Network Interface have a search field and **Solids**, **Liquids**, **Gases** and **Favorites** filters. Click a substance row to toggle its world-saved favorite mark (or Shift-click a badge in the Cell Filter and Level Emitter pickers to pin it to the top across all menus); hover for exact quantities and details. Open the Terminal's **Monitor** tab to inspect live rolling net substance rates (`u/min`), machine target stock caps, **Matter Level Emitter** states and **Void Matter Cell** overflow coverage. A view lists up to 512 types, matches and favorites first. See [Cable and controller budgets](throughput.md) for actual rates: equal extra cables do not add throughput.
 
-A **Pressurized Canister** holds up to **16,000 units** of a single liquid or gas substance (or 16 buckets of an ordinary fluid) without mixing both modes. Shift-click a liquid or gas row in the Terminal to fill a canister in your inventory, click the drain button next to the filters to return stored canisters to the network, click directly into **AE2 ME Terminals** and **Refined Storage Grids** to insert or extract stored matter, or right-click / sneak-right-click ReMatter machines, multiblock **Machine Ports**, fluid tanks, and **Mekanism** chemical tanks (and vice versa with Mekanism Gauge Droppers or Chemical Tanks on ReMatter machines). EMI and JEI also inspect the substance or fluid stored inside a filled canister. A **Configuration Card** can copy and stamp Cell Filter whitelists across Cells held in your offhand, docked in a Cell Transfer Station, or mounted in a Matter Drive's front bays, while holding a **Matter Wrench** or **Configuration Card** shows a live diagnostic HUD over targeted devices.
+A **Pressurized Canister** scales across four tiers (**16,000 / 64,000 / 256,000 / 1,024,000 u or mB**, holding 16 to 1,024 buckets) of a single liquid/gas substance or ordinary fluid without mixing both modes. Shift-click a liquid or gas row in the Terminal to fill a canister in your inventory, click the drain button next to the filters to return stored canisters to the network, click directly into **AE2 ME Terminals** and **Refined Storage Grids** to insert or extract stored matter, or right-click / sneak-right-click **Pressurized Tanks**, ReMatter machines, multiblock **Machine Ports**, fluid tanks, and **Mekanism** chemical tanks (and vice versa with Mekanism Gauge Droppers or Chemical Tanks on ReMatter machines). EMI and JEI also inspect the substance or fluid stored inside a filled canister. A **Configuration Card** can copy and stamp Cell Filter whitelists across Cells held in your offhand, docked in a Cell Transfer Station, or mounted in a Matter Drive's front bays, while holding a **Matter Wrench** or **Configuration Card** shows a live diagnostic HUD over targeted devices.
+
+<RecipeFor id="rematter:pressurized_canister" />
+<RecipeFor id="rematter:reinforced_pressurized_canister" />
+<RecipeFor id="rematter:resonant_pressurized_canister" />
+<RecipeFor id="rematter:primal_pressurized_canister" />
 
 <RecipeFor id="rematter:matter_cable" />
 <RecipeFor id="rematter:reinforced_matter_cable" />
@@ -178,3 +200,28 @@ Craft a **Security Card** to stamp a security mode quickly: right-click in the a
 <RecipeFor id="rematter:security_card" />
 
 Use **Production settings** for a hard stock target. Matter processes count the selected substance and phase across the connected ReMatter network. Physical outputs count only the local output buffer. Set a multiple of the complete batch yield. AE2 and RS stock is outside this target.
+
+## Telemetry, Pressurized Tanks, Fluid & Gas Pipes
+
+- **Matter Terminal Monitor**: displays live network power flow (generation vs. consumption in `FE/t`), Energy Matrix and Energy Cube capacity, and a dedicated **Stalled** tab listing blocked or starved machines (intentionally paused machines stay out of the Stalled alert list). Click any stalled row to project a 3D world highlight beacon onto that machine.
+- **Network Cell Consolidation**: use the Consolidation action on the Matter Terminal's right rail to defragment and pack fragmented substance stacks across all connected Matter Drives losslessly.
+- **Standing Stock Rules and Batch Presets**: open **Standing Stock Rules** from the Matter Terminal rail to define central substance auto-stocking floors measured directly against connected Matter Drive stock, periodically dispatching missing batches to idle network workers. Star favorite multi-step orders inside the **Batch Request** screen to save reusable one-click **Batch Presets**.
+- **Matter Level Emitter Modes & Hysteresis**: besides tracking a substance quantity, a **Matter Level Emitter** can monitor **Network Energy %**, **Primal Matter Stock**, **Stalled Machine Count**, **Fluid Level (mB)**, or **Gas Level (u)** directly on Pressurized Tanks, Fluid/Gas Pipe networks, or external tanks, with optional **Schmitt-Trigger Hysteresis** to prevent redstone oscillation.
+- **Matter Monitor**: a passive, silent wall telemetry panel displaying live substance stock (including Primal Matter reserves and per-minute trends), network power telemetry, Energy Reactor flux, worker status, adjacent Tank/Storage levels, or a full **Overview** dashboard with graphical fill bars and configurable green/amber/red alert thresholds. Sneak+Right-Click with an empty hand to cycle modes directly in-world, or place adjacent co-planar panels (up to **5×3**) to merge them into one seamless multi-panel control-room screen.
+- **Pressurized Tanks**: portable open-frame `1×1` vessels across four tiers (**64 B / 256 B / 1,024 B / 4,096 B**) with configurable per-side ReMatter ports (`Automatic`, `Fluid Input`, `Fluid Output`, `Chemical`, `Matter`, `Disabled`), typed filters (`Fluids`, `Matter`, `Chemicals`), GUI fill/drain slots, and **Void Excess** + **Clear Contents** controls. Breaking or dismantling a tank preserves its contents and settings, and upgrading a Pressurized Tank or Canister to the next tier carries its contents over losslessly.
+- **Fluid Pipes, Gas Pipes & Pipe Valve**: dedicated clear-glass **Fluid Pipes** (`1k / 8k / 64k / 512k mB/t`, showing live fluid flowing inside) and pressurized steel **Gas Pipes** (`1k / 8k / 64k / 512k u/t`) keep fluid and gas lines cleanly separated while interoperating with NeoForge fluids and Mekanism chemicals. Use a **Matter Wrench (Ports)** on any pipe face to cycle `Auto`, `Extract`, `Insert`, or `Disabled`, and insert an inline **Pipe Valve** for Redstone gating, One-Way flow, rate caps, and up to 8 Fluid/Gas/Chemical Whitelist or Blacklist filters.
+
+<RecipeFor id="rematter:matter_monitor" />
+<RecipeFor id="rematter:pressurized_tank" />
+<RecipeFor id="rematter:reinforced_pressurized_tank" />
+<RecipeFor id="rematter:resonant_pressurized_tank" />
+<RecipeFor id="rematter:primal_pressurized_tank" />
+<RecipeFor id="rematter:fluid_pipe" />
+<RecipeFor id="rematter:reinforced_fluid_pipe" />
+<RecipeFor id="rematter:resonant_fluid_pipe" />
+<RecipeFor id="rematter:primal_fluid_pipe" />
+<RecipeFor id="rematter:gas_pipe" />
+<RecipeFor id="rematter:reinforced_gas_pipe" />
+<RecipeFor id="rematter:resonant_gas_pipe" />
+<RecipeFor id="rematter:primal_gas_pipe" />
+<RecipeFor id="rematter:pipe_valve" />

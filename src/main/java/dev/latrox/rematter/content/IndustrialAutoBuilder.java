@@ -5,7 +5,9 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -20,11 +22,14 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SupportType;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.BlockSnapshot;
+import net.neoforged.neoforge.event.level.BlockDropsEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -42,7 +47,50 @@ public final class IndustrialAutoBuilder {
         public static final Result DENIED = new Result(0, 0, 0, false);
     }
 
-    private record PlacedStep(BlockSnapshot snapshot, @Nullable Item consumedItem) {}
+    private record PlacedStep(BlockSnapshot snapshot, BlockState placedState, @Nullable BlockEntity placedEntity, @Nullable ItemStack consumedStack) {}
+
+    private static boolean stillInWorld(ServerLevel level, BlockPos pos, BlockState placedState, @Nullable BlockEntity placedEntity) {
+        BlockState current = level.getBlockState(pos);
+        if (placedEntity != null) {
+            return level.getBlockEntity(pos) == placedEntity && !placedEntity.isRemoved() && current.is(placedState.getBlock());
+        }
+        return current.is(placedState.getBlock());
+    }
+
+    private static boolean consumeRecordedDrop(BlockPos pos, ItemStack expected, Map<BlockPos, List<net.minecraft.world.entity.item.ItemEntity>> droppedByPos) {
+        var drops = droppedByPos.get(pos.immutable());
+        if (drops == null || drops.isEmpty()) return false;
+        for (var it = drops.iterator(); it.hasNext(); ) {
+            var entity = it.next();
+            if (!entity.isAlive()) {
+                it.remove();
+                continue;
+            }
+            ItemStack current = entity.getItem();
+            if (current.isEmpty() || !current.is(expected.getItem())) continue;
+            if (current.getCount() == 1) {
+                // Preserve exact custom name/components from the reserved original stack on the spawned drop.
+                if (!ItemStack.isSameItemSameComponents(current, expected)) {
+                    entity.setItem(expected.copy());
+                }
+                it.remove();
+                return true;
+            }
+            // Multiple stacked drops: shrink generic stack by 1 and let caller return the exact original reservedStack.
+            current.shrink(1);
+            entity.setItem(current);
+            return false;
+        }
+        return false;
+    }
+
+    private static boolean isSamePlacedBlock(ServerLevel level, BlockPos pos, BlockState desired, @Nullable BlockEntity placedEntity) {
+        if (placedEntity != null) {
+            return level.getBlockEntity(pos) == placedEntity && !placedEntity.isRemoved()
+                    && level.getBlockState(pos).is(desired.getBlock());
+        }
+        return level.getBlockState(pos).equals(desired);
+    }
 
     /**
      * Returns true when an unformed industrial controller rests directly on a solid non-casing floor block
@@ -236,21 +284,47 @@ public final class IndustrialAutoBuilder {
             savedControllerTag.remove("industrial_claim");
             BlockState placedAgainst = level.getBlockState(oldOrigin);
             liftedOriginSnap = BlockSnapshot.create(level.dimension(), level, origin);
-            if (!level.setBlock(origin, controllerState, Block.UPDATE_ALL)
+            // Place temporary lifted controller WITHOUT synchronous neighbor notifications first so no NeighborNotifyEvent
+            // can destroy origin before suppressTemporaryDrops is set.
+            final int silentFlags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+            if (!level.setBlock(origin, controllerState, silentFlags)
                     || !(level.getBlockEntity(origin) instanceof MachineBlockEntity lifted)) {
-                liftedOriginSnap.restore(Block.UPDATE_ALL);
+                if (level.getBlockState(origin).equals(controllerState)) {
+                    liftedOriginSnap.restore(silentFlags);
+                }
                 return Result.DENIED;
             }
+            lifted.setSuppressTemporaryDrops(true);
+            level.updateNeighborsAt(origin, controllerState.getBlock());
             if (NeoForge.EVENT_BUS.post(new BlockEvent.EntityPlaceEvent(liftedOriginSnap, placedAgainst, player)).isCanceled()) {
-                liftedOriginSnap.restore(Block.UPDATE_ALL);
+                if (level.getBlockEntity(origin) == lifted && !lifted.isRemoved()) {
+                    liftedOriginSnap.restore(Block.UPDATE_ALL);
+                }
                 return abortObstructed(level, player, controller, oldOrigin, new LinkedHashSet<>(List.of(origin.immutable())));
             }
-            if (!level.removeBlock(oldOrigin, false)) {
-                liftedOriginSnap.restore(Block.UPDATE_ALL);
+            // Re-verify controller identity after external event listeners before removing the original block.
+            if (!level.getBlockState(oldOrigin).equals(controllerState)
+                    || level.getBlockEntity(oldOrigin) != controller
+                    || !(level.getBlockEntity(origin) instanceof MachineBlockEntity liftedNow)
+                    || liftedNow != lifted) {
+                if (level.getBlockEntity(origin) == lifted && !lifted.isRemoved()) {
+                    liftedOriginSnap.restore(Block.UPDATE_ALL);
+                }
+                return Result.DENIED;
+            }
+            savedControllerTag = controller.saveCustomOnly(level.registryAccess());
+            savedControllerTag.remove("industrial_claim");
+            if (!level.setBlock(oldOrigin, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), silentFlags)) {
+                if (level.getBlockEntity(origin) == lifted && !lifted.isRemoved()) {
+                    liftedOriginSnap.restore(Block.UPDATE_ALL);
+                }
                 return Result.DENIED;
             }
             lifted.loadCustomOnly(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), savedControllerTag));
+            lifted.setSuppressTemporaryDrops(false);
             lifted.setChanged();
+            level.updateNeighborsAt(oldOrigin, controllerState.getBlock());
+            level.updateNeighborsAt(origin, controllerState.getBlock());
             ChunkRevisions.touchLoaded(level, oldOrigin);
             ChunkRevisions.touchLoaded(level, origin);
             activeController = lifted;
@@ -258,55 +332,78 @@ public final class IndustrialAutoBuilder {
 
         shellFirst.addAll(modulesSecond);
 
+        var droppedByPos = new HashMap<BlockPos, List<net.minecraft.world.entity.item.ItemEntity>>();
+        Consumer<BlockDropsEvent> dropTracker = event -> {
+            if (event.getLevel() != level || event.isCanceled()) return;
+            var posDrops = droppedByPos.computeIfAbsent(event.getPos().immutable(), ignored -> new ArrayList<>());
+            for (var entity : event.getDrops()) {
+                if (!entity.getItem().isEmpty()) posDrops.add(entity);
+            }
+        };
         var placedSteps = new ArrayList<PlacedStep>(shellFirst.size());
         int placed = 0;
         int missingItems = 0;
-        for (var mismatch : shellFirst) {
-            BlockPos targetPos = IndustrialStructure.worldPosition(origin, facing, mismatch.cell());
-            Item requiredItem = itemForMaterial(activeController.kind(), mismatch.expected());
-            BlockState desired = desiredState(activeController.kind(), facing, mismatch);
-            if (requiredItem == null || desired == null) {
-                continue;
-            }
-            BlockState existingNow = level.getBlockState(targetPos);
-            if (!existingNow.isAir() && !(existingNow.canBeReplaced() && existingNow.getFluidState().isEmpty())) {
-                var restoredCtrl = rollbackPlacement(level, player, placedSteps, lifting, oldOrigin, origin, controllerState, savedControllerTag, liftedOriginSnap, controller);
-                return abortObstructed(level, player, restoredCtrl, oldOrigin, new LinkedHashSet<>(List.of(targetPos.immutable())));
-            }
-            if (mismatch.expected().isReactorModule() && !hasModuleSupport(level, targetPos, mismatch.orientation())) {
-                missingItems++;
-                continue;
-            }
-            int slot = -1;
-            if (!player.isCreative()) {
-                slot = findInventorySlot(player.getInventory(), requiredItem);
-                if (slot < 0) {
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, BlockDropsEvent.class, dropTracker);
+        try {
+            for (var mismatch : shellFirst) {
+                BlockPos targetPos = IndustrialStructure.worldPosition(origin, facing, mismatch.cell());
+                Item requiredItem = itemForMaterial(activeController.kind(), mismatch.expected());
+                BlockState desired = desiredState(activeController.kind(), facing, mismatch);
+                if (requiredItem == null || desired == null) {
+                    continue;
+                }
+                BlockState existingNow = level.getBlockState(targetPos);
+                if (!existingNow.isAir() && !(existingNow.canBeReplaced() && existingNow.getFluidState().isEmpty())) {
+                    var restoredCtrl = rollbackPlacement(level, player, placedSteps, lifting, oldOrigin, origin, controllerState, savedControllerTag, liftedOriginSnap, activeController, droppedByPos);
+                    return abortObstructed(level, player, restoredCtrl, oldOrigin, new LinkedHashSet<>(List.of(targetPos.immutable())));
+                }
+                if (mismatch.expected().isReactorModule() && !hasModuleSupport(level, targetPos, mismatch.orientation())) {
                     missingItems++;
                     continue;
                 }
+                ItemStack reservedStack = null;
+                if (!player.isCreative()) {
+                    int slot = findInventorySlot(player.getInventory(), requiredItem);
+                    if (slot < 0) {
+                        missingItems++;
+                        continue;
+                    }
+                    ItemStack taken = player.getInventory().removeItem(slot, 1);
+                    if (taken.isEmpty() || !taken.is(requiredItem)) {
+                        if (!taken.isEmpty()) player.getInventory().placeItemBackInInventory(taken);
+                        missingItems++;
+                        continue;
+                    }
+                    reservedStack = taken;
+                }
+                BlockSnapshot snap = BlockSnapshot.create(level.dimension(), level, targetPos);
+                BlockState placedAgainst = level.getBlockState(targetPos.below());
+                if (!level.setBlock(targetPos, desired, Block.UPDATE_ALL)) {
+                    if (reservedStack != null) player.getInventory().placeItemBackInInventory(reservedStack);
+                    missingItems++;
+                    continue;
+                }
+                BlockEntity placedEntity = level.getBlockEntity(targetPos);
+                if (NeoForge.EVENT_BUS.post(new BlockEvent.EntityPlaceEvent(snap, placedAgainst, player)).isCanceled()) {
+                    if (isSamePlacedBlock(level, targetPos, desired, placedEntity)) {
+                        snap.restore(Block.UPDATE_ALL);
+                    }
+                    boolean stillStanding = stillInWorld(level, targetPos, desired, placedEntity);
+                    if (reservedStack != null && !stillStanding && !consumeRecordedDrop(targetPos, reservedStack, droppedByPos)) {
+                        player.getInventory().placeItemBackInInventory(reservedStack);
+                    }
+                    var restoredCtrl = rollbackPlacement(level, player, placedSteps, lifting, oldOrigin, origin, controllerState, savedControllerTag, liftedOriginSnap, activeController, droppedByPos);
+                    return abortObstructed(level, player, restoredCtrl, oldOrigin, new LinkedHashSet<>(List.of(targetPos.immutable())));
+                }
+                placedSteps.add(new PlacedStep(snap, desired, placedEntity, reservedStack));
+                ChunkRevisions.touchLoaded(level, targetPos);
+                if (mismatch.expected() == IndustrialStructure.Material.PORT) {
+                    MatterCableBlock.refreshLoadedAround(level, targetPos);
+                }
+                placed++;
             }
-            BlockSnapshot snap = BlockSnapshot.create(level.dimension(), level, targetPos);
-            BlockState placedAgainst = level.getBlockState(targetPos.below());
-            if (!level.setBlock(targetPos, desired, Block.UPDATE_ALL)) {
-                missingItems++;
-                continue;
-            }
-            if (NeoForge.EVENT_BUS.post(new BlockEvent.EntityPlaceEvent(snap, placedAgainst, player)).isCanceled()) {
-                snap.restore(Block.UPDATE_ALL);
-                var restoredCtrl = rollbackPlacement(level, player, placedSteps, lifting, oldOrigin, origin, controllerState, savedControllerTag, liftedOriginSnap, controller);
-                return abortObstructed(level, player, restoredCtrl, oldOrigin, new LinkedHashSet<>(List.of(targetPos.immutable())));
-            }
-            Item consumed = null;
-            if (slot >= 0) {
-                player.getInventory().removeItem(slot, 1);
-                consumed = requiredItem;
-            }
-            placedSteps.add(new PlacedStep(snap, consumed));
-            ChunkRevisions.touchLoaded(level, targetPos);
-            if (mismatch.expected() == IndustrialStructure.Material.PORT) {
-                MatterCableBlock.refreshLoadedAround(level, targetPos);
-            }
-            placed++;
+        } finally {
+            NeoForge.EVENT_BUS.unregister(dropTracker);
         }
 
         if (placed > 0) {
@@ -327,7 +424,7 @@ public final class IndustrialAutoBuilder {
         }
         if (reopenMenu && player instanceof ServerPlayer serverPlayer && serverPlayer.connection != null) {
             MachineBlockEntity reopened = activeController;
-            serverPlayer.openMenu(reopened, buf -> MachineMenu.writeMachineInit(buf, reopened, false, -1));
+            serverPlayer.openMenu(reopened, buf -> MachineMenu.writeMachineInit(buf, reopened, false, -1, serverPlayer));
         }
         if (formed) {
             if (player instanceof ServerPlayer serverPlayer && serverPlayer.connection != null) {
@@ -375,29 +472,46 @@ public final class IndustrialAutoBuilder {
             BlockState controllerState,
             @Nullable CompoundTag savedControllerTag,
             @Nullable BlockSnapshot liftedOriginSnap,
-            MachineBlockEntity originalController) {
+            MachineBlockEntity originalController,
+            Map<BlockPos, List<net.minecraft.world.entity.item.ItemEntity>> droppedByPos) {
         for (int i = placedSteps.size() - 1; i >= 0; i--) {
             PlacedStep step = placedSteps.get(i);
-            step.snapshot().restore(Block.UPDATE_ALL);
-            ChunkRevisions.touchLoaded(level, step.snapshot().getPos());
-            if (step.consumedItem() != null) {
-                player.getInventory().placeItemBackInInventory(new ItemStack(step.consumedItem()));
+            BlockPos stepPos = step.snapshot().getPos();
+            if (isSamePlacedBlock(level, stepPos, step.placedState(), step.placedEntity())) {
+                step.snapshot().restore(Block.UPDATE_ALL);
+            }
+            boolean stillStanding = stillInWorld(level, stepPos, step.placedState(), step.placedEntity());
+            ChunkRevisions.touchLoaded(level, stepPos);
+            if (step.consumedStack() != null && !stillStanding && !consumeRecordedDrop(stepPos, step.consumedStack(), droppedByPos)) {
+                player.getInventory().placeItemBackInInventory(step.consumedStack().copy());
             }
         }
         MachineBlockEntity result = originalController;
         if (lifting) {
-            if (liftedOriginSnap != null) liftedOriginSnap.restore(Block.UPDATE_ALL);
-            else level.removeBlock(origin, false);
-            if (level.setBlock(oldOrigin, controllerState, Block.UPDATE_ALL)
-                    && level.getBlockEntity(oldOrigin) instanceof MachineBlockEntity restored) {
-                if (savedControllerTag != null) {
-                    restored.loadCustomOnly(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), savedControllerTag));
+            // Capture the LIVE state of the lifted controller right before rolling it back, deferring neighbor updates
+            // across both state writes so no NeighborNotifyEvent can inject a foreign block at oldOrigin mid-move.
+            boolean liveLiftedPresent = level.getBlockEntity(origin) instanceof MachineBlockEntity liveLifted
+                    && liveLifted == originalController && !liveLifted.isRemoved();
+            boolean oldOriginClear = clearForPlacement(level.getBlockState(oldOrigin));
+            if (liveLiftedPresent && oldOriginClear) {
+                final int silentFlags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+                CompoundTag liveTag = originalController.saveCustomOnly(level.registryAccess());
+                liveTag.remove("industrial_claim");
+                originalController.setSuppressTemporaryDrops(true);
+                if (liftedOriginSnap != null) liftedOriginSnap.restore(silentFlags);
+                else level.setBlock(origin, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), silentFlags);
+                if (clearForPlacement(level.getBlockState(oldOrigin))
+                        && level.setBlock(oldOrigin, controllerState, silentFlags)
+                        && level.getBlockEntity(oldOrigin) instanceof MachineBlockEntity restored) {
+                    restored.loadCustomOnly(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), liveTag));
                     restored.setChanged();
+                    result = restored;
                 }
-                result = restored;
+                level.updateNeighborsAt(origin, controllerState.getBlock());
+                level.updateNeighborsAt(oldOrigin, controllerState.getBlock());
+                ChunkRevisions.touchLoaded(level, origin);
+                ChunkRevisions.touchLoaded(level, oldOrigin);
             }
-            ChunkRevisions.touchLoaded(level, origin);
-            ChunkRevisions.touchLoaded(level, oldOrigin);
         }
         player.getInventory().setChanged();
         return result;

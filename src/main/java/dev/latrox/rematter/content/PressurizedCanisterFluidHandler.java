@@ -14,8 +14,9 @@ import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Exposes NeoForge {@code Capabilities.Fluid.ITEM} for {@link PressurizedCanisterItem} when empty or in fluid mode.
- * Canisters holding matter or an unknown schema report zero fluid capacity so contents never cross-contaminate or vanish.
+ * Exposes NeoForge {@code Capabilities.Fluid.ITEM} for {@link PressurizedCanisterItem}.
+ * {@link #isValid} and {@link #getCapacityAsLong} report occupancy-independent capability per NeoForge's contract,
+ * while {@link #insert} strictly prevents mixing fluids with matter, mismatched fluids, or locked schemas.
  */
 public final class PressurizedCanisterFluidHandler implements ResourceHandler<FluidResource> {
     private final ItemAccess access;
@@ -67,20 +68,10 @@ public final class PressurizedCanisterFluidHandler implements ResourceHandler<Fl
     public long getCapacityAsLong(int index, FluidResource resource) {
         if (index != 0 || access.getAmount() != 1) return 0;
         ItemResource item = access.getResource();
-        if (!(item.getItem() instanceof PressurizedCanisterItem)) return 0;
-        return switch (PressurizedCanisterData.read(item)) {
-            case PressurizedCanisterData.State.Empty ignored ->
-                    resource.isEmpty() || resource.isComponentsPatchEmpty() ? PressurizedCanisterData.CAPACITY : 0;
-            case PressurizedCanisterData.State.Fluid fluidState -> {
-                Fluid current = resolveFluid(fluidState.fluidId());
-                if (current == null) yield 0;
-                yield resource.isEmpty() || FluidResource.of(current).equals(resource)
-                        ? PressurizedCanisterData.CAPACITY
-                        : 0;
-            }
-            case PressurizedCanisterData.State.Matter ignored -> 0;
-            case PressurizedCanisterData.State.Locked ignored -> 0;
-        };
+        if (!(item.getItem() instanceof PressurizedCanisterItem canister)) return 0;
+        if (PressurizedCanisterData.read(item) instanceof PressurizedCanisterData.State.Locked) return 0;
+        if (!resource.isEmpty() && !isValid(0, resource)) return 0;
+        return canister.capacity();
     }
 
     @Override
@@ -90,15 +81,9 @@ public final class PressurizedCanisterFluidHandler implements ResourceHandler<Fl
         }
         ItemResource item = access.getResource();
         if (!(item.getItem() instanceof PressurizedCanisterItem)) return false;
+        if (PressurizedCanisterData.read(item) instanceof PressurizedCanisterData.State.Locked) return false;
         Identifier id = BuiltInRegistries.FLUID.getKey(resource.getFluid());
-        if (id == null || resource.getFluid() == Fluids.EMPTY) return false;
-        return switch (PressurizedCanisterData.read(item)) {
-            case PressurizedCanisterData.State.Empty ignored -> true;
-            case PressurizedCanisterData.State.Fluid fluidState ->
-                    resolveFluid(fluidState.fluidId()) != null && fluidState.fluidId().equals(id);
-            case PressurizedCanisterData.State.Matter ignored -> false;
-            case PressurizedCanisterData.State.Locked ignored -> false;
-        };
+        return id != null && resource.getFluid() != Fluids.EMPTY;
     }
 
     @Override
@@ -110,11 +95,14 @@ public final class PressurizedCanisterFluidHandler implements ResourceHandler<Fl
         if (id == null) return 0;
         int current = switch (PressurizedCanisterData.read(item)) {
             case PressurizedCanisterData.State.Empty ignored -> 0;
-            case PressurizedCanisterData.State.Fluid fluidState -> fluidState.amount();
+            case PressurizedCanisterData.State.Fluid fluidState ->
+                    resolveFluid(fluidState.fluidId()) != null && fluidState.fluidId().equals(id)
+                            ? fluidState.amount() : -1;
             default -> -1;
         };
         if (current < 0) return 0;
-        int accepted = Math.min(amount, PressurizedCanisterData.CAPACITY - current);
+        int cap = PressurizedCanisterItem.capacity(item);
+        int accepted = Math.min(amount, cap - current);
         if (accepted <= 0) return 0;
         ItemResource updated = PressurizedCanisterData.writeFluid(item, id, current + accepted);
         return access.exchange(updated, 1, tx) == 1 ? accepted : 0;

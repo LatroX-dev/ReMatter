@@ -31,7 +31,7 @@
           },
           {
             "items": [
-              "rematter:resonant_energy_cube"
+              "rematter:primal_matter_cable"
             ],
             "count": {
               "min": 1
@@ -39,7 +39,7 @@
           },
           {
             "items": [
-              "rematter:resonant_matter_cable"
+              "rematter:resonant_energy_cube"
             ],
             "count": {
               "min": 1

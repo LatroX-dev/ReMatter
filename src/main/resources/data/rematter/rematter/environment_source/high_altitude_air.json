@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "id": "rematter:high_altitude_air",
+  "renewable": true,
+  "outputs": [
+    {
+      "substance": "rematter:nitrogen",
+      "phase": "gas",
+      "amount": 400
+    },
+    {
+      "substance": "rematter:oxygen",
+      "phase": "gas",
+      "amount": 200
+    }
+  ],
+  "energy": 20000,
+  "ticks": 320,
+  "dimensions": [
+    "minecraft:overworld"
+  ],
+  "requires_open_air": true,
+  "min_y": 128
+}

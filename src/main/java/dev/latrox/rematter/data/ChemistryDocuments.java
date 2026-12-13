@@ -79,12 +79,14 @@ public final class ChemistryDocuments {
             if(!value.isJsonPrimitive()||!value.getAsJsonPrimitive().isBoolean())throw new IllegalArgumentException("Expected boolean: requires_known_outputs");
             known=value.getAsBoolean();
         }
+        String catalyst = optionalString(json, "catalyst",
+                industrial == null ? "" : optionalString(industrial, "catalyst", ""));
         return new ProcessRecipe(id, enumValue(ProcessType.class, string(json, "type")),
                 boundedAmounts(json, "inputs"), boundedAmounts(json, "outputs"), boundedEnergy(json, "energy"),
                 boundedTicks(json, "ticks"), optionalString(json, "requires_advancement", ""),
                 industrial==null?0:Math.toIntExact(positiveLong(industrial,"min_field")),known,
                 industrial==null?null:SubstanceId.parse(string(industrial,"product")),
-                industrial==null?"":optionalString(industrial,"catalyst",""));
+                catalyst);
     }
 
     public static SynthesisRequirement synthesisRequirement(JsonObject json) {
@@ -110,9 +112,40 @@ public final class ChemistryDocuments {
             }
             requiresOpenAir = openAir.getAsBoolean();
         }
+        Set<String> biomes = optionalStringSet(json, "biomes", 64);
+        Set<String> biomeTags = optionalStringSet(json, "biome_tags", 32);
+        int minY = json.has("min_y") ? signedInt(json, "min_y") : EnvironmentSource.UNBOUNDED_MIN_Y;
+        int maxY = json.has("max_y") ? signedInt(json, "max_y") : EnvironmentSource.UNBOUNDED_MAX_Y;
         return new EnvironmentSource(id, boundedAmounts(json, "outputs"), boundedEnergy(json, "energy"),
                 boundedTicks(json, "ticks"), dimensions, requiresOpenAir,
-                optionalString(json, "probe_below", ""));
+                optionalString(json, "probe_below", ""), biomes, biomeTags, minY, maxY);
+    }
+
+    private static Set<String> optionalStringSet(JsonObject json, String field, int maxEntries) {
+        if (!json.has(field)) return Set.of();
+        Set<String> out = new HashSet<>();
+        JsonArray entries = array(json, field);
+        if (entries.size() > maxEntries) {
+            throw new IllegalArgumentException(field + " exceeds maximum of " + maxEntries);
+        }
+        for (JsonElement value : entries) {
+            if (!value.isJsonPrimitive() || !value.getAsJsonPrimitive().isString() || !out.add(value.getAsString())) {
+                throw new IllegalArgumentException("Invalid " + field + " entry");
+            }
+        }
+        return out;
+    }
+
+    private static int signedInt(JsonObject json, String field) {
+        JsonElement value = json.get(field);
+        if (value == null || !value.isJsonPrimitive() || !value.getAsJsonPrimitive().isNumber()) {
+            throw new IllegalArgumentException("Expected integer: " + field);
+        }
+        long raw = value.getAsBigDecimal().longValueExact();
+        if (raw < -2048L || raw > 2048L) {
+            throw new IllegalArgumentException(field + " out of altitude bounds [-2048, 2048]");
+        }
+        return (int) raw;
     }
 
     public static boolean modsMet(JsonObject json, Predicate<String> loaded) {

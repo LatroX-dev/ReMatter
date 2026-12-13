@@ -35,8 +35,14 @@ import org.jspecify.annotations.Nullable;
 @EventBusSubscriber(modid = "rematter", value = Dist.CLIENT)
 public final class PressurizedCanisterVisuals {
     private static final Map<Identifier, Integer> FLUID_COLOR_CACHE = new ConcurrentHashMap<>();
+    private static volatile @Nullable Object cachedFluidModelSet;
 
     private PressurizedCanisterVisuals() {}
+
+    static void clearCache() {
+        FLUID_COLOR_CACHE.clear();
+        cachedFluidModelSet = null;
+    }
 
     @SubscribeEvent
     public static void registerSelectProperty(RegisterSelectItemModelPropertyEvent event) {
@@ -70,6 +76,12 @@ public final class PressurizedCanisterVisuals {
         if (fluidId == null) return UiPalette.FLUID_FALLBACK;
         int curated = curatedFluidColor(fluidId);
         if (curated != 0) return curated;
+        var mc = Minecraft.getInstance();
+        Object modelSet = mc != null && mc.getModelManager() != null ? mc.getModelManager().getFluidStateModelSet() : null;
+        if (modelSet != cachedFluidModelSet) {
+            FLUID_COLOR_CACHE.clear();
+            cachedFluidModelSet = modelSet;
+        }
         return FLUID_COLOR_CACHE.computeIfAbsent(fluidId, PressurizedCanisterVisuals::resolveLiveFluidColor);
     }
 
@@ -169,10 +181,10 @@ public final class PressurizedCanisterVisuals {
         @Override
         public String get(ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity owner,
                           int seed, ItemDisplayContext context) {
-            if (!(stack.getItem() instanceof PressurizedCanisterItem)) {
+            if (!(stack.getItem() instanceof PressurizedCanisterItem canister)) {
                 return "empty";
             }
-            return stateFor(PressurizedCanisterData.read(stack), PressurizedCanisterItem.CAPACITY);
+            return stateFor(PressurizedCanisterData.read(stack), canister.capacity());
         }
 
         @Override

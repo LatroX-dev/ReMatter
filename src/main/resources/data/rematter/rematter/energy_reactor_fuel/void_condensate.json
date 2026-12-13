@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "id": "void_condensate",
+  "fe_per_core_per_tick": 49152,
+  "inputs": [
+    { "substance": "rematter:void_condensate", "phase": "gas", "amount": 50 }
+  ]
+}

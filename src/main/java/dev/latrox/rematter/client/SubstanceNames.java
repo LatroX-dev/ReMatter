@@ -32,6 +32,15 @@ public final class SubstanceNames {
         return Component.translatableWithFallback(definition.translationKey(), ChemistryText.readable(definition.id().path()));
     }
 
+    /** Resolves a substance's display name by ID without requiring a phase (e.g. product knowledge requirements). */
+    public static Component productName(SubstanceId id) {
+        return ClientChemistry.current().definition(id)
+                .map(SubstanceNames::name)
+                .orElseGet(() -> Component.translatableWithFallback(
+                        "substance." + id.namespace() + "." + id.path().replace('/', '.'),
+                        ChemistryText.readable(id.path())));
+    }
+
     /** Recipe viewers and terminals use the client's catalogue to decide whether a key is still defined. */
     public static Component substance(SubstanceKey key) {
         return substance(key.id().toString(), phaseId(key.phase()), ClientChemistry.current().isKnown(key));

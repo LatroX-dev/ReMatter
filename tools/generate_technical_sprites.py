@@ -504,6 +504,89 @@ def optical_circuit(look=None):
     return d
 
 
+def resonant_circuit():
+    """Tier-3 high-frequency resonant QFP processor: Ender-teal & Diamond-cyan pins around a faceted resonant die."""
+    d = Drawing(outer_px=3.6)
+    for pos in (2.8, 7.9, 13.0):
+        _ic_pin_y(d, pos, -3.2, 3.6, 'diamond_light', 'diamond', 'diamond_dark')
+        _ic_pin_x(d, -3.2, pos, 3.6, 'ender', 'ender', 'diamond_dark')
+    # Dark obsidian-graphite carrier package with double beveled Lumivex/gold bus ring.
+    d.box(0.0, 0.0, 0.0, 18.8, 18.8, 2.8, top='shadow', left='dark', right='shadow', width=.68)
+    d.top_line([(1.2, 17.4), (1.2, 1.2), (17.4, 1.2)], 2.85, 'diamond_light', .52)
+    for pos in (3.9, 9.0, 14.1):
+        d.top_line([(pos, 1.0), (pos, 17.8)], 2.86, 'ender', .58)
+        d.top_line([(1.0, pos), (17.8, pos)], 2.86, 'diamond', .58)
+    # Raised Lumivex octagonal frame + dark containment well + faceted resonant Ender/Diamond core die.
+    d.box(2.6, 2.6, 2.8, 13.6, 13.6, 1.2, top='lumivex', left='copper', right='copper_dark', width=.62)
+    d.box(4.0, 4.0, 4.0, 10.8, 10.8, 0.9, top='dark', left='shadow', right='dark', width=.6)
+    d.octagon(9.4, 9.4, 4.96, 4.7, 'ender', width=.66)
+    d.octagon(9.4, 9.4, 5.30, 3.2, 'diamond_light', width=.58)
+    d.top_polygon([(6.6, 8.2), (8.2, 6.6), (10.6, 6.6), (9.4, 9.4)], 5.34, 'white', stroke='white', width=0)
+    d.top_polygon([(9.4, 9.4), (12.2, 8.2), (12.2, 10.6), (10.6, 12.2)], 5.35, 'diamond_dark', stroke='diamond_dark', width=0)
+    d.top_line([(8.0, 7.1), (7.1, 8.0)], 5.40, 'white', .74)
+    for pos in (2.8, 7.9, 13.0):
+        _ic_pin_y(d, pos, 18.4, 3.6, 'diamond_light', 'diamond', 'diamond_dark')
+        _ic_pin_x(d, 18.4, pos, 3.6, 'ender', 'ender', 'diamond_dark')
+    return d
+
+
+def pressure_seal():
+    """Flanged Virelite-ceramic & Rhevon pressure gasket with copper compression seat and open bore."""
+    d = Drawing(outer_px=3.6)
+    outer = [(4.0, 13.0), (9.5, 9.6), (16.5, 9.6), (22.0, 13.0),
+             (24.0, 19.0), (20.2, 24.4), (13.0, 26.2), (6.0, 23.6), (2.8, 18.4)]
+    mid = [(6.5, 14.2), (10.6, 11.7), (15.6, 11.7), (19.6, 14.2),
+           (21.0, 18.5), (18.2, 22.3), (13.0, 23.6), (7.9, 21.8), (5.6, 18.1)]
+    bore = [(9.3, 15.6), (11.8, 14.1), (14.6, 14.1), (17.0, 15.6),
+            (17.8, 18.1), (16.1, 20.3), (13.0, 21.0), (10.1, 20.0), (8.8, 17.9)]
+    dz = 2.6
+    # Side skirt along the lower outer arc for 3D flange thickness.
+    for i in range(3, 8):
+        p1, p2 = outer[i], outer[(i + 1) % len(outer)]
+        d.polygon([p1, p2, (p2[0], p2[1] + dz), (p1[0], p1[1] + dz)],
+                  'shadow' if i in (4, 5) else 'rhevon', width=.56)
+    # Inner bore wall visible at top back edge.
+    for i in (0, 1, 2, 3):
+        p1, p2 = bore[i], bore[i + 1]
+        d.polygon([p1, p2, (p2[0], p2[1] + 1.8), (p1[0], p1[1] + 1.8)], 'copper_dark', width=.42)
+    # Outer Rhevon flange ring with bore cutout.
+    d.cutout(outer, [bore], 'rhevon', width=.74)
+    # Mid Virelite ceramic compression ring.
+    d.cutout(mid, [bore], 'virelite', width=.62)
+    # Inner copper sealing seat lip around the open bore.
+    lip = [(8.1, 15.0), (11.3, 13.1), (15.0, 13.1), (18.1, 15.0),
+           (19.2, 18.3), (17.0, 21.2), (13.0, 22.2), (9.1, 20.8), (7.5, 18.0)]
+    d.cutout(lip, [bore], 'copper_light', width=.54)
+    # Four steel flange bolt pads at cardinal lugs.
+    for bx, by in ((13.0, 10.6), (22.0, 18.4), (13.0, 24.8), (4.2, 18.2)):
+        d.polygon([(bx - 1.2, by - 0.8), (bx + 1.2, by - 0.8), (bx + 1.2, by + 0.8), (bx - 1.2, by + 0.8)],
+                  'steel', width=.44)
+    d.line([(6.6, 13.4), (10.5, 11.0), (15.8, 11.0)], '#f0dbce', .6)
+    return d
+
+
+def display_panel():
+    """Slim dark-graphite glass display module with steel bezel, specular viewport, and copper bus tabs."""
+    d = Drawing(outer_px=3.6)
+    # Four copper ribbon contact tabs along the bottom/front connector edge.
+    for px in (3.2, 7.6, 12.0, 16.4):
+        d.box(px, 16.6, 0.2, 2.8, 2.8, 0.9, top='copper_light', left='copper', right='copper_dark', width=.48)
+    # Slim outer graphite/steel display frame.
+    d.box(0.0, 0.0, 0.0, 22.4, 17.0, 2.2, top='steel', left='body', right='shadow', width=.68)
+    d.box(1.0, 1.0, 2.2, 20.4, 15.0, 0.55, top='dark', left='shadow', right='dark', width=.58)
+    # Recessed dark screen glass viewport with Silith grid accent & specular glass reflection.
+    d.top_polygon([(2.0, 2.0), (20.4, 2.0), (20.4, 15.0), (2.0, 15.0)], 2.80, 'shadow', width=.58)
+    d.top_polygon([(2.4, 2.4), (14.0, 2.4), (7.6, 14.6), (2.4, 14.6)], 2.84, 'dark', stroke='dark', width=0)
+    # Clean diagonal glass glint & subtle telemetry bar motif (Silith + Rhedon LED dot).
+    d.top_line([(4.0, 12.6), (10.6, 3.6)], 2.90, 'glass', .95)
+    d.top_line([(6.8, 13.0), (12.8, 4.8)], 2.90, 'white', .52)
+    d.top_line([(3.6, 12.8), (18.6, 12.8)], 2.92, 'silith', .75)
+    d.top_line([(3.6, 10.8), (13.4, 10.8)], 2.92, 'glass', .65)
+    d.top_polygon([(16.8, 3.6), (19.0, 3.6), (19.0, 5.4), (16.8, 5.4)], 2.94, 'rhedon', width=.42)
+    d.top_line([(1.0, 15.6), (1.0, 1.0), (20.8, 1.0)], 2.28, 'white', .52)
+    return d
+
+
 # ------------------------------------------------------------------------------
 # Structural Hardware & Advanced Sintered Components
 # ------------------------------------------------------------------------------
@@ -831,6 +914,7 @@ def main():
     # All nine machine modules/upgrades, smart-cards, Matrix Cluster, Energy Core, Bore Core,
     # Portable Energy Cell, Pressurized Canister, and Wireless Terminal are owned by generate_illustrated_icons.py.
     for draw in (machine_frame, structural_bars, control_circuit, optical_circuit,
+                 resonant_circuit, pressure_seal, display_panel,
                  automation_pattern, diamond_lattice, ender_conductor, netherite_sheath):
         draw().write(draw.__name__)
 

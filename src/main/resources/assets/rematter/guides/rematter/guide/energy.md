@@ -29,6 +29,9 @@ item_ids:
   - rematter:reactor_fuel_core
   - rematter:reactor_induction_coil
   - rematter:portable_energy_cell
+  - rematter:reinforced_portable_energy_cell
+  - rematter:resonant_portable_energy_cell
+  - rematter:primal_portable_energy_cell
 ---
 # Store and generate power
 
@@ -38,7 +41,7 @@ An **Energy Core** is the shared Ember capacitor building block behind every Ene
 
 ## Energy Cubes
 
-An Energy Cube keeps FE available between generation and use. Its recessed core and segmented charge display show its reserve. The four tiers build directly on each other (**Energy Cube** → **Reinforced Energy Cube** → **Resonant Energy Cube** → **Primal Energy Cube**), sharing the same Ember crystal identity while copper, turquoise, mauve, and animated Primal bands match their progression tiers. Four identical horizontal ports accept the same centered cable connector on every side.
+An Energy Cube keeps FE available between generation and use. Its recessed core and segmented charge display show its reserve. The four tiers build directly on each other (**Energy Cube** → **Reinforced Energy Cube** → **Resonant Energy Cube** → **Primal Energy Cube**), sharing the same Ember crystal identity while Copper, Ender-Jade, Saphir, and animated Primal bands match their progression tiers. Four identical horizontal ports accept the same centered cable connector on every side.
 
 | Cube | Stored energy | Shared transfer limit | Charge + Discharge bays |
 | --- | --- | --- | --- |
@@ -104,10 +107,13 @@ Supplying liquid **Water** or **Nitrogen** gas over the Matter Network enables *
 <RecipeFor id="rematter:reactor_fuel_core" />
 <RecipeFor id="rematter:reactor_induction_coil" />
 
-## Portable Energy Cell
+## Portable Energy Cells
 
-Craft a **Portable Energy Cell** (16,000,000 FE, 65,536 FE/t) from two **Energy Cores** to power a Wireless Matter Terminal or charge FE tools in your inventory and equipped **Curios** slots when toggled with **Sneak + Right-Click**. With Curios installed, the Portable Energy Cell can also sit in a Curio, Charm, or Belt slot and recharge your gear continuously.
+Craft a **Portable Energy Cell** and upgrade it across four Energy-Cube-aligned tiers (**4M / 32M / 256M / 2,048M FE** at **16k / 64k / 512k / 2,048k FE/t**) to power a Wireless Matter Terminal or charge FE tools in your inventory and equipped **Curios** slots when toggled with **Sneak + Right-Click**. Upgrading a cell to the next tier preserves both stored FE and its Auto-Charge setting. With Curios installed, a Portable Energy Cell can also sit in a Curio, Charm, or Belt slot and recharge your gear continuously.
 
 <RecipeFor id="rematter:portable_energy_cell" />
+<RecipeFor id="rematter:reinforced_portable_energy_cell" />
+<RecipeFor id="rematter:resonant_portable_energy_cell" />
+<RecipeFor id="rematter:primal_portable_energy_cell" />
 
 Moving **or upgrading** an Energy Cube to the next tier preserves its stored FE, side configuration and docked Charge/Discharge items. Cubes with unreadable or unknown-schema data are safely refused by upgrade recipes so protected contents are never lost.

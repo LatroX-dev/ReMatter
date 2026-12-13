@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "item": "rematter:pipe_valve",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 2500
+    },
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 1686
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 3500
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 3250
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 3435
+    }
+  ],
+  "decomposition_energy": 47000,
+  "synthesis_energy": 94000,
+  "ticks": 80
+}

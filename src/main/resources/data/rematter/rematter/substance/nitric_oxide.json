@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "translation_key": "substance.rematter.nitric_oxide",
+  "symbol": "NO",
+  "kind": "compound",
+  "composition": {
+    "rematter:nitrogen": 1,
+    "rematter:oxygen": 1
+  },
+  "phases": [
+    "gas"
+  ]
+}

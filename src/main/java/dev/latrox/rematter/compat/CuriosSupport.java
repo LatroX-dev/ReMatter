@@ -12,6 +12,7 @@ public final class CuriosSupport {
     private static volatile boolean enabled;
 
     public record CurioSlot(String identifier, int index, ItemStack stack) {}
+    public record CurioTarget(String slotKey, net.neoforged.neoforge.transfer.access.ItemAccess access, ItemStack stack) {}
 
     private CuriosSupport() {}
 
@@ -66,13 +67,13 @@ public final class CuriosSupport {
         return hasSpectrometerLens(player);
     }
 
-    public static int chargeCuriosItems(Player player, ItemStack batteryStack, int budget) {
-        if (!enabled || budget <= 0) return 0;
+    public static java.util.List<CurioTarget> energyTargets(Player player) {
+        if (!enabled) return java.util.List.of();
         try {
-            return dev.latrox.rematter.compat.curios.CuriosCompat.chargeCuriosItems(player, batteryStack, budget);
+            return dev.latrox.rematter.compat.curios.CuriosCompat.energyTargets(player);
         } catch (LinkageError incompatible) {
             enabled = false;
-            return 0;
+            return java.util.List.of();
         }
     }
 }

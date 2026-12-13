@@ -3,12 +3,12 @@
   "category": "misc",
   "pattern": [
     "CCC",
-    "CEC",
+    "CDC",
     "CCC"
   ],
   "key": {
     "C": "rematter:matter_cable",
-    "E": "rematter:ender_conductor"
+    "D": "rematter:diamond_lattice"
   },
   "result": {
     "id": "rematter:reinforced_matter_cable",

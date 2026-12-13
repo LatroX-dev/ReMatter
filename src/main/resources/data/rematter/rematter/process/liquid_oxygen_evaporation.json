@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "type": "phase_change",
+  "inputs": [
+    {
+      "substance": "rematter:oxygen",
+      "phase": "liquid",
+      "amount": 1000
+    }
+  ],
+  "outputs": [
+    {
+      "substance": "rematter:oxygen",
+      "phase": "gas",
+      "amount": 1000
+    }
+  ],
+  "energy": 8000,
+  "ticks": 160
+}

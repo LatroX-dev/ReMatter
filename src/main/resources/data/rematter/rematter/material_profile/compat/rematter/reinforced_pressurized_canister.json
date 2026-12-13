@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "item": "rematter:reinforced_pressurized_canister",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 1750
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 2687
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 7750
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 375
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 4125
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 10061
+    }
+  ],
+  "decomposition_energy": 146000,
+  "synthesis_energy": 292000,
+  "ticks": 182
+}

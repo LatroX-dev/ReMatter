@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RCR",
+    "VBV",
+    "RCR"
+  ],
+  "key": {
+    "R": "rematter:rhevon_ingot",
+    "C": "minecraft:copper_ingot",
+    "V": "rematter:virelite_ceramic",
+    "B": "rematter:structural_bars"
+  },
+  "result": {
+    "id": "rematter:pressure_seal",
+    "count": 4
+  }
+}

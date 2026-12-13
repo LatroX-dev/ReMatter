@@ -7,7 +7,7 @@
         "items": [
           {
             "items": [
-              "rematter:cell_housing"
+              "rematter:cell_rack"
             ],
             "count": {
               "min": 1

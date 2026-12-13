@@ -221,9 +221,9 @@ def industrial_workshop():
     preparation("parallel_upgrade", [("rematter:rhevon_ingot", 4), ("rematter:diamond_lattice", 2), ("rematter:optical_circuit", 2)],
                 "parallel_upgrade", energy=32000, ticks=400, minimum_tier=2, min_precision=4, steps=["mix"])
     preparation("primal_crystal", [("rematter:primal_shard", 4), ("rematter:matrix_crystal", 1)], "primal_crystal",
-                energy=256000, ticks=9600, minimum_tier=2, min_precision=4, steps=["mix"], network_recipe=False)
+                energy=256000, ticks=1800, minimum_tier=2, min_precision=4, steps=["mix"], network_recipe=False)
     preparation("discovery_lens", [("rematter:primal_crystal", 8), ("rematter:spectrometer_lens", 1), ("rematter:optical_circuit", 2)],
-                "discovery_lens", energy=256000, ticks=9600, minimum_tier=2, min_precision=4, steps=["mix"], network_recipe=False)
+                "discovery_lens", energy=256000, ticks=2400, minimum_tier=2, min_precision=4, steps=["mix"], network_recipe=False)
     recipe("material_preparator_from_hand_preparator", {
         "type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["MBM", "BHB", "C C"],
         "key": {"M": "rematter:amber_matrix_crystal", "B": "rematter:structural_bars", "C": "rematter:control_circuit", "H": {"neoforge:ingredient_type": "rematter:empty_machine"}},
@@ -320,6 +320,25 @@ def generate():
     workshop_dust_tag()
     tag("rematter", "workshop_powders", ["rematter:rhevon_dust", "rematter:lumivex_dust", "rematter:virelite_blend"])
     tag("rematter", "technical_ceramics", ["rematter:virelite_ceramic"])
+    recipe("resonant_circuit", {"type": "minecraft:crafting_shaped", "category": "misc",
+                                "pattern": ["LEL", "ODO", "LEL"],
+                                "key": {"L": "rematter:lumivex_ingot", "E": "rematter:ender_conductor",
+                                        "O": "rematter:optical_circuit", "D": "rematter:diamond_lattice"},
+                                "result": {"id": "rematter:resonant_circuit", "count": 2}})
+    advancement("resonant_circuit", "rematter:ender_conductor")
+    recipe("pressure_seal", {"type": "minecraft:crafting_shaped", "category": "misc",
+                             "pattern": ["RCR", "VBV", "RCR"],
+                             "key": {"R": "rematter:rhevon_ingot", "C": "minecraft:copper_ingot",
+                                     "V": "rematter:virelite_ceramic", "B": "rematter:structural_bars"},
+                             "result": {"id": "rematter:pressure_seal", "count": 4}})
+    advancement("pressure_seal", "rematter:virelite_ceramic")
+    recipe("display_panel", {"type": "minecraft:crafting_shaped", "category": "misc",
+                             "pattern": ["GGG", "SRS", "PCP"],
+                             "key": {"G": "minecraft:glass_pane", "S": "rematter:silith",
+                                     "R": "rematter:rhedon", "P": "minecraft:copper_ingot",
+                                     "C": "rematter:control_circuit"},
+                             "result": {"id": "rematter:display_panel", "count": 2}})
+    advancement("display_panel", "rematter:control_circuit")
     recipe("sinter_furnace", {"type": "minecraft:crafting_shaped", "category": "misc",
                              "pattern": ["BXB", "KCK", "BFB"],
                              "key": {"B": "rematter:structural_bars", "K": "minecraft:brick",
@@ -345,14 +364,14 @@ def generate():
                                                 "pattern": ["VPV", "EFE", "NQN"],
                                                 "key": {"V": "rematter:violet_matrix_crystal", "P": "rematter:particle_resonator",
                                                         "E": "rematter:ember_matrix_crystal", "F": "rematter:machine_frame",
-                                                        "N": "rematter:netherite_sheath", "Q": "rematter:optical_circuit"},
+                                                        "N": "rematter:netherite_sheath", "Q": "rematter:resonant_circuit"},
                                                 "result": {"id": "rematter:transmutation_reactor_controller", "count": 1}})
     advancement("transmutation_reactor_controller", "rematter:particle_resonator")
     recipe("primal_reactor_controller", {"type": "minecraft:crafting_shaped", "category": "misc",
                                          "pattern": ["VKV", "PFP", "NQN"],
                                          "key": {"V": "rematter:violet_matrix_crystal", "K": "rematter:primal_matrix_core",
                                                  "P": "rematter:primal_crystal", "F": "rematter:machine_frame",
-                                                 "N": "rematter:netherite_sheath", "Q": "rematter:optical_circuit"},
+                                                 "N": "rematter:netherite_sheath", "Q": "rematter:resonant_circuit"},
                                          "result": {"id": "rematter:primal_reactor_controller", "count": 1}})
     advancement("primal_reactor_controller", "rematter:primal_matrix_core")
     def block_loot(name):
@@ -361,11 +380,11 @@ def generate():
                 "entries": [{"type": "minecraft:item", "name": "rematter:" + name}],
                 "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
 
-    recipe("energy_matrix_controller", {"type": "minecraft:crafting_shaped", "category": "misc",
+    recipe("energy_matrix_controller", {"type": "rematter:energy_upgrade_shaped", "category": "misc",
                                         "pattern": ["ECE", "KFK", "BQB"],
                                         "key": {"E": "rematter:ember_matrix_crystal", "C": "rematter:resonant_energy_cube",
                                                 "K": "rematter:energy_core", "F": "rematter:machine_frame",
-                                                "B": "rematter:blue_matrix_crystal", "Q": "rematter:optical_circuit"},
+                                                "B": "rematter:blue_matrix_crystal", "Q": "rematter:resonant_circuit"},
                                         "result": {"id": "rematter:energy_matrix_controller", "count": 1}})
     advancement("energy_matrix_controller", "rematter:energy_core")
     block_loot("energy_matrix_controller")
@@ -394,7 +413,7 @@ def generate():
                                          "pattern": ["EAE", "KFK", "NQN"],
                                          "key": {"E": "rematter:ember_matrix_crystal", "A": "rematter:amber_matrix_crystal",
                                                  "K": "rematter:energy_core", "F": "rematter:machine_frame",
-                                                 "N": "rematter:netherite_sheath", "Q": "rematter:optical_circuit"},
+                                                 "N": "rematter:netherite_sheath", "Q": "rematter:resonant_circuit"},
                                          "result": {"id": "rematter:energy_reactor_controller", "count": 1}})
     advancement("energy_reactor_controller", "rematter:energy_core")
     block_loot("energy_reactor_controller")

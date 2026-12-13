@@ -80,6 +80,6 @@ public final class PrimalContent {
             return dev.latrox.rematter.content.MatterCablePower.capability(level,pos,side);
         }, ENTANGLED_LINK.get(), DIMENSIONAL_ENTANGLED_LINK.get());
     }
-    public static void register(IEventBus bus) { bus.addListener(PrimalContent::capabilities); BLOCKS.register(bus); ITEMS.register(bus); ENTITIES.register(bus); PLACEMENTS.register(bus); PrimalCellData.register(bus); }
+    public static void register(IEventBus bus) { bus.addListener(PrimalContent::capabilities); BLOCKS.register(bus); ITEMS.register(bus); ENTITIES.register(bus); PLACEMENTS.register(bus); PrimalCellData.register(bus); PrimalCellUpgradeRecipe.register(bus); }
     private PrimalContent() {}
 }

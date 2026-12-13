@@ -1,0 +1,502 @@
+{
+  "parent": "minecraft:block/block",
+  "display": {
+    "gui": {
+      "rotation": [
+        22,
+        212,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.8,
+        0.8,
+        0.8
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.35,
+        0.35,
+        0.35
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.55,
+        0.55,
+        0.55
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.42,
+        0.42,
+        0.42
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        1,
+        0
+      ],
+      "scale": [
+        0.45,
+        0.45,
+        0.45
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        135,
+        0
+      ],
+      "translation": [
+        0,
+        1,
+        0
+      ],
+      "scale": [
+        0.45,
+        0.45,
+        0.45
+      ]
+    }
+  },
+  "textures": {
+    "particle": "rematter:block/wind_generator_front",
+    "front": "rematter:block/wind_generator_front",
+    "top": "rematter:block/wind_generator_top",
+    "mast": "rematter:block/wind_generator_mast",
+    "nacelle": "rematter:block/wind_generator_nacelle",
+    "blade": "rematter:block/wind_generator_blade",
+    "screen": "rematter:block/wind_generator_screen_active",
+    "port": "rematter:block/machine_port_automatic"
+  },
+  "elements": [
+    {
+      "name": "mini_base",
+      "from": [
+        4,
+        0,
+        4.5
+      ],
+      "to": [
+        12,
+        4.5,
+        12.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#front"
+        },
+        "south": {
+          "texture": "#port"
+        },
+        "east": {
+          "texture": "#port"
+        },
+        "west": {
+          "texture": "#port"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "down": {
+          "texture": "#port"
+        }
+      }
+    },
+    {
+      "name": "mini_screen",
+      "from": [
+        5,
+        0.5,
+        4
+      ],
+      "to": [
+        11,
+        4,
+        4.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#screen",
+          "uv": [
+            3.5,
+            6,
+            9.5,
+            9.5
+          ]
+        }
+      },
+      "shade": false,
+      "light_emission": 15,
+      "neoforge_data": {
+        "ambient_occlusion": false
+      }
+    },
+    {
+      "name": "mini_mast",
+      "from": [
+        7,
+        4.5,
+        7.5
+      ],
+      "to": [
+        9,
+        9.5,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#mast"
+        },
+        "south": {
+          "texture": "#mast"
+        },
+        "east": {
+          "texture": "#mast"
+        },
+        "west": {
+          "texture": "#mast"
+        }
+      }
+    },
+    {
+      "name": "mini_nacelle",
+      "from": [
+        6,
+        9.5,
+        5.5
+      ],
+      "to": [
+        10,
+        12,
+        11.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#nacelle"
+        },
+        "south": {
+          "texture": "#nacelle"
+        },
+        "east": {
+          "texture": "#nacelle"
+        },
+        "west": {
+          "texture": "#nacelle"
+        },
+        "up": {
+          "texture": "#nacelle"
+        },
+        "down": {
+          "texture": "#nacelle"
+        }
+      }
+    },
+    {
+      "name": "mini_hub",
+      "from": [
+        7,
+        10,
+        4
+      ],
+      "to": [
+        9,
+        11.5,
+        5.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#blade",
+          "uv": [
+            7,
+            0.5,
+            9,
+            2
+          ]
+        },
+        "east": {
+          "texture": "#mast"
+        },
+        "west": {
+          "texture": "#mast"
+        },
+        "up": {
+          "texture": "#mast"
+        },
+        "down": {
+          "texture": "#mast"
+        }
+      }
+    },
+    {
+      "name": "mini_blade_top",
+      "from": [
+        7.5,
+        11.5,
+        4
+      ],
+      "to": [
+        8.5,
+        16,
+        5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#blade",
+          "uv": [
+            7.5,
+            2,
+            8.5,
+            6.5
+          ]
+        },
+        "south": {
+          "texture": "#blade",
+          "uv": [
+            7.5,
+            2,
+            8.5,
+            6.5
+          ]
+        },
+        "east": {
+          "texture": "#blade",
+          "uv": [
+            7.5,
+            2,
+            8.5,
+            6.5
+          ]
+        },
+        "west": {
+          "texture": "#blade",
+          "uv": [
+            7.5,
+            2,
+            8.5,
+            6.5
+          ]
+        },
+        "up": {
+          "texture": "#blade",
+          "uv": [
+            7.5,
+            0.5,
+            8.5,
+            1.5
+          ]
+        },
+        "down": {
+          "texture": "#blade",
+          "uv": [
+            7.5,
+            6,
+            8.5,
+            7
+          ]
+        }
+      }
+    },
+    {
+      "name": "mini_blade_left",
+      "from": [
+        7.5,
+        6,
+        4
+      ],
+      "to": [
+        8.5,
+        10,
+        5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#blade",
+          "uv": [
+            7.5,
+            10,
+            8.5,
+            14
+          ]
+        },
+        "south": {
+          "texture": "#blade",
+          "uv": [
+            7.5,
+            10,
+            8.5,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#blade",
+          "uv": [
+            7.5,
+            10,
+            8.5,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#blade",
+          "uv": [
+            7.5,
+            10,
+            8.5,
+            14
+          ]
+        },
+        "up": {
+          "texture": "#blade",
+          "uv": [
+            7.5,
+            9,
+            8.5,
+            10
+          ]
+        },
+        "down": {
+          "texture": "#blade",
+          "uv": [
+            7.5,
+            14.5,
+            8.5,
+            15.5
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          10.75,
+          4.5
+        ],
+        "axis": "z",
+        "angle": 45
+      }
+    },
+    {
+      "name": "mini_blade_right",
+      "from": [
+        7.5,
+        6,
+        4
+      ],
+      "to": [
+        8.5,
+        10,
+        5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#blade",
+          "uv": [
+            7.5,
+            10,
+            8.5,
+            14
+          ]
+        },
+        "south": {
+          "texture": "#blade",
+          "uv": [
+            7.5,
+            10,
+            8.5,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#blade",
+          "uv": [
+            7.5,
+            10,
+            8.5,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#blade",
+          "uv": [
+            7.5,
+            10,
+            8.5,
+            14
+          ]
+        },
+        "up": {
+          "texture": "#blade",
+          "uv": [
+            7.5,
+            9,
+            8.5,
+            10
+          ]
+        },
+        "down": {
+          "texture": "#blade",
+          "uv": [
+            7.5,
+            14.5,
+            8.5,
+            15.5
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          10.75,
+          4.5
+        ],
+        "axis": "z",
+        "angle": -45
+      }
+    }
+  ]
+}

@@ -22,10 +22,14 @@ public final class ReMatterJadePlugin implements IWailaPlugin {
     static final Identifier ENERGY_CUBE = id("energy_cube");
     static final Identifier ACCESS_POINT = id("wireless_access_point");
     static final Identifier EMITTER = id("matter_level_emitter");
+    static final Identifier MONITOR = id("matter_monitor");
+    static final Identifier CHEMICAL_TANK = id("chemical_tank");
     static final Identifier ENTANGLED_LINK = id("entangled_link");
     static final Identifier DIMENSIONAL_LINK = id("dimensional_entangled_link");
     static final Identifier SPATIAL_ANCHOR = id("spatial_anchor");
     static final Identifier CABLE_RELAY = id("matter_cable_relay");
+    static final Identifier TRANSPORT_PIPE = id("transport_pipe");
+    static final Identifier PIPE_VALVE = id("pipe_valve");
     static final Identifier CELL_TRANSFER_STATION = id("cell_transfer_station");
     static final Identifier ITEMS = id("private_items");
     static final Identifier FLUIDS = id("private_fluids");
@@ -35,13 +39,18 @@ public final class ReMatterJadePlugin implements IWailaPlugin {
     @Override
     public void register(IWailaCommonRegistration registration) {
         registration.registerBlockDataProvider(MachineDataProvider.INSTANCE, MachineBlockEntity.class);
+        registration.registerBlockDataProvider(MachineDataProvider.INSTANCE, dev.latrox.rematter.content.PassiveGeneratorPartBlock.class);
         registration.registerBlockDataProvider(AuxiliaryDataProviders.ENERGY_CUBE, dev.latrox.rematter.energy.EnergyCubeBlockEntity.class);
         registration.registerBlockDataProvider(AuxiliaryDataProviders.ACCESS_POINT, dev.latrox.rematter.content.WirelessAccessPointBlockEntity.class);
         registration.registerBlockDataProvider(AuxiliaryDataProviders.EMITTER, dev.latrox.rematter.content.MatterLevelEmitterBlockEntity.class);
+        registration.registerBlockDataProvider(AuxiliaryDataProviders.MONITOR, dev.latrox.rematter.content.MatterMonitorBlockEntity.class);
+        registration.registerBlockDataProvider(AuxiliaryDataProviders.CHEMICAL_TANK, dev.latrox.rematter.content.ChemicalTankBlockEntity.class);
         registration.registerBlockDataProvider(AuxiliaryDataProviders.ENTANGLED_LINK, dev.latrox.rematter.primal.EntangledLinkBlockEntity.class);
         registration.registerBlockDataProvider(AuxiliaryDataProviders.DIMENSIONAL_LINK, dev.latrox.rematter.primal.DimensionalEntangledLinkBlockEntity.class);
         registration.registerBlockDataProvider(AuxiliaryDataProviders.SPATIAL_ANCHOR, dev.latrox.rematter.content.SpatialAnchorBlockEntity.class);
         registration.registerBlockDataProvider(AuxiliaryDataProviders.CABLE_RELAY, dev.latrox.rematter.content.MatterCableRelayBlockEntity.class);
+        registration.registerBlockDataProvider(AuxiliaryDataProviders.TRANSPORT_PIPE, dev.latrox.rematter.content.TransportPipeBlockEntity.class);
+        registration.registerBlockDataProvider(AuxiliaryDataProviders.PIPE_VALVE, dev.latrox.rematter.content.PipeValveBlockEntity.class);
         registration.registerBlockDataProvider(AuxiliaryDataProviders.CABLE, MatterCableBlock.class);
         registration.registerBlockDataProvider(AuxiliaryDataProviders.CELL_TRANSFER_STATION, dev.latrox.rematter.celltransfer.CellTransferStationBlockEntity.class);
         // Stop generic capability/container readers. The guarded provider below supplies this machine's HUD.
@@ -58,6 +67,9 @@ public final class ReMatterJadePlugin implements IWailaPlugin {
         registration.registerItemStorage(items, dev.latrox.rematter.primal.DimensionalEntangledLinkBlockEntity.class);
         registration.registerFluidStorage(fluids, MachineBlockEntity.class);
         registration.registerFluidStorage(fluids, dev.latrox.rematter.content.MachinePortBlockEntity.class);
+        registration.registerFluidStorage(fluids, dev.latrox.rematter.content.ChemicalTankBlockEntity.class);
+        registration.registerFluidStorage(fluids, dev.latrox.rematter.content.TransportPipeBlockEntity.class);
+        registration.registerFluidStorage(fluids, dev.latrox.rematter.content.PipeValveBlockEntity.class);
         registration.registerEnergyStorage(energy, MachineBlockEntity.class);
         registration.registerEnergyStorage(energy, dev.latrox.rematter.energy.EnergyCubeBlockEntity.class);
         registration.registerEnergyStorage(energy, dev.latrox.rematter.content.MachinePortBlockEntity.class);

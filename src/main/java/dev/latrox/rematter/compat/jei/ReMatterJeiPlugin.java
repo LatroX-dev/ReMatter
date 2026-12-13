@@ -6,8 +6,12 @@ import dev.latrox.rematter.client.DimensionalEntangledLinkScreen;
 import dev.latrox.rematter.client.EntangledLinkScreen;
 import dev.latrox.rematter.client.EnergyCubeScreen;
 import dev.latrox.rematter.client.MachineScreen;
+import dev.latrox.rematter.client.ChemicalTankScreen;
+import dev.latrox.rematter.client.ConfigurationCardScreen;
 import dev.latrox.rematter.client.MatterLevelEmitterScreen;
+import dev.latrox.rematter.client.MatterMonitorScreen;
 import dev.latrox.rematter.client.MatterCableRelayScreen;
+import dev.latrox.rematter.client.PipeValveScreen;
 import dev.latrox.rematter.client.NetworkReservesScreen;
 import dev.latrox.rematter.client.PrimalTargetScreen;
 import dev.latrox.rematter.client.ProcessSelectionScreen;
@@ -64,6 +68,7 @@ public final class ReMatterJeiPlugin implements IModPlugin {
     private static final Map<MachineKind, IRecipeType<PreparationDisplay>> PREPARATION_TYPES = new EnumMap<>(MachineKind.class);
     private static final Map<MachineKind, IRecipeType<dev.latrox.rematter.compat.CrystalFuelDisplay>> CRYSTAL_FUEL_TYPES = new EnumMap<>(MachineKind.class);
     private static final IRecipeType<EnergyReactorDisplay> ENERGY_REACTOR_TYPE = IRecipeType.create("rematter", "energy_reactor", EnergyReactorDisplay.class);
+    private static final IRecipeType<dev.latrox.rematter.compat.PassiveGeneratorDisplay> PASSIVE_GENERATOR_TYPE = IRecipeType.create("rematter", "passive_generation", dev.latrox.rematter.compat.PassiveGeneratorDisplay.class);
     static {
         for (var category : ChemistryViewer.Category.values()) TYPES.put(category,
                 IRecipeType.create("rematter", category.id(), ChemistryViewer.Entry.class));
@@ -93,6 +98,7 @@ public final class ReMatterJeiPlugin implements IModPlugin {
     static IRecipeType<PreparationDisplay> preparationType(MachineKind kind) { return PREPARATION_TYPES.get(kind); }
     static IRecipeType<dev.latrox.rematter.compat.CrystalFuelDisplay> crystalFuelType(MachineKind kind) { return CRYSTAL_FUEL_TYPES.get(kind); }
     static IRecipeType<EnergyReactorDisplay> energyReactorType() { return ENERGY_REACTOR_TYPE; }
+    static IRecipeType<dev.latrox.rematter.compat.PassiveGeneratorDisplay> passiveGeneratorType() { return PASSIVE_GENERATOR_TYPE; }
     static Block machine(MachineKind kind) { return ModContent.MACHINES.get(kind).get(); }
 
     @Override
@@ -114,8 +120,60 @@ public final class ReMatterJeiPlugin implements IModPlugin {
         registration.addGuiContainerHandler(MatterLevelEmitterScreen.class, new IGuiContainerHandler<MatterLevelEmitterScreen>() {
             @Override public List<Rect2i> getGuiExtraAreas(MatterLevelEmitterScreen screen) { return screen.viewerExclusionAreas(); }
         });
+        registration.addGuiContainerHandler(MatterMonitorScreen.class, new IGuiContainerHandler<MatterMonitorScreen>() {
+            @Override public List<Rect2i> getGuiExtraAreas(MatterMonitorScreen screen) { return screen.viewerExclusionAreas(); }
+        });
+        registration.addGuiContainerHandler(ConfigurationCardScreen.class, new IGuiContainerHandler<ConfigurationCardScreen>() {
+            @Override public List<Rect2i> getGuiExtraAreas(ConfigurationCardScreen screen) { return screen.viewerExclusionAreas(); }
+        });
+        registration.addGuiContainerHandler(ChemicalTankScreen.class, new IGuiContainerHandler<ChemicalTankScreen>() {
+            @Override public List<Rect2i> getGuiExtraAreas(ChemicalTankScreen screen) { return screen.viewerExclusionAreas(); }
+        });
+        registration.addGhostIngredientHandler(ChemicalTankScreen.class, new mezz.jei.api.gui.handlers.IGhostIngredientHandler<>() {
+            @Override
+            public <I> List<Target<I>> getTargetsTyped(ChemicalTankScreen screen,
+                                                       mezz.jei.api.ingredients.ITypedIngredient<I> ingredient,
+                                                       boolean doStart) {
+                var bounds = screen.filterDropBounds();
+                if (bounds == null) return List.of();
+                var resolved = resolveTankFilter(ingredient.getIngredient());
+                if (resolved == null) return List.of();
+                return List.of(new Target<>() {
+                    @Override public Rect2i getArea() {
+                        if (net.minecraft.client.Minecraft.getInstance().screen != screen) return new Rect2i(0, 0, 0, 0);
+                        var live = screen.filterDropBounds();
+                        return live != null ? live : new Rect2i(0, 0, 0, 0);
+                    }
+                    @Override public void accept(I ing) {
+                        if (net.minecraft.client.Minecraft.getInstance().screen != screen) return;
+                        if (screen.filterDropBounds() == null) return;
+                        var fresh = resolveTankFilter(ing);
+                        if (fresh != null) screen.acceptExternalFilter(fresh);
+                    }
+                });
+            }
+
+            @Override public void onComplete() {}
+
+            private dev.latrox.rematter.content.@org.jspecify.annotations.Nullable TankFilter resolveTankFilter(Object obj) {
+                if (obj instanceof MatterIngredient matter) {
+                    return dev.latrox.rematter.content.TankFilter.tryMatter(matter.key());
+                }
+                if (obj instanceof net.neoforged.neoforge.fluids.FluidStack fs && !fs.isEmpty()) {
+                    var fid = net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(fs.getFluid());
+                    return dev.latrox.rematter.content.TankFilter.tryFluid(fid);
+                }
+                if (obj instanceof net.minecraft.world.item.ItemStack stack && !stack.isEmpty()) {
+                    return ChemicalTankScreen.filterFromItem(stack);
+                }
+                return null;
+            }
+        });
         registration.addGuiContainerHandler(MatterCableRelayScreen.class, new IGuiContainerHandler<MatterCableRelayScreen>() {
             @Override public List<Rect2i> getGuiExtraAreas(MatterCableRelayScreen screen) { return screen.viewerExclusionAreas(); }
+        });
+        registration.addGuiContainerHandler(PipeValveScreen.class, new IGuiContainerHandler<PipeValveScreen>() {
+            @Override public List<Rect2i> getGuiExtraAreas(PipeValveScreen screen) { return screen.viewerExclusionAreas(); }
         });
         registration.addGuiContainerHandler(SpatialAnchorScreen.class, new IGuiContainerHandler<SpatialAnchorScreen>() {
             @Override public List<Rect2i> getGuiExtraAreas(SpatialAnchorScreen screen) { return screen.viewerExclusionAreas(); }
@@ -236,6 +294,7 @@ public final class ReMatterJeiPlugin implements IModPlugin {
         for (var machine : PreparationDisplay.MACHINES) registration.addRecipeCategories(new PreparationCategory(machine, registration.getJeiHelpers().getGuiHelper()));
         for (var machine : dev.latrox.rematter.compat.CrystalFuelDisplay.MACHINES) registration.addRecipeCategories(new CrystalFuelCategory(machine, registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new EnergyReactorCategory(registration.getJeiHelpers().getGuiHelper()));
+        registration.addRecipeCategories(new PassiveGeneratorCategory(registration.getJeiHelpers().getGuiHelper()));
     }
     @Override
     public void registerVanillaCategoryExtensions(mezz.jei.api.registration.IVanillaCategoryExtensionRegistration registration) {
@@ -263,6 +322,29 @@ public final class ReMatterJeiPlugin implements IModPlugin {
                         helper.createAndSetOutputs(builder, new net.minecraft.world.item.crafting.display.SlotDisplay.ItemStackSlotDisplay(holder.value().resultTemplate()));
                     }
                 });
+        registration.getCraftingCategory().addExtension(
+                dev.latrox.rematter.content.CanisterShapedRecipe.class,
+                new mezz.jei.api.recipe.category.extensions.vanilla.crafting.ICraftingCategoryExtension<>() {
+                    @Override
+                    public List<net.minecraft.world.item.crafting.display.SlotDisplay> getIngredients(
+                            net.minecraft.world.item.crafting.RecipeHolder<dev.latrox.rematter.content.CanisterShapedRecipe> holder) {
+                        return holder.value().pattern.ingredients().stream()
+                                .map(ing -> ing.map(net.minecraft.world.item.crafting.Ingredient::display)
+                                        .orElse(net.minecraft.world.item.crafting.display.SlotDisplay.Empty.INSTANCE))
+                                .toList();
+                    }
+                    @Override public int getWidth(net.minecraft.world.item.crafting.RecipeHolder<dev.latrox.rematter.content.CanisterShapedRecipe> holder) { return holder.value().getWidth(); }
+                    @Override public int getHeight(net.minecraft.world.item.crafting.RecipeHolder<dev.latrox.rematter.content.CanisterShapedRecipe> holder) { return holder.value().getHeight(); }
+                    @Override
+                    public void setRecipe(
+                            net.minecraft.world.item.crafting.RecipeHolder<dev.latrox.rematter.content.CanisterShapedRecipe> holder,
+                            mezz.jei.api.gui.builder.IRecipeLayoutBuilder builder,
+                            mezz.jei.api.gui.ingredient.ICraftingGridHelper helper,
+                            mezz.jei.api.recipe.IFocusGroup focuses) {
+                        helper.createAndSetIngredientsFromDisplays(builder, getIngredients(holder), getWidth(holder), getHeight(holder));
+                        helper.createAndSetOutputs(builder, new net.minecraft.world.item.crafting.display.SlotDisplay.ItemStackSlotDisplay(holder.value().resultTemplate()));
+                    }
+                });
     }
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
@@ -275,9 +357,12 @@ public final class ReMatterJeiPlugin implements IModPlugin {
         visibleCrystalFuels = dev.latrox.rematter.compat.CrystalFuelDisplay.from(dev.latrox.rematter.network.ClientCrystalFuels.current());
         visibleCrystalFuels.forEach(recipe -> knownCrystalFuels.put(recipe, recipe));
         for (var machine : dev.latrox.rematter.compat.CrystalFuelDisplay.MACHINES) registration.addRecipes(crystalFuelType(machine), forFuelMachine(visibleCrystalFuels, machine));
-        visibleEnergyReactor = EnergyReactorDisplay.entries(ClientChemistry.current(), dev.latrox.rematter.network.ClientCrystalFuels.current());
+        visibleEnergyReactor = EnergyReactorDisplay.entries(ClientChemistry.current(),
+                dev.latrox.rematter.network.ClientCrystalFuels.current(),
+                dev.latrox.rematter.network.ClientCrystalFuels.isSynced());
         visibleEnergyReactor.forEach(recipe -> knownEnergyReactor.put(recipe, recipe));
         registration.addRecipes(energyReactorType(), visibleEnergyReactor);
+        registration.addRecipes(passiveGeneratorType(), dev.latrox.rematter.compat.PassiveGeneratorDisplay.entries());
     }
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
@@ -287,6 +372,9 @@ public final class ReMatterJeiPlugin implements IModPlugin {
         for (var machine : PreparationDisplay.MACHINES) registration.addCraftingStation(preparationType(machine), ModContent.MACHINES.get(machine).get());
         for (var machine : dev.latrox.rematter.compat.CrystalFuelDisplay.MACHINES) registration.addCraftingStation(crystalFuelType(machine), ModContent.MACHINES.get(machine).get());
         registration.addCraftingStation(energyReactorType(), ModContent.MACHINES.get(MachineKind.ENERGY_REACTOR).get());
+        for (var machine : dev.latrox.rematter.compat.PassiveGeneratorDisplay.MACHINES) {
+            registration.addCraftingStation(passiveGeneratorType(), ModContent.MACHINES.get(machine).get());
+        }
     }
     @Override public void onRuntimeAvailable(IJeiRuntime runtime) {
         if (!enabled()) return;
@@ -483,7 +571,7 @@ public final class ReMatterJeiPlugin implements IModPlugin {
     private void refreshEnergyReactor(ChemistryRegistry registry, Map<String, dev.latrox.rematter.content.generation.CrystalFuelData.Fuel> fuels) {
         if (runtime == null) return;
         var manager = runtime.getRecipeManager();
-        var nextReactor = EnergyReactorDisplay.entries(registry, fuels);
+        var nextReactor = EnergyReactorDisplay.entries(registry, fuels, dev.latrox.rematter.network.ClientCrystalFuels.isSynced());
         var keptReactor = Set.copyOf(nextReactor);
         manager.hideRecipes(energyReactorType(), visibleEnergyReactor.stream().filter(value -> !keptReactor.contains(value)).toList());
         List<EnergyReactorDisplay> freshReactor = new ArrayList<>();

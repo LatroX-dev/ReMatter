@@ -43,9 +43,9 @@ public final class ChunkMapPayload {
     public static void register(RegisterPayloadHandlersEvent event) {
         var reg = event.registrar(PROTOCOL);
         reg.playToServer(Request.TYPE, Request.CODEC, (payload, ctx) -> {
-            if (!(ctx.player() instanceof ServerPlayer sp)) return;
+            if (!(ctx.player() instanceof ServerPlayer sp) || sp.isSpectator()) return;
             var menu = sp.containerMenu;
-            if (menu == null || menu.containerId != payload.containerId()) return;
+            if (menu == null || menu.containerId != payload.containerId() || !menu.stillValid(sp)) return;
             if (menu instanceof MachineMenu m) m.sendChunkMap(sp);
             else if (menu instanceof SpatialAnchorMenu m) m.sendChunkMap(sp);
             else if (menu instanceof DimensionalEntangledLinkMenu m) m.sendChunkMap(sp);

@@ -129,10 +129,19 @@ public final class DiscoveryLensInspector {
 
     public static List<AtmosphereEntry> inspectAtmosphereCurrent(
             ChemistryRegistry registry, String dimensionId, boolean skyVisible) {
+        return inspectAtmosphereCurrent(registry, dimensionId, skyVisible, "", tag -> false, 64);
+    }
+
+    public static List<AtmosphereEntry> inspectAtmosphereCurrent(
+            ChemistryRegistry registry, String dimensionId, boolean skyVisible,
+            String biomeId, java.util.function.Predicate<String> hasBiomeTag, int y) {
         return inspectAtmosphere(
                 registry,
                 dimensionId,
                 skyVisible,
+                biomeId,
+                hasBiomeTag,
+                y,
                 ClientResearchState.enabled(),
                 ClientResearchState.available(),
                 ClientResearchState::knownSubstance);
@@ -145,10 +154,50 @@ public final class DiscoveryLensInspector {
             boolean researchEnabled,
             boolean researchAvailable,
             java.util.function.Predicate<SubstanceKey> substanceKnown) {
+        return inspectAtmosphere(registry, dimensionId, skyVisible, "", tag -> false, 64,
+                researchEnabled, researchAvailable, substanceKnown);
+    }
+
+    public static List<AtmosphereEntry> inspectAtmosphere(
+            ChemistryRegistry registry,
+            String dimensionId,
+            boolean skyVisible,
+            String biomeId,
+            java.util.function.Predicate<String> hasBiomeTag,
+            int y,
+            boolean researchEnabled,
+            boolean researchAvailable,
+            java.util.function.Predicate<SubstanceKey> substanceKnown) {
         List<AtmosphereEntry> out = new ArrayList<>();
         for (EnvironmentSource source : registry.environmentSources()) {
-            if (!source.dimensions().contains(dimensionId)) continue;
-            if (source.requiresOpenAir() && !skyVisible) continue;
+            if (source.deepExtraction()) continue;
+            if (!source.matchesLocation(dimensionId, () -> skyVisible, probe -> false, () -> biomeId, hasBiomeTag, y)) {
+                continue;
+            }
+            List<KnownTrace> known = new ArrayList<>(source.outputs().size());
+            for (var entry : source.outputs().entrySet()) {
+                known.add(new KnownTrace(entry.getKey(), entry.getValue()));
+            }
+            known.sort(TRACE_ORDER);
+            out.add(new AtmosphereEntry(source, known, 0));
+        }
+        return List.copyOf(out);
+    }
+
+    /** Inspects Deep-Core Extractor sources that would activate if an extractor were placed above the targeted spot. */
+    public static List<AtmosphereEntry> inspectDeepSite(
+            ChemistryRegistry registry,
+            String dimensionId,
+            java.util.function.Predicate<String> hasProbe,
+            String biomeId,
+            java.util.function.Predicate<String> hasBiomeTag,
+            int extractorY) {
+        List<AtmosphereEntry> out = new ArrayList<>();
+        for (EnvironmentSource source : registry.environmentSources()) {
+            if (!source.deepExtraction()) continue;
+            if (!source.matchesLocation(dimensionId, () -> true, hasProbe, () -> biomeId, hasBiomeTag, extractorY)) {
+                continue;
+            }
             List<KnownTrace> known = new ArrayList<>(source.outputs().size());
             for (var entry : source.outputs().entrySet()) {
                 known.add(new KnownTrace(entry.getKey(), entry.getValue()));

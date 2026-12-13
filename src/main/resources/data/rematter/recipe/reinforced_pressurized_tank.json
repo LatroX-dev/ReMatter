@@ -1,0 +1,21 @@
+{
+  "type": "rematter:canister_shaped",
+  "category": "misc",
+  "pattern": [
+    "LSL",
+    "GTG",
+    "ODO"
+  ],
+  "key": {
+    "L": "rematter:lumivex_ingot",
+    "S": "rematter:pressure_seal",
+    "G": "minecraft:glass",
+    "T": "rematter:pressurized_tank",
+    "O": "rematter:optical_circuit",
+    "D": "rematter:diamond_lattice"
+  },
+  "result": {
+    "id": "rematter:reinforced_pressurized_tank",
+    "count": 1
+  }
+}

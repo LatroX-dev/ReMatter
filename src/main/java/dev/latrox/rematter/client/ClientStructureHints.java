@@ -33,8 +33,11 @@ public final class ClientStructureHints {
     private record RenderHint(List<WireBox> boxes) {}
 
     private static final ContextKey<RenderHint> KEY = new ContextKey<>(Identifier.fromNamespaceAndPath(ReMatter.MOD_ID, "construction_hint"));
+    private static final long BEACON_HIGHLIGHT_TICKS = 200L;
     private static final Overlay overlay = new Overlay();
-    private static ClientLevel level;
+    private static @org.jspecify.annotations.Nullable Identifier beaconDimension;
+    private static net.minecraft.core.@org.jspecify.annotations.Nullable BlockPos beaconPos;
+    private static long beaconExpires;
 
     static final class Overlay {
         private StructureHintPayload hint = StructureHintPayload.EMPTY;
@@ -57,20 +60,47 @@ public final class ClientStructureHints {
     private ClientStructureHints() {}
 
     public static void accept(StructureHintPayload value) {
-        level = Minecraft.getInstance().level;
-        overlay.accept(value, level == null ? 0 : level.getGameTime());
+        var current = Minecraft.getInstance().level;
+        overlay.accept(value, current == null ? 0L : current.getGameTime());
+    }
+
+    public static void highlightBlock(Identifier dimension, net.minecraft.core.BlockPos pos) {
+        var current = Minecraft.getInstance().level;
+        beaconDimension = dimension;
+        beaconPos = pos.immutable();
+        beaconExpires = (current == null ? 0L : current.getGameTime()) + BEACON_HIGHLIGHT_TICKS;
     }
 
     public static void clear() {
         overlay.accept(StructureHintPayload.EMPTY, 0);
-        level = null;
+        beaconDimension = null;
+        beaconPos = null;
+        beaconExpires = 0L;
     }
 
     @SubscribeEvent public static void tick(net.neoforged.neoforge.client.event.ClientTickEvent.Post event) {
         var client = Minecraft.getInstance();
-        if (level != null && level == client.level && client.player != null && client.player.containerMenu instanceof MachineMenu menu) {
-            overlay.keepWhileOpen(menu.structureHint(), level.getGameTime());
+        var current = client.level;
+        if (current == null) {
+            clear();
+            return;
         }
+        Identifier dim = current.dimension().identifier();
+        if (overlay.hint.present() && !overlay.hint.dimension().equals(dim)) {
+            overlay.accept(StructureHintPayload.EMPTY, 0);
+        }
+        if (beaconPos != null && (beaconDimension == null || !beaconDimension.equals(dim) || current.getGameTime() > beaconExpires)) {
+            beaconDimension = null;
+            beaconPos = null;
+            beaconExpires = 0L;
+        }
+        if (client.player != null && client.player.containerMenu instanceof MachineMenu menu) {
+            overlay.keepWhileOpen(menu.structureHint(), current.getGameTime());
+        }
+    }
+
+    @SubscribeEvent public static void levelUnload(net.neoforged.neoforge.event.level.LevelEvent.Unload event) {
+        if (event.getLevel().isClientSide()) clear();
     }
 
     @SubscribeEvent public static void logout(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
@@ -151,34 +181,44 @@ public final class ClientStructureHints {
     @SubscribeEvent public static void extract(ExtractLevelRenderStateEvent event) {
         var boxes = new ArrayList<WireBox>();
         var hint = overlay.hint;
-        if (level != null && level == event.getLevel() && overlay.visible(level.dimension().identifier(), level.getGameTime())
-                && hint.position().getCenter().distanceToSqr(event.getCamera().position()) < 128 * 128) {
-            var cam = event.getCamera().position();
-            boolean primaryAssigned = false;
-            for (var entry : hint.entries()) {
-                if (level.hasChunkAt(entry.position()) && satisfied(level.getBlockState(entry.position()), entry.expected())) {
-                    continue;
+        if (event.getLevel() instanceof ClientLevel cl) {
+            Identifier dim = cl.dimension().identifier();
+            long now = cl.getGameTime();
+            if (overlay.visible(dim, now)
+                    && hint.position().getCenter().distanceToSqr(event.getCamera().position()) < 128 * 128) {
+                var cam = event.getCamera().position();
+                boolean primaryAssigned = false;
+                for (var entry : hint.entries()) {
+                    if (cl.hasChunkAt(entry.position()) && satisfied(cl.getBlockState(entry.position()), entry.expected())) {
+                        continue;
+                    }
+                    boolean primary = !primaryAssigned;
+                    primaryAssigned = true;
+                    int color = colorFor(entry.expected(), primary);
+                    float width = primary ? 2.5F : (entry.expected().endsWith("_casing") || entry.expected().endsWith("_glass")) ? 1.5F : 2.0F;
+                    boxes.add(new WireBox(new AABB(entry.position()).inflate(primary ? 0.008 : -0.02)
+                            .move(-cam.x, -cam.y, -cam.z), color, width));
+                    if ("up".equals(entry.orientation()) || "down".equals(entry.orientation())) {
+                        double y0 = "up".equals(entry.orientation()) ? 0.02 : 0.86;
+                        double y1 = "up".equals(entry.orientation()) ? 0.14 : 0.98;
+                        var p = entry.position();
+                        boxes.add(new WireBox(new AABB(p.getX() + 0.15, p.getY() + y0, p.getZ() + 0.15,
+                                p.getX() + 0.85, p.getY() + y1, p.getZ() + 0.85).move(-cam.x, -cam.y, -cam.z), color, 2.0F));
+                    }
                 }
-                boolean primary = !primaryAssigned;
-                primaryAssigned = true;
-                int color = colorFor(entry.expected(), primary);
-                float width = primary ? 2.5F : (entry.expected().endsWith("_casing") || entry.expected().endsWith("_glass")) ? 1.5F : 2.0F;
-                boxes.add(new WireBox(new AABB(entry.position()).inflate(primary ? 0.008 : -0.02)
-                        .move(-cam.x, -cam.y, -cam.z), color, width));
-                if ("up".equals(entry.orientation()) || "down".equals(entry.orientation())) {
-                    double y0 = "up".equals(entry.orientation()) ? 0.02 : 0.86;
-                    double y1 = "up".equals(entry.orientation()) ? 0.14 : 0.98;
-                    var p = entry.position();
-                    boxes.add(new WireBox(new AABB(p.getX() + 0.15, p.getY() + y0, p.getZ() + 0.15,
-                            p.getX() + 0.85, p.getY() + y1, p.getZ() + 0.85).move(-cam.x, -cam.y, -cam.z), color, 2.0F));
+                if (!boxes.isEmpty() && hint.hasBounds()) {
+                    var min = hint.minBounds();
+                    var max = hint.maxBounds();
+                    boxes.addFirst(new WireBox(new AABB(min.getX(), min.getY(), min.getZ(),
+                            max.getX() + 1, max.getY() + 1, max.getZ() + 1).inflate(0.015)
+                            .move(-cam.x, -cam.y, -cam.z), UiPalette.STRUCTURE_BOUNDS, 1.5F));
                 }
             }
-            if (!boxes.isEmpty() && hint.hasBounds()) {
-                var min = hint.minBounds();
-                var max = hint.maxBounds();
-                boxes.addFirst(new WireBox(new AABB(min.getX(), min.getY(), min.getZ(),
-                        max.getX() + 1, max.getY() + 1, max.getZ() + 1).inflate(0.015)
-                        .move(-cam.x, -cam.y, -cam.z), UiPalette.STRUCTURE_BOUNDS, 1.5F));
+            if (beaconPos != null && beaconDimension != null && dim.equals(beaconDimension) && now <= beaconExpires) {
+                var cam = event.getCamera().position();
+                double pulse = 0.02 + 0.03 * Math.abs(Math.sin((now % 20L) * Math.PI / 10.0));
+                boxes.add(new WireBox(new AABB(beaconPos).inflate(pulse).move(-cam.x, -cam.y, -cam.z), UiPalette.AMBER, 3.0F));
+                boxes.add(new WireBox(new AABB(beaconPos).inflate(pulse + 0.06).move(-cam.x, -cam.y, -cam.z), UiPalette.ACCENT_BRIGHT, 2.0F));
             }
         }
         event.getRenderState().setRenderData(KEY, new RenderHint(List.copyOf(boxes)));

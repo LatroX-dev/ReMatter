@@ -1,0 +1,20 @@
+{
+  "type": "rematter:canister_shaped",
+  "category": "misc",
+  "pattern": [
+    "RCR",
+    "GSG",
+    "RFR"
+  ],
+  "key": {
+    "R": "rematter:rhevon_ingot",
+    "C": "rematter:pressurized_canister",
+    "G": "minecraft:glass",
+    "S": "rematter:pressure_seal",
+    "F": "rematter:machine_frame"
+  },
+  "result": {
+    "id": "rematter:pressurized_tank",
+    "count": 1
+  }
+}

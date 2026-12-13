@@ -1,0 +1,56 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "rematter:block/matter_monitor_side",
+    "front": "rematter:block/matter_monitor_front",
+    "side": "rematter:block/matter_monitor_side"
+  },
+  "elements": [
+    {
+      "name": "housing",
+      "from": [
+        2,
+        2,
+        12.5
+      ],
+      "to": [
+        14,
+        3,
+        16
+      ],
+      "faces": {
+        "south": {
+          "texture": "#side",
+          "cullface": "south"
+        },
+        "down": {
+          "texture": "#side"
+        }
+      }
+    },
+    {
+      "name": "bezel",
+      "from": [
+        2,
+        2,
+        11.5
+      ],
+      "to": [
+        14,
+        3,
+        12.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#front"
+        },
+        "up": {
+          "texture": "#side"
+        },
+        "down": {
+          "texture": "#side"
+        }
+      }
+    }
+  ]
+}

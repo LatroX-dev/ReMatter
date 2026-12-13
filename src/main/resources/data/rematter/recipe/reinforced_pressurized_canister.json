@@ -1,0 +1,20 @@
+{
+  "type": "rematter:canister_shaped",
+  "category": "equipment",
+  "pattern": [
+    " S ",
+    "LCL",
+    "ODO"
+  ],
+  "key": {
+    "S": "rematter:pressure_seal",
+    "L": "rematter:lumivex_ingot",
+    "C": "rematter:pressurized_canister",
+    "O": "rematter:optical_circuit",
+    "D": "rematter:diamond_lattice"
+  },
+  "result": {
+    "id": "rematter:reinforced_pressurized_canister",
+    "count": 1
+  }
+}

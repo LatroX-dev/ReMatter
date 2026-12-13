@@ -37,7 +37,7 @@ public final class ConversionClaims {
         var signature = ResearchCatalogue.hash("primal-converter-1|" + quote.target() + "|" + quote.output() + "|" + quote.primal() + "|" + actualEnergy);
         var previous = ledger.conversions.get(operation);
         if (previous != null) return previous.owner.equals(owner) && previous.machine.equals(machine) && previous.signature.equals(signature) ? Optional.of(previous.view()) : Optional.empty();
-        if (ledger.conversions.size() >= 65_536) throw new IllegalStateException("Conversion claim limit");
+        if (ledger.conversions.size() >= 65_536) throw new ResearchPersistenceException("Conversion claim limit");
         try (var tx = Transaction.openRoot()) {
             ledger.updateSnapshots(tx);
             if (!payment.debit(operation, quote.primal(), actualEnergy, tx)) return Optional.empty();
@@ -47,26 +47,31 @@ public final class ConversionClaims {
                     throw new IllegalStateException("Converter debit requires exact cell and energy authority receipts");
             }
             var claim = new Claim(operation, owner, machine, quote.target(), quote.output(), quote.output(), quote.primal(), actualEnergy, signature, 0);
-            ledger.conversions.put(operation, claim); ledger.addPayment(operation); ledger.persistBoundary(); tx.commit(); return Optional.of(claim.view());
+            ledger.conversions.put(operation, claim); ledger.invalidateConversionIndices(); ledger.addPayment(operation); ledger.persistBoundary(); tx.commit(); return Optional.of(claim.view());
         }
     }
-    public List<View> claims(UUID owner, UUID machine) { return ledger.conversions.values().stream().filter(c -> c.owner.equals(owner) && c.machine.equals(machine)).map(Claim::view).toList(); }
+    public List<View> claims(UUID owner, UUID machine) { return ledger.claimsForMachine(machine).stream().filter(c -> c.owner.equals(owner)).map(Claim::view).toList(); }
+    public List<View> openClaims(UUID owner, UUID machine) { return ledger.openClaimsForMachine(machine).stream().filter(c -> c.owner.equals(owner)).map(Claim::view).toList(); }
+    public int completedClaimCount(UUID owner, UUID machine) {
+        return ledger.completedClaimCount(owner, machine);
+    }
     public long claim(UUID owner, UUID claimId, long maximum, OrdinaryOutput output) {
         ledger.requireWritable(); var claim = ledger.conversions.get(claimId);
         if (maximum <= 0 || claim == null || !claim.owner.equals(owner) || claim.remaining == 0) return 0;
         long amount = Math.min(maximum, claim.remaining); UUID operation = ResearchSessions.operation(claim.id, "ordinary-output:" + claim.sequence);
         try (var tx = Transaction.openRoot()) {
-            ledger.updateSnapshots(tx); var cell = output.credit(operation, claim.target, amount, tx);
+            var cell = output.credit(operation, claim.target, amount, tx);
             if (cell.isEmpty()) return 0;
+            ledger.updateSnapshots(tx);
             var credit = new OrdinaryCredit(cell.get(), operation, claim.id, owner, claim.target, amount);
             var previous = ledger.ordinaryCredits.putIfAbsent(operation, credit);
             if (previous != null && !previous.equals(credit)) throw new IllegalStateException("Converter output destination/signature changed");
-            if (ledger.ordinaryCredits.size() > 262_144) throw new IllegalStateException("Ordinary output authority journal full");
-            claim.remaining -= amount; claim.sequence = Math.incrementExact(claim.sequence); ledger.addPayment(operation);
+            if (ledger.ordinaryCredits.size() > 262_144) throw new ResearchPersistenceException("Ordinary output authority journal full");
+            claim.remaining -= amount; claim.sequence = Math.incrementExact(claim.sequence); ledger.invalidateConversionIndices(); ledger.addPayment(operation);
             ledger.persistBoundary(); tx.commit(); return amount;
         }
     }
-    public List<OrdinaryCredit> credits(UUID cellId) { return ledger.ordinaryCredits.values().stream().filter(c -> c.cellId().equals(cellId)).toList(); }
+    public List<OrdinaryCredit> credits(UUID cellId) { return ledger.creditsForCell(cellId); }
     /** Virtual reconciliation; caller preserves raw unknown contents and writes this canonical state on its next commit. */
     public Optional<OrdinaryState> reconcile(UUID cellId, Map<SubstanceKey, Long> rawMatter, Map<UUID, OrdinaryReceipt> rawReceipts, long capacity, int typeLimit) {
         try {

@@ -22,7 +22,7 @@ public final class PortSides {
     public static final SealedTop SEALED_TOP = SealedTop.OPT_IN;
 
     /** Why a side carries no connection; the settings screen names the reason. */
-    public enum Closed { FRONT, OPEN_TOP, CLOSED_TOP, BACK_ONLY, STRUCTURE }
+    public enum Closed { FRONT, OPEN_TOP, CLOSED_TOP, BACK_ONLY, STRUCTURE, ENVIRONMENTAL }
 
     /** Appearance of all six sides: four bits per side, the ordinal of its {@link PortAppearance}. */
     public static final ModelProperty<Integer> PLATES = new ModelProperty<>();
@@ -36,6 +36,16 @@ public final class PortSides {
         if (IndustrialStructure.isIndustrial(kind)) return Closed.STRUCTURE;
         if (side == Side.FRONT) return Closed.FRONT;
         if (kind == MachineKind.TERMINAL) return side == Side.BACK ? null : Closed.BACK_ONLY;
+        if (kind == MachineKind.THERMAL_GRADIENT_GENERATOR) {
+            return (side == Side.TOP || side == Side.BOTTOM) ? Closed.ENVIRONMENTAL : null;
+        }
+        if (kind == MachineKind.PHOTOVOLTAIC_GENERATOR) {
+            if (side == Side.TOP) return Closed.ENVIRONMENTAL;
+            return side == Side.BOTTOM ? null : Closed.STRUCTURE;
+        }
+        if (kind == MachineKind.WIND_GENERATOR || kind == MachineKind.RESONANCE_GENERATOR) {
+            return side == Side.TOP ? Closed.STRUCTURE : null;
+        }
         if (side != Side.TOP) return null;
         if (kind.openTop()) return Closed.OPEN_TOP;
         return SEALED_TOP == SealedTop.CLOSED ? Closed.CLOSED_TOP : null;
@@ -50,6 +60,32 @@ public final class PortSides {
 
     /** Energy Cubes are the exception: their four identical sides, top and bottom are all connections. */
     public static boolean energyCube(Side side) { return true; }
+
+    /** Allowed per-side port modes for non-front faces of a Pressurized Tank. */
+    public static final java.util.List<MachinePortMode> TANK_PORT_MODES = java.util.List.of(
+            MachinePortMode.AUTOMATIC,
+            MachinePortMode.FLUID_INPUT,
+            MachinePortMode.FLUID_OUTPUT,
+            MachinePortMode.CHEMICAL,
+            MachinePortMode.MATTER,
+            MachinePortMode.DISABLED);
+
+    /** Strict validator for packed Pressurized Tank port nibbles (rejects upper bits, out-of-range ordinals, non-DISABLED front). */
+    public static boolean validPackedTankPorts(int packed) {
+        if ((packed & ~0x00FFFFFF) != 0) return false;
+        MachinePortMode[] modes = MachinePortMode.values();
+        for (Side side : Side.values()) {
+            int rawIdx = (packed >>> (side.ordinal() * 4)) & 0xF;
+            if (rawIdx >= modes.length) return false;
+            MachinePortMode mode = modes[rawIdx];
+            if (side == Side.FRONT) {
+                if (mode != MachinePortMode.DISABLED) return false;
+            } else if (!TANK_PORT_MODES.contains(mode)) {
+                return false;
+            }
+        }
+        return true;
+    }
 
     public static int pack(java.util.function.Function<Side, MachinePortMode> roles) {
         int packed = 0;

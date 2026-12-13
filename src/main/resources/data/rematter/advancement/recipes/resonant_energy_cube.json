@@ -7,14 +7,6 @@
         "items": [
           {
             "items": [
-              "rematter:diamond_lattice"
-            ],
-            "count": {
-              "min": 2
-            }
-          },
-          {
-            "items": [
               "rematter:energy_core"
             ],
             "count": {
@@ -43,6 +35,14 @@
             ],
             "count": {
               "min": 1
+            }
+          },
+          {
+            "items": [
+              "rematter:resonant_circuit"
+            ],
+            "count": {
+              "min": 2
             }
           },
           {

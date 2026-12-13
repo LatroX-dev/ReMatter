@@ -2,6 +2,9 @@
   "replace": false,
   "values": [
     "rematter:wireless_matter_terminal",
-    "rematter:portable_energy_cell"
+    "rematter:portable_energy_cell",
+    "rematter:reinforced_portable_energy_cell",
+    "rematter:resonant_portable_energy_cell",
+    "rematter:primal_portable_energy_cell"
   ]
 }

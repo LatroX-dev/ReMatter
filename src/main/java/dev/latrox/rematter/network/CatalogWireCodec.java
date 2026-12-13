@@ -13,7 +13,7 @@ public final class CatalogWireCodec {
     private static final int MAX_RAW_BYTES = 16_777_216;
     private static final int MAX_RECORDS = ChemistryRegistry.MAX_SYNTHESIS_ENTRIES;
     private static final int MAX_AMOUNTS = 1_024;
-    public static final int VERSION = 13;
+    public static final int VERSION = 14;
 
     private CatalogWireCodec() {}
 
@@ -62,6 +62,12 @@ public final class CatalogWireCodec {
                 string(out, value.probeBelow());
                 writeCount(out, value.dimensions().size(), 32);
                 for (String dimension : new TreeSet<>(value.dimensions())) string(out, dimension);
+                writeCount(out, value.biomes().size(), 64);
+                for (String biome : new TreeSet<>(value.biomes())) string(out, biome);
+                writeCount(out, value.biomeTags().size(), 32);
+                for (String tag : new TreeSet<>(value.biomeTags())) string(out, tag);
+                out.writeInt(value.minY());
+                out.writeInt(value.maxY());
             }
             writeCount(out, registry.synthesisPolicy().entries().size(), MAX_RECORDS);
             for (var entry : registry.synthesisPolicy().entries().entrySet()) {
@@ -135,7 +141,13 @@ public final class CatalogWireCodec {
                 var id = SubstanceId.parse(string(in)); var outputs = amounts(in); long energy = in.readLong(); int ticks = in.readInt();
                 boolean open = in.readBoolean(); String probeBelow = string(in); int dimensions = count(in, 32); var worlds = new TreeSet<String>();
                 for (int d = 0; d < dimensions; d++) if (!worlds.add(string(in))) throw new IllegalArgumentException("Duplicate source dimension");
-                builder.addEnvironmentSource(new EnvironmentSource(id, outputs, energy, ticks, worlds, open, probeBelow));
+                int biomeCount = count(in, 64); var biomes = new TreeSet<String>();
+                for (int b = 0; b < biomeCount; b++) if (!biomes.add(string(in))) throw new IllegalArgumentException("Duplicate source biome");
+                int tagCount = count(in, 32); var biomeTags = new TreeSet<String>();
+                for (int t = 0; t < tagCount; t++) if (!biomeTags.add(string(in))) throw new IllegalArgumentException("Duplicate source biome tag");
+                int minY = in.readInt();
+                int maxY = in.readInt();
+                builder.addEnvironmentSource(new EnvironmentSource(id, outputs, energy, ticks, worlds, open, probeBelow, biomes, biomeTags, minY, maxY));
             }
             int permissions = count(in, MAX_RECORDS);
             for (int i = 0; i < permissions; i++) {

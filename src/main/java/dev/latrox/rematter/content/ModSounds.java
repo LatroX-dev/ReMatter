@@ -64,6 +64,8 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> PRIMAL_REACTOR_ACCENT = register("primal_reactor_accent");
     public static final DeferredHolder<SoundEvent, SoundEvent> ENERGY_REACTOR_WORK = register("energy_reactor_work");
     public static final DeferredHolder<SoundEvent, SoundEvent> ENERGY_REACTOR_ACCENT = register("energy_reactor_accent");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WIND_TURBINE_WORK = register("wind_turbine_work");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WIND_TURBINE_ACCENT = register("wind_turbine_accent");
     public static final DeferredHolder<SoundEvent, SoundEvent> ANALYZER_COMPLETE = register("analyzer_complete");
     public static final DeferredHolder<SoundEvent, SoundEvent> ENTANGLED_PAIR = register("entangled_pair");
     public static final DeferredHolder<SoundEvent, SoundEvent> CELL_TRANSFER = register("cell_transfer");
@@ -84,6 +86,7 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> TRANSMUTATION_REACTOR_CYCLE = register("transmutation_reactor_cycle");
     public static final DeferredHolder<SoundEvent, SoundEvent> PRIMAL_REACTOR_CYCLE = register("primal_reactor_cycle");
     public static final DeferredHolder<SoundEvent, SoundEvent> ENERGY_REACTOR_CYCLE = register("energy_reactor_cycle");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WIND_TURBINE_CYCLE = register("wind_turbine_cycle");
     // Interactions that used to borrow another action's sound.
     public static final DeferredHolder<SoundEvent, SoundEvent> WRENCH_ROTATE = register("wrench_rotate");
     public static final DeferredHolder<SoundEvent, SoundEvent> WRENCH_MODE = register("wrench_mode");
@@ -115,10 +118,12 @@ public final class ModSounds {
             case INDUSTRIAL_PREPARATOR -> PREPARATION_REACTOR_WORK;
             case SINTER_FURNACE -> SINTER_WORK;
             case CRYSTAL_GENERATOR, INDUSTRIAL_CRYSTAL_GENERATOR -> GENERATOR_WORK;
+            case WIND_GENERATOR -> WIND_TURBINE_WORK;
             case PRIMAL_CONVERTER -> CONVERTER_WORK;
             case ATMOSPHERIC_COLLECTOR -> ATMOSPHERIC_WORK;
             case DEEP_EXTRACTOR -> DEEP_EXTRACTOR_WORK;
             case DRIVE, TERMINAL, NETWORK_INTERFACE, ENERGY_MATRIX -> null;
+            case THERMAL_GRADIENT_GENERATOR, PHOTOVOLTAIC_GENERATOR, RESONANCE_GENERATOR -> null;
         };
     }
 
@@ -137,10 +142,12 @@ public final class ModSounds {
             case INDUSTRIAL_PREPARATOR -> PREPARATION_REACTOR_ACCENT;
             case SINTER_FURNACE -> SINTER_ACCENT;
             case CRYSTAL_GENERATOR, INDUSTRIAL_CRYSTAL_GENERATOR -> GENERATOR_ACCENT;
+            case WIND_GENERATOR -> WIND_TURBINE_ACCENT;
             case PRIMAL_CONVERTER -> CONVERTER_ACCENT;
             case ATMOSPHERIC_COLLECTOR -> ATMOSPHERIC_ACCENT;
             case DEEP_EXTRACTOR -> DEEP_EXTRACTOR_ACCENT;
             case DRIVE, TERMINAL, NETWORK_INTERFACE, ENERGY_MATRIX -> null;
+            case THERMAL_GRADIENT_GENERATOR, PHOTOVOLTAIC_GENERATOR, RESONANCE_GENERATOR -> null;
         };
     }
 

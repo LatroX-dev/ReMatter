@@ -162,10 +162,26 @@ public final class CellTransferStationBlockEntity extends BlockEntity implements
                     if(items.get(0).isEmpty()&&items.get(1).isEmpty())return false;
                     var first=items.get(0);items.set(0,items.get(1));items.set(1,first);
                 }
-                case GLOBAL_ALL -> selection=new CellTransferSelection(action.value(),selection.primalSelected(),selection.keys());
-                case GLOBAL_PRIMAL -> selection=new CellTransferSelection(selection.all(),action.value(),selection.keys());
-                case GLOBAL_CLEAR -> selection=new CellTransferSelection(false,false,Set.of());
-                case GLOBAL_TOGGLE -> selection=selection.toggle(Objects.requireNonNull(action.key()));
+                case GLOBAL_ALL -> {
+                    var next = new CellTransferSelection(action.value(), selection.primalSelected(), selection.keys());
+                    if (next.equals(selection)) return false;
+                    selection = next;
+                }
+                case GLOBAL_PRIMAL -> {
+                    var next = new CellTransferSelection(selection.all(), action.value(), selection.keys());
+                    if (next.equals(selection)) return false;
+                    selection = next;
+                }
+                case GLOBAL_CLEAR -> {
+                    var next = new CellTransferSelection(false, false, Set.of());
+                    if (next.equals(selection)) return false;
+                    selection = next;
+                }
+                case GLOBAL_TOGGLE -> {
+                    var next = selection.toggle(Objects.requireNonNull(action.key()));
+                    if (next.equals(selection)) return false;
+                    selection = next;
+                }
                 default -> {
                     var stack=items.get(action.slot());var before=stack.copy();
                     boolean isVoid=stack.getItem() instanceof VoidMatterCellItem;
@@ -175,10 +191,26 @@ public final class CellTransferStationBlockEntity extends BlockEntity implements
                     if(policy.isEmpty()||!isVoid&&opened.isEmpty())return false;var spec=policy.get();
                     if(revision()!=action.revision()||items.get(action.slot())!=stack||!ItemStack.isSameItemSameComponents(before,stack))return false;
                     switch(action.action()){
-                        case CELL_ANY -> stack.remove(CellPartitionData.TYPE.get());
-                        case CELL_CLEAR -> stack.set(CellPartitionData.TYPE.get(),CellPartitionData.allowOnly(Set.of()));
-                        case CELL_TOGGLE -> {var key=Objects.requireNonNull(action.key());var next=spec.withKey(key,!spec.allowed().contains(key));stack.set(CellPartitionData.TYPE.get(),CellPartitionData.from(next));}
-                        case CELL_TO_CONTENTS -> stack.set(CellPartitionData.TYPE.get(),CellPartitionData.allowOnly(isVoid?List.of():opened.orElseThrow().snapshot().contents().stream().map(SubstanceStack::key).toList()));
+                        case CELL_ANY -> {
+                            if (!stack.has(CellPartitionData.TYPE.get())) return false;
+                            stack.remove(CellPartitionData.TYPE.get());
+                        }
+                        case CELL_CLEAR -> {
+                            var next = CellPartitionData.allowOnly(Set.of());
+                            if (Objects.equals(stack.get(CellPartitionData.TYPE.get()), next)) return false;
+                            stack.set(CellPartitionData.TYPE.get(), next);
+                        }
+                        case CELL_TOGGLE -> {
+                            var key=Objects.requireNonNull(action.key());
+                            var next=CellPartitionData.from(spec.withKey(key,!spec.allowed().contains(key)));
+                            if (Objects.equals(stack.get(CellPartitionData.TYPE.get()), next)) return false;
+                            stack.set(CellPartitionData.TYPE.get(), next);
+                        }
+                        case CELL_TO_CONTENTS -> {
+                            var next=CellPartitionData.allowOnly(isVoid?List.of():opened.orElseThrow().snapshot().contents().stream().map(SubstanceStack::key).toList());
+                            if (Objects.equals(stack.get(CellPartitionData.TYPE.get()), next)) return false;
+                            stack.set(CellPartitionData.TYPE.get(), next);
+                        }
                         default -> throw new IllegalArgumentException("Unknown Cell configuration");
                     }
                 }

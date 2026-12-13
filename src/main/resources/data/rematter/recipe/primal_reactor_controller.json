@@ -12,7 +12,7 @@
     "P": "rematter:primal_crystal",
     "F": "rematter:machine_frame",
     "N": "rematter:netherite_sheath",
-    "Q": "rematter:optical_circuit"
+    "Q": "rematter:resonant_circuit"
   },
   "result": {
     "id": "rematter:primal_reactor_controller",

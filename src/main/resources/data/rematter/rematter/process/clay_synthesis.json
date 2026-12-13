@@ -25,7 +25,7 @@
       "amount": 1000
     }
   ],
-  "energy": 192000,
+  "energy": 384000,
   "ticks": 800,
   "industrial": {
     "min_field": 4,

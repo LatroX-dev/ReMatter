@@ -13,8 +13,10 @@ import net.minecraft.network.chat.MutableComponent;
 
 /** Complete substance facts and optional viewer actions; loading this class never loads an optional mod. */
 public final class SubstanceDetails {
-    public record Hover(SubstanceKey key, long amount) {
+    public record Hover(SubstanceKey key, long amount, boolean amountKnown) {
         public Hover { if (key == null || amount < 0) throw new IllegalArgumentException("Invalid hovered substance"); }
+        public Hover(SubstanceKey key, long amount) { this(key, amount, true); }
+        public static Hover unknownAmount(SubstanceKey key) { return new Hover(key, 0L, false); }
     }
 
     /** Installed by the native viewer plugin only when that viewer is present. */
@@ -40,7 +42,9 @@ public final class SubstanceDetails {
         var info = SubstanceInformation.inspect(ClientChemistry.current(), hover.key(), hover.amount());
         var lines = new ArrayList<Component>();
         lines.add(SubstanceNames.labelled(hover.key()));
-        lines.add(tr("amount", Quantities.matter(Quantities.number(hover.amount()))));
+        lines.add(tr("amount", hover.amountKnown()
+                ? Quantities.matter(Quantities.number(hover.amount()))
+                : Component.literal("—")));
         lines.add(tr("phase", SubstanceNames.phase(hover.key().phase())));
         info.definition().ifPresent(definition -> lines.add(tr("kind", kind(definition.kind()))));
         if (info.definition().isEmpty()) lines.add(Component.translatable("screen.rematter.unknown_substance_hint"));

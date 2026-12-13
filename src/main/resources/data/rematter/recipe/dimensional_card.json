@@ -3,13 +3,13 @@
   "category": "misc",
   "pattern": [
     "EPE",
-    "ONO",
+    "QNQ",
     "WBW"
   ],
   "key": {
     "E": "rematter:ender_conductor",
     "P": "rematter:primal_crystal",
-    "O": "rematter:optical_circuit",
+    "Q": "rematter:resonant_circuit",
     "N": "rematter:netherite_sheath",
     "W": "rematter:wireless_booster",
     "B": "rematter:blue_matrix_crystal"

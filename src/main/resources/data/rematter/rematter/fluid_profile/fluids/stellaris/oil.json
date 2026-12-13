@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_fluid": "stellaris:oil",
+  "fluid": "stellaris:oil",
+  "amount": 1000,
+  "matter": [
+    {
+      "substance": "rematter:crude_hydrocarbon",
+      "phase": "liquid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 8000,
+  "synthesis_energy": 16000,
+  "ticks": 240
+}

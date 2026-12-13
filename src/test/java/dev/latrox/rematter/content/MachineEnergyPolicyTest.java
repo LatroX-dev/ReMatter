@@ -81,8 +81,8 @@ class MachineEnergyPolicyTest {
         assertEquals(32_000_000, MachineEnergyPolicy.energyCapacity(MachineKind.TRANSMUTATION_REACTOR, 4));
         assertEquals(8_000_000, MachineEnergyPolicy.baseEnergyCapacity(MachineKind.PRIMAL_REACTOR));
         assertEquals(128_000_000, MachineEnergyPolicy.energyCapacity(MachineKind.PRIMAL_REACTOR, 4));
-        assertEquals(640_000, MachineEnergyPolicy.energyCapacity(MachineKind.CRYSTAL_GENERATOR, 4));
-        assertEquals(2_560_000, MachineEnergyPolicy.energyCapacity(MachineKind.INDUSTRIAL_CRYSTAL_GENERATOR, 4));
+        assertEquals(2_048_000, MachineEnergyPolicy.energyCapacity(MachineKind.CRYSTAL_GENERATOR, 4));
+        assertEquals(8_192_000, MachineEnergyPolicy.energyCapacity(MachineKind.INDUSTRIAL_CRYSTAL_GENERATOR, 4));
         assertEquals(512_000, MachineEnergyPolicy.energyCapacity(MachineKind.PRIMAL_CONVERTER, 4));
         for (var unpowered : List.of(MachineKind.DRIVE, MachineKind.TERMINAL, MachineKind.NETWORK_INTERFACE,
                 MachineKind.HAND_PREPARATOR, MachineKind.ENERGY_MATRIX, MachineKind.ENERGY_REACTOR)) {
@@ -267,6 +267,33 @@ class MachineEnergyPolicyTest {
         assertEquals(3 * 128_000L - 300_000L, plan.nextRemaining());
         assertTrue(burner.apply(plan));
         assertEquals(84_000L, burner.remaining());
+
+        // 7. Flux-scaled fuel & coolant costs prevent cold-start/partial-load fuel waste while staying thermodynamically closed across all flux levels.
+        assertEquals(8L, EnergyReactorRecipes.effectiveFuelCost(40L, 1, 0, EnergyReactorRecipes.CoolantTier.NITROGEN));
+        assertEquals(10L, EnergyReactorRecipes.effectiveFuelCost(50L, 1, 0, EnergyReactorRecipes.CoolantTier.NITROGEN));
+        assertEquals(64L, EnergyReactorRecipes.effectiveFuelCost(EnergyReactorRecipes.PRIMAL_UR_PER_CORE_PER_TICK, 1, 0, EnergyReactorRecipes.CoolantTier.NITROGEN));
+        assertEquals(5L, EnergyReactorRecipes.coolantCost(1, 0));
+        assertEquals(20L, EnergyReactorRecipes.coolantCost(1, EnergyReactorRecipes.MAX_FLUX));
+        assertTrue(EnergyReactorRecipes.FLUX_STANDBY_DECAY_PER_TICK < EnergyReactorRecipes.FLUX_DECAY_PER_TICK);
+        for (int flux = 0; flux <= EnergyReactorRecipes.MAX_FLUX; flux += 5) {
+            long cOut = EnergyReactorRecipes.effectiveOutputPerTick(EnergyReactorRecipes.CRYSTAL_FE_PER_CORE, 1, 10, flux, EnergyReactorRecipes.CoolantTier.NITROGEN);
+            long cDemand = EnergyReactorRecipes.effectiveFuelCost(EnergyReactorRecipes.CRYSTAL_FE_PER_CORE, 1, flux, EnergyReactorRecipes.CoolantTier.NITROGEN);
+            assertTrue((double) cOut / cDemand < 2.0, "Crystal flux ratio exceeded 2.0x at flux=" + flux);
+            long pOut = EnergyReactorRecipes.effectiveOutputPerTick(EnergyReactorRecipes.PRIMAL_FE_PER_CORE, 1, 10, flux, EnergyReactorRecipes.CoolantTier.NITROGEN);
+            long pUse = EnergyReactorRecipes.effectiveFuelCost(EnergyReactorRecipes.PRIMAL_UR_PER_CORE_PER_TICK, 1, flux, EnergyReactorRecipes.CoolantTier.NITROGEN);
+            assertTrue((double) pOut / pUse < cheapestCollapseFePerUr, "Primal flux loop at flux=" + flux);
+            long uOut = EnergyReactorRecipes.effectiveOutputPerTick(uraniumFuel.fePerCorePerTick(), 1, 10, flux, EnergyReactorRecipes.CoolantTier.NITROGEN);
+            long uUse = EnergyReactorRecipes.effectiveFuelCost(40L, 1, flux, EnergyReactorRecipes.CoolantTier.NITROGEN);
+            assertTrue((double) uOut / uUse < minManifestUFe, "Uranium flux loop at flux=" + flux);
+        }
+
+        // 8. Partial-room crystal burn scales output against full effectiveDemand (never multiplies remainder by expectedOut/room) and scales coolant proportionally.
+        assertEquals(819L, EnergyReactorRecipes.crystalProducedEnergy(16_384L, 16_384L, 819L, 1_638L));
+        assertEquals(1_638L, EnergyReactorRecipes.crystalProducedEnergy(16_384L, 16_384L, 1_638L, 1_638L));
+        assertEquals(16_384L, EnergyReactorRecipes.crystalProducedEnergy(16_384L, 16_384L, 16_384L, 50_000L));
+        assertEquals(2L, EnergyReactorRecipes.scaledCoolantCost(20L, 1_638L, 16_384L));
+        assertEquals(1L, EnergyReactorRecipes.scaledCoolantCost(20L, 1L, 16_384L));
+        assertEquals(20L, EnergyReactorRecipes.scaledCoolantCost(20L, 16_384L, 16_384L));
     }
 
     @Test void aCatalogueWithAnUnaffordableBatchIsRejectedAtLoad() {

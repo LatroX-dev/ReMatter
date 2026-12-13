@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "id": "uranium",
+  "fe_per_core_per_tick": 98304,
+  "inputs": [
+    { "substance": "rematter:uranium", "phase": "solid", "amount": 40 }
+  ]
+}

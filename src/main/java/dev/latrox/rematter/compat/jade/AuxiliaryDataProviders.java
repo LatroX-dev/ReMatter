@@ -2,9 +2,14 @@ package dev.latrox.rematter.compat.jade;
 
 import dev.latrox.rematter.celltransfer.CellTransferStationBlockEntity;
 import dev.latrox.rematter.compat.TeamAccess;
+import dev.latrox.rematter.content.ChemicalTankBlockEntity;
 import dev.latrox.rematter.content.MatterCableRelayBlockEntity;
 import dev.latrox.rematter.content.MatterLevelEmitterBlockEntity;
+import dev.latrox.rematter.content.MatterMonitorBlockEntity;
+import dev.latrox.rematter.content.PipeValveBlockEntity;
 import dev.latrox.rematter.content.SpatialAnchorBlockEntity;
+import dev.latrox.rematter.content.TransportPipeBlock;
+import dev.latrox.rematter.content.TransportPipeBlockEntity;
 import dev.latrox.rematter.content.WirelessAccessPointBlockEntity;
 import dev.latrox.rematter.energy.EnergyCubeBlock;
 import dev.latrox.rematter.energy.EnergyCubeBlockEntity;
@@ -23,10 +28,14 @@ final class AuxiliaryDataProviders {
     static final String CUBE_KEY = "rematter:energy_cube";
     static final String ACCESS_POINT_KEY = "rematter:wireless_access_point";
     static final String EMITTER_KEY = "rematter:matter_level_emitter";
+    static final String MONITOR_KEY = "rematter:matter_monitor";
+    static final String CHEMICAL_TANK_KEY = "rematter:chemical_tank";
     static final String LINK_KEY = "rematter:entangled_link";
     static final String DIMENSIONAL_LINK_KEY = "rematter:dimensional_entangled_link";
     static final String SPATIAL_ANCHOR_KEY = "rematter:spatial_anchor";
     static final String CABLE_RELAY_KEY = "rematter:matter_cable_relay";
+    static final String TRANSPORT_PIPE_KEY = "rematter:transport_pipe";
+    static final String PIPE_VALVE_KEY = "rematter:pipe_valve";
     static final String CABLE_KEY = "rematter:matter_cable";
     static final String STATION_KEY = "rematter:cell_transfer_station";
 
@@ -83,9 +92,12 @@ final class AuxiliaryDataProviders {
             view.putBoolean("locked", !allowed);
             if (allowed) {
                 if (!emitter.customName().isEmpty()) view.putString("customName", emitter.customName());
+                view.putString("sensorMode", emitter.sensorMode().id());
                 view.putBoolean("emitting", emitter.emitting());
                 view.putBoolean("networkReady", emitter.networkReady());
                 view.putBoolean("below", emitter.emitWhenBelow());
+                view.putBoolean("hysteresis", emitter.hysteresisEnabled());
+                view.putLong("resetThreshold", emitter.resetThreshold());
                 view.putLong("threshold", emitter.threshold());
                 view.putLong("stock", emitter.observedStock());
                 var target = emitter.target();
@@ -93,8 +105,72 @@ final class AuxiliaryDataProviders {
                     view.putString("targetId", target.id().toString());
                     view.putString("targetPhase", target.phase().name().toLowerCase(java.util.Locale.ROOT));
                 }
+                var rf = emitter.resourceFilter();
+                if (rf != null) {
+                    view.putString("resourceFilter", rf.toString());
+                }
             }
             data.put(EMITTER_KEY, view);
+        }
+    };
+
+    static final IServerDataProvider<BlockAccessor> MONITOR = new IServerDataProvider<>() {
+        @Override public Identifier getUid() { return ReMatterJadePlugin.MONITOR; }
+        @Override public void appendServerData(CompoundTag data, BlockAccessor accessor) {
+            if (!(accessor.getBlockEntity() instanceof MatterMonitorBlockEntity clicked)) return;
+            CompoundTag view = new CompoundTag();
+            MatterMonitorBlockEntity master = clicked.findLoadedWallMaster();
+            boolean allowed = master != null && master.canAccess(accessor.getPlayer());
+            view.putBoolean("locked", !allowed);
+            if (allowed) {
+                if (!master.customName().isEmpty()) view.putString("customName", master.customName());
+                view.putString("mode", master.displayMode().id());
+                var reading = master.jadeReading(accessor.getPlayer());
+                view.putBoolean("ready", reading.ready());
+                view.putLong("p", reading.primary());
+                view.putLong("s", reading.secondary());
+                view.putLong("t", reading.trend());
+                var target = master.effectiveSubstanceTarget();
+                if (target != null) {
+                    view.putString("targetId", target.id().toString());
+                    view.putString("targetPhase", target.phase().name().toLowerCase(java.util.Locale.ROOT));
+                }
+            }
+            data.put(MONITOR_KEY, view);
+        }
+    };
+
+    static final IServerDataProvider<BlockAccessor> CHEMICAL_TANK = new IServerDataProvider<>() {
+        @Override public Identifier getUid() { return ReMatterJadePlugin.CHEMICAL_TANK; }
+        @Override public void appendServerData(CompoundTag data, BlockAccessor accessor) {
+            if (!(accessor.getBlockEntity() instanceof ChemicalTankBlockEntity tank)) return;
+            CompoundTag view = new CompoundTag();
+            boolean allowed = tank.canAccess(accessor.getPlayer());
+            view.putBoolean("locked", !allowed);
+            if (allowed) {
+                if (!tank.customName().isEmpty()) view.putString("customName", tank.customName());
+                view.putString("mode", tank.transferMode().id());
+                view.putBoolean("voidExcess", tank.voidExcess());
+                view.putLong("amount", tank.storedAmount());
+                view.putLong("capacity", tank.capacity());
+                view.putString("sideMode", tank.portMode(accessor.getHitResult().getDirection()).name().toLowerCase(java.util.Locale.ROOT));
+                var sub = tank.storedSubstance();
+                if (sub != null) {
+                    view.putString("subId", sub.id().toString());
+                    view.putString("subPhase", sub.phase().name().toLowerCase(java.util.Locale.ROOT));
+                } else if (!tank.storedDisplayContentId().isEmpty()) {
+                    view.putString("contentId", tank.storedDisplayContentId());
+                    if (!tank.storedFluid().isEmpty() && tank.storedAmount() > 0L) {
+                        var safeFluid = tank.cachedDisplayFluid(accessor.getLevel().registryAccess());
+                        if (!safeFluid.isEmpty() && !safeFluid.isComponentsPatchEmpty()) {
+                            net.neoforged.neoforge.transfer.fluid.FluidResource.CODEC.encodeStart(
+                                    accessor.getLevel().registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE),
+                                    safeFluid).result().ifPresent(encoded -> view.put("fluid", encoded));
+                        }
+                    }
+                }
+            }
+            data.put(CHEMICAL_TANK_KEY, view);
         }
     };
 
@@ -183,6 +259,45 @@ final class AuxiliaryDataProviders {
                 view.putInt("filterCount", relay.filterSubstances().size());
             }
             data.put(CABLE_RELAY_KEY, view);
+        }
+    };
+
+    static final IServerDataProvider<BlockAccessor> TRANSPORT_PIPE = new IServerDataProvider<>() {
+        @Override public Identifier getUid() { return ReMatterJadePlugin.TRANSPORT_PIPE; }
+        @Override public void appendServerData(CompoundTag data, BlockAccessor accessor) {
+            if (!(accessor.getBlockEntity() instanceof TransportPipeBlockEntity pipe)) return;
+            CompoundTag view = new CompoundTag();
+            boolean allowed = pipe.canAccess(accessor.getPlayer());
+            view.putBoolean("locked", !allowed);
+            if (allowed) {
+                view.putString("medium", pipe.medium().id());
+                view.putInt("rate", pipe.tier().ratePerTick());
+                var dir = TransportPipeBlock.targetedSide(accessor.getPosition(), accessor.getHitResult().getLocation(), accessor.getHitResult().getDirection());
+                view.putString("side", dir.getName());
+                view.putString("sideMode", pipe.sideOverride(dir).getSerializedName());
+            }
+            data.put(TRANSPORT_PIPE_KEY, view);
+        }
+    };
+
+    static final IServerDataProvider<BlockAccessor> PIPE_VALVE = new IServerDataProvider<>() {
+        @Override public Identifier getUid() { return ReMatterJadePlugin.PIPE_VALVE; }
+        @Override public void appendServerData(CompoundTag data, BlockAccessor accessor) {
+            if (!(accessor.getBlockEntity() instanceof PipeValveBlockEntity valve)) return;
+            CompoundTag view = new CompoundTag();
+            boolean allowed = valve.canAccess(accessor.getPlayer());
+            view.putBoolean("locked", !allowed);
+            if (allowed) {
+                if (!valve.customName().isEmpty()) view.putString("customName", valve.customName());
+                view.putBoolean("open", valve.isOpen());
+                view.putString("direction", valve.directionMode().key());
+                view.putString("inSide", valve.inputSide().getName());
+                view.putString("outSide", valve.outputSide().getName());
+                view.putInt("rateLimit", valve.rateLimit());
+                view.putBoolean("whitelist", valve.filterWhitelist());
+                view.putInt("filterCount", valve.filterIds().size());
+            }
+            data.put(PIPE_VALVE_KEY, view);
         }
     };
 

@@ -1,0 +1,1 @@
+dev.latrox.rematter.compat.kubejs.ReMatterKubeJSPlugin

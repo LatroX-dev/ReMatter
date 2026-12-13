@@ -58,7 +58,7 @@ public record StockFavoritesSyncPayload(boolean initialLogin, List<StockKey> fav
         event.registrar("1").playToClient(TYPE, CODEC, (payload, context) -> context.enqueueWork(() -> {
             var player = context.player();
             if (player != null) {
-                var imported = StockFavorites.get().acceptServerSync(player.getUUID(), payload.initialLogin(), payload.favorites());
+                var imported = StockFavorites.get().acceptLiveServerSync(player.getUUID(), payload.initialLogin(), payload.favorites());
                 if (!imported.isEmpty()) {
                     context.reply(new StockFavoriteTogglePayload(true, imported));
                 }

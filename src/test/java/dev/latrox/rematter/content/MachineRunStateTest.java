@@ -53,4 +53,13 @@ class MachineRunStateTest {
         assertEquals(MachineRunState.manual(), MachineRunState.restore(true, true, 1));
         assertEquals(MachineRunState.manual(), MachineRunState.restore(true, false, 0));
     }
+    @Test void completedLanesClampsMultiLaneDrainWithoutThrowingAfterLoopOffAndMakeOne() {
+        // Loop off + Make 1 leaves queuedBatches=1 while 2 already-paid lanes finish in the same tick.
+        var state = MachineRunState.automatic().requestBatch();
+        assertEquals(1, state.queuedBatches());
+        assertEquals(MachineRunState.manual(), state.completedLanes(2));
+        // When queuedBatches exceeds finished lanes, exact remaining count stays running.
+        var multi = MachineRunState.manual().requestBatch().requestBatch().requestBatch();
+        assertEquals(new MachineRunState(false, true, 1), multi.completedLanes(2));
+    }
 }

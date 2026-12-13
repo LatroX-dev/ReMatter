@@ -17,12 +17,15 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.material.Fluid;
 
 record ChemistryEmiRecipe(EmiRecipeCategory category, Identifier id, List<EmiIngredient> inputs,
-                          List<EmiStack> outputs, long energy, int ticks, List<Component> notes, List<String> researchTargets) implements EmiRecipe {
+                          List<EmiStack> outputs, long energy, int ticks, List<Component> notes,
+                          List<String> researchTargets,
+                          Optional<dev.latrox.rematter.chemistry.SubstanceId> requiredKnownProduct) implements EmiRecipe {
     ChemistryEmiRecipe {
         inputs = List.copyOf(inputs);
         outputs = List.copyOf(outputs);
         notes = List.copyOf(notes);
         researchTargets = List.copyOf(researchTargets);
+        requiredKnownProduct = requiredKnownProduct == null ? Optional.empty() : requiredKnownProduct;
     }
     @Override public EmiRecipeCategory getCategory() { return category; }
     @Override public Identifier getId() { return id; }
@@ -64,6 +67,7 @@ record ChemistryEmiRecipe(EmiRecipeCategory category, Identifier id, List<EmiIng
         EmiWidgets.dynamicIcon(widgets,UiIcon.INFO,164,footer+10,()->{
             var current = new java.util.ArrayList<>(notes);
             if (!researchTargets.isEmpty()) current.add(dev.latrox.rematter.client.ResearchDisplay.note(researchTargets));
+            requiredKnownProduct.ifPresent(product -> current.add(dev.latrox.rematter.client.ResearchDisplay.productNote(product)));
             return current;
         });
     }

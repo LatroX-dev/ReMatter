@@ -20,7 +20,12 @@ DIMENSIONS = {
     'netherite_scrap': 'minecraft:the_nether', 'soul_sand': 'minecraft:the_nether',
     'chorus_fruit': 'minecraft:the_end', 'end_stone': 'minecraft:the_end',
 }
-NAMES = {'silica': 'Sand & Glass', 'natural_ice': 'Ice', 'soil': 'Soil', 'netherite_scrap': 'Ancient Debris & Netherite Scrap'}
+NAMES = {
+    'silica': 'Sand & Glass',
+    'natural_ice': 'Ice',
+    'soil': 'Soil',
+    'netherite_scrap': 'Ancient Debris & Netherite Scrap',
+}
 
 def generate(check=False):
     source = json.loads((ROOT / 'tools/data/material_catalogue.json').read_text())

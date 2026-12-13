@@ -56,7 +56,7 @@ public enum MachinePortMode implements StringRepresentable {
     boolean supported(MachineKind kind) {
         return switch (this) {
             case AUTOMATIC, DISABLED, MATTER -> true;
-            case ITEM_INPUT -> kind.generator() || kind.isEnergyReactor() || kind==MachineKind.PRIMAL_CONVERTER || PreparationTier.isPreparation(kind) || kind.decomposition() || kind == MachineKind.ANALYZER;
+            case ITEM_INPUT -> kind.crystalGenerator() || kind.isEnergyReactor() || kind==MachineKind.PRIMAL_CONVERTER || PreparationTier.isPreparation(kind) || kind.decomposition() || kind == MachineKind.ANALYZER;
             case ITEM_OUTPUT -> PreparationTier.isPreparation(kind) || kind.synthesis();
             case FLUID_INPUT -> kind.decomposition();
             case FLUID_OUTPUT -> kind.decomposition() || kind.synthesis();

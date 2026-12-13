@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_fluid": "stellaris:oxygen",
+  "fluid": "stellaris:oxygen",
+  "amount": 1000,
+  "matter": [
+    {
+      "substance": "rematter:oxygen",
+      "phase": "liquid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 4000,
+  "synthesis_energy": 8000,
+  "ticks": 200
+}

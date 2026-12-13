@@ -1,17 +1,17 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "rematter:energy_upgrade_shaped",
   "category": "misc",
   "pattern": [
     "NMN",
     "ECE",
-    "DKD"
+    "QKQ"
   ],
   "key": {
     "N": "rematter:netherite_sheath",
     "M": "rematter:resonant_matter_cable",
     "E": "rematter:ember_matrix_crystal",
     "C": "rematter:resonant_energy_cube",
-    "D": "rematter:diamond_lattice",
+    "Q": "rematter:resonant_circuit",
     "K": "rematter:energy_core"
   },
   "result": {

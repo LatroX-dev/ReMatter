@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "id": "rematter:primal_collapse_refined",
+  "translation_key": "process.rematter.primal_collapse_refined",
+  "inputs": [
+    { "substance": "rematter:iron", "phase": "solid", "amount": 3000 },
+    { "substance": "rematter:copper", "phase": "solid", "amount": 3000 },
+    { "substance": "rematter:water", "phase": "liquid", "amount": 1000 },
+    { "substance": "rematter:nitrogen", "phase": "gas", "amount": 1000 }
+  ],
+  "primal_output": 2000,
+  "energy": 8400000,
+  "ticks": 400
+}

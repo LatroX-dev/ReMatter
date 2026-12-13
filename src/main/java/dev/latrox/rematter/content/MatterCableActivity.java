@@ -43,6 +43,11 @@ final class MatterCableActivity {
         send(level, path, false);
     }
 
+    static int sentMatterPulses(ServerLevel level) {
+        var budget = BUDGETS.get(level);
+        return budget == null || budget.window != level.getGameTime() / 4 ? 0 : budget.matterPulses;
+    }
+
     static void energy(ServerLevel level, List<BlockPos> path) {
         send(level, path, true);
     }

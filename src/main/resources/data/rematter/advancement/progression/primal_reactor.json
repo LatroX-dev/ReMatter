@@ -1,0 +1,27 @@
+{
+  "display": {
+    "title": {
+      "translate": "advancement.rematter.primal_reactor.title"
+    },
+    "description": {
+      "translate": "advancement.rematter.primal_reactor.description"
+    },
+    "icon": {
+      "id": "rematter:primal_reactor_controller"
+    },
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ],
+  "parent": "rematter:progression/one_way"
+}

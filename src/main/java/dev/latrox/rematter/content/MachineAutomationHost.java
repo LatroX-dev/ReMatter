@@ -62,6 +62,10 @@ public final class MachineAutomationHost implements AutomationPort {
     private final StaleOrders staleOrders = new StaleOrders(STALE_ORDER_TICKS);
     private boolean closed, ticking, lease, revoking, catalogueInvalid;
     private long loadedAt = Long.MIN_VALUE;
+    private @Nullable Object cachedAvailableInventory;
+    private long cachedAvailableRevision = Long.MIN_VALUE;
+    private @Nullable Object cachedAvailableChemistry;
+    private Map<SubstanceKey, Long> cachedAvailableEntries = Map.of();
 
     MachineAutomationHost(MachineBlockEntity machine) { this.machine = machine; }
     public MachineBlockEntity machine() { return machine; }
@@ -116,6 +120,10 @@ public final class MachineAutomationHost implements AutomationPort {
         boolean invalidate = lease || adapter != null;
         try {
             lease = false;
+            cachedAvailableInventory = null;
+            cachedAvailableRevision = Long.MIN_VALUE;
+            cachedAvailableChemistry = null;
+            cachedAvailableEntries = Map.of();
             releaseAll();
             if (adapter != null) {
                 saveAdapter();
@@ -334,30 +342,41 @@ public final class MachineAutomationHost implements AutomationPort {
         if(accepted&&action==Action.EXECUTE)changed();return accepted;
     }
     @Override public Map<SubstanceKey,Long> availableEntries() {
-        return active()?DefinedMatter.offered(ReMatter.chemistry(),machine.matterNetwork(false).inventory().contents()):Map.of();
+        if (!active()) {
+            cachedAvailableInventory = null;
+            cachedAvailableRevision = Long.MIN_VALUE;
+            cachedAvailableChemistry = null;
+            cachedAvailableEntries = Map.of();
+            return Map.of();
+        }
+        var inventory = machine.matterNetwork(false).inventory();
+        long revision = inventory.revision();
+        var chemistry = ReMatter.chemistry();
+        if (cachedAvailableInventory == inventory
+                && cachedAvailableRevision == revision
+                && cachedAvailableChemistry == chemistry) {
+            return cachedAvailableEntries;
+        }
+        Map<SubstanceKey, Long> offered = java.util.Collections.unmodifiableMap(
+                DefinedMatter.offered(chemistry, inventory.contents()));
+        cachedAvailableInventory = inventory;
+        cachedAvailableRevision = revision;
+        cachedAvailableChemistry = chemistry;
+        cachedAvailableEntries = offered;
+        return offered;
     }
     @Override public long insert(SubstanceKey key,long maximum,Action action) {
         if(!active()||maximum<=0||Transaction.getCurrentOpenedTransaction()!=null||!ReMatter.chemistry().isKnown(key))return 0;
         var network=machine.matterNetwork(true);if(!elected(network))return 0;
-        long accepted=MachineBlockEntity.insertable(network.inventory(),key,maximum);
-        if(accepted==0||action==Action.SIMULATE)return accepted;
-        var activity = machine.commitNetworkMatter(network, Map.of(), Map.of(key, accepted));
-        if (activity == null) return 0;
-        network.markChanged();
-        changed();
-        machine.publishNetworkActivity(network, activity);
+        long accepted=network.transferHostMatter(machine,key,maximum,true,action==Action.SIMULATE);
+        if(accepted>0&&action==Action.EXECUTE)changed();
         return accepted;
     }
     @Override public long extract(SubstanceKey key,long maximum,Action action) {
         if(!active()||maximum<=0||Transaction.getCurrentOpenedTransaction()!=null||!ReMatter.chemistry().isKnown(key))return 0;
         var network=machine.matterNetwork(true);if(!elected(network))return 0;
-        long extracted=Math.min(maximum,network.inventory().amount(key));
-        if(extracted==0||action==Action.SIMULATE)return extracted;
-        var activity = machine.commitNetworkMatter(network, Map.of(key, extracted), Map.of());
-        if (activity == null) return 0;
-        network.markChanged();
-        changed();
-        machine.publishNetworkActivity(network, activity);
+        long extracted=network.transferHostMatter(machine,key,maximum,false,action==Action.SIMULATE);
+        if(extracted>0&&action==Action.EXECUTE)changed();
         return extracted;
     }
     @Override public List<Delivery> pendingOutputs() {
@@ -406,14 +425,21 @@ public final class MachineAutomationHost implements AutomationPort {
     Tag save() {
         if(lockedData!=null)return lockedData.copy();
         saveAdapter();var tag=new CompoundTag();tag.putInt("schema",1);tag.putString("id",id.toString());tag.putString("backend",backend());
-        tag.putString("ledger",OrderLedgerCodec.write(ledger));tag.put("adapters",adapterData.copy());return tag;
+        String encoded=OrderLedgerCodec.write(ledger);
+        if(OrderLedgerCodec.modifiedUtf8Length(encoded)<=OrderLedgerCodec.MAX_NBT_STRING_BYTES) {
+            tag.putString("ledger",encoded);
+        } else {
+            tag.putByteArray("ledger",encoded.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        }
+        tag.put("adapters",adapterData.copy());return tag;
     }
     void load(Tag raw) {
         revoke();closed=false;loadedAt=Long.MIN_VALUE;completedAt.clear();staleOrders.clear();
         try {
             if (!(raw instanceof CompoundTag tag) || !tag.keySet().equals(Set.of("schema","id","backend","ledger","adapters"))
                     || !(tag.get("schema") instanceof IntTag) || !(tag.get("id") instanceof StringTag)
-                    || !(tag.get("backend") instanceof StringTag) || !(tag.get("ledger") instanceof StringTag)
+                    || !(tag.get("backend") instanceof StringTag)
+                    || !(tag.get("ledger") instanceof StringTag || tag.get("ledger") instanceof net.minecraft.nbt.ByteArrayTag)
                     || !(tag.get("adapters") instanceof CompoundTag)) throw new IllegalArgumentException("Unknown interface payload");
             var nativeData=(CompoundTag)tag.get("adapters");
             for(String backendId:nativeData.keySet())if(!(nativeData.get(backendId) instanceof CompoundTag))
@@ -421,7 +447,11 @@ public final class MachineAutomationHost implements AutomationPort {
             if(tag.getIntOr("schema",-1)!=1)throw new IllegalArgumentException("Unknown interface schema");
             UUID loadedId=UUID.fromString(tag.getStringOr("id",""));String loadedBackend=tag.getStringOr("backend","");
             if(!loadedBackend.isEmpty()&&!List.of("ae2","rs").contains(loadedBackend))throw new IllegalArgumentException("Unknown backend");
-            var read=OrderLedgerCodec.read(tag.getStringOr("ledger",""));if(!read.readable())throw new IllegalArgumentException("Unknown queue");
+            var ledgerTag = tag.get("ledger");
+            var read = ledgerTag instanceof net.minecraft.nbt.ByteArrayTag byteTag
+                    ? OrderLedgerCodec.readBytes(byteTag.getAsByteArray())
+                    : OrderLedgerCodec.read(tag.getStringOr("ledger",""));
+            if(!read.readable())throw new IllegalArgumentException("Unknown queue");
             ledger=read.ledger().orElseThrow();id=loadedId;backend=loadedBackend;adapterData=tag.getCompound("adapters").orElse(new CompoundTag()).copy();lockedData=null;
             // Leases are runtime-only. Every unfinished batch restarts unpaid against freshly validated workers.
             for(var order:ledger.snapshot().orders())if(order.workerId()!=null)ledger.release(order.id(),order.workerId());

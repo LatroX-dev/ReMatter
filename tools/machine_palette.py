@@ -16,6 +16,9 @@ FAMILY = {
     "sinter_furnace": "ember",
     "matter_drive": "mint",
     "matter_terminal": "mint",
+    "matter_monitor": "mint",
+    "pressurized_tank": "mint",
+    "pipe_valve": "mint",
     "cell_transfer_station": "mint",
     "atmospheric_collector": "mint",
     "deep_extractor": "mint",
@@ -27,6 +30,10 @@ FAMILY = {
     "reinforced_energy_cube": "ember",
     "resonant_energy_cube": "ember",
     "primal_energy_cube": "ember",
+    "thermal_gradient_generator": "ember",
+    "photovoltaic_generator": "amber",
+    "wind_generator": "mint",
+    "resonance_generator": "violet",
 }
 
 RGB = {

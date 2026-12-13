@@ -206,22 +206,20 @@ public final class MatterCableRelayBlockEntity extends BlockEntity implements Me
         matterBudgetSpent = Math.min(matterLimit, matterBudgetSpent + units);
     }
 
-    /** Evaluates redstone gate safely before first channel use after chunk load; fails closed if neighbor chunks are unloaded. */
+    /** Evaluates redstone gate safely before first channel use and on every redstone-gated check; fails closed if neighbor chunks are unloaded. */
     private void ensureGateEvaluated() {
-        if (gateEvaluated) return;
         if (gateMode == GateMode.ALWAYS_OPEN) {
             gateOpen = true;
             gateEvaluated = true;
             return;
         }
         if (!(level instanceof ServerLevel server) || !server.getServer().isSameThread()) return;
-        for (Direction d : Direction.values()) {
-            BlockPos adj = worldPosition.relative(d);
-            if (server.getChunkSource().getChunkNow(adj.getX() >> 4, adj.getZ() >> 4) == null) {
-                gateOpen = false;
-                return;
-            }
+        if (!RedstoneBoundary.signalAreaLoaded(server, worldPosition)) {
+            gateOpen = false;
+            gateEvaluated = false;
+            return;
         }
+        if (gateEvaluated) return;
         boolean powered = server.hasNeighborSignal(worldPosition);
         redstonePowered = powered;
         gateOpen = gateMode == GateMode.REDSTONE_HIGH ? powered : !powered;
@@ -314,7 +312,7 @@ public final class MatterCableRelayBlockEntity extends BlockEntity implements Me
 
     public boolean canRemove(Player player) { return canAccess(player); }
     public boolean canAccess(Player player) { return MachineAccess.allows(level, owner, securityMode, player); }
-    public boolean stillValid(Player player) { return canAccess(player) && Container.stillValidBlockEntity(this, player); }
+    public boolean stillValid(Player player) { return !player.isSpectator() && canAccess(player) && Container.stillValidBlockEntity(this, player); }
 
     public void placedBy(@Nullable LivingEntity placer) {
         placedBy(placer, net.minecraft.world.item.ItemStack.EMPTY);
@@ -400,17 +398,25 @@ public final class MatterCableRelayBlockEntity extends BlockEntity implements Me
 
     public void refreshNow() {
         if (!(level instanceof ServerLevel server)) return;
-        boolean powered = server.hasNeighborSignal(worldPosition);
-        boolean nextOpen = switch (gateMode) {
-            case ALWAYS_OPEN -> true;
-            case REDSTONE_HIGH -> powered;
-            case REDSTONE_LOW -> !powered;
-        };
+        boolean nextOpen;
+        boolean powered;
+        if (gateMode == GateMode.ALWAYS_OPEN) {
+            powered = false;
+            nextOpen = true;
+        } else if (!RedstoneBoundary.signalAreaLoaded(server, worldPosition)) {
+            powered = false;
+            nextOpen = false;
+            gateEvaluated = false;
+        } else {
+            powered = server.hasNeighborSignal(worldPosition);
+            nextOpen = gateMode == GateMode.REDSTONE_HIGH ? powered : !powered;
+            gateEvaluated = true;
+        }
         boolean nextDirectional = isOneWay();
         redstonePowered = powered;
-        boolean topologyChanged = nextOpen != gateOpen || !gateEvaluated;
+        boolean topologyChanged = nextOpen != gateOpen || (gateMode == GateMode.ALWAYS_OPEN && !gateEvaluated);
         gateOpen = nextOpen;
-        gateEvaluated = true;
+        if (gateMode == GateMode.ALWAYS_OPEN) gateEvaluated = true;
         BlockState state = getBlockState();
         BlockState target = state
                 .setValue(MatterCableRelayBlock.OPEN, nextOpen)

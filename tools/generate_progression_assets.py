@@ -128,7 +128,7 @@ def generate(check=False):
                              'F': 'rematter:machine_frame', 'D': 'rematter:diamond_lattice', 'N': 'rematter:netherite_sheath'}),
         'crystal_generator': ([' E ', 'WFW', 'BCB'], {'E': 'rematter:ember_matrix_crystal', 'W': 'minecraft:copper_block', 'F': 'rematter:machine_frame',
                               'B': 'rematter:structural_bars', 'C': 'rematter:control_circuit'}),
-        'industrial_crystal_generator': (['ENE', 'DFD', 'EGE'], {'E': 'rematter:ember_matrix_crystal', 'N': 'rematter:netherite_sheath',
+        'industrial_crystal_generator': (['EKE', 'DFD', 'EGE'], {'E': 'rematter:ember_matrix_crystal', 'K': 'rematter:energy_core',
                                          'D': 'rematter:diamond_lattice', 'F': 'rematter:machine_frame', 'G': 'rematter:matrix_cluster'})
     }
     for name, (pattern, keys) in recipes.items():
@@ -138,15 +138,15 @@ def generate(check=False):
     # Generous crystal fuel yields: burning consumes the crystal permanently with zero matter recovery,
     # rematter:clay has no environmental producer and any industrial clay process must stay net-negative for base matrix_crystal burn yield, and all nine crystals remain excluded from Material Synthesizer synthesis.
     crystal_fuels = (
-        ('matrix_crystal', 32000),
-        ('ice_matrix_crystal', 48000),
-        ('copper_matrix_crystal', 64000),
-        ('amber_matrix_crystal', 96000),
-        ('ember_matrix_crystal', 128000),
-        ('violet_matrix_crystal', 192000),
-        ('blue_matrix_crystal', 256000),
-        ('leaf_matrix_crystal', 384000),
-        ('mint_matrix_crystal', 640000),
+        ('matrix_crystal', 64000),
+        ('ice_matrix_crystal', 96000),
+        ('copper_matrix_crystal', 128000),
+        ('amber_matrix_crystal', 192000),
+        ('ember_matrix_crystal', 256000),
+        ('violet_matrix_crystal', 384000),
+        ('blue_matrix_crystal', 512000),
+        ('leaf_matrix_crystal', 768000),
+        ('mint_matrix_crystal', 1280000),
     )
     for name, energy in crystal_fuels:
         fuel = {'schema_version': 1, 'item': 'rematter:' + name, 'count': 1, 'energy': energy, 'enabled': True}

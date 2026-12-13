@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "rematter:item/resonant_portable_energy_cell_3_off"
+  }
+}

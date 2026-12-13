@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "id": "rematter:stellaris_moon_regolith_gas",
+  "required_mod": "stellaris",
+  "renewable": true,
+  "outputs": [
+    {
+      "substance": "rematter:hydrogen",
+      "phase": "gas",
+      "amount": 200
+    },
+    {
+      "substance": "rematter:oxygen",
+      "phase": "gas",
+      "amount": 100
+    }
+  ],
+  "energy": 24000,
+  "ticks": 320,
+  "dimensions": [
+    "stellaris:moon"
+  ],
+  "requires_open_air": true
+}

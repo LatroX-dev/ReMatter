@@ -23,6 +23,14 @@
           },
           {
             "items": [
+              "rematter:energy_core"
+            ],
+            "count": {
+              "min": 1
+            }
+          },
+          {
+            "items": [
               "rematter:machine_frame"
             ],
             "count": {
@@ -32,14 +40,6 @@
           {
             "items": [
               "rematter:matrix_cluster"
-            ],
-            "count": {
-              "min": 1
-            }
-          },
-          {
-            "items": [
-              "rematter:netherite_sheath"
             ],
             "count": {
               "min": 1

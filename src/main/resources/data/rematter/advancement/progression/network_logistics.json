@@ -1,0 +1,27 @@
+{
+  "display": {
+    "title": {
+      "translate": "advancement.rematter.network_logistics.title"
+    },
+    "description": {
+      "translate": "advancement.rematter.network_logistics.description"
+    },
+    "icon": {
+      "id": "rematter:matter_monitor"
+    },
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ],
+  "parent": "rematter:progression/hands_off"
+}

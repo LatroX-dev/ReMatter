@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "required_mod": "oritech",
+  "required_fluid": "oritech:still_biofuel",
+  "fluid": "oritech:still_biofuel",
+  "amount": 1000,
+  "matter": [
+    {
+      "substance": "rematter:ethanol",
+      "phase": "liquid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 6000,
+  "synthesis_energy": 12000,
+  "ticks": 200
+}

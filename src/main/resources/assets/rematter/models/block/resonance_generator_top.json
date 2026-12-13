@@ -1,0 +1,275 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "rematter:block/resonance_generator_cage",
+    "cage": "rematter:block/resonance_generator_cage",
+    "top": "rematter:block/resonance_generator_top",
+    "glass": "rematter:block/resonance_generator_glass"
+  },
+  "elements": [
+    {
+      "name": "collar",
+      "from": [
+        4,
+        0,
+        4
+      ],
+      "to": [
+        12,
+        1,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cage"
+        },
+        "south": {
+          "texture": "#cage"
+        },
+        "east": {
+          "texture": "#cage"
+        },
+        "west": {
+          "texture": "#cage"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "down": {
+          "texture": "#top",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "name": "strut_nw",
+      "from": [
+        1,
+        0,
+        1
+      ],
+      "to": [
+        2.5,
+        13.5,
+        2.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cage"
+        },
+        "south": {
+          "texture": "#cage"
+        },
+        "east": {
+          "texture": "#cage"
+        },
+        "west": {
+          "texture": "#cage"
+        },
+        "down": {
+          "texture": "#cage",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "name": "strut_ne",
+      "from": [
+        13.5,
+        0,
+        1
+      ],
+      "to": [
+        15,
+        13.5,
+        2.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cage"
+        },
+        "south": {
+          "texture": "#cage"
+        },
+        "east": {
+          "texture": "#cage"
+        },
+        "west": {
+          "texture": "#cage"
+        },
+        "down": {
+          "texture": "#cage",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "name": "strut_sw",
+      "from": [
+        1,
+        0,
+        13.5
+      ],
+      "to": [
+        2.5,
+        13.5,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cage"
+        },
+        "south": {
+          "texture": "#cage"
+        },
+        "east": {
+          "texture": "#cage"
+        },
+        "west": {
+          "texture": "#cage"
+        },
+        "down": {
+          "texture": "#cage",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "name": "strut_se",
+      "from": [
+        13.5,
+        0,
+        13.5
+      ],
+      "to": [
+        15,
+        13.5,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cage"
+        },
+        "south": {
+          "texture": "#cage"
+        },
+        "east": {
+          "texture": "#cage"
+        },
+        "west": {
+          "texture": "#cage"
+        },
+        "down": {
+          "texture": "#cage",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "name": "crown",
+      "from": [
+        1,
+        13.5,
+        1
+      ],
+      "to": [
+        15,
+        16,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cage"
+        },
+        "south": {
+          "texture": "#cage"
+        },
+        "east": {
+          "texture": "#cage"
+        },
+        "west": {
+          "texture": "#cage"
+        },
+        "up": {
+          "texture": "#top",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#top"
+        }
+      }
+    },
+    {
+      "name": "glass_north",
+      "from": [
+        2.5,
+        0,
+        1.5
+      ],
+      "to": [
+        13.5,
+        13.5,
+        2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#glass"
+        }
+      }
+    },
+    {
+      "name": "glass_south",
+      "from": [
+        2.5,
+        0,
+        14
+      ],
+      "to": [
+        13.5,
+        13.5,
+        14.5
+      ],
+      "faces": {
+        "south": {
+          "texture": "#glass"
+        }
+      }
+    },
+    {
+      "name": "glass_west",
+      "from": [
+        1.5,
+        0,
+        2.5
+      ],
+      "to": [
+        2,
+        13.5,
+        13.5
+      ],
+      "faces": {
+        "west": {
+          "texture": "#glass"
+        }
+      }
+    },
+    {
+      "name": "glass_east",
+      "from": [
+        14,
+        0,
+        2.5
+      ],
+      "to": [
+        14.5,
+        13.5,
+        13.5
+      ],
+      "faces": {
+        "east": {
+          "texture": "#glass"
+        }
+      }
+    }
+  ]
+}

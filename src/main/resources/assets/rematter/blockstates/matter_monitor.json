@@ -1,0 +1,1329 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "up": "false",
+        "down": "false",
+        "left": "false",
+        "right": "false",
+        "active": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_idle_parts"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "up": "false",
+        "down": "false",
+        "left": "false",
+        "right": "false",
+        "active": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_active_parts"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "up": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_screen_wall"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_screen_wall"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "up": "false",
+        "down": "false",
+        "left": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_screen_wall"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "up": "false",
+        "down": "false",
+        "left": "false",
+        "right": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_screen_wall"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "up": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_top_closed"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "up": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_top_open"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_bottom_closed"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_bottom_open"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_left_closed"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_left_open"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "right": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_right_closed"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "right": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_right_open"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "up": "false",
+        "left": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_tl_cc"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "up": "false",
+        "left": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_tl_co"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "up": "true",
+        "left": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_tl_oc"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "up": "true",
+        "left": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_tl_oo"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "up": "false",
+        "right": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_tr_cc"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "up": "false",
+        "right": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_tr_co"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "up": "true",
+        "right": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_tr_oc"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "up": "true",
+        "right": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_tr_oo"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "down": "false",
+        "left": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_bl_cc"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "down": "false",
+        "left": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_bl_co"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "down": "true",
+        "left": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_bl_oc"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "down": "true",
+        "left": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_bl_oo"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "down": "false",
+        "right": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_br_cc"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "down": "false",
+        "right": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_br_co"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "down": "true",
+        "right": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_br_oc"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "down": "true",
+        "right": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_br_oo"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "up": "false",
+        "down": "false",
+        "left": "false",
+        "right": "false",
+        "active": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_idle_parts",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "up": "false",
+        "down": "false",
+        "left": "false",
+        "right": "false",
+        "active": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_active_parts",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "up": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_screen_wall",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_screen_wall",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "up": "false",
+        "down": "false",
+        "left": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_screen_wall",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "up": "false",
+        "down": "false",
+        "left": "false",
+        "right": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_screen_wall",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "up": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_top_closed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "up": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_top_open",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_bottom_closed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_bottom_open",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_left_closed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_left_open",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "right": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_right_closed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "right": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_right_open",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "up": "false",
+        "left": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_tl_cc",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "up": "false",
+        "left": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_tl_co",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "up": "true",
+        "left": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_tl_oc",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "up": "true",
+        "left": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_tl_oo",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "up": "false",
+        "right": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_tr_cc",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "up": "false",
+        "right": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_tr_co",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "up": "true",
+        "right": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_tr_oc",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "up": "true",
+        "right": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_tr_oo",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "down": "false",
+        "left": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_bl_cc",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "down": "false",
+        "left": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_bl_co",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "down": "true",
+        "left": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_bl_oc",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "down": "true",
+        "left": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_bl_oo",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "down": "false",
+        "right": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_br_cc",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "down": "false",
+        "right": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_br_co",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "down": "true",
+        "right": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_br_oc",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "down": "true",
+        "right": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_br_oo",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "up": "false",
+        "down": "false",
+        "left": "false",
+        "right": "false",
+        "active": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_idle_parts",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "up": "false",
+        "down": "false",
+        "left": "false",
+        "right": "false",
+        "active": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_active_parts",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "up": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_screen_wall",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_screen_wall",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "up": "false",
+        "down": "false",
+        "left": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_screen_wall",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "up": "false",
+        "down": "false",
+        "left": "false",
+        "right": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_screen_wall",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "up": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_top_closed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "up": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_top_open",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_bottom_closed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_bottom_open",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_left_closed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_left_open",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "right": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_right_closed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "right": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_right_open",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "up": "false",
+        "left": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_tl_cc",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "up": "false",
+        "left": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_tl_co",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "up": "true",
+        "left": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_tl_oc",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "up": "true",
+        "left": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_tl_oo",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "up": "false",
+        "right": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_tr_cc",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "up": "false",
+        "right": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_tr_co",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "up": "true",
+        "right": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_tr_oc",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "up": "true",
+        "right": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_tr_oo",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "down": "false",
+        "left": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_bl_cc",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "down": "false",
+        "left": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_bl_co",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "down": "true",
+        "left": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_bl_oc",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "down": "true",
+        "left": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_bl_oo",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "down": "false",
+        "right": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_br_cc",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "down": "false",
+        "right": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_br_co",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "down": "true",
+        "right": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_br_oc",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "down": "true",
+        "right": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_br_oo",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "up": "false",
+        "down": "false",
+        "left": "false",
+        "right": "false",
+        "active": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_idle_parts",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "up": "false",
+        "down": "false",
+        "left": "false",
+        "right": "false",
+        "active": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_active_parts",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "up": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_screen_wall",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_screen_wall",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "up": "false",
+        "down": "false",
+        "left": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_screen_wall",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "up": "false",
+        "down": "false",
+        "left": "false",
+        "right": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_screen_wall",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "up": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_top_closed",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "up": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_top_open",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "down": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_bottom_closed",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "down": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_bottom_open",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_left_closed",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_left_open",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "right": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_right_closed",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "right": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_right_open",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "up": "false",
+        "left": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_tl_cc",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "up": "false",
+        "left": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_tl_co",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "up": "true",
+        "left": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_tl_oc",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "up": "true",
+        "left": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_tl_oo",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "up": "false",
+        "right": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_tr_cc",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "up": "false",
+        "right": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_tr_co",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "up": "true",
+        "right": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_tr_oc",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "up": "true",
+        "right": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_tr_oo",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "down": "false",
+        "left": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_bl_cc",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "down": "false",
+        "left": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_bl_co",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "down": "true",
+        "left": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_bl_oc",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "down": "true",
+        "left": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_bl_oo",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "down": "false",
+        "right": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_br_cc",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "down": "false",
+        "right": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_br_co",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "down": "true",
+        "right": "false"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_br_oc",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "down": "true",
+        "right": "true"
+      },
+      "apply": {
+        "model": "rematter:block/matter_monitor_corner_br_oo",
+        "y": 270
+      }
+    }
+  ]
+}

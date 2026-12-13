@@ -1104,8 +1104,10 @@ public final class OptimizationAndIndustrialGameTests {
     }
 
     private static void primalFuelDriveChanges(GameTestHelper h) {
-        long perTick = EnergyReactorRecipes.effectiveFuelCost(EnergyReactorRecipes.PRIMAL_UR_PER_CORE_PER_TICK, 2, EnergyReactorRecipes.CoolantTier.NONE);
-        long startingFuel = perTick * 3;
+        long tick1Cost = EnergyReactorRecipes.effectiveFuelCost(EnergyReactorRecipes.PRIMAL_UR_PER_CORE_PER_TICK, 2, 0, EnergyReactorRecipes.CoolantTier.NONE);
+        long tick2Cost = EnergyReactorRecipes.effectiveFuelCost(EnergyReactorRecipes.PRIMAL_UR_PER_CORE_PER_TICK, 2, EnergyReactorRecipes.FLUX_RAMP_PER_TICK, EnergyReactorRecipes.CoolantTier.NONE);
+        long tick3Cost = EnergyReactorRecipes.effectiveFuelCost(EnergyReactorRecipes.PRIMAL_UR_PER_CORE_PER_TICK, 2, EnergyReactorRecipes.FLUX_RAMP_PER_TICK * 2, EnergyReactorRecipes.CoolantTier.NONE);
+        long startingFuel = EnergyReactorRecipes.effectiveFuelCost(EnergyReactorRecipes.PRIMAL_UR_PER_CORE_PER_TICK, 2, EnergyReactorRecipes.CoolantTier.NONE) * 3;
         var owner = h.makeMockPlayer(GameType.SURVIVAL);
         var level = h.getLevel();
         // Two adjacent Drives and the reactor occupy three distinct chunks.
@@ -1148,7 +1150,7 @@ public final class OptimizationAndIndustrialGameTests {
             sourceChunk.tryMarkSaved();
             otherChunk.tryMarkSaved();
             controller.serverTick();
-            h.assertTrue(PrimalCells.view(controller.getItem(MachineCellAccess.PRIMAL_SLOT)).amount() == startingFuel - perTick
+            h.assertTrue(PrimalCells.view(controller.getItem(MachineCellAccess.PRIMAL_SLOT)).amount() == startingFuel - tick1Cost
                     && net.primalAmount() == startingFuel, "An uncooled reactor must use local fuel first");
             h.assertTrue(!sourceChunk.isUnsaved() && !otherChunk.isUnsaved(), "A locally fueled tick dirtied a Drive chunk");
 
@@ -1160,7 +1162,7 @@ public final class OptimizationAndIndustrialGameTests {
                     "Rolling back Primal must restore fuel and leave both chunks clean");
             controller.removeItem(MachineCellAccess.PRIMAL_SLOT, 1);
             controller.serverTick();
-            h.assertTrue(net.primalAmount() == startingFuel - perTick && sourceChunk.isUnsaved() && !otherChunk.isUnsaved(),
+            h.assertTrue(net.primalAmount() == startingFuel - tick2Cost && sourceChunk.isUnsaved() && !otherChunk.isUnsaved(),
                     "A network-fueled tick must dirty exactly the chunk supplying Primal");
             sourceChunk.tryMarkSaved();
             net = controller.matterNetwork(true);
@@ -1174,11 +1176,11 @@ public final class OptimizationAndIndustrialGameTests {
             var primalOnly = controller.matterNetwork(true);
             long stockBefore = primalOnly.primalAmount();
             long energyBefore = controller.reactorEnergy();
-            h.assertTrue(!primalOnly.ready() && stockBefore >= perTick, "An available Primal Cell is the only mounted storage");
+            h.assertTrue(!primalOnly.ready() && stockBefore >= tick3Cost, "An available Primal Cell is the only mounted storage");
             h.assertTrue(controller.extensions().view().get("primalTotal").getAsLong() == stockBefore,
                     "The reactor menu must report its usable network Primal balance");
             controller.serverTick();
-            h.assertTrue(primalOnly.primalAmount() == stockBefore - perTick && controller.reactorEnergy() > energyBefore,
+            h.assertTrue(primalOnly.primalAmount() == stockBefore - tick3Cost && controller.reactorEnergy() > energyBefore,
                     "Uncooled network Primal fuel must work without any ordinary Matter Cell");
         } finally {
             for (var pos : BlockPos.betweenClosed(origin.offset(-1, 0, 0), origin.offset(4, 4, 4))) level.removeBlock(pos, false);

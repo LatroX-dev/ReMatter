@@ -1,0 +1,21 @@
+{
+  "type": "rematter:canister_shaped",
+  "category": "equipment",
+  "pattern": [
+    " P ",
+    "VCQ",
+    "RSR"
+  ],
+  "key": {
+    "P": "rematter:primal_matrix_core",
+    "V": "rematter:violet_matrix_crystal",
+    "C": "rematter:resonant_pressurized_canister",
+    "Q": "rematter:resonant_circuit",
+    "R": "rematter:particle_resonator",
+    "S": "rematter:pressure_seal"
+  },
+  "result": {
+    "id": "rematter:primal_pressurized_canister",
+    "count": 1
+  }
+}

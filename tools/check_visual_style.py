@@ -86,6 +86,24 @@ EXCEPTIONS = {
         'textures/block/primal_reactor_glass_pane.png': 'the glint of the glass pane is translucent steel',
         'textures/block/energy_matrix_glass_pane.png': 'the glint of the glass pane is translucent steel',
         'textures/block/energy_reactor_glass_pane.png': 'the glint of the glass pane is translucent steel',
+        'textures/block/fluid_pipe.png': 'clear glass fluid conduit body uses translucent steel tint and glint so flowing fluids stay visible inside',
+        'textures/block/fluid_pipe_extract.png': 'clear glass fluid conduit body uses translucent steel tint and glint so flowing fluids stay visible inside',
+        'textures/block/fluid_pipe_hub.png': 'clear glass fluid conduit hub uses translucent steel tint and glint so flowing fluids stay visible inside',
+        'textures/block/fluid_pipe_insert.png': 'clear glass fluid conduit body uses translucent steel tint and glint so flowing fluids stay visible inside',
+        'textures/block/reinforced_fluid_pipe.png': 'clear glass fluid conduit body uses translucent steel tint and glint so flowing fluids stay visible inside',
+        'textures/block/reinforced_fluid_pipe_extract.png': 'clear glass fluid conduit body uses translucent steel tint and glint so flowing fluids stay visible inside',
+        'textures/block/reinforced_fluid_pipe_hub.png': 'clear glass fluid conduit hub uses translucent steel tint and glint so flowing fluids stay visible inside',
+        'textures/block/reinforced_fluid_pipe_insert.png': 'clear glass fluid conduit body uses translucent steel tint and glint so flowing fluids stay visible inside',
+        'textures/block/resonant_fluid_pipe.png': 'clear glass fluid conduit body uses translucent steel tint and glint so flowing fluids stay visible inside',
+        'textures/block/resonant_fluid_pipe_extract.png': 'clear glass fluid conduit body uses translucent steel tint and glint so flowing fluids stay visible inside',
+        'textures/block/resonant_fluid_pipe_hub.png': 'clear glass fluid conduit hub uses translucent steel tint and glint so flowing fluids stay visible inside',
+        'textures/block/resonant_fluid_pipe_insert.png': 'clear glass fluid conduit body uses translucent steel tint and glint so flowing fluids stay visible inside',
+        'textures/block/primal_fluid_pipe.png': 'clear glass fluid conduit body uses translucent steel tint and glint so flowing fluids stay visible inside',
+        'textures/block/primal_fluid_pipe_extract.png': 'clear glass fluid conduit body uses translucent steel tint and glint so flowing fluids stay visible inside',
+        'textures/block/primal_fluid_pipe_hub.png': 'clear glass fluid conduit hub uses translucent steel tint and glint so flowing fluids stay visible inside',
+        'textures/block/primal_fluid_pipe_insert.png': 'clear glass fluid conduit body uses translucent steel tint and glint so flowing fluids stay visible inside',
+        'textures/block/pressurized_tank_glass.png': 'borosilicate containment glass vessel panes use translucent steel tint and diagonal specular glint so live fluids and gases stay clearly visible inside',
+        'textures/block/resonance_generator_glass.png': 'harmonic containment chamber glass panes use translucent steel tint, specular glint and violet edge seal so the spinning core and tether beams stay visible inside',
         'textures/item/matrix_crystal.png':
             'the uncoloured base crystal is clear glass with a soft translucent rim (alpha >= 115); '
             'outer anti-aliased fringe pixels below rim opacity are removed so 3D item edges stay visible',
@@ -118,10 +136,24 @@ EXCEPTIONS = {
         'primal_machine_port': {'*': 'the ring of a port is the legend of its port mode'},
         'energy_matrix_port': {'*': 'the ring of a port is the legend of its port mode'},
         'energy_reactor_port': {'*': 'the ring of a port is the legend of its port mode'},
-        'matter_cable': {'copper': 'the stripe is the copper conductor of the cable: copper ingots are in its recipe'},
         'matter_cable_relay': {'ember': 'the one-way output collar and directional arrowhead share the functional PORT_ENERGY_OUTPUT direction marking with Energy Cubes and Machine Power Ports'},
-        'energy_matrix_cell': {'copper': 'the tier band inherits the copper conductor stripe of its matter_cable ingredient'},
-        'energy_matrix_provider': {'copper': 'the tier band inherits the copper conductor stripe of its matter_cable ingredient'},
+        'pipe_valve': {'ember': 'the one-way output collar and directional arrowhead share the functional PORT_ENERGY_OUTPUT direction marking with Matter Cable Relays and Energy Cubes'},
+        'fluid_pipe': {'ember': 'the active Extract connector collar shares the functional PORT_ENERGY_OUTPUT direction marking'},
+        'reinforced_fluid_pipe': {'ember': 'the active Extract connector collar shares the functional PORT_ENERGY_OUTPUT direction marking'},
+        'resonant_fluid_pipe': {'ember': 'the active Extract connector collar shares the functional PORT_ENERGY_OUTPUT direction marking'},
+        'primal_fluid_pipe': {'ember': 'the active Extract connector collar shares the functional PORT_ENERGY_OUTPUT direction marking'},
+        'gas_pipe': {'ember': 'the active Extract connector collar shares the functional PORT_ENERGY_OUTPUT direction marking'},
+        'reinforced_gas_pipe': {'ember': 'the active Extract connector collar shares the functional PORT_ENERGY_OUTPUT direction marking'},
+        'resonant_gas_pipe': {'ember': 'the active Extract connector collar shares the functional PORT_ENERGY_OUTPUT direction marking'},
+        'primal_gas_pipe': {'ember': 'the active Extract connector collar shares the functional PORT_ENERGY_OUTPUT direction marking'},
+        'wind_generator_part': {
+            'mint': 'automatic upper mast/nacelle segment placed by wind_generator, inheriting its recipe crystals',
+            'ember': 'automatic upper mast/nacelle segment placed by wind_generator, inheriting its recipe crystals',
+        },
+        'resonance_generator_part': {
+            'violet': 'automatic upper harmonic cage segment placed by resonance_generator, inheriting its recipe crystals',
+            'ember': 'automatic upper harmonic cage segment placed by resonance_generator, inheriting its recipe crystals',
+        },
     },
     # Java file -> {literal: reason} for colour literals outside the palette class
     'java_colour': {
@@ -430,6 +462,8 @@ class Palette:
             return None
         for base in self.identity:
             if sum((a - b) ** 2 for a, b in zip(colour, base)) < NEAR_DUPLICATE ** 2:
+                if any(other != base and on_ramp(colour, other) for other in self.chromatic):
+                    return None
                 return 'imitates ' + self.nearest(base)
         if any(on_ramp(colour, base) or on_tone(colour, base) for base in self.chromatic):
             return None

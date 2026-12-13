@@ -23,7 +23,8 @@ class SynthesisOutputsTest {
     void namesOfManufacturedPartsArtifactsAndInternalComponentsAreRejected() {
         for (String name : List.of("example:iron_plate", "example:copper_wire", "example:iron_gear", "example:basic_control_circuit",
                 "example:iron_rod", "example:steel_sheet", "example:copper_coil", "oritech:plastic_sheet", "minecraft:polished_granite",
-                "minecraft:cut_copper", "minecraft:totem_of_undying",
+                "minecraft:cut_copper", "minecraft:totem_of_undying", "minecraft:wind_charge", "minecraft:ender_eye",
+                "rematter:energy_core", "rematter:bore_core",
                 "rematter:speed_upgrade", "rematter:reactor_casing", "rematter:reactor_glass", "rematter:structural_bars",
                 "rematter:virelite_ceramic", "rematter:silith", "rematter:matrix_crystal", "rematter:copper_matrix_crystal", "rematter:matrix_blend",
                 "rematter:matter_cable", "rematter:reinforced_matter_cable")) {

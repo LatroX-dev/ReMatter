@@ -24,8 +24,12 @@ import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.anti_ad.mc.ipn.api.IPNIgnore;
+import org.anti_ad.mc.ipn.api.IPNPlayerSideOnly;
 import org.jspecify.annotations.Nullable;
 
+@IPNIgnore
+@IPNPlayerSideOnly
 public final class MachineMenu extends AbstractContainerMenu {
     public static final int FIRST_PLAYER_SLOT = 16;
     public static final int PLAYER_SLOTS_X = 28;
@@ -46,6 +50,13 @@ public final class MachineMenu extends AbstractContainerMenu {
     public static final int CANCEL_JOB = 21;
     public static final int CYCLE_SECURITY = 22;
     public static final int CYCLE_SECURITY_BACK = 23;
+    public static final int CONSOLIDATE_NETWORK_CELLS = 24;
+    public static final int RESEARCH_MAT_PREV = 25;
+    public static final int RESEARCH_MAT_NEXT = 26;
+    public static final int RESEARCH_SESS_PREV = 27;
+    public static final int RESEARCH_SESS_NEXT = 28;
+    public static final int RESEARCH_MAT_SHOW_KNOWN = 29;
+    public static final int RESEARCH_MAT_SHOW_UNKNOWN = 30;
     /** Six ids step a side forward; the six after them step it backward. */
     public static final int CYCLE_PORT = 40;
     public static final int CYCLE_PORT_BACK = 46;
@@ -67,6 +78,7 @@ public final class MachineMenu extends AbstractContainerMenu {
     private final DataSlot autoEject = DataSlot.standalone();
     private final DataSlot securityMode = DataSlot.standalone();
     private final DataSlot canManageSecurity = DataSlot.standalone();
+    private final DataSlot routeTerminalAvailable = DataSlot.standalone();
     private final DataSlot[] portModes = new DataSlot[MachinePortMode.Side.values().length];
     private boolean wirelessBatteryDepleted;
     private boolean initialViewsSent;
@@ -96,6 +108,24 @@ public final class MachineMenu extends AbstractContainerMenu {
     private int monitorFirstRow;
     private boolean chunkMapRequested;
     private boolean lastAnchorInstalled;
+    private static final long CONSOLIDATE_COOLDOWN_TICKS = 20L;
+    private static final java.util.Map<net.minecraft.server.MinecraftServer, java.util.Map<java.util.UUID, Long>> CONSOLIDATE_COOLDOWNS = new java.util.WeakHashMap<>();
+
+    private static boolean allowNetworkConsolidateNow(ServerPlayer player) {
+        var server = player.level().getServer();
+        if (server == null) return true;
+        long now = player.level().getGameTime();
+        synchronized (CONSOLIDATE_COOLDOWNS) {
+            var map = CONSOLIDATE_COOLDOWNS.computeIfAbsent(server, ignored -> new java.util.HashMap<>());
+            Long last = map.get(player.getUUID());
+            if (last != null && now - last < CONSOLIDATE_COOLDOWN_TICKS && now >= last) {
+                return false;
+            }
+            map.put(player.getUUID(), now);
+            return true;
+        }
+    }
+
     private long lastTerminalAction = Long.MIN_VALUE;
     private long nextSnapshot;
     private long nextStructureHint;
@@ -103,11 +133,22 @@ public final class MachineMenu extends AbstractContainerMenu {
     private com.google.gson.JsonObject extras=new com.google.gson.JsonObject();
     private String sentExtras="";
     private long nextExtras;
+    private int researchMaterialsPage;
+    private int researchSessionsPage;
+    private boolean researchShowKnown;
     public com.google.gson.JsonObject extras(){return extras;}
     public void acceptExtras(dev.latrox.rematter.network.MachineExtraPayload payload){extras=payload.data();}
     public boolean extendedAction(ServerPlayer user,dev.latrox.rematter.network.MachineActionPayload action){
         if(machine==null||user.containerMenu!=this||!stillValid(user)||!machine.canAccess(user)||user.isSpectator())return false;
-        boolean changed=machine.extensions().action(user,action);nextExtras=0;nextStructureHint=0;nextSnapshot=0;broadcastChanges();return changed;
+        boolean changed=machine.extensions().action(user,action);
+        if(changed&&(action.action()==dev.latrox.rematter.network.MachineActionPayload.Action.RESEARCH_RESUME
+                ||action.action()==dev.latrox.rematter.network.MachineActionPayload.Action.DISCOVER
+                ||action.action()==dev.latrox.rematter.network.MachineActionPayload.Action.DERIVE)){
+            // Newly bound/resumed session is sorted to index 0 on page 0.
+            researchSessionsPage=0;
+            sentExtras="";
+        }
+        nextExtras=0;nextStructureHint=0;nextSnapshot=0;broadcastChanges();return changed;
     }
     private dev.latrox.rematter.network.StructureHintPayload structureHint=dev.latrox.rematter.network.StructureHintPayload.EMPTY;
     public dev.latrox.rematter.network.StructureHintPayload structureHint() {return structureHint;}
@@ -157,6 +198,10 @@ public final class MachineMenu extends AbstractContainerMenu {
         acceptSnapshot(initSnapshot);
     }
     public static void writeMachineInit(net.minecraft.network.RegistryFriendlyByteBuf buf, MachineBlockEntity machine, boolean remote, int lockedSlot) {
+        writeMachineInit(buf, machine, remote, lockedSlot, null);
+    }
+    public static void writeMachineInit(net.minecraft.network.RegistryFriendlyByteBuf buf, MachineBlockEntity machine,
+                                        boolean remote, int lockedSlot, @Nullable Player viewer) {
         buf.writeBoolean(false);
         buf.writeBoolean(remote);
         buf.writeVarInt(lockedSlot);
@@ -168,7 +213,7 @@ public final class MachineMenu extends AbstractContainerMenu {
         for (var side : MachinePortMode.Side.values()) {
             buf.writeVarInt(machine.portMode(side).ordinal());
         }
-        MachineSnapshot.CODEC.encode(buf, machine.snapshot(0));
+        MachineSnapshot.CODEC.encode(buf, machine.snapshot(viewer, 0));
         boolean industrial = IndustrialStructure.isIndustrial(machine.kind());
         buf.writeBoolean(industrial);
         if (industrial) {
@@ -176,10 +221,12 @@ public final class MachineMenu extends AbstractContainerMenu {
             buf.writeUtf(machine.extensions().industrialInitView().toString(), dev.latrox.rematter.network.MachineExtraPayload.MAX_CHARS);
         }
     }
-    public static void writeWirelessInit(net.minecraft.network.RegistryFriendlyByteBuf buf, TerminalAnchor.Wireless wireless) {
+    public static void writeWirelessInit(net.minecraft.network.RegistryFriendlyByteBuf buf, TerminalAnchor.Wireless wireless, @Nullable Player viewer) {
         buf.writeBoolean(true);
         buf.writeVarInt(wireless.lockedPlayerSlot());
-        MachineSnapshot.CODEC.encode(buf, MachineSnapshots.buildWirelessTerminal(wireless.matterNetwork(false), 0));
+        var ap = wireless.accessPoint();
+        var mode = ap != null ? ap.securityMode() : SecurityMode.PRIVATE;
+        MachineSnapshot.CODEC.encode(buf, MachineSnapshots.buildWirelessTerminal(wireless.matterNetwork(false), mode, viewer, 0));
     }
     private static MachineSnapshot withContainerId(MachineSnapshot s, int id) {
         return new MachineSnapshot(id, s.kind(), s.status(), s.selected(), s.selectedId(), s.choiceCount(),
@@ -221,10 +268,10 @@ public final class MachineMenu extends AbstractContainerMenu {
             @Override public boolean isActive() { return view == View.MAIN && (diskRole() || inputRole() || kind().isEnergyMatrix() || kind().isEnergyReactor() || hasItem()); }
         });
         addSlot(new Slot(inventory, 1, 135, SLOT_ROW_Y) {
-            @Override public boolean mayPlace(ItemStack stack) { return kind().isEnergyMatrix() && acceptsPlacement(1, stack); }
-            @Override public int getMaxStackSize() { return kind().isEnergyMatrix() ? 1 : super.getMaxStackSize(); }
+            @Override public boolean mayPlace(ItemStack stack) { return kind().hasChargeSlot() && acceptsPlacement(1, stack); }
+            @Override public int getMaxStackSize() { return kind().hasChargeSlot() ? 1 : super.getMaxStackSize(); }
             @Override public boolean mayPickup(Player player) { return machine == null || machine.canAccess(player); }
-            @Override public boolean isActive() { return view == View.MAIN && !diskRole() && (kind().isEnergyMatrix() || PreparationTier.isPreparation(kind()) || kind().synthesis() && !snapshot.preview().outputKind().equals("fluid") || hasItem()) || view == View.CONFIGURATION && diskRole() && hasItem(); }
+            @Override public boolean isActive() { return view == View.MAIN && !diskRole() && (kind().hasChargeSlot() || PreparationTier.isPreparation(kind()) || kind().synthesis() && !snapshot.preview().outputKind().equals("fluid") || hasItem()) || view == View.CONFIGURATION && diskRole() && hasItem(); }
         });
         addSlot(new Slot(inventory, 2, 13, 22) {
             @Override public boolean mayPlace(ItemStack stack) { return acceptsPlacement(2, stack); }
@@ -291,6 +338,8 @@ public final class MachineMenu extends AbstractContainerMenu {
         addDataSlot(securityMode);
         canManageSecurity.set(canManageMenuSecurity(player) ? 1 : 0);
         addDataSlot(canManageSecurity);
+        routeTerminalAvailable.set(hasAccessibleRouteTerminal(player) ? 1 : 0);
+        addDataSlot(routeTerminalAvailable);
         for (var side : MachinePortMode.Side.values()) {
             var mode = DataSlot.standalone();
             if (machine != null) mode.set(machine.portMode(side).ordinal());
@@ -304,9 +353,9 @@ public final class MachineMenu extends AbstractContainerMenu {
             @Override public boolean mayPickup(Player player){return machine==null||machine.canAccess(player);}
             @Override public int getMaxStackSize(){return index==MachineCellAccess.EFFICIENCY_SLOT?4:index==MachineCellAccess.PARALLEL_SLOT?(IndustrialStructure.isIndustrial(kind())&&kind().processes()?3:1):1;}
             @Override public boolean isActive(){
-                if(index==MachineCellAccess.EFFICIENCY_SLOT)return view==View.UPGRADES&&supportsUpgrades()||view==View.CONFIGURATION&&diskRole()&&hasItem();
+                if(index==MachineCellAccess.EFFICIENCY_SLOT)return view==View.UPGRADES&&supportsEfficiencyUpgrades()||view==View.CONFIGURATION&&diskRole()&&hasItem();
                 if(index==MachineCellAccess.PARALLEL_SLOT)return view==View.UPGRADES&&(IndustrialStructure.isIndustrial(kind())&&kind().processes()||kind().synthesis()||kind()==MachineKind.DEEP_EXTRACTOR||kind()==MachineKind.DECOMPOSER)||view==View.CONFIGURATION&&diskRole()&&hasItem();
-                if(index==MachineCellAccess.DISCOVERY_SLOT)return view==View.MAIN&&(kind()==MachineKind.ANALYZER||kind()==MachineKind.TRANSMUTATION_REACTOR||kind()==MachineKind.PRIMAL_REACTOR)||view==View.CONFIGURATION&&diskRole()&&hasItem();
+                if(index==MachineCellAccess.DISCOVERY_SLOT)return view==View.MAIN&&(kind()==MachineKind.ANALYZER||kind()==MachineKind.REACTOR||kind()==MachineKind.INDUSTRIAL_REACTOR||kind()==MachineKind.TRANSMUTATION_REACTOR||kind()==MachineKind.PRIMAL_REACTOR)||view==View.CONFIGURATION&&diskRole()&&hasItem();
                 if(index==MachineCellAccess.MASS_COMPRESSION_SLOT)return view==View.UPGRADES&&(kind()==MachineKind.PRIMAL_REACTOR||kind()==MachineKind.INDUSTRIAL_DECOMPOSER)||view==View.CONFIGURATION&&diskRole()&&hasItem();
                 if(index==MachineCellAccess.ANCHOR_SLOT)return view==View.ANCHOR&&supportsAnchorUpgrade()||view==View.CONFIGURATION&&diskRole()&&hasItem();
                 return view==View.MAIN&&MachineCellAccess.hasPrimalSlot(kind())||view==View.CONFIGURATION&&diskRole()&&hasItem();
@@ -347,7 +396,7 @@ public final class MachineMenu extends AbstractContainerMenu {
     public boolean canManageSecurity() { return canManageSecurity.get() != 0; }
     private boolean acceptsPlacement(int slot, ItemStack stack) {
         if (machine != null) return inventory.canPlaceItem(slot, stack);
-        if (snapshot.containerId() != containerId || snapshot.networkJobs() && slot != 2 && slot != MachineCellAccess.EFFICIENCY_SLOT && slot != MachineCellAccess.PARALLEL_SLOT && slot != MachineCellAccess.MASS_COMPRESSION_SLOT && slot != MachineCellAccess.ANCHOR_SLOT) return false;
+        if (snapshot.containerId() != containerId || snapshot.networkJobs() && !MachineBlockEntity.isNetworkWorkEquipmentSlot(kind(), slot)) return false;
         if (diskRole() && slot == 0) return MachineCellAccess.isMountableBayCell(stack) && stack.getCount() == 1;
         if(slot==MachineCellAccess.EFFICIENCY_SLOT)return MachineInputPolicy.acceptsEfficiency(kind(),stack);
         if(slot==MachineCellAccess.PARALLEL_SLOT)return IndustrialStructure.isIndustrial(kind())&&kind().processes()&&stack.is(ModContent.PARALLEL_UPGRADE.get())
@@ -356,18 +405,20 @@ public final class MachineMenu extends AbstractContainerMenu {
                 || kind()==MachineKind.DECOMPOSER&&stack.is(ModContent.ENRICHMENT_UPGRADE.get());
         if(slot==MachineCellAccess.PRIMAL_SLOT)return MachineCellAccess.hasPrimalSlot(kind())&&stack.getItem() instanceof dev.latrox.rematter.primal.PrimalCellItem;
         if(slot==MachineCellAccess.DISCOVERY_SLOT)return kind()==MachineKind.ANALYZER&&stack.is(dev.latrox.rematter.primal.PrimalContent.DISCOVERY_LENS.get())
+                || (kind()==MachineKind.REACTOR||kind()==MachineKind.INDUSTRIAL_REACTOR)&&MachineBlockEntity.isChemistryCatalyst(stack, dev.latrox.rematter.network.ClientChemistry.current())
                 || kind()==MachineKind.TRANSMUTATION_REACTOR&&(stack.is(ModContent.PARTICLE_RESONATOR.get())||stack.is(dev.latrox.rematter.primal.PrimalContent.PRIMAL_MATRIX_CORE.get()))
                 || kind()==MachineKind.PRIMAL_REACTOR&&PrimalReactorRecipes.isSeed(stack);
         if(slot==MachineCellAccess.MASS_COMPRESSION_SLOT)return kind()==MachineKind.PRIMAL_REACTOR&&stack.is(ModContent.MASS_COMPRESSION_UPGRADE.get())
                 || kind()==MachineKind.INDUSTRIAL_DECOMPOSER&&stack.is(ModContent.ENRICHMENT_UPGRADE.get());
         if(slot==MachineCellAccess.ANCHOR_SLOT)return supportsAnchorUpgrade()&&stack.is(ModContent.ANCHOR_UPGRADE.get());
         if(kind().isEnergyMatrix()){
-            if(slot==0)return dev.latrox.rematter.energy.EnergyCubeBlockEntity.dischargeable(stack);
-            if(slot==1)return dev.latrox.rematter.energy.EnergyCubeBlockEntity.chargeable(stack);
+            if(slot==0)return stack.getCount()==1&&dev.latrox.rematter.energy.EnergyCubeBlockEntity.dischargeable(stack);
+            if(slot==1)return stack.getCount()==1&&dev.latrox.rematter.energy.EnergyCubeBlockEntity.chargeable(stack);
             return false;
         }
+        if(slot==1&&kind().hasChargeSlot())return stack.getCount()==1&&dev.latrox.rematter.energy.EnergyCubeBlockEntity.chargeable(stack);
         if(slot==0&&(kind()==MachineKind.ANALYZER||kind()==MachineKind.PRIMAL_CONVERTER)&&(stack.getItem() instanceof dev.latrox.rematter.primal.PrimalCellItem||dev.latrox.rematter.primal.PrimalCells.sourceUnits(stack)>0))return true;
-        if(slot==0&&(kind().generator()||kind().isEnergyReactor()))return stack.getComponentsPatch().isEmpty()&&extras.has("fuelIds")&&extras.getAsJsonArray("fuelIds").asList().stream().anyMatch(value->value.getAsString().equals(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString()));
+        if(slot==0&&(kind().crystalGenerator()||kind().isEnergyReactor()))return stack.getComponentsPatch().isEmpty()&&extras.has("fuelIds")&&extras.getAsJsonArray("fuelIds").asList().stream().anyMatch(value->value.getAsString().equals(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString()));
         if(slot==0&&kind()==MachineKind.INDUSTRIAL_PREPARATOR&&extras.has("assay")&&extras.get("assay").getAsBoolean())return MachineOperations.profile(dev.latrox.rematter.network.ClientChemistry.current(),stack)!=null&&stack.getComponentsPatch().isEmpty();
         if((slot==3||slot==4)&&extras.has("recoveryMask")&&(extras.get("recoveryMask").getAsInt()&(1<<slot))!=0)return false;
         if (slot == 2) return MachineInputPolicy.acceptsUpgrade(kind(), stack);
@@ -380,7 +431,7 @@ public final class MachineMenu extends AbstractContainerMenu {
         return MachinePortMode.byIndex(portModes[side.ordinal()].get());
     }
     public boolean mixingRole() { return PreparationTier.isPreparation(kind()) && kind() != MachineKind.SINTER_FURNACE; }
-    public boolean inputRole() { return kind().generator() || kind() == MachineKind.PRIMAL_CONVERTER || kind() == MachineKind.ANALYZER || kind().decomposition() || PreparationTier.isPreparation(kind()); }
+    public boolean inputRole() { return kind().crystalGenerator() || kind() == MachineKind.PRIMAL_CONVERTER || kind() == MachineKind.ANALYZER || kind().decomposition() || PreparationTier.isPreparation(kind()); }
     public boolean diskRole() { return kind().isStorage(); }
     public int diskMenuSlot(int bay) {
         if(bay<0 || bay>=diskBayCount())return -1;
@@ -391,8 +442,9 @@ public final class MachineMenu extends AbstractContainerMenu {
         return MachineCellAccess.isCellSlot(kind(),index);
     }
     public boolean supportsUpgrades() { return MachineEnergyPolicy.supportsUpgrades(kind()); }
+    public boolean supportsEfficiencyUpgrades() { return MachineEnergyPolicy.supportsEfficiencyUpgrade(kind()); }
     public boolean supportsAnchorUpgrade() { return MachineInputPolicy.acceptsAnchor(kind()); }
-    public boolean supportsUpgradesTab() { return supportsUpgrades(); }
+    public boolean supportsUpgradesTab() { return supportsUpgrades() || supportsEfficiencyUpgrades(); }
     public boolean supportsAnchorTab() { return supportsAnchorUpgrade(); }
     public View view() { return view; }
     public void setView(View value) {
@@ -427,11 +479,19 @@ public final class MachineMenu extends AbstractContainerMenu {
         }
     }
 
+    private long lastChunkMapSyncTick = Long.MIN_VALUE;
+
     public void sendChunkMap(ServerPlayer sp) {
-        if (machine == null || !(machine.getLevel() instanceof net.minecraft.server.level.ServerLevel server)) return;
+        if (machine == null || sp.isSpectator() || sp.containerMenu != this || !stillValid(sp)
+                || !machine.canAccess(sp) || !(machine.getLevel() instanceof net.minecraft.server.level.ServerLevel server)) return;
+        long now = server.getGameTime();
+        if (lastChunkMapSyncTick != Long.MIN_VALUE && now - lastChunkMapSyncTick < 5L
+                && machine.hasAnchorUpgrade() == lastAnchorInstalled) return;
+        lastChunkMapSyncTick = now;
         chunkMapRequested = true;
         lastAnchorInstalled = machine.hasAnchorUpgrade();
-        var map = ChunkMapSnapshot.capture(server, machine.getBlockPos(), machine.networkOwner(), machine.desiredAnchorChunks(), sp);
+        var map = ChunkMapSnapshot.capture(server, machine.getBlockPos(), machine.networkOwner(),
+                machine.desiredAnchorChunks(), sp, machine.canManageSecurity(sp));
         PacketDistributor.sendToPlayer(sp, new dev.latrox.rematter.network.ChunkMapPayload.Sync(containerId, map));
     }
     public void acceptProgress(MachineProgressPayload value) { progress = value; }
@@ -478,8 +538,15 @@ public final class MachineMenu extends AbstractContainerMenu {
             }
         }
         var pulseOrigin = anchor instanceof TerminalAnchor.Wired wired ? wired.terminal() : null;
+        SecurityMode anchorMode = anchor instanceof TerminalAnchor.Wired wired ? wired.terminal().securityMode()
+                : anchor instanceof TerminalAnchor.Wireless wireless ? wireless.accessPoint().securityMode() : SecurityMode.PUBLIC;
+        dev.latrox.rematter.primal.EntangledLinks.DimPos originKey = anchor instanceof TerminalAnchor.Wired wired && wired.terminal().getLevel() != null
+                ? new dev.latrox.rematter.primal.EntangledLinks.DimPos(wired.terminal().getLevel().dimension(), wired.terminal().getBlockPos())
+                : anchor instanceof TerminalAnchor.Wireless wireless && wireless.accessPoint().getLevel() != null
+                        ? new dev.latrox.rematter.primal.EntangledLinks.DimPos(wireless.accessPoint().getLevel().dimension(), wireless.accessPoint().getBlockPos())
+                        : null;
         int moved = PressurizedCanisterItem.transferInInventory(
-                user.getInventory(), anchor.matterNetwork(true), pulseOrigin, selected, drainToNetwork);
+                user, anchorMode, anchor.matterNetwork(true), pulseOrigin, originKey, selected, drainToNetwork);
         if (moved <= 0) return false;
         ModSounds.play(user.level(), user.blockPosition(), drainToNetwork ? ModSounds.CANISTER_EMPTY : ModSounds.CANISTER_FILL);
         nextSnapshot = 0;
@@ -511,7 +578,7 @@ public final class MachineMenu extends AbstractContainerMenu {
             broadcastChanges();
             return true;
         }
-        if (!device.queueFromTerminal(request.recipeId())) return false;
+        if (!device.queueFromTerminal(request.recipeId(), user)) return false;
         nextSnapshot = 0;
         broadcastChanges();
         return true;
@@ -553,7 +620,10 @@ public final class MachineMenu extends AbstractContainerMenu {
                     TerminalBatchPlanner.Status.FORBIDDEN_TARGET, List.of(), List.of(), List.of(), 0L, 0);
         } else {
             var network = pin ? machine.matterNetwork(false) : anchor.matterNetwork(true);
-            var ctx = TerminalJobCoordinator.buildNetworkContext(serverLevel, owner, user, network);
+            SecurityMode mode = pin ? machine.securityMode()
+                    : (anchor instanceof TerminalAnchor.Wired w ? w.terminal().securityMode()
+                    : ((TerminalAnchor.Wireless) anchor).accessPoint().securityMode());
+            var ctx = TerminalJobCoordinator.buildNetworkContext(serverLevel, owner, user, network, mode);
             result = TerminalBatchPlanner.plan(
                     chemistry, request.targetKind(), request.targetId(), request.phase(), request.batches(), ctx);
             if (result.status() == TerminalBatchPlanner.Status.REQUIRES_RESEARCH) {
@@ -579,7 +649,7 @@ public final class MachineMenu extends AbstractContainerMenu {
                         request.targetKind(), request.targetId(), request.phase(), request.batches(), result);
                 if (jobId > 0) {
                     ModSounds.play(user.level(), user.blockPosition(), ModSounds.TERMINAL_ORDER);
-                    var refreshedCtx = TerminalJobCoordinator.buildNetworkContext(serverLevel, owner, user, anchor.matterNetwork(false));
+                    var refreshedCtx = TerminalJobCoordinator.buildNetworkContext(serverLevel, owner, user, anchor.matterNetwork(false), mode);
                     result = TerminalBatchPlanner.plan(
                             chemistry, request.targetKind(), request.targetId(), request.phase(), request.batches(), refreshedCtx);
                 }
@@ -665,15 +735,67 @@ public final class MachineMenu extends AbstractContainerMenu {
         NetworkReservesSavedData.get(user.level().getServer()).set(owner, key, amount);
         dev.latrox.rematter.network.NetworkReservesPayload.syncToPlayer(user, owner);
     }
+    private @Nullable UUID resolveEditableTerminalOwner(ServerPlayer user) {
+        if (kind() != MachineKind.TERMINAL || user.containerMenu != this || !stillValid(user) || user.isSpectator()) return null;
+        UUID owner = null;
+        if (machine != null) {
+            if (!machine.canAccess(user)) return null;
+            owner = machine.networkOwner();
+        } else if (wirelessRoot && terminal instanceof TerminalAnchor.Wireless wireless) {
+            var net = wireless.matterNetwork(false);
+            if (!net.managementAvailable()) return null;
+            owner = wireless.owner();
+        }
+        if (owner == null || !MachineAccess.canManage(owner, user) || user.level().getServer() == null) return null;
+        return owner;
+    }
+    public void upsertStockRule(ServerPlayer user, NetworkStockRulesSavedData.StandingRule rule) {
+        UUID owner = resolveEditableTerminalOwner(user);
+        if (owner == null) return;
+        NetworkStockRulesSavedData.get(user.level().getServer()).upsertRule(owner, rule);
+        dev.latrox.rematter.network.NetworkStockRulesPayload.syncToPlayer(user, owner);
+    }
+    public void removeStockRule(ServerPlayer user, String ruleId) {
+        UUID owner = resolveEditableTerminalOwner(user);
+        if (owner == null) return;
+        NetworkStockRulesSavedData.get(user.level().getServer()).removeRule(owner, ruleId);
+        dev.latrox.rematter.network.NetworkStockRulesPayload.syncToPlayer(user, owner);
+    }
+    public void saveBatchPreset(ServerPlayer user, NetworkStockRulesSavedData.BatchPreset preset) {
+        UUID owner = resolveEditableTerminalOwner(user);
+        if (owner == null) return;
+        NetworkStockRulesSavedData.get(user.level().getServer()).savePreset(owner, preset);
+        dev.latrox.rematter.network.NetworkStockRulesPayload.syncToPlayer(user, owner);
+    }
+    public void deleteBatchPreset(ServerPlayer user, String presetName) {
+        UUID owner = resolveEditableTerminalOwner(user);
+        if (owner == null) return;
+        NetworkStockRulesSavedData.get(user.level().getServer()).deletePreset(owner, presetName);
+        dev.latrox.rematter.network.NetworkStockRulesPayload.syncToPlayer(user, owner);
+    }
     public boolean selectRecipe(Player player, String id) {
         if (machine == null || player.isSpectator() || player.containerMenu != this || !stillValid(player)
-                || id.length() > MachineSnapshot.MAX_CHOICE_ID_LENGTH || !machine.selectRecipe(id)) return false;
+                || id.length() > MachineSnapshot.MAX_CHOICE_ID_LENGTH || !machine.selectRecipe(id, player)) return false;
         nextSnapshot = 0;
         broadcastChanges();
         return true;
     }
+    public boolean routeTerminalAvailable() { return routeTerminalAvailable.get() != 0; }
+    private boolean hasAccessibleRouteTerminal(Player viewer) {
+        if (terminal != null && TerminalNetwork.isValidAnchor(terminal, viewer)) return true;
+        if (machine == null || !machine.canAccess(viewer)) return false;
+        if (machine.kind() == MachineKind.TERMINAL) return true;
+        var net = machine.matterNetwork(false);
+        if (!net.ready()) return false;
+        for (var member : net.machines()) {
+            if (member.kind() == MachineKind.TERMINAL && member.canAccess(viewer)) return true;
+        }
+        return false;
+    }
+
     @Override public void broadcastChanges() {
         if (!stillValid(player)) return;
+        routeTerminalAvailable.set(hasAccessibleRouteTerminal(player) ? 1 : 0);
         if (machine != null) {
             redstoneMode.set(machine.redstoneMode().ordinal());
             soundVolume.set(machine.soundLevel().level());
@@ -699,7 +821,10 @@ public final class MachineMenu extends AbstractContainerMenu {
         nextSnapshot = tick + 5;
         if (!initialViewsSent && kind() == MachineKind.TERMINAL) {
             UUID reserveOwner = terminalReserveOwner();
-            if (reserveOwner != null) dev.latrox.rematter.network.NetworkReservesPayload.syncToPlayer(serverPlayer, reserveOwner);
+            if (reserveOwner != null && MachineAccess.canManage(reserveOwner, serverPlayer)) {
+                dev.latrox.rematter.network.NetworkReservesPayload.syncToPlayer(serverPlayer, reserveOwner);
+                dev.latrox.rematter.network.NetworkStockRulesPayload.syncToPlayer(serverPlayer, reserveOwner);
+            }
         }
         initialViewsSent = true;
         try {
@@ -718,19 +843,22 @@ public final class MachineMenu extends AbstractContainerMenu {
     private void sendViews(ServerPlayer serverPlayer) {
         MachineSnapshots.Stock nextStock;
         MachineMatterNetwork terminalNetwork = null;
+        SecurityMode terminalAnchorMode = SecurityMode.PUBLIC;
         if (wirelessRoot && terminal instanceof TerminalAnchor.Wireless wireless) {
             terminalNetwork = wireless.matterNetwork(false);
-            var next = MachineSnapshots.buildWirelessTerminal(terminalNetwork, containerId);
+            terminalAnchorMode = wireless.accessPoint().securityMode();
+            var next = MachineSnapshots.buildWirelessTerminal(terminalNetwork, terminalAnchorMode, serverPlayer, containerId);
             if (!snapshot.equals(next)) {
                 snapshot = next;
                 PacketDistributor.sendToPlayer(serverPlayer, next);
             }
-            nextStock = stockView.refresh(terminalNetwork, stockQuery, MachineSnapshot.MAX_ENTRIES);
+            nextStock = stockView.refresh(terminalNetwork, terminalAnchorMode, serverPlayer, stockQuery, MachineSnapshot.MAX_ENTRIES);
         } else if (machine != null) {
             if (machine.kind() == MachineKind.TERMINAL) {
                 terminalNetwork = machine.matterNetwork(false);
+                terminalAnchorMode = machine.securityMode();
             }
-            var next = machine.snapshot(containerId);
+            var next = machine.snapshot(serverPlayer, containerId);
             if (!snapshot.equals(next)) {
                 snapshot = next;
                 PacketDistributor.sendToPlayer(serverPlayer, next);
@@ -745,23 +873,23 @@ public final class MachineMenu extends AbstractContainerMenu {
                 var hint=IndustrialStructure.hintFor(containerId,machine);
                 if (acceptStructureHint(hint)) PacketDistributor.sendToPlayer(serverPlayer, hint);
             }
-            var nextSettings=new dev.latrox.rematter.network.MachineSettingsPayload(containerId,machine.settings(),machine.ventedTotal(),machine.targetStock(),
+            var nextSettings=new dev.latrox.rematter.network.MachineSettingsPayload(containerId,machine.settings(),machine.ventedTotal(),machine.targetStockFor(serverPlayer),
                     machine.parallelRunning(),machine.parallelCapacity(),machine.crystallizationTier(),machine.canRemove(serverPlayer));
             if(!settings.equals(nextSettings)) {settings=nextSettings;PacketDistributor.sendToPlayer(serverPlayer,nextSettings);}
             if(serverPlayer.level().getGameTime()>=nextExtras){
-                nextExtras=serverPlayer.level().getGameTime()+(machine.kind().isEnergyMatrix()||machine.kind().isEnergyReactor()||machine.kind()==MachineKind.PRIMAL_REACTOR?5:10);
-                String json=machine.extensions().view().toString();
+                nextExtras=serverPlayer.level().getGameTime()+(machine.kind().generator()||machine.kind().isEnergyMatrix()||machine.kind().isEnergyReactor()||machine.kind()==MachineKind.PRIMAL_REACTOR?5:10);
+                String json=machine.extensions().view(serverPlayer,researchMaterialsPage,researchSessionsPage,researchShowKnown).toString();
                 if(!json.equals(sentExtras)){sentExtras=json;PacketDistributor.sendToPlayer(serverPlayer,new dev.latrox.rematter.network.MachineExtraPayload(containerId,json));}
             }
             if (chunkMapRequested && machine.hasAnchorUpgrade() != lastAnchorInstalled) {
                 sendChunkMap(serverPlayer);
             }
-            nextStock = stockView.refresh(machine, stockQuery, MachineSnapshot.MAX_ENTRIES);
+            nextStock = stockView.refresh(machine, serverPlayer, stockQuery, MachineSnapshot.MAX_ENTRIES);
         } else {
             return;
         }
         if (terminalNetwork != null && watchedReserve != null) {
-            long amount = terminalNetwork.reserveStock(watchedReserve);
+            long amount = terminalNetwork.reserveStock(watchedReserve, terminalAnchorMode, serverPlayer);
             if (reserveBalance == null || reserveBalance.amount() != amount) {
                 reserveBalance = new NetworkReservesPayload.Balance(containerId, watchedReserve, amount);
                 PacketDistributor.sendToPlayer(serverPlayer, reserveBalance);
@@ -780,20 +908,20 @@ public final class MachineMenu extends AbstractContainerMenu {
         if (terminalNetwork != null) {
             long nowTick = serverPlayer.level().getGameTime();
             if (observingMonitor) {
-                var nextMonitor = TerminalMonitorCollector.collect(terminalNetwork, serverPlayer, rateTracker, nowTick, containerId, monitorFilter, monitorFirstRow);
+                var nextMonitor = TerminalMonitorCollector.collect(terminalNetwork, terminalAnchorMode, serverPlayer, rateTracker, nowTick, containerId, monitorFilter, monitorFirstRow);
                 if (!nextMonitor.equals(sentMonitor)) {
                     sentMonitor = nextMonitor;
                     PacketDistributor.sendToPlayer(serverPlayer, nextMonitor);
                 }
             } else {
-                rateTracker.recordSample(terminalNetwork.ready() ? terminalNetwork.inventory() : null, nowTick);
+                rateTracker.recordSample(terminalNetwork.ready() ? terminalNetwork.telemetryInventory(terminalAnchorMode, serverPlayer) : null, nowTick);
             }
         }
         if (!observingTerminal) return;
         var anchor = activeTerminalAnchor();
         if (anchor == null) return;
         var devices = TerminalNetwork.devices(anchor, player, false);
-        var deviceChanges = deviceRows.update(devices.stream().limit(TerminalDevicesPayload.MAX_DEVICES).map(MachineBlockEntity::terminalDevice).toList());
+        var deviceChanges = deviceRows.update(devices.stream().limit(TerminalDevicesPayload.MAX_DEVICES).map(d -> d.terminalDevice(serverPlayer)).toList());
         if (!devicesSent || !deviceChanges.isEmpty() || devices.size() != terminalDevices.total()) {
             PacketDistributor.sendToPlayer(serverPlayer, new TerminalDevicesPayload(containerId, !devicesSent, devices.size(),
                     deviceChanges.changed(), deviceChanges.removed()));
@@ -844,6 +972,22 @@ public final class MachineMenu extends AbstractContainerMenu {
                 return remote() && terminal != null && player instanceof ServerPlayer serverPlayer
                         && TerminalNetwork.openRoot(terminal, serverPlayer);
             }
+            case CONSOLIDATE_NETWORK_CELLS -> {
+                var anchor = activeTerminalAnchor();
+                if (kind() != MachineKind.TERMINAL || anchor == null || player.isSpectator()) return false;
+                if (player instanceof ServerPlayer serverPlayer && !allowNetworkConsolidateNow(serverPlayer)) {
+                    return true;
+                }
+                var matterNet = anchor.matterNetwork(true);
+                boolean moved = MachineBlockEntity.consolidateNetworkCells(matterNet, player);
+                if (player instanceof ServerPlayer serverPlayer) {
+                    serverPlayer.sendOverlayMessage(net.minecraft.network.chat.Component.translatable(
+                            moved ? "message.rematter.terminal.consolidated" : "message.rematter.terminal.already_consolidated"));
+                }
+                nextSnapshot = 0;
+                broadcastChanges();
+                return true;
+            }
             default -> {}
         }
         if (machine == null) return false;
@@ -856,16 +1000,16 @@ public final class MachineMenu extends AbstractContainerMenu {
             return true;
         }
         switch (id) {
-            case 0 -> machine.select(-1);
-            case 1 -> machine.select(1);
-            case 2 -> machine.toggleRunning();
+            case 0 -> machine.select(-1, player);
+            case 1 -> machine.select(1, player);
+            case 2 -> machine.toggleRunning(player);
             case 3 -> machine.toggleAutomation();
-            case 4 -> machine.requestBatch();
-            case 5 -> machine.toggleRepeat();
+            case 4 -> machine.requestBatch(player);
+            case 5 -> machine.toggleRepeat(player);
             case 6 -> { if (!machine.crank(player, terminal)) return false; }
-            case 8 -> { if (!machine.toggleNetworkJobs()) return false; }
+            case 8 -> { if (!machine.toggleNetworkJobs(player)) return false; }
             case 9 -> { if (!machine.cycleAutomationBackend()) return false; }
-            case CYCLE_REDSTONE -> { if (!machine.cycleRedstoneMode()) return false; }
+            case CYCLE_REDSTONE -> { if (!machine.cycleRedstoneMode(player)) return false; }
             case TOGGLE_SOUND_MUTE -> { if (!machine.cycleSoundLevel(true)) return false; }
             case CYCLE_SOUND_BACK -> { if (!machine.cycleSoundLevel(false)) return false; }
             case TOGGLE_STRUCTURE_PREVIEW -> {
@@ -887,6 +1031,30 @@ public final class MachineMenu extends AbstractContainerMenu {
             }
             case CYCLE_SECURITY_BACK -> {
                 if (!machine.cycleSecurityMode(player, false)) return false;
+            }
+            case RESEARCH_MAT_PREV, RESEARCH_MAT_NEXT -> {
+                if (machine.kind() != MachineKind.ANALYZER) return false;
+                int pages = machine.extensions().researchMaterialsPages(player, researchShowKnown);
+                researchMaterialsPage = Math.floorMod(researchMaterialsPage + (id == RESEARCH_MAT_NEXT ? 1 : -1), pages);
+                nextExtras = 0;
+                sentExtras = "";
+            }
+            case RESEARCH_MAT_SHOW_KNOWN, RESEARCH_MAT_SHOW_UNKNOWN -> {
+                if (machine.kind() != MachineKind.ANALYZER) return false;
+                boolean nextKnown = id == RESEARCH_MAT_SHOW_KNOWN;
+                if (researchShowKnown != nextKnown || researchMaterialsPage != 0) {
+                    researchShowKnown = nextKnown;
+                    researchMaterialsPage = 0;
+                    nextExtras = 0;
+                    sentExtras = "";
+                }
+            }
+            case RESEARCH_SESS_PREV, RESEARCH_SESS_NEXT -> {
+                if (machine.kind() != MachineKind.ANALYZER) return false;
+                int pages = machine.extensions().researchSessionsPages(player);
+                researchSessionsPage = Math.floorMod(researchSessionsPage + (id == RESEARCH_SESS_NEXT ? 1 : -1), pages);
+                nextExtras = 0;
+                sentExtras = "";
             }
             default -> { return false; }
         }
@@ -913,10 +1081,11 @@ public final class MachineMenu extends AbstractContainerMenu {
             if(!slots.get(MachineCellAccess.PRIMAL_SLOT).mayPlace(original)||!moveItemStackTo(original,MachineCellAccess.PRIMAL_SLOT,MachineCellAccess.PRIMAL_SLOT+1,false))return ItemStack.EMPTY;
         } else if(original.is(dev.latrox.rematter.primal.PrimalContent.DISCOVERY_LENS.get())
                 || (kind()==MachineKind.TRANSMUTATION_REACTOR&&(original.is(ModContent.PARTICLE_RESONATOR.get())||original.is(dev.latrox.rematter.primal.PrimalContent.PRIMAL_MATRIX_CORE.get())))
+                || ((kind()==MachineKind.REACTOR||kind()==MachineKind.INDUSTRIAL_REACTOR)&&acceptsPlacement(MachineCellAccess.DISCOVERY_SLOT, original))
                 || (kind()==MachineKind.PRIMAL_REACTOR&&PrimalReactorRecipes.isSeed(original))){
             if(!slots.get(MachineCellAccess.DISCOVERY_SLOT).mayPlace(original)||!moveItemStackTo(original,MachineCellAccess.DISCOVERY_SLOT,MachineCellAccess.DISCOVERY_SLOT+1,false))return ItemStack.EMPTY;
         } else if(kind().isEnergyMatrix()){
-            if(!(slots.get(1).mayPlace(original)&&moveItemStackTo(original,1,2,false))
+            if(unformedIndustrial()||!(slots.get(1).mayPlace(original)&&moveItemStackTo(original,1,2,false))
                     &&!(slots.get(0).mayPlace(original)&&moveItemStackTo(original,0,1,false)))return ItemStack.EMPTY;
         } else if (MachineCellAccess.isMountableBayCell(original)) {
             boolean moved=false;
@@ -929,6 +1098,8 @@ public final class MachineMenu extends AbstractContainerMenu {
             int target = MachineInputPolicy.upgradeSlotFor(kind(), original);
             boolean supported = target == MachineCellAccess.ANCHOR_SLOT ? supportsAnchorTab() : supportsUpgradesTab();
             if (target < 0 || !supported || !slots.get(target).mayPlace(original) || !moveItemStackTo(original, target, target + 1, false)) return ItemStack.EMPTY;
+        } else if (kind().hasChargeSlot() && !unformedIndustrial() && slots.get(1).mayPlace(original)) {
+            if (!moveItemStackTo(original, 1, 2, false)) return ItemStack.EMPTY;
         } else if (PreparationTier.isPreparation(kind())) {
             if (!(slots.get(0).mayPlace(original) && moveItemStackTo(original, 0, 1, false))
                     && !(slots.get(3).mayPlace(original) && moveItemStackTo(original, 3, 4, false))
@@ -944,7 +1115,8 @@ public final class MachineMenu extends AbstractContainerMenu {
         if (wirelessRoot) return terminal != null && TerminalNetwork.isValidAnchor(terminal, player);
         if (machine == null) return true;
         if (terminal != null) return TerminalNetwork.canManage(terminal, machine, player);
-        if (port != null) return machine.canAccess(player) && Container.stillValidBlockEntity(port, player) && port.controller(null) == machine;
+        if (port != null) return machine.canAccess(player) && Container.stillValidBlockEntity(port, player)
+                && port.controller(null) == machine && TerminalNetwork.mayInteractController(machine, player);
         return machine.stillValid(player);
     }
 }

@@ -65,8 +65,10 @@ final class PrimalConverterPanel {
         if(source!=lastSource){
             extras=source;lastSource=source;targets=PrimalConverterView.targets(source);
             selected=text(source,"conversionTarget","");amount=Math.clamp(number(source,"conversionAmount",1_000),250,8_000);
-            pendingOutput=0;
-            for(var entry:array(source,"conversionClaims"))if(entry.isJsonObject())pendingOutput=Math.addExact(pendingOutput,number(entry.getAsJsonObject(),"remaining",0));
+            pendingOutput=number(source,"conversionPendingTotal",0);
+            if(pendingOutput==0){
+                for(var entry:array(source,"conversionClaims"))if(entry.isJsonObject())pendingOutput=Math.addExact(pendingOutput,number(entry.getAsJsonObject(),"remaining",0));
+            }
             if(awaiting){
                 boolean answered=switch(pendingAction){
                     case "SELECT"->selected.equals(requestedTarget)&&amount==requestedAmount;

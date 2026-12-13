@@ -18,6 +18,7 @@ ITEM_NAMES = (
     'silith', 'argil', 'rhedon', 'virel', 'lumin',
     'matrix_blend', 'matrix_crystal', 'matrix_cluster',
     'machine_frame', 'control_circuit', 'optical_circuit',
+    'resonant_circuit', 'pressure_seal', 'display_panel',
     'speed_upgrade', 'efficiency_upgrade', 'automation_pattern',
     'cell_rack',
     'recovered_matter', 'guide',

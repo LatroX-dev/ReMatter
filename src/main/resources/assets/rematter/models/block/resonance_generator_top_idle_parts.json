@@ -1,0 +1,42 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "rematter:block/resonance_generator_crown_idle",
+    "crown": "rematter:block/resonance_generator_crown_idle"
+  },
+  "elements": [
+    {
+      "name": "emitter_pad",
+      "from": [
+        4,
+        13,
+        4
+      ],
+      "to": [
+        12,
+        13.5,
+        12
+      ],
+      "neoforge_data": {
+        "ambient_occlusion": false
+      },
+      "faces": {
+        "north": {
+          "texture": "#crown"
+        },
+        "south": {
+          "texture": "#crown"
+        },
+        "east": {
+          "texture": "#crown"
+        },
+        "west": {
+          "texture": "#crown"
+        },
+        "down": {
+          "texture": "#crown"
+        }
+      }
+    }
+  ]
+}

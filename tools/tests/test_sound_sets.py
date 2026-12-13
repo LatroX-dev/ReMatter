@@ -32,6 +32,8 @@ class SoundSetTests(unittest.TestCase):
         self.assertIn("workshop-v12", self.sets)
         self.assertIn("workshop-v13", self.sets)
         self.assertIn("workshop-v14", self.sets)
+        self.assertIn("workshop-v15", self.sets)
+        self.assertIn("workshop-v16", self.sets)
         for set_id, data in self.sets.items():
             on_disk = {p.relative_to(gsa.SETS / set_id / "clips").with_suffix("").as_posix()
                        for p in (gsa.SETS / set_id / "clips").rglob("*.ogg")}
@@ -94,8 +96,8 @@ class SoundSetTests(unittest.TestCase):
         self.assertEqual(chosen["wrench_rotate"][1], self.sets["studio-v10"]["events"]["wrench_configure"])
         self.assertEqual(chosen["canister_empty"][1], self.sets["studio-v10"]["events"]["cell_insert"])
         # and the two that had none at all keep the newest one, so nothing is silent or vanilla
-        self.assertEqual(chosen["structure_formed"][0], "workshop-v14")
-        self.assertEqual(chosen["synthesizer_complete"][0], "workshop-v14")
+        self.assertEqual(chosen["structure_formed"][0], "workshop-v16")
+        self.assertEqual(chosen["synthesizer_complete"][0], "workshop-v16")
 
     def test_one_machine_or_one_interaction_can_come_from_another_set(self):
         chosen, machines = gsa.resolve("workshop-v11", {"generator": "studio-v10"}, {"wrench_configure": "studio-v10"}, self.sets)
@@ -121,9 +123,35 @@ class SoundSetTests(unittest.TestCase):
             self.assertEqual(digest, info["sha256"], name)
 
     def test_loops_of_the_new_set_are_seamless_audible_and_free_of_whistles(self):
-        for set_id in ("workshop-v11", "workshop-v12", "workshop-v13", "workshop-v14"):
+        for set_id in ("workshop-v11", "workshop-v12", "workshop-v13", "workshop-v14", "workshop-v15", "workshop-v16"):
             for clip, info in self.sets[set_id]["clips"].items():
                 self.assertEqual(gsa.check_limits(set_id, clip, info), [], f"{set_id}/{clip}")
+
+    def test_wind_generator_resolves_to_wind_turbine_not_atmospheric(self):
+        # Historical workshop-v15 manifest must stay untouched (Rule A8).
+        v15_manifest_sha = hashlib.sha256((gsa.SETS / "workshop-v15" / "set.json").read_bytes()).hexdigest()
+        self.assertEqual(v15_manifest_sha, "807806d2fd359423df7c4e61837c9f1b10a310c5bfe7a7b3a6791260ccd32d2b")
+        for set_id in ("workshop-v15", "workshop-v16"):
+            chosen, machines = gsa.resolve(set_id, {}, {}, self.sets)
+            profile = machines["wind_generator"]
+            self.assertEqual(profile["role"], "wind_turbine", set_id)
+            self.assertEqual(profile["loop"]["event"], "rematter:wind_turbine_work", set_id)
+            self.assertEqual([c["event"] for c in profile["cues"]], ["rematter:wind_turbine_cycle"], set_id)
+            self.assertEqual(profile["accent"]["event"], "rematter:wind_turbine_accent", set_id)
+            self.assertIn("wind_turbine_work", chosen)
+        _, v16_machines = gsa.resolve("workshop-v16", {}, {}, self.sets)
+        self.assertAlmostEqual(v16_machines["wind_generator"]["loop"]["gain"], 0.45, places=4)
+        self.assertAlmostEqual(v16_machines["wind_generator"]["cues"][0]["gain"], 0.40, places=4)
+        self.assertAlmostEqual(v16_machines["wind_generator"]["accent"]["gain"], 0.34, places=4)
+        for ev in ("wind_turbine_work", "wind_turbine_cycle", "wind_turbine_accent"):
+            for s in self.sets["workshop-v16"]["events"][ev]["sounds"]:
+                self.assertEqual(s["attenuation_distance"], 12)
+        # Sets defining wind_turbine_work must never silently fall back to atmospheric_collector if profile is removed.
+        broken = json.loads(json.dumps(self.sets))
+        broken["workshop-v16"]["machine_audio"].pop("wind_generator", None)
+        broken["workshop-v16"]["machine_audio"].pop("wind_turbine", None)
+        with self.assertRaises(ValueError):
+            gsa.resolve("workshop-v16", {}, {}, broken)
 
 
 if __name__ == "__main__":

@@ -149,84 +149,339 @@
     "png": "32b775b3193f43ecefc1c49b965816fa795deb72139265d3b62fd9471ca13535",
     "alpha": "cutout"
   },
+  "research_disk": {
+    "svg": "dc29003fa6924be4b2838dcb38cc406722b2ef8a51e426e13dd15856d2ea1d23",
+    "png": "fbe5e819f99bbf1a7a3d4960cbca86ec7267d1cc4b39ebe36110a242012cff99",
+    "alpha": "cutout"
+  },
+  "platinum_catalyst": {
+    "svg": "5e06791faacc4d58883729acb9aaaebb8140afb08562c07879cda2a01fb4c072",
+    "png": "5c865d379c9969c1832fe3666deb67432d52af08a8bdbdbfadaa1f7346644d0e",
+    "alpha": "cutout"
+  },
+  "nickel_catalyst": {
+    "svg": "83f7077ddab1ec7a030e9179945cd3c9471626d10f263581e6c058948836412e",
+    "png": "76949f3c6562a64b60b05c5b7a4b2f34b0bdea697bd3abf960fde238bb7ee340",
+    "alpha": "cutout"
+  },
   "portable_energy_cell": {
-    "svg": "a5e130bc19190b756c2aac223f073a86a9ea9cda76879f7e4308904b8c3c090f",
-    "png": "9526eff9f0296de42cb1365d61ce6b420d80f7d9b461342babe12d091a564417",
+    "svg": "67e17a0147743822d3984c0e95a5e67119aa8199dfde052924af1b09c6bd1256",
+    "png": "388437a7da517eefec668099ca42765fb406782e40e16184fac25bad222b9aa3",
     "alpha": "cutout"
   },
   "portable_energy_cell_0_on": {
-    "svg": "4aed53caa06a905b3c728331ab504ef288527d0ab2cb810eb242d2626afd87c5",
-    "png": "5c06acabbbcc50972a9c828a12c4bd35a9a1c5d268ce381e5870010e7249e061",
+    "svg": "a47fcc185e1bea3956b67a120a1f598a37bc42e1202f0ab4d18a99f6a60c3137",
+    "png": "c375a233e2db30779e781f18aa55ace64ecf6e3a2e452b8d55968a9ede0c0fa3",
     "alpha": "cutout"
   },
   "portable_energy_cell_1_off": {
-    "svg": "af93a850bccc9533b0a5071a41884acbf715c80bcde5daea9645f794ba62743d",
-    "png": "c18dca6a86ca1f3b876b61974411d27cf2e00ce1d55ea69e05e098c0058871bc",
+    "svg": "f99740a1ffe8ac1e1169daa8ea4846493e2f129b3e778c0fc7a41b883e72b386",
+    "png": "1a3919d00f8fddd0edd32aef204c7e7020eb27f2e7779ea9e70b408e744c1656",
     "alpha": "cutout"
   },
   "portable_energy_cell_1_on": {
-    "svg": "722e503b8b154063d7e1b108c6358cd9f32db59307d4c1f7ef0504ed9cc9fb85",
-    "png": "6959a4470c2830de73eeae0e71ea83f1ddbee55ce0ac93c2f83be1a423cb0266",
+    "svg": "8d4669bbf0a6144ea324d39a874124766740c8e1d29a463a00b258880a1a032f",
+    "png": "b04059bd8f2491eb012a42ea482c39fcb07af9618a94da69533a8794c5a4821d",
     "alpha": "cutout"
   },
   "portable_energy_cell_2_off": {
-    "svg": "d5f45f08dd229577729570b99c780279ff03f7c0a0c13b5270fb4e522df4c1f9",
-    "png": "76faa336eb927d2481b911cc382ec75aad907ebde5f45826a1e64e2cc93925c2",
+    "svg": "c88332a88af5cd8579ae8b2d0c501d387e0af91b9a4d74e3e76266a82da1cfaa",
+    "png": "47f26fd362280e67b83c485e6771af853381ce631fcf676b352329349db7a51f",
     "alpha": "cutout"
   },
   "portable_energy_cell_2_on": {
-    "svg": "b27033401936d1abc8badf2b60a71203a4c7f01c4c894546aea08489630154a5",
-    "png": "73d97c23e610e4ed547db3ee33273650ffba54f9744b62febacc028719c81877",
+    "svg": "b65f10f78c6ab52a12ad1ac734b0ac031a4c68779c26065c71b0c22cf4e0b5c9",
+    "png": "d9f615b585186be6604f9a7b2572b19f165c04f824f6654c9bf3f0bd5b6496a4",
     "alpha": "cutout"
   },
   "portable_energy_cell_3_off": {
-    "svg": "13d8e28754544d5a0389ee168681f763bac62418d53d1808bec046defbd8282a",
-    "png": "1dda878b145239728dfbe547c427f5fed6a917ab0308c6042d773c9c7ce8568f",
+    "svg": "51aac0dbf73d57edaf8c78aa6a9bc08482a6f51e025b4b81ca3cebc8a26efe41",
+    "png": "dec1f84e026372963e9a0ffb9a3fe8f66b45255dfe7055048186f3cfb12a478c",
     "alpha": "cutout"
   },
   "portable_energy_cell_3_on": {
-    "svg": "599ca41e7333d65c84f8a5fa0bcde49c226e9f90e4e87b4252c4efc4684c5ecd",
-    "png": "d17ab0b3bdf12f157dd3217e2b75c1506f731e7f521c0b6ca53caba0527447be",
+    "svg": "cc576c0970b5e006b6dfa7d2b474ce5dc057068e3ed8673b9b673449960f5aa4",
+    "png": "36dbe7b13c70cbb96843dc064afba6a04622a241a57cb173d2df023091454d0a",
     "alpha": "cutout"
   },
   "portable_energy_cell_4_off": {
-    "svg": "7cd84b99ba3150a368e6c2d06b1f92d3c28d968152568b897357406469d7a725",
-    "png": "4919ef14b20d747ceb51e4e12268716b107dae82f0e9b2f9a43a5a214aa37a67",
+    "svg": "23276e2e430eda3602aad0dba1af6210c0cdd2fd71a8a29f2d3b8747183d4188",
+    "png": "1b0b428fc392c61f711a5a8c361c99b047a51691209482c5fce0821445166642",
     "alpha": "cutout"
   },
   "portable_energy_cell_4_on": {
-    "svg": "b9cb0b15bea5b207a6a2b805887ea008202b5be13373c475a48959219cea07d6",
-    "png": "44213a1b23d4b09dfaeb66c41bb57d46784dd78242019b9d4ccb85168bf03578",
+    "svg": "eba0356a43adfd4c91b3a1b0312ddcda31f87b7c9fd45f2b94641e8f7ee9bcba",
+    "png": "1834decab08d136a2b0e72c9a4dc31b09bd55a6f240d3079c97b2b950ccc1ef8",
+    "alpha": "cutout"
+  },
+  "reinforced_portable_energy_cell": {
+    "svg": "db612be188430d65e6eaec62ed936a96c1cd09724a1bddf5793309a1fa117be8",
+    "png": "521a0b5d50e003eb264941b5d33563744ef9fea6084b9b82015e811995b8c258",
+    "alpha": "cutout"
+  },
+  "reinforced_portable_energy_cell_0_on": {
+    "svg": "9fc4efa08cfee6fd4eb693dec0d342169186ed2cb245cb4aae753729bc5281ca",
+    "png": "27177db7046099673c6f89445e1c90d7a3e3c07459f0276df5a138f50c92fd10",
+    "alpha": "cutout"
+  },
+  "reinforced_portable_energy_cell_1_off": {
+    "svg": "56d7f39356c38235e4996723893aa28a8f1976f98e3a66e08c349a34d5e48820",
+    "png": "1d7e2695f3fa3730f625233847f1444bdc9ae5c4fbb9e1aa893b3e3923d70363",
+    "alpha": "cutout"
+  },
+  "reinforced_portable_energy_cell_1_on": {
+    "svg": "ff0c556c5675e3599a8b958899493b3ec963df8e445a479b89629b5758f5f304",
+    "png": "996ea76e0cc75cf21eade13b5aec44312dab620a8e9331c22bd955d6f8acc7ab",
+    "alpha": "cutout"
+  },
+  "reinforced_portable_energy_cell_2_off": {
+    "svg": "cf0e22a0dbeb28db89e074301e0afdb537750d26be986c7c814de3c97cd64155",
+    "png": "3295e37df4c6a8ba3eb55fccd7c8e347f03c8d105fe52b13bdfb277a0de3bec2",
+    "alpha": "cutout"
+  },
+  "reinforced_portable_energy_cell_2_on": {
+    "svg": "9d809d3fab942a65c159fa151c8b28e0c9e0a9580d8e7071339e61e69ade8558",
+    "png": "49f74ff065ddbee0bb00533518a00eec8544a46952bae0de817ddad24b2caa11",
+    "alpha": "cutout"
+  },
+  "reinforced_portable_energy_cell_3_off": {
+    "svg": "d0f746c89a813f23f87b5d84971687f856be553f4346d71e9c47a3db27297db9",
+    "png": "b1dfdac446810c0c31faeb0299f66d6124c20ddc82f566e70c23fd591e93f0bf",
+    "alpha": "cutout"
+  },
+  "reinforced_portable_energy_cell_3_on": {
+    "svg": "f5aa47da5352f2deba2fddeae3597e975bb21021b8dcef8779db6a4e5b7d17c3",
+    "png": "d25911e8c0c1c265247874f8f890f16421ed30265ba748c9293ece5e4e4ae080",
+    "alpha": "cutout"
+  },
+  "reinforced_portable_energy_cell_4_off": {
+    "svg": "d2ef1b77a60601126d04cbb0862b89f8d04fa8eb7ddc81875b7f1f19751a140a",
+    "png": "4c710e367b7e5e2693e9b204a54b84ea0de6ce981910af88511f32b2749be5b8",
+    "alpha": "cutout"
+  },
+  "reinforced_portable_energy_cell_4_on": {
+    "svg": "e705d46b33f8c363f26b9bba90f3c7736bf17fa52b92ce748005f82deab7ccab",
+    "png": "78bca5b59d0e2d3c35c8c605951e55ec55d7cca4c7b424a8443cca4308834d29",
+    "alpha": "cutout"
+  },
+  "resonant_portable_energy_cell": {
+    "svg": "fcd731654a3b2d423865b2d1d90953ab508591ed122af4e2edad3355e5b7db85",
+    "png": "9332941c245b4459c8c03530064291cbaeecdac186070b15591799434040f553",
+    "alpha": "cutout"
+  },
+  "resonant_portable_energy_cell_0_on": {
+    "svg": "3e2ee3f5af9f05ee5660ed41d7998e3932e459312180521e36a36e9b4e90ccd4",
+    "png": "a1fcc1ecb8929d519d41c7f12565f175e65ec36e8dedcbfed0e847bee281928a",
+    "alpha": "cutout"
+  },
+  "resonant_portable_energy_cell_1_off": {
+    "svg": "dbb93b14604e8b33139121f4ecfd5d6ae73aed4a5f40383cb89ecfe495a14c52",
+    "png": "d2671cc8c4e9575bf1bd0fc8a22da4205bb4bb0a68d396fad9a11453715f955a",
+    "alpha": "cutout"
+  },
+  "resonant_portable_energy_cell_1_on": {
+    "svg": "64579a5cf6f29b5f70674345af6c38fac8262a4f745ebfab1fed796b7460ed60",
+    "png": "dec7569c8010deefc57678ec1c194d3e56b0e961c284ece456b07d0686bc16d4",
+    "alpha": "cutout"
+  },
+  "resonant_portable_energy_cell_2_off": {
+    "svg": "f771aa2ce2776780e9445be6c59c738dda678af3278ae2caabce65fe4d8cff46",
+    "png": "1f11052e7c735ce5cc69140bf5faca38d92ca6c7457c78c584f9f919da193add",
+    "alpha": "cutout"
+  },
+  "resonant_portable_energy_cell_2_on": {
+    "svg": "8336c5b5cee923a666b34827e5c6cd8ff8bf90669656537810082a3df2f1e07e",
+    "png": "5ce739869c00ee3f57793e1397b01c0037a63286f211ed6c0231147d51b33280",
+    "alpha": "cutout"
+  },
+  "resonant_portable_energy_cell_3_off": {
+    "svg": "d9c55b50ae0835d998de68b6db57f0977e48dcf4a497334ef77e785796df4cd3",
+    "png": "46b91713f67dabc56d4527f7ac1052d87bd82cdfa633f600560b6c90e6de0b78",
+    "alpha": "cutout"
+  },
+  "resonant_portable_energy_cell_3_on": {
+    "svg": "8a6ecc71605b58080c8e19a696d5951cccd2b3f2d6293f7399928c3af6740f33",
+    "png": "b50796558694924b5ffb239141707a7b623020eecc10f87fb4be4f8f8ecc71e8",
+    "alpha": "cutout"
+  },
+  "resonant_portable_energy_cell_4_off": {
+    "svg": "402c864a4d81833ad6f870f43ad7780bf96b30e4bdca0c081fd38028a2e2697c",
+    "png": "dcefa17d7dfbd48298efb4c776ee1969f182f11294146b2bab43697780ceaf2c",
+    "alpha": "cutout"
+  },
+  "resonant_portable_energy_cell_4_on": {
+    "svg": "7b764de954dbc5f0123a2c83fea4bc11127a13c83b396ae38398beeaac6bc504",
+    "png": "368a9771fc69ef09499f9ae79b2aecc10a836a0e533207fc47bba439561bff73",
+    "alpha": "cutout"
+  },
+  "primal_portable_energy_cell": {
+    "svg": "fd06214800dbf8ce5a13940b03ca0244fdffc74a3963154634432b738b26b733",
+    "png": "36d034c8ede222b0634db7c43332dcee832adc5a9af9a07db6e8222a83a35543",
+    "alpha": "cutout"
+  },
+  "primal_portable_energy_cell_0_on": {
+    "svg": "d7e43780d00c2ae1a83bb1cd32ba4fddeb17d80197b224446cc346a43dc0af9b",
+    "png": "4086fbb47626ebc61a6b178b8c486b3688d506918a424230da12fa77abbb6a69",
+    "alpha": "cutout"
+  },
+  "primal_portable_energy_cell_1_off": {
+    "svg": "d5587af4993e47ecd1ac6213a6173476daf34a19d17a64d3aa65c46b6ed3736b",
+    "png": "48cc6b60ebc2c55807567b9e7c3ce8384961256328d3747708702d33bbf9fefa",
+    "alpha": "cutout"
+  },
+  "primal_portable_energy_cell_1_on": {
+    "svg": "cb6fcb5bfbd88189157d24ff5c941000fc51c18506c67fb3467d7e4990c86122",
+    "png": "c13241a6bef961e8fee2f343048475c104fc596eafbf749b8f911c374d128bc9",
+    "alpha": "cutout"
+  },
+  "primal_portable_energy_cell_2_off": {
+    "svg": "4fef7cafee07d9a1616c28b10bcdb86a5a3d6b55b4f86043f8c359f52b62e76a",
+    "png": "97e04239c023488a26921a3cb0ed2f648ebe682cff31d8acc862012db0206f47",
+    "alpha": "cutout"
+  },
+  "primal_portable_energy_cell_2_on": {
+    "svg": "fd226b3928f0f0fee796c0f4f9ced8fae0435b6eaec2b9f399faa2884b53b5e5",
+    "png": "9ec6398e160266ee823992fe3a8ec37360c7718ab47b256ad99ac522e69dff82",
+    "alpha": "cutout"
+  },
+  "primal_portable_energy_cell_3_off": {
+    "svg": "cd449e372a6345737f24eac963ca44103a5433c13dd55c1c0ccd4758d3d38b2a",
+    "png": "72cb4df8c524eb805bc5d2808fcb94127784cb03651bafc2d046a094dde3a50c",
+    "alpha": "cutout"
+  },
+  "primal_portable_energy_cell_3_on": {
+    "svg": "303f7374a39426e28db53e23c25c2fab11c1e629a6c2505b10a5a276557d62b9",
+    "png": "49c5a08e35d753832ef636b761e30ef4feaf18a0d569f9ac35dd2add23948954",
+    "alpha": "cutout"
+  },
+  "primal_portable_energy_cell_4_off": {
+    "svg": "150ef36c225fa2748861e9135781c7611b6b8e259c62d7b611e569100fa4af50",
+    "png": "664ec62e63d0685181821eddd56745eeba7c7d56778a630c300e561c94b463e0",
+    "alpha": "cutout"
+  },
+  "primal_portable_energy_cell_4_on": {
+    "svg": "cf009efd61f76e639c0660b3dfdbaa27c48f77f99bdf72fe25d2b531385c08da",
+    "png": "6df6c8389e21be936a684503df6982039afa6e73763b7536b8a5d64dad7fc283",
     "alpha": "cutout"
   },
   "pressurized_canister": {
-    "svg": "2a7b6bbfebe4fc62b86d8a9b68046b4faee002f0ae55c206ef92fd17ae635983",
-    "png": "4f0748fef45cedbfabf1642baa496c9dd0a702f58842a93aafd8c87b4d7ffa6c",
+    "svg": "b3ad14ff67c0b1147a3cd672beb9c0f9aebc296f5ea1bb5ff3dba9ac15afdd89",
+    "png": "a40389c9ff278acb874bd87818ebfe7590a50c6c9b23a6e381801d0f2d6fc6fa",
     "alpha": "cutout"
   },
   "pressurized_canister_locked": {
-    "svg": "ef7aaaa74cac3fd6f96bb2f53c5d73d4f5ced98c530f67b0dbd0011b78e1c247",
-    "png": "9130e43b753c5ccd925e456c34caa6562abe91b180bad0d84404b94d27b55b4b",
+    "svg": "9ab6975e982772bd007dc37edca1cd0d1cbb9fa638886c6cac02cb716234802e",
+    "png": "d25d17e8659ff1392b5e1a2a06180ceacf8e98615ad89ade979ea190cd6f0359",
     "alpha": "cutout"
   },
   "pressurized_canister_1": {
-    "svg": "b2cd177a8308bcc22427fdf561f1db9121d0adba65f980cf1eced39f7a293120",
-    "png": "973c77abf32ce146029f008c8de0d74a20b7152b89269b3f527c8673455aba80",
+    "svg": "f9cd418d4aec5dfb2c56da211b2a0d49e23ae0e8fe97e331775506506af84c90",
+    "png": "33af24dcdfcfe70238d10065ca28951b2d4d0bebd845783332c86d8bfc16cbd8",
     "alpha": "cutout"
   },
   "pressurized_canister_2": {
-    "svg": "cc5e355626328b83b316470842a8d20080943da63a85c80575fad7b99752369e",
-    "png": "9a495602b81293b503b01494dd30868c7ae6b6bbbf799f876f56bf531221a9db",
+    "svg": "4309401d7f38424d8d51f2908c4b059cb535db8bfc491d0fe6bbf253a0e3de99",
+    "png": "e7f78db14b943b3cc2e3a60c814be4e633f50356b6b8af1664be4f9b54d491eb",
     "alpha": "cutout"
   },
   "pressurized_canister_3": {
-    "svg": "6b5e809e2fbf0f056976db4c9f476315510b3a04a1d7f14b75259002a1bf1c77",
-    "png": "8cd15a8886aa151cd8b0f88bfcbc6a3f41b9631a66b750070101629f5b9368c8",
+    "svg": "a19569a68513a2a68d947a36839ea0c2e12547e9f2ff9d73761c6184a11a67fd",
+    "png": "e61eedf25cc1a4b9050384b73e2dd9f86d65eb7e87e08f7d6ffd2e81079150fd",
     "alpha": "cutout"
   },
   "pressurized_canister_4": {
-    "svg": "a2ce6fb733c7a693a430562122a0ce65a28b1d85b48802c2e890ccde4cddaf4a",
-    "png": "82f7918519f2bdc98876ab4f85916f11c9b7eb77428079584aaa711ffd41c7b3",
+    "svg": "fc7744e36d887d8c37daad2865bf67d7e3c294a919aabf7b84ee019f22980482",
+    "png": "a6cc6e2129d58672668330a3596d158c8a2c7acd25eb8042e08a17ffd194c828",
+    "alpha": "cutout"
+  },
+  "reinforced_pressurized_canister": {
+    "svg": "470c61820cbb60fae43924fbc168d11039e70b6c44e0fe412fd65962f4279627",
+    "png": "f77f1f13edc1ca88e99113f037a6f71bd821b55db0450c7cc8cc827ac7fcc414",
+    "alpha": "cutout"
+  },
+  "reinforced_pressurized_canister_locked": {
+    "svg": "2d2de28c91ac2593ad3ab6facac696c63f75a28199b833a72d83b56cdca3548e",
+    "png": "c042ee20de67eced5d8855cc5bb1a4c4e425c0a1185b10b79a8b110355ca75be",
+    "alpha": "cutout"
+  },
+  "reinforced_pressurized_canister_1": {
+    "svg": "1007fda0e40c3d8cfcc367d73d5186b3220bdd437d7c8e22db27f22637cacd3c",
+    "png": "c21ecbe124419e981f8667086e0683fc4dd682cb2dad557ca89b1b3e5ee3c70a",
+    "alpha": "cutout"
+  },
+  "reinforced_pressurized_canister_2": {
+    "svg": "785deb6f31c4be5c9c3aaffa9a58e905f3247254cddf62d8bacb2c9ec3f50fea",
+    "png": "f58621c480db099d42052f3f5ee212e8a6bc9e126e2662f405f14c9b9eabdf0b",
+    "alpha": "cutout"
+  },
+  "reinforced_pressurized_canister_3": {
+    "svg": "bde264165f2fdc731c933ba6ce4927275edd7dc09332d4aa8cc142966b1f331c",
+    "png": "07cc14bd16ddaa2e44949819b07b30c5ac9b020e26d5d7fbf16ea8267d1f976f",
+    "alpha": "cutout"
+  },
+  "reinforced_pressurized_canister_4": {
+    "svg": "85b6bcd11f5a1a63da935c2a95a3fc4a1a5971f614959948a76d9aade3fe6ee8",
+    "png": "ef9ceba1369d475da2145dd7206ce0f648bde9085d04e6196ba0e2add10e6527",
+    "alpha": "cutout"
+  },
+  "resonant_pressurized_canister": {
+    "svg": "800139be5f68927b8d90afb8dad51bebbd05262a4c7ab642c72e7f47e5829a90",
+    "png": "17676d1448875501c7a79f096bed94da9bd90095ae5c5002d321266935edebe5",
+    "alpha": "cutout"
+  },
+  "resonant_pressurized_canister_locked": {
+    "svg": "f37d754dda5a2d40d5b0b0cf8c4d8131fe355377454831314193df2622746b43",
+    "png": "57038389df1c29f8ac4eca4709ab45bc42dd606afa3112bc4361f0d9caf6c681",
+    "alpha": "cutout"
+  },
+  "resonant_pressurized_canister_1": {
+    "svg": "7147f0d1e13d8bd76c022cbcd9111e0b796a3a1c19b7b173e18a49f6a3c47813",
+    "png": "a6d65d3b1962ab53f95e8535256bdfe3387030b93b28d632acc55bfe08e03ce8",
+    "alpha": "cutout"
+  },
+  "resonant_pressurized_canister_2": {
+    "svg": "dce2ee35483d98194ae6e195a9ebe06da13e07b6ff9893549a41b5f792763a10",
+    "png": "a5856217242e0ea84981e0b589fb252c1581bf7044d83565bb21125d792d2066",
+    "alpha": "cutout"
+  },
+  "resonant_pressurized_canister_3": {
+    "svg": "7188a4c5f667d259bbb3882522e0d4b6634adfe34d054c135e52bf945145887d",
+    "png": "b3eff916961824ce025a4d31e63b60dd70d0378ee5fb04b418a36b800ec58ab3",
+    "alpha": "cutout"
+  },
+  "resonant_pressurized_canister_4": {
+    "svg": "c3b9a721247120a45ac67c04545a406cf7b04c8e0d1ca475d5345c08aac9fcd3",
+    "png": "29fa521742aaf68bffa8766f31d5879f6d417e14148130a3120c9c323fed8cf5",
+    "alpha": "cutout"
+  },
+  "primal_pressurized_canister": {
+    "svg": "af15e1570cb883c032d5fdb47b1de8aa30be9673d9b167da5f79022c19187b48",
+    "png": "58c97edc24efa0cc6433663ec2ef7ed8b73aa8ce7b4d40c52c32ae4d4b66c844",
+    "alpha": "cutout"
+  },
+  "primal_pressurized_canister_locked": {
+    "svg": "e92ad0e838d01fad6eee1574037afe1b1ab3909a0a616a6abeb075536187f75e",
+    "png": "a274e18ba3a8a73cfec86fad3ad2361101d779a1a5c861c34e44b14a5cf93359",
+    "alpha": "cutout"
+  },
+  "primal_pressurized_canister_1": {
+    "svg": "32b0dfca4ce5ef56247396d7ba5983f64355b2c2d369e4d4e519e75570c5fae6",
+    "png": "3e9ec4a51360a478a2e162d9fa92898df1a30d7d2ea2a4b0a76c93bc0bc22113",
+    "alpha": "cutout"
+  },
+  "primal_pressurized_canister_2": {
+    "svg": "2253185acdb57466c3bae5be0e4ea83ce545670d009af4b6ef06e00988230cd1",
+    "png": "a2e890d8f06444836e5d00def8362722be78f23af932cfb18c7a72f594731703",
+    "alpha": "cutout"
+  },
+  "primal_pressurized_canister_3": {
+    "svg": "b2d88e686c3048a92f6c55e05301e9a27bb6c794b4a08251989dc13cdec7faf9",
+    "png": "b9beb208069d735398b064caab74f64dacd8d8dc0b3d74b83b7db222876ae6f9",
+    "alpha": "cutout"
+  },
+  "primal_pressurized_canister_4": {
+    "svg": "c9b9c4cee6a943fdd454a61c861d21ca900bfd76f3097e0c37dd584a718758cf",
+    "png": "8acbb9e654636b4e1c75f8695542b314c463d17434b542922a617054e4c5728a",
     "alpha": "cutout"
   },
   "pressurized_canister_fill_1": {

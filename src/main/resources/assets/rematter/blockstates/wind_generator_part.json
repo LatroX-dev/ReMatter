@@ -1,0 +1,168 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "part": "wind_mid",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "rematter:block/wind_generator_mid"
+      }
+    },
+    {
+      "when": {
+        "part": "wind_top",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "rematter:block/wind_generator_top"
+      }
+    },
+    {
+      "when": {
+        "part": "wind_top",
+        "facing": "north",
+        "active": "false"
+      },
+      "apply": {
+        "model": "rematter:block/wind_generator_top_idle_parts"
+      }
+    },
+    {
+      "when": {
+        "part": "wind_top",
+        "facing": "north",
+        "active": "true"
+      },
+      "apply": {
+        "model": "rematter:block/wind_generator_top_active_parts"
+      }
+    },
+    {
+      "when": {
+        "part": "wind_mid",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "rematter:block/wind_generator_mid",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "wind_top",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "rematter:block/wind_generator_top",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "wind_top",
+        "facing": "east",
+        "active": "false"
+      },
+      "apply": {
+        "model": "rematter:block/wind_generator_top_idle_parts",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "wind_top",
+        "facing": "east",
+        "active": "true"
+      },
+      "apply": {
+        "model": "rematter:block/wind_generator_top_active_parts",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "wind_mid",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "rematter:block/wind_generator_mid",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "wind_top",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "rematter:block/wind_generator_top",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "wind_top",
+        "facing": "south",
+        "active": "false"
+      },
+      "apply": {
+        "model": "rematter:block/wind_generator_top_idle_parts",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "wind_top",
+        "facing": "south",
+        "active": "true"
+      },
+      "apply": {
+        "model": "rematter:block/wind_generator_top_active_parts",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "wind_mid",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "rematter:block/wind_generator_mid",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "wind_top",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "rematter:block/wind_generator_top",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "wind_top",
+        "facing": "west",
+        "active": "false"
+      },
+      "apply": {
+        "model": "rematter:block/wind_generator_top_idle_parts",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "wind_top",
+        "facing": "west",
+        "active": "true"
+      },
+      "apply": {
+        "model": "rematter:block/wind_generator_top_active_parts",
+        "y": 270
+      }
+    }
+  ]
+}

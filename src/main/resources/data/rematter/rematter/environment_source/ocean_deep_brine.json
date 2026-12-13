@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "id": "rematter:ocean_deep_brine",
+  "renewable": true,
+  "outputs": [
+    {
+      "substance": "rematter:saline_brine",
+      "phase": "liquid",
+      "amount": 450
+    }
+  ],
+  "energy": 32000,
+  "ticks": 360,
+  "dimensions": [
+    "minecraft:overworld"
+  ],
+  "requires_open_air": false,
+  "probe_below": "water",
+  "biome_tags": [
+    "minecraft:is_ocean"
+  ]
+}

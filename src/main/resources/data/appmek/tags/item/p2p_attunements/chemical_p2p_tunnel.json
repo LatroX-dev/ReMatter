@@ -1,6 +1,17 @@
 {
   "replace": false,
   "values": [
-    "rematter:pressurized_canister"
+    "rematter:gas_pipe",
+    "rematter:reinforced_gas_pipe",
+    "rematter:resonant_gas_pipe",
+    "rematter:pipe_valve",
+    "rematter:pressurized_canister",
+    "rematter:reinforced_pressurized_canister",
+    "rematter:resonant_pressurized_canister",
+    "rematter:primal_pressurized_canister",
+    "rematter:pressurized_tank",
+    "rematter:reinforced_pressurized_tank",
+    "rematter:resonant_pressurized_tank",
+    "rematter:primal_pressurized_tank"
   ]
 }

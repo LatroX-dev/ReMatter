@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "item": "rematter:reinforced_gas_pipe",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 41
+    },
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 104
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 125
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 41
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 125
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 125
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 395
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 235
+    }
+  ],
+  "decomposition_energy": 5000,
+  "synthesis_energy": 10000,
+  "ticks": 80
+}

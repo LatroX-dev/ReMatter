@@ -1,0 +1,27 @@
+{
+  "display": {
+    "title": {
+      "translate": "advancement.rematter.catalyzed_chemistry.title"
+    },
+    "description": {
+      "translate": "advancement.rematter.catalyzed_chemistry.description"
+    },
+    "icon": {
+      "id": "rematter:platinum_catalyst"
+    },
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ],
+  "parent": "rematter:progression/industrial_scale"
+}

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "type": "reaction",
+  "catalyst": "rematter:nickel_catalyst",
+  "inputs": [
+    {
+      "substance": "rematter:ethanol",
+      "phase": "liquid",
+      "amount": 1000
+    }
+  ],
+  "outputs": [
+    {
+      "substance": "rematter:ethene",
+      "phase": "gas",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 1000
+    }
+  ],
+  "energy": 40000,
+  "ticks": 360
+}

@@ -39,7 +39,7 @@
           },
           {
             "items": [
-              "rematter:optical_circuit"
+              "rematter:resonant_circuit"
             ],
             "count": {
               "min": 2

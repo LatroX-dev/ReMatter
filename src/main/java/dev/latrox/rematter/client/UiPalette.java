@@ -44,9 +44,10 @@ public final class UiPalette {
     public static final int PORT_AUTOMATIC = 0xff64727e;
     public static final int PORT_ENERGY_INPUT = 0xff4fe18e;
     public static final int PORT_ENERGY_OUTPUT = 0xffea4848;
-    public static final int CABLE_BASIC = 0xdc894f;
-    public static final int CABLE_REINFORCED = 0x54bfac;
-    public static final int CABLE_RESONANT = 0xbe8fbb;
+    public static final int CABLE_BASIC = 0x3ef090;
+    public static final int CABLE_REINFORCED = 0xe8644d;
+    public static final int CABLE_RESONANT = 0x2adbe1;
+    public static final int CABLE_PRIMAL = 0x8a5cff;
     public static final int ENERGY_GLINT = 0xe4decc;
     public static final int WHITE = 0xffffffff;
     public static final int STRUCTURE_HINT = 0xffffb45c;
@@ -82,12 +83,12 @@ public final class UiPalette {
             case SYNTHESIZER, INDUSTRIAL_SYNTHESIZER -> 0xff7dd27f;
             case NETWORK_INTERFACE -> 0xff6794f1;
             case PRIMAL_CONVERTER, PRIMAL_REACTOR -> PRIMAL;
-            case CRYSTAL_GENERATOR, INDUSTRIAL_CRYSTAL_GENERATOR, ENERGY_MATRIX, ENERGY_REACTOR -> EMBER;
-            case REACTOR,INDUSTRIAL_REACTOR,TRANSMUTATION_REACTOR -> 0xffb381e8;
-            case PREPARATOR,INDUSTRIAL_PREPARATOR -> AMBER;
+            case CRYSTAL_GENERATOR, INDUSTRIAL_CRYSTAL_GENERATOR, THERMAL_GRADIENT_GENERATOR, ENERGY_MATRIX, ENERGY_REACTOR -> EMBER;
+            case REACTOR, INDUSTRIAL_REACTOR, TRANSMUTATION_REACTOR, RESONANCE_GENERATOR -> VIOLET;
+            case PREPARATOR, INDUSTRIAL_PREPARATOR, PHOTOVOLTAIC_GENERATOR -> AMBER;
             case HAND_PREPARATOR -> MUTED;
             case SINTER_FURNACE -> 0xffea4848;
-            case DRIVE,TERMINAL,ATMOSPHERIC_COLLECTOR,DEEP_EXTRACTOR -> 0xff57cddb;
+            case DRIVE, TERMINAL, ATMOSPHERIC_COLLECTOR, DEEP_EXTRACTOR, WIND_GENERATOR -> 0xff57cddb;
         };
     }
 
@@ -138,6 +139,17 @@ public final class UiPalette {
         int b=Math.round((first&255)*(1-amount)+(second&255)*amount);
         return WHITE&0xff000000 | r<<16 | g<<8 | b;
     }
+    /** Lifts overly dark fluid/chemical/item tint colors so text and bars remain legible on dark monitor glass. */
+    public static int ensureScreenContrast(int color) {
+        int r = (color >> 16) & 255;
+        int g = (color >> 8) & 255;
+        int b = color & 255;
+        int luma = (299 * r + 587 * g + 114 * b) / 1000;
+        if (luma >= 120) return withAlpha(color, 255);
+        float boost = Math.clamp((120 - luma) / 140.0F, 0.20F, 0.65F);
+        return tint(withAlpha(color, 255), boost);
+    }
+
     public static int withAlpha(int color, int alpha) {
         return (color & 0x00ffffff) | (Math.clamp(alpha, 0, 255) << 24);
     }

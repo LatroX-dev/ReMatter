@@ -94,7 +94,9 @@ final class CanisterMonitorAndFavoritesTest {
         assertThrows(IllegalArgumentException.class,
                 () -> PressurizedCanisterData.ofMatter(BuiltinChemistry.COPPER, 1_000));
         assertThrows(IllegalArgumentException.class,
-                () -> PressurizedCanisterData.ofMatter(BuiltinChemistry.HYDROGEN, PressurizedCanisterData.CAPACITY + 1));
+                () -> PressurizedCanisterData.ofMatter(BuiltinChemistry.HYDROGEN, PressurizedCanisterData.MAX_CAPACITY + 1));
+        assertEquals(1_024_000, assertInstanceOf(PressurizedCanisterData.State.Matter.class,
+                PressurizedCanisterData.ofMatter(BuiltinChemistry.HYDROGEN, PressurizedCanisterData.MAX_CAPACITY).decode()).amount());
         assertThrows(IllegalArgumentException.class,
                 () -> PressurizedCanisterData.ofFluid(Identifier.withDefaultNamespace("empty"), 1_000));
 

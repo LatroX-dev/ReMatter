@@ -8,7 +8,7 @@ the origin at the top left, and ranges exclude their end.
 from family_palette import (ACTIVITY_OFF, ACTIVITY_ON, BADGE, BADGE_LIGHT, BASE, CABLE_TIERS, COPPER, COPPER_DARK,
                             COPPER_LIGHT, HIGHLIGHT, IVORY, JACKET, LED, LED_RED_DIM, PORT_MODES, PORT_UNFORMED,
                             PORT_AUTOMATIC, PORT_DARK, PORT_LIGHT, PORT_METAL,
-                            PRIMAL_BODY, PRIMAL_COOL, PRIMAL_CORE, PRIMAL_CORE_SOFT, PRIMAL_GOLD, PRIMAL_TEAL, PRIMAL_WARM,
+                            PRIMAL_BODY, PRIMAL_COOL, PRIMAL_CORE, PRIMAL_CORE_SOFT, PRIMAL_GOLD, PRIMAL_LIGHT, PRIMAL_TEAL, PRIMAL_WARM,
                             SEAM, SHADE, STANDBY, STEEL, STEEL_DEEP, STEEL_SHADE, TRIM, WELL, accent, lighten, scale)
 from machine_palette import RGB
 
@@ -1222,9 +1222,13 @@ def _paint_pcb_traces(sprite, name, tier, frame, anim, energized=True):
     #    y=0 & y=7: continuous outer rail stripes (glowing tier colour with FE; neutral grey PORT_LIGHT without FE)
     #    y=1 & y=6: 1-texel dark JACKET isolation gap so rails never bleed into the inner traces
     #    y=2..5:    pitch-black WELL bed carrying the selected 16-texel PCB trace pattern (tiled x=0..15 & 16..31)
+    is_primal = bool(tier.get('primal'))
     if lit_rails:
         for x in range(32):
-            if anim == 'idle_quiet':
+            if is_primal:
+                pos = (x - frame) % 16
+                rc = PRIMAL_CORE_SOFT if pos == 0 else PRIMAL_LIGHT if pos in (1, 15) else PRIMAL_RING_CYCLE[(pos * len(PRIMAL_RING_CYCLE)) // 16]
+            elif anim == 'idle_quiet':
                 rc = base
             elif anim == 'single_pulse':
                 dist = (x - frame) % 16
@@ -1906,9 +1910,11 @@ def build_animations(cable_anim=None):
         else:
             ft_basic = 3 if anim == 'single_pulse' else 2
             ft_fast = 2
-        for name, frametime in (('matter_cable_glow', ft_basic), ('reinforced_matter_cable_glow', ft_fast), ('resonant_matter_cable_glow', ft_fast)):
+        for name, frametime in (('matter_cable_glow', ft_basic), ('reinforced_matter_cable_glow', ft_fast),
+                                ('resonant_matter_cable_glow', ft_fast), ('primal_matter_cable_glow', ft_fast)):
             meta[name] = {'animation': {'frametime': frametime, 'interpolate': True}}
-        for name, frametime in (('matter_cable_dim', ft_basic), ('reinforced_matter_cable_dim', ft_fast), ('resonant_matter_cable_dim', ft_fast)):
+        for name, frametime in (('matter_cable_dim', ft_basic), ('reinforced_matter_cable_dim', ft_fast),
+                                ('resonant_matter_cable_dim', ft_fast), ('primal_matter_cable_dim', ft_fast)):
             meta[name] = {'animation': {'frametime': frametime if CABLE_POWER_CONTRAST == 'rail_stripes' else 6, 'interpolate': True}}
     for name, frametime in {'activity_on':5,'terminal_screen_active':5,'interface_light_active':2,'chemical_reactor_controller_display_active':4,'preparation_reactor_controller_display_active':4,'decomposer_reactor_controller_display_active':4,'synthesizer_reactor_controller_display_active':4,'transmutation_reactor_controller_display_active':3,'primal_reactor_controller_display_active':3,'energy_matrix_controller_display_active':3,'energy_reactor_controller_display_active':3,'transmutation_reactor_casing':3,'energy_reactor_casing':3,'primal_reactor_casing':3,'primal_reactor_glass_pane':3,**{f'primal_reactor_glass_pane_ctm_{m}':3 for m in range(1,15)},'primal_machine_port_unformed':3,**{'primal_machine_port_'+mode:3 for mode in PORT_MODES},**{'bench_'+device+'_work_active':2 if device in ('decomposer','material_preparator','deep_extractor') else 3 if device in ('sinter_furnace','atmospheric_collector') else 4 for device in ('analyzer','decomposer','material_synthesizer','material_preparator','sinter_furnace','atmospheric_collector','deep_extractor')}}.items():
         meta[name] = {'animation': {'frametime': frametime, 'interpolate': True}}

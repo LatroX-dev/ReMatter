@@ -447,10 +447,21 @@ public final class ProcessSelectionScreen extends SubstanceScreenLayer {
     @Override public int substanceAccent(){return accent;}
     private static boolean inside(double mx,double my,int x,int y,int width,int height){return mx>=x&&mx<x+width&&my>=y&&my<y+height;}
 
+    private com.google.gson.JsonObject knownTargetsSource;
+    private java.util.Set<String> knownTargetSet = java.util.Set.of();
+
     private boolean known(ProcessPresentation.Product product){
-        if(!menu.kind().synthesis()||menu.extras().has("researchEnabled")&&!menu.extras().get("researchEnabled").getAsBoolean())return true;
-        String target=product.outputId();
-        return menu.extras().has("knownTargets")&&menu.extras().getAsJsonArray("knownTargets").asList().stream().anyMatch(id->id.getAsString().equals(target));
+        var extras = menu.extras();
+        if(!menu.kind().synthesis()||extras.has("researchEnabled")&&!extras.get("researchEnabled").getAsBoolean())return true;
+        if(extras!=knownTargetsSource){
+            knownTargetsSource=extras;
+            if(extras.has("knownTargets")&&extras.get("knownTargets").isJsonArray()){
+                var built=new java.util.HashSet<String>();
+                for(var el:extras.getAsJsonArray("knownTargets"))if(el.isJsonPrimitive())built.add(el.getAsString());
+                knownTargetSet=java.util.Set.copyOf(built);
+            }else knownTargetSet=java.util.Set.of();
+        }
+        return knownTargetSet.contains(product.outputId());
     }
     private static Component perBatch(ProcessPresentation.Product product) {
         long count = product.outputCount();

@@ -20,7 +20,14 @@ final class MachineDataProvider implements IServerDataProvider<BlockAccessor> {
 
     @Override
     public void appendServerData(CompoundTag data, BlockAccessor accessor) {
-        if (!(accessor.getBlockEntity() instanceof MachineBlockEntity machine)) return;
+        MachineBlockEntity machine = null;
+        if (accessor.getBlockEntity() instanceof MachineBlockEntity found) {
+            machine = found;
+        } else if (accessor.getBlockState().getBlock() instanceof dev.latrox.rematter.content.PassiveGeneratorPartBlock) {
+            machine = dev.latrox.rematter.content.PassiveGeneratorPartBlock.baseEntity(
+                    accessor.getLevel(), accessor.getPosition(), accessor.getBlockState());
+        }
+        if (machine == null) return;
         CompoundTag view = new CompoundTag();
         var summary = machine.summaryFor(accessor.getPlayer(), accessor.showDetails() ? DETAIL_ROWS : 0);
         view.putBoolean("locked", summary == null);
@@ -36,7 +43,8 @@ final class MachineDataProvider implements IServerDataProvider<BlockAccessor> {
             }
             view.putString("status", summary.status());
             if(machine.settings().target()>0) {
-                view.putLong("target",machine.settings().target());view.putLong("targetStock",machine.targetStock());
+                long visibleTargetStock = machine.targetStockFor(accessor.getPlayer());
+                view.putLong("target",machine.settings().target());view.putLong("targetStock",visibleTargetStock);
                 view.putBoolean("targetNetwork",!machine.settings().targetSubstance().isEmpty());
             }
             view.putInt("lanes",machine.parallelRunning());view.putInt("laneCapacity",machine.parallelCapacity());

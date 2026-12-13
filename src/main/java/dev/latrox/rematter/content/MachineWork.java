@@ -14,5 +14,13 @@ final class MachineWork {
     boolean preparationMixing;
     BatchReservations.Ticket ticket;
 
+    int activeLanes() {
+        if (ticket != null) {
+            int count = ticket.lastRemaining();
+            if (count > 0) return count;
+        }
+        return restoredLanes;
+    }
+
     void reset() { progress = 0; duration = 0; energyPaid = 0; energyRate = 0; restoredLanes = 0; job = ""; }
 }

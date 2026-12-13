@@ -19,6 +19,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -28,12 +29,14 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -41,7 +44,7 @@ import org.jspecify.annotations.Nullable;
  * The aggregate owns no resources; every unit remains in exactly one installed cell.
  */
 final class MachineMatterNetwork {
-    static final int MAX_NODES = MatterCableBlock.Tier.RESONANT.networkLimit();
+    static final int MAX_NODES = MatterCableBlock.Tier.PRIMAL.networkLimit();
     /** Blocks one exploration may read, so ownerless cable branches only raise the cost of a scan. */
     static final int SCAN_BUDGET = 8 * MAX_NODES;
     static final int MAX_STORAGES = 64;
@@ -240,6 +243,8 @@ final class MachineMatterNetwork {
             if (node.entity instanceof MachineBlockEntity machine && current(machine, false)) machine.cacheNetwork(this);
             else if (node.entity instanceof WirelessAccessPointBlockEntity ap && current(ap, false)) ap.cacheNetwork(this);
             else if (node.entity instanceof MatterLevelEmitterBlockEntity emitter && current(emitter, false)) emitter.cacheNetwork(this);
+            else if (node.entity instanceof MatterMonitorBlockEntity monitor && current(monitor, false)) monitor.cacheNetwork(this);
+            else if (node.entity instanceof ChemicalTankBlockEntity tank && current(tank, false)) tank.cacheNetwork(this);
         }
     }
 
@@ -251,6 +256,422 @@ final class MachineMatterNetwork {
     List<MachineBlockEntity> depositStores(dev.latrox.rematter.chemistry.SubstanceKey target) {
         if (storePolicies.isEmpty()) return stores;
         return stores.stream().filter(s -> policyFor(s).canDeposit(target)).toList();
+    }
+
+    // A public endpoint may be wired to private devices of the same owner.
+    // The scan's connection permissions alone do not authorize a broadcast.
+    public static boolean visible(SecurityMode audience, SecurityMode member) {
+        return member == SecurityMode.PUBLIC || audience == SecurityMode.PRIVATE
+                || audience == SecurityMode.TRUSTED && member == SecurityMode.TRUSTED;
+    }
+
+    static boolean visible(SecurityMode audience, MachineBlockEntity member, @Nullable Player viewer) {
+        return viewer == null ? visible(audience, member.securityMode()) : member.canAccess(viewer);
+    }
+
+    private static MatterNetworkInventory buildInventory(List<Node> storageNodes,
+            Map<MachineBlockEntity, RelayMemberPolicy> storePolicies) {
+        var mergedVoid = dev.latrox.rematter.chemistry.VoidPolicy.merge(storageNodes.stream().map(Node::voidPolicy).toList());
+        if (storePolicies.isEmpty()) {
+            return new MatterNetworkInventory(
+                    storageNodes.stream().flatMap(node -> node.inventories.stream()).toList(),
+                    mergedVoid);
+        } else {
+            var invList = new ArrayList<MatterInventory>();
+            var polList = new ArrayList<MatterNetworkInventory.MemberPolicy>();
+            var voidRules = new ArrayList<MatterNetworkInventory.VoidRule>();
+            for (var sNode : storageNodes) {
+                var store = (MachineBlockEntity) sNode.entity;
+                var pol = storePolicies.getOrDefault(store, RelayMemberPolicy.UNRESTRICTED);
+                MatterNetworkInventory.MemberPolicy mp = pol.isUnrestricted()
+                        ? MatterNetworkInventory.MemberPolicy.UNRESTRICTED : pol;
+                for (var inv : sNode.inventories) {
+                    invList.add(inv);
+                    polList.add(mp);
+                }
+                if (sNode.voidPolicy.present()) {
+                    voidRules.add(new MatterNetworkInventory.VoidRule(sNode.voidPolicy, mp));
+                }
+            }
+            return new MatterNetworkInventory(invList, mergedVoid, polList, voidRules);
+        }
+    }
+
+    private @Nullable MatterNetworkInventory filteredInventory;
+
+    @Nullable MatterNetworkInventory telemetryInventory(SecurityMode audience) {
+        return telemetryInventory(audience, null);
+    }
+
+    @Nullable MatterNetworkInventory telemetryInventory(SecurityMode audience, @Nullable Player viewer) {
+        return telemetryInventory(store -> visible(audience, store, viewer), viewer == null && audience == originMode);
+    }
+
+    @Nullable MatterNetworkInventory telemetryInventory(java.util.function.Predicate<MachineBlockEntity> allowStore) {
+        return telemetryInventory(allowStore, false);
+    }
+
+    private @Nullable MatterNetworkInventory telemetryInventory(java.util.function.Predicate<MachineBlockEntity> allowStore, boolean cacheable) {
+        if (!ready()) return null;
+        if (stores.stream().allMatch(allowStore)) return inventory;
+        // A network is shared only within one perspective. Mode changes invalidate its topology.
+        if (cacheable && filteredInventory != null) return filteredInventory;
+        var allowed = endpoints.stream().filter(node -> node.entity instanceof MachineBlockEntity machine
+                && machine.kind().isStorage() && allowStore.test(machine)
+                && (!node.inventories.isEmpty() || node.voidPolicy.present())).toList();
+        if (allowed.isEmpty()) return null;
+        var view = buildInventory(allowed, storePolicies);
+        if (cacheable) filteredInventory = view;
+        return view;
+    }
+
+    record CanisterTransferResult(int accepted, int stored, int voided) {
+        static final CanisterTransferResult NONE = new CanisterTransferResult(0, 0, 0);
+    }
+
+    private static final class CommitHook extends net.neoforged.neoforge.transfer.transaction.SnapshotJournal<Boolean> {
+        private final Runnable onCommit;
+        CommitHook(Runnable onCommit) { this.onCommit = onCommit; }
+        @Override protected Boolean createSnapshot() { return Boolean.FALSE; }
+        @Override protected void revertToSnapshot(Boolean snapshot) {}
+        @Override protected void onRootCommit(Boolean originalState) { onCommit.run(); }
+    }
+
+    /** Routes and commits a canister fill/drain from a wired or wireless terminal, filtering Drives by viewer ACL and enforcing relay budgets. */
+    CanisterTransferResult transferCanisterMatter(@Nullable Player viewer, SecurityMode anchorMode, @Nullable MachineBlockEntity pulseOrigin,
+                                                  @Nullable DimPos originKey, SubstanceKey key, int requested, boolean deposit,
+                                                  java.util.function.@Nullable IntConsumer beforeNotify) {
+        if (requested <= 0 || !ready() || Transaction.getCurrentOpenedTransaction() != null) return CanisterTransferResult.NONE;
+        if (deposit && (!PressurizedCanisterData.validMatter(key) || !dev.latrox.rematter.ReMatter.chemistry().isKnown(key))) {
+            return CanisterTransferResult.NONE;
+        }
+        DimPos effectiveOrigin = originKey != null ? originKey : (pulseOrigin != null ? machineKey(pulseOrigin) : null);
+        long tick = !stores.isEmpty() && stores.getFirst().getLevel() != null ? stores.getFirst().getLevel().getGameTime() : 0L;
+        boolean routeRelays = effectiveOrigin != null && (hasThrottlingRelays || !storePolicies.isEmpty());
+        if (routeRelays) ensureRoutingGraph();
+
+        int remaining = requested;
+        int totalMoved = 0;
+        int storedMoved = 0;
+        int voidedMoved = 0;
+        var touched = new LinkedHashSet<MachineBlockEntity>();
+        var allActivity = new ArrayList<MatterNetworkInventory.MemberActivity>();
+
+        while (remaining > 0) {
+            var candidates = new LinkedHashMap<DimPos, MachineBlockEntity>();
+            var overflow = new LinkedHashMap<DimPos, MachineBlockEntity>();
+            for (var store : stores) {
+                if (!visible(anchorMode, store, viewer)) continue;
+                DimPos pos = machineKey(store);
+                var policy = policyFor(store);
+                if (pos == null || !(deposit ? policy.canDeposit(key) : policy.canWithdraw(key))) continue;
+                var local = store.matterStore();
+                if (local == null) continue;
+                if (deposit ? MachineBlockEntity.insertable(local, key, remaining) > 0L : local.amount(key) > 0L) {
+                    candidates.put(pos, store);
+                } else if (deposit && local.voidsOverflow(key)) {
+                    overflow.put(pos, store);
+                }
+            }
+            if (candidates.isEmpty()) candidates = overflow;
+            if (candidates.isEmpty()) break;
+
+            MachineBlockEntity chosenStore;
+            List<DimPos> usedPath = List.of();
+            long routeCap = remaining;
+            if (routeRelays) {
+                var rates = routingRatesFor(key, tick, true, Map.of());
+                var route = ControllerThroughput.bestRoute(effectiveOrigin, candidates.keySet(), rates,
+                        deposit ? cachedForwardAdj : cachedReverseAdj, Integer.MAX_VALUE);
+                if (!route.reachable()) break;
+                chosenStore = candidates.get(route.path().getLast());
+                usedPath = route.path();
+                if (hasThrottlingRelays && cachedThrottlingRelays != null) {
+                    long relayCap = Long.MAX_VALUE;
+                    for (var pos : usedPath) {
+                        var relay = cachedThrottlingRelays.get(pos);
+                        if (relay != null) relayCap = Math.min(relayCap, relay.remainingMatterBudget(tick));
+                    }
+                    routeCap = Math.min(routeCap, relayCap);
+                }
+            } else {
+                chosenStore = candidates.values().iterator().next();
+            }
+            if (chosenStore == null || routeCap <= 0L) break;
+            var local = chosenStore.matterStore();
+            if (local == null) break;
+            int moved = (int) Math.min(remaining, routeCap);
+            if (!deposit) moved = (int) Math.min(moved, local.amount(key));
+            else if (candidates != overflow) moved = (int) MachineBlockEntity.insertable(local, key, moved);
+            if (moved <= 0) break;
+            var delta = Map.of(key, (long) moved);
+            var activity = applyStoreTracked(local, deposit, delta);
+            if (activity == null) break;
+            if (!usedPath.isEmpty() && cachedThrottlingRelays != null) {
+                for (var pos : usedPath) {
+                    var relay = cachedThrottlingRelays.get(pos);
+                    if (relay != null) relay.spendMatterBudget(tick, moved);
+                }
+            }
+            remaining -= moved;
+            totalMoved += moved;
+            if (deposit && candidates == overflow) voidedMoved += moved;
+            else storedMoved += moved;
+            touched.add(chosenStore);
+            allActivity.addAll(activity);
+        }
+        if (totalMoved <= 0) return CanisterTransferResult.NONE;
+        if (beforeNotify != null) beforeNotify.accept(totalMoved);
+        for (var store : touched) store.setChanged();
+        if (pulseOrigin != null && !allActivity.isEmpty()) {
+            pulseOrigin.publishNetworkActivity(this, allActivity);
+        }
+        return new CanisterTransferResult(totalMoved, storedMoved, voidedMoved);
+    }
+
+    /** Transactional counterpart of {@link #transferCanisterMatter} for atomic item/chemical hand transfers on non-storage machines. */
+    CanisterTransferResult transferCanisterMatterTransactional(
+            @Nullable Player viewer, SecurityMode anchorMode, MachineBlockEntity origin,
+            SubstanceKey key, int requested, boolean deposit,
+            net.neoforged.neoforge.transfer.transaction.TransactionContext tx) {
+        if (requested <= 0 || !ready()) return CanisterTransferResult.NONE;
+        if (deposit && (!PressurizedCanisterData.validMatter(key) || !dev.latrox.rematter.ReMatter.chemistry().isKnown(key))) {
+            return CanisterTransferResult.NONE;
+        }
+        DimPos effectiveOrigin = machineKey(origin);
+        long tick = !stores.isEmpty() && stores.getFirst().getLevel() != null ? stores.getFirst().getLevel().getGameTime() : 0L;
+        boolean routeRelays = effectiveOrigin != null && (hasThrottlingRelays || !storePolicies.isEmpty());
+        if (routeRelays) ensureRoutingGraph();
+
+        int remaining = requested;
+        int totalMoved = 0;
+        int storedMoved = 0;
+        int voidedMoved = 0;
+        var pendingRelaySpend = new IdentityHashMap<MatterCableRelayBlockEntity, Long>();
+        var allActivity = new ArrayList<MatterNetworkInventory.MemberActivity>();
+
+        while (remaining > 0) {
+            var candidates = new LinkedHashMap<DimPos, MachineBlockEntity>();
+            var overflow = new LinkedHashMap<DimPos, MachineBlockEntity>();
+            for (var store : stores) {
+                if (!visible(anchorMode, store, viewer)) continue;
+                DimPos pos = machineKey(store);
+                var policy = policyFor(store);
+                if (pos == null || !(deposit ? policy.canDeposit(key) : policy.canWithdraw(key))) continue;
+                if (!store.networkLive() || !store.storageStatus().equals("ready")) continue;
+                var local = store.matterStore();
+                if (local == null) continue;
+                if (deposit ? MachineBlockEntity.insertable(local, key, remaining) > 0L : local.amount(key) > 0L) {
+                    candidates.put(pos, store);
+                } else if (deposit && local.voidsOverflow(key)) {
+                    overflow.put(pos, store);
+                }
+            }
+            if (candidates.isEmpty()) candidates = overflow;
+            if (candidates.isEmpty()) break;
+
+            MachineBlockEntity chosenStore;
+            List<DimPos> usedPath = List.of();
+            long routeCap = remaining;
+            if (routeRelays) {
+                var rates = routingRatesFor(key, tick, true, pendingRelaySpend);
+                var route = ControllerThroughput.bestRoute(effectiveOrigin, candidates.keySet(), rates,
+                        deposit ? cachedForwardAdj : cachedReverseAdj, Integer.MAX_VALUE);
+                if (!route.reachable()) break;
+                chosenStore = candidates.get(route.path().getLast());
+                usedPath = route.path();
+                if (hasThrottlingRelays && cachedThrottlingRelays != null) {
+                    long relayCap = Long.MAX_VALUE;
+                    for (var pos : usedPath) {
+                        var relay = cachedThrottlingRelays.get(pos);
+                        if (relay != null) {
+                            long spent = pendingRelaySpend.getOrDefault(relay, 0L);
+                            relayCap = Math.min(relayCap, Math.max(0L, relay.remainingMatterBudget(tick) - spent));
+                        }
+                    }
+                    routeCap = Math.min(routeCap, relayCap);
+                }
+            } else {
+                chosenStore = candidates.values().iterator().next();
+            }
+            if (chosenStore == null || routeCap <= 0L) break;
+            var local = chosenStore.matterStore();
+            if (local == null) break;
+            int moved = (int) Math.min(remaining, routeCap);
+            if (!deposit) moved = (int) Math.min(moved, local.amount(key));
+            else if (candidates != overflow) moved = (int) MachineBlockEntity.insertable(local, key, moved);
+            if (moved <= 0) break;
+            if (chosenStore.matterStoreJournal().prepareForMutation(tx) == null) break;
+            var delta = Map.of(key, (long) moved);
+            var activity = applyStoreTracked(local, deposit, delta);
+            if (activity == null) break;
+            if (!usedPath.isEmpty() && cachedThrottlingRelays != null) {
+                for (var pos : usedPath) {
+                    var relay = cachedThrottlingRelays.get(pos);
+                    if (relay != null) pendingRelaySpend.merge(relay, (long) moved, Long::sum);
+                }
+            }
+            remaining -= moved;
+            totalMoved += moved;
+            if (deposit && candidates == overflow) voidedMoved += moved;
+            else storedMoved += moved;
+            allActivity.addAll(activity);
+        }
+        if (totalMoved <= 0) return CanisterTransferResult.NONE;
+        if (!pendingRelaySpend.isEmpty() || !allActivity.isEmpty()) {
+            var relaySnapshot = new ArrayList<>(pendingRelaySpend.entrySet());
+            var activitySnapshot = List.copyOf(allActivity);
+            new CommitHook(() -> {
+                for (var entry : relaySnapshot) {
+                    entry.getKey().spendMatterBudget(tick, entry.getValue());
+                }
+                if (!activitySnapshot.isEmpty()) {
+                    origin.publishNetworkActivity(this, activitySnapshot);
+                }
+            }).updateSnapshots(tx);
+        }
+        return new CanisterTransferResult(totalMoved, storedMoved, voidedMoved);
+    }
+
+    /** Routes automation-interface (AE2/RS) direct matter transfers with full relay filter and per-tick budget enforcement. */
+    long transferHostMatter(MachineBlockEntity host, SubstanceKey key, long requested, boolean deposit, boolean simulate) {
+        if (requested <= 0L || !ready() || Transaction.getCurrentOpenedTransaction() != null) return 0L;
+        if (!hasThrottlingRelays && storePolicies.isEmpty()) {
+            if (deposit) {
+                long accepted = MachineBlockEntity.insertable(inventory, key, requested);
+                if (accepted <= 0L || simulate) return accepted;
+                var activity = host.commitNetworkMatter(this, Map.of(), Map.of(key, accepted));
+                if (activity == null) return 0L;
+                markChanged(activity);
+                host.publishNetworkActivity(this, activity);
+                return accepted;
+            } else {
+                long extracted = Math.min(requested, inventory.amount(key));
+                if (extracted <= 0L || simulate) return extracted;
+                var activity = host.commitNetworkMatter(this, Map.of(key, extracted), Map.of());
+                if (activity == null) return 0L;
+                markChanged(activity);
+                host.publishNetworkActivity(this, activity);
+                return extracted;
+            }
+        }
+        DimPos origin = machineKey(host);
+        if (origin == null || !(host.getLevel() instanceof ServerLevel level)) return 0L;
+        ensureRoutingGraph();
+        long tick = level.getGameTime();
+        long remaining = requested;
+        long totalMoved = 0L;
+        var simStoreUsed = simulate ? new IdentityHashMap<MachineBlockEntity, Long>() : null;
+        var simRelaySpent = simulate ? new IdentityHashMap<MatterCableRelayBlockEntity, Long>() : null;
+        Set<MachineBlockEntity> touched = simulate ? null : new LinkedHashSet<>();
+        List<MatterNetworkInventory.MemberActivity> allActivity = simulate ? null : new ArrayList<>();
+
+        while (remaining > 0L) {
+            var candidates = new LinkedHashMap<DimPos, MachineBlockEntity>();
+            for (var store : stores) {
+                DimPos pos = machineKey(store);
+                var policy = policyFor(store);
+                if (pos == null || !(deposit ? policy.canDeposit(key) : policy.canWithdraw(key))) continue;
+                var local = store.matterStore();
+                if (local == null) continue;
+                long alreadyUsed = simStoreUsed != null ? simStoreUsed.getOrDefault(store, 0L) : 0L;
+                if (deposit) {
+                    long room = MachineBlockEntity.insertable(local, key, remaining + alreadyUsed) - alreadyUsed;
+                    if (room > 0L) candidates.put(pos, store);
+                } else {
+                    if (local.amount(key) - alreadyUsed > 0L) candidates.put(pos, store);
+                }
+            }
+            if (candidates.isEmpty()) break;
+
+            var rates = routingRatesFor(key, tick, true, simRelaySpent != null ? simRelaySpent : Map.of());
+            var route = ControllerThroughput.bestRoute(origin, candidates.keySet(), rates,
+                    deposit ? cachedForwardAdj : cachedReverseAdj, Integer.MAX_VALUE);
+            if (!route.reachable()) break;
+            var store = candidates.get(route.path().getLast());
+            var local = store.matterStore();
+            if (local == null) break;
+
+            long routeCap = remaining;
+            if (cachedThrottlingRelays != null) {
+                for (var pos : route.path()) {
+                    var relay = cachedThrottlingRelays.get(pos);
+                    if (relay != null) {
+                        long spent = simRelaySpent != null ? simRelaySpent.getOrDefault(relay, 0L) : 0L;
+                        routeCap = Math.min(routeCap, Math.max(0L, relay.remainingMatterBudget(tick) - spent));
+                    }
+                }
+            }
+            if (routeCap <= 0L) break;
+            long alreadyUsed = simStoreUsed != null ? simStoreUsed.getOrDefault(store, 0L) : 0L;
+            long moved = routeCap;
+            if (!deposit) moved = Math.min(moved, Math.max(0L, local.amount(key) - alreadyUsed));
+            else moved = Math.min(moved, Math.max(0L, MachineBlockEntity.insertable(local, key, moved + alreadyUsed) - alreadyUsed));
+            if (moved <= 0L) break;
+
+            if (simulate) {
+                simStoreUsed.merge(store, moved, Long::sum);
+                if (cachedThrottlingRelays != null) {
+                    for (var pos : route.path()) {
+                        var relay = cachedThrottlingRelays.get(pos);
+                        if (relay != null) simRelaySpent.merge(relay, moved, Long::sum);
+                    }
+                }
+            } else {
+                var delta = Map.of(key, moved);
+                var activity = applyStoreTracked(local, deposit, delta);
+                if (activity == null) break;
+                if (cachedThrottlingRelays != null) {
+                    for (var pos : route.path()) {
+                        var relay = cachedThrottlingRelays.get(pos);
+                        if (relay != null) relay.spendMatterBudget(tick, moved);
+                    }
+                }
+                touched.add(store);
+                allActivity.addAll(activity);
+            }
+            remaining -= moved;
+            totalMoved += moved;
+        }
+        if (!simulate && totalMoved > 0L) {
+            for (var store : touched) store.setChanged();
+            if (!allActivity.isEmpty()) host.publishNetworkActivity(this, allActivity);
+        }
+        return totalMoved;
+    }
+
+    private static @Nullable List<MatterNetworkInventory.MemberActivity> applyStoreTracked(
+            dev.latrox.rematter.chemistry.MatterStore local, boolean deposit, Map<SubstanceKey, Long> delta) {
+        if (local instanceof MatterNetworkInventory netInv) {
+            return deposit ? netInv.applyTracked(Map.of(), delta) : netInv.applyTracked(delta, Map.of());
+        }
+        boolean ok = deposit ? local.apply(Map.of(), delta) : local.apply(delta, Map.of());
+        if (!ok) return null;
+        if (local instanceof MatterInventory inv) {
+            return List.of(new MatterNetworkInventory.MemberActivity(inv, !deposit, deposit));
+        }
+        return List.of();
+    }
+
+    private Map<DimPos, Integer> routingRatesFor(SubstanceKey key, long tick, boolean checkBudget,
+                                                 Map<MatterCableRelayBlockEntity, Long> alreadySpent) {
+        var rates = cachedNodeRates;
+        for (var node : associated) {
+            if (!(node.entity instanceof MatterCableRelayBlockEntity relay)) continue;
+            long left;
+            if (!relay.filterRule().allowsOrdinary(key)) {
+                left = 0L;
+            } else if (checkBudget) {
+                long spent = alreadySpent.getOrDefault(relay, 0L);
+                left = Math.max(0L, relay.remainingMatterBudget(tick) - spent);
+            } else {
+                continue;
+            }
+            if (left >= rates.getOrDefault(node.key, Integer.MAX_VALUE)) continue;
+            if (rates == cachedNodeRates) rates = new HashMap<>(cachedNodeRates);
+            rates.put(node.key, (int) Math.min(Integer.MAX_VALUE, left));
+        }
+        return rates;
     }
 
     String status() { return status; }
@@ -285,7 +706,7 @@ final class MachineMatterNetwork {
         for (var node : nodes) {
             if (node.cable()) nodeRates.put(node.key, MatterCableBlock.Tier.values()[node.cableTier].matterRate());
             else if (node.entity instanceof EntangledLinkBlockEntity) nodeRates.put(node.key, MatterCableBlock.Tier.BASIC.matterRate());
-            else if (node.entity instanceof DimensionalEntangledLinkBlockEntity) nodeRates.put(node.key, MatterCableBlock.Tier.RESONANT.matterRate());
+            else if (node.entity instanceof DimensionalEntangledLinkBlockEntity) nodeRates.put(node.key, MatterCableBlock.Tier.PRIMAL.matterRate());
             else if (node.entity instanceof MatterCableRelayBlockEntity relay) {
                 int lim = relay.effectiveMatterRate();
                 if (lim > 0 && lim < Integer.MAX_VALUE) {
@@ -324,23 +745,39 @@ final class MachineMatterNetwork {
     }
 
     MatterCableBlock.Tier throughputTier(MachineBlockEntity machine) {
+        return throughputTier(machine, null);
+    }
+
+    MatterCableBlock.Tier throughputTier(MachineBlockEntity machine,
+                                         java.util.function.@Nullable Predicate<MachineBlockEntity> allowStore) {
         DimPos originKey = machineKey(machine);
         if (originKey == null) return MatterCableBlock.Tier.BASIC;
-        return throughputTiers.computeIfAbsent(originKey, origin -> {
-            var tiers = new HashMap<DimPos, Integer>();
-            var neighbors = new HashMap<DimPos, List<DimPos>>();
-            for (var node : nodes) {
-                if (node.cable()) tiers.put(node.key, node.cableTier);
-                else if (node.entity instanceof EntangledLinkBlockEntity) tiers.put(node.key, 0);
-                else if (node.entity instanceof DimensionalEntangledLinkBlockEntity) tiers.put(node.key, MatterCableBlock.Tier.RESONANT.ordinal());
-            }
-            for (var edge : edges) {
-                neighbors.computeIfAbsent(edge.first, k -> new ArrayList<>()).add(edge.second);
-                neighbors.computeIfAbsent(edge.second, k -> new ArrayList<>()).add(edge.first);
-            }
-            var destinations = stores.stream().map(MachineMatterNetwork::machineKey).filter(Objects::nonNull).collect(Collectors.toSet());
-            return MatterCableBlock.Tier.values()[ControllerThroughput.bestTier(origin, destinations, tiers, neighbors)];
-        });
+        if (allowStore == null) {
+            return throughputTiers.computeIfAbsent(originKey, origin -> computeThroughputTier(origin, null));
+        }
+        return computeThroughputTier(originKey, allowStore);
+    }
+
+    private MatterCableBlock.Tier computeThroughputTier(DimPos origin,
+                                                        java.util.function.@Nullable Predicate<MachineBlockEntity> allowStore) {
+        var tiers = new HashMap<DimPos, Integer>();
+        var neighbors = new HashMap<DimPos, List<DimPos>>();
+        for (var node : nodes) {
+            if (node.cable()) tiers.put(node.key, node.cableTier);
+            else if (node.entity instanceof EntangledLinkBlockEntity) tiers.put(node.key, 0);
+            else if (node.entity instanceof DimensionalEntangledLinkBlockEntity) tiers.put(node.key, MatterCableBlock.Tier.PRIMAL.ordinal());
+        }
+        for (var edge : edges) {
+            neighbors.computeIfAbsent(edge.first, k -> new ArrayList<>()).add(edge.second);
+            neighbors.computeIfAbsent(edge.second, k -> new ArrayList<>()).add(edge.first);
+        }
+        var destinations = stores.stream()
+                .filter(store -> allowStore == null || allowStore.test(store))
+                .map(MachineMatterNetwork::machineKey)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        if (destinations.isEmpty()) return MatterCableBlock.Tier.BASIC;
+        return MatterCableBlock.Tier.values()[ControllerThroughput.bestTier(origin, destinations, tiers, neighbors)];
     }
 
     int matterRate(MachineBlockEntity machine) {
@@ -370,6 +807,10 @@ final class MachineMatterNetwork {
         });
     }
 
+    record TransferProgress(boolean complete, int lanes) {
+        static final TransferProgress BLOCKED = new TransferProgress(false, 0);
+    }
+
     /**
      * Advances a machine's Matter transfer budget using the actual participating source/target Drives and
      * enforcing shared per-tick Matter/t caps on any inline throttling relays along the traversed routes.
@@ -378,82 +819,303 @@ final class MachineMatterNetwork {
                             long units, long gameTick,
                             Map<dev.latrox.rematter.chemistry.SubstanceKey, Long> inputs,
                             Map<dev.latrox.rematter.chemistry.SubstanceKey, Long> outputs) {
-        if (!ready()) return false;
+        return advanceTransferPlanned(machine, work, signature, units, gameTick, inputs, outputs, 1, null).complete();
+    }
+
+    TransferProgress advanceTransferPlanned(MachineBlockEntity machine, ControllerThroughput work, String signature,
+                                            long perLaneUnits, long gameTick,
+                                            Map<dev.latrox.rematter.chemistry.SubstanceKey, Long> singleInputs,
+                                            Map<dev.latrox.rematter.chemistry.SubstanceKey, Long> singleOutputs,
+                                            int lanes,
+                                            java.util.function.@Nullable Predicate<MachineBlockEntity> allowStore) {
+        if (!ready()) return TransferProgress.BLOCKED;
+        int requestedLanes = Math.max(1, lanes);
+        String scopedSignature = signature + "|u:" + perLaneUnits;
+        boolean hasMatter = !singleInputs.isEmpty() || !singleOutputs.isEmpty();
+        var planningInv = allowStore == null ? inventory : telemetryInventory(allowStore);
+        // Fast path when no relays exist: still filter destinations by allowStore and clamp multi-lane prefix.
         if (!hasThrottlingRelays && storePolicies.isEmpty()) {
-            return work.advance(signature, units, gameTick, throughputTier(machine).matterRate());
+            if (allowStore != null && hasMatter && stores.stream().noneMatch(allowStore)) {
+                return TransferProgress.BLOCKED;
+            }
+            int effectiveLanes = requestedLanes;
+            if (requestedLanes > 1 && hasMatter && planningInv != null) {
+                var prefixPlan = planningInv.planTransferKeys(singleInputs, singleOutputs, requestedLanes);
+                if (prefixPlan == null) return TransferProgress.BLOCKED;
+                effectiveLanes = Math.min(requestedLanes, prefixPlan.plannedLanes());
+            }
+            long effectiveUnits = Math.multiplyExact(perLaneUnits, effectiveLanes);
+            boolean done = work.advance(scopedSignature, effectiveUnits, gameTick, throughputTier(machine, allowStore).matterRate());
+            return new TransferProgress(done, effectiveLanes);
         }
         DimPos origin = machineKey(machine);
-        if (origin == null) return work.advance(signature, units, gameTick, MatterCableBlock.Tier.BASIC.matterRate());
+        if (origin == null) {
+            long total = Math.multiplyExact(perLaneUnits, requestedLanes);
+            return new TransferProgress(work.advance(scopedSignature, total, gameTick, MatterCableBlock.Tier.BASIC.matterRate()), requestedLanes);
+        }
         ensureRoutingGraph();
         int fallback = MatterCableBlock.Tier.BASIC.matterRate();
         int rate = Integer.MAX_VALUE;
         var relaysOnRoutes = Collections.newSetFromMap(new IdentityHashMap<MatterCableRelayBlockEntity, Boolean>());
-
-        if (!inputs.isEmpty()) {
-            var withStock = new HashSet<DimPos>();
-            var allEligible = new HashSet<DimPos>();
-            for (var store : stores) {
-                DimPos sk = machineKey(store);
-                if (sk == null) continue;
-                var pol = policyFor(store);
-                if (!pol.allowsAnyWithdraw()) continue;
-                var local = store.matterStore();
-                for (var key : inputs.keySet()) {
-                    if (!pol.canWithdraw(key)) continue;
-                    allEligible.add(sk);
-                    if (local != null && local.amount(key) > 0L) withStock.add(sk);
+        java.util.function.Predicate<MachineBlockEntity> storeFilter = allowStore == null ? s -> true : allowStore;
+        var transferPlan = hasMatter && planningInv != null
+                ? planningInv.planTransferKeys(singleInputs, singleOutputs, requestedLanes) : null;
+        if (hasMatter && planningInv != null && transferPlan == null) {
+            return TransferProgress.BLOCKED;
+        }
+        int effectiveLanes = transferPlan != null ? Math.min(requestedLanes, transferPlan.plannedLanes()) : requestedLanes;
+        long effectiveUnits = Math.multiplyExact(perLaneUnits, effectiveLanes);
+        if (!singleInputs.isEmpty()) {
+            for (var entry : singleInputs.entrySet()) {
+                var key = entry.getKey();
+                var keyRates = routingRatesFor(key, gameTick, false, Map.of());
+                boolean routedAny = false;
+                if (transferPlan != null) {
+                    var plannedCells = transferPlan.withdrawnByKey().getOrDefault(key, List.of());
+                    var plannedStores = new LinkedHashSet<DimPos>();
+                    for (var cell : plannedCells) {
+                        var host = cellHosts.get(cell);
+                        if (host == null || !storeFilter.test(host)) continue;
+                        DimPos sk = machineKey(host);
+                        if (sk != null) plannedStores.add(sk);
+                    }
+                    for (DimPos sk : plannedStores) {
+                        var route = ControllerThroughput.bestRoute(origin, Set.of(sk), keyRates, cachedReverseAdj, fallback);
+                        if (route.reachable()) {
+                            rate = Math.min(rate, route.rate());
+                            collectRelays(route.path(), relaysOnRoutes);
+                            routedAny = true;
+                        }
+                    }
                 }
-            }
-            var dests = withStock.isEmpty() ? allEligible : withStock;
-            if (!dests.isEmpty()) {
-                var route = ControllerThroughput.bestRoute(origin, dests, cachedNodeRates, cachedReverseAdj, fallback);
-                if (route.reachable()) {
-                    rate = Math.min(rate, route.rate());
-                    collectRelays(route.path(), relaysOnRoutes);
+                if (!routedAny) {
+                    long remaining = Math.multiplyExact(entry.getValue(), (long) Math.max(1, lanes));
+                    var cellSources = new ArrayList<Map.Entry<DimPos, Long>>();
+                    for (var node : endpoints) {
+                        if (!(node.entity instanceof MachineBlockEntity store) || !store.kind().isStorage() || !storeFilter.test(store)) continue;
+                        DimPos sk = machineKey(store);
+                        if (sk == null || !policyFor(store).canWithdraw(key)) continue;
+                        for (var cell : node.inventories) {
+                            long avail = cell.amount(key);
+                            if (avail > 0L) cellSources.add(Map.entry(sk, avail));
+                        }
+                    }
+                    cellSources.sort(Comparator.comparingLong(Map.Entry::getValue));
+                    for (var src : cellSources) {
+                        if (remaining <= 0L) break;
+                        var route = ControllerThroughput.bestRoute(origin, Set.of(src.getKey()), keyRates, cachedReverseAdj, fallback);
+                        if (route.reachable()) {
+                            rate = Math.min(rate, route.rate());
+                            collectRelays(route.path(), relaysOnRoutes);
+                            routedAny = true;
+                            remaining -= Math.min(remaining, src.getValue());
+                        }
+                    }
+                }
+                if (!routedAny) {
+                    var allEligible = new HashSet<DimPos>();
+                    for (var store : stores) {
+                        if (!storeFilter.test(store)) continue;
+                        DimPos sk = machineKey(store);
+                        if (sk != null && policyFor(store).canWithdraw(key)) allEligible.add(sk);
+                    }
+                    if (!allEligible.isEmpty()) {
+                        var route = ControllerThroughput.bestRoute(origin, allEligible, keyRates, cachedReverseAdj, fallback);
+                        if (route.reachable()) {
+                            rate = Math.min(rate, route.rate());
+                            collectRelays(route.path(), relaysOnRoutes);
+                        }
+                    }
                 }
             }
         }
-        if (!outputs.isEmpty()) {
-            var eligible = new HashSet<DimPos>();
-            for (var store : stores) {
-                DimPos sk = machineKey(store);
-                if (sk == null) continue;
-                var pol = policyFor(store);
-                if (!pol.allowsAnyDeposit()) continue;
-                for (var key : outputs.keySet()) {
-                    if (pol.canDeposit(key)) { eligible.add(sk); break; }
+        if (!singleOutputs.isEmpty()) {
+            for (var entry : singleOutputs.entrySet()) {
+                var key = entry.getKey();
+                var keyRates = routingRatesFor(key, gameTick, false, Map.of());
+                boolean routedAny = false;
+                boolean needsVoid = false;
+                if (transferPlan != null) {
+                    var plannedCells = transferPlan.depositedByKey().getOrDefault(key, List.of());
+                    var plannedStores = new LinkedHashSet<DimPos>();
+                    for (var cell : plannedCells) {
+                        var host = cellHosts.get(cell);
+                        if (host == null || !storeFilter.test(host)) continue;
+                        DimPos sk = machineKey(host);
+                        if (sk != null) plannedStores.add(sk);
+                    }
+                    for (DimPos sk : plannedStores) {
+                        var route = ControllerThroughput.bestRoute(origin, Set.of(sk), keyRates, cachedForwardAdj, fallback);
+                        if (route.reachable()) {
+                            rate = Math.min(rate, route.rate());
+                            collectRelays(route.path(), relaysOnRoutes);
+                            routedAny = true;
+                        }
+                    }
+                    needsVoid = transferPlan.voidedKeys().contains(key);
+                } else {
+                    long remaining = Math.multiplyExact(entry.getValue(), (long) Math.max(1, lanes));
+                    for (int pass = 0; pass < 2 && remaining > 0L; pass++) {
+                        boolean wantExisting = pass == 0;
+                        for (var node : endpoints) {
+                            if (remaining <= 0L) break;
+                            if (!(node.entity instanceof MachineBlockEntity store) || !store.kind().isStorage() || !storeFilter.test(store)) continue;
+                            DimPos sk = machineKey(store);
+                            if (sk == null || !policyFor(store).canDeposit(key)) continue;
+                            long passRoom = 0L;
+                            for (var cell : node.inventories) {
+                                boolean present = cell.occupiesType(key);
+                                if (present != wantExisting || !cell.accepts(key)) continue;
+                                long free = cell.freeSpace();
+                                if (free <= 0L) continue;
+                                if (!present && cell.typeCount() >= cell.maximumTypes()) continue;
+                                passRoom = passRoom > Long.MAX_VALUE - free ? Long.MAX_VALUE : passRoom + free;
+                            }
+                            if (passRoom <= 0L) continue;
+                            var route = ControllerThroughput.bestRoute(origin, Set.of(sk), keyRates, cachedForwardAdj, fallback);
+                            if (route.reachable()) {
+                                rate = Math.min(rate, route.rate());
+                                collectRelays(route.path(), relaysOnRoutes);
+                                routedAny = true;
+                                remaining -= Math.min(remaining, passRoom);
+                            }
+                        }
+                    }
+                    needsVoid = remaining > 0L;
                 }
-            }
-            if (!eligible.isEmpty()) {
-                var route = ControllerThroughput.bestRoute(origin, eligible, cachedNodeRates, cachedForwardAdj, fallback);
-                if (route.reachable()) {
-                    rate = Math.min(rate, route.rate());
-                    collectRelays(route.path(), relaysOnRoutes);
+                if (needsVoid) {
+                    var voidDests = new HashSet<DimPos>();
+                    for (var store : stores) {
+                        if (!storeFilter.test(store)) continue;
+                        DimPos sk = machineKey(store);
+                        if (sk == null || !policyFor(store).canDeposit(key)) continue;
+                        var local = store.matterStore();
+                        if (local == null || !local.voidsOverflow(key)) continue;
+                        voidDests.add(sk);
+                    }
+                    if (!voidDests.isEmpty()) {
+                        var route = ControllerThroughput.bestRoute(origin, voidDests, keyRates, cachedForwardAdj, fallback);
+                        if (route.reachable()) {
+                            rate = Math.min(rate, route.rate());
+                            collectRelays(route.path(), relaysOnRoutes);
+                            routedAny = true;
+                        }
+                    }
+                }
+                if (!routedAny) {
+                    var allEligible = new HashSet<DimPos>();
+                    for (var store : stores) {
+                        if (!storeFilter.test(store)) continue;
+                        DimPos sk = machineKey(store);
+                        if (sk != null && policyFor(store).canDeposit(key)) allEligible.add(sk);
+                    }
+                    if (!allEligible.isEmpty()) {
+                        var route = ControllerThroughput.bestRoute(origin, allEligible, keyRates, cachedForwardAdj, fallback);
+                        if (route.reachable()) {
+                            rate = Math.min(rate, route.rate());
+                            collectRelays(route.path(), relaysOnRoutes);
+                        }
+                    }
                 }
             }
         }
         if (rate == Integer.MAX_VALUE) {
-            rate = matterRate(machine);
-            var anyDests = stores.stream().map(MachineMatterNetwork::machineKey).filter(Objects::nonNull).collect(Collectors.toSet());
+            var anyDests = stores.stream().filter(storeFilter).map(MachineMatterNetwork::machineKey).filter(Objects::nonNull).collect(Collectors.toSet());
+            if (allowStore != null && anyDests.isEmpty()) return TransferProgress.BLOCKED;
             var fwdRoute = ControllerThroughput.bestRoute(origin, anyDests, cachedNodeRates, cachedForwardAdj, fallback);
             var revRoute = ControllerThroughput.bestRoute(origin, anyDests, cachedNodeRates, cachedReverseAdj, fallback);
-            if (fwdRoute.rate() >= revRoute.rate() && fwdRoute.reachable()) collectRelays(fwdRoute.path(), relaysOnRoutes);
-            else if (revRoute.reachable()) collectRelays(revRoute.path(), relaysOnRoutes);
+            if (fwdRoute.rate() >= revRoute.rate() && fwdRoute.reachable()) {
+                rate = fwdRoute.rate();
+                collectRelays(fwdRoute.path(), relaysOnRoutes);
+            } else if (revRoute.reachable()) {
+                rate = revRoute.rate();
+                collectRelays(revRoute.path(), relaysOnRoutes);
+            } else {
+                rate = allowStore == null ? matterRate(machine) : fallback;
+            }
+        }
+        String routeSignature = scopedSignature;
+        if (!relaysOnRoutes.isEmpty()) {
+            var relayIds = new ArrayList<String>(relaysOnRoutes.size());
+            for (var relay : relaysOnRoutes) {
+                var rl = relay.getLevel();
+                relayIds.add((rl == null ? "" : rl.dimension().identifier()) + "@" + relay.getBlockPos().asLong());
+            }
+            Collections.sort(relayIds);
+            routeSignature = scopedSignature + "|relays:" + String.join(",", relayIds);
         }
         if (relaysOnRoutes.isEmpty()) {
-            return work.advance(signature, units, gameTick, Math.max(1, rate));
+            return new TransferProgress(work.advance(routeSignature, effectiveUnits, gameTick, Math.max(1, rate)), effectiveLanes);
         }
         long sharedAllowance = Long.MAX_VALUE;
         for (var relay : relaysOnRoutes) {
             sharedAllowance = Math.min(sharedAllowance, relay.remainingMatterBudget(gameTick));
         }
-        long accepted = work.advanceBounded(signature, units, gameTick, Math.max(1, rate), sharedAllowance);
+        long accepted = work.advanceBounded(routeSignature, effectiveUnits, gameTick, Math.max(1, rate), sharedAllowance);
         if (accepted > 0L) {
             for (var relay : relaysOnRoutes) {
                 relay.spendMatterBudget(gameTick, accepted);
             }
         }
-        return work.isComplete();
+        return new TransferProgress(work.isComplete(), effectiveLanes);
+    }
+
+    /** Route and commit to the same store, updating both Drive and Tank atomically BEFORE any setChanged() neighbor callbacks. */
+    long transferTankMatter(ChemicalTankBlockEntity tank, SubstanceKey key, long requested, boolean deposit,
+                            java.util.function.LongConsumer applyTank) {
+        if (requested <= 0L || !ready() || !(tank.getLevel() instanceof ServerLevel level)) return 0L;
+        long tankRate = tank.networkRatePerTick();
+        long maximum = Math.min(requested, tankRate);
+        var candidates = new HashMap<DimPos, MachineBlockEntity>();
+        var overflow = new HashMap<DimPos, MachineBlockEntity>();
+        for (var store : stores) {
+            if (!visible(tank.securityMode(), store.securityMode())) continue;
+            DimPos pos = machineKey(store);
+            var policy = policyFor(store);
+            if (pos == null || !(deposit ? policy.canDeposit(key) : policy.canWithdraw(key))) continue;
+            var local = store.matterStore();
+            if (local == null) continue;
+            if (deposit ? MachineBlockEntity.insertable(local, key, maximum) > 0L : local.amount(key) > 0L) {
+                candidates.put(pos, store);
+            } else if (deposit && local.voidsOverflow(key)) {
+                overflow.put(pos, store);
+            }
+        }
+        // Only an explicitly configured void rule can accept overflow, after all real space is exhausted.
+        if (candidates.isEmpty()) candidates = overflow;
+        if (candidates.isEmpty()) return 0L;
+
+        ensureRoutingGraph();
+        long tick = level.getGameTime();
+        var rates = cachedNodeRates;
+        for (var node : associated) {
+            if (!(node.entity instanceof MatterCableRelayBlockEntity relay)) continue;
+            long left = relay.filterRule().allowsOrdinary(key) ? relay.remainingMatterBudget(tick) : 0L;
+            if (left >= rates.getOrDefault(node.key, Integer.MAX_VALUE)) continue;
+            if (rates == cachedNodeRates) rates = new HashMap<>(cachedNodeRates);
+            rates.put(node.key, (int) left);
+        }
+        var route = ControllerThroughput.bestRoute(new DimPos(level.dimension(), tank.getBlockPos()),
+                candidates.keySet(), rates, deposit ? cachedForwardAdj : cachedReverseAdj,
+                (int) Math.min(Integer.MAX_VALUE, tankRate));
+        if (!route.reachable()) return 0L;
+        var store = candidates.get(route.path().getLast());
+        var local = store.matterStore();
+        long moved = Math.min(maximum, route.rate());
+        if (!deposit) moved = Math.min(moved, local.amount(key));
+        else if (candidates != overflow) moved = MachineBlockEntity.insertable(local, key, moved);
+        if (moved <= 0L) return 0L;
+        var delta = Map.of(key, moved);
+        if (!(deposit ? local.apply(Map.of(), delta) : local.apply(delta, Map.of()))) return 0L;
+        // Commit Tank state and relay budgets BEFORE store.setChanged() / tank.setChanged() can invoke synchronous neighbor callbacks.
+        applyTank.accept(moved);
+        for (var pos : route.path()) {
+            var relay = cachedThrottlingRelays.get(pos);
+            if (relay != null) relay.spendMatterBudget(tick, moved);
+        }
+        store.setChanged();
+        tank.setChanged();
+        return moved;
     }
 
     private void collectRelays(List<DimPos> path, Set<MatterCableRelayBlockEntity> target) {
@@ -466,49 +1128,103 @@ final class MachineMatterNetwork {
 
     List<MachineBlockEntity> checkpointStores() { return stores; }
     long reserveStock(MachineSnapshot.StockKey key) {
+        return reserveStock(key, originMode, null);
+    }
+
+    long reserveStock(MachineSnapshot.StockKey key, SecurityMode audience, @Nullable Player viewer) {
         if ("solid".equals(key.phase()) && ReservedSubstances.PRIMAL_MATTER.toString().equals(key.id())) {
             // A drive holding only Primal Cells has no ordinary matter inventory.
-            return primalStorageReadable() ? primalAmount() : -1;
+            if (!primalStorageReadable()) return -1;
+            if (viewer == null) return primalAmount(audience);
+            long total = 0L;
+            for (var node : endpoints) {
+                if (node.entity instanceof MachineBlockEntity m && m.kind().isStorage() && visible(audience, m, viewer)) {
+                    total = Math.addExact(total, m.drivePrimalAmount());
+                }
+            }
+            return total;
         }
         if (!ready()) return -1;
-        return inventory.amount(SubstanceKey.of(key.id(), Phase.valueOf(key.phase().toUpperCase(Locale.ROOT))));
+        var inv = viewer == null ? inventory : telemetryInventory(audience, viewer);
+        if (inv == null) return 0L;
+        return inv.amount(SubstanceKey.of(key.id(), Phase.valueOf(key.phase().toUpperCase(Locale.ROOT))));
     }
 
     boolean primalStorageReadable() { return managementAvailable() && !"unknown_schema".equals(status); }
 
-    long primalAmount() {
+    long primalAmount() { return primalAmount(SecurityMode.PRIVATE); }
+
+    long primalAmount(SecurityMode audience) { return primalAmount(audience, null); }
+
+    long primalAmount(SecurityMode audience, @Nullable Player viewer) {
         long sum = 0;
-        for (var drive : primalSources) sum = Math.addExact(sum, drive.drivePrimalAmount());
+        for (var drive : primalSources) {
+            if (visible(audience, drive, viewer)) sum = Math.addExact(sum, drive.drivePrimalAmount());
+        }
+        return sum;
+    }
+    long primalAmount(java.util.function.@Nullable Predicate<MachineBlockEntity> allowStore) {
+        if (allowStore == null) return primalAmount();
+        long sum = 0;
+        for (var drive : primalSources) {
+            if (allowStore.test(drive)) sum = Math.addExact(sum, drive.drivePrimalAmount());
+        }
         return sum;
     }
     long primalCapacity() {
+        return primalCapacity(SecurityMode.PRIVATE, null);
+    }
+
+    long primalCapacity(SecurityMode audience, @Nullable Player viewer) {
         long sum = 0;
-        for (var drive : primalSources) sum = Math.addExact(sum, drive.drivePrimalCapacity());
+        for (var drive : primalSources) {
+            if (visible(audience, drive, viewer)) sum = Math.addExact(sum, drive.drivePrimalCapacity());
+        }
         return sum;
     }
     long primalDepositCapacity() {
+        return primalDepositCapacity(null);
+    }
+    long primalDepositCapacity(java.util.function.@Nullable Predicate<MachineBlockEntity> allowStore) {
         long sum = 0;
-        for (var drive : primalDestinations) sum = Math.addExact(sum, drive.drivePrimalCapacity());
+        for (var drive : primalDestinations) {
+            if (allowStore == null || allowStore.test(drive)) sum = Math.addExact(sum, drive.drivePrimalCapacity());
+        }
         return sum;
     }
     long primalFreeSpace() {
+        return primalFreeSpace(null);
+    }
+    long primalFreeSpace(java.util.function.@Nullable Predicate<MachineBlockEntity> allowStore) {
         long sum = 0;
-        for (var drive : primalDestinations) sum = Math.addExact(sum, drive.drivePrimalFreeSpace());
+        for (var drive : primalDestinations) {
+            if (allowStore == null || allowStore.test(drive)) sum = Math.addExact(sum, drive.drivePrimalFreeSpace());
+        }
         return sum;
     }
     long creditPrimal(MachineBlockEntity origin, long amount, net.neoforged.neoforge.transfer.transaction.TransactionContext tx) {
+        return creditPrimal(origin, amount, tx, null);
+    }
+    long creditPrimal(MachineBlockEntity origin, long amount, net.neoforged.neoforge.transfer.transaction.TransactionContext tx,
+                      java.util.function.@Nullable Predicate<MachineBlockEntity> allowStore) {
         if (amount <= 0 || !current(origin, true)) return 0;
         long remaining = amount;
         for (var drive : primalDestinations) {
+            if (allowStore != null && !allowStore.test(drive)) continue;
             remaining -= drive.creditDrivePrimal(remaining, tx);
             if (remaining == 0) break;
         }
         return amount - remaining;
     }
     long debitPrimal(MachineBlockEntity origin, long amount, net.neoforged.neoforge.transfer.transaction.TransactionContext tx) {
+        return debitPrimal(origin, amount, tx, null);
+    }
+    long debitPrimal(MachineBlockEntity origin, long amount, net.neoforged.neoforge.transfer.transaction.TransactionContext tx,
+                     java.util.function.@Nullable Predicate<MachineBlockEntity> allowStore) {
         if (amount <= 0 || !current(origin, true)) return 0;
         long remaining = amount;
         for (var drive : primalSources) {
+            if (allowStore != null && !allowStore.test(drive)) continue;
             remaining -= drive.debitDrivePrimal(remaining, tx);
             if (remaining == 0) break;
         }
@@ -612,6 +1328,47 @@ final class MachineMatterNetwork {
     List<MachineBlockEntity> machines() { return machines; }
     List<MachineBlockEntity> workers() { return workers; }
     Set<BlockEntity> memberEntities() { return members; }
+
+    /** Loaded Energy Cubes directly touching any cable or member of this network (respecting security and disconnected sides). */
+    List<dev.latrox.rematter.energy.EnergyCubeBlockEntity> connectedEnergyCubes() {
+        var found = Collections.newSetFromMap(new IdentityHashMap<dev.latrox.rematter.energy.EnergyCubeBlockEntity, Boolean>());
+        for (Node node : nodes) {
+            if (node.level == null) continue;
+            int blocked = node.cable() ? CableOwners.blockedSides(node.level, node.position) : 0;
+            for (Direction side : Direction.values()) {
+                if ((blocked & (1 << side.get3DDataValue())) != 0) continue;
+                BlockPos adj = node.position.relative(side);
+                if (node.level.getChunkSource().getChunkNow(adj.getX() >> 4, adj.getZ() >> 4) == null) continue;
+                if (node.level.getBlockEntity(adj) instanceof dev.latrox.rematter.energy.EnergyCubeBlockEntity cube
+                        && !cube.isRemoved() && !cube.locked()
+                        && cube.sideMode(side.getOpposite()) != dev.latrox.rematter.energy.EnergyCubeSideMode.DISABLED
+                        && MachineAccess.canConnect(node.level, owner, originMode, cube.owner(), cube.securityMode())) {
+                    found.add(cube);
+                }
+            }
+        }
+        return List.copyOf(found);
+    }
+
+    /** Loaded Spatial Anchors directly touching any cable or member of this network (respecting security and disconnected sides). */
+    List<SpatialAnchorBlockEntity> connectedSpatialAnchors() {
+        var found = Collections.newSetFromMap(new IdentityHashMap<SpatialAnchorBlockEntity, Boolean>());
+        for (Node node : nodes) {
+            if (node.level == null) continue;
+            int blocked = node.cable() ? CableOwners.blockedSides(node.level, node.position) : 0;
+            for (Direction side : Direction.values()) {
+                if ((blocked & (1 << side.get3DDataValue())) != 0) continue;
+                BlockPos adj = node.position.relative(side);
+                if (node.level.getChunkSource().getChunkNow(adj.getX() >> 4, adj.getZ() >> 4) == null) continue;
+                if (node.level.getBlockEntity(adj) instanceof SpatialAnchorBlockEntity anchor
+                        && !anchor.isRemoved()
+                        && MachineAccess.canConnect(node.level, owner, originMode, anchor.owner(), anchor.securityMode())) {
+                    found.add(anchor);
+                }
+            }
+        }
+        return List.copyOf(found);
+    }
     boolean hasWorker(MachineBlockEntity machine) { return members.contains(machine) && machine.kind().processes(); }
     List<MachineBlockEntity> manageableMachines() {
         if (!managementAvailable()) return List.of();
@@ -628,14 +1385,69 @@ final class MachineMatterNetwork {
     }
     List<MachineBlockEntity> interfaces() { return interfaces; }
     Object planningKey() { return List.of(owner == null ? UNOWNED_PLANNING_KEY : owner, status, endpoints); }
+    /** Reference-free stable topology identity for long-lived caches; retains no level, block entity, or cell references. */
+    String orchestratorKey() {
+        var coords = new ArrayList<String>(endpoints.size());
+        for (var node : endpoints) {
+            if (node.key != null) {
+                coords.add(node.key.dimension().identifier() + "@" + node.key.pos().asLong());
+            } else if (node.position != null) {
+                coords.add("@" + node.position.asLong());
+            }
+        }
+        Collections.sort(coords);
+        var sb = new StringBuilder(64 + coords.size() * 24);
+        sb.append(owner == null ? UNOWNED_PLANNING_KEY : owner);
+        for (String c : coords) {
+            sb.append('|').append(c);
+        }
+        return sb.toString();
+    }
     Set<?> planningMembers() { return inventory == null ? Set.of() : Set.copyOf(inventory.members()); }
     boolean hasManualWork(MachineBlockEntity except) {
         return workers.stream().anyMatch(machine -> machine != except && machine.hasManualWork());
     }
     MachineSnapshot.NetworkView view() {
-        return new MachineSnapshot.NetworkView(status, Math.min(MAX_NODES, nodes.size()), storageCount, cellCount,
-                ready() ? inventory.total() : 0, ready() ? inventory.capacity() : 0,
-                ready() ? inventory.typeCount() : 0);
+        return view(originMode, null);
+    }
+
+    MachineSnapshot.NetworkView view(SecurityMode audience, @Nullable Player viewer) {
+        int clampedNodes = Math.min(MAX_NODES, nodes.size());
+        int visibleStorage;
+        int visibleCells;
+        long used;
+        long cap;
+        int types;
+        if (machines.stream().filter(m -> m.kind().isStorage()).allMatch(m -> visible(audience, m, viewer))) {
+            visibleStorage = Math.min(storageCount, Math.min(MachineSnapshot.NetworkView.MAX_STORAGES, clampedNodes));
+            visibleCells = Math.min(cellCount, visibleStorage * MachineCellAccess.DRIVE_BAYS);
+            used = ready() ? inventory.total() : 0L;
+            cap = ready() ? inventory.capacity() : 0L;
+            types = ready() ? inventory.typeCount() : 0;
+        } else {
+            var visibleInv = telemetryInventory(audience, viewer);
+            visibleStorage = 0;
+            for (var machine : machines) {
+                if (machine.kind().isStorage() && visible(audience, machine, viewer)) visibleStorage++;
+            }
+            visibleStorage = Math.min(visibleStorage, Math.min(MachineSnapshot.NetworkView.MAX_STORAGES, clampedNodes));
+            visibleCells = 0;
+            for (var store : stores) {
+                if (visible(audience, store, viewer)) visibleCells += store.networkCellCount();
+            }
+            visibleCells = Math.min(visibleCells, visibleStorage * MachineCellAccess.DRIVE_BAYS);
+            used = ready() && visibleInv != null ? visibleInv.total() : 0L;
+            cap = ready() && visibleInv != null ? visibleInv.capacity() : 0L;
+            types = ready() && visibleInv != null ? visibleInv.typeCount() : 0;
+        }
+        String effectiveStatus = status;
+        if (effectiveStatus.equals("ready") && (visibleStorage == 0 || cap == 0L)) {
+            effectiveStatus = visibleStorage == 0 ? "no_storage" : "missing_cell";
+            used = 0L;
+            cap = 0L;
+            types = 0;
+        }
+        return new MachineSnapshot.NetworkView(effectiveStatus, clampedNodes, visibleStorage, visibleCells, used, cap, types);
     }
 
     boolean sameTopology(MachineMatterNetwork other) {
@@ -666,6 +1478,20 @@ final class MachineMatterNetwork {
         return checkLoadedNodes(level, deep);
     }
 
+    boolean current(MatterMonitorBlockEntity origin, boolean deep) {
+        if (!sharesPerspective(origin) || !origin.networkLive() || !Objects.equals(owner, origin.owner())
+                || originMode != origin.securityMode()
+                || !(origin.getLevel() instanceof ServerLevel level)) return false;
+        return checkLoadedNodes(level, deep);
+    }
+
+    boolean current(ChemicalTankBlockEntity origin, boolean deep) {
+        if (!sharesPerspective(origin) || !origin.networkLive() || !Objects.equals(owner, origin.owner())
+                || originMode != origin.securityMode()
+                || !(origin.getLevel() instanceof ServerLevel level)) return false;
+        return checkLoadedNodes(level, deep);
+    }
+
     private boolean checkLoadedNodes(ServerLevel originLevel, boolean deep) {
         if (trustEpoch != ChunkRevisions.trustEpoch()) return false;
         long tick = originLevel.getGameTime(), epoch = ChunkRevisions.epoch();
@@ -679,8 +1505,16 @@ final class MachineMatterNetwork {
             checkedTick = tick; checkedEpoch = epoch;
         }
         if (deep && rereadTick != tick) {
+            var byKey = new HashMap<DimPos, Node>(nodes.size() * 2);
             for (int i = 0, n = nodes.size(); i < n; i++) {
-                if (!nodes.get(i).matches(owner, originMode)) return false;
+                Node node = nodes.get(i);
+                if (!node.matches(owner, originMode)) return false;
+                if (node.key != null) byKey.put(node.key, node);
+            }
+            for (Edge edge : edges) {
+                Node a = byKey.get(edge.first);
+                Node b = byKey.get(edge.second);
+                if (a != null && b != null && !Scan.canLinkNeighbors(a, b)) return false;
             }
             rereadTick = tick;
         }
@@ -702,6 +1536,20 @@ final class MachineMatterNetwork {
     }
 
     static MachineMatterNetwork discover(MatterLevelEmitterBlockEntity origin) {
+        if (!origin.networkLive() || !(origin.getLevel() instanceof ServerLevel level))
+            return new MachineMatterNetwork(origin.owner(), origin.securityMode(), List.of(), Set.of(), List.of(),
+                    "network_invalid", 0, List.of(), null);
+        return runScan(level, origin.owner(), origin.securityMode(), origin.getBlockPos());
+    }
+
+    static MachineMatterNetwork discover(MatterMonitorBlockEntity origin) {
+        if (!origin.networkLive() || !(origin.getLevel() instanceof ServerLevel level))
+            return new MachineMatterNetwork(origin.owner(), origin.securityMode(), List.of(), Set.of(), List.of(),
+                    "network_invalid", 0, List.of(), null);
+        return runScan(level, origin.owner(), origin.securityMode(), origin.getBlockPos());
+    }
+
+    static MachineMatterNetwork discover(ChemicalTankBlockEntity origin) {
         if (!origin.networkLive() || !(origin.getLevel() instanceof ServerLevel level))
             return new MachineMatterNetwork(origin.owner(), origin.securityMode(), List.of(), Set.of(), List.of(),
                     "network_invalid", 0, List.of(), null);
@@ -768,6 +1616,10 @@ final class MachineMatterNetwork {
                 return ap.networkLive() && MachineAccess.canConnect(level, owner, originMode, ap.owner(), ap.securityMode());
             } else if (entity instanceof MatterLevelEmitterBlockEntity emitter) {
                 return emitter.networkLive() && MachineAccess.canConnect(level, owner, originMode, emitter.owner(), emitter.securityMode());
+            } else if (entity instanceof MatterMonitorBlockEntity monitor) {
+                return monitor.networkLive() && MachineAccess.canConnect(level, owner, originMode, monitor.owner(), monitor.securityMode());
+            } else if (entity instanceof ChemicalTankBlockEntity tank) {
+                return tank.networkLive() && MachineAccess.canConnect(level, owner, originMode, tank.owner(), tank.securityMode());
             } else if (entity instanceof MatterCableRelayBlockEntity relay) {
                 return !relay.isRemoved() && relay.allowsMatter()
                         && MachineAccess.canLinkCable(level, owner, originMode, relay.owner(), relay.securityMode())
@@ -839,7 +1691,8 @@ final class MachineMatterNetwork {
                     Node next = read(position);
                     if (unloadedPositions.contains(position)) unloaded = true;
                     if (next == null || next.cable() && next.cableTier < stage
-                            || !acceptsFrom(next, node) || !acceptsFrom(node, next)) continue;
+                            || !acceptsFrom(next, node) || !acceptsFrom(node, next)
+                            || !canLinkNeighbors(node, next)) continue;
                     edges.add(Edge.of(node.key, next.key));
                     if (reached.containsKey(position)) continue;
                     if (reached.size() == SCAN_BUDGET) { truncated = true; break; }
@@ -943,31 +1796,8 @@ final class MachineMatterNetwork {
 
             MatterNetworkInventory inventory = null;
             if (diagnostic.equals("ready")) {
-                var mergedVoid = dev.latrox.rematter.chemistry.VoidPolicy.merge(storageNodes.stream().map(Node::voidPolicy).toList());
                 try {
-                    if (storePolicies.isEmpty()) {
-                        inventory = new MatterNetworkInventory(
-                                storageNodes.stream().flatMap(node -> node.inventories.stream()).toList(),
-                                mergedVoid);
-                    } else {
-                        var invList = new ArrayList<MatterInventory>();
-                        var polList = new ArrayList<MatterNetworkInventory.MemberPolicy>();
-                        var voidRules = new ArrayList<MatterNetworkInventory.VoidRule>();
-                        for (var sNode : storageNodes) {
-                            var store = (MachineBlockEntity) sNode.entity;
-                            var pol = storePolicies.getOrDefault(store, RelayMemberPolicy.UNRESTRICTED);
-                            MatterNetworkInventory.MemberPolicy mp = pol.isUnrestricted()
-                                    ? MatterNetworkInventory.MemberPolicy.UNRESTRICTED : pol;
-                            for (var inv : sNode.inventories) {
-                                invList.add(inv);
-                                polList.add(mp);
-                            }
-                            if (sNode.voidPolicy.present()) {
-                                voidRules.add(new MatterNetworkInventory.VoidRule(sNode.voidPolicy, mp));
-                            }
-                        }
-                        inventory = new MatterNetworkInventory(invList, mergedVoid, polList, voidRules);
-                    }
+                    inventory = buildInventory(storageNodes, storePolicies);
                 } catch (IllegalArgumentException | ArithmeticException invalid) { diagnostic = "network_invalid"; }
             }
             List<MachineBlockEntity> exposedStores = stores.size() <= MAX_STORAGES ? stores : List.of();
@@ -1009,6 +1839,12 @@ final class MachineMatterNetwork {
             } else if (entity instanceof MatterLevelEmitterBlockEntity emitter && emitter.networkLive()
                     && MachineAccess.canConnect(level, owner, originMode, emitter.owner(), emitter.securityMode())) {
                 result = new Node(level, key, position, state.getBlock(), -1, emitter, null, null, "", "", List.of(), noVoid, 0L, null);
+            } else if (entity instanceof MatterMonitorBlockEntity monitor && monitor.networkLive()
+                    && MachineAccess.canConnect(level, owner, originMode, monitor.owner(), monitor.securityMode())) {
+                result = new Node(level, key, position, state.getBlock(), -1, monitor, null, null, "", "", List.of(), noVoid, 0L, null);
+            } else if (entity instanceof ChemicalTankBlockEntity tank && tank.networkLive()
+                    && MachineAccess.canConnect(level, owner, originMode, tank.owner(), tank.securityMode())) {
+                result = new Node(level, key, position, state.getBlock(), -1, tank, null, null, "", "", List.of(), noVoid, 0L, null);
             } else if (entity instanceof MatterCableRelayBlockEntity relay && relay.allowsMatter()
                     && MachineAccess.canLinkCable(level, owner, originMode, relay.owner(), relay.securityMode())) {
                 result = new Node(level, key, position, state.getBlock(), -1, relay, null, null, "", relay.revisionToken(), List.of(), noVoid, relay.stateRevision(), null);
@@ -1061,6 +1897,12 @@ final class MachineMatterNetwork {
             }
             if (node.entity instanceof MatterLevelEmitterBlockEntity emitter) {
                 return emitter.connectionSides().stream().map(side -> new DimPos(dim, node.position.relative(side))).toList();
+            }
+            if (node.entity instanceof MatterMonitorBlockEntity monitor) {
+                return monitor.connectionSides().stream().map(side -> new DimPos(dim, node.position.relative(side))).toList();
+            }
+            if (node.entity instanceof ChemicalTankBlockEntity tank) {
+                return tank.connectionSides().stream().map(side -> new DimPos(dim, node.position.relative(side))).toList();
             }
             if (node.entity instanceof MatterCableRelayBlockEntity valve) {
                 return valve.connectionSides().stream().map(side -> new DimPos(dim, node.position.relative(side))).toList();
@@ -1116,6 +1958,14 @@ final class MachineMatterNetwork {
                 for (Direction side : emitter.connectionSides()) if (target.position.relative(side).equals(source.position)) return true;
                 return false;
             }
+            if (target.entity instanceof MatterMonitorBlockEntity monitor) {
+                for (Direction side : monitor.connectionSides()) if (target.position.relative(side).equals(source.position)) return true;
+                return false;
+            }
+            if (target.entity instanceof ChemicalTankBlockEntity tank) {
+                for (Direction side : tank.connectionSides()) if (target.position.relative(side).equals(source.position)) return true;
+                return false;
+            }
             if (target.entity instanceof MatterCableRelayBlockEntity valve) {
                 for (Direction side : valve.connectionSides()) if (target.position.relative(side).equals(source.position)) return true;
                 return false;
@@ -1138,6 +1988,66 @@ final class MachineMatterNetwork {
                 }
             }
             return true;
+        }
+
+        private static boolean isCableLike(Node node) {
+            return node.cable()
+                    || node.entity instanceof MatterCableRelayBlockEntity
+                    || node.entity instanceof EntangledLinkBlockEntity
+                    || node.entity instanceof DimensionalEntangledLinkBlockEntity;
+        }
+
+        private static @Nullable UUID nodeOwner(Node node) {
+            if (node.cable()) return CableOwners.owner(node.level, node.position);
+            if (node.entity instanceof MachineBlockEntity m) return m.networkOwner();
+            if (node.entity instanceof MachinePortBlockEntity) return node.controller != null ? node.controller.networkOwner() : null;
+            if (node.entity instanceof WirelessAccessPointBlockEntity ap) return ap.owner();
+            if (node.entity instanceof MatterLevelEmitterBlockEntity em) return em.owner();
+            if (node.entity instanceof MatterMonitorBlockEntity mon) return mon.owner();
+            if (node.entity instanceof ChemicalTankBlockEntity tank) return tank.owner();
+            if (node.entity instanceof MatterCableRelayBlockEntity relay) return relay.owner();
+            if (node.entity instanceof EntangledLinkBlockEntity link) return link.owner();
+            if (node.entity instanceof DimensionalEntangledLinkBlockEntity dlink) return dlink.owner();
+            return null;
+        }
+
+        private static SecurityMode nodeSecurityMode(Node node) {
+            if (node.cable()) return CableOwners.mode(node.level, node.position);
+            if (node.entity instanceof MachineBlockEntity m) return m.securityMode();
+            if (node.entity instanceof MachinePortBlockEntity) return node.controller != null ? node.controller.securityMode() : SecurityMode.PUBLIC;
+            if (node.entity instanceof WirelessAccessPointBlockEntity ap) return ap.securityMode();
+            if (node.entity instanceof MatterLevelEmitterBlockEntity em) return em.securityMode();
+            if (node.entity instanceof MatterMonitorBlockEntity mon) return mon.securityMode();
+            if (node.entity instanceof ChemicalTankBlockEntity tank) return tank.securityMode();
+            if (node.entity instanceof MatterCableRelayBlockEntity relay) return relay.securityMode();
+            if (node.entity instanceof EntangledLinkBlockEntity link) return link.securityMode();
+            if (node.entity instanceof DimensionalEntangledLinkBlockEntity dlink) return dlink.securityMode();
+            return SecurityMode.PUBLIC;
+        }
+
+        /** Enforces pairwise cable/device edge ACL matching MatterCableBlock.connects so a public cable never bridges into a foreign private device. */
+        private static boolean canLinkNeighbors(Node a, Node b) {
+            // Internal industrial controller <-> its own formed port edge always shares the same controller ACL.
+            if (a.entity instanceof MachinePortBlockEntity && a.controller == b.entity
+                    || b.entity instanceof MachinePortBlockEntity && b.controller == a.entity) {
+                return true;
+            }
+            boolean aCable = isCableLike(a);
+            boolean bCable = isCableLike(b);
+            UUID aOwner = nodeOwner(a);
+            SecurityMode aMode = nodeSecurityMode(a);
+            UUID bOwner = nodeOwner(b);
+            SecurityMode bMode = nodeSecurityMode(b);
+            if (aCable && bCable) {
+                return MachineAccess.canLinkCable(a.level, aOwner, aMode, bOwner, bMode);
+            }
+            if (aCable) {
+                return MachineAccess.canConnectCableToDevice(a.level, aOwner, aMode, bOwner, bMode);
+            }
+            if (bCable) {
+                return MachineAccess.canConnectCableToDevice(b.level, bOwner, bMode, aOwner, aMode);
+            }
+            return MachineAccess.canConnect(a.level, aOwner, aMode, bOwner, bMode);
         }
     }
 }

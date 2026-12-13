@@ -50,6 +50,9 @@ public final class WorkEnvelope {
         value = Math.clamp(value, 0, 1);
         return (float) (value * value * value * (value * (value * 6 - 15) + 10));
     }
+    public void setTargetTempo(double value) {
+        if (Double.isFinite(value)) this.targetTempo = Math.clamp(value, 0.65, 1.5);
+    }
     public float phase(double period) { return (float) ((turns / period) % 1); }
     public double turns() { return turns; }
     public float drive() { return ease(level); }

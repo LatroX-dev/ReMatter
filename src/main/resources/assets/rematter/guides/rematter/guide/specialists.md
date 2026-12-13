@@ -54,6 +54,9 @@ Choose an environmental source on a Chemical Processor or Chemical Reactor. The 
 | Subterranean vapor condensation | minecraft:overworld | Covered or open | 250 Water Vapor, 50 Carbon Dioxide |
 | Void atmosphere intake | minecraft:the_end | Open sky | 150 Hydrogen, 50 Oxygen |
 | Nether fume extraction | minecraft:the_nether | Covered or open | 150 Sulfur Dioxide, 100 Carbon Dioxide |
+| High-Altitude Air Capture | minecraft:overworld | Open sky, Y >= 128 | 400 Nitrogen, 200 Oxygen |
+| Arid Thermal Draft Capture | minecraft:overworld | Open sky, biome-specific | 250 Oxygen, 100 Carbon Dioxide |
+| Lunar Regolith Outgassing | stellaris:moon (stellaris) | Open sky | 200 Hydrogen, 100 Oxygen |
 
 ### Using the collected gas
 
@@ -71,8 +74,12 @@ The **Deep-Core Extractor** runs maintenance-free once installed at a genuine ge
 | --- | --- | --- | --- |
 | Deep Mineral Extraction | Overworld | **Deepslate / Tuff / Bedrock** at **`y ≤ 0`** | 250 u Mineral Slurry |
 | Saline Brine Pumping | Overworld | **Water source** at least **2 blocks deep** | 250 u Saline Brine |
+| Oceanic Deep Brine Extraction | Overworld (Ocean biome) | **Water source** at least **2 blocks deep** | 450 u Saline Brine |
+| Geothermal Mineral Vent | Overworld (`y ≤ 0`) | **Lava source** | 250 u Mineral Slurry |
 | Magmatic Siphoning | The Nether | **Lava source** | 200 u Magmatic Filtrate |
-| Void Condensation | The End | **Open Void** (air all the way to world bottom) | 150 u Void Condensate (gas) |
+| Void Condensation | The End | **Open Void** (air all the way to world bottom) | 300 u Void Condensate (gas) |
+
+Aim a **Spectrometer Lens** or **Discovery Lens** at any block or source fluid to preview matching **Site Survey** deep-extraction sources before placing an extractor, or aim at open sky to inspect biome- and altitude-specific atmospheric yields.
 
 Install **one Extraction Focus Upgrade** in its third upgrade slot to double extraction speed and halve FE per batch, alongside Speed and Efficiency Upgrades.
 

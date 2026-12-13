@@ -46,7 +46,9 @@ class IntegrationsAndExpansionTest {
             Set<String> values = json.getAsJsonArray("values").asList().stream()
                     .map(e -> e.getAsString()).collect(Collectors.toSet());
             assertTrue(values.contains("rematter:wireless_matter_terminal"), slot);
-            assertTrue(values.contains("rematter:portable_energy_cell"), slot);
+            for (var cellTier : PortableEnergyCellTier.values()) {
+                assertTrue(values.contains("rematter:" + cellTier.id()), slot + " missing " + cellTier.id());
+            }
             if (!slot.equals("belt")) {
                 assertTrue(values.contains("rematter:spectrometer_lens"), slot);
                 assertTrue(values.contains("rematter:discovery_lens"), slot);

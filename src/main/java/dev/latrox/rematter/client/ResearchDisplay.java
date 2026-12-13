@@ -15,4 +15,10 @@ public final class ResearchDisplay {
                 : !itemOrFluidIds.isEmpty() && itemOrFluidIds.stream().allMatch(ClientResearchState::known) ? "known" : "unknown";
         return Component.translatable("gui.rematter.research." + key);
     }
+    public static Component productNote(dev.latrox.rematter.chemistry.SubstanceId product) {
+        String key = !ClientResearchState.ready() ? "syncing" : !ClientResearchState.available() ? "unavailable"
+                : !ClientResearchState.enabled() ? "disabled"
+                : ClientResearchState.knownProduct(product) ? "known" : "unknown";
+        return Component.translatable("gui.rematter.research." + key);
+    }
 }

@@ -1,0 +1,50 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "rematter:block/matter_monitor_side",
+    "side": "rematter:block/matter_monitor_side",
+    "screen": "rematter:block/matter_monitor_screen_seam"
+  },
+  "elements": [
+    {
+      "name": "housing",
+      "from": [
+        2,
+        0,
+        12.5
+      ],
+      "to": [
+        14,
+        3,
+        16
+      ],
+      "faces": {
+        "south": {
+          "texture": "#side",
+          "cullface": "south"
+        }
+      }
+    },
+    {
+      "name": "screen",
+      "from": [
+        2,
+        0,
+        12
+      ],
+      "to": [
+        14,
+        3,
+        12.5
+      ],
+      "neoforge_data": {
+        "ambient_occlusion": false
+      },
+      "faces": {
+        "north": {
+          "texture": "#screen"
+        }
+      }
+    }
+  ]
+}

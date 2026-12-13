@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " R ",
+    "SMS",
+    "CFC"
+  ],
+  "key": {
+    "R": "minecraft:redstone",
+    "S": "rematter:pressure_seal",
+    "M": "rematter:mint_matrix_crystal",
+    "C": "rematter:control_circuit",
+    "F": "rematter:machine_frame"
+  },
+  "result": {
+    "id": "rematter:pipe_valve",
+    "count": 1
+  }
+}

@@ -38,7 +38,9 @@ final class DriveBayInteraction {
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
         if (level.isClientSide()) return InteractionResult.SUCCESS;
-        if (!machine.interact(player) || !machine.stillValid(player) || player.isSpectator()) return InteractionResult.FAIL;
+        if (!level.mayInteract(player, pos) || !machine.interact(player) || !machine.stillValid(player) || player.isSpectator()) {
+            return InteractionResult.FAIL;
+        }
 
         int preferredBay = hitBay(pos, facing, hit);
         int targetSlot = chooseInsertSlot(machine, preferredBay, held);
@@ -57,7 +59,7 @@ final class DriveBayInteraction {
             Player player, BlockHitResult hit, MachineBlockEntity machine) {
         Direction facing = state.getValue(MachineBlock.FACING);
         if (machine.kind() != MachineKind.DRIVE || hit.getDirection() != facing || !player.isShiftKeyDown()) return false;
-        if (!machine.stillValid(player) || player.isSpectator()) return false;
+        if (!level.mayInteract(player, pos) || !machine.stillValid(player) || player.isSpectator()) return false;
 
         int preferredBay = hitBay(pos, facing, hit);
         int targetSlot = chooseExtractSlot(machine, preferredBay);

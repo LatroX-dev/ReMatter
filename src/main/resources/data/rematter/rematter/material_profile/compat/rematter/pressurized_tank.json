@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "item": "rematter:pressurized_tank",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 2250
+    },
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 687
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 4750
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 375
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 8625
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 6228
+    }
+  ],
+  "decomposition_energy": 86000,
+  "synthesis_energy": 172000,
+  "ticks": 108
+}

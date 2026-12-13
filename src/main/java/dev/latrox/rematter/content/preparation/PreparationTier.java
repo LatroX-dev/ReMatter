@@ -15,6 +15,10 @@ public final class PreparationTier {
         return PreparationRecipe.PREPARATION.equals(process)&&kind!=MachineKind.SINTER_FURNACE
                 &&(minimumTier<2||industrial(kind))&&(!manual(kind)||minimumTier==0);
     }
+    /** Static machine eligibility matching server execution: non-industrial preparators cannot run minPrecision > 0 recipes. */
+    public static boolean permits(MachineKind kind,int minimumTier,String process,int minPrecision){
+        return permits(kind,minimumTier,process)&&(industrial(kind)||minPrecision==0);
+    }
     public static int speed(MachineKind kind){return industrial(kind)?4:1;}
     public static int energyMultiplier(MachineKind kind){return manual(kind)?0:industrial(kind)?2:1;}
 }

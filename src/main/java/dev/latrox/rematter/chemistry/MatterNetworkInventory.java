@@ -286,6 +286,152 @@ public final class MatterNetworkInventory implements MatterStore {
         return room >= nonVoidOutput;
     }
 
+    /** Exact read-only per-key cell routing plan matching sequential {@link #apply} / {@link MatterOutputAllocator} across {@code plannedLanes}. */
+    public record KeyTransferPlan(
+            Map<SubstanceKey, List<MatterInventory>> withdrawnByKey,
+            Map<SubstanceKey, List<MatterInventory>> depositedByKey,
+            java.util.Set<SubstanceKey> voidedKeys,
+            int plannedLanes) {}
+
+    public @Nullable KeyTransferPlan planTransferKeys(Map<SubstanceKey, Long> inputs, Map<SubstanceKey, Long> outputs) {
+        return planTransferKeys(inputs, outputs, 1);
+    }
+
+    public @Nullable KeyTransferPlan planTransferKeys(Map<SubstanceKey, Long> singleInputs, Map<SubstanceKey, Long> singleOutputs, int lanes) {
+        if (lanes < 1) return null;
+        synchronized (MatterInventory.MUTATION_LOCK) {
+            try {
+                validateTotals();
+                var checkedInputs = MatterAmounts.copy(singleInputs);
+                var checkedOutputs = MatterAmounts.copy(singleOutputs);
+                // Lazy copy-on-write over live members: avoids eagerly cloning untouched cells on every tick.
+                var working = new MatterInventory[members.size()];
+                var withdrawnByKey = new TreeMap<SubstanceKey, List<MatterInventory>>();
+                var depositedByKey = new TreeMap<SubstanceKey, List<MatterInventory>>();
+                var voidedKeys = new HashSet<SubstanceKey>();
+                int plannedLanes = 0;
+                for (int lane = 0; lane < lanes; lane++) {
+                    var laneResult = planSingleLaneOn(working, checkedInputs, checkedOutputs);
+                    if (laneResult == null) break; // Return the executable prefix (lanes 0..lane-1) instead of discarding earlier lanes.
+                    working = laneResult.nextWorking();
+                    laneResult.withdrawnByKey().forEach((k, list) -> withdrawnByKey.computeIfAbsent(k, ignored -> new ArrayList<>()).addAll(list));
+                    laneResult.depositedByKey().forEach((k, list) -> depositedByKey.computeIfAbsent(k, ignored -> new ArrayList<>()).addAll(list));
+                    voidedKeys.addAll(laneResult.voidedKeys());
+                    plannedLanes++;
+                }
+                return plannedLanes > 0 ? new KeyTransferPlan(withdrawnByKey, depositedByKey, voidedKeys, plannedLanes) : null;
+            } catch (ArithmeticException overflow) {
+                return null;
+            }
+        }
+    }
+
+    private final class OverlayDraft extends AbstractList<MatterInventory> {
+        private final MatterInventory[] base;
+        private final MatterInventory[] edits;
+
+        OverlayDraft(MatterInventory[] base) {
+            this.base = base;
+            this.edits = new MatterInventory[base.length];
+        }
+
+        @Override public int size() { return base.length; }
+
+        @Override public MatterInventory get(int index) {
+            var e = edits[index];
+            if (e != null) return e;
+            var b = base[index];
+            return b != null ? b : members.get(index);
+        }
+
+        MatterInventory edit(int index) {
+            var e = edits[index];
+            if (e == null) {
+                var b = base[index];
+                e = (b != null ? b : members.get(index)).planningCopy();
+                edits[index] = e;
+            }
+            return e;
+        }
+
+        MatterInventory[] merged() {
+            var next = base.clone();
+            for (int i = 0; i < edits.length; i++) if (edits[i] != null) next[i] = edits[i];
+            return next;
+        }
+    }
+
+    private record LanePlanResult(
+            MatterInventory[] nextWorking,
+            Map<SubstanceKey, List<MatterInventory>> withdrawnByKey,
+            Map<SubstanceKey, List<MatterInventory>> depositedByKey,
+            java.util.Set<SubstanceKey> voidedKeys) {}
+
+    private @Nullable LanePlanResult planSingleLaneOn(MatterInventory[] baseMembers,
+                                                      Map<SubstanceKey, Long> checkedInputs,
+                                                      Map<SubstanceKey, Long> checkedOutputs) {
+        var pending = new ArrayDeque<List<Integer>>(); pending.add(List.of());
+        var visited = new HashSet<List<Integer>>(); var budget = new MatterOutputAllocator.Budget();
+        int attempts = 0;
+        while (!pending.isEmpty() && attempts++ < 64 && !budget.exhausted()) {
+            var selected = pending.removeLast(); if (!visited.add(selected)) continue;
+            var copies = new OverlayDraft(baseMembers);
+            var withdrawnByKey = new TreeMap<SubstanceKey, List<MatterInventory>>();
+            var decisions = new ArrayList<Integer>(); var alternatives = new ArrayList<Integer>();
+            boolean inputFailed = false;
+            for (var input : checkedInputs.entrySet()) {
+                long remaining = input.getValue();
+                while (remaining > 0) {
+                    var candidates = new ArrayList<Integer>();
+                    for (int i = 0; i < copies.size(); i++)
+                        if (policies.get(i).canWithdraw(input.getKey()) && copies.get(i).amount(input.getKey()) > 0) candidates.add(i);
+                    if (candidates.isEmpty()) return null;
+                    candidates.sort(Comparator.<Integer>comparingLong(i -> copies.get(i).amount(input.getKey())).thenComparingInt(i -> i));
+                    int step = decisions.size(); int choice = step < selected.size() ? selected.get(step) : 0;
+                    if (choice >= candidates.size()) throw new IllegalStateException("Invalid input allocation alternative");
+                    decisions.add(choice); alternatives.add(candidates.size());
+                    int member = candidates.get(choice);
+                    long extracted = copies.edit(member).extract(input.getKey(), remaining);
+                    if (extracted == 0) { inputFailed = true; break; }
+                    remaining -= extracted;
+                    withdrawnByKey.computeIfAbsent(input.getKey(), k -> new ArrayList<>()).add(members.get(member));
+                }
+                if (inputFailed) return null;
+            }
+            var allocation = MatterOutputAllocator.allocate(copies, checkedOutputs, false, this::voidsOverflow,
+                    (c, k) -> policies.get(c).canDeposit(k), budget);
+            if (allocation != null) {
+                var depositedByKey = new TreeMap<SubstanceKey, List<MatterInventory>>();
+                var allocatedTotals = new TreeMap<SubstanceKey, Long>();
+                for (int i = 0; i < members.size(); i++) {
+                    if (!allocation.get(i).isEmpty() && !copies.edit(i).apply(Map.of(), allocation.get(i))) {
+                        throw new IllegalStateException("Invalid output allocation");
+                    }
+                    for (var e : allocation.get(i).entrySet()) {
+                        if (e.getValue() > 0L) {
+                            depositedByKey.computeIfAbsent(e.getKey(), k -> new ArrayList<>()).add(members.get(i));
+                            allocatedTotals.merge(e.getKey(), e.getValue(), Math::addExact);
+                        }
+                    }
+                }
+                var voidedKeys = new HashSet<SubstanceKey>();
+                for (var out : checkedOutputs.entrySet()) {
+                    long placed = allocatedTotals.getOrDefault(out.getKey(), 0L);
+                    if (placed < out.getValue()) voidedKeys.add(out.getKey());
+                }
+                return new LanePlanResult(copies.merged(), withdrawnByKey, depositedByKey, voidedKeys);
+            }
+            for (int step = 0; step < decisions.size() && pending.size() < 64; step++) {
+                for (int choice = 0; choice < alternatives.get(step) && pending.size() < 64; choice++) {
+                    if (choice == decisions.get(step)) continue;
+                    var next = new ArrayList<>(decisions.subList(0, step)); next.add(choice);
+                    if (!visited.contains(next)) pending.add(List.copyOf(next));
+                }
+            }
+        }
+        return null;
+    }
+
     private @Nullable Draft plan(Map<SubstanceKey, Long> inputs, Map<SubstanceKey, Long> outputs,
                                  boolean typesOnly, @Nullable List<MemberActivity> activity) {
         try {
@@ -355,9 +501,17 @@ public final class MatterNetworkInventory implements MatterStore {
         }
     }
     public void restoreInPlace(Snapshot snapshot) {
+        restoreInPlace(snapshot, null);
+    }
+
+    /** Restores every physical member from {@code snapshot}, optionally preserving exact per-member revisions on rollback. */
+    public void restoreInPlace(Snapshot snapshot, long @Nullable [] restoredRevisions) {
         Objects.requireNonNull(snapshot);
         synchronized (MatterInventory.MUTATION_LOCK) {
             if(snapshot.members().size()!=members.size()) throw new IllegalArgumentException("Network membership changed");
+            if (restoredRevisions != null && restoredRevisions.length != members.size()) {
+                throw new IllegalArgumentException("Revision snapshot size mismatch");
+            }
             var restored = new ArrayList<MatterInventory>(members.size());
             long totalCapacity=0;
             for(int i=0;i<members.size();i++) {
@@ -367,7 +521,13 @@ public final class MatterNetworkInventory implements MatterStore {
                 totalCapacity=Math.addExact(totalCapacity,copy.capacity());
                 restored.add(copy);
             }
-            for(int i=0;i<members.size();i++) members.get(i).replaceWithValidated(restored.get(i));
+            for(int i=0;i<members.size();i++) {
+                if (restoredRevisions != null) {
+                    members.get(i).replaceWithValidated(restored.get(i), restoredRevisions[i]);
+                } else {
+                    members.get(i).replaceWithValidated(restored.get(i));
+                }
+            }
         }
     }
     public record MemberSnapshot(MatterInventory inventory, MatterInventory.Snapshot state) {

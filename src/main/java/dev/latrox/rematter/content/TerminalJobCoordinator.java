@@ -86,6 +86,10 @@ public final class TerminalJobCoordinator {
             if (worker != null) worker.releaseTerminalStep(this);
         }
 
+        boolean canUseStore(MachineBlockEntity store) {
+            return job.canUse(store);
+        }
+
         boolean mayCancel(Player player) { return job.mayManage(player); }
 
         boolean cancelParentJob() {
@@ -153,12 +157,17 @@ public final class TerminalJobCoordinator {
         }
 
         boolean canUse(MachineBlockEntity worker) {
-            return canUseDevice(level, requester, worker.networkOwner(), worker.securityMode());
+            ServerLevel workerLevel = worker.getLevel() instanceof ServerLevel sl ? sl : level;
+            return canUseDevice(workerLevel, worker.getBlockPos(), requester, worker.networkOwner(), worker.securityMode());
         }
 
         boolean mayOperateSource(@Nullable BlockEntity source) {
-            return source instanceof MachineBlockEntity terminal && canUse(terminal)
-                    || source instanceof WirelessAccessPointBlockEntity ap && canUseDevice(level, requester, ap.owner(), ap.securityMode());
+            if (source instanceof MachineBlockEntity terminal) return canUse(terminal);
+            if (source instanceof WirelessAccessPointBlockEntity ap) {
+                ServerLevel apLevel = ap.getLevel() instanceof ServerLevel sl ? sl : level;
+                return canUseDevice(apLevel, ap.getBlockPos(), requester, ap.owner(), ap.securityMode());
+            }
+            return false;
         }
 
         JobSummary summary() {
@@ -213,18 +222,31 @@ public final class TerminalJobCoordinator {
 
     public static TerminalBatchPlanner.NetworkContext buildNetworkContext(
             ServerLevel level, UUID owner, @Nullable ServerPlayer player, MachineMatterNetwork network) {
+        return buildNetworkContext(level, owner, player, network, SecurityMode.PUBLIC);
+    }
+
+    public static TerminalBatchPlanner.NetworkContext buildNetworkContext(
+            ServerLevel level, UUID owner, @Nullable ServerPlayer player, MachineMatterNetwork network, SecurityMode anchorMode) {
         MinecraftServer server = level.getServer();
         Map<SubstanceKey, Long> stock = new HashMap<>();
-        MatterNetworkInventory inv = network.ready() ? network.inventory() : null;
+        MatterNetworkInventory inv = !network.ready() ? null
+                : player != null ? network.telemetryInventory(anchorMode, player)
+                : network.telemetryInventory(store -> {
+                    ServerLevel sl = store.getLevel() instanceof ServerLevel s ? s : level;
+                    return canUseDevice(sl, store.getBlockPos(), owner, store.networkOwner(), store.securityMode());
+                });
         if (inv != null) {
             inv.contents().forEach(stock::put);
         }
         Set<MachineKind> onlineKinds = EnumSet.noneOf(MachineKind.class);
         Set<TerminalBatchPlanner.EnvironmentWorker> environmentWorkers = new HashSet<>();
         List<TerminalBatchPlanner.TransmutationWorker> transmutationWorkers = new ArrayList<>();
+        List<TerminalBatchPlanner.ChemicalWorker> chemicalWorkers = new ArrayList<>();
         String dimId = level.dimension().identifier().toString();
         Map<String, Set<String>> probesByDimension = new HashMap<>();
+        Set<String> allBiomeTags = new HashSet<>();
         for (EnvironmentSource src : ReMatter.chemistry().environmentSources()) {
+            allBiomeTags.addAll(src.biomeTags());
             if (src.deepExtraction()) {
                 for (String dimension : src.dimensions()) {
                     probesByDimension.computeIfAbsent(dimension, unused -> new HashSet<>()).add(src.probeBelow());
@@ -234,8 +256,13 @@ public final class TerminalJobCoordinator {
         int maxField = 0;
         int maxPressure = 1;
         var workers = network.workers().stream().filter(TerminalJobCoordinator::eligibleTerminalWorker)
-                .filter(worker -> player != null ? worker.canAccess(player)
-                        : canUseDevice(level, owner, worker.networkOwner(), worker.securityMode())).toList();
+                .filter(worker -> {
+                    ServerLevel wl = worker.getLevel() instanceof ServerLevel sl ? sl : level;
+                    if (player != null) {
+                        return worker.canAccess(player) && wl.mayInteract(player, worker.getBlockPos());
+                    }
+                    return canUseDevice(wl, worker.getBlockPos(), owner, worker.networkOwner(), worker.securityMode());
+                }).toList();
         for (MachineBlockEntity worker : workers) {
             onlineKinds.add(worker.kind());
             if (MachineRouting.environmentSources(worker.kind()) && worker.getLevel() != null) {
@@ -247,11 +274,20 @@ public final class TerminalJobCoordinator {
                         if (worker.hasProbeBelow(probe)) probes.add(probe);
                     }
                 }
+                Set<String> workerTags = new HashSet<>();
+                for (String tag : allBiomeTags) {
+                    if (worker.hasBiomeTag(tag)) workerTags.add(tag);
+                }
                 environmentWorkers.add(new TerminalBatchPlanner.EnvironmentWorker(
-                        worker.kind(), dimension, !extractor && worker.hasOpenAirAccess(), probes));
+                        worker.kind(), dimension, !extractor && worker.hasOpenAirAccess(), probes,
+                        worker.biomeId(), workerTags, worker.getBlockPos().getY()));
             }
             if (worker.kind() == MachineKind.INDUSTRIAL_REACTOR) {
-                maxField = Math.max(maxField, IndustrialStructure.inspect(worker).performance().field());
+                int field = IndustrialStructure.inspect(worker).performance().field();
+                maxField = Math.max(maxField, field);
+                chemicalWorkers.add(new TerminalBatchPlanner.ChemicalWorker(worker.kind(), field, worker.installedCatalystId()));
+            } else if (worker.kind() == MachineKind.REACTOR) {
+                chemicalWorkers.add(new TerminalBatchPlanner.ChemicalWorker(worker.kind(), 0, worker.installedCatalystId()));
             } else if (worker.kind() == MachineKind.TRANSMUTATION_REACTOR) {
                 transmutationWorkers.add(new TerminalBatchPlanner.TransmutationWorker(
                         IndustrialStructure.inspect(worker).performance().field(), worker.installedCatalystId()));
@@ -284,7 +320,8 @@ public final class TerminalJobCoordinator {
                     // If the hardware itself is missing, let the planner report that requirement.
                     return !hasCapableWorker;
                 },
-                transmutationWorkers);
+                transmutationWorkers,
+                chemicalWorkers);
     }
 
     static int submit(
@@ -309,6 +346,7 @@ public final class TerminalJobCoordinator {
         int id = NEXT_JOB_ID.getAndIncrement();
         ActiveJob job = new ActiveJob(id, level, anchorPos, owner, requester, targetKind, targetId, phase, requestedBatches, plan.steps());
         list.add(job);
+        dev.latrox.rematter.guide.GuidanceProgress.award(level, requester, dev.latrox.rematter.guide.GuidanceEvent.ROUTE_PLANNER);
         tickJob(job, ReMatter.chemistry());
         return id;
     }
@@ -375,7 +413,12 @@ public final class TerminalJobCoordinator {
             job.status = network == null ? "network_invalid" : network.status();
             return false;
         }
-        MatterNetworkInventory inventory = network.inventory();
+        MatterNetworkInventory inventory = network.telemetryInventory(job::canUse);
+        if (inventory == null) {
+            job.steps.forEach(StepRuntime::release);
+            job.status = "no_storage";
+            return false;
+        }
 
         boolean anyInFlight = false;
         String blockedReason = null;
@@ -475,8 +518,7 @@ public final class TerminalJobCoordinator {
         if (step.kind() == TerminalBatchPlanner.StepKind.ENVIRONMENT) {
             var source = chemistry.environmentSource(SubstanceId.parse(step.choiceId())).orElse(null);
             return source != null && MachineRouting.supportsSource(worker.kind(), source) && worker.getLevel() != null
-                    && source.matchesLocation(worker.getLevel().dimension().identifier().toString(),
-                    worker::hasOpenAirAccess, worker::hasProbeBelow);
+                    && worker.matchesEnvironment(source);
         }
         if (!supportsProduction(worker, chemistry, step.kind(), step.choiceId())) return false;
         String advancement;
@@ -538,10 +580,23 @@ public final class TerminalJobCoordinator {
         return null;
     }
 
-    private static boolean canUseDevice(ServerLevel level, UUID actor, @Nullable UUID deviceOwner, SecurityMode mode) {
-        var online = level.getServer().getPlayerList().getPlayer(actor);
-        if (online != null) return MachineAccess.allows(level, deviceOwner, mode, online);
-        boolean trusted = mode == SecurityMode.TRUSTED && MachineAccess.isTrusted(level, deviceOwner, actor);
+    static boolean canUseDevice(ServerLevel targetLevel, BlockPos pos, UUID actor, @Nullable UUID deviceOwner, SecurityMode mode) {
+        if (!targetLevel.getWorldBorder().isWithinBounds(pos)) return false;
+        var server = targetLevel.getServer();
+        var online = server.getPlayerList().getPlayer(actor);
+        if (online != null) {
+            return targetLevel.mayInteract(online, pos) && MachineAccess.allows(targetLevel, deviceOwner, mode, online);
+        }
+        int spawnRadius = server instanceof net.minecraft.server.dedicated.DedicatedServer dedicated ? dedicated.spawnProtectionRadius() : 0;
+        var respawn = targetLevel.getRespawnData();
+        if (spawnRadius > 0 && targetLevel.dimension() == respawn.dimension()
+                && !server.getPlayerList().getOps().isEmpty()
+                && !server.getPlayerList().isOp(new net.minecraft.server.players.NameAndId(actor, ""))) {
+            int dx = Math.abs(pos.getX() - respawn.pos().getX());
+            int dz = Math.abs(pos.getZ() - respawn.pos().getZ());
+            if (Math.max(dx, dz) <= spawnRadius) return false;
+        }
+        boolean trusted = mode == SecurityMode.TRUSTED && MachineAccess.isTrusted(targetLevel, deviceOwner, actor);
         return MachineAccess.allows(deviceOwner, mode, actor, false, false, trusted);
     }
 }

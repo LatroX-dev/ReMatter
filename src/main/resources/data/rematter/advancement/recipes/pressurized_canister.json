@@ -15,7 +15,7 @@
           },
           {
             "items": [
-              "rematter:cell_housing"
+              "minecraft:glass"
             ],
             "count": {
               "min": 1
@@ -31,7 +31,7 @@
           },
           {
             "items": [
-              "rematter:rhevon_ingot"
+              "rematter:pressure_seal"
             ],
             "count": {
               "min": 2
@@ -39,7 +39,7 @@
           },
           {
             "items": [
-              "rematter:virelite_ceramic"
+              "rematter:rhevon_ingot"
             ],
             "count": {
               "min": 2

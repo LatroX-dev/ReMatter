@@ -353,9 +353,9 @@ public final class StorageAndGadgetsGameTests {
         h.assertTrue(displays.size() == 18, "Expected 18 CrystalFuelDisplay entries, got " + displays.size());
         var baseFirst = displays.get(0);
         var indFirst = displays.get(9);
-        h.assertTrue(baseFirst.energy() == 32_000L && baseFirst.rate() == 256 && baseFirst.ticks() == 125,
+        h.assertTrue(baseFirst.energy() == 64_000L && baseFirst.rate() == 256 && baseFirst.ticks() == 250,
                 "Unexpected base Matrix Crystal display stats: " + baseFirst);
-        h.assertTrue(indFirst.energy() == 32_000L && indFirst.rate() == 2_048 && indFirst.ticks() == 16,
+        h.assertTrue(indFirst.energy() == 64_000L && indFirst.rate() == 2_048 && indFirst.ticks() == 32,
                 "Unexpected industrial Matrix Crystal display stats: " + indFirst);
         h.succeed();
     }

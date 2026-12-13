@@ -30,9 +30,11 @@ public record RouteJobPayload(
     }
 
     public record FeedEntry(String itemId, int count) {
+        /** Full 36-slot player inventory (36 * 64 = 2304). */
+        public static final int MAX_FEED_COUNT = 2_304;
         public FeedEntry {
             if (itemId == null || itemId.isEmpty() || itemId.length() > MachineSnapshot.MAX_CHOICE_ID_LENGTH
-                    || count <= 0 || count > 256) {
+                    || count <= 0 || count > MAX_FEED_COUNT) {
                 throw new IllegalArgumentException("Invalid route feed entry");
             }
         }

@@ -22,6 +22,6 @@ A basic Entangled Link counts as **one Basic cable connection** with `128 u/t` m
 
 <RecipeFor id="rematter:dimensional_entangled_link" />
 
-The **Dimensional Entangled Link** connects two of your Matter Cable networks across **unlimited distance and across any dimensions** (for example Overworld ↔ Nether ↔ End) at **Resonant** throughput (`8,192 u/t` matter and `524,288 FE/t` FE). Pair two Dimensional Entangled Links with a **Configuration Card** (Sneak+Right-Click the first, travel to the second in any dimension, Right-Click to pair).
+The **Dimensional Entangled Link** connects two of your Matter Cable networks across **unlimited distance and across any dimensions** (for example Overworld ↔ Nether ↔ End) at **Resonant** throughput (`8,192 u/t` matter and `4,194,304 FE/t` FE). Pair two Dimensional Entangled Links with a **Configuration Card** (Sneak+Right-Click the first, travel to the second in any dimension, Right-Click to pair).
 
 Right-click a Dimensional Entangled Link to inspect its paired dimension and coordinates, assign a custom label, unpair it, or install an **Anchor Upgrade** to keep its chunk loaded. If the remote dimension's chunk is unloaded, your local base network stays online and simply pauses the remote bridge until the far chunk is loaded again.

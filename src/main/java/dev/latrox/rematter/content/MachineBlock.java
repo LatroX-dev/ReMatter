@@ -51,15 +51,19 @@ public class MachineBlock extends Block implements EntityBlock {
     /** Network devices and structure controllers are closed cubes on every side. */
     public static boolean sealedCube(MachineKind kind) {
         return IndustrialStructure.isIndustrial(kind) || kind == MachineKind.DRIVE || kind == MachineKind.TERMINAL
-                || kind == MachineKind.NETWORK_INTERFACE ||kind==MachineKind.PRIMAL_CONVERTER||kind.generator();
+                || kind == MachineKind.NETWORK_INTERFACE || kind == MachineKind.PRIMAL_CONVERTER || kind.crystalGenerator();
     }
     /** Process machines rebuilt on the alcove chassis. */
     public static boolean alcoveChassis(MachineKind kind) { return kind.openTop(); }
     /** Whether the outline may hide neighbouring faces and block light: a full cube does, a chassis per closed side. */
-    public static boolean occludes(MachineKind kind) { return true; }
+    public static boolean occludes(MachineKind kind) { return !kind.passiveGenerator(); }
 
     public static MachineBlock create(MachineKind kind, Properties properties) {
-        return alcoveChassis(kind) ? new Alcove(kind, properties) : new MachineBlock(kind, properties);
+        if (alcoveChassis(kind)) return new Alcove(kind, properties);
+        if (kind == MachineKind.PHOTOVOLTAIC_GENERATOR || kind == MachineKind.THERMAL_GRADIENT_GENERATOR) {
+            return new LightBlocking(kind, properties);
+        }
+        return new MachineBlock(kind, properties);
     }
 
     /**
@@ -69,6 +73,16 @@ public class MachineBlock extends Block implements EntityBlock {
     private static final class Alcove extends MachineBlock {
         private Alcove(MachineKind kind, Properties properties) { super(kind, properties); }
         @Override protected boolean useShapeForLightOcclusion(BlockState state) { return true; }
+    }
+
+    /**
+     * Solid-state passive generators that intentionally shield light: stacked Photovoltaic Collectors shade panels
+     * beneath them, and the Thermal Gradient Generator blocks Lava light from melting regular Ice on its cold side.
+     */
+    private static final class LightBlocking extends MachineBlock {
+        private LightBlocking(MachineKind kind, Properties properties) { super(kind, properties); }
+        @Override protected boolean propagatesSkylightDown(BlockState state) { return false; }
+        @Override protected int getLightDampening(BlockState state) { return 15; }
     }
 
     private MachineBlock(MachineKind kind, Properties properties) {
@@ -119,19 +133,51 @@ public class MachineBlock extends Block implements EntityBlock {
                     box(1.1,3.7,5,3.6,12.5,14.6),box(12.4,3.7,5,14.9,12.5,14.6),
                     box(3.6,3.7,12.6,12.4,12.5,14.6),box(2.1,12.5,5,13.9,14.2,14.6),
                     box(5.3,14.2,7,10.7,15.5,12),box(3.5,3.7,.65,12.5,4.6,4.65));
+            case PHOTOVOLTAIC_GENERATOR -> box(0, 0, 0, 16, 6, 16);
+            case THERMAL_GRADIENT_GENERATOR, WIND_GENERATOR, RESONANCE_GENERATOR -> Shapes.block();
             default -> base;
         };
     }
-    @Override public BlockState getStateForPlacement(BlockPlaceContext context) { return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite()); }
+    @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
+        Direction facing = context.getHorizontalDirection().getOpposite();
+        if (dev.latrox.rematter.content.generation.PassiveGenerators.extraHeight(kind) > 0
+                && !PassiveGeneratorPartBlock.canPlaceParts(context.getLevel(), context.getClickedPos(), kind, facing, context)) {
+            return null;
+        }
+        return defaultBlockState().setValue(FACING, facing);
+    }
     @Override protected BlockState rotate(BlockState state, net.minecraft.world.level.block.Rotation rotation) { return state.setValue(FACING, rotation.rotate(state.getValue(FACING))); }
     @Override protected BlockState mirror(BlockState state, net.minecraft.world.level.block.Mirror mirror) { return rotate(state, mirror.getRotation(state.getValue(FACING))); }
     @Override protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean moved) {
-        if (!level.isClientSide() && state.getBlock() != oldState.getBlock() && !IndustrialStructure.isIndustrial(kind)) {
-            // A neighboring cable may acquire its arm only after the machine is placed.
-            level.scheduleTick(pos, this, 1);
+        if (!level.isClientSide() && state.getBlock() != oldState.getBlock()) {
+            if (!PassiveGeneratorPartBlock.placeParts(level, pos, kind, state.getValue(FACING), state.getValue(ACTIVE))) {
+                PassiveGeneratorPartBlock.markFailedPlacement(level, pos, kind);
+            }
+            if (!IndustrialStructure.isIndustrial(kind)) {
+                // Refreshes adjacent cable arms and reverts only explicitly failed fresh multi-block placements outside onPlace.
+                level.scheduleTick(pos, this, 1);
+            }
+        }
+    }
+    @Override protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean moved) {
+        super.affectNeighborsAfterRemoval(state, level, pos, moved);
+        if (!level.getBlockState(pos).is(this)) {
+            ChunkAnchorManager.release(level, pos);
+            PassiveGeneratorPartBlock.clearFailedPlacement(level, pos, kind);
+            PassiveGeneratorPartBlock.removeParts(level, pos, kind);
         }
     }
     @Override protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (dev.latrox.rematter.content.generation.PassiveGenerators.extraHeight(kind) > 0) {
+            if (PassiveGeneratorPartBlock.consumeFailedPlacement(level, pos, kind)) {
+                if (!PassiveGeneratorPartBlock.ensureOrClearBase(level, pos, state, kind)) {
+                    return;
+                }
+            } else {
+                // Existing/loaded bases stay intact as structure_incomplete if an upper block was later replaced; only clean mismatched parts.
+                PassiveGeneratorPartBlock.auditBaseParts(level, pos, kind);
+            }
+        }
         // A machine placement can expose a newly owned endpoint; only cable geometry needs refreshing.
         MatterCableBlock.refreshLoadedAround(level, pos);
     }
@@ -165,7 +211,7 @@ public class MachineBlock extends Block implements EntityBlock {
     }
     @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level.getBlockEntity(pos) instanceof MachineBlockEntity machine) {
-            if (!level.isClientSide() && machine.interact(player)) {
+            if (!level.isClientSide() && level.mayInteract(player, pos) && machine.interact(player)) {
                 if (DriveBayInteraction.tryExtract(state, level, pos, player, hit, machine)) {
                     return InteractionResult.SUCCESS;
                 }
@@ -181,7 +227,7 @@ public class MachineBlock extends Block implements EntityBlock {
                                 "port.rematter.side_mode", side.label(), machine.portMode(side).label()));
                         ModSounds.play(level, pos, ModSounds.PORT_CYCLE);
                     }
-                } else player.openMenu(machine, buf -> MachineMenu.writeMachineInit(buf, machine, false, -1));
+                } else player.openMenu(machine, buf -> MachineMenu.writeMachineInit(buf, machine, false, -1, player));
             }
             return InteractionResult.SUCCESS;
         }
@@ -189,6 +235,9 @@ public class MachineBlock extends Block implements EntityBlock {
     }
     @Override protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (level.getBlockEntity(pos) instanceof MachineBlockEntity machine) {
+            if (!level.isClientSide() && !level.mayInteract(player, pos)) {
+                return InteractionResult.CONSUME;
+            }
             InteractionResult bayResult = DriveBayInteraction.tryInsert(stack, state, level, pos, player, hand, hit, machine);
             if (bayResult != InteractionResult.TRY_WITH_EMPTY_HAND) return bayResult;
             InteractionResult canisterResult = PressurizedCanisterItem.interactWithMachine(stack, level, pos, player, hand, machine);
@@ -199,6 +248,10 @@ public class MachineBlock extends Block implements EntityBlock {
                 if (player.isShiftKeyDown() && machine.tryInstallUpgrade(player, stack)) return InteractionResult.SUCCESS;
                 if (FluidUtil.interactWithFluidHandler(player, hand, pos, machine.playerFluidHandler(), null)) return InteractionResult.SUCCESS;
             } else if (level.isClientSide() && player.isShiftKeyDown() && MachineInputPolicy.isUpgradeItem(stack)) {
+                return InteractionResult.SUCCESS;
+            }
+            // Sneaking with a Pressurized Canister must never fall through to port cycling or world fluid placement.
+            if (player.isShiftKeyDown() && stack.getItem() instanceof PressurizedCanisterItem && stack.getCount() == 1) {
                 return InteractionResult.SUCCESS;
             }
         }
@@ -218,15 +271,66 @@ public class MachineBlock extends Block implements EntityBlock {
     }
     @Override protected List<ItemStack> getDrops(BlockState state, LootParams.Builder builder) {
         if (builder.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof MachineBlockEntity machine) {
+            if (machine.suppressTemporaryDrops()) return List.of();
             return storedDrops(machine, builder.getLevel().registryAccess());
         }
         return List.of(new ItemStack(this));
     }
+    ItemStack storedItem(MachineBlockEntity machine, HolderLookup.Provider registries) {
+        return storedDrops(machine, registries).getFirst();
+    }
+    /** Conservative ceiling below Minecraft's 2 MiB COMPOUND_TAG NbtAccounter wire quota for portable BLOCK_ENTITY_DATA. */
+    private static final int MAX_PORTABLE_BLOCK_ENTITY_NBT_BYTES = 1_800_000;
+
+    static boolean exceedsWireNbtBudget(net.minecraft.nbt.CompoundTag tag) {
+        return estimateNbtAccounterBytes(tag, MAX_PORTABLE_BLOCK_ENTITY_NBT_BYTES) > MAX_PORTABLE_BLOCK_ENTITY_NBT_BYTES;
+    }
+
+    private static int estimateNbtAccounterBytes(net.minecraft.nbt.Tag tag, int limit) {
+        int[] used = {0};
+        countNbtAccounterBytes(tag, limit, used);
+        return used[0];
+    }
+
+    private static void countNbtAccounterBytes(net.minecraft.nbt.Tag tag, int limit, int[] used) {
+        if (used[0] > limit) return;
+        if (tag instanceof net.minecraft.nbt.CompoundTag compound) {
+            used[0] += 48;
+            for (String key : compound.keySet()) {
+                used[0] += 36 + key.length() * 2 + 4;
+                if (used[0] > limit) return;
+                var child = compound.get(key);
+                if (child != null) countNbtAccounterBytes(child, limit, used);
+            }
+        } else if (tag instanceof net.minecraft.nbt.ListTag list) {
+            used[0] += 37 + list.size() * 4;
+            for (var child : list) {
+                if (used[0] > limit) return;
+                countNbtAccounterBytes(child, limit, used);
+            }
+        } else if (tag instanceof net.minecraft.nbt.StringTag str) {
+            used[0] += 36 + str.value().length() * 2;
+        } else if (tag instanceof net.minecraft.nbt.ByteArrayTag ba) {
+            used[0] += 24 + ba.size();
+        } else if (tag instanceof net.minecraft.nbt.IntArrayTag ia) {
+            used[0] += 24 + ia.size() * 4;
+        } else if (tag instanceof net.minecraft.nbt.LongArrayTag la) {
+            used[0] += 24 + la.size() * 8;
+        } else {
+            used[0] += Math.max(16, tag.sizeInBytes());
+        }
+    }
+
     private List<ItemStack> storedDrops(MachineBlockEntity machine, HolderLookup.Provider registries) {
         ItemStack drop = new ItemStack(this);
         // Placement loads custom BE data and item components through separate vanilla paths.
         drop.applyComponents(machine.collectComponents());
         var data=machine.saveCustomOnly(registries);
+        if (machine.hasUnsupportedData()) {
+            // Preserve unknown/unsupported machine payloads verbatim without mutating work, power, or foreign keys.
+            drop.set(DataComponents.BLOCK_ENTITY_DATA, TypedEntityData.of(machine.getType(), data));
+            return List.of(drop);
+        }
         // A machine item is a portable container: the next placer becomes its owner.
         data.remove("owner");
         data.remove("security");
@@ -242,14 +346,33 @@ public class MachineBlock extends Block implements EntityBlock {
                 data.put("power", power);
             }
         }
+        // P1-01: When six heavily populated/partitioned cells together would exceed Minecraft's 2 MiB wire NBT quota,
+        // emit the original mounted cells as separate drops alongside the empty drive so zero contents are ever lost or un-syncable.
+        var drops = new java.util.ArrayList<ItemStack>();
+        if (machine.kind().isStorage() && exceedsWireNbtBudget(data) && data.get("items") instanceof net.minecraft.nbt.ListTag savedItems) {
+            for (int bay = 0; bay < machine.cellBayCount(); bay++) {
+                int slot = machine.cellSlotForBay(bay);
+                if (slot >= 0 && slot < savedItems.size()) {
+                    ItemStack cell = machine.getItem(slot);
+                    if (!cell.isEmpty()) {
+                        drops.add(cell.copy());
+                        savedItems.set(slot, new net.minecraft.nbt.CompoundTag());
+                    }
+                }
+            }
+        }
         drop.set(DataComponents.BLOCK_ENTITY_DATA, TypedEntityData.of(machine.getType(), data));
         CustomNames.applyToStack(drop, machine.customName());
-        return List.of(drop);
+        drops.addFirst(drop);
+        return drops;
     }
     @Override public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData, Player player) {
-        // Vanilla appends full block data after this call, so an empty result must stop foreign data picks.
-        if (includeData && level.getBlockEntity(pos) instanceof MachineBlockEntity machine && !machine.canRemove(player)) {
-            return ItemStack.EMPTY;
+        // Vanilla appends full block data after this call, so an empty result must stop foreign or oversized data picks.
+        if (includeData && level.getBlockEntity(pos) instanceof MachineBlockEntity machine) {
+            if (!machine.canRemove(player)) return ItemStack.EMPTY;
+            if (machine.kind().isStorage() && exceedsWireNbtBudget(machine.saveCustomOnly(level.registryAccess()))) {
+                return ItemStack.EMPTY;
+            }
         }
         return new ItemStack(this);
     }

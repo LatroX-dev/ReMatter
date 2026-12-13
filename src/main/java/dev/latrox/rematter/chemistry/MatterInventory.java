@@ -19,6 +19,7 @@ public final class MatterInventory implements MatterStore {
     private long capacity;
     private long total;
     private long revision;
+    private long storageRevision;
     private final int maximumTypes;
     private final java.util.function.Predicate<SubstanceKey> acceptance;
     private final java.util.function.BooleanSupplier binding;
@@ -54,8 +55,10 @@ public final class MatterInventory implements MatterStore {
     public boolean accepts(SubstanceKey key){return binding.getAsBoolean()&&!ReservedSubstances.reserved(key)&&acceptance.test(key);}
     @Override public List<MatterInventory> members() { return List.of(this); }
     public int typeCount() { synchronized (MUTATION_LOCK) { return contents.size(); } }
-    /** Changes with every committed change to quantities or capacity, and never repeats. */
+    /** Strictly monotonic generation for all read caches; changes on every mutation or rollback and never repeats. */
     @Override public long revision() { synchronized (MUTATION_LOCK) { return revision; } }
+    /** Revertible persistence revision for physical cell item flush checks; restored on transactional rollback. */
+    public long storageRevision() { synchronized (MUTATION_LOCK) { return storageRevision; } }
     public boolean hasTypeSpace(Map<SubstanceKey, Long> inputs, Map<SubstanceKey, Long> outputs) {
         var checkedInputs = MatterAmounts.copy(inputs); var checkedOutputs = MatterAmounts.copy(outputs);
         synchronized (MUTATION_LOCK) { return hasTypeSpaceLocked(checkedInputs, checkedOutputs); }
@@ -106,6 +109,7 @@ public final class MatterInventory implements MatterStore {
                 contents.merge(key, accepted, Math::addExact);
                 total += accepted;
                 revision++;
+                storageRevision++;
             }
             return accepted;
         }
@@ -122,6 +126,7 @@ public final class MatterInventory implements MatterStore {
                 subtract(key, extracted);
                 total -= extracted;
                 revision++;
+                storageRevision++;
             }
             return extracted;
         }
@@ -170,9 +175,11 @@ public final class MatterInventory implements MatterStore {
             destination.contents.merge(key, moved, Math::addExact);
             destination.total += moved;
             destination.revision++;
+            destination.storageRevision++;
             subtract(key, moved);
             total -= moved;
             revision++;
+            storageRevision++;
             return moved;
         }
     }
@@ -230,6 +237,11 @@ public final class MatterInventory implements MatterStore {
 
     /** Only the network planner calls this after validating every member, under the shared mutation lock. */
     void replaceWithValidated(MatterInventory restored) {
+        replaceWithValidated(restored, storageRevision + 1L);
+    }
+
+    /** Restores validated contents with strictly monotonic read-cache revision and exact prior storageRevision (for rollbacks). */
+    void replaceWithValidated(MatterInventory restored, long nextStorageRevision) {
         if (!Thread.holdsLock(MUTATION_LOCK) || restored.maximumTypes != maximumTypes)
             throw new IllegalStateException("Unvalidated inventory replacement");
         capacity = restored.capacity;
@@ -237,6 +249,7 @@ public final class MatterInventory implements MatterStore {
         contents.clear();
         contents.putAll(restored.contents);
         revision++;
+        storageRevision = nextStorageRevision;
     }
 
     /** A detached working copy for planning. Its state is already valid, so it needs no second validation. */
@@ -250,7 +263,7 @@ public final class MatterInventory implements MatterStore {
     }
 
     /** Whether the key already holds one of this store's type slots. */
-    boolean occupiesType(SubstanceKey key) {
+    public boolean occupiesType(SubstanceKey key) {
         synchronized (MUTATION_LOCK) {
             return contents.containsKey(key);
         }
@@ -284,6 +297,7 @@ public final class MatterInventory implements MatterStore {
         outputs.forEach((key, quantity) -> contents.merge(key, quantity, Math::addExact));
         total = total - MatterAmounts.total(inputs) + MatterAmounts.total(outputs);
         revision++;
+        storageRevision++;
     }
 
     private void subtract(SubstanceKey key, long amount) {

@@ -10,9 +10,13 @@ import net.minecraft.world.entity.player.*;
 import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.anti_ad.mc.ipn.api.IPNIgnore;
+import org.anti_ad.mc.ipn.api.IPNPlayerSideOnly;
 import org.jspecify.annotations.Nullable;
 
 /** Fixed tier-aware slot layout with dedicated Charge (+) and Discharge (-) bays; server validates all transfers. */
+@IPNIgnore
+@IPNPlayerSideOnly
 public final class EnergyCubeMenu extends AbstractContainerMenu {
     public static final int CYCLE_SECURITY = 12;
     public static final int CYCLE_SECURITY_BACK = 13;

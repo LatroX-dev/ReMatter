@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BMB",
+    "LFL",
+    "OEO"
+  ],
+  "key": {
+    "B": "rematter:structural_bars",
+    "M": "rematter:mint_matrix_crystal",
+    "L": "rematter:lumivex_ingot",
+    "F": "rematter:machine_frame",
+    "O": "rematter:optical_circuit",
+    "E": "rematter:ember_matrix_crystal"
+  },
+  "result": {
+    "id": "rematter:wind_generator",
+    "count": 1
+  }
+}

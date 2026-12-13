@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "id": "rematter:primal_collapse_raw",
+  "translation_key": "process.rematter.primal_collapse_raw",
+  "inputs": [
+    { "substance": "rematter:silica", "phase": "solid", "amount": 4000 },
+    { "substance": "rematter:water", "phase": "liquid", "amount": 1000 },
+    { "substance": "rematter:hydrogen", "phase": "gas", "amount": 1000 }
+  ],
+  "primal_output": 1000,
+  "energy": 5600000,
+  "ticks": 400
+}

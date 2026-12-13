@@ -22,6 +22,8 @@ public final class EnergyReactorRecipes {
     public static final int MAX_FLUX = 1_000;
     public static final int FLUX_RAMP_PER_TICK = 5;
     public static final int FLUX_DECAY_PER_TICK = 4;
+    /** Gentle flux decay while safely throttled against a full buffer so partial load stays warm. */
+    public static final int FLUX_STANDBY_DECAY_PER_TICK = 1;
     public static final int COIL_BONUS_PERCENT = 5;
     public static final int MAX_COIL_BONUS_PERCENT = 25;
     public static final int WATER_OUTPUT_BONUS_PERCENT = 20;
@@ -39,6 +41,7 @@ public final class EnergyReactorRecipes {
 
     public static final SubstanceKey WATER_COOLANT = SubstanceKey.of("rematter:water", Phase.LIQUID);
     public static final SubstanceKey NITROGEN_COOLANT = SubstanceKey.of("rematter:nitrogen", Phase.GAS);
+    public static final SubstanceKey LIQUID_NITROGEN_COOLANT = SubstanceKey.of("rematter:nitrogen", Phase.LIQUID);
 
     public enum CoolantTier {
         NONE(0, 0),
@@ -58,7 +61,7 @@ public final class EnergyReactorRecipes {
         public boolean cooled() { return this != NONE; }
 
         public static CoolantTier fromKey(SubstanceKey key) {
-            if (NITROGEN_COOLANT.equals(key)) return NITROGEN;
+            if (NITROGEN_COOLANT.equals(key) || LIQUID_NITROGEN_COOLANT.equals(key)) return NITROGEN;
             if (WATER_COOLANT.equals(key)) return WATER;
             return NONE;
         }
@@ -144,6 +147,11 @@ public final class EnergyReactorRecipes {
                     SubstanceKey.of("rematter:hydrogen", Phase.GAS), 50L))
     );
 
+    /** Returns the datapack-loaded Energy Reactor matter fuels, falling back to built-in defaults. */
+    public static List<MatterFuel> activeMatterFuels() {
+        return EnergyReactorFuelData.activeFuels();
+    }
+
     private EnergyReactorRecipes() {}
 
     /** Smooth thermal flux multiplier from 25% at cold start (0) up to 100% at full flux (1000). */
@@ -171,23 +179,52 @@ public final class EnergyReactorRecipes {
         return effectiveOutputPerTick(baseFePerCore, fuelCores, inductionCoils, flux, cooled ? CoolantTier.NITROGEN : CoolantTier.NONE);
     }
 
-    /** Effective fuel quantity consumed per tick for the given coolant tier. */
+    /** Effective fuel quantity consumed per tick at full flux for the given coolant tier. */
     public static long effectiveFuelCost(long baseUnitsPerCore, int fuelCores, CoolantTier coolant) {
+        return effectiveFuelCost(baseUnitsPerCore, fuelCores, MAX_FLUX, coolant);
+    }
+
+    /** Flux-scaled fuel quantity consumed per tick, rounding up so partial flux never creates free-FE rounding exploits. */
+    public static long effectiveFuelCost(long baseUnitsPerCore, int fuelCores, int flux, CoolantTier coolant) {
         if (baseUnitsPerCore <= 0L || fuelCores <= 0) return 0L;
         long total = Math.multiplyExact(baseUnitsPerCore, fuelCores);
+        int fluxPermille = fluxFactorPermille(flux);
         int discount = coolant == null ? 0 : coolant.fuelDiscountPercent();
-        if (discount <= 0) return total;
-        return Math.max(1L, (total * (100 - discount) + 99) / 100L);
+        long numerator = Math.multiplyExact(Math.multiplyExact(total, fluxPermille), 100L - discount);
+        return Math.max(1L, (numerator + 99_999L) / 100_000L);
     }
 
-    /** Effective fuel quantity using maximum cooled overdrive (Nitrogen) when {@code cooled} is true. */
+    /** Effective fuel quantity at full flux using maximum cooled overdrive (Nitrogen) when {@code cooled} is true. */
     public static long effectiveFuelCost(long baseUnitsPerCore, int fuelCores, boolean cooled) {
-        return effectiveFuelCost(baseUnitsPerCore, fuelCores, cooled ? CoolantTier.NITROGEN : CoolantTier.NONE);
+        return effectiveFuelCost(baseUnitsPerCore, fuelCores, MAX_FLUX, cooled ? CoolantTier.NITROGEN : CoolantTier.NONE);
     }
 
-    /** Coolant units consumed per tick across all Fuel Cores. */
+    /** Coolant units consumed per tick across all Fuel Cores at full flux. */
     public static long coolantCost(int fuelCores) {
-        return fuelCores <= 0 ? 0L : Math.multiplyExact(COOLANT_PER_CORE_PER_TICK, fuelCores);
+        return coolantCost(fuelCores, MAX_FLUX);
+    }
+
+    /** Flux-scaled coolant units consumed per tick across all Fuel Cores (rounds up). */
+    public static long coolantCost(int fuelCores, int flux) {
+        if (fuelCores <= 0) return 0L;
+        long total = Math.multiplyExact(COOLANT_PER_CORE_PER_TICK, fuelCores);
+        return Math.max(1L, (Math.multiplyExact(total, fluxFactorPermille(flux)) + 999L) / 1_000L);
+    }
+
+    /** Scales a coolant debit proportionally when a partial burn uses less than a full tick's fuel demand (rounds up). */
+    public static long scaledCoolantCost(long fullCoolant, long usedDemand, long fullDemand) {
+        if (fullCoolant <= 0L || usedDemand <= 0L || fullDemand <= 0L) return 0L;
+        if (usedDemand >= fullDemand) return fullCoolant;
+        return Math.max(1L, (Math.multiplyExact(fullCoolant, usedDemand) + fullDemand - 1L) / fullDemand);
+    }
+
+    /** Exact crystal-mode FE produced from {@code burnedEnergy} against {@code effectiveDemand}, clamped to {@code room}. */
+    public static long crystalProducedEnergy(long fullOut, long effectiveDemand, long burnedEnergy, long room) {
+        if (fullOut <= 0L || effectiveDemand <= 0L || burnedEnergy <= 0L || room <= 0L) return 0L;
+        long raw = burnedEnergy >= effectiveDemand
+                ? fullOut
+                : Math.max(1L, (Math.multiplyExact(fullOut, burnedEnergy)) / effectiveDemand);
+        return Math.min(room, raw);
     }
 
     /** 64-bit internal buffer capacity of an Energy Reactor with the given number of Fuel Cores. */

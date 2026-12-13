@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "item": "rematter:primal_portable_energy_cell",
+  "matter": [
+    {
+      "substance": "rematter:amethyst",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 19171
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 8031
+    },
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 16548
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 73065
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 5054
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 8664
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 7687
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 19804
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 24156
+    },
+    {
+      "substance": "rematter:netherium",
+      "phase": "solid",
+      "amount": 6218
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 62092
+    }
+  ],
+  "decomposition_energy": 640000,
+  "synthesis_energy": 1280000,
+  "ticks": 720
+}

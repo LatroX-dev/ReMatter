@@ -830,7 +830,8 @@ public final class SynthesisRoutePlanner {
             if (bestGroup == null || bestRep == null) break;
             usedItemIds.add(bestRep.id());
 
-            int maxOwnedBatches = bestRep.ownedCount() / bestGroup.itemCount();
+            int cappedOwned = Math.min(bestRep.ownedCount(), dev.latrox.rematter.network.RouteJobPayload.FeedEntry.MAX_FEED_COUNT);
+            int maxOwnedBatches = cappedOwned / bestGroup.itemCount();
             int neededBatches = 0;
             for (var e : remaining.entrySet()) {
                 long yield = bestGroup.matter().getOrDefault(e.getKey(), 0L);

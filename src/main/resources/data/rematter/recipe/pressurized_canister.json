@@ -3,15 +3,15 @@
   "category": "equipment",
   "pattern": [
     " C ",
-    "VMV",
-    "RHR"
+    "SMS",
+    "RGR"
   ],
   "key": {
     "C": "minecraft:copper_ingot",
-    "V": "rematter:virelite_ceramic",
+    "S": "rematter:pressure_seal",
     "M": "rematter:mint_matrix_crystal",
     "R": "rematter:rhevon_ingot",
-    "H": "rematter:cell_housing"
+    "G": "minecraft:glass"
   },
   "result": {
     "id": "rematter:pressurized_canister",

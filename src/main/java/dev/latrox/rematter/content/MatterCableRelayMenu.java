@@ -19,9 +19,13 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.anti_ad.mc.ipn.api.IPNIgnore;
+import org.anti_ad.mc.ipn.api.IPNPlayerSideOnly;
 import org.jspecify.annotations.Nullable;
 
 /** Configuration menu for Matter Cable Relay with live S2C open/redstone/direction/filter state sync. */
+@IPNIgnore
+@IPNPlayerSideOnly
 public final class MatterCableRelayMenu extends AbstractContainerMenu {
     public static final int CYCLE_SECURITY = 0;
     public static final int CYCLE_SECURITY_BACK = 1;
@@ -150,7 +154,8 @@ public final class MatterCableRelayMenu extends AbstractContainerMenu {
     }
 
     public void configureFromClient(ServerPlayer player, MatterCableRelayPayload.Configure payload) {
-        if (valve == null || !stillValid(player) || !valve.canAccess(player)) return;
+        if (valve == null || player.isSpectator() || player.containerMenu != this
+                || !stillValid(player) || !valve.canAccess(player)) return;
         valve.configure(payload.gateMode(), payload.channelMode(), payload.directionMode(),
                 payload.energyLimit(), payload.matterLimit(),
                 payload.stateMask(), payload.filterWhitelist(), payload.filterSubstances(),
@@ -160,12 +165,12 @@ public final class MatterCableRelayMenu extends AbstractContainerMenu {
 
     @Override
     public void broadcastChanges() {
-        if (valve != null) {
+        if (valve != null && viewer != null && stillValid(viewer)) {
             securityMode.set(valve.securityMode().ordinal());
             canManageSecurity.set(valve.canManageSecurity(viewer) ? 1 : 0);
         }
         super.broadcastChanges();
-        if (valve == null || !(viewer instanceof ServerPlayer serverPlayer)) return;
+        if (valve == null || !(viewer instanceof ServerPlayer serverPlayer) || !stillValid(serverPlayer)) return;
         var g = valve.gateMode();
         var c = valve.channelMode();
         var d = valve.directionMode();
@@ -199,6 +204,6 @@ public final class MatterCableRelayMenu extends AbstractContainerMenu {
         }
     }
 
-    @Override public boolean stillValid(Player player) { return valve == null || valve.stillValid(player); }
+    @Override public boolean stillValid(Player player) { return !player.isSpectator() && (valve == null || valve.stillValid(player)); }
     @Override public ItemStack quickMoveStack(Player player, int index) { return ItemStack.EMPTY; }
 }

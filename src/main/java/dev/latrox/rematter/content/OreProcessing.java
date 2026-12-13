@@ -31,6 +31,7 @@ public final class OreProcessing {
     public static final SubstanceKey OXYGEN = BuiltinChemistry.OXYGEN;
     public static final SubstanceKey HYDROGEN_CHLORIDE = SubstanceKey.of("rematter:hydrogen_chloride", Phase.GAS);
     public static final SubstanceKey SULFURIC_ACID = SubstanceKey.of("rematter:sulfuric_acid", Phase.GAS);
+    public static final SubstanceKey NITRIC_ACID = SubstanceKey.of("rematter:nitric_acid", Phase.LIQUID);
     public static final long BASE_REAGENT_COST = 250L;
 
     private static final Pattern TOKEN_SPLIT = Pattern.compile("[_./]+");
@@ -96,7 +97,8 @@ public final class OreProcessing {
         MECHANICAL("mechanical", 3, 5, 150, 0, null),
         OXYGEN("oxygen", 4, 6, 150, 0, OreProcessing.OXYGEN),
         HCL("hcl", 5, 8, 200, 4, OreProcessing.HYDROGEN_CHLORIDE),
-        SULFURIC_ACID("sulfuric_acid", 6, 10, 250, 8, OreProcessing.SULFURIC_ACID);
+        SULFURIC_ACID("sulfuric_acid", 6, 10, 250, 8, OreProcessing.SULFURIC_ACID),
+        AQUA_REGIA("aqua_regia", 7, 12, 300, 12, OreProcessing.NITRIC_ACID);
 
         private final String id;
         private final int rawHalves;
@@ -124,6 +126,14 @@ public final class OreProcessing {
             return reagent == null ? 0L : Math.multiplyExact(BASE_REAGENT_COST, kind.scale());
         }
 
+        public Map<SubstanceKey, Long> reagentCosts(InputKind kind) {
+            if (this == AQUA_REGIA) {
+                long cost = Math.multiplyExact(BASE_REAGENT_COST, kind.scale());
+                return Map.of(OreProcessing.HYDROGEN_CHLORIDE, cost, OreProcessing.NITRIC_ACID, cost);
+            }
+            return reagent == null ? Map.of() : Map.of(reagent, reagentCost(kind));
+        }
+
         public long scaledEnergy(long baseEnergy) {
             if (energyPercent == 100) return baseEnergy;
             if (energyPercent % 50 == 0) return scaleHalves(baseEnergy, energyPercent / 50);
@@ -136,7 +146,8 @@ public final class OreProcessing {
         AUTO("auto"),
         OXYGEN("oxygen"),
         HCL("hcl"),
-        SULFURIC_ACID("sulfuric_acid");
+        SULFURIC_ACID("sulfuric_acid"),
+        AQUA_REGIA("aqua_regia");
 
         private final String id;
 
@@ -146,19 +157,24 @@ public final class OreProcessing {
 
         public String id() { return id; }
 
-        public static LeachingMode load(@Nullable String raw) {
-            if (raw == null || raw.isEmpty()) return OFF;
+        public static @Nullable LeachingMode tryLoad(@Nullable String raw) {
+            if (raw == null || raw.isEmpty()) return null;
             String normalized = raw.toLowerCase(Locale.ROOT);
             for (var mode : values()) {
                 if (mode.id.equals(normalized)) return mode;
             }
-            return OFF;
+            return null;
+        }
+
+        public static LeachingMode load(@Nullable String raw) {
+            LeachingMode parsed = tryLoad(raw);
+            return parsed != null ? parsed : OFF;
         }
 
         public boolean allowed(boolean industrial) {
             return switch (this) {
                 case OFF -> true;
-                case AUTO, OXYGEN, HCL, SULFURIC_ACID -> industrial;
+                case AUTO, OXYGEN, HCL, SULFURIC_ACID, AQUA_REGIA -> industrial;
             };
         }
 
@@ -182,6 +198,7 @@ public final class OreProcessing {
                 case OXYGEN -> Tier.OXYGEN;
                 case HCL -> Tier.HCL;
                 case SULFURIC_ACID -> Tier.SULFURIC_ACID;
+                case AQUA_REGIA -> Tier.AQUA_REGIA;
                 case AUTO, OFF -> null;
             };
         }
@@ -252,7 +269,10 @@ public final class OreProcessing {
         if (mode == LeachingMode.OFF) {
             chosen = hasUpgrade ? Tier.MECHANICAL : Tier.BASE;
         } else if (mode == LeachingMode.AUTO) {
-            if (industrial && industrialField >= Tier.SULFURIC_ACID.requiredField()
+            if (industrial && industrialField >= Tier.AQUA_REGIA.requiredField()
+                    && hasUsableReagent(registry, Tier.AQUA_REGIA, inputKind, store, reserveLookup)) {
+                chosen = Tier.AQUA_REGIA;
+            } else if (industrial && industrialField >= Tier.SULFURIC_ACID.requiredField()
                     && hasUsableReagent(registry, Tier.SULFURIC_ACID, inputKind, store, reserveLookup)) {
                 chosen = Tier.SULFURIC_ACID;
             } else if (industrial && industrialField >= Tier.HCL.requiredField()
@@ -272,9 +292,7 @@ public final class OreProcessing {
             }
         }
 
-        Map<SubstanceKey, Long> inputs = chosen.reagent() == null
-                ? Map.of()
-                : Map.of(chosen.reagent(), chosen.reagentCost(inputKind));
+        Map<SubstanceKey, Long> inputs = chosen.reagentCosts(inputKind);
         Map<SubstanceKey, Long> outputs = computeOutputs(registry, profile, inputKind, chosen);
         long energy = chosen.scaledEnergy(profile.decompositionEnergy());
         return Optional.of(new Plan(inputKind, chosen, inputs, outputs, energy, restriction));
@@ -282,11 +300,16 @@ public final class OreProcessing {
 
     private static boolean hasUsableReagent(ChemistryRegistry registry, Tier tier, InputKind kind,
                                             @Nullable MatterStore store, ToLongFunction<SubstanceKey> reserveLookup) {
-        var reagent = tier.reagent();
-        if (reagent == null || store == null || !registry.isKnown(reagent)) return false;
-        long reserve = Math.max(0L, reserveLookup.applyAsLong(reagent));
-        long usable = Math.max(0L, store.amount(reagent) - reserve);
-        return usable >= tier.reagentCost(kind);
+        var costs = tier.reagentCosts(kind);
+        if (costs.isEmpty() || store == null) return false;
+        for (var entry : costs.entrySet()) {
+            SubstanceKey reagent = entry.getKey();
+            if (!registry.isKnown(reagent)) return false;
+            long reserve = Math.max(0L, reserveLookup.applyAsLong(reagent));
+            long usable = Math.max(0L, store.amount(reagent) - reserve);
+            if (usable < entry.getValue()) return false;
+        }
+        return true;
     }
 
     private static long scaleHalves(long amount, int halves) {
@@ -299,20 +322,21 @@ public final class OreProcessing {
         int halves = tier.multiplierHalves(inputKind);
         TreeMap<SubstanceKey, Long> out = new TreeMap<>();
         profile.matter().forEach((key, amount) -> out.put(key, scaleHalves(amount, halves)));
-        if (tier == Tier.HCL || tier == Tier.SULFURIC_ACID) {
+        if (tier == Tier.HCL || tier == Tier.SULFURIC_ACID || tier == Tier.AQUA_REGIA) {
             if (inputKind != InputKind.MINERAL_ORE) {
                 String primary = primaryMetal(profile);
                 if (primary != null) {
                     ByproductSpec spec = BYPRODUCTS.get(primary);
                     if (spec != null && registry.isKnown(spec.substance())) {
-                        long base = tier == Tier.SULFURIC_ACID ? spec.acidAmount() : spec.hclAmount();
+                        long base = tier == Tier.AQUA_REGIA ? Math.multiplyExact(spec.acidAmount(), 3L) / 2L
+                                : tier == Tier.SULFURIC_ACID ? spec.acidAmount() : spec.hclAmount();
                         long scaled = Math.multiplyExact(base, inputKind.scale());
                         if (scaled > 0L) out.merge(spec.substance(), scaled, Math::addExact);
                     }
                 }
             }
             if (inputKind.isOreBlock() && registry.isKnown(BuiltinChemistry.SILICA)) {
-                long silica = tier == Tier.SULFURIC_ACID ? 250L : 125L;
+                long silica = tier == Tier.AQUA_REGIA ? 375L : tier == Tier.SULFURIC_ACID ? 250L : 125L;
                 out.merge(BuiltinChemistry.SILICA, silica, Math::addExact);
             }
         }

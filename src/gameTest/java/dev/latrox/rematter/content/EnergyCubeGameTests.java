@@ -184,13 +184,13 @@ public final class EnergyCubeGameTests {
         h.assertTrue(placedReinf.getItem(2).is(ModContent.PORTABLE_ENERGY_CELL.get())&&PortableEnergyCellItem.energy(placedReinf.getItem(2))==123_456,
                 "Placed upgraded Reinforced Cube lost discharge-slot item");
 
-        // 2. Upgrade Reinforced (24,000,000 FE) -> Resonant via real RecipeManager recipe (KCK / NBN / DGD).
+        // 2. Upgrade Reinforced (24,000,000 FE) -> Resonant via real RecipeManager recipe (KCK / NBN / QGQ).
         var reinfTag=reinfData.copyTagWithoutId();reinfTag.putInt("energy",24_000_000);
         reinfStack.set(DataComponents.BLOCK_ENTITY_DATA,net.minecraft.world.item.component.TypedEntityData.of(ModContent.ENERGY_CUBE_ENTITY.get(),reinfTag));
         var resonGrid=net.minecraft.world.item.crafting.CraftingInput.of(3,3,List.of(
                 new ItemStack(ModContent.ENERGY_CORE.get()), new ItemStack(ModContent.RESONANT_MATTER_CABLE_ITEM.get()), new ItemStack(ModContent.ENERGY_CORE.get()),
                 new ItemStack(ModContent.NETHERITE_SHEATH.get()), reinfStack.copy(), new ItemStack(ModContent.NETHERITE_SHEATH.get()),
-                new ItemStack(ModContent.DIAMOND_LATTICE.get()), new ItemStack(ModContent.MATRIX_CLUSTER.get()), new ItemStack(ModContent.DIAMOND_LATTICE.get())));
+                new ItemStack(ModContent.RESONANT_CIRCUIT.get()), new ItemStack(ModContent.MATRIX_CLUSTER.get()), new ItemStack(ModContent.RESONANT_CIRCUIT.get())));
         var resonHolder=recipes.getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING,resonGrid,level).orElseThrow(()->new AssertionError("Resonant Energy Cube upgrade recipe did not match"));
         var resonStack=resonHolder.value().assemble(resonGrid);
         h.assertTrue(resonStack.is(resonItem)&&resonItem.storedEnergy(resonStack)==24_000_000,

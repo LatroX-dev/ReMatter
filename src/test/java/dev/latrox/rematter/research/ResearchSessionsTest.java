@@ -217,4 +217,280 @@ class ResearchSessionsTest {
         assertEquals(ResearchSessions.Result.UNAVAILABLE, tick(engine, id, 0, (op, primal, energy, tx) -> fail("Former team session is inaccessible")));
         assertTrue(engine.sessions(context).isEmpty()); assertTrue(engine.session(joined, id).isPresent());
     }
+    @Test void completedSessionCompactsOrderAndScopedSignatureIgnoresUnrelatedFamily() {
+        var ledger = enabled();
+        var engine = engine(ledger, sand, quartz);
+        var pay = new Pay();
+        var id = engine.beginDiscovery(context, DiscoveryTier.I, true, 600_000).orElseThrow().id();
+        assertEquals(ResearchSessions.Result.PAID, tick(engine, id, 0, pay));
+        // Adding an unrelated family in another tier must NOT trigger DEFINITION_CHANGED on this session.
+        var extra = family("extra_late", DiscoveryTier.II, "");
+        var expanded = engine(ledger, sand, quartz, extra);
+        assertEquals(ResearchSessions.Result.WORKING, tick(expanded, id, 1, pay));
+        for (int t = 2; t < 5_999; t++) tick(expanded, id, t, pay);
+        assertEquals(ResearchSessions.Result.LEARNED, tick(expanded, id, 5_999, pay));
+        var orderArr = ledger.toJson().getAsJsonArray("sessions").get(0).getAsJsonObject().getAsJsonArray("order");
+        assertEquals(1, orderArr.size(), "Completed discovery session must compact its hidden order list");
+    }
+    @Test void settleDefinitionChangedCreatesRefundForPaidSession() {
+        var ledger = enabled();
+        var engine = engine(ledger, sand, quartz);
+        var id = engine.beginDiscovery(context, DiscoveryTier.I, true, 600_000).orElseThrow().id();
+        assertEquals(ResearchSessions.Result.PAID, tick(engine, id, 0, new Pay()));
+        var changed = engine(ledger, sand);
+        assertEquals(ResearchSessions.Result.PAUSED, tick(changed, id, 1, (op, primal, energy, tx) -> fail("Must not debit")));
+        assertTrue(changed.settleDefinitionChanged(context, id), "Player must be able to settle DEFINITION_CHANGED session");
+        assertEquals(4_000L, changed.refundDue(context));
+        assertFalse(changed.settleDefinitionChanged(context, id), "Double settlement must be rejected");
+    }
+    @Test void legacyStartingLearningPathAndOversizedFamilyAreHandledSafely() {
+        var ledger = new ResearchLedger();
+        ledger.learn(context, sand, LearningPath.ANALYSIS);
+        var json = ledger.toJson();
+        json.getAsJsonObject("knowledge").getAsJsonObject(context.identity().key())
+                .getAsJsonObject("families").addProperty("rematter:legacy_start", "STARTING");
+        var reloaded = ResearchLedger.fromJson(json);
+        assertNull(reloaded.path(context, "rematter:legacy_start"), "Deprecated STARTING entries must be ignored on load");
+        assertEquals(LearningPath.ANALYSIS, reloaded.path(context, sand.id()));
+        assertThrows(IllegalArgumentException.class, () -> new MaterialResearch(
+                "rematter:" + "a".repeat(300), "Too Long", Set.of("minecraft:sand"), Set.of(SILICA),
+                true, false, DiscoveryTier.I, "", 4_000L));
+    }
+    @Test void upgradePriceChangeDoesNotTriggerDefinitionChangedAndPendingStepEnergyStaysBounded() {
+        var ledger = enabled();
+        var engine = engine(ledger, sand, quartz);
+        var pay = new Pay();
+        var id = engine.beginDiscovery(context, DiscoveryTier.I, true, 600_000).orElseThrow().id();
+        assertEquals(ResearchSessions.Result.PAID, tick(engine, id, 0, pay));
+        // Swapping Speed/Efficiency upgrades changes live energy/ticks passed into advance(),
+        // but MUST NOT trigger DEFINITION_CHANGED or allow a refund exploit.
+        assertEquals(ResearchSessions.Result.WORKING,
+                engine.advance(context, id, 1, true, true, 450_000, 1_500, pay, (e, tx) -> true, UUID.randomUUID()));
+        assertEquals(ResearchSessions.State.ACTIVE, engine.session(context, id).orElseThrow().state());
+
+        // 256 distinct machines in the same step succeed; the 257th waits cleanly so JSON stays reloadable.
+        for (int i = 0; i < 255; i++) {
+            assertEquals(ResearchSessions.Result.WORKING,
+                    engine.advance(context, id, 2L + i, true, true, 600_000, 1_500, pay, (e, tx) -> true, UUID.randomUUID()));
+        }
+        assertEquals(ResearchSessions.Result.WAITING,
+                engine.advance(context, id, 300L, true, true, 600_000, 1_500, pay, (e, tx) -> true, UUID.randomUUID()));
+        var reloaded = ResearchLedger.fromJson(ledger.toJson());
+        assertEquals(ResearchSessions.State.ACTIVE, engine(reloaded, sand, quartz).session(context, id).orElseThrow().state());
+    }
+    @Test void legacyStartingEntriesDoNotSuppressAdminSharedGrantsOrLeakStartingSubstances() {
+        var ledger = new ResearchLedger();
+        var cat = new ResearchCatalogue(List.of(sand, quartz));
+        ledger.learn(context, quartz, LearningPath.ANALYSIS);
+        var json = ledger.toJson();
+        var ownKnow = json.getAsJsonObject("knowledge").getAsJsonObject(context.identity().key());
+        ownKnow.getAsJsonObject("families").addProperty(sand.id(), "STARTING");
+        var extraSub = dev.latrox.rematter.chemistry.SubstanceKey.of("rematter:legacy_only", dev.latrox.rematter.chemistry.Phase.SOLID);
+        var sandWithExtra = new MaterialResearch(sand.id(), sand.name(), sand.items(), Set.of(extraSub), true, false, DiscoveryTier.I, "", 4_000);
+        ownKnow.getAsJsonArray("substances").add("rematter:legacy_only|SOLID");
+        var cat2 = new ResearchCatalogue(List.of(sandWithExtra, quartz));
+
+        var reloaded = ResearchLedger.fromJson(json);
+        assertFalse(reloaded.knownSubstances(context, cat2).contains(extraSub),
+                "Legacy STARTING-only substances must be excluded from knownSubstances(ctx, catalogue)");
+        var team = ResearchIdentity.team(UUID.randomUUID());
+        reloaded.contributePersonal(OWNER, team, cat2);
+        var peer = UUID.randomUUID();
+        var peerCtx = new ResearchContext(peer, team, List.of(ResearchIdentity.player(peer), team));
+        assertFalse(reloaded.knownSubstances(peerCtx, cat2).contains(extraSub),
+                "contributePersonal must not copy legacy STARTING-only substances to teams");
+
+        // SHARED and ADMIN grants MUST overwrite a legacy STARTING family entry.
+        reloaded.grant(context.identity(), sandWithExtra, LearningPath.SHARED);
+        assertTrue(reloaded.knows(context, sandWithExtra.id()));
+        assertEquals(LearningPath.SHARED, reloaded.path(context, sandWithExtra.id()));
+
+        // Direct fluid/process learnSubstances preserves genuinely learned substances even after legacy STARTING,
+        // AND survives granting & revoking a family that shares the same substance!
+        var reloaded2 = ResearchLedger.fromJson(json);
+        reloaded2.learnSubstances(context, Set.of(extraSub), cat2);
+        assertTrue(reloaded2.knownSubstances(context, cat2).contains(extraSub),
+                "Explicit learnSubstances must remain visible even when legacy STARTING previously held that substance");
+        reloaded2.grant(context.identity(), sandWithExtra, LearningPath.ADMIN);
+        assertTrue(reloaded2.revoke(context.identity(), sandWithExtra.id(), cat2));
+        assertTrue(reloaded2.knownSubstances(context, cat2).contains(extraSub),
+                "A3-P2-4: Directly decomposed substance must survive granting and revoking a family sharing it");
+        assertTrue(reloaded2.revoke(context.identity(), quartz.id(), cat2));
+        assertFalse(reloaded2.knownSubstances(context, cat2).contains(SILICA),
+                "Revoking the sole family owning SILICA must remove stale SILICA from substances");
+
+        // A3-P2-5: A destination team with legacy STARTING mud must purge STARTING before contributePersonal
+        // so newly contributed personal Water/extraSub knowledge is never suppressed!
+        var teamLegacyId = ResearchIdentity.team(UUID.randomUUID());
+        var teamJson = ledger.toJson();
+        var teamKnowObj = new com.google.gson.JsonObject();
+        var teamFams = new com.google.gson.JsonObject();
+        teamFams.addProperty(sandWithExtra.id(), "STARTING");
+        teamKnowObj.add("families", teamFams);
+        var teamSubs = new com.google.gson.JsonArray();
+        teamSubs.add("rematter:legacy_only|SOLID");
+        teamKnowObj.add("substances", teamSubs);
+        teamJson.getAsJsonObject("knowledge").add(teamLegacyId.key(), teamKnowObj);
+        var teamLedger = ResearchLedger.fromJson(teamJson);
+        teamLedger.learnSubstances(context, Set.of(extraSub), cat2);
+        teamLedger.contributePersonal(OWNER, teamLegacyId, cat2);
+        var teamPeer = UUID.randomUUID();
+        var teamPeerCtx = new ResearchContext(teamPeer, teamLegacyId, List.of(ResearchIdentity.player(teamPeer), teamLegacyId));
+        assertTrue(teamLedger.knownSubstances(teamPeerCtx, cat2).contains(extraSub),
+                "A3-P2-5: Legacy STARTING on destination team must not suppress newly contributed personal substance knowledge");
+
+        // A3-P2-3: Legacy Schema-1 save with ONLY directly decomposed substance (no families, no direct_substances field)
+        // must survive granting and then revoking a family that shares that substance!
+        var legacyWaterJson = new com.google.gson.JsonObject();
+        legacyWaterJson.addProperty("schema", 1);
+        legacyWaterJson.addProperty("authority_revision", 0);
+        for (String arr : new String[]{"conversions", "ordinary_credits", "cell_changes", "energy_changes", "overrides", "payments", "sessions", "refunds"}) {
+            legacyWaterJson.add(arr, new com.google.gson.JsonArray());
+        }
+        legacyWaterJson.add("dimensions", new com.google.gson.JsonObject());
+        legacyWaterJson.add("milestones", new com.google.gson.JsonObject());
+        var legacyKnowledge = new com.google.gson.JsonObject();
+        var legacyOwn = new com.google.gson.JsonObject();
+        legacyOwn.add("families", new com.google.gson.JsonObject());
+        var legacySubs = new com.google.gson.JsonArray();
+        legacySubs.add("rematter:legacy_only|SOLID");
+        legacyOwn.add("substances", legacySubs);
+        legacyKnowledge.add(context.identity().key(), legacyOwn);
+        legacyWaterJson.add("knowledge", legacyKnowledge);
+        var legacyWaterLedger = ResearchLedger.fromJson(legacyWaterJson);
+        legacyWaterLedger.grant(context.identity(), sandWithExtra, LearningPath.ADMIN, cat2);
+        assertTrue(legacyWaterLedger.revoke(context.identity(), sandWithExtra.id(), cat2));
+        assertTrue(legacyWaterLedger.knownSubstances(context, cat2).contains(extraSub),
+                "A3-P2-3: Legacy Schema-1 directly decomposed substance (no direct_substances) must survive grant+revoke");
+
+        // A3-P1-B: contributePersonal into a team already at 32,768 families rejects cleanly (returns false, no throw, no mutation)!
+        var fullTeamId = ResearchIdentity.team(UUID.randomUUID());
+        var fullJson = legacyWaterLedger.toJson();
+        var fullTeamObj = new com.google.gson.JsonObject();
+        var fullFams = new com.google.gson.JsonObject();
+        for (int i = 0; i < 32_768; i++) fullFams.addProperty("rematter:hist_" + i, "ANALYSIS");
+        fullTeamObj.add("families", fullFams);
+        fullTeamObj.add("substances", new com.google.gson.JsonArray());
+        fullTeamObj.add("direct_substances", new com.google.gson.JsonArray());
+        fullJson.getAsJsonObject("knowledge").add(fullTeamId.key(), fullTeamObj);
+        var fullLedger = ResearchLedger.fromJson(fullJson);
+        fullLedger.grant(context.identity(), quartz, LearningPath.ANALYSIS, cat2);
+        assertFalse(fullLedger.contributePersonal(OWNER, fullTeamId, cat2),
+                "A3-P1-B: contributePersonal at 32,768 team families must return false without throwing");
+        assertEquals(32_768, fullLedger.toJson().getAsJsonObject("knowledge").getAsJsonObject(fullTeamId.key()).getAsJsonObject("families").size(),
+                "A3-P1-B: Rejected contributePersonal must leave destination team untouched at 32,768 families");
+
+        // A3-P1-B follow-up: subsequent analysis/discovery/derivation against that full team must pre-check capacity cleanly without throwing!
+        var fullTeamCtx = new ResearchContext(OWNER, fullTeamId, List.of(ResearchIdentity.player(OWNER), fullTeamId));
+        var extraFam = family("post_full", DiscoveryTier.I, "");
+        var cat3 = new ResearchCatalogue(List.of(sand, quartz, extraFam));
+        assertFalse(fullLedger.canLearn(fullTeamCtx, extraFam, LearningPath.ANALYSIS, cat3),
+                "A3-P1-B: canLearn must reject new family when active team is at 32,768 entries without mutating ledger");
+        var fullSessions = new ResearchSessions(fullLedger, cat3, 1, new Random(1));
+        assertTrue(fullSessions.beginDerive(fullTeamCtx, extraFam.id(), true, ResearchSessions.DERIVE_ENERGY, ResearchSessions.DERIVE_TICKS).isEmpty(),
+                "A3-P1-B: beginDerive must refuse when team is at 32,768 families");
+        assertEquals(0, fullSessions.available(fullTeamCtx, DiscoveryTier.I),
+                "A3-P1-B: available discovery candidates must exclude families that exceed team capacity");
+
+        // A3-P2-4: ScrollModel.syncSelected keeps user's scrolled viewport offset intact across background data refreshes.
+        var scroll = new dev.latrox.rematter.client.ui.ScrollModel(3);
+        scroll.setSize(20);
+        scroll.select(0);
+        scroll.setOffset(7);
+        scroll.syncSelected(0);
+        assertEquals(7, scroll.offset(), "A3-P2-4: syncSelected must never snap a user-scrolled offset back to row 0");
+        assertEquals(0, scroll.selected());
+
+        // A1-P1: BatchReservations.Ticket retains uncommitted paid lane count via lastRemaining() even after expiry!
+        var reservations = new dev.latrox.rematter.content.BatchReservations();
+        var ironKey = dev.latrox.rematter.chemistry.SubstanceKey.of("rematter:iron", dev.latrox.rematter.chemistry.Phase.SOLID);
+        var ticket = reservations.reserve(UUID.randomUUID(), "topoA", Set.of("drive1"), 10L,
+                Map.of(ironKey, 10_000L), 100_000L, Map.of(ironKey, 1_000L), Map.of(), 4, 100_000L, 1_000L, 4L, 0L, null);
+        assertNotNull(ticket);
+        assertEquals(4, ticket.remaining());
+        // Another reservation 5 ticks later expires the stale ticket (touched=10 < 15-2).
+        reservations.reserve(UUID.randomUUID(), "topoB", Set.of("drive2"), 15L,
+                Map.of(ironKey, 10_000L), 100_000L, Map.of(ironKey, 1_000L), Map.of(), 1, 100_000L, 1_000L, 1L, 0L, null);
+        assertFalse(ticket.valid());
+        assertEquals(0, ticket.remaining());
+        assertEquals(4, ticket.lastRemaining(), "A1-P1: Expired ticket must still expose its 4 uncommitted lanes via lastRemaining()");
+
+        // A2-P2-A: MatterNetworkInventory.planTransferKeys exposes exact executable prefix plannedLanes (1 of 2)!
+        var soilKey = dev.latrox.rematter.chemistry.SubstanceKey.of("rematter:soil", dev.latrox.rematter.chemistry.Phase.SOLID);
+        var clayKey = dev.latrox.rematter.chemistry.SubstanceKey.of("rematter:clay", dev.latrox.rematter.chemistry.Phase.SOLID);
+        var soilSource = new dev.latrox.rematter.chemistry.MatterInventory(100_000L, 1, soilKey::equals);
+        assertTrue(soilSource.apply(Map.of(), Map.of(soilKey, 20_000L)));
+        var driveA = new dev.latrox.rematter.chemistry.MatterInventory(2_000L, 64);
+        var driveB = new dev.latrox.rematter.chemistry.MatterInventory(1_000L, 64);
+        var netInv = new dev.latrox.rematter.chemistry.MatterNetworkInventory(List.of(soilSource, driveA, driveB));
+        var prefixPlan = netInv.planTransferKeys(Map.of(soilKey, 2_000L), Map.of(clayKey, 2_000L), 2);
+        assertNotNull(prefixPlan);
+        assertEquals(1, prefixPlan.plannedLanes(),
+                "A2-P2-A: planTransferKeys must report plannedLanes=1 when only 1 of 2 lanes fits partitioned drives");
+    }
+    @Test void dimensionMilestoneAndOverrideLimitsRejectOverflowWithoutCorruptingReload() {
+        // A3-P1 (Pass 8): dimensions (65,536 owners & 32,768 dims/owner), milestones (65,536 owners),
+        // and overrides (65,536 owners) must reject the 65,537th / 32,769th entry without throwing or
+        // corrupting ResearchLedger.fromJson(toJson()).
+        var root = new ResearchLedger().toJson();
+        var dimsObj = root.getAsJsonObject("dimensions");
+        var milesObj = root.getAsJsonObject("milestones");
+        var overArr = root.getAsJsonArray("overrides");
+        UUID firstOwner = new UUID(0L, 1L);
+        var firstOwnerDims = new com.google.gson.JsonArray();
+        for (int d = 0; d < 32_768; d++) firstOwnerDims.add("rematter:dim_" + d);
+        dimsObj.add(firstOwner.toString(), firstOwnerDims);
+        var singleOverworld = new com.google.gson.JsonArray();
+        singleOverworld.add("minecraft:overworld");
+        var singleMilestone = new com.google.gson.JsonArray();
+        singleMilestone.add(ResearchLedger.Milestone.INDUSTRIAL_REACTOR.name());
+        milesObj.add(firstOwner.toString(), singleMilestone);
+        overArr.add(firstOwner.toString());
+        for (int i = 1; i < 65_536; i++) {
+            String uid = new UUID(0L, i + 1L).toString();
+            dimsObj.add(uid, singleOverworld.deepCopy());
+            milesObj.add(uid, singleMilestone.deepCopy());
+            overArr.add(uid);
+        }
+        var capped = ResearchLedger.fromJson(root);
+        assertTrue(capped.writable());
+        UUID extraOwner = new UUID(1L, 999L);
+        assertFalse(capped.visit(extraOwner, "minecraft:overworld"),
+                "65,537th owner in dimensions must be rejected cleanly");
+        assertFalse(capped.visit(firstOwner, "rematter:dim_overflow"),
+                "32,769th dimension for an owner must be rejected cleanly");
+        assertFalse(capped.milestone(extraOwner, ResearchLedger.Milestone.INDUSTRIAL_REACTOR),
+                "65,537th owner in milestones must be rejected cleanly");
+        assertFalse(capped.overrideDiscovery(extraOwner, true),
+                "65,537th owner in overrides must be rejected cleanly");
+        assertFalse(capped.hasDiscoveryOverride(extraOwner),
+                "Rejected 65,537th override must not mark owner as having override");
+        assertTrue(capped.hasDiscoveryOverride(firstOwner));
+        assertFalse(capped.overrideDiscovery(firstOwner, true),
+                "Re-applying an already-enabled discovery override must report no change (false)");
+        // Admin-grant precondition check: offline UUID with empty visited() and rejected visit() must not write unreadable knowledge!
+        assertTrue(capped.visited(extraOwner).isEmpty() && !capped.visit(extraOwner, "minecraft:overworld"));
+        // Existing entries remain updatable inside limits, and round-trip reload stays writable!
+        assertTrue(capped.milestone(firstOwner, ResearchLedger.Milestone.INDUSTRIAL_PREPARATOR));
+        var reloaded = ResearchLedger.fromJson(capped.toJson());
+        assertTrue(reloaded.writable(), "Ledger must reload cleanly and remain writable after rejecting boundary overflows");
+        assertTrue(reloaded.visited(extraOwner).isEmpty());
+        assertEquals(32_768, reloaded.visited(firstOwner).size());
+        assertFalse(reloaded.hasMilestone(extraOwner, ResearchLedger.Milestone.INDUSTRIAL_REACTOR));
+        assertTrue(reloaded.hasMilestone(firstOwner, ResearchLedger.Milestone.INDUSTRIAL_PREPARATOR));
+    }
+    @Test void pendingStepEnergyExposesExactPerMachineProgressForCrashOffset() {
+        var ledger = enabled();
+        var engine = engine(ledger, sand, quartz);
+        var pay = new Pay();
+        UUID machineId = UUID.randomUUID();
+        var id = engine.beginDiscovery(context, DiscoveryTier.I, true, 600_000).orElseThrow().id();
+        assertEquals(ResearchSessions.Result.PAID, engine.advance(context, id, 0, true, true, 600_000, 1_500, pay, (e, tx) -> true, machineId));
+        assertEquals(0L, engine.pendingStepEnergy(context, id, 0, machineId));
+        for (int i = 1; i <= 10; i++) {
+            assertEquals(ResearchSessions.Result.WORKING,
+                    engine.advance(context, id, i, true, true, 600_000, 1_500, pay, (e, tx) -> true, machineId));
+        }
+        assertEquals(4_000L, engine.pendingStepEnergy(context, id, 0, machineId));
+    }
 }

@@ -4,8 +4,10 @@ import dev.latrox.rematter.ReMatter;
 import dev.latrox.rematter.chemistry.MatterStore;
 import dev.latrox.rematter.chemistry.SubstanceKey;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.function.ToIntBiFunction;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -30,7 +32,9 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.fluid.FluidUtil;
+import net.neoforged.neoforge.transfer.transaction.RootCommitJournal;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -43,9 +47,26 @@ public final class PressurizedCanisterItem extends Item {
     private static final int MATTER_BAR_COLOR = 0x57CDDB;
     private static final int FLUID_BAR_COLOR = 0x3E9AE8;
     private static final int LOCKED_BAR_COLOR = 0xEA4848;
+    private final PressurizedCanisterTier tier;
 
     public PressurizedCanisterItem(Properties properties) {
+        this(properties, PressurizedCanisterTier.BASIC);
+    }
+
+    public PressurizedCanisterItem(Properties properties, PressurizedCanisterTier tier) {
         super(properties.stacksTo(1));
+        this.tier = tier;
+    }
+
+    public PressurizedCanisterTier tier() { return tier; }
+    public int capacity() { return tier.capacity(); }
+
+    public static int capacity(ItemStack stack) {
+        return stack.getItem() instanceof PressurizedCanisterItem item ? item.capacity() : CAPACITY;
+    }
+
+    public static int capacity(net.neoforged.neoforge.transfer.item.ItemResource resource) {
+        return resource.getItem() instanceof PressurizedCanisterItem item ? item.capacity() : CAPACITY;
     }
 
     public record ExtractedMatter(SubstanceKey key, int amount) {}
@@ -86,11 +107,12 @@ public final class PressurizedCanisterItem extends Item {
 
     @Override
     public int getBarWidth(ItemStack stack) {
+        int cap = capacity();
         return switch (PressurizedCanisterData.read(stack)) {
             case PressurizedCanisterData.State.Empty ignored -> 0;
             case PressurizedCanisterData.State.Locked ignored -> 13;
-            case PressurizedCanisterData.State.Matter matter -> Math.round(13.0F * matter.amount() / CAPACITY);
-            case PressurizedCanisterData.State.Fluid fluid -> Math.round(13.0F * fluid.amount() / CAPACITY);
+            case PressurizedCanisterData.State.Matter matter -> Math.round(13.0F * matter.amount() / cap);
+            case PressurizedCanisterData.State.Fluid fluid -> Math.round(13.0F * fluid.amount() / cap);
         };
     }
 
@@ -108,6 +130,10 @@ public final class PressurizedCanisterItem extends Item {
         return slotChanged || !ItemStack.isSameItem(oldStack, newStack);
     }
 
+    // Sneak+Right-Click on ReMatter Pressurized Tanks, Machines, and formed Machine Ports is routed
+    // through WrenchInteractions.onRightClickBlock (lifting TriState.DEFAULT -> TRUE only when not vetoed)
+    // and the block's useItemOn(), so claim/protection listeners setting useBlock=FALSE are never bypassed.
+
     /**
      * Handles world fluid source pickup and placement when right-clicking air/water/solid blocks
      * that did not consume the interaction as a machine or fluid handler.
@@ -123,7 +149,7 @@ public final class PressurizedCanisterItem extends Item {
             return InteractionResult.PASS;
         }
         boolean canPickup = state instanceof PressurizedCanisterData.State.Empty
-                || (state instanceof PressurizedCanisterData.State.Fluid f && f.amount() + 1000 <= CAPACITY);
+                || (state instanceof PressurizedCanisterData.State.Fluid f && f.amount() + 1000 <= capacity());
         if (canPickup) {
             BlockHitResult pickupHit = getPlayerPOVHitResult(level, player, ClipContext.Fluid.SOURCE_ONLY);
             if (pickupHit.getType() == HitResult.Type.BLOCK) {
@@ -145,7 +171,8 @@ public final class PressurizedCanisterItem extends Item {
                 Direction dir = placeHit.getDirection();
                 BlockState hitState = level.getBlockState(hitPos);
                 BlockPos targetPos = hitState.canBeReplaced() ? hitPos : hitPos.relative(dir);
-                if (level.mayInteract(player, hitPos) && player.mayUseItemAt(targetPos, dir, stack)) {
+                if (level.mayInteract(player, hitPos) && level.mayInteract(player, targetPos)
+                        && player.mayUseItemAt(targetPos, dir, stack)) {
                     var handler = ItemAccess.forPlayerInteraction(player, hand).getCapability(Capabilities.Fluid.ITEM);
                     if (handler != null && !FluidUtil.tryPlaceFluid(handler, player, level, hand, targetPos).isEmpty()) {
                         return InteractionResult.SUCCESS;
@@ -189,7 +216,7 @@ public final class PressurizedCanisterItem extends Item {
             }
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
-        if (machine == null || !machine.interact(player)) {
+        if (machine == null || !level.mayInteract(player, pos) || !machine.interact(player)) {
             return InteractionResult.SUCCESS;
         }
         if (player.isShiftKeyDown()) {
@@ -198,12 +225,13 @@ public final class PressurizedCanisterItem extends Item {
                 if (emptyCanister(stack, machine, player, matter, pos)) return InteractionResult.SUCCESS;
             }
             SubstanceKey filter = state instanceof PressurizedCanisterData.State.Matter matter ? matter.key() : null;
-            int room = state instanceof PressurizedCanisterData.State.Matter matter ? CAPACITY - matter.amount() : CAPACITY;
+            int cap = capacity(stack);
+            int prev = state instanceof PressurizedCanisterData.State.Matter matter ? matter.amount() : 0;
+            int room = cap - prev;
             if (room <= 0) return InteractionResult.SUCCESS;
-            var extracted = extractFromMachine(machine, player, filter, room);
+            var extracted = extractFromMachine(machine, player, filter, room,
+                    (key, moved) -> PressurizedCanisterData.writeMatter(stack, key, prev + moved));
             if (extracted.isPresent()) {
-                int prev = state instanceof PressurizedCanisterData.State.Matter matter ? matter.amount() : 0;
-                PressurizedCanisterData.writeMatter(stack, extracted.get().key(), prev + extracted.get().amount());
                 notifyExtraction(level, pos, player, extracted.get().key(), extracted.get().amount());
                 return InteractionResult.SUCCESS;
             }
@@ -218,9 +246,9 @@ public final class PressurizedCanisterItem extends Item {
 
     private static boolean emptyCanister(ItemStack stack, MachineBlockEntity machine, Player player,
                                          PressurizedCanisterData.State.Matter matter, BlockPos pos) {
-        Deposit deposit = depositWithReceipt(machine, player, matter.key(), matter.amount());
+        Deposit deposit = depositWithReceipt(machine, player, matter.key(), matter.amount(),
+                accepted -> PressurizedCanisterData.writeMatter(stack, matter.key(), matter.amount() - accepted));
         if (deposit.accepted() == 0) return false;
-        PressurizedCanisterData.writeMatter(stack, matter.key(), matter.amount() - deposit.accepted());
         deposit.show(player, matter.key());
         ModSounds.play(player.level(), pos, ModSounds.CANISTER_EMPTY);
         return true;
@@ -233,28 +261,36 @@ public final class PressurizedCanisterItem extends Item {
     }
 
     public static long availableSpace(MachineBlockEntity machine, SubstanceKey key) {
+        return availableSpace(machine, null, key);
+    }
+
+    public static long availableSpace(MachineBlockEntity machine, @Nullable Player viewer, SubstanceKey key) {
         if (!machine.networkLive() || !PressurizedCanisterData.validMatter(key)
                 || !ReMatter.chemistry().isKnown(key)) {
             return 0;
         }
-        MatterStore store = targetStore(machine);
+        MatterStore store = targetStore(machine, viewer);
         if (store == null) return 0;
-        if (store.voidsOverflow(key)) return CAPACITY;
-        return MachineBlockEntity.insertable(store, key, CAPACITY);
+        if (store.voidsOverflow(key)) return PressurizedCanisterData.MAX_CAPACITY;
+        return MachineBlockEntity.insertable(store, key, PressurizedCanisterData.MAX_CAPACITY);
     }
 
     public static long availableStock(MachineBlockEntity machine, SubstanceKey key) {
+        return availableStock(machine, null, key);
+    }
+
+    public static long availableStock(MachineBlockEntity machine, @Nullable Player viewer, SubstanceKey key) {
         if (!machine.networkLive()) return 0;
-        MatterStore store = targetStore(machine);
+        MatterStore store = targetStore(machine, viewer);
         return store == null ? 0 : store.amount(key);
     }
 
-    private static @Nullable MatterStore targetStore(MachineBlockEntity machine) {
+    private static @Nullable MatterStore targetStore(MachineBlockEntity machine, @Nullable Player viewer) {
         if (machine.kind().isStorage()) {
             return machine.storageStatus().equals("ready") ? machine.matterStore() : null;
         }
         var net = machine.matterNetwork(false);
-        return net.ready() ? net.inventory() : null;
+        return net.ready() ? net.telemetryInventory(machine.securityMode(), viewer) : null;
     }
 
     public static int depositIntoMachine(MachineBlockEntity machine, Player player, SubstanceKey key, int maximum) {
@@ -262,6 +298,11 @@ public final class PressurizedCanisterItem extends Item {
     }
 
     public static Deposit depositWithReceipt(MachineBlockEntity machine, Player player, SubstanceKey key, int maximum) {
+        return depositWithReceipt(machine, player, key, maximum, null);
+    }
+
+    private static Deposit depositWithReceipt(MachineBlockEntity machine, Player player, SubstanceKey key, int maximum,
+                                              java.util.function.@Nullable IntConsumer beforeNotify) {
         if (!machine.canAccess(player) || !machine.networkLive() || maximum <= 0
                 || !PressurizedCanisterData.validMatter(key)
                 || !ReMatter.chemistry().isKnown(key)
@@ -276,14 +317,25 @@ public final class PressurizedCanisterItem extends Item {
                     : (int) Math.min(maximum, MachineBlockEntity.insertable(store, key, maximum));
             long previous = store.amount(key);
             if (accepted <= 0 || !store.apply(Map.of(), Map.of(key, (long) accepted))) return Deposit.NONE;
+            Deposit receipt = Deposit.committed(accepted, previous, store.amount(key));
+            if (beforeNotify != null) beforeNotify.accept(accepted);
             machine.setChanged();
-            return Deposit.committed(accepted, previous, store.amount(key));
+            return receipt;
         }
-        return depositIntoNetwork(machine.matterNetwork(true), machine, key, maximum);
+        var network = machine.matterNetwork(true);
+        var res = network.transferCanisterMatter(player, machine.securityMode(), machine, null,
+                key, maximum, true, beforeNotify);
+        return res.accepted() > 0 ? new Deposit(res.stored(), res.voided()) : Deposit.NONE;
     }
 
     public static Optional<ExtractedMatter> extractFromMachine(
             MachineBlockEntity machine, Player player, @Nullable SubstanceKey filter, int maximum) {
+        return extractFromMachine(machine, player, filter, maximum, null);
+    }
+
+    public static Optional<ExtractedMatter> extractFromMachine(
+            MachineBlockEntity machine, Player player, @Nullable SubstanceKey filter, int maximum,
+            java.util.function.@Nullable BiConsumer<SubstanceKey, Integer> beforeNotify) {
         if (!machine.canAccess(player) || !machine.networkLive() || maximum <= 0
                 || Transaction.getCurrentOpenedTransaction() != null) {
             return Optional.empty();
@@ -295,14 +347,202 @@ public final class PressurizedCanisterItem extends Item {
             if (target == null) return Optional.empty();
             int moved = (int) Math.min(maximum, store.amount(target));
             if (moved <= 0 || !store.apply(Map.of(target, (long) moved), Map.of())) return Optional.empty();
+            if (beforeNotify != null) beforeNotify.accept(target, moved);
             machine.setChanged();
             return Optional.of(new ExtractedMatter(target, moved));
         }
-        return extractFromNetwork(machine.matterNetwork(true), machine, filter, maximum);
+        var network = machine.matterNetwork(true);
+        var visible = network.telemetryInventory(machine.securityMode(), player);
+        if (visible == null) return Optional.empty();
+        if (filter != null) {
+            if (!PressurizedCanisterData.validMatter(filter) || visible.amount(filter) <= 0L) return Optional.empty();
+            var res = network.transferCanisterMatter(player, machine.securityMode(), machine, null,
+                    filter, maximum, false,
+                    moved -> { if (beforeNotify != null) beforeNotify.accept(filter, moved); });
+            return res.accepted() > 0 ? Optional.of(new ExtractedMatter(filter, res.accepted())) : Optional.empty();
+        }
+        for (var entry : visible.contents().entrySet()) {
+            SubstanceKey candidate = entry.getKey();
+            if (entry.getValue() <= 0L || !PressurizedCanisterData.validMatter(candidate)) continue;
+            var res = network.transferCanisterMatter(player, machine.securityMode(), machine, null,
+                    candidate, maximum, false,
+                    moved -> { if (beforeNotify != null) beforeNotify.accept(candidate, moved); });
+            if (res.accepted() > 0) return Optional.of(new ExtractedMatter(candidate, res.accepted()));
+        }
+        return Optional.empty();
+    }
+
+    /** Result of an atomic scaled chemical deposit (e.g., Mekanism chemical tank -> ReMatter Drive/Network). */
+    public record ScaledChemicalDeposit(Deposit receipt, int chemicalMoved, int matterUnits) {
+        public static final ScaledChemicalDeposit NONE = new ScaledChemicalDeposit(Deposit.NONE, 0, 0);
+    }
+
+    /**
+     * Transactionally inserts up to {@code maximum} units of {@code key} into {@code machine} (or its wired
+     * matter network) inside {@code tx}, snapshotting every physical drive via {@link MatterStoreJournal} so
+     * item and storage mutations commit or roll back atomically and {@code setChanged()} fires only on root commit.
+     */
+    public static Deposit depositWithReceiptTransactional(
+            MachineBlockEntity machine, Player player, SubstanceKey key, int maximum, TransactionContext tx) {
+        Objects.requireNonNull(tx, "tx");
+        if (!machine.canAccess(player) || !machine.networkLive() || maximum <= 0
+                || !PressurizedCanisterData.validMatter(key)
+                || !ReMatter.chemistry().isKnown(key)) {
+            return Deposit.NONE;
+        }
+        if (machine.kind().isStorage()) {
+            if (!machine.storageStatus().equals("ready")) return Deposit.NONE;
+            MatterStoreJournal journal = machine.matterStoreJournal();
+            MatterStore current = journal.currentInventory();
+            if (current == null) return Deposit.NONE;
+            long previous = current.amount(key);
+            long accepted = journal.insert(key, maximum, tx);
+            if (accepted <= 0L) return Deposit.NONE;
+            MatterStore after = journal.currentInventory();
+            long currentAmount = after != null ? after.amount(key) : previous + accepted;
+            return Deposit.committed(Math.toIntExact(accepted), previous, currentAmount);
+        }
+        MachineMatterNetwork network = machine.matterNetwork(true);
+        var res = network.transferCanisterMatterTransactional(player, machine.securityMode(), machine, key, maximum, true, tx);
+        return res.accepted() > 0 ? new Deposit(res.stored(), res.voided()) : Deposit.NONE;
+    }
+
+    /**
+     * Transactionally extracts up to {@code maximum} units of {@code filter} from {@code machine} (or its wired
+     * matter network) inside {@code tx}, snapshotting every physical drive via {@link MatterStoreJournal} so
+     * item and storage mutations commit or roll back atomically and {@code setChanged()} fires only on root commit.
+     */
+    public static Optional<ExtractedMatter> extractFromMachineTransactional(
+            MachineBlockEntity machine, Player player, @Nullable SubstanceKey filter, int maximum, TransactionContext tx) {
+        Objects.requireNonNull(tx, "tx");
+        if (!machine.canAccess(player) || !machine.networkLive() || maximum <= 0) {
+            return Optional.empty();
+        }
+        if (machine.kind().isStorage()) {
+            if (!machine.storageStatus().equals("ready")) return Optional.empty();
+            MatterStoreJournal journal = machine.matterStoreJournal();
+            MatterStore current = journal.currentInventory();
+            if (current == null) return Optional.empty();
+            SubstanceKey target = chooseExtractable(current, filter);
+            if (target == null) return Optional.empty();
+            long moved = journal.extract(target, maximum, tx);
+            return moved > 0L ? Optional.of(new ExtractedMatter(target, Math.toIntExact(moved))) : Optional.empty();
+        }
+        MachineMatterNetwork network = machine.matterNetwork(true);
+        var visible = network.telemetryInventory(machine.securityMode(), player);
+        if (visible == null) return Optional.empty();
+        if (filter != null) {
+            if (!PressurizedCanisterData.validMatter(filter) || visible.amount(filter) <= 0L) return Optional.empty();
+            var res = network.transferCanisterMatterTransactional(player, machine.securityMode(), machine, filter, maximum, false, tx);
+            return res.accepted() > 0 ? Optional.of(new ExtractedMatter(filter, res.accepted())) : Optional.empty();
+        }
+        for (var entry : visible.contents().entrySet()) {
+            SubstanceKey candidate = entry.getKey();
+            if (entry.getValue() <= 0L || !PressurizedCanisterData.validMatter(candidate)) continue;
+            var res = network.transferCanisterMatterTransactional(player, machine.securityMode(), machine, candidate, maximum, false, tx);
+            if (res.accepted() > 0) return Optional.of(new ExtractedMatter(candidate, res.accepted()));
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * Executes an atomic scaled chemical deposit (item -> ReMatter storage) inside a single NeoForge root transaction.
+     * Both sides commit ONLY when the exact accepted matter units equal {@code extractedChem * unit}; partial or
+     * non-divisible acceptances abort cleanly and retry with the largest exact divisible chemical count.
+     */
+    public static ScaledChemicalDeposit transferScaledDeposit(
+            MachineBlockEntity machine, Player player, SubstanceKey key, long unit, int maxChem,
+            ToIntBiFunction<Integer, TransactionContext> extractItem) {
+        if (!machine.canAccess(player) || !machine.networkLive() || unit <= 0L || maxChem <= 0
+                || !PressurizedCanisterData.validMatter(key)
+                || !ReMatter.chemistry().isKnown(key)
+                || Transaction.getCurrentOpenedTransaction() != null) {
+            return ScaledChemicalDeposit.NONE;
+        }
+        long targetChem = Math.min(maxChem, PressurizedCanisterData.CAPACITY / unit);
+        try (var root = Transaction.openRoot()) {
+            for (int attempt = 0; attempt < 4 && targetChem > 0L; attempt++) {
+                long nextChem;
+                try (var child = Transaction.open(root)) {
+                    int extractedChem = extractItem.applyAsInt((int) targetChem, child);
+                    if (extractedChem <= 0 || extractedChem > targetChem) {
+                        break;
+                    }
+                    int reqUnits = Math.toIntExact(Math.multiplyExact((long) extractedChem, unit));
+                    Deposit deposit = depositWithReceiptTransactional(machine, player, key, reqUnits, child);
+                    if (deposit.accepted() == reqUnits) {
+                        child.commit();
+                        root.commit();
+                        return new ScaledChemicalDeposit(deposit, extractedChem, reqUnits);
+                    }
+                    nextChem = deposit.accepted() / unit;
+                }
+                if (nextChem <= 0L || nextChem >= targetChem) {
+                    break;
+                }
+                targetChem = nextChem;
+            }
+        }
+        return ScaledChemicalDeposit.NONE;
+    }
+
+    /**
+     * Executes an atomic scaled chemical extraction (ReMatter storage -> item) inside a single NeoForge root transaction.
+     * Both sides commit ONLY when the item accepts the exact whole chemical count matching the extracted matter units;
+     * partial or non-divisible transfers abort cleanly and retry with the largest exact divisible chemical count.
+     */
+    public static int transferScaledExtract(
+            MachineBlockEntity machine, Player player, SubstanceKey key, long unit, int maxChem,
+            ToIntBiFunction<Integer, TransactionContext> insertItem) {
+        if (!machine.canAccess(player) || !machine.networkLive() || unit <= 0L || maxChem <= 0
+                || !PressurizedCanisterData.validMatter(key)
+                || Transaction.getCurrentOpenedTransaction() != null) {
+            return 0;
+        }
+        long targetChem = Math.min(maxChem, PressurizedCanisterData.CAPACITY / unit);
+        try (var root = Transaction.openRoot()) {
+            for (int attempt = 0; attempt < 4 && targetChem > 0L; attempt++) {
+                long nextChem;
+                try (var child = Transaction.open(root)) {
+                    int reqUnits = Math.toIntExact(Math.multiplyExact(targetChem, unit));
+                    var extracted = extractFromMachineTransactional(machine, player, key, reqUnits, child);
+                    if (extracted.isEmpty() || extracted.get().amount() < unit) {
+                        break;
+                    }
+                    int movedUnits = extracted.get().amount();
+                    long wholeChem = movedUnits / unit;
+                    if (movedUnits != wholeChem * unit) {
+                        nextChem = wholeChem;
+                    } else {
+                        int insertedChem = insertItem.applyAsInt((int) wholeChem, child);
+                        if (insertedChem == wholeChem) {
+                            child.commit();
+                            root.commit();
+                            return movedUnits;
+                        }
+                        if (insertedChem <= 0 || insertedChem > wholeChem) {
+                            break;
+                        }
+                        nextChem = insertedChem;
+                    }
+                }
+                if (nextChem <= 0L || nextChem >= targetChem) {
+                    break;
+                }
+                targetChem = nextChem;
+            }
+        }
+        return 0;
     }
 
     static Deposit depositIntoNetwork(
             MachineMatterNetwork network, @Nullable MachineBlockEntity pulseOrigin, SubstanceKey key, int maximum) {
+        return depositIntoNetwork(network, pulseOrigin, key, maximum, null);
+    }
+
+    private static Deposit depositIntoNetwork(
+            MachineMatterNetwork network, @Nullable MachineBlockEntity pulseOrigin, SubstanceKey key, int maximum,
+            java.util.function.@Nullable IntConsumer beforeNotify) {
         if (!network.ready() || network.inventory() == null || maximum <= 0
                 || !PressurizedCanisterData.validMatter(key)
                 || !ReMatter.chemistry().isKnown(key)
@@ -318,18 +558,29 @@ public final class PressurizedCanisterItem extends Item {
         if (pulseOrigin != null) {
             var activity = pulseOrigin.commitNetworkMatter(network, Map.of(), Map.of(key, (long) accepted));
             if (activity == null) return Deposit.NONE;
+            Deposit receipt = Deposit.committed(accepted, previous, inventory.amount(key));
+            if (beforeNotify != null) beforeNotify.accept(accepted);
             network.markChanged();
             pulseOrigin.publishNetworkActivity(network, activity);
-            return Deposit.committed(accepted, previous, inventory.amount(key));
+            return receipt;
         }
         if (!inventory.apply(Map.of(), Map.of(key, (long) accepted))) return Deposit.NONE;
+        Deposit receipt = Deposit.committed(accepted, previous, inventory.amount(key));
+        if (beforeNotify != null) beforeNotify.accept(accepted);
         network.markChanged();
-        return Deposit.committed(accepted, previous, inventory.amount(key));
+        return receipt;
     }
 
     static Optional<ExtractedMatter> extractFromNetwork(
             MachineMatterNetwork network, @Nullable MachineBlockEntity pulseOrigin,
             @Nullable SubstanceKey filter, int maximum) {
+        return extractFromNetwork(network, pulseOrigin, filter, maximum, null);
+    }
+
+    private static Optional<ExtractedMatter> extractFromNetwork(
+            MachineMatterNetwork network, @Nullable MachineBlockEntity pulseOrigin,
+            @Nullable SubstanceKey filter, int maximum,
+            java.util.function.@Nullable BiConsumer<SubstanceKey, Integer> beforeNotify) {
         if (!network.ready() || network.inventory() == null || maximum <= 0
                 || Transaction.getCurrentOpenedTransaction() != null) {
             return Optional.empty();
@@ -342,11 +593,13 @@ public final class PressurizedCanisterItem extends Item {
         if (pulseOrigin != null) {
             var activity = pulseOrigin.commitNetworkMatter(network, Map.of(target, (long) moved), Map.of());
             if (activity == null) return Optional.empty();
+            if (beforeNotify != null) beforeNotify.accept(target, moved);
             network.markChanged();
             pulseOrigin.publishNetworkActivity(network, activity);
             return Optional.of(new ExtractedMatter(target, moved));
         }
         if (!inventory.apply(Map.of(target, (long) moved), Map.of())) return Optional.empty();
+        if (beforeNotify != null) beforeNotify.accept(target, moved);
         network.markChanged();
         return Optional.of(new ExtractedMatter(target, moved));
     }
@@ -371,6 +624,15 @@ public final class PressurizedCanisterItem extends Item {
     public static int transferInInventory(
             Inventory inventory, MachineMatterNetwork network, @Nullable MachineBlockEntity pulseOrigin,
             @Nullable SubstanceKey selected, boolean drainToNetwork) {
+        return transferInInventory(inventory.player, SecurityMode.PUBLIC, network, pulseOrigin, null, selected, drainToNetwork);
+    }
+
+    public static int transferInInventory(
+            Player player, SecurityMode anchorMode, MachineMatterNetwork network,
+            @Nullable MachineBlockEntity pulseOrigin,
+            dev.latrox.rematter.primal.EntangledLinks.@Nullable DimPos originKey,
+            @Nullable SubstanceKey selected, boolean drainToNetwork) {
+        Inventory inventory = player.getInventory();
         if (!network.ready() || Transaction.getCurrentOpenedTransaction() != null) return 0;
         int size = inventory.getContainerSize();
         if (drainToNetwork) {
@@ -381,17 +643,23 @@ public final class PressurizedCanisterItem extends Item {
                     continue;
                 }
                 if (selected != null && !matter.key().equals(selected)) continue;
-                Deposit deposit = depositIntoNetwork(network, pulseOrigin, matter.key(), matter.amount());
-                if (deposit.accepted() > 0) {
-                    PressurizedCanisterData.writeMatter(candidate, matter.key(), matter.amount() - deposit.accepted());
-                    inventory.setChanged();
-                    deposit.show(inventory.player, matter.key());
-                    return deposit.accepted();
+                if (!PressurizedCanisterData.validMatter(matter.key())
+                        || !ReMatter.chemistry().isKnown(matter.key())) {
+                    continue;
+                }
+                var res = network.transferCanisterMatter(player, anchorMode, pulseOrigin, originKey,
+                        matter.key(), matter.amount(), true, accepted -> {
+                            PressurizedCanisterData.writeMatter(candidate, matter.key(), matter.amount() - accepted);
+                            inventory.setChanged();
+                        });
+                if (res.accepted() > 0) {
+                    new Deposit(res.stored(), res.voided()).show(player, matter.key());
+                    return res.accepted();
                 }
             }
             // Fallback: if selected substance wasn't in any canister, drain the first matter canister with space in network.
             if (selected != null) {
-                return transferInInventory(inventory, network, pulseOrigin, null, true);
+                return transferInInventory(player, anchorMode, network, pulseOrigin, originKey, null, true);
             }
             return 0;
         }
@@ -400,23 +668,27 @@ public final class PressurizedCanisterItem extends Item {
         for (int pass = 0; pass < 2; pass++) {
             for (int i = 0; i < size; i++) {
                 ItemStack candidate = inventory.getItem(i);
-                if (!(candidate.getItem() instanceof PressurizedCanisterItem) || candidate.getCount() != 1) continue;
+                if (!(candidate.getItem() instanceof PressurizedCanisterItem canisterItem) || candidate.getCount() != 1) continue;
+                int cap = canisterItem.capacity();
                 var state = PressurizedCanisterData.read(candidate);
                 int prev = 0;
                 if (pass == 0) {
                     if (!(state instanceof PressurizedCanisterData.State.Matter matter) || !matter.key().equals(selected)
-                            || matter.amount() >= CAPACITY) {
+                            || matter.amount() >= cap) {
                         continue;
                     }
                     prev = matter.amount();
                 } else if (!(state instanceof PressurizedCanisterData.State.Empty)) {
                     continue;
                 }
-                var extracted = extractFromNetwork(network, pulseOrigin, selected, CAPACITY - prev);
-                if (extracted.isPresent()) {
-                    PressurizedCanisterData.writeMatter(candidate, selected, prev + extracted.get().amount());
-                    inventory.setChanged();
-                    return extracted.get().amount();
+                final int basePrev = prev;
+                var res = network.transferCanisterMatter(player, anchorMode, pulseOrigin, originKey,
+                        selected, cap - basePrev, false, taken -> {
+                            PressurizedCanisterData.writeMatter(candidate, selected, basePrev + taken);
+                            inventory.setChanged();
+                        });
+                if (res.accepted() > 0) {
+                    return res.accepted();
                 }
             }
         }
@@ -426,9 +698,10 @@ public final class PressurizedCanisterItem extends Item {
     @Override
     public void appendHoverText(
             ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+        int cap = capacity();
         switch (PressurizedCanisterData.read(stack)) {
             case PressurizedCanisterData.State.Empty ignored -> {
-                tooltip.accept(Component.translatable("tooltip.rematter.pressurized_canister.empty", CAPACITY)
+                tooltip.accept(Component.translatable("tooltip.rematter.pressurized_canister.empty", cap)
                         .withStyle(ChatFormatting.GRAY));
             }
             case PressurizedCanisterData.State.Locked ignored -> {
@@ -442,7 +715,7 @@ public final class PressurizedCanisterItem extends Item {
                                 ChemistryText.name(registry, matter.key()),
                                 ChemistryText.phase(matter.key().phase()),
                                 matter.amount(),
-                                CAPACITY)
+                                cap)
                         .withStyle(ChatFormatting.AQUA));
             }
             case PressurizedCanisterData.State.Fluid fluid -> {
@@ -455,7 +728,7 @@ public final class PressurizedCanisterItem extends Item {
                                 "tooltip.rematter.pressurized_canister.fluid",
                                 fluidName,
                                 fluid.amount(),
-                                CAPACITY)
+                                cap)
                         .withStyle(ChatFormatting.BLUE));
             }
         }

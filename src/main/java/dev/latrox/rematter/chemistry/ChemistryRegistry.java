@@ -169,7 +169,12 @@ public final class ChemistryRegistry {
             }
         }
         if (environmentSources.size() > MAX_PROCESSES) throw new IllegalArgumentException("Too many environment sources");
-        for (EnvironmentSource source : environmentSources.values()) elementAmounts(source.outputs());
+        for (EnvironmentSource source : environmentSources.values()) {
+            if (processes.containsKey(source.id())) {
+                throw new IllegalArgumentException("Process and environment source share the same id: " + source.id());
+            }
+            elementAmounts(source.outputs());
+        }
     }
 
     private SubstanceDefinition requireSubstance(SubstanceKey key) {

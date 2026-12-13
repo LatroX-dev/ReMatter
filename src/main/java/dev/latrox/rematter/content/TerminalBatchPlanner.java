@@ -108,14 +108,33 @@ public final class TerminalBatchPlanner {
 
     public record MissingSubstance(SubstanceKey key, long missing, long required, long available) {}
 
-    public record EnvironmentWorker(MachineKind kind, String dimension, boolean openAir, Set<String> probes) {
+    public record EnvironmentWorker(MachineKind kind, String dimension, boolean openAir, Set<String> probes,
+                                    String biomeId, Set<String> biomeTags, int y) {
+        public EnvironmentWorker(MachineKind kind, String dimension, boolean openAir, Set<String> probes) {
+            this(kind, dimension, openAir, probes, "", Set.of(), 64);
+        }
+
         public EnvironmentWorker {
             probes = Set.copyOf(probes);
+            biomeId = biomeId == null ? "" : biomeId;
+            biomeTags = biomeTags == null ? Set.of() : Set.copyOf(biomeTags);
         }
 
         boolean canRun(EnvironmentSource source) {
             return MachineRouting.supportsSource(kind, source)
-                    && source.matchesLocation(dimension, () -> openAir, probes::contains);
+                    && source.matchesLocation(dimension, () -> openAir, probes::contains,
+                            () -> biomeId, biomeTags::contains, y);
+        }
+    }
+
+    public record ChemicalWorker(MachineKind kind, int fieldCoils, String catalystId) {
+        public ChemicalWorker {
+            Objects.requireNonNull(kind, "kind");
+            catalystId = catalystId == null ? "" : catalystId;
+        }
+
+        public boolean supportsCatalyst(String required) {
+            return required == null || required.isEmpty() || catalystId.equals(required);
         }
     }
 
@@ -134,7 +153,8 @@ public final class TerminalBatchPlanner {
             Predicate<String> allowsSynthesis,
             Predicate<SubstanceKey> knowsSubstance,
             AdvancementGate hasAdvancement,
-            List<TransmutationWorker> transmutationWorkers) {
+            List<TransmutationWorker> transmutationWorkers,
+            List<ChemicalWorker> chemicalWorkers) {
         public NetworkContext {
             stock = Map.copyOf(stock);
             onlineKinds = onlineKinds.isEmpty() ? Set.of() : EnumSet.copyOf(onlineKinds);
@@ -144,6 +164,15 @@ public final class TerminalBatchPlanner {
             Objects.requireNonNull(knowsSubstance, "knowsSubstance");
             Objects.requireNonNull(hasAdvancement, "hasAdvancement");
             transmutationWorkers = List.copyOf(transmutationWorkers);
+            chemicalWorkers = List.copyOf(chemicalWorkers);
+        }
+
+        public NetworkContext(Map<SubstanceKey, Long> stock, Set<MachineKind> onlineKinds,
+                int maxFieldCoils, int maxPressureTier, String dimensionId, Set<EnvironmentWorker> environmentWorkers,
+                Predicate<String> allowsSynthesis, Predicate<SubstanceKey> knowsSubstance,
+                AdvancementGate hasAdvancement, List<TransmutationWorker> transmutationWorkers) {
+            this(stock, onlineKinds, maxFieldCoils, maxPressureTier, dimensionId, environmentWorkers,
+                    allowsSynthesis, knowsSubstance, hasAdvancement, transmutationWorkers, List.of());
         }
 
         public NetworkContext(Map<SubstanceKey, Long> stock, Set<MachineKind> onlineKinds,
@@ -151,7 +180,8 @@ public final class TerminalBatchPlanner {
                 Predicate<String> allowsSynthesis, Predicate<SubstanceKey> knowsSubstance,
                 Predicate<String> hasAdvancement, List<TransmutationWorker> transmutationWorkers) {
             this(stock, onlineKinds, maxFieldCoils, maxPressureTier, dimensionId, environmentWorkers,
-                    allowsSynthesis, knowsSubstance, (kind, choice, advancement) -> hasAdvancement.test(advancement), transmutationWorkers);
+                    allowsSynthesis, knowsSubstance, (kind, choice, advancement) -> hasAdvancement.test(advancement),
+                    transmutationWorkers, List.of());
         }
 
         /** A single-dimension network can supply its worker capabilities together. */
@@ -541,6 +571,17 @@ public final class TerminalBatchPlanner {
                         && ctx.onlineKinds().contains(MachineKind.INDUSTRIAL_REACTOR)) {
                     blockedReason = Status.REQUIRES_FIELD;
                     continue;
+                } else if (!recipe.catalyst().isEmpty()
+                        && (ctx.onlineKinds().contains(MachineKind.INDUSTRIAL_REACTOR)
+                        || ctx.onlineKinds().contains(MachineKind.REACTOR))) {
+                    boolean anyCatalystMatch = ctx.chemicalWorkers().stream()
+                            .anyMatch(w -> w.fieldCoils() >= recipe.minField()
+                                    && MachineRouting.supports(w.kind(), recipe)
+                                    && w.supportsCatalyst(recipe.catalyst()));
+                    if (!anyCatalystMatch) {
+                        blockedReason = Status.REQUIRES_CATALYST;
+                        continue;
+                    }
                 }
                 candidates.add(recipe);
             }
@@ -579,6 +620,17 @@ public final class TerminalBatchPlanner {
                                 .anyMatch(w -> w.fieldCoils() >= recipe.minField() && w.supportsCatalyst(recipe.catalyst()))
                         ? MachineKind.TRANSMUTATION_REACTOR
                         : null;
+            }
+            if (!recipe.catalyst().isEmpty()) {
+                for (MachineKind preferred : List.of(MachineKind.INDUSTRIAL_REACTOR, MachineKind.REACTOR)) {
+                    if (ctx.chemicalWorkers().stream().anyMatch(w -> w.kind() == preferred
+                            && w.fieldCoils() >= recipe.minField()
+                            && MachineRouting.supports(w.kind(), recipe)
+                            && w.supportsCatalyst(recipe.catalyst()))) {
+                        return preferred;
+                    }
+                }
+                return null;
             }
             if (recipe.minField() > 0) {
                 return ctx.onlineKinds().contains(MachineKind.INDUSTRIAL_REACTOR)

@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "id": "rematter:desert_silica_draft",
+  "renewable": true,
+  "outputs": [
+    {
+      "substance": "rematter:oxygen",
+      "phase": "gas",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:carbon_dioxide",
+      "phase": "gas",
+      "amount": 100
+    }
+  ],
+  "energy": 16000,
+  "ticks": 300,
+  "dimensions": [
+    "minecraft:overworld"
+  ],
+  "requires_open_air": true,
+  "biomes": [
+    "minecraft:desert"
+  ],
+  "biome_tags": [
+    "minecraft:is_badlands"
+  ]
+}

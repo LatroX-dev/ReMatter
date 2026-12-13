@@ -20,9 +20,13 @@ import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import org.anti_ad.mc.ipn.api.IPNIgnore;
+import org.anti_ad.mc.ipn.api.IPNPlayerSideOnly;
 import org.jspecify.annotations.Nullable;
 
 /** Compact zero-overlap screen for regular Entangled Link (status, peer coords, unpair, unified Settings with General, Sides & Access). */
+@IPNIgnore
+@IPNPlayerSideOnly
 public final class EntangledLinkScreen extends AbstractContainerScreen<EntangledLinkMenu> {
     private enum Tab { MAIN, SETTINGS }
     private enum SettingsSection { GENERAL, SIDES, ACCESS }

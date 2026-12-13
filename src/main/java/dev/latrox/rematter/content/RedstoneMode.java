@@ -18,6 +18,10 @@ public enum RedstoneMode implements StringRepresentable {
         return (kind.processes() || kind.generator() || kind.isEnergyMatrix() || kind.isEnergyReactor()) && !PreparationTier.manual(kind);
     }
 
+    public static boolean supportsPulse(MachineKind kind) {
+        return controllable(kind) && !kind.isEnergyMatrix();
+    }
+
     public static RedstoneMode byIndex(int index) {
         return index >= 0 && index < VALUES.length ? VALUES[index] : IGNORED;
     }

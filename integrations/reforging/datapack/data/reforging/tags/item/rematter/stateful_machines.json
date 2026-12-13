@@ -126,11 +126,75 @@
       "required": false
     },
     {
+      "id": "rematter:reinforced_portable_energy_cell",
+      "required": false
+    },
+    {
+      "id": "rematter:resonant_portable_energy_cell",
+      "required": false
+    },
+    {
+      "id": "rematter:primal_portable_energy_cell",
+      "required": false
+    },
+    {
       "id": "rematter:matter_level_emitter",
       "required": false
     },
     {
+      "id": "rematter:matter_monitor",
+      "required": false
+    },
+    {
+      "id": "rematter:pressurized_tank",
+      "required": false
+    },
+    {
+      "id": "rematter:reinforced_pressurized_tank",
+      "required": false
+    },
+    {
+      "id": "rematter:resonant_pressurized_tank",
+      "required": false
+    },
+    {
+      "id": "rematter:primal_pressurized_tank",
+      "required": false
+    },
+    {
+      "id": "rematter:matter_cable_relay",
+      "required": false
+    },
+    {
+      "id": "rematter:pipe_valve",
+      "required": false
+    },
+    {
+      "id": "rematter:spatial_anchor",
+      "required": false
+    },
+    {
+      "id": "rematter:entangled_link",
+      "required": false
+    },
+    {
+      "id": "rematter:dimensional_entangled_link",
+      "required": false
+    },
+    {
       "id": "rematter:pressurized_canister",
+      "required": false
+    },
+    {
+      "id": "rematter:reinforced_pressurized_canister",
+      "required": false
+    },
+    {
+      "id": "rematter:resonant_pressurized_canister",
+      "required": false
+    },
+    {
+      "id": "rematter:primal_pressurized_canister",
       "required": false
     },
     {
@@ -163,6 +227,22 @@
     },
     {
       "id": "rematter:energy_reactor_controller",
+      "required": false
+    },
+    {
+      "id": "rematter:thermal_gradient_generator",
+      "required": false
+    },
+    {
+      "id": "rematter:photovoltaic_generator",
+      "required": false
+    },
+    {
+      "id": "rematter:wind_generator",
+      "required": false
+    },
+    {
+      "id": "rematter:resonance_generator",
       "required": false
     }
   ]

@@ -1,0 +1,285 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "rematter:block/primal_pressurized_tank"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "rematter:block/primal_pressurized_tank",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "rematter:block/primal_pressurized_tank",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "rematter:block/primal_pressurized_tank",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "rematter:block/pressurized_tank_glass"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "rematter:block/pressurized_tank_glass",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "rematter:block/pressurized_tank_glass",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "rematter:block/pressurized_tank_glass",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "type": "rematter:port_plates",
+        "default": {
+          "left": "automatic",
+          "back": "automatic",
+          "right": "automatic",
+          "top": "automatic",
+          "bottom": "automatic"
+        },
+        "sides": {
+          "left": {
+            "automatic": "rematter:block/pressurized_tank_nozzle_left_automatic",
+            "fluid_input": "rematter:block/pressurized_tank_nozzle_left_fluid_input",
+            "fluid_output": "rematter:block/pressurized_tank_nozzle_left_fluid_output",
+            "chemical": "rematter:block/pressurized_tank_nozzle_left_chemical",
+            "matter": "rematter:block/pressurized_tank_nozzle_left_matter"
+          },
+          "back": {
+            "automatic": "rematter:block/pressurized_tank_nozzle_back_automatic",
+            "fluid_input": "rematter:block/pressurized_tank_nozzle_back_fluid_input",
+            "fluid_output": "rematter:block/pressurized_tank_nozzle_back_fluid_output",
+            "chemical": "rematter:block/pressurized_tank_nozzle_back_chemical",
+            "matter": "rematter:block/pressurized_tank_nozzle_back_matter"
+          },
+          "right": {
+            "automatic": "rematter:block/pressurized_tank_nozzle_right_automatic",
+            "fluid_input": "rematter:block/pressurized_tank_nozzle_right_fluid_input",
+            "fluid_output": "rematter:block/pressurized_tank_nozzle_right_fluid_output",
+            "chemical": "rematter:block/pressurized_tank_nozzle_right_chemical",
+            "matter": "rematter:block/pressurized_tank_nozzle_right_matter"
+          },
+          "top": {
+            "automatic": "rematter:block/pressurized_tank_nozzle_top_automatic",
+            "fluid_input": "rematter:block/pressurized_tank_nozzle_top_fluid_input",
+            "fluid_output": "rematter:block/pressurized_tank_nozzle_top_fluid_output",
+            "chemical": "rematter:block/pressurized_tank_nozzle_top_chemical",
+            "matter": "rematter:block/pressurized_tank_nozzle_top_matter"
+          },
+          "bottom": {
+            "automatic": "rematter:block/pressurized_tank_nozzle_bottom_automatic",
+            "fluid_input": "rematter:block/pressurized_tank_nozzle_bottom_fluid_input",
+            "fluid_output": "rematter:block/pressurized_tank_nozzle_bottom_fluid_output",
+            "chemical": "rematter:block/pressurized_tank_nozzle_bottom_chemical",
+            "matter": "rematter:block/pressurized_tank_nozzle_bottom_matter"
+          }
+        }
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "type": "rematter:port_plates",
+        "y": 90,
+        "default": {
+          "left": "automatic",
+          "back": "automatic",
+          "right": "automatic",
+          "top": "automatic",
+          "bottom": "automatic"
+        },
+        "sides": {
+          "left": {
+            "automatic": "rematter:block/pressurized_tank_nozzle_left_automatic",
+            "fluid_input": "rematter:block/pressurized_tank_nozzle_left_fluid_input",
+            "fluid_output": "rematter:block/pressurized_tank_nozzle_left_fluid_output",
+            "chemical": "rematter:block/pressurized_tank_nozzle_left_chemical",
+            "matter": "rematter:block/pressurized_tank_nozzle_left_matter"
+          },
+          "back": {
+            "automatic": "rematter:block/pressurized_tank_nozzle_back_automatic",
+            "fluid_input": "rematter:block/pressurized_tank_nozzle_back_fluid_input",
+            "fluid_output": "rematter:block/pressurized_tank_nozzle_back_fluid_output",
+            "chemical": "rematter:block/pressurized_tank_nozzle_back_chemical",
+            "matter": "rematter:block/pressurized_tank_nozzle_back_matter"
+          },
+          "right": {
+            "automatic": "rematter:block/pressurized_tank_nozzle_right_automatic",
+            "fluid_input": "rematter:block/pressurized_tank_nozzle_right_fluid_input",
+            "fluid_output": "rematter:block/pressurized_tank_nozzle_right_fluid_output",
+            "chemical": "rematter:block/pressurized_tank_nozzle_right_chemical",
+            "matter": "rematter:block/pressurized_tank_nozzle_right_matter"
+          },
+          "top": {
+            "automatic": "rematter:block/pressurized_tank_nozzle_top_automatic",
+            "fluid_input": "rematter:block/pressurized_tank_nozzle_top_fluid_input",
+            "fluid_output": "rematter:block/pressurized_tank_nozzle_top_fluid_output",
+            "chemical": "rematter:block/pressurized_tank_nozzle_top_chemical",
+            "matter": "rematter:block/pressurized_tank_nozzle_top_matter"
+          },
+          "bottom": {
+            "automatic": "rematter:block/pressurized_tank_nozzle_bottom_automatic",
+            "fluid_input": "rematter:block/pressurized_tank_nozzle_bottom_fluid_input",
+            "fluid_output": "rematter:block/pressurized_tank_nozzle_bottom_fluid_output",
+            "chemical": "rematter:block/pressurized_tank_nozzle_bottom_chemical",
+            "matter": "rematter:block/pressurized_tank_nozzle_bottom_matter"
+          }
+        }
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "type": "rematter:port_plates",
+        "y": 180,
+        "default": {
+          "left": "automatic",
+          "back": "automatic",
+          "right": "automatic",
+          "top": "automatic",
+          "bottom": "automatic"
+        },
+        "sides": {
+          "left": {
+            "automatic": "rematter:block/pressurized_tank_nozzle_left_automatic",
+            "fluid_input": "rematter:block/pressurized_tank_nozzle_left_fluid_input",
+            "fluid_output": "rematter:block/pressurized_tank_nozzle_left_fluid_output",
+            "chemical": "rematter:block/pressurized_tank_nozzle_left_chemical",
+            "matter": "rematter:block/pressurized_tank_nozzle_left_matter"
+          },
+          "back": {
+            "automatic": "rematter:block/pressurized_tank_nozzle_back_automatic",
+            "fluid_input": "rematter:block/pressurized_tank_nozzle_back_fluid_input",
+            "fluid_output": "rematter:block/pressurized_tank_nozzle_back_fluid_output",
+            "chemical": "rematter:block/pressurized_tank_nozzle_back_chemical",
+            "matter": "rematter:block/pressurized_tank_nozzle_back_matter"
+          },
+          "right": {
+            "automatic": "rematter:block/pressurized_tank_nozzle_right_automatic",
+            "fluid_input": "rematter:block/pressurized_tank_nozzle_right_fluid_input",
+            "fluid_output": "rematter:block/pressurized_tank_nozzle_right_fluid_output",
+            "chemical": "rematter:block/pressurized_tank_nozzle_right_chemical",
+            "matter": "rematter:block/pressurized_tank_nozzle_right_matter"
+          },
+          "top": {
+            "automatic": "rematter:block/pressurized_tank_nozzle_top_automatic",
+            "fluid_input": "rematter:block/pressurized_tank_nozzle_top_fluid_input",
+            "fluid_output": "rematter:block/pressurized_tank_nozzle_top_fluid_output",
+            "chemical": "rematter:block/pressurized_tank_nozzle_top_chemical",
+            "matter": "rematter:block/pressurized_tank_nozzle_top_matter"
+          },
+          "bottom": {
+            "automatic": "rematter:block/pressurized_tank_nozzle_bottom_automatic",
+            "fluid_input": "rematter:block/pressurized_tank_nozzle_bottom_fluid_input",
+            "fluid_output": "rematter:block/pressurized_tank_nozzle_bottom_fluid_output",
+            "chemical": "rematter:block/pressurized_tank_nozzle_bottom_chemical",
+            "matter": "rematter:block/pressurized_tank_nozzle_bottom_matter"
+          }
+        }
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "type": "rematter:port_plates",
+        "y": 270,
+        "default": {
+          "left": "automatic",
+          "back": "automatic",
+          "right": "automatic",
+          "top": "automatic",
+          "bottom": "automatic"
+        },
+        "sides": {
+          "left": {
+            "automatic": "rematter:block/pressurized_tank_nozzle_left_automatic",
+            "fluid_input": "rematter:block/pressurized_tank_nozzle_left_fluid_input",
+            "fluid_output": "rematter:block/pressurized_tank_nozzle_left_fluid_output",
+            "chemical": "rematter:block/pressurized_tank_nozzle_left_chemical",
+            "matter": "rematter:block/pressurized_tank_nozzle_left_matter"
+          },
+          "back": {
+            "automatic": "rematter:block/pressurized_tank_nozzle_back_automatic",
+            "fluid_input": "rematter:block/pressurized_tank_nozzle_back_fluid_input",
+            "fluid_output": "rematter:block/pressurized_tank_nozzle_back_fluid_output",
+            "chemical": "rematter:block/pressurized_tank_nozzle_back_chemical",
+            "matter": "rematter:block/pressurized_tank_nozzle_back_matter"
+          },
+          "right": {
+            "automatic": "rematter:block/pressurized_tank_nozzle_right_automatic",
+            "fluid_input": "rematter:block/pressurized_tank_nozzle_right_fluid_input",
+            "fluid_output": "rematter:block/pressurized_tank_nozzle_right_fluid_output",
+            "chemical": "rematter:block/pressurized_tank_nozzle_right_chemical",
+            "matter": "rematter:block/pressurized_tank_nozzle_right_matter"
+          },
+          "top": {
+            "automatic": "rematter:block/pressurized_tank_nozzle_top_automatic",
+            "fluid_input": "rematter:block/pressurized_tank_nozzle_top_fluid_input",
+            "fluid_output": "rematter:block/pressurized_tank_nozzle_top_fluid_output",
+            "chemical": "rematter:block/pressurized_tank_nozzle_top_chemical",
+            "matter": "rematter:block/pressurized_tank_nozzle_top_matter"
+          },
+          "bottom": {
+            "automatic": "rematter:block/pressurized_tank_nozzle_bottom_automatic",
+            "fluid_input": "rematter:block/pressurized_tank_nozzle_bottom_fluid_input",
+            "fluid_output": "rematter:block/pressurized_tank_nozzle_bottom_fluid_output",
+            "chemical": "rematter:block/pressurized_tank_nozzle_bottom_chemical",
+            "matter": "rematter:block/pressurized_tank_nozzle_bottom_matter"
+          }
+        }
+      }
+    }
+  ]
+}

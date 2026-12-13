@@ -70,4 +70,33 @@ class StockFavoritesTest {
         assertTrue(favorites.contains(ALEX, WATER), "the session still keeps the favorite");
         assertEquals(future, Files.readString(file));
     }
+
+    @Test void serverSyncStaysSessionScopedAndDoesNotLeakAcrossServers() throws IOException {
+        Path file = folder.resolve("rematter/stock_favorites.json");
+        var favorites = StockFavorites.load(file);
+        // Server A syncs WATER for ALEX; must NOT be written into legacy global stock_favorites.json.
+        assertEquals(Set.of(), favorites.acceptServerSync(ALEX, true, Set.of(WATER)));
+        assertTrue(favorites.contains(ALEX, WATER));
+        assertFalse(Files.exists(file), "Server-synced favorites must not pollute global legacy file");
+        // Disconnect and connect to empty Server B: ALEX must NOT inherit Server A's WATER favorite.
+        favorites.clearSession();
+        assertEquals(Set.of(), favorites.acceptServerSync(ALEX, true, Set.of()));
+        assertFalse(favorites.contains(ALEX, WATER), "Favorites from Server A must not leak onto empty Server B");
+    }
+
+    @Test void legacyFavoritesAreNotUploadedToRemoteServers() throws IOException {
+        Path file = folder.resolve("rematter/stock_favorites.json");
+        var legacy = StockFavorites.load(file);
+        assertTrue(legacy.toggle(ALEX, WATER));
+        assertTrue(Files.exists(file));
+
+        // Joining an empty remote server (allowLegacyMigration = false) must NOT upload or consume local legacy favorites.
+        var remoteClient = StockFavorites.load(file);
+        assertEquals(Set.of(), remoteClient.acceptServerSync(ALEX, true, Set.of(), false));
+        assertFalse(remoteClient.contains(ALEX, WATER));
+        // Joining a local singleplayer world (allowLegacyMigration = true) still migrates once.
+        remoteClient.clearSession();
+        assertEquals(Set.of(WATER), remoteClient.acceptServerSync(ALEX, true, Set.of(), true));
+        assertTrue(remoteClient.contains(ALEX, WATER));
+    }
 }

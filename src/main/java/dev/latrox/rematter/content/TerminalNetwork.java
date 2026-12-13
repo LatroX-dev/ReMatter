@@ -43,12 +43,18 @@ final class TerminalNetwork {
     static List<MachineBlockEntity> devices(TerminalAnchor anchor, Player player, boolean deep) {
         if (!isValidAnchor(anchor, player)) return List.of();
         return anchor.matterNetwork(deep).manageableMachines().stream()
-                .filter(machine -> machine.canAccess(player)).toList();
+                .filter(machine -> machine.canAccess(player) && mayInteractController(machine, player)).toList();
+    }
+
+    static boolean mayInteractController(MachineBlockEntity device, Player player) {
+        return device.getLevel() instanceof net.minecraft.server.level.ServerLevel server
+                && server.mayInteract(player, device.getBlockPos());
     }
 
     static boolean canManage(TerminalAnchor anchor, MachineBlockEntity device, Player player) {
         return isValidAnchor(anchor, player) && device.networkLive()
-                && device.canAccess(player) && anchor.matterNetwork(false).canManage(device);
+                && device.canAccess(player) && mayInteractController(device, player)
+                && anchor.matterNetwork(false).canManage(device);
     }
 
     static @Nullable MachineBlockEntity resolve(TerminalAnchor anchor, Player player, DimPos location) {
@@ -69,18 +75,18 @@ final class TerminalNetwork {
         return player.openMenu(new SimpleMenuProvider(
                 (id, inventory, user) -> canManage(anchor, device, user) ? new MachineMenu(id, inventory, device, anchor) : null,
                 device.getDisplayName()),
-                buf -> MachineMenu.writeMachineInit(buf, device, true, finalLockedSlot)).isPresent();
+                buf -> MachineMenu.writeMachineInit(buf, device, true, finalLockedSlot, player)).isPresent();
     }
 
     static boolean openRoot(TerminalAnchor anchor, ServerPlayer player) {
         if (!isValidAnchor(anchor, player)) return false;
         return switch (anchor) {
             case TerminalAnchor.Wired(var terminal) -> player.openMenu(terminal,
-                    buf -> MachineMenu.writeMachineInit(buf, terminal, false, -1)).isPresent();
+                    buf -> MachineMenu.writeMachineInit(buf, terminal, false, -1, player)).isPresent();
             case TerminalAnchor.Wireless wireless -> player.openMenu(new SimpleMenuProvider(
                     (id, inventory, user) -> isValidAnchor(wireless, user) ? new MachineMenu(id, inventory, wireless) : null,
                     Component.translatable("item.rematter.wireless_matter_terminal")),
-                    buf -> MachineMenu.writeWirelessInit(buf, wireless)).isPresent();
+                    buf -> MachineMenu.writeWirelessInit(buf, wireless, player)).isPresent();
         };
     }
 }

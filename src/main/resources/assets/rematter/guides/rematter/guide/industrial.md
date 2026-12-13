@@ -15,6 +15,8 @@ item_ids:
   - rematter:particle_emitter
   - rematter:primal_condenser_core
   - rematter:particle_resonator
+  - rematter:platinum_catalyst
+  - rematter:nickel_catalyst
   - rematter:mass_compression_upgrade
   - rematter:reactor_casing
   - rematter:reactor_glass
@@ -176,3 +178,15 @@ Swap the front controller for an **Industrial Decomposer Controller** (Copper cr
 
 - **Machine Ports** on an Industrial Decomposer or Industrial Synthesizer transfer **items, fluids, FE, and matter** according to each port's mode (configure modes with a Matter Wrench or Shift-right-click).
 - The **Industrial Synthesizer** includes a built-in Pressure Module when formed, enabling Tier 2 crystallization (such as diamonds and diamond blocks) across all parallel lanes without occupying an upgrade slot.
+
+## Reusable Catalysts, Nitric Acid, and Aqua Regia Leaching
+
+Insert a non-consumed **Platinum Catalyst** or **Nickel Catalyst** into the dedicated Catalyst slot on a **Chemical Processor** or **Chemical Reactor** to unlock high-efficiency industrial chemistry chains while conserving every atom:
+
+- **Platinum Catalyst**: enables two-step Ostwald Nitric Acid production (`NH₃ → NO → HNO₃`) and a single-step Catalytic Contact Sulfuric Acid route (`SO₂ + O₂ + H₂O → H₂SO₄`) that uses less FE and time than the uncatalyzed chain.
+- **Nickel Catalyst**: enables Catalytic Ethanol Dehydration (`C₂H₆O → C₂H₄ + H₂O`) and Catalytic Hydrocarbon Cracking (`C₄H₁₀ → 2 C₂H₄ + H₂`).
+- **Aqua Regia Ore Leaching**: in an **Industrial Decomposer** with at least **Field 12**, combining `HCl` and `HNO₃` enables the **Aqua Regia** leaching tier (`3.5×` raw / `6×` ore blocks plus boosted trace metal byproducts), strictly restricted to non-synthesizable ores.
+- **Cryogenic Liquefaction**: liquefy gaseous `N₂` or `O₂` in a Chemical Processor or Chemical Reactor. The **Energy Reactor** accepts both gaseous and liquefied Nitrogen (`rematter:nitrogen[liquid]`) for Nitrogen Cryo Overdrive.
+
+<RecipeFor id="rematter:platinum_catalyst" />
+<RecipeFor id="rematter:nickel_catalyst" />

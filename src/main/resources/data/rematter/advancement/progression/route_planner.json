@@ -1,0 +1,27 @@
+{
+  "display": {
+    "title": {
+      "translate": "advancement.rematter.route_planner.title"
+    },
+    "description": {
+      "translate": "advancement.rematter.route_planner.description"
+    },
+    "icon": {
+      "id": "rematter:matter_terminal"
+    },
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ],
+  "parent": "rematter:progression/hands_off"
+}

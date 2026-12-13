@@ -21,9 +21,13 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import org.anti_ad.mc.ipn.api.IPNIgnore;
+import org.anti_ad.mc.ipn.api.IPNPlayerSideOnly;
 import org.lwjgl.glfw.GLFW;
 
 /** Compact machine controls, a real storage list and embedded terminal devices; all writes stay server-authoritative. */
+@IPNIgnore
+@IPNPlayerSideOnly
 public final class MachineScreen extends AbstractContainerScreen<MachineMenu> implements SubstanceHoverProvider {
     private static final int W=216,H=216;
     private final ScrollModel stockScroll=new ScrollModel(3),deviceScroll=new ScrollModel(5);
@@ -34,7 +38,7 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
     private final Set<String> phaseFilter=new HashSet<>();
     private EditBox search;
     private DarkButton labGoalTab;
-    private DarkButton machineTab,devicesTab,monitorTab,researchTab,upgradesTab,anchorTab,settingsTab,returnBtn,canisterDrain,terminalRequest,reservesBtn,consolidateCells,choose,primary,repeat,pause,cancel,buildHint,leachingBtn;
+    private DarkButton machineTab,devicesTab,monitorTab,researchTab,upgradesTab,anchorTab,settingsTab,returnBtn,canisterDrain,terminalRequest,reservesBtn,stockRulesBtn,atlasBtn,netConsolidateBtn,consolidateCells,choose,primary,repeat,pause,cancel,buildHint,leachingBtn;
     private MachineSettingsPanel settingsPanel;
     private ResearchPanel researchPanel;
     private PrimalConverterPanel converterPanel;
@@ -141,6 +145,12 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
                 b->minecraft.pushGuiLayer(new TerminalRequestScreen(menu))));
         reservesBtn=addRenderableWidget(DarkButton.icon(UiIcon.LOCKED,tr("terminal.reserves"),tr("terminal.reserves_hint"),leftPos+190,topPos+56,18,16,
                 b->minecraft.pushGuiLayer(new NetworkReservesScreen(menu))));
+        stockRulesBtn=addRenderableWidget(DarkButton.icon(UiIcon.LOOP,tr("terminal.stock_rules"),tr("terminal.stock_rules_hint"),leftPos+190,topPos+74,18,16,
+                b->minecraft.pushGuiLayer(new NetworkStockRulesScreen(menu))));
+        atlasBtn=addRenderableWidget(DarkButton.icon(UiIcon.MATTER,tr("atlas.title"),tr("atlas.open_hint"),leftPos+190,topPos+92,18,16,
+                b->minecraft.pushGuiLayer(new MatterAtlasScreen(menu,accent()))));
+        netConsolidateBtn=addRenderableWidget(DarkButton.icon(UiIcon.EXCHANGE,tr("terminal.consolidate"),tr("terminal.consolidate_hint"),leftPos+190,topPos+110,18,16,
+                b->send(MachineMenu.CONSOLIDATE_NETWORK_CELLS)));
         consolidateCells=addRenderableWidget(DarkButton.icon(UiIcon.EXCHANGE,tr("drive.consolidate"),tr("drive.consolidate_hint"),leftPos+190,topPos+20,18,16,
                 b->send(MachineMenu.CONSOLIDATE_DRIVE_CELLS)));
         choose=addRenderableWidget(DarkButton.labelIcon(UiIcon.RECIPE,ui("recipe"),tr("choose_hint"),leftPos+24,topPos+19,162,16,b->{if(menu.kind()==MachineKind.INDUSTRIAL_PREPARATOR)action(MachineActionPayload.Action.ASSAY,"",0);else if(selecting())minecraft.pushGuiLayer(new ProcessSelectionScreen(menu));}));
@@ -195,7 +205,7 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
     }
     private void refresh(){
         if(search==null)return;var s=menu.snapshot();boolean ready=s.containerId()==menu.containerId;
-        for(var control:List.of(machineTab,devicesTab,monitorTab,researchTab,upgradesTab,anchorTab,settingsTab,returnBtn,canisterDrain,terminalRequest,reservesBtn,consolidateCells,choose,primary,repeat,pause,cancel,buildHint,leachingBtn))control.setAccent(machineAccent(menu.kind()));
+        for(var control:List.of(machineTab,devicesTab,monitorTab,researchTab,upgradesTab,anchorTab,settingsTab,returnBtn,canisterDrain,terminalRequest,reservesBtn,stockRulesBtn,netConsolidateBtn,consolidateCells,choose,primary,repeat,pause,cancel,buildHint,leachingBtn))control.setAccent(machineAccent(menu.kind()));
 
         var labGoal = PinnedLabGoal.current();
         labGoalTab.visible = ready && labGoal != null && (menu.kind() == MachineKind.DRIVE || menu.kind() == MachineKind.REACTOR);
@@ -235,6 +245,9 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
         canisterDrain.visible=ready&&terminal()&&main();canisterDrain.active=canisterDrain.visible&&hasDrainableCanister();
         terminalRequest.visible=ready&&terminal()&&main();terminalRequest.active=terminalRequest.visible&&s.network().status().equals("ready");
         reservesBtn.visible=ready&&terminal()&&main();reservesBtn.active=reservesBtn.visible&&s.network().status().equals("ready");
+        stockRulesBtn.visible=ready&&terminal()&&main();stockRulesBtn.active=stockRulesBtn.visible&&s.network().status().equals("ready");
+        atlasBtn.visible=ready&&terminal()&&main();atlasBtn.active=atlasBtn.visible;
+        netConsolidateBtn.visible=ready&&terminal()&&main();netConsolidateBtn.active=netConsolidateBtn.visible&&s.network().status().equals("ready");
         consolidateCells.visible=ready&&menu.kind()==MachineKind.DRIVE&&main();
         consolidateCells.active=consolidateCells.visible&&s.status().equals("ready")&&s.cells().stream().filter(c->c.readable()&&c.capacity()>0).count()>=2;
         settingsPanel.setVisible(ready&&configuration()&&!driveRecovery());if(configuration()&&!driveRecovery())settingsPanel.tick();
@@ -269,7 +282,7 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
         cancel.visible=cancel.active=cancelSelectable||cancelDirect;
         cancel.setX(leftPos+(cancelSelectable?130:86));
         if(selectable&&valid){primary.setMessage(ui(s.queuedBatches()>0?"add_one":"make_one"));primary.setIcon(s.queuedBatches()>0?UiIcon.QUEUE_ADD:UiIcon.MAKE_ONE);primary.active=!s.repeat()&&s.queuedBatches()<64;primary.setTooltip(Tooltip.create(primary.getMessage().copy().append("\n").append(tr(s.queuedBatches()>0?"add_batch_hint":"start_once_hint"))));}
-        if(menu.kind().generator()){primary.visible=main();primary.active=main();primary.setMessage(tr(s.running()?"pause":"start"));primary.setIcon(s.running()?UiIcon.PAUSE:UiIcon.START);}
+        if(menu.kind().generator()){primary.visible=main();primary.active=main();primary.setMessage(tr(s.running()?"pause":"start"));primary.setIcon(s.running()?UiIcon.PAUSE:UiIcon.START);primary.setTooltip(Tooltip.create(primary.getMessage().copy().append("\n").append(tr("pause_hint"))));}
         if(s.status().equals("requires_research")||s.status().equals("requires_field")||s.status().equals("requires_catalyst")||s.status().equals("requires_seed"))primary.active=repeat.active=false;
         int fullW=hasRightRailSlots()?162:184;
         primary.setWidth(s.networkJobs()||handPreparator()||menu.kind().generator()?fullW:58);
@@ -402,8 +415,8 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
         if(disk())return UiIcon.SLOT_CELL;
         if(matrix())return slot==0||slot==1?UiIcon.ENERGY:null;
         return switch(slot) {
-            case 0 -> menu.kind()==MachineKind.ANALYZER?UiIcon.SLOT_SAMPLE:(menu.kind().generator()||reactor())?UiIcon.SLOT_FUEL:converter()?UiIcon.SLOT_SHARD:UiIcon.SLOT_INPUT;
-            case 1 -> UiIcon.SLOT_OUTPUT;
+            case 0 -> menu.kind()==MachineKind.ANALYZER?UiIcon.SLOT_SAMPLE:(menu.kind().crystalGenerator()||reactor())?UiIcon.SLOT_FUEL:converter()?UiIcon.SLOT_SHARD:UiIcon.SLOT_INPUT;
+            case 1 -> menu.kind().hasChargeSlot()?UiIcon.ENERGY:UiIcon.SLOT_OUTPUT;
             case 2 -> UiIcon.SLOT_SPEED;
             case 3 -> UiIcon.SLOT_MIX; case 4 -> UiIcon.SLOT_ADDITIVE;
             case 10 -> UiIcon.SLOT_EFFICIENCY; case 11 -> !industrial()&&menu.kind().synthesis()?UiIcon.SLOT_PRESSURE:menu.kind()==MachineKind.DECOMPOSER?UiIcon.SLOT_UPGRADE:UiIcon.SLOT_PARALLEL;
@@ -449,11 +462,70 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
         if(!main())return;
         if(passive()){drawStorage(g);return;}
         if(converter()||matrix()||reactor())return;
-        if(menu.kind().generator()){
-            ScreenChrome.inset(g,50,22,158,70);
-            ScreenChrome.icon(g,UiIcon.ENERGY,56,25,accent());text(g,ui("generator_rate",extraNumber("generationRate")).getString(),74,29,128,accent());
-            text(g,Quantities.energy(Quantities.compact(menu.progress().energy())+" / "+Quantities.compact(menu.progress().energyCapacity())).getString(),58,50,144,TEXT);
-            ScreenChrome.icon(g,UiIcon.FUEL,56,67,MUTED);text(g,ui("generator_remaining",extraNumber("fuelRemaining")).getString(),74,71,128,MUTED);return;
+        if(menu.kind().passiveGenerator()){
+            long liveRate=extraNumber("liveGenerationRate");
+            long maxRate=Math.max(1L,extraNumber("passiveMaxRate")>0?extraNumber("passiveMaxRate"):extraNumber("generationRate"));
+            int curEnergy=menu.progress().energy();
+            int capEnergy=Math.max(1,menu.progress().energyCapacity());
+            ScreenChrome.inset(g,24,19,184,21);
+            ScreenChrome.icon(g,UiIcon.ENERGY,27,21,liveRate>0?accent():MUTED);
+            text(g,ui("generator_live_rate",number(liveRate),number(maxRate)).getString(),45,24,158,liveRate>0?accent():MUTED);
+            g.fill(28,35,204,38,HIGHLIGHT);
+            if(liveRate>0){
+                int barFill=(int)Math.clamp(liveRate*176L/maxRate,1L,176L);
+                g.fill(28,35,28+barFill,38,accent());
+                g.fill(28,35,28+barFill,36,tint(accent(),0.25F));
+            }
+            ScreenChrome.inset(g,24,42,106,18);
+            text(g,Quantities.compact(curEnergy)+" / "+Quantities.compact(capEnergy)+" FE",28,47,98,TEXT);
+            ScreenChrome.inset(g,156,42,52,18);
+            ScreenChrome.icon(g,UiIcon.ENERGY,157,43,accent());
+            text(g,tr("generator.charge_short").getString(),173,47,33,MUTED);
+            ScreenChrome.inset(g,24,63,184,18);
+            String envSummary=passiveEnvironmentSummary();
+            text(g,envSummary,28,68,176,liveRate>0?TEXT:MUTED);
+            var s=menu.snapshot();
+            String status=statusText().getString();
+            int statusCol=s.status().equals("generating")?accent()
+                    :s.status().equals("energy_full")?ACCENT
+                    :List.of("paused","idle","requires_daylight").contains(s.status())?MUTED:WARNING;
+            ScreenChrome.icon(g,StatusText.icon(s.status(),menu.kind()),22,85,-1);
+            text(g,status,38,89,168,statusCol);
+            return;
+        }
+        if(menu.kind().crystalGenerator()){
+            long liveRate=extraNumber("liveGenerationRate");
+            long maxRate=extraNumber("generationRate");
+            long remaining=extraNumber("fuelRemaining");
+            long batchTotal=Math.max(extraNumber("fuelBatchTotal"),remaining);
+            int curEnergy=menu.progress().energy();
+            int capEnergy=Math.max(1,menu.progress().energyCapacity());
+            int pct=(int)Math.clamp(100L*curEnergy/capEnergy,0L,100L);
+            ScreenChrome.inset(g,24,19,184,21);
+            ScreenChrome.icon(g,UiIcon.ENERGY,27,21,liveRate>0?accent():MUTED);
+            text(g,ui("generator_live_rate",number(liveRate),number(maxRate)).getString(),45,24,158,liveRate>0?accent():MUTED);
+            g.fill(28,35,204,38,HIGHLIGHT);
+            if(remaining>0&&batchTotal>0){
+                int barFill=(int)Math.clamp(remaining*176L/batchTotal,1L,176L);
+                g.fill(28,35,28+barFill,38,accent());
+                g.fill(28,35,28+barFill,36,tint(accent(),0.25F));
+            }
+            ScreenChrome.inset(g,46,42,84,18);
+            ScreenChrome.icon(g,UiIcon.FUEL,48,43,remaining>0?accent():MUTED);
+            text(g,Quantities.compact(remaining)+" FE",65,47,62,remaining>0?TEXT:MUTED);
+            ScreenChrome.inset(g,156,42,52,18);
+            ScreenChrome.icon(g,UiIcon.ENERGY,157,43,accent());
+            text(g,tr("generator.charge_short").getString(),173,47,33,MUTED);
+            ScreenChrome.inset(g,24,63,184,18);
+            text(g,Quantities.energy(Quantities.compact(curEnergy)+" / "+Quantities.compact(capEnergy)).getString()+" · "+pct+"%",28,68,176,TEXT);
+            var s=menu.snapshot();
+            String status=statusText().getString();
+            int statusCol=s.status().equals("generating")?accent()
+                    :s.status().equals("energy_full")||s.status().equals("waiting_buffer_room")?ACCENT
+                    :List.of("paused","idle").contains(s.status())?MUTED:WARNING;
+            ScreenChrome.icon(g,StatusText.icon(s.status(),menu.kind()),22,85,-1);
+            text(g,status,38,89,168,statusCol);
+            return;
         }
         var s=menu.snapshot();var p=s.preview();
         if(!menu.inputRole())chips(g,p.inputs(),24,chipsY(p.inputs()));
@@ -493,14 +565,32 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
     private boolean hasThirdUpgradeSlot(){return menu.slots.get(MachineCellAccess.PARALLEL_SLOT).isActive();}
     private boolean hasFourthUpgradeSlot(){return menu.slots.get(MachineCellAccess.MASS_COMPRESSION_SLOT).isActive();}
     private void drawUpgrades(GuiGraphicsExtractor g){
-        int spd=installedUpgrades(MachineCellAccess.SPEED_SLOT,ModContent.SPEED_UPGRADE.get());
         int eff=installedUpgrades(MachineCellAccess.EFFICIENCY_SLOT,ModContent.EFFICIENCY_UPGRADE.get());
-        int spdMult=MachineEnergyPolicy.speedMultiplier(spd);
-        int surchargePct=Math.max(0,MachineEnergyPolicy.costPercent(spd,0)-100);
-        int costPct=MachineEnergyPolicy.costPercent(spd,eff);
         int bufMult=MachineEnergyPolicy.bufferMultiplier(eff);
         int cap=Math.max(1,menu.progress().energyCapacity());
         String capStr=Quantities.compact(cap);
+        if(menu.kind()==MachineKind.RESONANCE_GENERATOR){
+            int range=dev.latrox.rematter.content.generation.PassiveGenerators.resonanceRange(eff);
+            int maxOres=dev.latrox.rematter.content.generation.PassiveGenerators.resonanceMaxOres(eff);
+            int voidRate=dev.latrox.rematter.content.generation.PassiveGenerators.resonanceEndVoidRate(eff);
+            ScreenChrome.icon(g,UiIcon.ENERGY,10,22,accent());
+            text(g,ui("resonance_tuning_title").getString(),28,22,176,TEXT);
+            text(g,ui("resonance_tuning_stats",range,maxOres,number(voidRate)).getString(),28,31,176,accent());
+
+            text(g,ui("efficiency").getString()+" ("+eff+"/"+MachineEnergyPolicy.MAX_UPGRADES+")",35,42,168,TEXT);
+            text(g,ui("resonance_efficiency_row",range,maxOres,capStr+" FE",bufMult).getString(),35,52,168,eff>0?accent():MUTED);
+
+            int line=0;
+            for(var part:font.split(tr("passive.hint.resonance_upgrade"),190)){
+                if(line>=4)break;
+                g.text(font,part,12,67+line++*10,MUTED,false);
+            }
+            return;
+        }
+        int spd=installedUpgrades(MachineCellAccess.SPEED_SLOT,ModContent.SPEED_UPGRADE.get());
+        int spdMult=MachineEnergyPolicy.speedMultiplier(spd);
+        int surchargePct=Math.max(0,MachineEnergyPolicy.costPercent(spd,0)-100);
+        int costPct=MachineEnergyPolicy.costPercent(spd,eff);
 
         text(g,ui("speed").getString()+" ("+spd+"/"+MachineEnergyPolicy.MAX_UPGRADES+")",35,21,168,TEXT);
         text(g,ui("upgrade_speed_row",spdMult,surchargePct).getString(),35,31,168,spd>0?accent():MUTED);
@@ -770,11 +860,54 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
             if(!handPreparator()&&inside(x,y,8,19,12,56)){
                 var lines=new ArrayList<Component>();
                 lines.add(energyLine());
-                if(menu.supportsUpgrades())lines.add(upgradeSummaryLine());
+                if(menu.supportsUpgradesTab())lines.add(upgradeSummaryLine());
                 addRouteDetails(lines,menu.snapshot());
                 tooltip(g,lines,mx,my);
             }
-            if(!menu.kind().generator()){
+            if(menu.kind().passiveGenerator()){
+                if(inside(x,y,24,19,184,21)||inside(x,y,24,42,106,18)||inside(x,y,24,63,184,18)){
+                    long liveRate=extraNumber("liveGenerationRate");
+                    long maxRate=Math.max(1L,extraNumber("passiveMaxRate")>0?extraNumber("passiveMaxRate"):extraNumber("generationRate"));
+                    var lines=new ArrayList<Component>();
+                    lines.add(statusText());
+                    lines.add(ui("generator_live_rate",number(liveRate),number(maxRate)));
+                    lines.add(energyLine());
+                    lines.add(Component.literal(passiveEnvironmentSummary()));
+                    lines.add(tr("passive.hint." + menu.kind().id()));
+                    tooltip(g,lines,mx,my);
+                }else if(inside(x,y,156,42,52,18)){
+                    tooltip(g,List.of(tr("energy.charge_slot"),tr("generator.charge_slot_hint")),mx,my);
+                }else if(inside(x,y,22,84,186,14)){
+                    var lines=new ArrayList<Component>();
+                    lines.add(statusText());
+                    lines.addAll(storageDetails(menu.snapshot()));
+                    tooltip(g,lines,mx,my);
+                }
+            }else if(menu.kind().crystalGenerator()){
+                if(inside(x,y,24,19,184,21)||inside(x,y,46,42,84,18)||inside(x,y,24,63,184,18)){
+                    long liveRate=extraNumber("liveGenerationRate");
+                    long maxRate=extraNumber("generationRate");
+                    long remaining=extraNumber("fuelRemaining");
+                    long batchTotal=Math.max(extraNumber("fuelBatchTotal"),remaining);
+                    var lines=new ArrayList<Component>();
+                    lines.add(statusText());
+                    lines.add(ui("generator_live_rate",number(liveRate),number(maxRate)));
+                    lines.add(energyLine());
+                    if(remaining>0&&batchTotal>0){
+                        lines.add(ui("generator_remaining_detail",number(remaining),number(batchTotal)));
+                    }else{
+                        lines.add(ui("generator_remaining",number(remaining)));
+                    }
+                    tooltip(g,lines,mx,my);
+                }else if(inside(x,y,156,42,52,18)){
+                    tooltip(g,List.of(tr("energy.charge_slot"),tr("generator.charge_slot_hint")),mx,my);
+                }else if(inside(x,y,22,84,186,14)){
+                    var lines=new ArrayList<Component>();
+                    lines.add(statusText());
+                    lines.addAll(storageDetails(menu.snapshot()));
+                    tooltip(g,lines,mx,my);
+                }
+            }else{
                 var pv=menu.snapshot().preview();
                 if(inside(x,y,arrowX(),arrowY(pv),24,16))tooltip(g,recipeDetails(menu.snapshot()),mx,my);
                 if(inside(x,y,24,85,hasRightRailSlots()?162:184,12)){var lines=new ArrayList<Component>();lines.add(statusText());lines.addAll(industrial()?structureDetails(menu.snapshot()):storageDetails(menu.snapshot()));tooltip(g,lines,mx,my);}
@@ -795,21 +928,27 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
             }
         }
         if(upgrades()){
-            boolean third=hasThirdUpgradeSlot();
-            boolean fourth=hasFourthUpgradeSlot();
-            if(inside(x,y,33,20,175,20))tooltip(g,speedSlotDetails(),mx,my);
-            else if(inside(x,y,33,41,175,20))tooltip(g,efficiencySlotDetails(),mx,my);
-            else if(third&&inside(x,y,33,62,175,20))tooltip(g,industrial()
-                    ?List.of(ui("parallel"),tr("parallel_upgrade_hint"),tr("upgrade_install_hint"))
-                    :menu.kind()==MachineKind.DEEP_EXTRACTOR
-                    ?List.of(Component.translatable("item.rematter.extraction_focus_upgrade"),tr("focus_upgrade_hint"),tr("upgrade_install_hint"))
-                    :menu.kind()==MachineKind.DECOMPOSER
-                    ?List.of(Component.translatable("item.rematter.enrichment_upgrade"),tr("enrichment_upgrade_hint"),tr("upgrade_install_hint"))
-                    :List.of(Component.translatable("item.rematter.pressure_module"),tr("pressure_upgrade_hint"),tr("upgrade_install_hint")),mx,my);
-            else if(fourth&&inside(x,y,33,83,175,20))tooltip(g,menu.kind()==MachineKind.INDUSTRIAL_DECOMPOSER
-                    ?List.of(Component.translatable("item.rematter.enrichment_upgrade"),tr("enrichment_upgrade_hint"),tr("upgrade_install_hint"))
-                    :List.of(Component.translatable("item.rematter.mass_compression_upgrade"),tr("mass_compression_hint"),tr("upgrade_install_hint")),mx,my);
-            else if(!fourth&&inside(x,y,8,third?83:62,200,third?28:50))tooltip(g,List.of(upgradeSummaryLine(),ui("upgrade_synergy_note"),tr("upgrade_install_hint")),mx,my);
+            if(menu.kind()==MachineKind.RESONANCE_GENERATOR){
+                if(inside(x,y,8,20,200,20)||inside(x,y,33,41,175,20)||inside(x,y,8,62,200,50)){
+                    tooltip(g,efficiencySlotDetails(),mx,my);
+                }
+            }else{
+                boolean third=hasThirdUpgradeSlot();
+                boolean fourth=hasFourthUpgradeSlot();
+                if(inside(x,y,33,20,175,20))tooltip(g,speedSlotDetails(),mx,my);
+                else if(inside(x,y,33,41,175,20))tooltip(g,efficiencySlotDetails(),mx,my);
+                else if(third&&inside(x,y,33,62,175,20))tooltip(g,industrial()
+                        ?List.of(ui("parallel"),tr("parallel_upgrade_hint"),tr("upgrade_install_hint"))
+                        :menu.kind()==MachineKind.DEEP_EXTRACTOR
+                        ?List.of(Component.translatable("item.rematter.extraction_focus_upgrade"),tr("focus_upgrade_hint"),tr("upgrade_install_hint"))
+                        :menu.kind()==MachineKind.DECOMPOSER
+                        ?List.of(Component.translatable("item.rematter.enrichment_upgrade"),tr("enrichment_upgrade_hint"),tr("upgrade_install_hint"))
+                        :List.of(Component.translatable("item.rematter.pressure_module"),tr("pressure_upgrade_hint"),tr("upgrade_install_hint")),mx,my);
+                else if(fourth&&inside(x,y,33,83,175,20))tooltip(g,menu.kind()==MachineKind.INDUSTRIAL_DECOMPOSER
+                        ?List.of(Component.translatable("item.rematter.enrichment_upgrade"),tr("enrichment_upgrade_hint"),tr("upgrade_install_hint"))
+                        :List.of(Component.translatable("item.rematter.mass_compression_upgrade"),tr("mass_compression_hint"),tr("upgrade_install_hint")),mx,my);
+                else if(!fourth&&inside(x,y,8,third?83:62,200,third?28:50))tooltip(g,List.of(upgradeSummaryLine(),ui("upgrade_synergy_note"),tr("upgrade_install_hint")),mx,my);
+            }
         }
         if(anchor()){
             var mapTip=ChunkMapWidget.tooltip(x,y,8,22,4,ClientChunkMaps.forContainer(menu.containerId),extraFlag("anchorActive"));
@@ -829,7 +968,8 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
                     :i==12?List.of(ui("primal_cell"))
                     :i==13?List.of(ui("discovery_lens"))
                     :matrix()?List.of(tr(i==0?"matrix.discharge_slot":"matrix.charge_slot"))
-                    :List.of(tr(i==1?"output":i==3?"mix_slot":i==4?"additive_slot":disk()?"disk_slot":menu.kind()==MachineKind.ANALYZER?"sample":(menu.kind().generator()||reactor())?"fuel_slot":converter()?"primal_source_slot":"input"));
+                    :i==1&&menu.kind().hasChargeSlot()?List.of(tr("energy.charge_slot"),tr("generator.charge_slot_hint"))
+                    :List.of(tr(i==1?"output":i==3?"mix_slot":i==4?"additive_slot":disk()?"disk_slot":menu.kind()==MachineKind.ANALYZER?"sample":(menu.kind().crystalGenerator()||reactor())?"fuel_slot":converter()?"primal_source_slot":"input"));
             tooltip(g,lines,mx,my);}
         if(main()&&disk()&&(inside(x,y,8,105,70,14)||extraNumber("primalCapacity")>0&&inside(x,y,80,115,128,16)))tooltip(g,storageDetails(menu.snapshot()),mx,my);
     }
@@ -859,18 +999,29 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
     @Override public Rect2i substancePanelBounds(){return new Rect2i(leftPos,topPos,imageWidth,imageHeight);}
     @Override public int substanceAccent(){return accent();}
     private List<Component> speedSlotDetails(){return List.of(ui("speed"),tr("speed_upgrade_hint"),tr("upgrade_install_hint"));}
-    private List<Component> efficiencySlotDetails(){return List.of(ui("efficiency"),tr("efficiency_upgrade_hint"),tr("upgrade_install_hint"));}
+    private List<Component> efficiencySlotDetails(){
+        if(menu.kind()==MachineKind.RESONANCE_GENERATOR){
+            return List.of(ui("efficiency"),tr("passive.hint.resonance_upgrade"),tr("upgrade_install_hint"));
+        }
+        return List.of(ui("efficiency"),tr("efficiency_upgrade_hint"),tr("upgrade_install_hint"));
+    }
     private int installedUpgrades(int slot,net.minecraft.world.item.Item item){var stack=menu.slots.get(slot).getItem();return stack.is(item)?Math.clamp(stack.getCount(),0,MachineEnergyPolicy.MAX_UPGRADES):0;}
     private Component upgradeSummaryLine(){
-        int spd=installedUpgrades(MachineCellAccess.SPEED_SLOT,ModContent.SPEED_UPGRADE.get());
         int eff=installedUpgrades(MachineCellAccess.EFFICIENCY_SLOT,ModContent.EFFICIENCY_UPGRADE.get());
+        if(menu.kind()==MachineKind.RESONANCE_GENERATOR){
+            int range=dev.latrox.rematter.content.generation.PassiveGenerators.resonanceRange(eff);
+            int maxOres=dev.latrox.rematter.content.generation.PassiveGenerators.resonanceMaxOres(eff);
+            int voidRate=dev.latrox.rematter.content.generation.PassiveGenerators.resonanceEndVoidRate(eff);
+            return ui("resonance_tuning_stats",range,maxOres,number(voidRate));
+        }
+        int spd=installedUpgrades(MachineCellAccess.SPEED_SLOT,ModContent.SPEED_UPGRADE.get());
         return tr("upgrade_summary",spd,MachineEnergyPolicy.MAX_UPGRADES,MachineEnergyPolicy.speedMultiplier(spd),
                 eff,MachineEnergyPolicy.MAX_UPGRADES,MachineEnergyPolicy.costPercent(spd,eff),MachineEnergyPolicy.bufferMultiplier(eff));
     }
     private Component statusText(){
         var s=menu.snapshot();
         if(s.status().equals("structure")&&industrial())return Component.translatable("status.rematter."+s.structure().diagnostic());
-        if(menu.kind()==MachineKind.TRANSMUTATION_REACTOR&&(s.status().equals("requires_catalyst")||s.status().equals("requires_field"))){
+        if((menu.kind()==MachineKind.TRANSMUTATION_REACTOR||menu.kind()==MachineKind.REACTOR||menu.kind()==MachineKind.INDUSTRIAL_REACTOR)&&(s.status().equals("requires_catalyst")||s.status().equals("requires_field"))){
             String recId=!s.preview().id().isEmpty()?s.preview().id():s.selectedId();
             if(!recId.isEmpty()){
                 try{
@@ -915,7 +1066,7 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
                 :Component.translatable("screen.rematter.preview_cost",number(p.energy()),number(p.ticks()>0?Math.ceilDiv(p.energy(),p.ticks()):p.energy()),Quantities.seconds(p.ticks())));
         for(var a:p.inputs())lines.add(Component.translatable("screen.rematter.preview_input",label(a),SubstanceNames.phase(a.phase()),number(a.required()),number(a.available())));
         for(var a:p.outputs())lines.add(Component.translatable("screen.rematter.preview_output",label(a),SubstanceNames.phase(a.phase()),number(a.required())));
-        if(menu.kind()==MachineKind.TRANSMUTATION_REACTOR&&!p.id().isEmpty()){
+        if((menu.kind()==MachineKind.TRANSMUTATION_REACTOR||menu.kind()==MachineKind.REACTOR||menu.kind()==MachineKind.INDUSTRIAL_REACTOR)&&!p.id().isEmpty()){
             try{
                 var rec=ClientChemistry.current().recipe(SubstanceId.parse(p.id())).orElse(null);
                 if(rec!=null){
@@ -1042,7 +1193,7 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
         if(disk()&&extraNumber("primalCapacity")>0)lines.add(ui("primal_reserve",number(extraNumber("primal")),number(extraNumber("primalCapacity"))));
         lines.add(tr("source_"+s.storageSource()));lines.add(capacity(number(s.used()),number(s.capacity())));
         if(menu.kind().processes()||menu.kind().generator())lines.add(energyLine());
-        if(menu.supportsUpgrades())lines.add(upgradeSummaryLine());
+        if(menu.supportsUpgradesTab())lines.add(upgradeSummaryLine());
         if(disk()) {
             lines.add(Component.translatable("screen.rematter.drive_cells",s.cells().stream().filter(MachineSnapshot.CellView::installed).count()));
             if(s.cells().stream().anyMatch(c->c.installed()&&!c.readable()))lines.add(tr("drive_blocked"));
@@ -1084,6 +1235,45 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
     private static String matter(long v){return Quantities.matter(Quantities.compact(v)).getString();}
     private static Component capacity(String used,String capacity){return Component.translatable("screen.rematter.capacity",used,capacity);}
     private static MutableComponent joined(Component first,Component second){return Component.translatable("screen.rematter.joined",first,second);}
+    private String formatMultiplier(int percent){
+        Locale locale=minecraft!=null?minecraft.getLanguageManager().getJavaLocale():Locale.ROOT;
+        return String.format(locale,"%.2f",(percent>0?percent:100)/100.0);
+    }
+    private String passiveEnvironmentSummary(){
+        String pKey=extraString("passivePrimaryKey");
+        int pVal=(int)extraNumber("passivePrimaryValue");
+        String sKey=extraString("passiveSecondaryKey");
+        int sPct=(int)extraNumber("passiveSecondaryPercent");
+        return switch(menu.kind()){
+            case THERMAL_GRADIENT_GENERATOR -> {
+                String heat=Component.translatable("screen.rematter.passive.factor."+(pKey.isEmpty()?"heat_none":pKey)).getString();
+                String cool=Component.translatable("screen.rematter.passive.factor."+(sKey.isEmpty()?"cool_air":sKey)).getString();
+                yield Component.translatable("screen.rematter.passive.summary.thermal",heat,cool,formatMultiplier(sPct)).getString();
+            }
+            case PHOTOVOLTAIC_GENERATOR -> {
+                String weather=Component.translatable("screen.rematter.passive.factor."+(sKey.isEmpty()?"weather_clear":sKey)).getString();
+                yield Component.translatable("screen.rematter.passive.summary.solar",pVal,weather).getString();
+            }
+            case WIND_GENERATOR -> {
+                String weather=Component.translatable("screen.rematter.passive.factor."+(sKey.isEmpty()?"weather_clear":sKey)).getString();
+                yield Component.translatable("screen.rematter.passive.summary.wind",pVal,weather,formatMultiplier(sPct)).getString();
+            }
+            case RESONANCE_GENERATOR -> {
+                int maxOres=(int)extraNumber("passiveMaxOres");
+                int range=(int)extraNumber("passiveRange");
+                if(maxOres<=0)maxOres=dev.latrox.rematter.content.generation.PassiveGenerators.RESONANCE_BASE_MAX_ORES;
+                if(range<=0)range=dev.latrox.rematter.content.generation.PassiveGenerators.RESONANCE_RANGE;
+                if("resonance_ore".equals(pKey))yield Component.translatable("screen.rematter.passive.summary.resonance_ore",pVal,maxOres,range).getString();
+                if("resonance_void".equals(pKey)){
+                    int voidRate=(int)extraNumber("passiveEndVoidRate");
+                    if(voidRate<=0)voidRate=dev.latrox.rematter.content.generation.PassiveGenerators.RESONANCE_END_VOID_RATE;
+                    yield Component.translatable("screen.rematter.passive.summary.resonance_void",number(voidRate)).getString();
+                }
+                yield Component.translatable("screen.rematter.passive.factor.resonance_none",range).getString();
+            }
+            default -> "";
+        };
+    }
     private Component energyLine(){return Component.translatable("screen.rematter.energy_buffer",number(menu.progress().energy()),number(menu.progress().energyCapacity()));}
 
     private final class StockRow extends Button {

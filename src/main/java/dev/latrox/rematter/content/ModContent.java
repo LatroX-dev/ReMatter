@@ -41,7 +41,42 @@ public final class ModContent {
     public static final Map<EnergyCubeTier,DeferredBlock<EnergyCubeBlock>> ENERGY_CUBES=new EnumMap<>(EnergyCubeTier.class);
     public static final Map<EnergyMatrixCellTier, DeferredBlock<EnergyMatrixCellBlock>> ENERGY_MATRIX_CELLS = new EnumMap<>(EnergyMatrixCellTier.class);
     public static final Map<EnergyMatrixProviderTier, DeferredBlock<EnergyMatrixProviderBlock>> ENERGY_MATRIX_PROVIDERS = new EnumMap<>(EnergyMatrixProviderTier.class);
+    public static final Map<PressurizedTankTier, DeferredBlock<ChemicalTankBlock>> PRESSURIZED_TANKS = new EnumMap<>(PressurizedTankTier.class);
+    public static final Map<PressurizedTankTier, DeferredItem<ChemicalTankItem>> PRESSURIZED_TANK_ITEMS = new EnumMap<>(PressurizedTankTier.class);
+    public static final Map<PressurizedCanisterTier, DeferredItem<PressurizedCanisterItem>> PRESSURIZED_CANISTERS = new EnumMap<>(PressurizedCanisterTier.class);
+    public static final Map<PortableEnergyCellTier, DeferredItem<PortableEnergyCellItem>> PORTABLE_ENERGY_CELLS = new EnumMap<>(PortableEnergyCellTier.class);
+    public static final Map<PipeTier, DeferredBlock<TransportPipeBlock>> FLUID_PIPES = new EnumMap<>(PipeTier.class);
+    public static final Map<PipeTier, DeferredItem<BlockItem>> FLUID_PIPE_ITEMS = new EnumMap<>(PipeTier.class);
+    public static final Map<PipeTier, DeferredBlock<TransportPipeBlock>> GAS_PIPES = new EnumMap<>(PipeTier.class);
+    public static final Map<PipeTier, DeferredItem<BlockItem>> GAS_PIPE_ITEMS = new EnumMap<>(PipeTier.class);
     static {
+        for (var tier : PressurizedTankTier.values()) {
+            var block = BLOCKS.registerBlock(tier.id(), p -> new ChemicalTankBlock(p, tier),
+                    p -> p.mapColor(MapColor.METAL).strength(3.5F, 10.0F).sound(SoundType.METAL).noOcclusion()
+                            .lightLevel(state -> state.getValue(ChemicalTankBlock.ACTIVE) ? 5 : 0).pushReaction(PushReaction.BLOCK));
+            PRESSURIZED_TANKS.put(tier, block);
+            PRESSURIZED_TANK_ITEMS.put(tier, ITEMS.registerItem(tier.id(),
+                    p -> new ChemicalTankItem(block.get(), p.useBlockDescriptionPrefix())));
+        }
+        for (var tier : PressurizedCanisterTier.values()) {
+            PRESSURIZED_CANISTERS.put(tier, ITEMS.registerItem(tier.id(), p -> new PressurizedCanisterItem(p, tier)));
+        }
+        for (var tier : PortableEnergyCellTier.values()) {
+            PORTABLE_ENERGY_CELLS.put(tier, ITEMS.registerItem(tier.id(), p -> new PortableEnergyCellItem(p, tier)));
+        }
+        for (var tier : PipeTier.values()) {
+            String fId = tier.blockId(PipeMedium.FLUID);
+            var fBlock = BLOCKS.registerBlock(fId, p -> new TransportPipeBlock(p, PipeMedium.FLUID, tier),
+                    p -> p.mapColor(MapColor.NONE).strength(2.0F).sound(SoundType.GLASS).noOcclusion().pushReaction(PushReaction.BLOCK));
+            FLUID_PIPES.put(tier, fBlock);
+            FLUID_PIPE_ITEMS.put(tier, ITEMS.registerSimpleBlockItem(fBlock));
+
+            String gId = tier.blockId(PipeMedium.GAS);
+            var gBlock = BLOCKS.registerBlock(gId, p -> new TransportPipeBlock(p, PipeMedium.GAS, tier),
+                    p -> p.mapColor(MapColor.METAL).strength(2.5F).sound(SoundType.METAL).noOcclusion().pushReaction(PushReaction.BLOCK));
+            GAS_PIPES.put(tier, gBlock);
+            GAS_PIPE_ITEMS.put(tier, ITEMS.registerSimpleBlockItem(gBlock));
+        }
         for(var tier:EnergyCubeTier.values()) {
             var block=BLOCKS.registerBlock(tier.id(),p->new EnergyCubeBlock(tier,p),
                     p->p.mapColor(MapColor.METAL).strength(4.0F,12.0F).sound(SoundType.METAL).noOcclusion().pushReaction(PushReaction.BLOCK));
@@ -69,8 +104,17 @@ public final class ModContent {
                         if (state.getValue(MachineBlock.ACTIVE)) return 12;
                         return kind == MachineKind.PRIMAL_REACTOR ? 4 : kind == MachineKind.ENERGY_REACTOR ? 3 : 0;
                     }
-                    return state.getValue(MachineBlock.ACTIVE) && (kind.generator() || kind == MachineKind.SINTER_FURNACE) ? 10 : 0;
+                    if (!state.getValue(MachineBlock.ACTIVE)) return 0;
+                    return switch (kind) {
+                        case CRYSTAL_GENERATOR, INDUSTRIAL_CRYSTAL_GENERATOR, SINTER_FURNACE -> 10;
+                        case RESONANCE_GENERATOR -> 9;
+                        case THERMAL_GRADIENT_GENERATOR -> 7;
+                        case WIND_GENERATOR -> 3;
+                        case PHOTOVOLTAIC_GENERATOR -> 2;
+                        default -> 0;
+                    };
                 });
+                if (kind.passiveGenerator()) p.pushReaction(PushReaction.BLOCK);
                 return MachineBlock.occludes(kind) ? p : p.noOcclusion();
             });
             MACHINES.put(kind, block);
@@ -84,17 +128,28 @@ public final class ModContent {
             ITEMS.registerItem(kind.id(), properties -> new IndustrialModuleItem(block.get(),properties.useBlockDescriptionPrefix()));
         }
     }
+    public static final DeferredBlock<PassiveGeneratorPartBlock> WIND_GENERATOR_PART = BLOCKS.registerBlock("wind_generator_part",
+            p -> PassiveGeneratorPartBlock.create(MachineKind.WIND_GENERATOR, p),
+            p -> p.mapColor(MapColor.METAL).strength(4.0F, 12.0F).sound(SoundType.METAL).noOcclusion().randomTicks()
+                    .lightLevel(PassiveGeneratorPartBlock::lightEmission).pushReaction(PushReaction.BLOCK));
+    public static final DeferredBlock<PassiveGeneratorPartBlock> RESONANCE_GENERATOR_PART = BLOCKS.registerBlock("resonance_generator_part",
+            p -> PassiveGeneratorPartBlock.create(MachineKind.RESONANCE_GENERATOR, p),
+            p -> p.mapColor(MapColor.METAL).strength(4.0F, 12.0F).sound(SoundType.METAL).noOcclusion().randomTicks()
+                    .lightLevel(PassiveGeneratorPartBlock::lightEmission).pushReaction(PushReaction.BLOCK));
     public static final DeferredBlock<CellTransferStationBlock> CELL_TRANSFER_STATION=BLOCKS.registerBlock("cell_transfer_station",CellTransferStationBlock::new,
             p->p.mapColor(MapColor.METAL).strength(4.0F,12.0F).sound(SoundType.METAL).noOcclusion().pushReaction(PushReaction.BLOCK));
     public static final DeferredItem<CellTransferStationItem> CELL_TRANSFER_STATION_ITEM=ITEMS.registerItem("cell_transfer_station",p->new CellTransferStationItem(CELL_TRANSFER_STATION.get(),p.useBlockDescriptionPrefix()));
     public static final DeferredBlock<MatterCableBlock> MATTER_CABLE = BLOCKS.registerBlock("matter_cable", MatterCableBlock::new,
-            p -> p.mapColor(MapColor.COLOR_ORANGE).strength(2.0F).sound(SoundType.METAL).noOcclusion().pushReaction(PushReaction.BLOCK));
+            p -> p.mapColor(MapColor.COLOR_LIGHT_GREEN).strength(2.0F).sound(SoundType.METAL).noOcclusion().pushReaction(PushReaction.BLOCK));
     public static final DeferredBlock<MatterCableBlock> REINFORCED_MATTER_CABLE = BLOCKS.registerBlock("reinforced_matter_cable",
             p -> new MatterCableBlock(MatterCableBlock.Tier.REINFORCED, p),
-            p -> p.mapColor(MapColor.COLOR_CYAN).strength(2.5F).sound(SoundType.METAL).noOcclusion().pushReaction(PushReaction.BLOCK));
+            p -> p.mapColor(MapColor.COLOR_RED).strength(2.5F).sound(SoundType.METAL).noOcclusion().pushReaction(PushReaction.BLOCK));
     public static final DeferredBlock<MatterCableBlock> RESONANT_MATTER_CABLE = BLOCKS.registerBlock("resonant_matter_cable",
             p -> new MatterCableBlock(MatterCableBlock.Tier.RESONANT, p),
-            p -> p.mapColor(MapColor.COLOR_PURPLE).strength(3.0F).sound(SoundType.METAL).noOcclusion().pushReaction(PushReaction.BLOCK));
+            p -> p.mapColor(MapColor.COLOR_LIGHT_BLUE).strength(3.0F).sound(SoundType.METAL).noOcclusion().pushReaction(PushReaction.BLOCK));
+    public static final DeferredBlock<MatterCableBlock> PRIMAL_MATTER_CABLE = BLOCKS.registerBlock("primal_matter_cable",
+            p -> new MatterCableBlock(MatterCableBlock.Tier.PRIMAL, p),
+            p -> p.mapColor(MapColor.COLOR_PURPLE).strength(3.5F).sound(SoundType.METAL).noOcclusion().pushReaction(PushReaction.BLOCK));
     public static final DeferredBlock<Block> REACTOR_CASING = BLOCKS.registerSimpleBlock("reactor_casing",
             p -> p.mapColor(MapColor.METAL).strength(5.0F, 15.0F).sound(SoundType.METAL).pushReaction(PushReaction.BLOCK));
     public static final DeferredBlock<Block> TRANSMUTATION_REACTOR_CASING = BLOCKS.registerSimpleBlock("transmutation_reactor_casing",
@@ -108,6 +163,7 @@ public final class ModContent {
     public static final DeferredItem<BlockItem> MATTER_CABLE_ITEM = ITEMS.registerSimpleBlockItem(MATTER_CABLE);
     public static final DeferredItem<BlockItem> REINFORCED_MATTER_CABLE_ITEM = ITEMS.registerSimpleBlockItem(REINFORCED_MATTER_CABLE);
     public static final DeferredItem<BlockItem> RESONANT_MATTER_CABLE_ITEM = ITEMS.registerSimpleBlockItem(RESONANT_MATTER_CABLE);
+    public static final DeferredItem<BlockItem> PRIMAL_MATTER_CABLE_ITEM = ITEMS.registerSimpleBlockItem(PRIMAL_MATTER_CABLE);
     public static final DeferredItem<BlockItem> REACTOR_CASING_ITEM = ITEMS.registerSimpleBlockItem(REACTOR_CASING);
     public static final DeferredItem<BlockItem> TRANSMUTATION_REACTOR_CASING_ITEM = ITEMS.registerSimpleBlockItem(TRANSMUTATION_REACTOR_CASING);
     public static final DeferredItem<BlockItem> PRIMAL_REACTOR_CASING_ITEM = ITEMS.registerSimpleBlockItem(PRIMAL_REACTOR_CASING);
@@ -218,6 +274,9 @@ public final class ModContent {
     public static final DeferredItem<Item> VIREL = ITEMS.registerSimpleItem("virel");
     public static final DeferredItem<Item> LUMIN = ITEMS.registerSimpleItem("lumin");
     public static final DeferredItem<Item> OPTICAL_CIRCUIT = ITEMS.registerSimpleItem("optical_circuit");
+    public static final DeferredItem<Item> RESONANT_CIRCUIT = ITEMS.registerSimpleItem("resonant_circuit");
+    public static final DeferredItem<Item> PRESSURE_SEAL = ITEMS.registerSimpleItem("pressure_seal");
+    public static final DeferredItem<Item> DISPLAY_PANEL = ITEMS.registerSimpleItem("display_panel");
     public static final DeferredItem<Item> MACHINE_FRAME = ITEMS.registerSimpleItem("machine_frame");
     public static final DeferredItem<Item> STRUCTURAL_BARS = ITEMS.registerSimpleItem("structural_bars");
     public static final DeferredItem<Item> CONTROL_CIRCUIT = ITEMS.registerSimpleItem("control_circuit");
@@ -249,12 +308,25 @@ public final class ModContent {
     public static final DeferredItem<MatterCellItem> MATTER_CELL_64M = ITEMS.registerItem("matter_cell_64m", p -> new MatterCellItem(p, MatterLimits.CELL_64M));
     public static final DeferredItem<MatterCellItem> MATTER_CELL_256M = ITEMS.registerItem("matter_cell_256m", p -> new MatterCellItem(p, MatterLimits.CELL_256M));
     public static final DeferredItem<VoidMatterCellItem> VOID_MATTER_CELL = ITEMS.registerItem("void_matter_cell", VoidMatterCellItem::new);
-    public static final DeferredItem<PressurizedCanisterItem> PRESSURIZED_CANISTER = ITEMS.registerItem("pressurized_canister", PressurizedCanisterItem::new);
+    public static final DeferredItem<PressurizedCanisterItem> PRESSURIZED_CANISTER = PRESSURIZED_CANISTERS.get(PressurizedCanisterTier.BASIC);
     public static final DeferredItem<Item> AUTOMATION_PATTERN = ITEMS.registerSimpleItem("automation_pattern", p -> p.stacksTo(1));
     public static final DeferredItem<MatterWrenchItem> MATTER_WRENCH = ITEMS.registerItem("matter_wrench", MatterWrenchItem::new);
     public static final DeferredItem<ConfigurationCardItem> CONFIGURATION_CARD = ITEMS.registerItem("configuration_card", ConfigurationCardItem::new);
     public static final DeferredItem<SecurityCardItem> SECURITY_CARD = ITEMS.registerItem("security_card", SecurityCardItem::new);
     public static final DeferredItem<Item> SPECTROMETER_LENS = ITEMS.registerSimpleItem("spectrometer_lens", p -> p.stacksTo(1));
+    public static final DeferredItem<ResearchDataDiskItem> RESEARCH_DISK = ITEMS.registerItem("research_disk", ResearchDataDiskItem::new);
+    public static final DeferredItem<Item> PLATINUM_CATALYST = ITEMS.registerSimpleItem("platinum_catalyst", p -> p.stacksTo(1));
+    public static final DeferredItem<Item> NICKEL_CATALYST = ITEMS.registerSimpleItem("nickel_catalyst", p -> p.stacksTo(1));
+    public static final DeferredBlock<MatterMonitorBlock> MATTER_MONITOR = BLOCKS.registerBlock("matter_monitor", MatterMonitorBlock::new,
+            p -> p.mapColor(MapColor.METAL).strength(3.0F, 9.0F).sound(SoundType.METAL).noOcclusion()
+                    .lightLevel(state -> state.getValue(MatterMonitorBlock.ACTIVE) ? 6 : 0).pushReaction(PushReaction.BLOCK));
+    public static final DeferredItem<BlockItem> MATTER_MONITOR_ITEM = ITEMS.registerSimpleBlockItem(MATTER_MONITOR);
+    public static final DeferredBlock<ChemicalTankBlock> CHEMICAL_TANK = PRESSURIZED_TANKS.get(PressurizedTankTier.BASIC);
+    public static final DeferredItem<ChemicalTankItem> CHEMICAL_TANK_ITEM = PRESSURIZED_TANK_ITEMS.get(PressurizedTankTier.BASIC);
+    public static final DeferredBlock<PipeValveBlock> PIPE_VALVE = BLOCKS.registerBlock("pipe_valve", PipeValveBlock::new,
+            p -> p.mapColor(MapColor.METAL).strength(3.0F, 9.0F).sound(SoundType.METAL).noOcclusion()
+                    .lightLevel(state -> state.getValue(PipeValveBlock.OPEN) ? 4 : 0).pushReaction(PushReaction.BLOCK));
+    public static final DeferredItem<BlockItem> PIPE_VALVE_ITEM = ITEMS.registerSimpleBlockItem(PIPE_VALVE);
     public static final DeferredBlock<WirelessAccessPointBlock> WIRELESS_ACCESS_POINT = BLOCKS.registerBlock("wireless_access_point", WirelessAccessPointBlock::new,
             p -> p.mapColor(MapColor.METAL).strength(3.5F, 10.0F).sound(SoundType.METAL).noOcclusion().pushReaction(PushReaction.BLOCK));
     public static final DeferredItem<BlockItem> WIRELESS_ACCESS_POINT_ITEM = ITEMS.registerSimpleBlockItem(WIRELESS_ACCESS_POINT);
@@ -272,7 +344,7 @@ public final class ModContent {
     public static final DeferredItem<Item> WIRELESS_BOOSTER = ITEMS.registerSimpleItem("wireless_booster", p -> p.stacksTo(16));
     public static final DeferredItem<WirelessMatterTerminalItem> WIRELESS_MATTER_TERMINAL = ITEMS.registerItem("wireless_matter_terminal", WirelessMatterTerminalItem::new);
     public static final DeferredItem<Item> ENERGY_CORE = ITEMS.registerSimpleItem("energy_core");
-    public static final DeferredItem<PortableEnergyCellItem> PORTABLE_ENERGY_CELL = ITEMS.registerItem("portable_energy_cell", PortableEnergyCellItem::new);
+    public static final DeferredItem<PortableEnergyCellItem> PORTABLE_ENERGY_CELL = PORTABLE_ENERGY_CELLS.get(PortableEnergyCellTier.BASIC);
     public static final DeferredItem<Item> CELL_RACK = ITEMS.registerSimpleItem("cell_rack");
     public static final DeferredItem<MatterRecoveryItem> RECOVERED_MATTER = ITEMS.registerItem("recovered_matter", MatterRecoveryItem::new);
     public static final DeferredItem<TutorialBookItem> GUIDE = ITEMS.registerItem("guide", TutorialBookItem::new);
@@ -309,10 +381,29 @@ public final class ModContent {
             () -> new BlockEntityType<>(SpatialAnchorBlockEntity::new, false, SPATIAL_ANCHOR.get()));
     public static final Supplier<MenuType<SpatialAnchorMenu>> SPATIAL_ANCHOR_MENU = MENUS.register("spatial_anchor",
             () -> IMenuTypeExtension.create(SpatialAnchorMenu::new));
+    public static final Supplier<BlockEntityType<MatterMonitorBlockEntity>> MATTER_MONITOR_ENTITY = BLOCK_ENTITIES.register("matter_monitor",
+            () -> new BlockEntityType<>(MatterMonitorBlockEntity::new, false, MATTER_MONITOR.get()));
+    public static final Supplier<MenuType<MatterMonitorMenu>> MATTER_MONITOR_MENU = MENUS.register("matter_monitor",
+            () -> IMenuTypeExtension.create(MatterMonitorMenu::new));
+    public static final Supplier<BlockEntityType<ChemicalTankBlockEntity>> CHEMICAL_TANK_ENTITY = BLOCK_ENTITIES.register("pressurized_tank",
+            () -> new BlockEntityType<>(ChemicalTankBlockEntity::new, false,
+                    PRESSURIZED_TANKS.values().stream().map(Supplier::get).toArray(Block[]::new)));
+    public static final Supplier<MenuType<ChemicalTankMenu>> CHEMICAL_TANK_MENU = MENUS.register("pressurized_tank",
+            () -> IMenuTypeExtension.create(ChemicalTankMenu::new));
+    public static final Supplier<BlockEntityType<TransportPipeBlockEntity>> TRANSPORT_PIPE_ENTITY = BLOCK_ENTITIES.register("transport_pipe",
+            () -> new BlockEntityType<>(TransportPipeBlockEntity::new, false,
+                    java.util.stream.Stream.concat(FLUID_PIPES.values().stream(), GAS_PIPES.values().stream())
+                            .map(Supplier::get).toArray(Block[]::new)));
+    public static final Supplier<BlockEntityType<PipeValveBlockEntity>> PIPE_VALVE_ENTITY = BLOCK_ENTITIES.register("pipe_valve",
+            () -> new BlockEntityType<>(PipeValveBlockEntity::new, false, PIPE_VALVE.get()));
+    public static final Supplier<MenuType<PipeValveMenu>> PIPE_VALVE_MENU = MENUS.register("pipe_valve",
+            () -> IMenuTypeExtension.create(PipeValveMenu::new));
     public static final Supplier<MenuType<dev.latrox.rematter.primal.DimensionalEntangledLinkMenu>> DIMENSIONAL_LINK_MENU = MENUS.register("dimensional_entangled_link",
             () -> IMenuTypeExtension.create(dev.latrox.rematter.primal.DimensionalEntangledLinkMenu::new));
     public static final Supplier<MenuType<dev.latrox.rematter.primal.EntangledLinkMenu>> ENTANGLED_LINK_MENU = MENUS.register("entangled_link",
             () -> IMenuTypeExtension.create(dev.latrox.rematter.primal.EntangledLinkMenu::new));
+    public static final Supplier<MenuType<ConfigurationCardMenu>> CONFIGURATION_CARD_MENU = MENUS.register("configuration_card",
+            () -> IMenuTypeExtension.create(ConfigurationCardMenu::new));
     public static final Supplier<CreativeModeTab> TAB = TABS.register("rematter",
             () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.rematter"))
                     .icon(() -> new ItemStack(MACHINES.get(MachineKind.DECOMPOSER).get()))
@@ -321,22 +412,33 @@ public final class ModContent {
                         output.accept(CELL_TRANSFER_STATION_ITEM.get());
                         output.accept(WIRELESS_ACCESS_POINT_ITEM.get());
                         output.accept(MATTER_LEVEL_EMITTER_ITEM.get());
+                        output.accept(MATTER_MONITOR_ITEM.get());
+                        PRESSURIZED_TANKS.values().forEach(block -> output.accept(block.get()));
                         output.accept(MATTER_CABLE_RELAY_ITEM.get());
+                        output.accept(PIPE_VALVE_ITEM.get());
                         output.accept(SPATIAL_ANCHOR_ITEM.get());
                         ENERGY_CUBES.values().forEach(block->output.accept(block.get()));
                         output.accept(MATTER_CABLE_ITEM.get());
                         output.accept(REINFORCED_MATTER_CABLE_ITEM.get());
                         output.accept(RESONANT_MATTER_CABLE_ITEM.get());
+                        output.accept(PRIMAL_MATTER_CABLE_ITEM.get());
+                        FLUID_PIPES.values().forEach(block -> output.accept(block.get()));
+                        GAS_PIPES.values().forEach(block -> output.accept(block.get()));
                         output.accept(MATTER_WRENCH.get());
                         output.accept(CONFIGURATION_CARD.get());
                         output.accept(SECURITY_CARD.get());
+                        output.accept(RESEARCH_DISK.get());
                         output.accept(SPECTROMETER_LENS.get());
+                        output.accept(PLATINUM_CATALYST.get());
+                        output.accept(NICKEL_CATALYST.get());
                         output.accept(WIRELESS_BOOSTER.get());
                         output.accept(WIRELESS_MATTER_TERMINAL.get());
                         output.accept(WirelessMatterTerminalItem.createCharged());
                         output.accept(ENERGY_CORE.get());
-                        output.accept(PORTABLE_ENERGY_CELL.get());
-                        output.accept(PortableEnergyCellItem.createCharged());
+                        for (var tier : PortableEnergyCellTier.values()) {
+                            output.accept(PORTABLE_ENERGY_CELLS.get(tier).get());
+                            output.accept(PortableEnergyCellItem.createCharged(tier));
+                        }
                         output.accept(CELL_RACK.get());
                         output.accept(REACTOR_CASING_ITEM.get());
                         output.accept(REACTOR_GLASS_ITEM.get());
@@ -377,6 +479,9 @@ public final class ModContent {
                         output.accept(VIREL.get());
                         output.accept(LUMIN.get());
                         output.accept(OPTICAL_CIRCUIT.get());
+                        output.accept(RESONANT_CIRCUIT.get());
+                        output.accept(PRESSURE_SEAL.get());
+                        output.accept(DISPLAY_PANEL.get());
                         output.accept(MACHINE_FRAME.get());
                         output.accept(STRUCTURAL_BARS.get());
                         output.accept(CONTROL_CIRCUIT.get());
@@ -402,7 +507,7 @@ public final class ModContent {
                         output.accept(MATTER_CELL_64M.get());
                         output.accept(MATTER_CELL_256M.get());
                         output.accept(VOID_MATTER_CELL.get());
-                        output.accept(PRESSURIZED_CANISTER.get());
+                        PRESSURIZED_CANISTERS.values().forEach(item -> output.accept(item.get()));
                         dev.latrox.rematter.primal.PrimalContent.creativeItems().forEach(output::accept);
                         output.accept(GUIDE.get());
                     }).build());
@@ -425,6 +530,15 @@ public final class ModContent {
                 Identifier.fromNamespaceAndPath(ReMatter.MOD_ID, "matter_cell_16m"));
         ITEMS.addAlias(Identifier.fromNamespaceAndPath(ReMatter.MOD_ID, "matter_cell_1m"),
                 Identifier.fromNamespaceAndPath(ReMatter.MOD_ID, "matter_cell_64m"));
+        // Migrate legacy chemical_tank IDs cleanly to pressurized_tank while preserving worlds and NBT.
+        BLOCKS.addAlias(Identifier.fromNamespaceAndPath(ReMatter.MOD_ID, "chemical_tank"),
+                Identifier.fromNamespaceAndPath(ReMatter.MOD_ID, "pressurized_tank"));
+        ITEMS.addAlias(Identifier.fromNamespaceAndPath(ReMatter.MOD_ID, "chemical_tank"),
+                Identifier.fromNamespaceAndPath(ReMatter.MOD_ID, "pressurized_tank"));
+        BLOCK_ENTITIES.addAlias(Identifier.fromNamespaceAndPath(ReMatter.MOD_ID, "chemical_tank"),
+                Identifier.fromNamespaceAndPath(ReMatter.MOD_ID, "pressurized_tank"));
+        MENUS.addAlias(Identifier.fromNamespaceAndPath(ReMatter.MOD_ID, "chemical_tank"),
+                Identifier.fromNamespaceAndPath(ReMatter.MOD_ID, "pressurized_tank"));
         BLOCKS.register(bus);
         ITEMS.register(bus);
         BLOCK_ENTITIES.register(bus);
@@ -438,9 +552,12 @@ public final class ModContent {
         WrenchMode.register(bus);
         SecurityMode.register(bus);
         ConfigurationCardData.register(bus);
+        ResearchDiskData.register(bus);
         WirelessTerminalData.register(bus);
         PortableEnergyCellData.register(bus);
         EnergyUpgradeRecipe.register(bus);
+        CanisterShapedRecipe.register(bus);
+        CanisterEmptyRecipe.register(bus);
         dev.latrox.rematter.content.preparation.PreparationRecipes.register(bus);
         bus.addListener(ModContent::registerCapabilities);
         bus.addListener(MachineSnapshot::register);
@@ -448,7 +565,7 @@ public final class ModContent {
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlock(Capabilities.Energy.BLOCK,
                 (level, pos, state, blockEntity, side) -> MatterCablePower.capability(level, pos, side),
-                MATTER_CABLE.get(), REINFORCED_MATTER_CABLE.get(), RESONANT_MATTER_CABLE.get());
+                MATTER_CABLE.get(), REINFORCED_MATTER_CABLE.get(), RESONANT_MATTER_CABLE.get(), PRIMAL_MATTER_CABLE.get());
         event.registerBlock(Capabilities.Energy.BLOCK, (level, pos, state, blockEntity, side) -> {
             if (side == null || !MatterCableRelayBlock.connectsSide(state, side)) return null;
             return MatterCablePower.capability(level, pos, side);
@@ -463,7 +580,11 @@ public final class ModContent {
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, MACHINE_PORT_ENTITY.get(), MachinePortBlockEntity::fluids);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, WIRELESS_ACCESS_POINT_ENTITY.get(), WirelessAccessPointBlockEntity::sidedEnergy);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, SPATIAL_ANCHOR_ENTITY.get(), SpatialAnchorBlockEntity::energyHandler);
-        event.registerItem(Capabilities.Fluid.ITEM, PressurizedCanisterFluidHandler::of, PRESSURIZED_CANISTER.get());
+        event.registerBlockEntity(Capabilities.Fluid.BLOCK, CHEMICAL_TANK_ENTITY.get(), ChemicalTankBlockEntity::fluidHandler);
+        event.registerBlockEntity(Capabilities.Fluid.BLOCK, TRANSPORT_PIPE_ENTITY.get(), TransportPipeBlockEntity::fluidHandler);
+        event.registerBlockEntity(Capabilities.Fluid.BLOCK, PIPE_VALVE_ENTITY.get(), PipeValveBlockEntity::fluidHandler);
+        event.registerItem(Capabilities.Fluid.ITEM, PressurizedCanisterFluidHandler::of,
+                PRESSURIZED_CANISTERS.values().stream().map(Supplier::get).toArray(Item[]::new));
         event.registerItem(Capabilities.Energy.ITEM,
                 (stack, access) -> new net.neoforged.neoforge.transfer.energy.ItemAccessEnergyHandler(
                         access, WirelessTerminalData.ENERGY.get(), WirelessMatterTerminalItem.CAPACITY,
@@ -477,19 +598,21 @@ public final class ModContent {
                     }
                 },
                 WIRELESS_MATTER_TERMINAL.get());
-        event.registerItem(Capabilities.Energy.ITEM,
-                (stack, access) -> new net.neoforged.neoforge.transfer.energy.ItemAccessEnergyHandler(
-                        access, PortableEnergyCellData.ENERGY.get(), PortableEnergyCellItem.CAPACITY,
-                        PortableEnergyCellItem.MAX_TRANSFER, PortableEnergyCellItem.MAX_TRANSFER) {
-                    @Override
-                    protected net.neoforged.neoforge.transfer.item.ItemResource update(
-                            net.neoforged.neoforge.transfer.item.ItemResource resource, int newAmount) {
-                        return newAmount <= 0
-                                ? resource.without(PortableEnergyCellData.ENERGY.get())
-                                : resource.with(PortableEnergyCellData.ENERGY.get(), newAmount);
-                    }
-                },
-                PORTABLE_ENERGY_CELL.get());
+        for (var tier : PortableEnergyCellTier.values()) {
+            event.registerItem(Capabilities.Energy.ITEM,
+                    (stack, access) -> new net.neoforged.neoforge.transfer.energy.ItemAccessEnergyHandler(
+                            access, PortableEnergyCellData.ENERGY.get(), tier.capacity(),
+                            tier.maxTransfer(), tier.maxTransfer()) {
+                        @Override
+                        protected net.neoforged.neoforge.transfer.item.ItemResource update(
+                                net.neoforged.neoforge.transfer.item.ItemResource resource, int newAmount) {
+                            return newAmount <= 0
+                                    ? resource.without(PortableEnergyCellData.ENERGY.get())
+                                    : resource.with(PortableEnergyCellData.ENERGY.get(), newAmount);
+                        }
+                    },
+                    PORTABLE_ENERGY_CELLS.get(tier).get());
+        }
         event.registerItem(Capabilities.Energy.ITEM,
                 EnergyCubeItem::itemEnergyHandler,
                 ENERGY_CUBES.values().stream().map(block -> block.get().asItem()).toArray(Item[]::new));

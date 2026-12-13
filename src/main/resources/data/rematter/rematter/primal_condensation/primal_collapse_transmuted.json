@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "id": "rematter:primal_collapse_transmuted",
+  "translation_key": "process.rematter.primal_collapse_transmuted",
+  "inputs": [
+    { "substance": "rematter:gold", "phase": "solid", "amount": 2500 },
+    { "substance": "rematter:platinum", "phase": "solid", "amount": 2500 },
+    { "substance": "rematter:hydrogen", "phase": "gas", "amount": 1500 },
+    { "substance": "rematter:nitrogen", "phase": "gas", "amount": 1500 }
+  ],
+  "primal_output": 4000,
+  "energy": 14000000,
+  "ticks": 400
+}

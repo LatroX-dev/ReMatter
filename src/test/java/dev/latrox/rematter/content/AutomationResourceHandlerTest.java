@@ -63,6 +63,8 @@ class AutomationResourceHandlerTest {
         TestContainer delegate = new TestContainer(new AtomicBoolean(true));
         ResourceHandler<TestResource> face = new AutomationResourceHandler<>(delegate, input::get, output::get, 1, EMPTY);
         assertFalse(face.isValid(0, MATERIAL));
+        assertEquals(0, face.getCapacityAsLong(0, MATERIAL));
+        assertEquals(100, face.getCapacityAsLong(0, EMPTY));
         assertEquals(10, face.getAmountAsLong(0));
         try (Transaction tx = Transaction.openRoot()) {
             assertEquals(0, face.insert(0, MATERIAL, 5, tx));
