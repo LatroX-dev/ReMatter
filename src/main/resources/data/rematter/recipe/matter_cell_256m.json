@@ -1,16 +1,16 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "rematter:matter_cell_upgrade_shaped",
   "category": "misc",
   "pattern": [
     "OCO",
-    "MHM",
+    "KMK",
     "ENE"
   ],
   "key": {
     "O": "rematter:optical_circuit",
     "C": "rematter:mint_matrix_crystal",
-    "M": "rematter:matrix_cluster",
-    "H": "rematter:cell_housing",
+    "K": "rematter:matrix_cluster",
+    "M": "rematter:matter_cell_64m",
     "E": "rematter:ender_conductor",
     "N": "rematter:netherite_sheath"
   },

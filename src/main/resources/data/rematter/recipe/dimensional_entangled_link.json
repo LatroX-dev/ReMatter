@@ -2,14 +2,14 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "EBE",
-    "RLR",
+    "PBP",
+    "ELE",
     "QNQ"
   ],
   "key": {
-    "E": "rematter:ender_conductor",
+    "P": "rematter:primal_crystal",
     "B": "rematter:blue_matrix_crystal",
-    "R": "rematter:resonant_matter_cable",
+    "E": "rematter:ender_conductor",
     "L": "rematter:entangled_link",
     "Q": "rematter:resonant_circuit",
     "N": "rematter:netherite_sheath"

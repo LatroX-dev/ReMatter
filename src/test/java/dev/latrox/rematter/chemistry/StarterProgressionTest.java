@@ -130,12 +130,19 @@ class StarterProgressionTest {
         assertEquals("rematter:cell_housing", housing.getAsJsonObject("result").get("id").getAsString());
         assertEquals(2, housing.getAsJsonObject("result").get("count").getAsInt());
         List<String> cells = List.of("matter_cell_4m", "matter_cell_16m", "matter_cell_64m", "matter_cell_256m");
-        int[] expectedCrystals = {1, 4, 8, 9};
+        int[] expectedStepCrystals = {1, 4, 8, 9};
         for (int i = 0; i < cells.size(); i++) {
             var cellRecipe = recipe(cells.get(i));
             List<String> inputs = ingredients(cellRecipe);
             var amounts = ingredientCounts(cellRecipe);
-            assertEquals(1, amounts.get("rematter:cell_housing"));
+            if (i == 0) {
+                assertEquals("minecraft:crafting_shaped", cellRecipe.get("type").getAsString());
+                assertEquals(1, amounts.get("rematter:cell_housing"));
+            } else {
+                assertEquals("rematter:matter_cell_upgrade_shaped", cellRecipe.get("type").getAsString());
+                assertEquals(1, amounts.get("rematter:" + cells.get(i - 1)), cells.get(i) + " upgrades previous tier cell");
+                assertNull(amounts.get("rematter:cell_housing"), cells.get(i) + " reuses previous cell housing");
+            }
             if (i < 2) assertEquals(1, amounts.get("rematter:control_circuit"));
             else assertEquals(i == 2 ? 1 : 2, amounts.get("rematter:optical_circuit"));
             if (i == 1) assertEquals(2, amounts.get("rematter:rhevon_ingot"));
@@ -151,7 +158,7 @@ class StarterProgressionTest {
             int crystals = java.util.Collections.frequency(inputs, "rematter:matrix_crystal")
                     + java.util.Collections.frequency(inputs, "rematter:mint_matrix_crystal")
                     + 4 * java.util.Collections.frequency(inputs, "rematter:matrix_cluster");
-            assertEquals(expectedCrystals[i], crystals, cells.get(i));
+            assertEquals(expectedStepCrystals[i], crystals, cells.get(i));
             assertEquals(1, cellRecipe.getAsJsonObject("result").get("count").getAsInt());
             assertTrue(inputs.size() <= 9);
         }
@@ -183,20 +190,33 @@ class StarterProgressionTest {
         }
     }
 
-    @Test void cellAndStorageRecipesUseOnlyStatelessPartsWithoutExistingContainers() throws Exception {
+    @Test void cellAndStorageRecipesUseOnlyStatelessPartsOrLosslessCellUpgrades() throws Exception {
         Set<String> plainParts = Set.of("rematter:matrix_crystal", "rematter:matrix_cluster", "rematter:control_circuit",
                 "rematter:optical_circuit", "rematter:machine_frame", "rematter:cell_housing", "rematter:cell_rack",
                 "rematter:structural_bars", "rematter:rhevon_ingot", "rematter:diamond_lattice", "rematter:ender_conductor",
                 "rematter:netherite_sheath", "rematter:mint_matrix_crystal", "rematter:ember_matrix_crystal",
                 "rematter:virelite_ceramic", "minecraft:obsidian");
+        Map<String, String> upgradedFrom = Map.of(
+                "matter_cell_16m", "rematter:matter_cell_4m",
+                "matter_cell_64m", "rematter:matter_cell_16m",
+                "matter_cell_256m", "rematter:matter_cell_64m");
         for (String name : List.of("matter_drive", "matter_cell_4m", "matter_cell_16m", "matter_cell_64m", "matter_cell_256m", "void_matter_cell")) {
             var crafting = recipe(name);
             List<String> inputs = ingredients(crafting);
-            assertEquals("minecraft:crafting_shaped", crafting.get("type").getAsString());
-            if(name.equals("matter_drive"))assertEquals(2, java.util.Collections.frequency(inputs,"rematter:cell_rack"));
-            else assertEquals(1, java.util.Collections.frequency(inputs, "rematter:cell_housing"));
-            for (String input : inputs) {
-                assertTrue(plainParts.contains(input), "Only stateless parts are allowed; no chest, existing cell or filled machine: " + input);
+            if (upgradedFrom.containsKey(name)) {
+                assertEquals("rematter:matter_cell_upgrade_shaped", crafting.get("type").getAsString());
+                assertEquals(1, java.util.Collections.frequency(inputs, upgradedFrom.get(name)));
+                for (String input : inputs) {
+                    assertTrue(plainParts.contains(input) || input.equals(upgradedFrom.get(name)),
+                            "Only stateless parts and previous lossless cell are allowed: " + input);
+                }
+            } else {
+                assertEquals("minecraft:crafting_shaped", crafting.get("type").getAsString());
+                if (name.equals("matter_drive")) assertEquals(2, java.util.Collections.frequency(inputs, "rematter:cell_rack"));
+                else assertEquals(1, java.util.Collections.frequency(inputs, "rematter:cell_housing"));
+                for (String input : inputs) {
+                    assertTrue(plainParts.contains(input), "Only stateless parts are allowed; no chest, existing cell or filled machine: " + input);
+                }
             }
         }
     }
@@ -220,7 +240,10 @@ class StarterProgressionTest {
                 String type = crafting.get("type").getAsString();
                 if (type.startsWith("minecraft:crafting_")
                         || type.equals("rematter:energy_upgrade_shaped")
-                        || type.equals("rematter:canister_shaped")) {
+                        || type.equals("rematter:canister_shaped")
+                        || type.equals("rematter:matter_cell_upgrade_shaped")
+                        || type.equals("rematter:primal_cell_upgrade_shaped")
+                        || type.equals("rematter:storage_bin_upgrade_shaped")) {
                     String relative = recipeRoot.relativize(file).toString().replace('\\', '/');
                     names.add(relative.substring(0, relative.length() - ".json".length()));
                 }

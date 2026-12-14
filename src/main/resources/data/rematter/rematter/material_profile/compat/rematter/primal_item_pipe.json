@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "item": "rematter:primal_item_pipe",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 62
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 62
+    },
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 132
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 437
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 125
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 125
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 187
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 375
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 860
+    }
+  ],
+  "decomposition_energy": 10000,
+  "synthesis_energy": 20000,
+  "ticks": 100
+}

@@ -31,6 +31,10 @@ public final class ReMatterJadePlugin implements IWailaPlugin {
     static final Identifier TRANSPORT_PIPE = id("transport_pipe");
     static final Identifier PIPE_VALVE = id("pipe_valve");
     static final Identifier CELL_TRANSFER_STATION = id("cell_transfer_station");
+    static final Identifier STORAGE_BIN = id("storage_bin");
+    static final Identifier FLUID_PUMP = id("fluid_pump");
+    static final Identifier CHARGING_PAD = id("charging_pad");
+    static final Identifier MATTER_VOID = id("matter_void");
     static final Identifier ITEMS = id("private_items");
     static final Identifier FLUIDS = id("private_fluids");
     static final Identifier ENERGY = id("private_energy");
@@ -53,6 +57,10 @@ public final class ReMatterJadePlugin implements IWailaPlugin {
         registration.registerBlockDataProvider(AuxiliaryDataProviders.PIPE_VALVE, dev.latrox.rematter.content.PipeValveBlockEntity.class);
         registration.registerBlockDataProvider(AuxiliaryDataProviders.CABLE, MatterCableBlock.class);
         registration.registerBlockDataProvider(AuxiliaryDataProviders.CELL_TRANSFER_STATION, dev.latrox.rematter.celltransfer.CellTransferStationBlockEntity.class);
+        registration.registerBlockDataProvider(AuxiliaryDataProviders.STORAGE_BIN, dev.latrox.rematter.content.StorageBinBlockEntity.class);
+        registration.registerBlockDataProvider(AuxiliaryDataProviders.FLUID_PUMP, dev.latrox.rematter.content.FluidPumpBlockEntity.class);
+        registration.registerBlockDataProvider(AuxiliaryDataProviders.CHARGING_PAD, dev.latrox.rematter.content.ChargingPadBlockEntity.class);
+        registration.registerBlockDataProvider(AuxiliaryDataProviders.MATTER_VOID, dev.latrox.rematter.content.MatterVoidBlockEntity.class);
         // Stop generic capability/container readers. The guarded provider below supplies this machine's HUD.
         // An empty (not null) result also prevents fallback readers from leaking a locked machine's contents.
         var items = new PrivateStorage<net.minecraft.world.item.ItemStack>(ITEMS);
@@ -65,16 +73,26 @@ public final class ReMatterJadePlugin implements IWailaPlugin {
         registration.registerItemStorage(items, dev.latrox.rematter.content.MachinePortBlockEntity.class);
         registration.registerItemStorage(items, dev.latrox.rematter.content.WirelessAccessPointBlockEntity.class);
         registration.registerItemStorage(items, dev.latrox.rematter.primal.DimensionalEntangledLinkBlockEntity.class);
+        registration.registerItemStorage(items, dev.latrox.rematter.content.TransportPipeBlockEntity.class);
+        registration.registerItemStorage(items, dev.latrox.rematter.content.PipeValveBlockEntity.class);
+        registration.registerItemStorage(items, dev.latrox.rematter.content.StorageBinBlockEntity.class);
+        registration.registerItemStorage(items, dev.latrox.rematter.content.FluidPumpBlockEntity.class);
+        registration.registerItemStorage(items, dev.latrox.rematter.content.ChargingPadBlockEntity.class);
+        registration.registerItemStorage(items, dev.latrox.rematter.content.MatterVoidBlockEntity.class);
         registration.registerFluidStorage(fluids, MachineBlockEntity.class);
         registration.registerFluidStorage(fluids, dev.latrox.rematter.content.MachinePortBlockEntity.class);
         registration.registerFluidStorage(fluids, dev.latrox.rematter.content.ChemicalTankBlockEntity.class);
         registration.registerFluidStorage(fluids, dev.latrox.rematter.content.TransportPipeBlockEntity.class);
         registration.registerFluidStorage(fluids, dev.latrox.rematter.content.PipeValveBlockEntity.class);
+        registration.registerFluidStorage(fluids, dev.latrox.rematter.content.FluidPumpBlockEntity.class);
+        registration.registerFluidStorage(fluids, dev.latrox.rematter.content.MatterVoidBlockEntity.class);
         registration.registerEnergyStorage(energy, MachineBlockEntity.class);
         registration.registerEnergyStorage(energy, dev.latrox.rematter.energy.EnergyCubeBlockEntity.class);
         registration.registerEnergyStorage(energy, dev.latrox.rematter.content.MachinePortBlockEntity.class);
         registration.registerEnergyStorage(energy, dev.latrox.rematter.content.WirelessAccessPointBlockEntity.class);
         registration.registerEnergyStorage(energy, dev.latrox.rematter.content.SpatialAnchorBlockEntity.class);
+        registration.registerEnergyStorage(energy, dev.latrox.rematter.content.FluidPumpBlockEntity.class);
+        registration.registerEnergyStorage(energy, dev.latrox.rematter.content.ChargingPadBlockEntity.class);
         registration.registerEnergyStorage(energy, dev.latrox.rematter.primal.EntangledLinkBlock.class);
         registration.registerEnergyStorage(energy, dev.latrox.rematter.primal.DimensionalEntangledLinkBlock.class);
         // The cable forwards FE; its API capacity hint must not look like a battery in Jade.

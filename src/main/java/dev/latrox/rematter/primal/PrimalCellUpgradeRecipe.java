@@ -60,6 +60,10 @@ public final class PrimalCellUpgradeRecipe extends ShapedRecipe {
         SERIALIZERS.register(bus);
     }
 
+    public ItemStackTemplate resultTemplate() {
+        return resultTemplate;
+    }
+
     @Override
     public RecipeSerializer<ShapedRecipe> getSerializer() {
         return SERIALIZER.get();
@@ -69,7 +73,8 @@ public final class PrimalCellUpgradeRecipe extends ShapedRecipe {
         for (int i = 0; i < input.size(); i++) {
             ItemStack stack = input.getItem(i);
             if (stack.isEmpty()) continue;
-            if (stack.getItem() instanceof PrimalCellItem && !PrimalCells.isEmptySettledCraftInput(stack)) {
+            if (stack.getItem() instanceof PrimalCellItem
+                    && (stack.getCount() != 1 || !PrimalCells.isEmptySettledCraftInput(stack))) {
                 return false;
             }
         }

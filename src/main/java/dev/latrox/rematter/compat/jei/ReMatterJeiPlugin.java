@@ -184,6 +184,21 @@ public final class ReMatterJeiPlugin implements IModPlugin {
         registration.addGuiContainerHandler(EntangledLinkScreen.class, new IGuiContainerHandler<EntangledLinkScreen>() {
             @Override public List<Rect2i> getGuiExtraAreas(EntangledLinkScreen screen) { return screen.viewerExclusionAreas(); }
         });
+        registration.addGuiContainerHandler(dev.latrox.rematter.client.StorageBinScreen.class, new IGuiContainerHandler<dev.latrox.rematter.client.StorageBinScreen>() {
+            @Override public List<Rect2i> getGuiExtraAreas(dev.latrox.rematter.client.StorageBinScreen screen) { return screen.viewerExclusionAreas(); }
+        });
+        registration.addGuiContainerHandler(dev.latrox.rematter.client.FluidPumpScreen.class, new IGuiContainerHandler<dev.latrox.rematter.client.FluidPumpScreen>() {
+            @Override public List<Rect2i> getGuiExtraAreas(dev.latrox.rematter.client.FluidPumpScreen screen) { return screen.viewerExclusionAreas(); }
+        });
+        registration.addGuiContainerHandler(dev.latrox.rematter.client.ChargingPadScreen.class, new IGuiContainerHandler<dev.latrox.rematter.client.ChargingPadScreen>() {
+            @Override public List<Rect2i> getGuiExtraAreas(dev.latrox.rematter.client.ChargingPadScreen screen) { return screen.viewerExclusionAreas(); }
+        });
+        registration.addGuiContainerHandler(dev.latrox.rematter.client.MatterVoidScreen.class, new IGuiContainerHandler<dev.latrox.rematter.client.MatterVoidScreen>() {
+            @Override public List<Rect2i> getGuiExtraAreas(dev.latrox.rematter.client.MatterVoidScreen screen) { return screen.viewerExclusionAreas(); }
+        });
+        registration.addGuiContainerHandler(dev.latrox.rematter.client.PipeConnectorScreen.class, new IGuiContainerHandler<dev.latrox.rematter.client.PipeConnectorScreen>() {
+            @Override public List<Rect2i> getGuiExtraAreas(dev.latrox.rematter.client.PipeConnectorScreen screen) { return screen.viewerExclusionAreas(); }
+        });
         var fluidHelper = registration.getJeiHelpers().getPlatformFluidHelper();
         registration.addGenericGuiContainerHandler(
                 AbstractContainerScreen.class,
@@ -345,6 +360,75 @@ public final class ReMatterJeiPlugin implements IModPlugin {
                         helper.createAndSetOutputs(builder, new net.minecraft.world.item.crafting.display.SlotDisplay.ItemStackSlotDisplay(holder.value().resultTemplate()));
                     }
                 });
+        registration.getCraftingCategory().addExtension(
+                dev.latrox.rematter.content.MatterCellUpgradeRecipe.class,
+                new mezz.jei.api.recipe.category.extensions.vanilla.crafting.ICraftingCategoryExtension<>() {
+                    @Override
+                    public List<net.minecraft.world.item.crafting.display.SlotDisplay> getIngredients(
+                            net.minecraft.world.item.crafting.RecipeHolder<dev.latrox.rematter.content.MatterCellUpgradeRecipe> holder) {
+                        return holder.value().pattern.ingredients().stream()
+                                .map(ing -> ing.map(net.minecraft.world.item.crafting.Ingredient::display)
+                                        .orElse(net.minecraft.world.item.crafting.display.SlotDisplay.Empty.INSTANCE))
+                                .toList();
+                    }
+                    @Override public int getWidth(net.minecraft.world.item.crafting.RecipeHolder<dev.latrox.rematter.content.MatterCellUpgradeRecipe> holder) { return holder.value().getWidth(); }
+                    @Override public int getHeight(net.minecraft.world.item.crafting.RecipeHolder<dev.latrox.rematter.content.MatterCellUpgradeRecipe> holder) { return holder.value().getHeight(); }
+                    @Override
+                    public void setRecipe(
+                            net.minecraft.world.item.crafting.RecipeHolder<dev.latrox.rematter.content.MatterCellUpgradeRecipe> holder,
+                            mezz.jei.api.gui.builder.IRecipeLayoutBuilder builder,
+                            mezz.jei.api.gui.ingredient.ICraftingGridHelper helper,
+                            mezz.jei.api.recipe.IFocusGroup focuses) {
+                        helper.createAndSetIngredientsFromDisplays(builder, getIngredients(holder), getWidth(holder), getHeight(holder));
+                        helper.createAndSetOutputs(builder, new net.minecraft.world.item.crafting.display.SlotDisplay.ItemStackSlotDisplay(holder.value().resultTemplate()));
+                    }
+                });
+        registration.getCraftingCategory().addExtension(
+                dev.latrox.rematter.primal.PrimalCellUpgradeRecipe.class,
+                new mezz.jei.api.recipe.category.extensions.vanilla.crafting.ICraftingCategoryExtension<>() {
+                    @Override
+                    public List<net.minecraft.world.item.crafting.display.SlotDisplay> getIngredients(
+                            net.minecraft.world.item.crafting.RecipeHolder<dev.latrox.rematter.primal.PrimalCellUpgradeRecipe> holder) {
+                        return holder.value().pattern.ingredients().stream()
+                                .map(ing -> ing.map(net.minecraft.world.item.crafting.Ingredient::display)
+                                        .orElse(net.minecraft.world.item.crafting.display.SlotDisplay.Empty.INSTANCE))
+                                .toList();
+                    }
+                    @Override public int getWidth(net.minecraft.world.item.crafting.RecipeHolder<dev.latrox.rematter.primal.PrimalCellUpgradeRecipe> holder) { return holder.value().getWidth(); }
+                    @Override public int getHeight(net.minecraft.world.item.crafting.RecipeHolder<dev.latrox.rematter.primal.PrimalCellUpgradeRecipe> holder) { return holder.value().getHeight(); }
+                    @Override
+                    public void setRecipe(
+                            net.minecraft.world.item.crafting.RecipeHolder<dev.latrox.rematter.primal.PrimalCellUpgradeRecipe> holder,
+                            mezz.jei.api.gui.builder.IRecipeLayoutBuilder builder,
+                            mezz.jei.api.gui.ingredient.ICraftingGridHelper helper,
+                            mezz.jei.api.recipe.IFocusGroup focuses) {
+                        helper.createAndSetIngredientsFromDisplays(builder, getIngredients(holder), getWidth(holder), getHeight(holder));
+                        helper.createAndSetOutputs(builder, new net.minecraft.world.item.crafting.display.SlotDisplay.ItemStackSlotDisplay(holder.value().resultTemplate()));
+                    }
+                });
+        registration.getCraftingCategory().addExtension(
+                dev.latrox.rematter.content.StorageBinUpgradeRecipe.class,
+                new mezz.jei.api.recipe.category.extensions.vanilla.crafting.ICraftingCategoryExtension<>() {
+                    @Override
+                    public List<net.minecraft.world.item.crafting.display.SlotDisplay> getIngredients(
+                            net.minecraft.world.item.crafting.RecipeHolder<dev.latrox.rematter.content.StorageBinUpgradeRecipe> holder) {
+                        return holder.value().pattern.ingredients().stream()
+                                .map(ing -> ing.map(net.minecraft.world.item.crafting.Ingredient::display)
+                                        .orElse(net.minecraft.world.item.crafting.display.SlotDisplay.Empty.INSTANCE))
+                                .toList();
+                    }
+                    @Override public int getWidth(net.minecraft.world.item.crafting.RecipeHolder<dev.latrox.rematter.content.StorageBinUpgradeRecipe> holder) { return holder.value().getWidth(); }
+                    @Override public int getHeight(net.minecraft.world.item.crafting.RecipeHolder<dev.latrox.rematter.content.StorageBinUpgradeRecipe> holder) { return holder.value().getHeight(); }
+                    @Override
+                    public void setRecipe(
+                            net.minecraft.world.item.crafting.RecipeHolder<dev.latrox.rematter.content.StorageBinUpgradeRecipe> holder,
+                            mezz.jei.api.gui.builder.IRecipeLayoutBuilder builder,
+                            mezz.jei.api.gui.ingredient.ICraftingGridHelper helper,
+                            mezz.jei.api.recipe.IFocusGroup focuses) {
+                        helper.createAndSetIngredientsFromDisplays(builder, getIngredients(holder), getWidth(holder), getHeight(holder));
+                        helper.createAndSetOutputs(builder, new net.minecraft.world.item.crafting.display.SlotDisplay.ItemStackSlotDisplay(holder.value().resultTemplate()));
+                    }
+                });
     }
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
@@ -370,6 +454,7 @@ public final class ReMatterJeiPlugin implements IModPlugin {
         for (var category : ChemistryViewer.Category.values())
             for (var machine : category.machines()) registration.addCraftingStation(type(category), machine(machine));
         for (var machine : PreparationDisplay.MACHINES) registration.addCraftingStation(preparationType(machine), ModContent.MACHINES.get(machine).get());
+        registration.addCraftingStation(mezz.jei.api.constants.RecipeTypes.SMELTING, ModContent.MACHINES.get(MachineKind.SINTER_FURNACE).get());
         for (var machine : dev.latrox.rematter.compat.CrystalFuelDisplay.MACHINES) registration.addCraftingStation(crystalFuelType(machine), ModContent.MACHINES.get(machine).get());
         registration.addCraftingStation(energyReactorType(), ModContent.MACHINES.get(MachineKind.ENERGY_REACTOR).get());
         for (var machine : dev.latrox.rematter.compat.PassiveGeneratorDisplay.MACHINES) {

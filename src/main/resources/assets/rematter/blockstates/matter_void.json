@@ -1,0 +1,305 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "rematter:block/matter_void"
+      }
+    },
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "rematter:block/matter_void_vortex_parts"
+      }
+    },
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "type": "rematter:port_plates",
+        "default": {
+          "left": "automatic",
+          "right": "automatic",
+          "back": "automatic",
+          "top": "automatic",
+          "bottom": "automatic"
+        },
+        "sides": {
+          "left": {
+            "disabled": "rematter:block/port_plain_left_disabled",
+            "automatic": "rematter:block/port_plain_left_automatic",
+            "item_input": "rematter:block/port_plain_left_item_input",
+            "fluid_input": "rematter:block/port_plain_left_fluid_input",
+            "chemical": "rematter:block/port_plain_left_chemical",
+            "redstone": "rematter:block/port_plain_left_redstone"
+          },
+          "right": {
+            "disabled": "rematter:block/port_plain_right_disabled",
+            "automatic": "rematter:block/port_plain_right_automatic",
+            "item_input": "rematter:block/port_plain_right_item_input",
+            "fluid_input": "rematter:block/port_plain_right_fluid_input",
+            "chemical": "rematter:block/port_plain_right_chemical",
+            "redstone": "rematter:block/port_plain_right_redstone"
+          },
+          "back": {
+            "disabled": "rematter:block/port_plain_back_disabled",
+            "automatic": "rematter:block/port_plain_back_automatic",
+            "item_input": "rematter:block/port_plain_back_item_input",
+            "fluid_input": "rematter:block/port_plain_back_fluid_input",
+            "chemical": "rematter:block/port_plain_back_chemical",
+            "redstone": "rematter:block/port_plain_back_redstone"
+          },
+          "top": {
+            "disabled": "rematter:block/port_plain_top_disabled",
+            "automatic": "rematter:block/port_plain_top_automatic",
+            "item_input": "rematter:block/port_plain_top_item_input",
+            "fluid_input": "rematter:block/port_plain_top_fluid_input",
+            "chemical": "rematter:block/port_plain_top_chemical",
+            "redstone": "rematter:block/port_plain_top_redstone"
+          },
+          "bottom": {
+            "disabled": "rematter:block/port_plain_bottom_disabled",
+            "automatic": "rematter:block/port_plain_bottom_automatic",
+            "item_input": "rematter:block/port_plain_bottom_item_input",
+            "fluid_input": "rematter:block/port_plain_bottom_fluid_input",
+            "chemical": "rematter:block/port_plain_bottom_chemical",
+            "redstone": "rematter:block/port_plain_bottom_redstone"
+          }
+        }
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "rematter:block/matter_void",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "rematter:block/matter_void_vortex_parts",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "type": "rematter:port_plates",
+        "default": {
+          "left": "automatic",
+          "right": "automatic",
+          "back": "automatic",
+          "top": "automatic",
+          "bottom": "automatic"
+        },
+        "sides": {
+          "left": {
+            "disabled": "rematter:block/port_plain_left_disabled",
+            "automatic": "rematter:block/port_plain_left_automatic",
+            "item_input": "rematter:block/port_plain_left_item_input",
+            "fluid_input": "rematter:block/port_plain_left_fluid_input",
+            "chemical": "rematter:block/port_plain_left_chemical",
+            "redstone": "rematter:block/port_plain_left_redstone"
+          },
+          "right": {
+            "disabled": "rematter:block/port_plain_right_disabled",
+            "automatic": "rematter:block/port_plain_right_automatic",
+            "item_input": "rematter:block/port_plain_right_item_input",
+            "fluid_input": "rematter:block/port_plain_right_fluid_input",
+            "chemical": "rematter:block/port_plain_right_chemical",
+            "redstone": "rematter:block/port_plain_right_redstone"
+          },
+          "back": {
+            "disabled": "rematter:block/port_plain_back_disabled",
+            "automatic": "rematter:block/port_plain_back_automatic",
+            "item_input": "rematter:block/port_plain_back_item_input",
+            "fluid_input": "rematter:block/port_plain_back_fluid_input",
+            "chemical": "rematter:block/port_plain_back_chemical",
+            "redstone": "rematter:block/port_plain_back_redstone"
+          },
+          "top": {
+            "disabled": "rematter:block/port_plain_top_disabled",
+            "automatic": "rematter:block/port_plain_top_automatic",
+            "item_input": "rematter:block/port_plain_top_item_input",
+            "fluid_input": "rematter:block/port_plain_top_fluid_input",
+            "chemical": "rematter:block/port_plain_top_chemical",
+            "redstone": "rematter:block/port_plain_top_redstone"
+          },
+          "bottom": {
+            "disabled": "rematter:block/port_plain_bottom_disabled",
+            "automatic": "rematter:block/port_plain_bottom_automatic",
+            "item_input": "rematter:block/port_plain_bottom_item_input",
+            "fluid_input": "rematter:block/port_plain_bottom_fluid_input",
+            "chemical": "rematter:block/port_plain_bottom_chemical",
+            "redstone": "rematter:block/port_plain_bottom_redstone"
+          }
+        },
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "rematter:block/matter_void",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "rematter:block/matter_void_vortex_parts",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "type": "rematter:port_plates",
+        "default": {
+          "left": "automatic",
+          "right": "automatic",
+          "back": "automatic",
+          "top": "automatic",
+          "bottom": "automatic"
+        },
+        "sides": {
+          "left": {
+            "disabled": "rematter:block/port_plain_left_disabled",
+            "automatic": "rematter:block/port_plain_left_automatic",
+            "item_input": "rematter:block/port_plain_left_item_input",
+            "fluid_input": "rematter:block/port_plain_left_fluid_input",
+            "chemical": "rematter:block/port_plain_left_chemical",
+            "redstone": "rematter:block/port_plain_left_redstone"
+          },
+          "right": {
+            "disabled": "rematter:block/port_plain_right_disabled",
+            "automatic": "rematter:block/port_plain_right_automatic",
+            "item_input": "rematter:block/port_plain_right_item_input",
+            "fluid_input": "rematter:block/port_plain_right_fluid_input",
+            "chemical": "rematter:block/port_plain_right_chemical",
+            "redstone": "rematter:block/port_plain_right_redstone"
+          },
+          "back": {
+            "disabled": "rematter:block/port_plain_back_disabled",
+            "automatic": "rematter:block/port_plain_back_automatic",
+            "item_input": "rematter:block/port_plain_back_item_input",
+            "fluid_input": "rematter:block/port_plain_back_fluid_input",
+            "chemical": "rematter:block/port_plain_back_chemical",
+            "redstone": "rematter:block/port_plain_back_redstone"
+          },
+          "top": {
+            "disabled": "rematter:block/port_plain_top_disabled",
+            "automatic": "rematter:block/port_plain_top_automatic",
+            "item_input": "rematter:block/port_plain_top_item_input",
+            "fluid_input": "rematter:block/port_plain_top_fluid_input",
+            "chemical": "rematter:block/port_plain_top_chemical",
+            "redstone": "rematter:block/port_plain_top_redstone"
+          },
+          "bottom": {
+            "disabled": "rematter:block/port_plain_bottom_disabled",
+            "automatic": "rematter:block/port_plain_bottom_automatic",
+            "item_input": "rematter:block/port_plain_bottom_item_input",
+            "fluid_input": "rematter:block/port_plain_bottom_fluid_input",
+            "chemical": "rematter:block/port_plain_bottom_chemical",
+            "redstone": "rematter:block/port_plain_bottom_redstone"
+          }
+        },
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "rematter:block/matter_void",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "rematter:block/matter_void_vortex_parts",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "type": "rematter:port_plates",
+        "default": {
+          "left": "automatic",
+          "right": "automatic",
+          "back": "automatic",
+          "top": "automatic",
+          "bottom": "automatic"
+        },
+        "sides": {
+          "left": {
+            "disabled": "rematter:block/port_plain_left_disabled",
+            "automatic": "rematter:block/port_plain_left_automatic",
+            "item_input": "rematter:block/port_plain_left_item_input",
+            "fluid_input": "rematter:block/port_plain_left_fluid_input",
+            "chemical": "rematter:block/port_plain_left_chemical",
+            "redstone": "rematter:block/port_plain_left_redstone"
+          },
+          "right": {
+            "disabled": "rematter:block/port_plain_right_disabled",
+            "automatic": "rematter:block/port_plain_right_automatic",
+            "item_input": "rematter:block/port_plain_right_item_input",
+            "fluid_input": "rematter:block/port_plain_right_fluid_input",
+            "chemical": "rematter:block/port_plain_right_chemical",
+            "redstone": "rematter:block/port_plain_right_redstone"
+          },
+          "back": {
+            "disabled": "rematter:block/port_plain_back_disabled",
+            "automatic": "rematter:block/port_plain_back_automatic",
+            "item_input": "rematter:block/port_plain_back_item_input",
+            "fluid_input": "rematter:block/port_plain_back_fluid_input",
+            "chemical": "rematter:block/port_plain_back_chemical",
+            "redstone": "rematter:block/port_plain_back_redstone"
+          },
+          "top": {
+            "disabled": "rematter:block/port_plain_top_disabled",
+            "automatic": "rematter:block/port_plain_top_automatic",
+            "item_input": "rematter:block/port_plain_top_item_input",
+            "fluid_input": "rematter:block/port_plain_top_fluid_input",
+            "chemical": "rematter:block/port_plain_top_chemical",
+            "redstone": "rematter:block/port_plain_top_redstone"
+          },
+          "bottom": {
+            "disabled": "rematter:block/port_plain_bottom_disabled",
+            "automatic": "rematter:block/port_plain_bottom_automatic",
+            "item_input": "rematter:block/port_plain_bottom_item_input",
+            "fluid_input": "rematter:block/port_plain_bottom_fluid_input",
+            "chemical": "rematter:block/port_plain_bottom_chemical",
+            "redstone": "rematter:block/port_plain_bottom_redstone"
+          }
+        },
+        "y": 270
+      }
+    }
+  ]
+}

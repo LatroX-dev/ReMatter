@@ -67,7 +67,12 @@ public final class ConfigurationCardInteractions {
                 || (block instanceof EnergyCubeBlock) || (block instanceof MatterLevelEmitterBlock)
                 || (block instanceof CellTransferStationBlock)
                 || (block instanceof ChemicalTankBlock)
+                || (block instanceof StorageBinBlock)
+                || (block instanceof FluidPumpBlock)
+                || (block instanceof ChargingPadBlock)
+                || (block instanceof MatterVoidBlock)
                 || (block instanceof PipeValveBlock)
+                || (block instanceof TransportPipeBlock)
                 || (block instanceof MatterMonitorBlock);
         if (!isReMatterConfigBlock) {
             if (player == null || !player.isShiftKeyDown()) return InteractionResult.PASS;
@@ -114,7 +119,12 @@ public final class ConfigurationCardInteractions {
         if (block instanceof MachineBlock) return interactMachine(player, server, pos, state, stack, hit);
         if (block instanceof MatterLevelEmitterBlock) return interactLevelEmitter(player, server, pos, stack);
         if (block instanceof ChemicalTankBlock) return interactPressurizedTank(player, server, pos, stack);
+        if (block instanceof StorageBinBlock) return interactStorageBin(player, server, pos, stack);
+        if (block instanceof FluidPumpBlock) return interactFluidPump(player, server, pos, stack);
+        if (block instanceof ChargingPadBlock) return interactChargingPad(player, server, pos, stack);
+        if (block instanceof MatterVoidBlock) return interactMatterVoid(player, server, pos, stack);
         if (block instanceof PipeValveBlock) return interactPipeValve(player, server, pos, stack);
+        if (block instanceof TransportPipeBlock) return interactTransportPipe(player, server, pos, stack, hit);
         if (block instanceof MatterMonitorBlock) return interactMatterMonitor(player, server, pos, stack);
         return interactEnergyCube(player, server, pos, stack);
     }
@@ -333,6 +343,314 @@ public final class ConfigurationCardInteractions {
             valve.setSecurityMode(player, setup.securityMode());
         }
         player.sendOverlayMessage(Component.translatable("message.rematter.config_card.pasted", valve.getDisplayName()));
+        ModSounds.play(server, pos, ModSounds.CONFIG_CARD_WRITE);
+        return InteractionResult.SUCCESS;
+    }
+
+    private static InteractionResult interactStorageBin(Player player, ServerLevel server, BlockPos pos, ItemStack stack) {
+        if (!(server.getBlockEntity(pos) instanceof StorageBinBlockEntity bin) || bin.locked()) {
+            return InteractionResult.FAIL;
+        }
+        if (player.isShiftKeyDown()) {
+            if (!bin.canAccess(player) || !bin.stillValid(player)) {
+                if (bin.owner() != null) bin.interact(player);
+                return InteractionResult.FAIL;
+            }
+            if (!bin.interact(player) || !bin.stillValid(player)) return InteractionResult.FAIL;
+            var setup = new ConfigurationCardData.StorageBinSetup(
+                    bin.tier(), bin.voidOverflow(), bin.packedSideModes(),
+                    bin.redstoneMode(), bin.automationAllowed(), bin.securityMode());
+            stack.set(ConfigurationCardData.TYPE.get(), ConfigurationCardData.fromStorageBin(setup));
+            player.sendOverlayMessage(Component.translatable("message.rematter.config_card.copied", bin.getDisplayName()));
+            ModSounds.play(server, pos, ModSounds.CONFIG_CARD_READ);
+            return InteractionResult.SUCCESS;
+        }
+        UUID existingOwner = bin.owner();
+        if (!bin.canAccess(player) || !bin.stillValid(player)) {
+            if (existingOwner != null) bin.interact(player);
+            return InteractionResult.FAIL;
+        }
+        var data = stack.get(ConfigurationCardData.TYPE.get());
+        var setup = data == null ? null : data.storageBinSetup().orElse(null);
+        if (setup == null) {
+            player.sendOverlayMessage(Component.translatable(data == null
+                    ? "message.rematter.config_card.empty_hint" : "message.rematter.config_card.incompatible"));
+            return InteractionResult.FAIL;
+        }
+        if (!requireNonZeroMask(player, data, "storage_bin")) return InteractionResult.FAIL;
+        int mask = data.applyMask();
+        if (isDeniedSecurityOnlyPaste(player, mask, "storage_bin", setup.securityMode(), existingOwner)) {
+            return InteractionResult.FAIL;
+        }
+        if (!bin.interact(player) || !bin.stillValid(player)) return InteractionResult.FAIL;
+        if ((mask & ConfigurationCardData.MASK_SIDES) != 0) bin.setAllSideModes(setup.packedSideModes());
+        if ((mask & ConfigurationCardData.MASK_MODE) != 0) {
+            bin.setVoidOverflowDirect(setup.voidOverflow());
+            bin.setAutomationAllowed(setup.automation());
+        }
+        if ((mask & ConfigurationCardData.MASK_REDSTONE) != 0) bin.setRedstoneMode(setup.redstoneMode());
+        if ((mask & ConfigurationCardData.MASK_SECURITY) != 0 && setup.securityMode() != null
+                && canChangeSecurityViaCard(player, existingOwner)) {
+            bin.setSecurityMode(player, setup.securityMode());
+        }
+        player.sendOverlayMessage(Component.translatable("message.rematter.config_card.pasted", bin.getDisplayName()));
+        ModSounds.play(server, pos, ModSounds.CONFIG_CARD_WRITE);
+        return InteractionResult.SUCCESS;
+    }
+
+    private static InteractionResult interactFluidPump(Player player, ServerLevel server, BlockPos pos, ItemStack stack) {
+        if (!(server.getBlockEntity(pos) instanceof FluidPumpBlockEntity pump) || pump.locked()) return InteractionResult.FAIL;
+        if (player.isShiftKeyDown()) {
+            if (!pump.canAccess(player) || !pump.stillValid(player)) {
+                if (pump.owner() != null) pump.interact(player);
+                return InteractionResult.FAIL;
+            }
+            if (!pump.interact(player) || !pump.stillValid(player)) return InteractionResult.FAIL;
+            var setup = new ConfigurationCardData.FluidPumpSetup(
+                    pump.packedPortModes(), pump.redstoneMode(), pump.automationAllowed(),
+                    pump.replaceDrainedWithCobble(), pump.paused(), pump.securityMode());
+            stack.set(ConfigurationCardData.TYPE.get(), ConfigurationCardData.fromFluidPump(setup));
+            player.sendOverlayMessage(Component.translatable("message.rematter.config_card.copied", pump.getDisplayName()));
+            ModSounds.play(server, pos, ModSounds.CONFIG_CARD_READ);
+            return InteractionResult.SUCCESS;
+        }
+        UUID existingOwner = pump.owner();
+        if (!pump.canAccess(player) || !pump.stillValid(player)) {
+            if (existingOwner != null) pump.interact(player);
+            return InteractionResult.FAIL;
+        }
+        var data = stack.get(ConfigurationCardData.TYPE.get());
+        var setup = data == null ? null : data.fluidPumpSetup().orElse(null);
+        if (setup == null) {
+            player.sendOverlayMessage(Component.translatable(data == null
+                    ? "message.rematter.config_card.empty_hint" : "message.rematter.config_card.incompatible"));
+            return InteractionResult.FAIL;
+        }
+        if (!requireNonZeroMask(player, data, "fluid_pump")) return InteractionResult.FAIL;
+        int mask = data.applyMask();
+        if (isDeniedSecurityOnlyPaste(player, mask, "fluid_pump", setup.securityMode(), existingOwner)) {
+            return InteractionResult.FAIL;
+        }
+        if ((mask & ConfigurationCardData.MASK_SIDES) != 0 && !PortSides.validPackedFluidPumpPorts(setup.packedPortModes())) {
+            player.sendOverlayMessage(Component.translatable("message.rematter.config_card.incompatible"));
+            return InteractionResult.FAIL;
+        }
+        if (!pump.interact(player) || !pump.stillValid(player)) return InteractionResult.FAIL;
+        if ((mask & ConfigurationCardData.MASK_SIDES) != 0) pump.setAllPortModes(setup.packedPortModes());
+        if ((mask & ConfigurationCardData.MASK_MODE) != 0) {
+            pump.setAutomationAllowed(setup.automation());
+            pump.setReplaceDrainedWithCobble(setup.replaceDrainedWithCobble());
+            pump.setPaused(setup.paused());
+        }
+        if ((mask & ConfigurationCardData.MASK_REDSTONE) != 0) pump.setRedstoneMode(setup.redstoneMode());
+        if ((mask & ConfigurationCardData.MASK_SECURITY) != 0 && setup.securityMode() != null
+                && canChangeSecurityViaCard(player, existingOwner)) {
+            pump.setSecurityMode(player, setup.securityMode());
+        }
+        player.sendOverlayMessage(Component.translatable("message.rematter.config_card.pasted", pump.getDisplayName()));
+        ModSounds.play(server, pos, ModSounds.CONFIG_CARD_WRITE);
+        return InteractionResult.SUCCESS;
+    }
+
+    private static InteractionResult interactChargingPad(Player player, ServerLevel server, BlockPos pos, ItemStack stack) {
+        if (!(server.getBlockEntity(pos) instanceof ChargingPadBlockEntity pad) || pad.locked()) return InteractionResult.FAIL;
+        if (player.isShiftKeyDown()) {
+            if (!pad.canAccess(player) || !pad.stillValid(player)) {
+                if (pad.owner() != null) pad.interact(player);
+                return InteractionResult.FAIL;
+            }
+            if (!pad.interact(player) || !pad.stillValid(player)) return InteractionResult.FAIL;
+            var setup = new ConfigurationCardData.ChargingPadSetup(
+                    pad.packedPortModes(), pad.redstoneMode(), pad.automationAllowed(), pad.securityMode());
+            stack.set(ConfigurationCardData.TYPE.get(), ConfigurationCardData.fromChargingPad(setup));
+            player.sendOverlayMessage(Component.translatable("message.rematter.config_card.copied", pad.getDisplayName()));
+            ModSounds.play(server, pos, ModSounds.CONFIG_CARD_READ);
+            return InteractionResult.SUCCESS;
+        }
+        UUID existingOwner = pad.owner();
+        if (!pad.canAccess(player) || !pad.stillValid(player)) {
+            if (existingOwner != null) pad.interact(player);
+            return InteractionResult.FAIL;
+        }
+        var data = stack.get(ConfigurationCardData.TYPE.get());
+        var setup = data == null ? null : data.chargingPadSetup().orElse(null);
+        if (setup == null) {
+            player.sendOverlayMessage(Component.translatable(data == null
+                    ? "message.rematter.config_card.empty_hint" : "message.rematter.config_card.incompatible"));
+            return InteractionResult.FAIL;
+        }
+        if (!requireNonZeroMask(player, data, "charging_pad")) return InteractionResult.FAIL;
+        int mask = data.applyMask();
+        if (isDeniedSecurityOnlyPaste(player, mask, "charging_pad", setup.securityMode(), existingOwner)) {
+            return InteractionResult.FAIL;
+        }
+        if ((mask & ConfigurationCardData.MASK_SIDES) != 0 && !PortSides.validPackedChargingPadPorts(setup.packedPortModes())) {
+            player.sendOverlayMessage(Component.translatable("message.rematter.config_card.incompatible"));
+            return InteractionResult.FAIL;
+        }
+        if (!pad.interact(player) || !pad.stillValid(player)) return InteractionResult.FAIL;
+        if ((mask & ConfigurationCardData.MASK_SIDES) != 0) pad.setAllPortModes(setup.packedPortModes());
+        if ((mask & ConfigurationCardData.MASK_MODE) != 0) pad.setAutomationAllowed(setup.automation());
+        if ((mask & ConfigurationCardData.MASK_REDSTONE) != 0) pad.setRedstoneMode(setup.redstoneMode());
+        if ((mask & ConfigurationCardData.MASK_SECURITY) != 0 && setup.securityMode() != null
+                && canChangeSecurityViaCard(player, existingOwner)) {
+            pad.setSecurityMode(player, setup.securityMode());
+        }
+        player.sendOverlayMessage(Component.translatable("message.rematter.config_card.pasted", pad.getDisplayName()));
+        ModSounds.play(server, pos, ModSounds.CONFIG_CARD_WRITE);
+        return InteractionResult.SUCCESS;
+    }
+
+    private static InteractionResult interactMatterVoid(Player player, ServerLevel server, BlockPos pos, ItemStack stack) {
+        if (!(server.getBlockEntity(pos) instanceof MatterVoidBlockEntity mv) || mv.locked()) return InteractionResult.FAIL;
+        if (player.isShiftKeyDown()) {
+            if (!mv.canAccess(player) || !mv.stillValid(player)) {
+                if (mv.owner() != null) mv.interact(player);
+                return InteractionResult.FAIL;
+            }
+            if (!mv.interact(player) || !mv.stillValid(player)) return InteractionResult.FAIL;
+            var setup = new ConfigurationCardData.MatterVoidSetup(
+                    mv.filterWhitelist(), mv.filterIds(), mv.packedPortModes(),
+                    mv.redstoneMode(), mv.automationAllowed(), mv.paused(), mv.securityMode());
+            stack.set(ConfigurationCardData.TYPE.get(), ConfigurationCardData.fromMatterVoid(setup));
+            player.sendOverlayMessage(Component.translatable("message.rematter.config_card.copied", mv.getDisplayName()));
+            ModSounds.play(server, pos, ModSounds.CONFIG_CARD_READ);
+            return InteractionResult.SUCCESS;
+        }
+        UUID existingOwner = mv.owner();
+        if (!mv.canAccess(player) || !mv.stillValid(player)) {
+            if (existingOwner != null) mv.interact(player);
+            return InteractionResult.FAIL;
+        }
+        var data = stack.get(ConfigurationCardData.TYPE.get());
+        var setup = data == null ? null : data.matterVoidSetup().orElse(null);
+        if (setup == null) {
+            player.sendOverlayMessage(Component.translatable(data == null
+                    ? "message.rematter.config_card.empty_hint" : "message.rematter.config_card.incompatible"));
+            return InteractionResult.FAIL;
+        }
+        if (!requireNonZeroMask(player, data, "matter_void")) return InteractionResult.FAIL;
+        int mask = data.applyMask();
+        if (isDeniedSecurityOnlyPaste(player, mask, "matter_void", setup.securityMode(), existingOwner)) {
+            return InteractionResult.FAIL;
+        }
+        if ((mask & ConfigurationCardData.MASK_SIDES) != 0 && !PortSides.validPackedMatterVoidPorts(setup.packedPortModes())) {
+            player.sendOverlayMessage(Component.translatable("message.rematter.config_card.incompatible"));
+            return InteractionResult.FAIL;
+        }
+        if ((mask & ConfigurationCardData.MASK_REDSTONE) != 0 && setup.redstoneMode() == RedstoneMode.PULSE) {
+            player.sendOverlayMessage(Component.translatable("message.rematter.config_card.incompatible"));
+            return InteractionResult.FAIL;
+        }
+        if ((mask & ConfigurationCardData.MASK_FILTER) != 0) {
+            var filterIds = setup.filterIds();
+            if (filterIds.size() > MatterVoidBlockEntity.MAX_FILTER_ENTRIES) {
+                player.sendOverlayMessage(Component.translatable("message.rematter.config_card.incompatible"));
+                return InteractionResult.FAIL;
+            }
+            var seen = new java.util.HashSet<net.minecraft.resources.Identifier>(filterIds.size());
+            for (var id : filterIds) {
+                if (id == null || id.getPath().isEmpty()
+                        || id.toString().length() > CellPartitionData.MAX_ID_LENGTH || !seen.add(id)) {
+                    player.sendOverlayMessage(Component.translatable("message.rematter.config_card.incompatible"));
+                    return InteractionResult.FAIL;
+                }
+            }
+        }
+        if (!mv.interact(player) || !mv.stillValid(player)) return InteractionResult.FAIL;
+        // Apply FILTER strictly BEFORE MODE (automation/paused) so a rejected filter can NEVER unpause disposal (P0-01).
+        if ((mask & ConfigurationCardData.MASK_FILTER) != 0
+                && !mv.configureFilter(setup.filterWhitelist(), setup.filterIds(), mv.customName())) {
+            player.sendOverlayMessage(Component.translatable("message.rematter.config_card.incompatible"));
+            return InteractionResult.FAIL;
+        }
+        if ((mask & ConfigurationCardData.MASK_SIDES) != 0) mv.setAllPortModes(setup.packedPortModes());
+        if ((mask & ConfigurationCardData.MASK_REDSTONE) != 0) mv.setRedstoneMode(setup.redstoneMode());
+        if ((mask & ConfigurationCardData.MASK_MODE) != 0) {
+            mv.setAutomationAllowed(setup.automation());
+            mv.setPaused(setup.paused());
+        }
+        if ((mask & ConfigurationCardData.MASK_SECURITY) != 0 && setup.securityMode() != null
+                && canChangeSecurityViaCard(player, existingOwner)) {
+            mv.setSecurityMode(player, setup.securityMode());
+        }
+        player.sendOverlayMessage(Component.translatable("message.rematter.config_card.pasted", mv.getDisplayName()));
+        ModSounds.play(server, pos, ModSounds.CONFIG_CARD_WRITE);
+        return InteractionResult.SUCCESS;
+    }
+
+    private static InteractionResult interactTransportPipe(Player player, ServerLevel server, BlockPos pos,
+                                                           ItemStack stack, BlockHitResult hit) {
+        if (!(server.getBlockEntity(pos) instanceof TransportPipeBlockEntity pipe) || pipe.locked()) {
+            return InteractionResult.FAIL;
+        }
+        UUID existingOwner = pipe.owner();
+        if (!pipe.canAccess(player) || !pipe.stillValid(player)) {
+            if (existingOwner != null) pipe.interact(player);
+            return InteractionResult.FAIL;
+        }
+        Direction dir = TransportPipeBlock.targetedSide(pos, hit.getLocation(), hit.getDirection());
+        // Live, chunk-safe target verification before any claim/mutation: rejects unloaded, air, any pipe/valve/emitter,
+        // and non-compatible blocks (even when locally DISABLED), while keeping re-enableable DISABLED real devices valid (P1-03).
+        if (!pipe.isLiveDeviceEndpoint(server, dir, true)) {
+            player.sendOverlayMessage(Component.translatable("message.rematter.config_card.incompatible"));
+            return InteractionResult.FAIL;
+        }
+        Component pipeLabel = pipe.getBlockState().getBlock().getName();
+        if (player.isShiftKeyDown()) {
+            if (!pipe.interact(player) || !pipe.stillValid(player)) return InteractionResult.FAIL;
+            PipeConnectorConfig cfg = pipe.connectorConfig(dir);
+            var setup = new ConfigurationCardData.PipeConnectorSetup(
+                    pipe.medium(), pipe.sideOverride(dir), cfg.distribution(), cfg.priority(),
+                    cfg.redstoneMode(), cfg.filterWhitelist(), cfg.filterIds(), pipe.securityMode());
+            stack.set(ConfigurationCardData.TYPE.get(), ConfigurationCardData.fromPipeConnector(setup));
+            player.sendOverlayMessage(Component.translatable("message.rematter.config_card.copied", pipeLabel));
+            ModSounds.play(server, pos, ModSounds.CONFIG_CARD_READ);
+            return InteractionResult.SUCCESS;
+        }
+        var data = stack.get(ConfigurationCardData.TYPE.get());
+        var setup = data == null ? null : data.pipeConnectorSetup().orElse(null);
+        if (setup == null) {
+            player.sendOverlayMessage(Component.translatable(data == null
+                    ? "message.rematter.config_card.empty_hint" : "message.rematter.config_card.incompatible"));
+            return InteractionResult.FAIL;
+        }
+        if (setup.medium() != pipe.medium()) {
+            player.sendOverlayMessage(Component.translatable("message.rematter.config_card.incompatible"));
+            return InteractionResult.FAIL;
+        }
+        if (!requireNonZeroMask(player, data, "pipe_connector")) return InteractionResult.FAIL;
+        int mask = data.applyMask();
+        if (isDeniedSecurityOnlyPaste(player, mask, "pipe_connector", setup.securityMode(), existingOwner)) {
+            return InteractionResult.FAIL;
+        }
+        if (!pipe.interact(player) || !pipe.stillValid(player)) return InteractionResult.FAIL;
+        PipeConnectorConfig cur = pipe.connectorConfig(dir);
+        int connectorBits = ConfigurationCardData.MASK_MODE | ConfigurationCardData.MASK_FILTER
+                | ConfigurationCardData.MASK_REDSTONE | ConfigurationCardData.MASK_THRESHOLDS;
+        if ((mask & connectorBits) != 0) {
+            PipeSideOverride nextOverride = (mask & ConfigurationCardData.MASK_MODE) != 0
+                    ? setup.sideOverride() : pipe.sideOverride(dir);
+            PipeDistributionMode nextDist = (mask & ConfigurationCardData.MASK_MODE) != 0
+                    ? setup.distribution() : cur.distribution();
+            int nextPrio = (mask & ConfigurationCardData.MASK_THRESHOLDS) != 0
+                    ? setup.priority() : cur.priority();
+            RedstoneMode nextRs = (mask & ConfigurationCardData.MASK_REDSTONE) != 0
+                    ? setup.redstoneMode() : cur.redstoneMode();
+            boolean nextWl = (mask & ConfigurationCardData.MASK_FILTER) != 0
+                    ? setup.filterWhitelist() : cur.filterWhitelist();
+            var nextFilters = (mask & ConfigurationCardData.MASK_FILTER) != 0
+                    ? setup.filterIds() : cur.filterIds();
+            if (!pipe.setConnectorConfig(player, dir, nextOverride,
+                    new PipeConnectorConfig(nextDist, nextPrio, nextRs, nextWl, nextFilters))) {
+                return InteractionResult.FAIL;
+            }
+        }
+        if ((mask & ConfigurationCardData.MASK_SECURITY) != 0 && setup.securityMode() != null
+                && canChangeSecurityViaCard(player, existingOwner)) {
+            pipe.setSecurityMode(player, setup.securityMode());
+        }
+        player.sendOverlayMessage(Component.translatable("message.rematter.config_card.pasted", pipeLabel));
         ModSounds.play(server, pos, ModSounds.CONFIG_CARD_WRITE);
         return InteractionResult.SUCCESS;
     }

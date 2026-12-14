@@ -336,8 +336,8 @@ final class Rev5AndBalancingTest {
                 if (menuBase.isAssignableFrom(cls)) discoveredMenus.add(cls);
             }
         }
-        assertEquals(13, discoveredScreens.size(), "Expected exactly 13 ReMatter container screens, found: " + discoveredScreens);
-        assertEquals(13, discoveredMenus.size(), "Expected exactly 13 ReMatter container menus, found: " + discoveredMenus);
+        assertEquals(18, discoveredScreens.size(), "Expected exactly 18 ReMatter container screens, found: " + discoveredScreens);
+        assertEquals(18, discoveredMenus.size(), "Expected exactly 18 ReMatter container menus, found: " + discoveredMenus);
         for (Class<?> cls : discoveredScreens) {
             assertTrue(cls.isAnnotationPresent(IPNIgnore.class), cls.getName() + " missing @IPNIgnore");
             assertTrue(cls.isAnnotationPresent(IPNPlayerSideOnly.class), cls.getName() + " missing @IPNPlayerSideOnly");

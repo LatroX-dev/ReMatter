@@ -5,8 +5,12 @@ import dev.latrox.rematter.content.ConfigurationCardData;
 import dev.latrox.rematter.content.ConfigurationCardMenu;
 import dev.latrox.rematter.content.MachinePortMode;
 import dev.latrox.rematter.content.MachinePortMode.Side;
+import dev.latrox.rematter.content.PipeDistributionMode;
+import dev.latrox.rematter.content.PipeSideOverride;
 import dev.latrox.rematter.content.PortSides;
+import dev.latrox.rematter.content.RedstoneMode;
 import dev.latrox.rematter.content.SecurityMode;
+import dev.latrox.rematter.content.StorageBinSideMode;
 import dev.latrox.rematter.energy.EnergyCubeSideMode;
 import dev.latrox.rematter.network.ConfigurationCardPayload;
 import dev.latrox.rematter.network.ConfigurationCardPayload.Action;
@@ -110,7 +114,7 @@ public final class ConfigurationCardScreen extends AbstractContainerScreen<Confi
     private boolean hasSideDiagram(@Nullable ConfigurationCardData data) {
         if (data == null) return false;
         return switch (data.kind()) {
-            case "pressurized_tank", "energy_cube" -> true;
+            case "pressurized_tank", "energy_cube", "storage_bin", "fluid_pump", "charging_pad", "matter_void" -> true;
             case "machine" -> data.machineSetup().map(s -> MachinePortMode.configurable(s.sourceKind())).orElse(false);
             default -> false;
         };
@@ -171,6 +175,53 @@ public final class ConfigurationCardScreen extends AbstractContainerScreen<Confi
                     configureBtn(editBtn4, leftPos + 18, topPos + 124, s.rateLimit() <= 0 ? tr("val.rate_unlimited") : tr("val.rate_cap", Quantities.compact(s.rateLimit())), s.rateLimit() > 0);
                     editBtn4.setWidth(192);
                 });
+                case "pipe_connector" -> data.pipeConnectorSetup().ifPresent(s -> {
+                    configureBtn(editBtn0, leftPos + 18, topPos + 84,
+                            Component.translatable("port.rematter.pipe_mode." + s.sideOverride().getSerializedName()),
+                            s.sideOverride() != PipeSideOverride.AUTO);
+                    configureBtn(editBtn1, leftPos + 116, topPos + 84,
+                            securityLabel(s.securityMode()), s.securityMode() != null && s.securityMode() != SecurityMode.PUBLIC);
+                    configureBtn(editBtn2, leftPos + 18, topPos + 104,
+                            Component.translatable("screen.rematter.redstone." + s.redstoneMode().getSerializedName()),
+                            s.redstoneMode() != RedstoneMode.IGNORED);
+                    configureBtn(editBtn3, leftPos + 116, topPos + 104,
+                            tr(s.filterWhitelist() ? "val.whitelist" : "val.blacklist"), s.filterWhitelist());
+                    configureBtn(editBtn4, leftPos + 18, topPos + 124,
+                            s.distribution().label(), s.distribution() != PipeDistributionMode.ROUND_ROBIN);
+                    String prioStr = s.priority() > 0 ? "+" + s.priority() : String.valueOf(s.priority());
+                    configureBtn(editBtn5, leftPos + 116, topPos + 124,
+                            Component.translatable("screen.rematter.pipe_connector.priority_val", prioStr), s.priority() != 0);
+                });
+                case "storage_bin" -> data.storageBinSetup().ifPresent(s -> {
+                    configureBtn(editBtn0, leftPos + 18, topPos + 123, tr("val.automation", onOff(s.automation())), s.automation());
+                    configureBtn(editBtn1, leftPos + 116, topPos + 123, securityLabel(s.securityMode()), s.securityMode() != null && s.securityMode() != SecurityMode.PUBLIC);
+                    configureBtn(editBtn2, leftPos + 18, topPos + 143, Component.translatable("screen.rematter.redstone." + s.redstoneMode().getSerializedName()), s.redstoneMode() != RedstoneMode.IGNORED);
+                    configureBtn(editBtn3, leftPos + 116, topPos + 143, tr("val.void_overflow", onOff(s.voidOverflow())), s.voidOverflow());
+                });
+                case "fluid_pump" -> data.fluidPumpSetup().ifPresent(s -> {
+                    configureBtn(editBtn0, leftPos + 18, topPos + 123, tr("val.automation", onOff(s.automation())), s.automation());
+                    configureBtn(editBtn1, leftPos + 116, topPos + 123, securityLabel(s.securityMode()), s.securityMode() != null && s.securityMode() != SecurityMode.PUBLIC);
+                    configureBtn(editBtn2, leftPos + 18, topPos + 143, Component.translatable("screen.rematter.redstone." + s.redstoneMode().getSerializedName()), s.redstoneMode() != RedstoneMode.IGNORED);
+                    configureBtn(editBtn3, leftPos + 116, topPos + 143, tr(s.replaceDrainedWithCobble() ? "val.fill_cobble" : "val.fill_air"), s.replaceDrainedWithCobble());
+                    configureBtn(editBtn4, leftPos + 18, topPos + 82, tr(s.paused() ? "val.paused" : "val.running_active"), s.paused());
+                    editBtn4.setWidth(56);
+                    if (s.paused()) editBtn4.setAccent(UiPalette.AMBER);
+                });
+                case "charging_pad" -> data.chargingPadSetup().ifPresent(s -> {
+                    configureBtn(editBtn0, leftPos + 18, topPos + 123, tr("val.automation", onOff(s.automation())), s.automation());
+                    configureBtn(editBtn1, leftPos + 116, topPos + 123, securityLabel(s.securityMode()), s.securityMode() != null && s.securityMode() != SecurityMode.PUBLIC);
+                    configureBtn(editBtn2, leftPos + 18, topPos + 143, Component.translatable("screen.rematter.redstone." + s.redstoneMode().getSerializedName()), s.redstoneMode() != RedstoneMode.IGNORED);
+                    editBtn2.setWidth(192);
+                });
+                case "matter_void" -> data.matterVoidSetup().ifPresent(s -> {
+                    configureBtn(editBtn0, leftPos + 18, topPos + 123, tr("val.automation", onOff(s.automation())), s.automation());
+                    configureBtn(editBtn1, leftPos + 116, topPos + 123, securityLabel(s.securityMode()), s.securityMode() != null && s.securityMode() != SecurityMode.PUBLIC);
+                    configureBtn(editBtn2, leftPos + 18, topPos + 143, Component.translatable("screen.rematter.redstone." + s.redstoneMode().getSerializedName()), s.redstoneMode() != RedstoneMode.IGNORED);
+                    configureBtn(editBtn3, leftPos + 116, topPos + 143, tr(s.filterWhitelist() ? "val.whitelist" : "val.blacklist"), s.filterWhitelist());
+                    configureBtn(editBtn4, leftPos + 18, topPos + 82, tr(s.paused() ? "val.paused" : "val.running_active"), s.paused());
+                    editBtn4.setWidth(56);
+                    if (s.paused()) editBtn4.setAccent(UiPalette.AMBER);
+                });
                 case "matter_monitor" -> data.matterMonitorSetup().ifPresent(s -> {
                     configureBtn(editBtn0, leftPos + 18, topPos + 84, Component.translatable("screen.rematter.matter_monitor.mode." + s.displayMode().id()), true);
                     configureBtn(editBtn1, leftPos + 116, topPos + 84, securityLabel(s.securityMode()), s.securityMode() != null && s.securityMode() != SecurityMode.PUBLIC);
@@ -197,6 +248,7 @@ public final class ConfigurationCardScreen extends AbstractContainerScreen<Confi
         btn.setX(x);
         btn.setY(y);
         btn.setWidth(94);
+        btn.setAccent(ACCENT);
         btn.setMessage(label);
         btn.setTooltip(Tooltip.create(tr("edit_hint")));
         btn.setSelected(selected);
@@ -254,6 +306,9 @@ public final class ConfigurationCardScreen extends AbstractContainerScreen<Confi
                     g.text(font, part, 18, 145 + row++ * 10, UiPalette.MUTED, false);
                 }
             }
+        } else if ("matter_void".equals(data.kind())) {
+            data.matterVoidSetup().ifPresent(s -> ScreenChrome.text(
+                    g, font, tr("summary.filters_short", s.filterIds().size()).getString(), 18, 68, 58, UiPalette.MUTED));
         }
     }
 
@@ -264,6 +319,11 @@ public final class ConfigurationCardScreen extends AbstractContainerScreen<Confi
             case "pressurized_tank" -> data.pressurizedTankSetup().map(s -> (Component) Component.translatable("block.rematter." + s.sourceTier().id())).orElse(tr("kind.invalid"));
             case "energy_cube" -> data.energyCubeSetup().map(s -> (Component) Component.translatable("block.rematter." + s.sourceTier().id())).orElse(tr("kind.invalid"));
             case "pipe_valve" -> Component.translatable("block.rematter.pipe_valve");
+            case "pipe_connector" -> tr("kind.pipe_connector");
+            case "storage_bin" -> data.storageBinSetup().map(s -> (Component) Component.translatable("block.rematter." + s.sourceTier().id())).orElse(tr("kind.invalid"));
+            case "fluid_pump" -> Component.translatable("block.rematter.fluid_pump");
+            case "charging_pad" -> Component.translatable("block.rematter.charging_pad");
+            case "matter_void" -> Component.translatable("block.rematter.matter_void");
             case "matter_monitor" -> Component.translatable("block.rematter.matter_monitor");
             case "monitor_target" -> tr("kind.monitor_target");
             case "level_emitter" -> Component.translatable("block.rematter.matter_level_emitter");
@@ -276,6 +336,10 @@ public final class ConfigurationCardScreen extends AbstractContainerScreen<Confi
     private static String summaryLine(ConfigurationCardData data) {
         return switch (data.kind()) {
             case "pipe_valve" -> data.pipeValveSetup().map(s -> tr("summary.valve_filters", s.filterIds().size()).getString()).orElse("");
+            case "pipe_connector" -> data.pipeConnectorSetup().map(s -> tr("summary.pipe_connector",
+                    Component.translatable("screen.rematter.pipe_connector.medium." + s.medium().id()),
+                    s.filterIds().size()).getString()).orElse("");
+            case "matter_void" -> data.matterVoidSetup().map(s -> tr("summary.valve_filters", s.filterIds().size()).getString()).orElse("");
             case "matter_monitor" -> data.matterMonitorSetup().map(s -> {
                 String base = s.target() == null
                         ? Component.translatable("screen.rematter.matter_monitor.mode." + s.displayMode().id()).getString()
@@ -320,8 +384,7 @@ public final class ConfigurationCardScreen extends AbstractContainerScreen<Confi
             }
             if ("machine".equals(data.kind())) {
                 var setup = data.machineSetup().orElse(null);
-                if (setup == null) return new SideDiagram.Look(SideDiagram.Face.PLAIN, UiPalette.BORDER, null, true, side.label());
-                if (!MachinePortMode.configurable(setup.sourceKind(), side)) {
+                if (setup == null || !MachinePortMode.configurable(setup.sourceKind(), side)) {
                     return new SideDiagram.Look(SideDiagram.Face.PLAIN, UiPalette.BORDER, null, true, side.label());
                 }
                 MachinePortMode mode = PortSides.unpack(setup.packedPorts(), side);
@@ -358,6 +421,50 @@ public final class ConfigurationCardScreen extends AbstractContainerScreen<Confi
                         ring, null, false,
                         side.label().copy().append(": ").append(mode.label()));
             }
+            if ("storage_bin".equals(data.kind())) {
+                var setup = data.storageBinSetup().orElse(null);
+                if (setup == null || side == Side.FRONT) {
+                    return new SideDiagram.Look(SideDiagram.Face.PLAIN, UiPalette.BORDER, null, true, side.label());
+                }
+                StorageBinSideMode mode = StorageBinSideMode.unpack(setup.packedSideModes(), side);
+                return new SideDiagram.Look(
+                        mode == StorageBinSideMode.DISABLED ? SideDiagram.Face.PLAIN : SideDiagram.Face.PLATE,
+                        mode.color(), null, false,
+                        side.label().copy().append(": ").append(mode.label()));
+            }
+            if ("fluid_pump".equals(data.kind())) {
+                var setup = data.fluidPumpSetup().orElse(null);
+                if (setup == null || side == Side.FRONT || side == Side.TOP || side == Side.BOTTOM) {
+                    return new SideDiagram.Look(SideDiagram.Face.PLAIN, UiPalette.BORDER, null, true, side.label());
+                }
+                MachinePortMode mode = PortSides.unpack(setup.packedPortModes(), side);
+                return new SideDiagram.Look(
+                        mode == MachinePortMode.DISABLED ? SideDiagram.Face.PLAIN : SideDiagram.Face.PLATE,
+                        mode.ring(), null, false,
+                        side.label().copy().append(": ").append(mode.label()));
+            }
+            if ("charging_pad".equals(data.kind())) {
+                var setup = data.chargingPadSetup().orElse(null);
+                if (setup == null || side != Side.BOTTOM) {
+                    return new SideDiagram.Look(SideDiagram.Face.PLAIN, UiPalette.BORDER, null, true, side.label());
+                }
+                MachinePortMode mode = PortSides.unpack(setup.packedPortModes(), side);
+                return new SideDiagram.Look(
+                        mode == MachinePortMode.DISABLED ? SideDiagram.Face.PLAIN : SideDiagram.Face.PLATE,
+                        mode.ring(), null, false,
+                        side.label().copy().append(": ").append(mode.label()));
+            }
+            if ("matter_void".equals(data.kind())) {
+                var setup = data.matterVoidSetup().orElse(null);
+                if (setup == null || side == Side.FRONT) {
+                    return new SideDiagram.Look(SideDiagram.Face.PLAIN, UiPalette.BORDER, null, true, side.label());
+                }
+                MachinePortMode mode = PortSides.unpack(setup.packedPortModes(), side);
+                return new SideDiagram.Look(
+                        mode == MachinePortMode.DISABLED ? SideDiagram.Face.PLAIN : SideDiagram.Face.PLATE,
+                        mode.ring(), null, false,
+                        side.label().copy().append(": ").append(mode.label()));
+            }
             return new SideDiagram.Look(SideDiagram.Face.PLAIN, UiPalette.BORDER, null, true, side.label());
         }
 
@@ -367,6 +474,10 @@ public final class ConfigurationCardScreen extends AbstractContainerScreen<Confi
 
         @Override public boolean editable() {
             return menu.cardData() != null;
+        }
+
+        @Override public boolean supportsNeighbors() {
+            return false;
         }
     }
 }

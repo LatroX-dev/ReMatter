@@ -34,6 +34,7 @@ class SoundSetTests(unittest.TestCase):
         self.assertIn("workshop-v14", self.sets)
         self.assertIn("workshop-v15", self.sets)
         self.assertIn("workshop-v16", self.sets)
+        self.assertIn("workshop-v17", self.sets)
         for set_id, data in self.sets.items():
             on_disk = {p.relative_to(gsa.SETS / set_id / "clips").with_suffix("").as_posix()
                        for p in (gsa.SETS / set_id / "clips").rglob("*.ogg")}
@@ -96,8 +97,8 @@ class SoundSetTests(unittest.TestCase):
         self.assertEqual(chosen["wrench_rotate"][1], self.sets["studio-v10"]["events"]["wrench_configure"])
         self.assertEqual(chosen["canister_empty"][1], self.sets["studio-v10"]["events"]["cell_insert"])
         # and the two that had none at all keep the newest one, so nothing is silent or vanilla
-        self.assertEqual(chosen["structure_formed"][0], "workshop-v16")
-        self.assertEqual(chosen["synthesizer_complete"][0], "workshop-v16")
+        self.assertEqual(chosen["structure_formed"][0], "workshop-v17")
+        self.assertEqual(chosen["synthesizer_complete"][0], "workshop-v17")
 
     def test_one_machine_or_one_interaction_can_come_from_another_set(self):
         chosen, machines = gsa.resolve("workshop-v11", {"generator": "studio-v10"}, {"wrench_configure": "studio-v10"}, self.sets)
@@ -123,7 +124,7 @@ class SoundSetTests(unittest.TestCase):
             self.assertEqual(digest, info["sha256"], name)
 
     def test_loops_of_the_new_set_are_seamless_audible_and_free_of_whistles(self):
-        for set_id in ("workshop-v11", "workshop-v12", "workshop-v13", "workshop-v14", "workshop-v15", "workshop-v16"):
+        for set_id in ("workshop-v11", "workshop-v12", "workshop-v13", "workshop-v14", "workshop-v15", "workshop-v16", "workshop-v17"):
             for clip, info in self.sets[set_id]["clips"].items():
                 self.assertEqual(gsa.check_limits(set_id, clip, info), [], f"{set_id}/{clip}")
 
@@ -152,6 +153,23 @@ class SoundSetTests(unittest.TestCase):
         broken["workshop-v16"]["machine_audio"].pop("wind_turbine", None)
         with self.assertRaises(ValueError):
             gsa.resolve("workshop-v16", {}, {}, broken)
+
+    def test_fluid_pump_resolves_to_fluid_pump_role_in_v17_and_v16_stays_archived(self):
+        chosen, machines = gsa.resolve("workshop-v17", {}, {}, self.sets)
+        profile = machines["fluid_pump"]
+        self.assertEqual(profile["role"], "fluid_pump")
+        self.assertEqual(profile["loop"]["event"], "rematter:fluid_pump_work")
+        self.assertEqual([c["event"] for c in profile["cues"]], ["rematter:fluid_pump_cycle"])
+        self.assertEqual(profile["cues"][0]["period"], 16)
+        self.assertEqual(profile["accent"]["event"], "rematter:fluid_pump_accent")
+        for ev in ("fluid_pump_work", "fluid_pump_cycle", "fluid_pump_accent"):
+            self.assertIn(ev, chosen)
+            for s in self.sets["workshop-v17"]["events"][ev]["sounds"]:
+                self.assertEqual(s["attenuation_distance"], 12)
+        broken = json.loads(json.dumps(self.sets))
+        broken["workshop-v17"]["machine_audio"].pop("fluid_pump", None)
+        with self.assertRaises(ValueError):
+            gsa.resolve("workshop-v17", {}, {}, broken)
 
 
 if __name__ == "__main__":

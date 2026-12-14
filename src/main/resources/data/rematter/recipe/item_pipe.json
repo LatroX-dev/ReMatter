@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GBG",
+    "IKI",
+    "GBG"
+  ],
+  "key": {
+    "G": "minecraft:glass",
+    "B": "rematter:structural_bars",
+    "I": "minecraft:iron_ingot",
+    "K": "rematter:control_circuit"
+  },
+  "result": {
+    "id": "rematter:item_pipe",
+    "count": 8
+  }
+}

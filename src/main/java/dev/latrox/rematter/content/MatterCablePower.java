@@ -265,7 +265,9 @@ public final class MatterCablePower {
                 || block instanceof MachinePortBlock
                 || block instanceof EnergyCubeBlock
                 || block instanceof WirelessAccessPointBlock
-                || block instanceof SpatialAnchorBlock;
+                || block instanceof SpatialAnchorBlock
+                || block instanceof FluidPumpBlock
+                || block instanceof ChargingPadBlock;
     }
 
     private static boolean isReMatterConduitOrAuxiliary(net.minecraft.world.level.block.Block block) {
@@ -331,6 +333,12 @@ public final class MatterCablePower {
         if (state.getBlock() instanceof SpatialAnchorBlock) {
             return SpatialAnchorBlock.connectsSide(state, side);
         }
+        if (state.getBlock() instanceof FluidPumpBlock) {
+            return side != Direction.DOWN;
+        }
+        if (state.getBlock() instanceof ChargingPadBlock) {
+            return side != Direction.UP;
+        }
         return !state.isAir();
     }
 
@@ -345,6 +353,8 @@ public final class MatterCablePower {
         if (entity instanceof EnergyCubeBlockEntity cube) return cube.owner();
         if (entity instanceof WirelessAccessPointBlockEntity ap) return ap.owner();
         if (entity instanceof SpatialAnchorBlockEntity anchor) return anchor.owner();
+        if (entity instanceof FluidPumpBlockEntity pump) return pump.owner();
+        if (entity instanceof ChargingPadBlockEntity pad) return pad.owner();
         if (entity instanceof MachinePortBlockEntity port) {
             var controller = port.controller(null);
             return controller == null ? null : controller.networkOwner();
@@ -358,6 +368,8 @@ public final class MatterCablePower {
         if (entity instanceof EnergyCubeBlockEntity cube) return cube.securityMode();
         if (entity instanceof WirelessAccessPointBlockEntity ap) return ap.securityMode();
         if (entity instanceof SpatialAnchorBlockEntity anchor) return anchor.securityMode();
+        if (entity instanceof FluidPumpBlockEntity pump) return pump.securityMode();
+        if (entity instanceof ChargingPadBlockEntity pad) return pad.securityMode();
         if (entity instanceof MachinePortBlockEntity port) {
             var controller = port.controller(null);
             return controller == null ? SecurityMode.PRIVATE : controller.securityMode();
@@ -550,7 +562,7 @@ public final class MatterCablePower {
                                     .remaining(level.getGameTime(), component.rates.get(node)));
                         }
                         if (offered == 0) continue;
-                        var handler = face.capability.cache.getCapability();
+                        var handler = face.capability.resolveForCable(endpoint.level, entry.owner(), entry.mode());
                         if (handler == null || handler instanceof Connection || handler == sourceHandler) continue;
                         int available = offered;
                         int moved;
@@ -667,12 +679,44 @@ public final class MatterCablePower {
         private final BlockCapabilityCache<EnergyHandler, @Nullable Direction> cache;
         private final ServerLevel cableLevel;
         private final BlockPos cablePos;
+        private final BlockPos endpointPos;
+        private final Direction endpointSide;
         private @Nullable Endpoints user;
 
         private FaceCapability(ServerLevel level, BlockPos position, Direction side, BlockPos cablePos) {
             this.cableLevel = level;
             this.cablePos = cablePos;
+            this.endpointPos = position;
+            this.endpointSide = side;
             cache = BlockCapabilityCache.create(Capabilities.Energy.BLOCK, level, position, side, () -> true, this::invalidate);
+        }
+
+        private boolean hasCandidatePowerTarget(ServerLevel level) {
+            if (cache.getCapability() != null) return true;
+            var chunk = loaded(level, endpointPos);
+            if (chunk == null) return false;
+            var be = chunk.getBlockEntity(endpointPos);
+            if (be instanceof FluidPumpBlockEntity pump) {
+                return pump.networkLive() && pump.allowsPower(endpointSide);
+            }
+            if (be instanceof ChargingPadBlockEntity pad) {
+                return pad.networkLive() && pad.allowsPower(endpointSide);
+            }
+            return false;
+        }
+
+        private @Nullable EnergyHandler resolveForCable(ServerLevel level, @Nullable UUID cableOwner, SecurityMode cableMode) {
+            var chunk = loaded(level, endpointPos);
+            if (chunk != null) {
+                var be = chunk.getBlockEntity(endpointPos);
+                if (be instanceof FluidPumpBlockEntity pump) {
+                    return pump.energyHandlerForCable(endpointSide, cableOwner, cableMode);
+                }
+                if (be instanceof ChargingPadBlockEntity pad) {
+                    return pad.energyHandlerForCable(endpointSide, cableOwner, cableMode);
+                }
+            }
+            return cache.getCapability();
         }
 
         private void invalidate() {
@@ -713,7 +757,7 @@ public final class MatterCablePower {
             if (active != null) return active;
             var found = new ArrayList<Endpoint>();
             for (var candidate : candidates) {
-                var faces = candidate.faces.stream().filter(face -> face.capability.cache.getCapability() != null).toList();
+                var faces = candidate.faces.stream().filter(face -> face.capability.hasCandidatePowerTarget(candidate.level)).toList();
                 if (!faces.isEmpty()) found.add(new Endpoint(candidate.level, candidate.key, faces, candidate.external));
             }
             active = List.copyOf(found);
@@ -1096,6 +1140,16 @@ public final class MatterCablePower {
                                 if (block instanceof SpatialAnchorBlock
                                         && nextLevel.getBlockEntity(next.pos()) instanceof SpatialAnchorBlockEntity anchor
                                         && !anchor.allowsPower(direction.getOpposite())) {
+                                    continue;
+                                }
+                                if (block instanceof FluidPumpBlock
+                                        && nextLevel.getBlockEntity(next.pos()) instanceof FluidPumpBlockEntity pump
+                                        && !pump.allowsPower(direction.getOpposite())) {
+                                    continue;
+                                }
+                                if (block instanceof ChargingPadBlock
+                                        && nextLevel.getBlockEntity(next.pos()) instanceof ChargingPadBlockEntity pad
+                                        && !pad.allowsPower(direction.getOpposite())) {
                                     continue;
                                 }
                                 endLevels.putIfAbsent(next, nextLevel);

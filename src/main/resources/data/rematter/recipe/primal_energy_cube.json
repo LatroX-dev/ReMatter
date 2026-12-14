@@ -3,16 +3,17 @@
   "category": "misc",
   "pattern": [
     "KCK",
-    "PBP",
-    "RVR"
+    "QBQ",
+    "VPR"
   ],
   "key": {
     "K": "rematter:energy_core",
     "C": "rematter:primal_matter_cable",
-    "P": "rematter:primal_matrix_core",
+    "Q": "rematter:resonant_circuit",
     "B": "rematter:resonant_energy_cube",
-    "R": "rematter:particle_resonator",
-    "V": "rematter:violet_matrix_crystal"
+    "V": "rematter:violet_matrix_crystal",
+    "P": "rematter:primal_matrix_core",
+    "R": "rematter:particle_resonator"
   },
   "result": {
     "id": "rematter:primal_energy_cube",

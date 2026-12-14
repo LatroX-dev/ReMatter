@@ -28,7 +28,7 @@ Primal Matter is a rare one-way resource, never a replacement silently pulled in
 | Nether Primal Ore | New Nether terrain, Netherrack at y 16 to 96 |
 | End Primal Ore | New outer End islands; the central island is excluded |
 
-Mine with iron tools or better. One ore drops **one Shard**; Fortune adds none. Silk Touch keeps one ore block. Either source loads exactly **1,000 u**, with no ore-processing bonus. Existing chunks are not refilled. Search time and actual find rates depend on terrain; different dimensions are not promised identical yields.
+Mine with iron tools or better. One ore drops **one Shard** at base and benefits from **Fortune** (just like vanilla ores). **Silk Touch** keeps the ore block intact so you can crush it in a powered **Material Preparator** for **2 Primal Shards** or in a Precision 4 **Preparation Reactor** for **3 Primal Shards**. Each Primal Shard or Silk-Touch ore block loads **1,000 u** when loaded directly into a Primal Cell. Existing chunks are not refilled. Search time and actual find rates depend on terrain; different dimensions are not promised identical yields.
 
 A Primal Cell has a moving Primal rail on its cartridge and mounted faceplate, beside its status lamp. The 16k and 64k recipes also show a separate static Violet crystal window; the 256k and 1M recipes use Primal Crystals instead.
 
@@ -39,7 +39,7 @@ A Primal Cell has a moving Primal rail on its cartridge and mounted faceplate, b
 <RecipeFor id="rematter:primal_cell_256k" />
 <RecipeFor id="rematter:primal_cell_1m" />
 
-The cells hold 16,000, 64,000, 256,000 or 1,000,000 u. In the inventory, **right-click a Primal Cell with Shards, Silk-Touch ore or another Primal Cell**, or dock two Primal Cells in a **Cell Transfer Station**. Whole source items load only when they fit; cell transfer preserves the exact quantity and retains the empty source cell. New cell recipes use fresh housings and never consume a filled cell.
+The cells hold 16,000, 64,000, 256,000, 1,000,000, or 4,000,000 u. In the inventory, **right-click a Primal Cell with Shards, Silk-Touch ore or another Primal Cell**, or dock two Primal Cells in a **Cell Transfer Station**. Whole source items load only when they fit; cell transfer preserves the exact quantity and retains the empty source cell. Higher Primal Cell tiers upgrade from the previous tier in a crafting table, requiring empty, settled Primal Cells (transfer any stored Primal Matter into another cell first via right-click or a Cell Transfer Station so nothing can be lost).
 
 Analyzer and Converter pay only from their own payment slot. Nearby Drive reserves are not automatically spent. Ordinary Decomposer profiles, AE2/RS crafting and chemical recipes cannot refill Primal from other matter.
 
@@ -61,4 +61,4 @@ Choose multiples of 250 u. Read exact output and price in the window; splitting 
 
 ## Making Primal Crystals
 
-A Preparation Reactor with **Precision 4** stabilizes 4 Shards and 1 Matrix Crystal into 1 Primal Crystal. Read actual FE and duration in its preview. Primal Crystals support the [Discovery Lens](discovery.md), 256k reserve and [Entangled Link](links.md). They are not fuel or reclaimable Primal. Ordinary progression does not require them.
+A Preparation Reactor with **Precision 4** stabilizes **1 Primal Shard** and **1 Matrix Crystal** into **1 Primal Crystal**. Read actual FE and duration in its preview. Primal Crystals support the [Discovery Lens](discovery.md), Primal upgrades, Primal Cables/Pipes, and [Entangled Links](links.md). They are not fuel or reclaimable Primal. Ordinary progression does not require them.

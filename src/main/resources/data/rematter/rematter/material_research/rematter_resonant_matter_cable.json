@@ -22,10 +22,6 @@
       "phase": "solid"
     },
     {
-      "substance": "rematter:crystalline_silica",
-      "phase": "solid"
-    },
-    {
       "substance": "rematter:diamond",
       "phase": "solid"
     },
@@ -39,10 +35,6 @@
     },
     {
       "substance": "rematter:iron",
-      "phase": "solid"
-    },
-    {
-      "substance": "rematter:netherium",
       "phase": "solid"
     },
     {

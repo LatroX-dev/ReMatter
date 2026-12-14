@@ -689,17 +689,39 @@ def drive_bay():
     return sprite
 
 
-def drive_cell(bar, crystal=None):
+def drive_cell(bar, crystal=None, tier_cable=None, armored=False):
     """Faceplate of a mounted cell in texels 0..11 x 0..5; bar is the tier bar length, None for an unreadable cell."""
-    body, lip = (STEEL_DEEP, STEEL_SHADE) if bar is None else (STEEL, TRIM)
+    if bar is None:
+        body, lip, track = STEEL_DEEP, STEEL_SHADE, STEEL_DEEP
+    elif armored:
+        body, lip, track = SHADE, COPPER_LIGHT, SEAM
+    elif tier_cable == 'resonant_matter_cable':
+        body, lip, track = PORT_METAL, PORT_LIGHT, SEAM
+    elif tier_cable == 'reinforced_matter_cable':
+        body, lip, track = STEEL, COPPER_LIGHT, STEEL_DEEP
+    else:
+        body, lip, track = STEEL, TRIM, STEEL_DEEP
     sprite = Sprite(16, fill=body)
     sprite.ring(0, 0, 12, 6, WELL)
     sprite.row(1, 4, 11, lip)
     sprite.rect(0, 1, 4, 5, SEAM)
-    sprite.row(2, 5, 11, RGB[crystal] if crystal else SEAM)
+    stripe = CABLE_TIERS[tier_cable]['stripe'] if tier_cable else None
+    if crystal:
+        slot_colour = RGB[crystal]
+    elif stripe is not None:
+        slot_colour = stripe
+    else:
+        slot_colour = SEAM
+    sprite.row(2, 5, 11, slot_colour)
+    if armored:
+        sprite.px(4, 2, COPPER)
+        sprite.px(4, 4, COPPER)
+    elif stripe is not None:
+        sprite.px(4, 2, scale(stripe, .55))
     if bar is not None:
-        sprite.row(4, 5, 11, STEEL_DEEP)
-        sprite.row(4, 5, 5 + bar, IVORY)
+        sprite.row(4, 5, 11, track)
+        bar_colour = IVORY if (armored or stripe is None) else stripe
+        sprite.row(4, 5, 5 + bar, bar_colour)
     return sprite
 
 
@@ -1811,10 +1833,10 @@ def sprites():
         'energy_reactor_port_unformed': energy_reactor_port(PORT_UNFORMED),
         'drive_front': drive_front(),
         'drive_bay': drive_bay(),
-        'drive_cell_4m': drive_cell(2),
-        'drive_cell_16m': drive_cell(4),
-        'drive_cell_64m': drive_cell(6),
-        'drive_cell_256m': drive_cell(6, crystal='mint'),
+        'drive_cell_4m': drive_cell(2, tier_cable='matter_cable'),
+        'drive_cell_16m': drive_cell(4, tier_cable='reinforced_matter_cable'),
+        'drive_cell_64m': drive_cell(6, tier_cable='resonant_matter_cable'),
+        'drive_cell_256m': drive_cell(6, crystal='mint', armored=True),
         'drive_cell_unknown': drive_cell(None),
         'drive_void_matter_cell': void_drive_cell(),
         'drive_primal_cell_16k': primal_drive_cell(2),

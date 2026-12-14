@@ -22,6 +22,7 @@ Place JSON files in the following directories of a Minecraft data pack:
 | `data/<namespace>/rematter/environment_source/` | Explicit renewable atmospheric (gas) and Deep-Core extraction (`probe_below`) sources |
 | `data/<namespace>/rematter/synthesis/` | Explicit permission to synthesize a particular output |
 | `data/<namespace>/rematter/material_research/` | Exact, curated research-family membership and Discovery eligibility |
+| `data/<namespace>/rematter/passive_components/` | Harmless, container-free passive item metadata DataComponent allowlists (1:1 base yield) |
 | `data/<namespace>/rematter/crystal_fuel/` | Prices or disables the nine permitted loose Matrix Crystal fuels |
 
 Ordinary chemistry documents require `"schema_version": 1`; any other version rejects their reload. Research families instead use `"schema": 1`. Crystal-fuel entries use `"schema_version": 1` in a separate fuel reload catalogue. Standard crafting and `rematter:preparation` recipes belong under `data/<namespace>/recipe/` and use their recipe codecs rather than either chemistry schema. Substance and process IDs come from the namespace and filename, including any nested path. Files with the same path use data-pack priority among the entries whose dependencies are available. Two profile or synthesis files at different paths that target the same item are rejected, even when one of them is disabled. Every shipped item profile has a synthesis entry, disabled for recovery-only items, at `data/rematter/rematter/synthesis/vanilla/<item path>.json` for Minecraft items or `data/rematter/rematter/synthesis/compat/<namespace>/<item path>.json` for other mods. To change such a permission, override that exact path with higher pack priority instead of adding a file in your own namespace.
@@ -48,7 +49,7 @@ For example, `data/example/rematter/material_profile/copper_dust.json` could add
 }
 ```
 
-`example:copper_dust` is a placeholder for a registered item ID. `required_mod` skips the file if that mod is absent. For foreign targets in that mod's namespace, ReMatter also checks whether the item or fluid is registered. Use `required_item` or `required_fluid` to check a specific dependency in any namespace. Unguarded unknown targets are data errors. Energy is measured in FE. All quantities, energy costs, and durations must be positive integers. One batch may declare at most 16,000,000 base FE; machines debit FE tick by tick while running and preserve stationary paid progress across chunk reloads. Modified or data-bearing stacks are not implicitly safe to recycle.
+`example:copper_dust` is a placeholder for a registered item ID. `required_mod` skips the file if that mod is absent. For foreign targets in that mod's namespace, ReMatter also checks whether the item or fluid is registered. Use `required_item` or `required_fluid` to check a specific dependency in any namespace. Unguarded unknown targets are data errors. Energy is measured in FE. All quantities, energy costs, and durations must be positive integers. One batch may declare at most 16,000,000 base FE; machines debit FE tick by tick while running and preserve stationary paid progress across chunk reloads. Modified or data-bearing stacks are not implicitly safe to recycle. Items carrying only explicitly allowlisted, container-free passive metadata components (such as crop or food quality tags and caught-fish weights) are accepted at exact 1:1 base matter yield without any quality multiplier.
 
 The optional `item_count` defaults to 1. It specifies the number of items consumed or produced by one complete operation; all listed matter and energy values belong to that batch. The count must be between 1 and 64 and fit the item's actual stack limit. For example, a profile for nine copper nuggets uses `"item_count": 9` and 1000 copper units. Eight nuggets cannot start that operation, and synthesis requires room for all nine outputs. Never round a ninth of an ingot to 111 or 112 units. Changing a profile never rescales quantities that are already stored.
 
@@ -81,6 +82,22 @@ The catalogue also distinguishes `fluid` and `gas` export permissions. These req
   "category": "gas"
 }
 ```
+
+## Passive item metadata components
+
+Modpacks can allowlist harmless, stateless, container-free item DataComponents under `data/<namespace>/rematter/passive_components/<name>.json` (or via `[components]` in `config/rematter-common.toml`):
+
+```json
+{
+  "schema_version": 1,
+  "required_mod": "example",
+  "components": [
+    "example:harvest_quality"
+  ]
+}
+```
+
+Every listed component must be a non-vanilla, non-ReMatter `namespace:path` identifier of at most 128 characters, and at most 512 active component IDs may be allowlisted at once. `minecraft:*`, `rematter:*`, and known stateful/container components are hard-blocked; removed default components, enchantments (including stored enchantments), durability damage, unregistered component types, and unlisted components remain strictly rejected. ReMatter validates allowlist IDs rather than inspecting third-party component payloads, so pack authors adding custom IDs are responsible for verifying that those components are genuinely stateless and carry no inventories, fluids, energy, or other embedded value. Use `"disabled": true` at a shipped file's exact path or `components.blockedPassiveComponents` in `config/rematter-common.toml` to disable entries, and `components.additionalPassiveComponents` to append entries without writing a data pack. Changes take effect on server startup and `/reload` and synchronize automatically to connected clients.
 
 ## Fluid profiles
 
@@ -228,7 +245,7 @@ Discovery charges saved steps of 4,000 u Primal and 600,000 base FE over at leas
 
 ## Industrial preparation and reclaim
 
-Preparation recipes use `"type": "rematter:preparation"`. `ticks` is the final work duration: it is not multiplied again at load time. The shipped production balance is four times the earlier durations; one hand crank supplies 80 work units, preserving the original manual click counts. Plain and coloured Matrix Crystals use this recipe type exclusively, so players can make Amber and Ember by hand before they build their first powered machines. Besides the counted `primary`, optional `secondary` and `tertiary` ingredients, they declare `energy`, `ticks`, `minimum_tier` (0 hand, 1 powered, 2 industrial), `min_precision` (0–98), and distinct `steps` from `grind`, `mix`, `separate`. Separation, positive Precision and multiple outputs require tier 2. Hardware supplies capacity for every declared step; it supplies no global speed or FE discount. Industrial preparation runs at a fixed 4× base work rate with twice the declared recipe energy, before upgrades.
+Preparation recipes use `"type": "rematter:preparation"`. `ticks` is the final work duration: it is not multiplied again at load time. The shipped production balance is four times the earlier durations; one hand crank supplies 40 work units. Plain and coloured Matrix Crystals use this recipe type exclusively, so players can make Amber and Ember by hand before they build their first powered machines. Besides the counted `primary`, optional `secondary` and `tertiary` ingredients, they declare `energy`, `ticks`, `minimum_tier` (0 hand, 1 powered, 2 industrial), `min_precision` (0–98), and distinct `steps` from `grind`, `mix`, `separate`. Separation, positive Precision and multiple outputs require tier 2. Hardware supplies capacity for every declared step; it supplies no global speed or FE discount. Industrial preparation runs at a fixed 4× base work rate with twice the declared recipe energy, before upgrades.
 
 Use exactly one `result` or a `results` array of one to three plain outputs. Multi-output reclaim uses only the primary ingredient; the complete input and all outputs must fit before commitment. `"network_recipe": false` excludes a manual reclaim or research-component recipe from AE2/RS crafting patterns. The shipped reclaim recipes are explicit, limited return routes rather than universal machine disassembly. Crafting upgrades from a portable Hand Preparator use the native `rematter:empty_machine` custom ingredient, which rejects filled, component-modified, foreign or unreadable machine data.
 

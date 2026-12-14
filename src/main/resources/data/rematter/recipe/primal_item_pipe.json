@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "PCP",
+    "PPP"
+  ],
+  "key": {
+    "P": "rematter:resonant_item_pipe",
+    "C": "rematter:primal_crystal"
+  },
+  "result": {
+    "id": "rematter:primal_item_pipe",
+    "count": 8
+  }
+}

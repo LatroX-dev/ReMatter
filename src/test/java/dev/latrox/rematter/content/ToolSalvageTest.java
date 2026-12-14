@@ -234,7 +234,7 @@ class ToolSalvageTest {
                 }
             }
         }
-        assertEquals(167, profiledCount, "All 15 original + 152 non-Primal ReMatter items");
+        assertEquals(178, profiledCount, "All 15 original + 163 non-Primal ReMatter items");
     }
 
     @Test

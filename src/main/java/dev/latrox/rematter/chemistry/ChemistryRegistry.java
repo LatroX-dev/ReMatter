@@ -5,7 +5,9 @@ import java.util.Collections;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 
 /** Immutable, fully validated definitions. A reload can replace this registry atomically. */
 public final class ChemistryRegistry {
@@ -19,6 +21,7 @@ public final class ChemistryRegistry {
     private final Map<String, FluidProfile> fluidProfiles;
     private final Map<SubstanceId, ProcessRecipe> processes;
     private final Map<SubstanceId, EnvironmentSource> environmentSources;
+    private final Set<String> passiveComponents;
     private final SynthesisPolicy synthesisPolicy;
 
     private ChemistryRegistry(Builder builder) {
@@ -28,6 +31,7 @@ public final class ChemistryRegistry {
         var liveProcesses = new TreeMap<>(builder.processes);
         processes = Collections.unmodifiableMap(liveProcesses);
         environmentSources = Collections.unmodifiableMap(new TreeMap<>(builder.environmentSources));
+        passiveComponents = Collections.unmodifiableSet(new TreeSet<>(builder.passiveComponents));
         synthesisPolicy = new SynthesisPolicy(builder.allowedSynthesis, builder.synthesisRequirements, builder.canonicalAliases);
         validate();
         // Dependency-filtered profiles and permissions describe the items actually available to this reload.
@@ -93,6 +97,8 @@ public final class ChemistryRegistry {
 
     public Collection<EnvironmentSource> environmentSources() { return environmentSources.values(); }
     public Optional<EnvironmentSource> environmentSource(SubstanceId id) { return Optional.ofNullable(environmentSources.get(id)); }
+    public Set<String> passiveComponents() { return passiveComponents; }
+    public boolean allowsPassiveComponent(String id) { return id != null && passiveComponents.contains(id); }
 
     public boolean isKnown(SubstanceKey key) {
         SubstanceDefinition definition = substances.get(key.id());
@@ -175,6 +181,12 @@ public final class ChemistryRegistry {
             }
             elementAmounts(source.outputs());
         }
+        if (passiveComponents.size() > PassiveComponents.MAX_ENTRIES) {
+            throw new IllegalArgumentException("Too many passive metadata components");
+        }
+        for (String componentId : passiveComponents) {
+            PassiveComponents.validateAllowlistId(componentId);
+        }
     }
 
     private SubstanceDefinition requireSubstance(SubstanceKey key) {
@@ -195,6 +207,7 @@ public final class ChemistryRegistry {
         private final Map<String, SynthesisRequirement> synthesisRequirements = new TreeMap<>();
         private final Map<String, String> canonicalAliases = new TreeMap<>();
         private final Map<SubstanceId, EnvironmentSource> environmentSources = new TreeMap<>();
+        private final Set<String> passiveComponents = new TreeSet<>();
 
         public Builder addSubstance(SubstanceDefinition definition) {
             Objects.requireNonNull(definition, "definition");
@@ -259,6 +272,16 @@ public final class ChemistryRegistry {
         public Builder addEnvironmentSource(EnvironmentSource source) {
             if (environmentSources.putIfAbsent(source.id(), source) != null)
                 throw new IllegalArgumentException("Duplicate environment source: " + source.id());
+            return this;
+        }
+
+        public Builder addPassiveComponent(String componentId) {
+            passiveComponents.add(PassiveComponents.validateAllowlistId(componentId));
+            return this;
+        }
+
+        public Builder addPassiveComponents(Collection<String> componentIds) {
+            Objects.requireNonNull(componentIds, "componentIds").forEach(this::addPassiveComponent);
             return this;
         }
 

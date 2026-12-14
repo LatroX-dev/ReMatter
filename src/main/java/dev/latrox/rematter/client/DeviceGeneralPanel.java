@@ -51,6 +51,9 @@ final class DeviceGeneralPanel {
     private boolean visible;
     private boolean dirty;
     private boolean updating;
+    private boolean renameRequiresManager;
+    private java.util.function.@Nullable IntSupplier serverSyncVersion;
+    private int pendingRenameSync;
     private String lastSyncedName = "";
     private int accent;
 
@@ -200,14 +203,30 @@ final class DeviceGeneralPanel {
         return s == null ? "" : s;
     }
 
+    DeviceGeneralPanel restrictRenameToManager() {
+        this.renameRequiresManager = true;
+        refresh(visible, accent);
+        return this;
+    }
+
+    DeviceGeneralPanel withServerSyncVersion(java.util.function.IntSupplier syncVersion) {
+        this.serverSyncVersion = syncVersion;
+        return this;
+    }
+
+    private boolean canRenameNow() {
+        return canEdit.getAsBoolean() && (!renameRequiresManager || canManageSecurity.getAsBoolean());
+    }
+
     private void blurNameBox() {
         TextInputFocus.blur(Minecraft.getInstance().screen, nameBox);
     }
 
     private void commitName() {
-        if (!canEdit.getAsBoolean()) return;
+        if (!canRenameNow()) return;
         String clean = CustomNames.sanitize(nameBox.getValue());
         lastSyncedName = clean;
+        if (serverSyncVersion != null) pendingRenameSync = serverSyncVersion.getAsInt() + 1;
         dirty = false;
         updating = true;
         nameBox.setValue(clean);
@@ -218,8 +237,9 @@ final class DeviceGeneralPanel {
     }
 
     private void clearName() {
-        if (!canEdit.getAsBoolean()) return;
+        if (!canRenameNow()) return;
         lastSyncedName = "";
+        if (serverSyncVersion != null) pendingRenameSync = serverSyncVersion.getAsInt() + 1;
         dirty = false;
         updating = true;
         nameBox.setValue("");
@@ -233,30 +253,45 @@ final class DeviceGeneralPanel {
         this.visible = show;
         this.accent = nextAccent;
         boolean editable = show && canEdit.getAsBoolean();
+        boolean renameable = show && canRenameNow();
 
         String serverName = safe(currentCustomName.get());
-        if (!dirty && !nameBox.isFocused() && !serverName.equals(lastSyncedName)) {
-            lastSyncedName = serverName;
-            updating = true;
-            nameBox.setValue(serverName);
-            updating = false;
+        if (!renameable) {
+            dirty = false;
+            pendingRenameSync = 0;
+            if (nameBox.isFocused()) blurNameBox();
+            if (!serverName.equals(lastSyncedName) || !serverName.equals(nameBox.getValue())) {
+                lastSyncedName = serverName;
+                updating = true;
+                nameBox.setValue(serverName);
+                updating = false;
+            }
+        } else if (!dirty && !nameBox.isFocused()) {
+            boolean syncArrived = serverSyncVersion != null && serverSyncVersion.getAsInt() >= pendingRenameSync;
+            if ((syncArrived && !serverName.equals(nameBox.getValue()))
+                    || (!serverName.equals(lastSyncedName) && (serverSyncVersion == null || syncArrived))) {
+                lastSyncedName = serverName;
+                updating = true;
+                nameBox.setValue(serverName);
+                updating = false;
+            }
         }
         if (!show && nameBox.isFocused()) {
             blurNameBox();
         }
 
         nameBox.visible = show;
-        nameBox.active = editable;
+        nameBox.active = renameable;
 
         String typed = CustomNames.sanitize(nameBox.getValue());
         boolean changed = !typed.equals(serverName);
         saveBtn.visible = show;
-        saveBtn.active = editable && changed;
+        saveBtn.active = renameable && changed;
         saveBtn.setAccent(accent);
-        saveBtn.setSelected(changed);
+        saveBtn.setSelected(renameable && changed);
 
         clearBtn.visible = show;
-        clearBtn.active = editable && (!serverName.isEmpty() || !typed.isEmpty());
+        clearBtn.active = renameable && (!serverName.isEmpty() || !typed.isEmpty());
         clearBtn.setAccent(accent);
 
         SecurityMode sec = securityMode.get();
@@ -323,13 +358,17 @@ final class DeviceGeneralPanel {
     }
 
     boolean handlesClick(Screen host, MouseButtonEvent event) {
-        if (!visible) return false;
+        if (!visible || !canRenameNow()) return false;
         int boxOuterW = Math.max(60, width - 40);
         return TextInputFocus.clickInset(host, nameBox, event, left, top + 10, boxOuterW, 18);
     }
 
     boolean handlesKey(KeyEvent event) {
         if (!visible || !nameBox.isFocused()) return false;
+        if (!canRenameNow()) {
+            blurNameBox();
+            return false;
+        }
         if (event.isEscape()) {
             blurNameBox();
             return true;
@@ -344,7 +383,7 @@ final class DeviceGeneralPanel {
     }
 
     boolean handlesChar(CharacterEvent event) {
-        if (!visible || !nameBox.isFocused()) return false;
+        if (!visible || !nameBox.isFocused() || !canRenameNow()) return false;
         return nameBox.charTyped(event);
     }
 }

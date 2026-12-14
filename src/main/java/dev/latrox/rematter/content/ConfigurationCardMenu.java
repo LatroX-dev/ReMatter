@@ -21,6 +21,26 @@ import org.jspecify.annotations.Nullable;
 @org.anti_ad.mc.ipn.api.IPNPlayerSideOnly
 public final class ConfigurationCardMenu extends AbstractContainerMenu {
     private static final int[] VALVE_RATE_PRESETS = {0, 100, 1_000, 8_000, 64_000, 512_000};
+    private static final RedstoneMode[] SIMPLE_REDSTONE = {RedstoneMode.IGNORED, RedstoneMode.HIGH, RedstoneMode.LOW};
+
+    private static RedstoneMode stepSimpleRedstone(RedstoneMode cur, boolean forward) {
+        int idx = 0;
+        for (int i = 0; i < SIMPLE_REDSTONE.length; i++) {
+            if (SIMPLE_REDSTONE[i] == cur) { idx = i; break; }
+        }
+        return SIMPLE_REDSTONE[Math.floorMod(idx + (forward ? 1 : -1), SIMPLE_REDSTONE.length)];
+    }
+
+    private static int stepPortList(int packed, MachinePortMode.Side targetSide,
+                                    java.util.List<MachinePortMode> allowed, boolean forward) {
+        return PortSides.pack(side -> {
+            MachinePortMode cur = PortSides.unpack(packed, side);
+            if (side != targetSide) return cur;
+            int idx = allowed.indexOf(cur);
+            if (idx < 0) idx = 0;
+            return allowed.get(Math.floorMod(idx + (forward ? 1 : -1), allowed.size()));
+        });
+    }
 
     private final Player player;
     private final int lockedInventorySlot;
@@ -157,6 +177,22 @@ public final class ConfigurationCardMenu extends AbstractContainerMenu {
             case "pipe_valve" -> data.pipeValveSetup().map(s -> ConfigurationCardData.fromPipeValve(
                     new ConfigurationCardData.PipeValveSetup(s.gateMode(), s.directionMode(), s.rateLimit(),
                             s.filterWhitelist(), s.filterIds(), stepSecurity(s.securityMode(), forward)), mask)).orElse(null);
+            case "pipe_connector" -> data.pipeConnectorSetup().map(s -> ConfigurationCardData.fromPipeConnector(
+                    new ConfigurationCardData.PipeConnectorSetup(s.medium(), s.sideOverride(), s.distribution(),
+                            s.priority(), s.redstoneMode(), s.filterWhitelist(), s.filterIds(),
+                            stepSecurity(s.securityMode(), forward)), mask)).orElse(null);
+            case "storage_bin" -> data.storageBinSetup().map(s -> ConfigurationCardData.fromStorageBin(
+                    new ConfigurationCardData.StorageBinSetup(s.sourceTier(), s.voidOverflow(), s.packedSideModes(),
+                            s.redstoneMode(), s.automation(), stepSecurity(s.securityMode(), forward)), mask)).orElse(null);
+            case "fluid_pump" -> data.fluidPumpSetup().map(s -> ConfigurationCardData.fromFluidPump(
+                    new ConfigurationCardData.FluidPumpSetup(s.packedPortModes(), s.redstoneMode(), s.automation(),
+                            s.replaceDrainedWithCobble(), s.paused(), stepSecurity(s.securityMode(), forward)), mask)).orElse(null);
+            case "charging_pad" -> data.chargingPadSetup().map(s -> ConfigurationCardData.fromChargingPad(
+                    new ConfigurationCardData.ChargingPadSetup(s.packedPortModes(), s.redstoneMode(), s.automation(),
+                            stepSecurity(s.securityMode(), forward)), mask)).orElse(null);
+            case "matter_void" -> data.matterVoidSetup().map(s -> ConfigurationCardData.fromMatterVoid(
+                    new ConfigurationCardData.MatterVoidSetup(s.filterWhitelist(), s.filterIds(), s.packedPortModes(),
+                            s.redstoneMode(), s.automation(), s.paused(), stepSecurity(s.securityMode(), forward)), mask)).orElse(null);
             case "matter_monitor" -> data.matterMonitorSetup().map(s -> ConfigurationCardData.fromMatterMonitor(
                     new ConfigurationCardData.MatterMonitorSetup(s.displayMode(), s.target(), s.thresholdMode(),
                             s.warnThreshold(), s.critThreshold(), stepSecurity(s.securityMode(), forward),
@@ -183,6 +219,22 @@ public final class ConfigurationCardMenu extends AbstractContainerMenu {
                 return ConfigurationCardData.fromPipeValve(new ConfigurationCardData.PipeValveSetup(
                         next, s.directionMode(), s.rateLimit(), s.filterWhitelist(), s.filterIds(), s.securityMode()), mask);
             }).orElse(null);
+            case "pipe_connector" -> data.pipeConnectorSetup().map(s -> ConfigurationCardData.fromPipeConnector(
+                    new ConfigurationCardData.PipeConnectorSetup(s.medium(), s.sideOverride(), s.distribution(),
+                            s.priority(), stepSimpleRedstone(s.redstoneMode(), forward), s.filterWhitelist(),
+                            s.filterIds(), s.securityMode()), mask)).orElse(null);
+            case "storage_bin" -> data.storageBinSetup().map(s -> ConfigurationCardData.fromStorageBin(
+                    new ConfigurationCardData.StorageBinSetup(s.sourceTier(), s.voidOverflow(), s.packedSideModes(),
+                            stepSimpleRedstone(s.redstoneMode(), forward), s.automation(), s.securityMode()), mask)).orElse(null);
+            case "fluid_pump" -> data.fluidPumpSetup().map(s -> ConfigurationCardData.fromFluidPump(
+                    new ConfigurationCardData.FluidPumpSetup(s.packedPortModes(), stepSimpleRedstone(s.redstoneMode(), forward),
+                            s.automation(), s.replaceDrainedWithCobble(), s.paused(), s.securityMode()), mask)).orElse(null);
+            case "charging_pad" -> data.chargingPadSetup().map(s -> ConfigurationCardData.fromChargingPad(
+                    new ConfigurationCardData.ChargingPadSetup(s.packedPortModes(), stepSimpleRedstone(s.redstoneMode(), forward),
+                            s.automation(), s.securityMode()), mask)).orElse(null);
+            case "matter_void" -> data.matterVoidSetup().map(s -> ConfigurationCardData.fromMatterVoid(
+                    new ConfigurationCardData.MatterVoidSetup(s.filterWhitelist(), s.filterIds(), s.packedPortModes(),
+                            stepSimpleRedstone(s.redstoneMode(), forward), s.automation(), s.paused(), s.securityMode()), mask)).orElse(null);
             case "level_emitter" -> data.levelEmitterSetup().map(s -> ConfigurationCardData.fromLevelEmitter(
                     new ConfigurationCardData.EmitterSetup(s.sensorMode(), s.target(), s.resourceFilter(), s.threshold(),
                             s.emitWhenBelow(), !s.hysteresisEnabled(), s.resetThreshold(), s.securityMode()), mask)).orElse(null);
@@ -212,6 +264,22 @@ public final class ConfigurationCardMenu extends AbstractContainerMenu {
             case "pipe_valve" -> data.pipeValveSetup().map(s -> ConfigurationCardData.fromPipeValve(
                     new ConfigurationCardData.PipeValveSetup(s.gateMode(), s.directionMode().next(),
                             s.rateLimit(), s.filterWhitelist(), s.filterIds(), s.securityMode()), mask)).orElse(null);
+            case "pipe_connector" -> data.pipeConnectorSetup().map(s -> ConfigurationCardData.fromPipeConnector(
+                    new ConfigurationCardData.PipeConnectorSetup(s.medium(), s.sideOverride().step(forward),
+                            s.distribution(), s.priority(), s.redstoneMode(), s.filterWhitelist(),
+                            s.filterIds(), s.securityMode()), mask)).orElse(null);
+            case "storage_bin" -> data.storageBinSetup().map(s -> ConfigurationCardData.fromStorageBin(
+                    new ConfigurationCardData.StorageBinSetup(s.sourceTier(), s.voidOverflow(), s.packedSideModes(),
+                            s.redstoneMode(), !s.automation(), s.securityMode()), mask)).orElse(null);
+            case "fluid_pump" -> data.fluidPumpSetup().map(s -> ConfigurationCardData.fromFluidPump(
+                    new ConfigurationCardData.FluidPumpSetup(s.packedPortModes(), s.redstoneMode(), !s.automation(),
+                            s.replaceDrainedWithCobble(), s.paused(), s.securityMode()), mask)).orElse(null);
+            case "charging_pad" -> data.chargingPadSetup().map(s -> ConfigurationCardData.fromChargingPad(
+                    new ConfigurationCardData.ChargingPadSetup(s.packedPortModes(), s.redstoneMode(), !s.automation(),
+                            s.securityMode()), mask)).orElse(null);
+            case "matter_void" -> data.matterVoidSetup().map(s -> ConfigurationCardData.fromMatterVoid(
+                    new ConfigurationCardData.MatterVoidSetup(s.filterWhitelist(), s.filterIds(), s.packedPortModes(),
+                            s.redstoneMode(), !s.automation(), s.paused(), s.securityMode()), mask)).orElse(null);
             case "matter_monitor" -> data.matterMonitorSetup().map(s -> {
                 var all = MatterMonitorBlockEntity.DisplayMode.values();
                 var next = all[Math.floorMod(s.displayMode().ordinal() + (forward ? 1 : -1), all.length)];
@@ -241,6 +309,18 @@ public final class ConfigurationCardMenu extends AbstractContainerMenu {
             case "pipe_valve" -> data.pipeValveSetup().map(s -> ConfigurationCardData.fromPipeValve(
                     new ConfigurationCardData.PipeValveSetup(s.gateMode(), s.directionMode(), s.rateLimit(),
                             !s.filterWhitelist(), s.filterIds(), s.securityMode()), mask)).orElse(null);
+            case "pipe_connector" -> data.pipeConnectorSetup().map(s -> ConfigurationCardData.fromPipeConnector(
+                    new ConfigurationCardData.PipeConnectorSetup(s.medium(), s.sideOverride(), s.distribution(),
+                            s.priority(), s.redstoneMode(), !s.filterWhitelist(), s.filterIds(), s.securityMode()), mask)).orElse(null);
+            case "storage_bin" -> data.storageBinSetup().map(s -> ConfigurationCardData.fromStorageBin(
+                    new ConfigurationCardData.StorageBinSetup(s.sourceTier(), !s.voidOverflow(), s.packedSideModes(),
+                            s.redstoneMode(), s.automation(), s.securityMode()), mask)).orElse(null);
+            case "fluid_pump" -> data.fluidPumpSetup().map(s -> ConfigurationCardData.fromFluidPump(
+                    new ConfigurationCardData.FluidPumpSetup(s.packedPortModes(), s.redstoneMode(), s.automation(),
+                            !s.replaceDrainedWithCobble(), s.paused(), s.securityMode()), mask)).orElse(null);
+            case "matter_void" -> data.matterVoidSetup().map(s -> ConfigurationCardData.fromMatterVoid(
+                    new ConfigurationCardData.MatterVoidSetup(!s.filterWhitelist(), s.filterIds(), s.packedPortModes(),
+                            s.redstoneMode(), s.automation(), s.paused(), s.securityMode()), mask)).orElse(null);
             case "matter_monitor" -> data.matterMonitorSetup().map(s -> {
                 var all = MatterMonitorBlockEntity.ThresholdMode.values();
                 var next = all[Math.floorMod(s.thresholdMode().ordinal() + (forward ? 1 : -1), all.length)];
@@ -271,6 +351,15 @@ public final class ConfigurationCardMenu extends AbstractContainerMenu {
                 return ConfigurationCardData.fromPipeValve(new ConfigurationCardData.PipeValveSetup(
                         s.gateMode(), s.directionMode(), nextRate, s.filterWhitelist(), s.filterIds(), s.securityMode()), mask);
             }).orElse(null);
+            case "pipe_connector" -> data.pipeConnectorSetup().map(s -> ConfigurationCardData.fromPipeConnector(
+                    new ConfigurationCardData.PipeConnectorSetup(s.medium(), s.sideOverride(), s.distribution().next(forward),
+                            s.priority(), s.redstoneMode(), s.filterWhitelist(), s.filterIds(), s.securityMode()), mask)).orElse(null);
+            case "fluid_pump" -> data.fluidPumpSetup().map(s -> ConfigurationCardData.fromFluidPump(
+                    new ConfigurationCardData.FluidPumpSetup(s.packedPortModes(), s.redstoneMode(), s.automation(),
+                            s.replaceDrainedWithCobble(), !s.paused(), s.securityMode()), mask)).orElse(null);
+            case "matter_void" -> data.matterVoidSetup().map(s -> ConfigurationCardData.fromMatterVoid(
+                    new ConfigurationCardData.MatterVoidSetup(s.filterWhitelist(), s.filterIds(), s.packedPortModes(),
+                            s.redstoneMode(), s.automation(), !s.paused(), s.securityMode()), mask)).orElse(null);
             case "matter_monitor" -> data.matterMonitorSetup().map(s -> {
                 int next = Math.floorMod(s.warnThreshold() + (forward ? 10 : -10), 105);
                 if (next > 100) next = 100;
@@ -291,6 +380,14 @@ public final class ConfigurationCardMenu extends AbstractContainerMenu {
                             s.sourceKind(), s.packedPorts(), s.redstoneMode(), s.running(), !s.repeat(),
                             s.automation(), s.networkJobs(), s.selection(), s.settings(), s.soundLevel(),
                             s.blueprint(), s.structurePreview(), s.autoEject(), s.leachingMode(), s.securityMode()), mask)).orElse(null);
+            case "pipe_connector" -> data.pipeConnectorSetup().map(s -> {
+                int span = PipeConnectorConfig.MAX_PRIORITY - PipeConnectorConfig.MIN_PRIORITY + 1;
+                int nextPrio = Math.floorMod((s.priority() - PipeConnectorConfig.MIN_PRIORITY) + (forward ? 1 : -1), span)
+                        + PipeConnectorConfig.MIN_PRIORITY;
+                return ConfigurationCardData.fromPipeConnector(new ConfigurationCardData.PipeConnectorSetup(
+                        s.medium(), s.sideOverride(), s.distribution(), nextPrio,
+                        s.redstoneMode(), s.filterWhitelist(), s.filterIds(), s.securityMode()), mask);
+            }).orElse(null);
             case "matter_monitor" -> data.matterMonitorSetup().map(s -> {
                 int next = Math.floorMod(s.critThreshold() + (forward ? 5 : -5), 105);
                 if (next > 100) next = 100;
@@ -346,6 +443,32 @@ public final class ConfigurationCardMenu extends AbstractContainerMenu {
                 int nextPacked = (s.packedSideModes() & ~(3 << shift)) | (nextMode.ordinal() << shift);
                 return ConfigurationCardData.fromEnergyCube(new ConfigurationCardData.EnergyCubeSetup(
                         s.sourceTier(), nextPacked, s.securityMode()), mask);
+            }).orElse(null);
+            case "storage_bin" -> data.storageBinSetup().map(s -> {
+                if (targetSide == MachinePortMode.Side.FRONT) return null;
+                StorageBinSideMode cur = StorageBinSideMode.unpack(s.packedSideModes(), targetSide);
+                int nextPacked = StorageBinSideMode.pack(s.packedSideModes(), targetSide, cur.step(forward));
+                return ConfigurationCardData.fromStorageBin(new ConfigurationCardData.StorageBinSetup(
+                        s.sourceTier(), s.voidOverflow(), nextPacked, s.redstoneMode(), s.automation(), s.securityMode()), mask);
+            }).orElse(null);
+            case "fluid_pump" -> data.fluidPumpSetup().map(s -> {
+                if (targetSide == MachinePortMode.Side.FRONT || targetSide == MachinePortMode.Side.TOP
+                        || targetSide == MachinePortMode.Side.BOTTOM) return null;
+                int nextPacked = stepPortList(s.packedPortModes(), targetSide, PortSides.FLUID_PUMP_PORT_MODES, forward);
+                return ConfigurationCardData.fromFluidPump(new ConfigurationCardData.FluidPumpSetup(
+                        nextPacked, s.redstoneMode(), s.automation(), s.replaceDrainedWithCobble(), s.paused(), s.securityMode()), mask);
+            }).orElse(null);
+            case "charging_pad" -> data.chargingPadSetup().map(s -> {
+                if (targetSide != MachinePortMode.Side.BOTTOM) return null;
+                int nextPacked = stepPortList(s.packedPortModes(), targetSide, PortSides.CHARGING_PAD_PORT_MODES, forward);
+                return ConfigurationCardData.fromChargingPad(new ConfigurationCardData.ChargingPadSetup(
+                        nextPacked, s.redstoneMode(), s.automation(), s.securityMode()), mask);
+            }).orElse(null);
+            case "matter_void" -> data.matterVoidSetup().map(s -> {
+                if (targetSide == MachinePortMode.Side.FRONT) return null;
+                int nextPacked = stepPortList(s.packedPortModes(), targetSide, PortSides.MATTER_VOID_PORT_MODES, forward);
+                return ConfigurationCardData.fromMatterVoid(new ConfigurationCardData.MatterVoidSetup(
+                        s.filterWhitelist(), s.filterIds(), nextPacked, s.redstoneMode(), s.automation(), s.paused(), s.securityMode()), mask);
             }).orElse(null);
             default -> null;
         };

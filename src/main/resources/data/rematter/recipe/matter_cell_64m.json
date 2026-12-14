@@ -1,16 +1,16 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "rematter:matter_cell_upgrade_shaped",
   "category": "misc",
   "pattern": [
-    "MOM",
-    "EHE",
+    "KOK",
+    "EME",
     " D "
   ],
   "key": {
-    "M": "rematter:matrix_cluster",
+    "K": "rematter:matrix_cluster",
     "O": "rematter:optical_circuit",
     "E": "rematter:ender_conductor",
-    "H": "rematter:cell_housing",
+    "M": "rematter:matter_cell_16m",
     "D": "rematter:diamond_lattice"
   },
   "result": {

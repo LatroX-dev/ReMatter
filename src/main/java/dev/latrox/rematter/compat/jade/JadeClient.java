@@ -50,6 +50,10 @@ final class JadeClient {
         registration.registerBlockComponent(new TransportPipeTooltip(), dev.latrox.rematter.content.TransportPipeBlock.class);
         registration.registerBlockComponent(new PipeValveTooltip(), dev.latrox.rematter.content.PipeValveBlock.class);
         registration.registerBlockComponent(new CellTransferTooltip(), dev.latrox.rematter.celltransfer.CellTransferStationBlock.class);
+        registration.registerBlockComponent(new StorageBinTooltip(), dev.latrox.rematter.content.StorageBinBlock.class);
+        registration.registerBlockComponent(new FluidPumpTooltip(), dev.latrox.rematter.content.FluidPumpBlock.class);
+        registration.registerBlockComponent(new ChargingPadTooltip(), dev.latrox.rematter.content.ChargingPadBlock.class);
+        registration.registerBlockComponent(new MatterVoidTooltip(), dev.latrox.rematter.content.MatterVoidBlock.class);
         registration.registerItemStorageClient(new EmptyView<ItemStack, ItemView>(ReMatterJadePlugin.ITEMS));
         registration.registerFluidStorageClient(new EmptyView<FluidView.Data, FluidView>(ReMatterJadePlugin.FLUIDS));
         registration.registerEnergyStorageClient(new EmptyView<EnergyView.Data, EnergyView>(ReMatterJadePlugin.ENERGY));
@@ -647,14 +651,46 @@ final class JadeClient {
             }
             String medium = data.getStringOr("medium", "fluid");
             int rate = data.getIntOr("rate", 1_000);
-            tooltip.add(Component.translatable("jade.rematter.pipe_rate." + medium,
-                    dev.latrox.rematter.client.Quantities.number(rate)).withStyle(ChatFormatting.AQUA));
+            if ("item".equals(medium)) {
+                int interval = Math.max(1, data.getIntOr("interval", 20));
+                int perSec = (rate * 20) / interval;
+                tooltip.add(Component.translatable("jade.rematter.pipe_rate.item",
+                        dev.latrox.rematter.client.Quantities.number(rate),
+                        dev.latrox.rematter.client.Quantities.number(interval),
+                        dev.latrox.rematter.client.Quantities.number(perSec)).withStyle(ChatFormatting.AQUA));
+            } else {
+                tooltip.add(Component.translatable("jade.rematter.pipe_rate." + medium,
+                        dev.latrox.rematter.client.Quantities.number(rate)).withStyle(ChatFormatting.AQUA));
+            }
             String side = data.getStringOr("side", "");
             String sideMode = data.getStringOr("sideMode", "auto");
             if (!side.isEmpty()) {
                 tooltip.add(Component.translatable("port.rematter.pipe_side_mode",
                         Component.translatable("direction.rematter." + side),
                         Component.translatable("port.rematter.pipe_mode." + sideMode)).withStyle(ChatFormatting.GRAY));
+            }
+            if (data.getBooleanOr("connector", false)) {
+                int prio = data.getIntOr("priority", 0);
+                String dist = data.getStringOr("dist", "round_robin");
+                if (prio != 0 || !"round_robin".equals(dist) || "extract".equals(sideMode)) {
+                    String prioTxt = (prio > 0 ? "+" : "") + prio;
+                    tooltip.add(Component.translatable("jade.rematter.pipe_connector.routing",
+                            Component.translatable("screen.rematter.pipe_connector.dist." + dist),
+                            prioTxt).withStyle(ChatFormatting.AQUA));
+                }
+                String rs = data.getStringOr("redstone", "ignored");
+                if (!"ignored".equals(rs)) {
+                    tooltip.add(Component.translatable("jade.rematter.pipe_connector.redstone",
+                            Component.translatable("screen.rematter.redstone." + rs)).withStyle(ChatFormatting.GOLD));
+                }
+                int fCnt = data.getIntOr("filterCount", 0);
+                boolean fWl = data.getBooleanOr("filterWl", false);
+                if (fCnt > 0 || fWl) {
+                    tooltip.add(Component.translatable("jade.rematter.cable_relay_filter",
+                            Component.translatable(fWl ? "screen.rematter.pipe_valve.filter_whitelist"
+                                    : "screen.rematter.pipe_valve.filter_blacklist"),
+                            fCnt).withStyle(ChatFormatting.GOLD));
+                }
             }
         }
     }
@@ -719,6 +755,135 @@ final class JadeClient {
                 tooltip.add(Component.translatable("jade.rematter.transfer_target",
                         dev.latrox.rematter.client.Quantities.number(data.getLongOr("dstAmount", 0)),
                         dev.latrox.rematter.client.Quantities.number(data.getLongOr("dstCapacity", 0))).withStyle(ChatFormatting.GRAY));
+            }
+        }
+    }
+
+    private static final class StorageBinTooltip implements IBlockComponentProvider {
+        @Override public Identifier getUid() { return ReMatterJadePlugin.STORAGE_BIN; }
+        @Override public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
+            if (!accessor.getServerData().contains(AuxiliaryDataProviders.STORAGE_BIN_KEY)) return;
+            CompoundTag data = accessor.getServerData().getCompoundOrEmpty(AuxiliaryDataProviders.STORAGE_BIN_KEY);
+            if (data.getBooleanOr("locked", true)) {
+                tooltip.add(Component.translatable("message.rematter.private_machine").withStyle(ChatFormatting.GRAY));
+                return;
+            }
+            String customName = data.getStringOr("customName", "");
+            if (!customName.isEmpty()) tooltip.add(Component.literal(customName).withStyle(ChatFormatting.AQUA));
+            int count = data.getIntOr("count", 0);
+            int cap = data.getIntOr("capacity", 0);
+            String itemId = data.getStringOr("itemId", "");
+            if (!itemId.isEmpty()) {
+                Identifier parsed = Identifier.tryParse(itemId);
+                Component itemName = parsed != null && net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(parsed)
+                        ? new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(parsed)).getHoverName()
+                        : Component.literal(itemId);
+                tooltip.add(Component.translatable("jade.rematter.storage_bin.stored",
+                        itemName,
+                        dev.latrox.rematter.client.Quantities.number(count),
+                        dev.latrox.rematter.client.Quantities.number(cap)).withStyle(ChatFormatting.GREEN));
+            } else {
+                tooltip.add(Component.translatable("jade.rematter.storage_bin.empty",
+                        dev.latrox.rematter.client.Quantities.number(cap)).withStyle(ChatFormatting.GRAY));
+            }
+            boolean lock = data.getBooleanOr("lockFilter", false);
+            boolean voidOv = data.getBooleanOr("voidOverflow", false);
+            if (lock || voidOv) {
+                String flags = (lock ? Component.translatable("screen.rematter.storage_bin.lock.on").getString() : "")
+                        + (lock && voidOv ? " · " : "")
+                        + (voidOv ? Component.translatable("screen.rematter.storage_bin.void.on").getString() : "");
+                tooltip.add(Component.translatable("jade.rematter.storage_bin.flags", flags).withStyle(ChatFormatting.GOLD));
+            }
+        }
+    }
+
+    private static final class FluidPumpTooltip implements IBlockComponentProvider {
+        @Override public Identifier getUid() { return ReMatterJadePlugin.FLUID_PUMP; }
+        @Override public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
+            if (!accessor.getServerData().contains(AuxiliaryDataProviders.FLUID_PUMP_KEY)) return;
+            CompoundTag data = accessor.getServerData().getCompoundOrEmpty(AuxiliaryDataProviders.FLUID_PUMP_KEY);
+            if (data.getBooleanOr("locked", true)) {
+                tooltip.add(Component.translatable("message.rematter.private_machine").withStyle(ChatFormatting.GRAY));
+                return;
+            }
+            String customName = data.getStringOr("customName", "");
+            if (!customName.isEmpty()) tooltip.add(Component.literal(customName).withStyle(ChatFormatting.AQUA));
+            String st = data.getStringOr("status", "idle");
+            tooltip.add(Component.translatable("screen.rematter.fluid_pump.status." + st)
+                    .withStyle("pumping".equals(st) ? ChatFormatting.GREEN : ChatFormatting.GOLD));
+            int fAmt = data.getIntOr("fluidAmt", 0);
+            int fCap = data.getIntOr("fluidCap", 0);
+            String fId = data.getStringOr("fluidId", "");
+            if (fAmt > 0 && !fId.isEmpty()) {
+                Identifier parsed = Identifier.tryParse(fId);
+                Component fName = parsed != null && net.minecraft.core.registries.BuiltInRegistries.FLUID.containsKey(parsed)
+                        ? net.minecraft.core.registries.BuiltInRegistries.FLUID.getValue(parsed).getFluidType().getDescription()
+                        : Component.literal(fId);
+                tooltip.add(Component.translatable("jade.rematter.fluid_pump.buffer",
+                        fName,
+                        dev.latrox.rematter.client.Quantities.number(fAmt),
+                        dev.latrox.rematter.client.Quantities.number(fCap)).withStyle(ChatFormatting.AQUA));
+            } else {
+                tooltip.add(Component.translatable("jade.rematter.fluid_pump.empty",
+                        dev.latrox.rematter.client.Quantities.number(fCap)).withStyle(ChatFormatting.GRAY));
+            }
+            tooltip.add(Component.translatable("jade.rematter.energy",
+                    dev.latrox.rematter.client.Quantities.number(data.getIntOr("energy", 0)),
+                    dev.latrox.rematter.client.Quantities.number(data.getIntOr("energyCap", 0))).withStyle(ChatFormatting.GOLD));
+            int depth = data.getIntOr("intakeDepth", 0);
+            if (depth > 0) {
+                tooltip.add(Component.translatable("jade.rematter.fluid_pump.intake", depth).withStyle(ChatFormatting.GRAY));
+            }
+            tooltip.add(Component.translatable(data.getBooleanOr("replaceDrained", true)
+                    ? "screen.rematter.fluid_pump.fill_cobble" : "screen.rematter.fluid_pump.fill_air")
+                    .withStyle(ChatFormatting.GRAY));
+        }
+    }
+
+    private static final class ChargingPadTooltip implements IBlockComponentProvider {
+        @Override public Identifier getUid() { return ReMatterJadePlugin.CHARGING_PAD; }
+        @Override public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
+            if (!accessor.getServerData().contains(AuxiliaryDataProviders.CHARGING_PAD_KEY)) return;
+            CompoundTag data = accessor.getServerData().getCompoundOrEmpty(AuxiliaryDataProviders.CHARGING_PAD_KEY);
+            if (data.getBooleanOr("locked", true)) {
+                tooltip.add(Component.translatable("message.rematter.private_machine").withStyle(ChatFormatting.GRAY));
+                return;
+            }
+            String customName = data.getStringOr("customName", "");
+            if (!customName.isEmpty()) tooltip.add(Component.literal(customName).withStyle(ChatFormatting.AQUA));
+            boolean active = data.getBooleanOr("active", false);
+            tooltip.add(Component.translatable(active ? "jade.rematter.charging_pad.active" : "jade.rematter.charging_pad.idle")
+                    .withStyle(active ? ChatFormatting.GREEN : ChatFormatting.GRAY));
+            tooltip.add(Component.translatable("jade.rematter.energy",
+                    dev.latrox.rematter.client.Quantities.compact(data.getIntOr("energy", 0)),
+                    dev.latrox.rematter.client.Quantities.compact(data.getIntOr("capacity", 0))).withStyle(ChatFormatting.GOLD));
+        }
+    }
+
+    private static final class MatterVoidTooltip implements IBlockComponentProvider {
+        @Override public Identifier getUid() { return ReMatterJadePlugin.MATTER_VOID; }
+        @Override public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
+            if (!accessor.getServerData().contains(AuxiliaryDataProviders.MATTER_VOID_KEY)) return;
+            CompoundTag data = accessor.getServerData().getCompoundOrEmpty(AuxiliaryDataProviders.MATTER_VOID_KEY);
+            if (data.getBooleanOr("locked", true)) {
+                tooltip.add(Component.translatable("message.rematter.private_machine").withStyle(ChatFormatting.GRAY));
+                return;
+            }
+            String customName = data.getStringOr("customName", "");
+            if (!customName.isEmpty()) tooltip.add(Component.literal(customName).withStyle(ChatFormatting.AQUA));
+            boolean paused = data.getBooleanOr("paused", false);
+            tooltip.add(Component.translatable(paused ? "jade.rematter.matter_void.paused" : "jade.rematter.matter_void.active")
+                    .withStyle(paused ? ChatFormatting.GOLD : ChatFormatting.GREEN));
+            boolean wl = data.getBooleanOr("whitelist", false);
+            int cnt = data.getIntOr("filterCount", 0);
+            tooltip.add(Component.translatable("jade.rematter.matter_void.voided",
+                    dev.latrox.rematter.client.Quantities.compact(data.getLongOr("voided", 0L)),
+                    Component.translatable(wl ? "screen.rematter.matter_void.whitelist" : "screen.rematter.matter_void.blacklist"))
+                    .withStyle(ChatFormatting.GOLD));
+            if (cnt > 0) {
+                tooltip.add(Component.translatable("jade.rematter.cable_relay_filter",
+                        Component.translatable(wl ? "screen.rematter.pipe_valve.filter_whitelist" : "screen.rematter.pipe_valve.filter_blacklist"),
+                        cnt).withStyle(ChatFormatting.GRAY));
             }
         }
     }

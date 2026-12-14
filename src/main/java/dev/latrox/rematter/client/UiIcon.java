@@ -104,6 +104,7 @@ public enum UiIcon {
     UNKNOWN("unknown"),
     UNLOCKED("unlocked"),
     VENT("vent"),
+    VOID("void"),
     WARNING("warning");
 
     public final Identifier sprite;

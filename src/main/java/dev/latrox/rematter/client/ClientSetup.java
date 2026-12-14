@@ -25,8 +25,13 @@ public final class ClientSetup {
         event.register(ModContent.MATTER_LEVEL_EMITTER_MENU.get(), MatterLevelEmitterScreen::new);
         event.register(ModContent.MATTER_MONITOR_MENU.get(), MatterMonitorScreen::new);
         event.register(ModContent.CHEMICAL_TANK_MENU.get(), ChemicalTankScreen::new);
+        event.register(ModContent.STORAGE_BIN_MENU.get(), StorageBinScreen::new);
+        event.register(ModContent.FLUID_PUMP_MENU.get(), FluidPumpScreen::new);
+        event.register(ModContent.CHARGING_PAD_MENU.get(), ChargingPadScreen::new);
+        event.register(ModContent.MATTER_VOID_MENU.get(), MatterVoidScreen::new);
         event.register(ModContent.MATTER_CABLE_RELAY_MENU.get(), MatterCableRelayScreen::new);
         event.register(ModContent.PIPE_VALVE_MENU.get(), PipeValveScreen::new);
+        event.register(ModContent.PIPE_CONNECTOR_MENU.get(), PipeConnectorScreen::new);
         event.register(ModContent.SPATIAL_ANCHOR_MENU.get(), SpatialAnchorScreen::new);
         event.register(ModContent.DIMENSIONAL_LINK_MENU.get(), DimensionalEntangledLinkScreen::new);
         event.register(ModContent.ENTANGLED_LINK_MENU.get(), EntangledLinkScreen::new);
@@ -52,6 +57,8 @@ public final class ClientSetup {
         event.registerBlockEntityRenderer(ModContent.INDUSTRIAL_MODULE_ENTITY.get(), IndustrialModuleRenderer::new);
         event.registerBlockEntityRenderer(ModContent.MATTER_MONITOR_ENTITY.get(), MatterMonitorRenderer::new);
         event.registerBlockEntityRenderer(ModContent.CHEMICAL_TANK_ENTITY.get(), ChemicalTankRenderer::new);
+        event.registerBlockEntityRenderer(ModContent.STORAGE_BIN_ENTITY.get(), StorageBinRenderer::new);
+        event.registerBlockEntityRenderer(ModContent.FLUID_PUMP_ENTITY.get(), FluidPumpRenderer::new);
         event.registerBlockEntityRenderer(ModContent.TRANSPORT_PIPE_ENTITY.get(), TransportPipeRenderer::new);
     }
     @SubscribeEvent public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {

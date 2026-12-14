@@ -8,7 +8,7 @@
   ],
   "key": {
     "E": "rematter:ember_matrix_crystal",
-    "W": "minecraft:copper_block",
+    "W": "minecraft:copper_ingot",
     "F": "rematter:machine_frame",
     "B": "rematter:structural_bars",
     "C": "rematter:control_circuit"

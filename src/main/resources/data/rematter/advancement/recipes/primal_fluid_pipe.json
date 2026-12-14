@@ -15,18 +15,10 @@
           },
           {
             "items": [
-              "rematter:resonant_circuit"
-            ],
-            "count": {
-              "min": 2
-            }
-          },
-          {
-            "items": [
               "rematter:resonant_fluid_pipe"
             ],
             "count": {
-              "min": 6
+              "min": 8
             }
           }
         ]

@@ -64,16 +64,23 @@ public final class ClientRouteContext {
 
     public static SynthesisRoutePlanner.Context create(@Nullable MachineMenu menu) {
         Minecraft mc = Minecraft.getInstance();
+        var chemistry = ClientChemistry.current();
         Map<String, Integer> bag = new HashMap<>();
         String dim = "";
         if (mc.player != null) {
             var inv = mc.player.getInventory();
             int limit = Math.min(net.minecraft.world.entity.player.Inventory.INVENTORY_SIZE, inv.getContainerSize());
+            Map<net.neoforged.neoforge.transfer.item.ItemResource, Integer> byResource = new HashMap<>();
             for (int i = 0; i < limit; i++) {
                 ItemStack stack = inv.getItem(i);
-                if (!RouteJobHandler.isCleanFeedStack(stack)) continue;
-                String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
-                bag.merge(id, stack.getCount(), Integer::sum);
+                if (!RouteJobHandler.isCleanFeedStack(stack, chemistry)) continue;
+                byResource.merge(net.neoforged.neoforge.transfer.item.ItemResource.of(stack), stack.getCount(), Integer::sum);
+            }
+            for (var entry : byResource.entrySet()) {
+                String id = BuiltInRegistries.ITEM.getKey(entry.getKey().getItem()).toString();
+                int batchSize = chemistry.profile(id).map(dev.latrox.rematter.chemistry.MaterialProfile::itemCount).orElse(1);
+                int usable = (entry.getValue() / Math.max(1, batchSize)) * Math.max(1, batchSize);
+                if (usable > 0) bag.merge(id, usable, Integer::sum);
             }
             if (mc.level != null) {
                 dim = mc.level.dimension().identifier().toString();

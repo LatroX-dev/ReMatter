@@ -28,6 +28,7 @@ GENERATOR_AND_STYLE_CHECKS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("metallurgy_assets", ("tools/generate_metallurgy_assets.py", "--check")),
     ("device_assets", ("tools/generate_device_assets.py", "--check")),
     ("pipe_assets", ("tools/generate_pipe_assets.py", "--check")),
+    ("logistics_assets", ("tools/generate_logistics_assets.py", "--check")),
     ("sound_assets", ("tools/generate_sound_assets.py", "--check")),
     ("logo", ("tools/generate_logo.py", "--check")),
     ("listing_logo", ("tools/generate_listing_logo.py", "--check")),

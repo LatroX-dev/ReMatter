@@ -102,6 +102,22 @@ EXCEPTIONS = {
         'textures/block/primal_fluid_pipe_extract.png': 'clear glass fluid conduit body uses translucent steel tint and glint so flowing fluids stay visible inside',
         'textures/block/primal_fluid_pipe_hub.png': 'clear glass fluid conduit hub uses translucent steel tint and glint so flowing fluids stay visible inside',
         'textures/block/primal_fluid_pipe_insert.png': 'clear glass fluid conduit body uses translucent steel tint and glint so flowing fluids stay visible inside',
+        'textures/block/item_pipe.png': 'clear pneumatic item conduit bays use translucent steel tint and glint between machined steel ribs so gliding items stay visible inside',
+        'textures/block/item_pipe_extract.png': 'clear pneumatic item conduit bays use translucent steel tint and glint between machined steel ribs so gliding items stay visible inside',
+        'textures/block/item_pipe_hub.png': 'clear pneumatic item conduit hub uses translucent steel tint and glint inside steel corner brackets so gliding items stay visible inside',
+        'textures/block/item_pipe_insert.png': 'clear pneumatic item conduit bays use translucent steel tint and glint between machined steel ribs so gliding items stay visible inside',
+        'textures/block/reinforced_item_pipe.png': 'clear pneumatic item conduit bays use translucent steel tint and glint between machined steel ribs so gliding items stay visible inside',
+        'textures/block/reinforced_item_pipe_extract.png': 'clear pneumatic item conduit bays use translucent steel tint and glint between machined steel ribs so gliding items stay visible inside',
+        'textures/block/reinforced_item_pipe_hub.png': 'clear pneumatic item conduit hub uses translucent steel tint and glint inside steel corner brackets so gliding items stay visible inside',
+        'textures/block/reinforced_item_pipe_insert.png': 'clear pneumatic item conduit bays use translucent steel tint and glint between machined steel ribs so gliding items stay visible inside',
+        'textures/block/resonant_item_pipe.png': 'clear pneumatic item conduit bays use translucent steel tint and glint between machined steel ribs so gliding items stay visible inside',
+        'textures/block/resonant_item_pipe_extract.png': 'clear pneumatic item conduit bays use translucent steel tint and glint between machined steel ribs so gliding items stay visible inside',
+        'textures/block/resonant_item_pipe_hub.png': 'clear pneumatic item conduit hub uses translucent steel tint and glint inside steel corner brackets so gliding items stay visible inside',
+        'textures/block/resonant_item_pipe_insert.png': 'clear pneumatic item conduit bays use translucent steel tint and glint between machined steel ribs so gliding items stay visible inside',
+        'textures/block/primal_item_pipe.png': 'clear pneumatic item conduit bays use translucent steel tint and glint between machined steel ribs so gliding items stay visible inside',
+        'textures/block/primal_item_pipe_extract.png': 'clear pneumatic item conduit bays use translucent steel tint and glint between machined steel ribs so gliding items stay visible inside',
+        'textures/block/primal_item_pipe_hub.png': 'clear pneumatic item conduit hub uses translucent steel tint and glint inside steel corner brackets so gliding items stay visible inside',
+        'textures/block/primal_item_pipe_insert.png': 'clear pneumatic item conduit bays use translucent steel tint and glint between machined steel ribs so gliding items stay visible inside',
         'textures/block/pressurized_tank_glass.png': 'borosilicate containment glass vessel panes use translucent steel tint and diagonal specular glint so live fluids and gases stay clearly visible inside',
         'textures/block/resonance_generator_glass.png': 'harmonic containment chamber glass panes use translucent steel tint, specular glint and violet edge seal so the spinning core and tether beams stay visible inside',
         'textures/item/matrix_crystal.png':
@@ -146,6 +162,10 @@ EXCEPTIONS = {
         'reinforced_gas_pipe': {'ember': 'the active Extract connector collar shares the functional PORT_ENERGY_OUTPUT direction marking'},
         'resonant_gas_pipe': {'ember': 'the active Extract connector collar shares the functional PORT_ENERGY_OUTPUT direction marking'},
         'primal_gas_pipe': {'ember': 'the active Extract connector collar shares the functional PORT_ENERGY_OUTPUT direction marking'},
+        'item_pipe': {'ember': 'the active Extract connector collar shares the functional PORT_ENERGY_OUTPUT direction marking'},
+        'reinforced_item_pipe': {'ember': 'the active Extract connector collar shares the functional PORT_ENERGY_OUTPUT direction marking'},
+        'resonant_item_pipe': {'ember': 'the active Extract connector collar shares the functional PORT_ENERGY_OUTPUT direction marking'},
+        'primal_item_pipe': {'ember': 'the active Extract connector collar shares the functional PORT_ENERGY_OUTPUT direction marking'},
         'wind_generator_part': {
             'mint': 'automatic upper mast/nacelle segment placed by wind_generator, inheriting its recipe crystals',
             'ember': 'automatic upper mast/nacelle segment placed by wind_generator, inheriting its recipe crystals',
@@ -1703,6 +1723,26 @@ def check_energy_tier_bands(tree, problems, palette, guide):
                          'draw the case and port bands from the matching CABLE_TIERS stripe and regenerate')
 
 
+def check_matter_cell_tiers(tree, problems, palette, guide):
+    """Matter Cell sizes share ReMatter's unified tier stripe palette across drives and 3D cartridges."""
+    from family_palette import MATTER_CELL_TIERS
+    registered = set(tree.items) | set(tree.blockstates)
+    present = {cell: cable for cell, cable in MATTER_CELL_TIERS.items() if cell in registered}
+    if not present:
+        return
+    header, rows = guide.tables.get('matter-cell-tiers', ([], []))
+    documented = {row[0].strip(' `'): (row[1].strip(' `'), hex_rgb(HEX.search(row[2]).group(1)))
+                  for row in rows if len(row) == 3 and HEX.search(row[2])}
+    for cell, cable in present.items():
+        expected = palette.named.get(f'CABLE_TIERS.{cable}.stripe')
+        if documented.get(cell) != (cable, expected):
+            problems.add('S5 cell tier', 'docs/visual-style.md', f'{cell} lacks its matching {cable} tier-stripe row',
+                         'document the tier stripe source and exact palette hex in the marked matter-cell-tiers table')
+        if expected is None or tree.shown(cell)[0].get(expected, 0) < ACCENT_TEXELS:
+            problems.add('S5 cell tier', f'items/{cell}.json', f'{cell} does not show its exact tier stripe',
+                         'draw the faceplate and cartridge trim from the matching CABLE_TIERS stripe and regenerate')
+
+
 def check_recipe_hues(tree, problems, palette, guide):
     """S5: the result of a recipe wears the hue of every coloured Matrix Crystal in it, and no other crystal's."""
     hues = {name: entry['rgb'] for name, entry in guide.crystals.items()} or dict(palette.crystals)
@@ -1774,6 +1814,7 @@ def check_ports(tree, problems, palette, guide):
     A port plate entry of a block state lists, per side and role, the model that draws the side. Where it lists a
     model for a disabled side, that model is the plain face, and the body leaves the face to the plates: no body
     sprite carries a painted seat any more. A ring takes its colours from the Machine Port sprite of its role."""
+    from family_palette import ENERGY_CABLE_TIERS
     rings = {f'block/machine_port_{role}': role for role in
              (name.split('.', 1)[1] for name in palette.named if name.startswith('PORT_MODES.'))}
     connections = {}
@@ -1803,11 +1844,24 @@ def check_ports(tree, problems, palette, guide):
                         continue   # the reference rule reports a missing model
                     worn = {rings[texture] for texture in map(tree.own_texture, tree.model_textures(model).values())
                             if texture in rings}
-                    drawn = sum(len(element.get('faces', {})) for element in tree.elements(model) or [])
-                    if role == 'disabled' and (worn or drawn != 1):
+                    elements = tree.elements(model) or []
+                    drawn = sum(len(element.get('faces', {})) for element in elements)
+                    expected_face = PORT_FACES[side]
+                    open_cube_frame = (
+                        role == 'disabled'
+                        and name in ENERGY_CABLE_TIERS
+                        and side in ('front', 'left', 'right', 'back')
+                        and not worn
+                        and drawn == 4
+                        and all(set(element.get('faces', {})) == {expected_face}
+                                and element.get('faces', {}).get(expected_face, {}).get('cullface') == expected_face
+                                for element in elements)
+                    )
+                    if role == 'disabled' and not open_cube_frame and (worn or drawn != 1):
                         problems.add('ports blank', f'models/{model}.json', f'the model of the disabled {side} side of '
                                      f'{name} draws {drawn} faces{" and a ring" if worn else ""}',
-                                     'a side without a connection is the plain casing face and nothing else')
+                                     'a side without a connection is the plain casing face and nothing else '
+                                     '(or the four-piece open frame on a disabled horizontal Energy Cube side)')
                     elif role != 'disabled' and worn - {role}:
                         problems.add('ports ring', f'models/{model}.json', f'the {role} plate of the {side} side of '
                                      f'{name} wears the ring of {", ".join(sorted(worn - {role}))}',
@@ -1982,6 +2036,7 @@ def run(tree, palette, guide, java):
     check_hues(tree, problems, palette, guide, java)
     check_recipe_hues(tree, problems, palette, guide)
     check_energy_tier_bands(tree, problems, palette, guide)
+    check_matter_cell_tiers(tree, problems, palette, guide)
     check_ports(tree, problems, palette, guide)
     check_port_legends(tree, problems, palette, guide, java)
     check_java(tree, problems, java)

@@ -5,57 +5,57 @@
     {
       "substance": "rematter:arcanium",
       "phase": "solid",
-      "amount": 13062
+      "amount": 13248
     },
     {
       "substance": "rematter:cinderium",
       "phase": "solid",
-      "amount": 4125
+      "amount": 4062
     },
     {
       "substance": "rematter:clay",
       "phase": "solid",
-      "amount": 10076
+      "amount": 10340
     },
     {
       "substance": "rematter:copper",
       "phase": "solid",
-      "amount": 47310
+      "amount": 47812
     },
     {
       "substance": "rematter:crystalline_silica",
       "phase": "solid",
-      "amount": 4531
+      "amount": 4500
     },
     {
       "substance": "rematter:diamond",
       "phase": "solid",
-      "amount": 5218
+      "amount": 5250
     },
     {
       "substance": "rematter:enderion",
       "phase": "solid",
-      "amount": 3250
+      "amount": 3125
     },
     {
       "substance": "rematter:gold",
       "phase": "solid",
-      "amount": 10406
+      "amount": 10312
     },
     {
       "substance": "rematter:iron",
       "phase": "solid",
-      "amount": 18625
+      "amount": 19000
     },
     {
       "substance": "rematter:netherium",
       "phase": "solid",
-      "amount": 2125
+      "amount": 2000
     },
     {
       "substance": "rematter:silica",
       "phase": "solid",
-      "amount": 38634
+      "amount": 38521
     }
   ],
   "decomposition_energy": 504000,

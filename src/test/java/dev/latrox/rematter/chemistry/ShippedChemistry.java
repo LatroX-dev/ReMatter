@@ -50,6 +50,7 @@ public final class ShippedChemistry {
         Map<String, SynthesisRequirement> requirements = new TreeMap<>();
         Map<String, String> synthesisGroups = new TreeMap<>();
         Map<SubstanceId, EnvironmentSource> sources = new TreeMap<>();
+        Map<SubstanceId, java.util.Set<String>> passiveDocuments = new TreeMap<>();
         core.substances().forEach(value -> substances.put(value.id(), value));
         core.processes().forEach(value -> processes.put(value.id(), value));
         Map<String, Path> documents = new TreeMap<>();
@@ -102,6 +103,10 @@ public final class ShippedChemistry {
                     if (disabled) sources.remove(id);
                     else sources.put(id, ChemistryDocuments.environmentSource(id, json));
                 }
+                case "passive_components" -> {
+                    if (disabled) passiveDocuments.remove(id);
+                    else passiveDocuments.put(id, ChemistryDocuments.passiveComponents(json));
+                }
                 case "crystal_fuel", "material_research", "energy_reactor_fuel", "primal_condensation" -> { /* Validated by their own closed catalogues. */ }
                 default -> throw new IllegalStateException("Unexpected chemistry directory: " + document.getKey());
             }
@@ -116,6 +121,7 @@ public final class ShippedChemistry {
         unified.allowed().forEach((id, category) -> builder.allowSynthesis(id, category, unified.requirements().get(id)));
         builder.canonicalAliases(unified.aliases());
         sources.values().forEach(builder::addEnvironmentSource);
+        passiveDocuments.values().forEach(builder::addPassiveComponents);
         return builder.build();
     }
 

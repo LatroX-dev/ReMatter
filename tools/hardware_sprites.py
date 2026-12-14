@@ -522,17 +522,40 @@ def facets(sprite, x, y, w, h, light, body, dark, glint=None):
         sprite.px(x + 1, y + 1, glint)
 
 
-def cartridge_top(core):
+def _armored_face(sprite, x, y, w, h, look):
+    """Deep Netherite-dark armored cartridge face used by the 256M flagship Matter Cell."""
+    sprite.rect(x, y, x + w, y + h, SHADE)
+    if w >= 3 and h >= 3:
+        edges(sprite, x, y, w, h, PORT_DARK, WELL)
+
+
+def cartridge_top(core, tier_color=None, armored=False):
     """Top of the cartridge body: a window over the storage crystal the cell was crafted around.
 
     core is None for the empty socket of a Cell Housing, 'matrix' for the clear Matrix Crystal of a Matter Cell,
     'primal' for a Primal Crystal, or the name of a coloured Matrix Crystal.
+    tier_color frames the crystal window in the Matter Cell's tier stripe colour; armored renders the 256M
+    Netherite-dark casing with a Copper-gold bezel around its Mint Matrix Crystal.
     """
     def paint(sprite, x, y, w, h, look):
-        GRAPHITE_FACE(sprite, x, y, w, h, look)
+        if armored:
+            _armored_face(sprite, x, y, w, h, look)
+        else:
+            GRAPHITE_FACE(sprite, x, y, w, h, look)
         if w < 8 or h < 7:
             return
-        sprite.rect(x + 1, y + 1, x + w - 1, y + h - 1, SEAM)
+        if armored:
+            sprite.ring(x + 1, y + 1, x + w - 1, y + h - 1, COPPER)
+            sprite.row(y + 1, x + 1, x + w - 1, COPPER_LIGHT)
+            sprite.col(x + 1, y + 1, y + h - 1, COPPER_LIGHT)
+            sprite.row(y + h - 2, x + 2, x + w - 1, COPPER_DARK)
+            sprite.col(x + w - 2, y + 2, y + h - 1, COPPER_DARK)
+        elif tier_color is not None:
+            sprite.ring(x + 1, y + 1, x + w - 1, y + h - 1, tier_color)
+            sprite.row(y + h - 2, x + 2, x + w - 1, scale(tier_color, .58))
+            sprite.col(x + w - 2, y + 2, y + h - 1, scale(tier_color, .58))
+        else:
+            sprite.rect(x + 1, y + 1, x + w - 1, y + h - 1, SEAM)
         left, top, wide, tall = x + 2, y + 2, w - 4, h - 4
         if core is None:
             sprite.rect(left, top, left + wide, top + tall, WELL)
@@ -567,13 +590,32 @@ def cartridge_bottom(sprite, x, y, w, h, look):
         sprite.row(y + 2, x + 2, x + w - 2, SEAM)
 
 
-def cartridge_side(primal):
-    """Flank of the cartridge body with the guide rail that runs into the bay. On a Primal Cell the rail is lit."""
+def cartridge_bottom_armored(sprite, x, y, w, h, look):
+    """Underside of an armored 256M cartridge body: deep Netherite casing."""
+    _armored_face(sprite, x, y, w, h, look)
+    if w >= 6 and h >= 6:
+        sprite.rect(x + 2, y + 2, x + w - 2, y + h - 2, WELL)
+        sprite.row(y + 2, x + 2, x + w - 2, SEAM)
+
+
+def cartridge_side(primal, tier_color=None, armored=False):
+    """Flank of the cartridge body with the guide rail that runs into the bay."""
     def paint(sprite, x, y, w, h, look):
-        GRAPHITE_FACE(sprite, x, y, w, h, look)
+        if armored:
+            _armored_face(sprite, x, y, w, h, look)
+        else:
+            GRAPHITE_FACE(sprite, x, y, w, h, look)
         if w < 6 or h < 4:
             return
         rail = y + h // 2 - 1
+        if armored:
+            sprite.row(rail, x + 1, x + w - 1, COPPER_LIGHT)
+            sprite.row(rail + 1, x + 1, x + w - 1, RGB['mint'])
+            return
+        if tier_color is not None:
+            sprite.row(rail, x + 1, x + w - 1, tier_color)
+            sprite.row(rail + 1, x + 1, x + w - 1, scale(tier_color, .52))
+            return
         sprite.row(rail, x + 1, x + w - 1, STEEL_SHADE)
         sprite.row(rail + 1, x + 1, x + w - 1, SEAM)
         if primal:
@@ -591,6 +633,28 @@ def plate_edge(sprite, x, y, w, h, look):
     else:
         sprite.row(y, x, x + w, TRIM)
         sprite.row(y + h - 1, x, x + w, STEEL_SHADE)
+
+
+def plate_edge_armored(sprite, x, y, w, h, look):
+    """Rim of the armored 256M faceplate: deep Netherite steel with Copper lit edge."""
+    sprite.rect(x, y, x + w, y + h, SHADE)
+    if h >= w:
+        sprite.col(x, y, y + h, COPPER_LIGHT)
+        sprite.col(x + w - 1, y, y + h, WELL)
+    else:
+        sprite.row(y, x, x + w, COPPER_LIGHT)
+        sprite.row(y + h - 1, x, x + w, WELL)
+
+
+def plate_edge_gunmetal(sprite, x, y, w, h, look):
+    """Rim of the 64M Resonant faceplate: cool gunmetal matching its faceplate."""
+    sprite.rect(x, y, x + w, y + h, PORT_METAL)
+    if h >= w:
+        sprite.col(x, y, y + h, PORT_LIGHT)
+        sprite.col(x + w - 1, y, y + h, PORT_DARK)
+    else:
+        sprite.row(y, x, x + w, PORT_LIGHT)
+        sprite.row(y + h - 1, x, x + w, PORT_DARK)
 
 
 def plate_back(sprite, x, y, w, h, look):

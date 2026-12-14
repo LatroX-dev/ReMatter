@@ -1,0 +1,15 @@
+{
+  "type": "rematter:preparation",
+  "primary": "#rematter:primal_ores",
+  "energy": 8000,
+  "ticks": 240,
+  "minimum_tier": 1,
+  "result": {
+    "id": "rematter:primal_shard",
+    "count": 2
+  },
+  "steps": [
+    "grind"
+  ],
+  "network_recipe": false
+}

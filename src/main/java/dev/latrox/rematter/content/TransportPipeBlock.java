@@ -65,6 +65,7 @@ public final class TransportPipeBlock extends Block implements EntityBlock {
     private static final VoxelShape CORE_JUNCTION = box(5.5, 5.5, 5.5, 10.5, 10.5, 10.5);
     private static final VoxelShape CORE_STRAIGHT = box(6, 6, 6, 10, 10, 10);
     private static final Map<Direction, VoxelShape> ARM_SHAPES = buildArmShapes();
+    private static final Map<Direction, VoxelShape> FLANGE_SHAPES = buildFlangeShapes();
     private static final VoxelShape[] SHAPE_CACHE = new VoxelShape[64];
 
     private static Map<Direction, VoxelShape> buildArmShapes() {
@@ -75,6 +76,18 @@ public final class TransportPipeBlock extends Block implements EntityBlock {
         map.put(Direction.EAST, box(10, 5.5, 5.5, 16, 10.5, 10.5));
         map.put(Direction.DOWN, box(5.5, 0, 5.5, 10.5, 6, 10.5));
         map.put(Direction.UP, box(5.5, 10, 5.5, 10.5, 16, 10.5));
+        return map;
+    }
+
+    /** 8x8 stepped adapter flange + 6x6 collar outline shapes for EXTRACT / INSERT / CONFIGURED endpoints (all 6 directions). */
+    private static Map<Direction, VoxelShape> buildFlangeShapes() {
+        var map = new EnumMap<Direction, VoxelShape>(Direction.class);
+        map.put(Direction.NORTH, Shapes.or(box(4, 4, 0, 12, 12, 2), box(5, 5, 2, 11, 11, 3)));
+        map.put(Direction.SOUTH, Shapes.or(box(4, 4, 14, 12, 12, 16), box(5, 5, 13, 11, 11, 14)));
+        map.put(Direction.WEST, Shapes.or(box(0, 4, 4, 2, 12, 12), box(2, 5, 5, 3, 11, 11)));
+        map.put(Direction.EAST, Shapes.or(box(14, 4, 4, 16, 12, 12), box(13, 5, 5, 14, 11, 11)));
+        map.put(Direction.DOWN, Shapes.or(box(4, 0, 4, 12, 2, 12), box(5, 2, 5, 11, 3, 11)));
+        map.put(Direction.UP, Shapes.or(box(4, 14, 4, 12, 16, 12), box(5, 13, 5, 11, 14, 11)));
         return map;
     }
 
@@ -135,18 +148,30 @@ public final class TransportPipeBlock extends Block implements EntityBlock {
         for (Direction d : Direction.values()) {
             if (isConnected(state, d)) mask |= (1 << d.ordinal());
         }
-        VoxelShape cached = SHAPE_CACHE[mask];
-        if (cached != null) return cached;
-        boolean straight = PipeAxisShape.of(
-                isConnected(state, Direction.NORTH), isConnected(state, Direction.SOUTH),
-                isConnected(state, Direction.EAST), isConnected(state, Direction.WEST),
-                isConnected(state, Direction.UP), isConnected(state, Direction.DOWN)) != PipeAxisShape.JUNCTION;
-        VoxelShape shape = straight ? CORE_STRAIGHT : CORE_JUNCTION;
-        for (Direction d : Direction.values()) {
-            if ((mask & (1 << d.ordinal())) != 0) shape = Shapes.or(shape, ARM_SHAPES.get(d));
+        VoxelShape base = SHAPE_CACHE[mask];
+        if (base == null) {
+            boolean straight = PipeAxisShape.of(
+                    isConnected(state, Direction.NORTH), isConnected(state, Direction.SOUTH),
+                    isConnected(state, Direction.EAST), isConnected(state, Direction.WEST),
+                    isConnected(state, Direction.UP), isConnected(state, Direction.DOWN)) != PipeAxisShape.JUNCTION;
+            VoxelShape shape = straight ? CORE_STRAIGHT : CORE_JUNCTION;
+            for (Direction d : Direction.values()) {
+                if ((mask & (1 << d.ordinal())) != 0) shape = Shapes.or(shape, ARM_SHAPES.get(d));
+            }
+            base = SHAPE_CACHE[mask] = shape;
         }
-        SHAPE_CACHE[mask] = shape;
-        return shape;
+        if (mask != 0 && level.getBlockEntity(pos) instanceof TransportPipeBlockEntity pipe) {
+            VoxelShape withFlanges = base;
+            for (Direction d : Direction.values()) {
+                if ((mask & (1 << d.ordinal())) == 0) continue;
+                PipeConnectionMode cm = pipe.modeOn(d);
+                if (cm == PipeConnectionMode.EXTRACT || cm == PipeConnectionMode.INSERT || cm == PipeConnectionMode.CONFIGURED) {
+                    withFlanges = Shapes.or(withFlanges, FLANGE_SHAPES.get(d));
+                }
+            }
+            return withFlanges;
+        }
+        return base;
     }
 
     @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
@@ -210,14 +235,38 @@ public final class TransportPipeBlock extends Block implements EntityBlock {
         return new TransportPipeBlockEntity(pos, state);
     }
 
+    public static boolean isDeviceConnector(TransportPipeBlockEntity pipe, Direction dir) {
+        PipeConnectionMode mode = pipe.modeOn(dir);
+        return mode == PipeConnectionMode.EXTRACT
+                || mode == PipeConnectionMode.INSERT
+                || mode == PipeConnectionMode.CONFIGURED;
+    }
+
     @Override protected net.minecraft.world.InteractionResult useWithoutItem(
             BlockState state, Level level, BlockPos pos, net.minecraft.world.entity.player.Player player,
             net.minecraft.world.phys.BlockHitResult hit) {
-        if (!player.isShiftKeyDown() || !player.getMainHandItem().isEmpty() || player.isSpectator()) {
+        if (!player.getMainHandItem().isEmpty() || player.isSpectator()) {
+            return net.minecraft.world.InteractionResult.PASS;
+        }
+        if (player.isShiftKeyDown()) {
+            if (!(level instanceof ServerLevel server)) return net.minecraft.world.InteractionResult.SUCCESS;
+            return toggleSideInteraction(player, server, pos, hit);
+        }
+        if (!(level.getBlockEntity(pos) instanceof TransportPipeBlockEntity pipe)) {
+            return net.minecraft.world.InteractionResult.PASS;
+        }
+        Direction dir = targetedSide(pos, hit.getLocation(), hit.getDirection());
+        if (!isDeviceConnector(pipe, dir)) {
             return net.minecraft.world.InteractionResult.PASS;
         }
         if (!(level instanceof ServerLevel server)) return net.minecraft.world.InteractionResult.SUCCESS;
-        return toggleSideInteraction(player, server, pos, hit);
+        if (!server.mayInteract(player, pos) || !pipe.interact(player)) {
+            return net.minecraft.world.InteractionResult.FAIL;
+        }
+        if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
+            sp.openMenu(pipe.connectorMenuProvider(dir), buf -> pipe.writeConnectorMenuInit(buf, dir));
+        }
+        return net.minecraft.world.InteractionResult.SUCCESS;
     }
 
     static net.minecraft.world.InteractionResult toggleSideInteraction(
@@ -226,10 +275,15 @@ public final class TransportPipeBlock extends Block implements EntityBlock {
         if (!server.mayInteract(player, pos)) {
             return net.minecraft.world.InteractionResult.FAIL;
         }
-        if (!(server.getBlockEntity(pos) instanceof TransportPipeBlockEntity pipe) || !pipe.canAccess(player)) {
-            if (server.getBlockEntity(pos) instanceof TransportPipeBlockEntity) {
-                player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("message.rematter.private_machine"));
-            }
+        if (!(server.getBlockEntity(pos) instanceof TransportPipeBlockEntity pipe)) {
+            return net.minecraft.world.InteractionResult.FAIL;
+        }
+        if (pipe.locked()) {
+            player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("status.rematter.unknown_schema"));
+            return net.minecraft.world.InteractionResult.FAIL;
+        }
+        if (!pipe.canAccess(player)) {
+            player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("message.rematter.private_machine"));
             return net.minecraft.world.InteractionResult.FAIL;
         }
         Direction dir = targetedSide(pos, hit.getLocation(), hit.getDirection());
@@ -360,7 +414,7 @@ public final class TransportPipeBlock extends Block implements EntityBlock {
         if (adjBlock instanceof TransportPipeBlock otherPipe) {
             if (otherPipe.medium != this.medium) return PipeConnectionMode.NONE;
             if (level.getBlockEntity(adjPos) instanceof TransportPipeBlockEntity otherBe) {
-                if (otherBe.sideOverride(faceOnAdj) == PipeSideOverride.DISABLED) return PipeConnectionMode.NONE;
+                if (otherBe.locked() || otherBe.sideOverride(faceOnAdj) == PipeSideOverride.DISABLED) return PipeConnectionMode.NONE;
                 if (level instanceof ServerLevel server
                         && (selfMode != otherBe.securityMode()
                         || !MachineAccess.canLinkCable(server, selfOwner, selfMode, otherBe.owner(), otherBe.securityMode()))) {
@@ -402,7 +456,8 @@ public final class TransportPipeBlock extends Block implements EntityBlock {
         return switch (override) {
             case EXTRACT -> PipeConnectionMode.EXTRACT;
             case INSERT -> PipeConnectionMode.INSERT;
-            case AUTO -> PipeConnectionMode.NORMAL;
+            case AUTO -> (pipe != null && !pipe.connectorConfig(dir).isDefault())
+                    ? PipeConnectionMode.CONFIGURED : PipeConnectionMode.NORMAL;
             case DISABLED -> PipeConnectionMode.NONE;
         };
     }
@@ -411,7 +466,18 @@ public final class TransportPipeBlock extends Block implements EntityBlock {
                                    @Nullable UUID pipeOwner, SecurityMode pipeMode) {
         Block adjBlock = adjState.getBlock();
         if (adjBlock instanceof MatterCableBlock || adjBlock instanceof MatterCableRelayBlock) return false;
+        if (adjBlock instanceof MatterVoidBlock) {
+            if (level.getBlockEntity(adjPos) instanceof MatterVoidBlockEntity mv) {
+                if (mv.locked() || !mv.automationAllowed()) return false;
+                if (level instanceof ServerLevel) {
+                    return mv.allowsPipeInput(faceOnAdj, medium, new PipeNetwork.AccessContext(pipeOwner, pipeMode));
+                }
+                return mv.worldPortMode(faceOnAdj) != MachinePortMode.DISABLED;
+            }
+            return false;
+        }
         if (adjBlock instanceof ChemicalTankBlock) {
+            if (medium == PipeMedium.ITEM) return false;
             if (!ChemicalTankBlock.connectsSide(adjState, faceOnAdj)) return false;
             if (level.getBlockEntity(adjPos) instanceof ChemicalTankBlockEntity tank) {
                 if (tank.locked()) return false;
@@ -424,7 +490,82 @@ public final class TransportPipeBlock extends Block implements EntityBlock {
             }
             return true;
         }
+        if (medium == PipeMedium.ITEM) {
+            if (adjBlock instanceof StorageBinBlock) {
+                if (level.getBlockEntity(adjPos) instanceof StorageBinBlockEntity bin) {
+                    if (bin.locked() || !bin.automationAllowed()) return false;
+                    if (bin.worldSideMode(faceOnAdj) == StorageBinSideMode.DISABLED) return false;
+                    if (level instanceof ServerLevel server) {
+                        return bin.allowsPipeAccess(faceOnAdj, new PipeNetwork.AccessContext(pipeOwner, pipeMode));
+                    }
+                    return true;
+                }
+                return false;
+            }
+            if (adjBlock instanceof ChargingPadBlock) {
+                if (level.getBlockEntity(adjPos) instanceof ChargingPadBlockEntity pad) {
+                    if (!pad.automationAllowed()) return false;
+                    if (level instanceof ServerLevel) {
+                        return pad.allowsPipeAccess(faceOnAdj, new PipeNetwork.AccessContext(pipeOwner, pipeMode));
+                    }
+                    return pad.worldPortMode(faceOnAdj).allows(MachinePortMode.ITEM_INPUT)
+                            || pad.worldPortMode(faceOnAdj).allows(MachinePortMode.ITEM_OUTPUT);
+                }
+                return false;
+            }
+            if (adjBlock instanceof MachineBlock) {
+                if (level.getBlockEntity(adjPos) instanceof MachineBlockEntity m) {
+                    if (level instanceof ServerLevel) {
+                        return m.allowsItemPipeAccess(faceOnAdj, pipeOwner, pipeMode);
+                    }
+                    return !m.kind().isStorage() && !IndustrialStructure.isIndustrial(m.kind())
+                            && (m.allowsPort(faceOnAdj, MachinePortMode.ITEM_INPUT)
+                            || m.allowsPort(faceOnAdj, MachinePortMode.ITEM_OUTPUT));
+                }
+                return false;
+            }
+            if (adjBlock instanceof MachinePortBlock) {
+                var mode = adjState.getValue(MachinePortBlock.MODE);
+                if (!mode.allows(MachinePortMode.ITEM_INPUT) && !mode.allows(MachinePortMode.ITEM_OUTPUT)) return false;
+                if (level instanceof ServerLevel server && level.getBlockEntity(adjPos) instanceof MachinePortBlockEntity port) {
+                    var controller = port.controller(faceOnAdj);
+                    return controller != null && controller.automation()
+                            && MachineMatterNetwork.visible(pipeMode, controller.securityMode())
+                            && MachineAccess.canConnectCableToDevice(server, pipeOwner, pipeMode,
+                            controller.networkOwner(), controller.securityMode());
+                }
+                return true;
+            }
+            if (adjBlock instanceof dev.latrox.rematter.energy.EnergyCubeBlock) {
+                if (level.getBlockEntity(adjPos) instanceof dev.latrox.rematter.energy.EnergyCubeBlockEntity cube) {
+                    if (cube.locked()) return false;
+                    if (level instanceof ServerLevel server
+                            && (!MachineMatterNetwork.visible(pipeMode, cube.securityMode())
+                            || !MachineAccess.canConnectCableToDevice(server, pipeOwner, pipeMode, cube.owner(), cube.securityMode()))) {
+                        return false;
+                    }
+                    return cube.sidedItems(faceOnAdj) != null;
+                }
+                return false;
+            }
+            if (pipeMode != SecurityMode.PUBLIC) return false;
+            if (!adjState.isAir() && level instanceof ServerLevel server) {
+                return PipeNetwork.isExternalBlockChunkSafe(server, adjPos)
+                        && server.getCapability(Capabilities.Item.BLOCK, adjPos, adjState, null, faceOnAdj) != null;
+            }
+            return !adjState.isAir() && level.getCapability(Capabilities.Item.BLOCK, adjPos, adjState, null, faceOnAdj) != null;
+        }
         if (medium == PipeMedium.FLUID) {
+            if (adjBlock instanceof FluidPumpBlock) {
+                if (level.getBlockEntity(adjPos) instanceof FluidPumpBlockEntity pump) {
+                    if (pump.locked() || !pump.automationAllowed()) return false;
+                    if (level instanceof ServerLevel) {
+                        return pump.allowsFluidPipeOutput(faceOnAdj, new PipeNetwork.AccessContext(pipeOwner, pipeMode));
+                    }
+                    return pump.worldPortMode(faceOnAdj).allows(MachinePortMode.FLUID_OUTPUT);
+                }
+                return false;
+            }
             if (adjBlock instanceof MachineBlock) {
                 if (level.getBlockEntity(adjPos) instanceof MachineBlockEntity m) {
                     if (level instanceof ServerLevel) {

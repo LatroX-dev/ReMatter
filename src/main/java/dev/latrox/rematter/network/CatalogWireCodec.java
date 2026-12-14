@@ -4,8 +4,9 @@ import dev.latrox.rematter.chemistry.*;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+import java.util.zip.DataFormatException;
 import java.util.zip.DeflaterOutputStream;
-import java.util.zip.InflaterInputStream;
+import java.util.zip.Inflater;
 
 /** Versioned, bounded catalogue transport. Contains recipes, never player inventories. */
 public final class CatalogWireCodec {
@@ -13,7 +14,7 @@ public final class CatalogWireCodec {
     private static final int MAX_RAW_BYTES = 16_777_216;
     private static final int MAX_RECORDS = ChemistryRegistry.MAX_SYNTHESIS_ENTRIES;
     private static final int MAX_AMOUNTS = 1_024;
-    public static final int VERSION = 14;
+    public static final int VERSION = 15;
 
     private CatalogWireCodec() {}
 
@@ -79,6 +80,10 @@ public final class CatalogWireCodec {
             for (var alias : registry.synthesisPolicy().canonicalAliases().entrySet()) {
                 string(out, alias.getKey()); string(out, alias.getValue());
             }
+            writeCount(out, registry.passiveComponents().size(), PassiveComponents.MAX_ENTRIES);
+            for (String componentId : registry.passiveComponents()) {
+                string(out, componentId);
+            }
             out.flush();
             BoundedBytes compressed = new BoundedBytes(MAX_COMPRESSED_BYTES);
             try (DeflaterOutputStream zip = new DeflaterOutputStream(compressed)) { raw.writeTo(zip); }
@@ -94,8 +99,25 @@ public final class CatalogWireCodec {
         }
         try {
             BoundedBytes raw = new BoundedBytes(MAX_RAW_BYTES);
-            try (InflaterInputStream zip = new InflaterInputStream(new ByteArrayInputStream(compressed))) {
-                zip.transferTo(raw);
+            Inflater inflater = new Inflater();
+            try {
+                inflater.setInput(compressed);
+                byte[] buffer = new byte[4096];
+                while (!inflater.finished()) {
+                    int n = inflater.inflate(buffer);
+                    if (n > 0) {
+                        raw.write(buffer, 0, n);
+                    } else if (inflater.needsInput() || inflater.needsDictionary()) {
+                        throw new IllegalArgumentException("Truncated or invalid chemistry catalogue");
+                    }
+                }
+                if (inflater.getRemaining() != 0) {
+                    throw new IllegalArgumentException("Trailing compressed chemistry catalogue data");
+                }
+            } catch (DataFormatException error) {
+                throw new IllegalArgumentException("Invalid chemistry catalogue", error);
+            } finally {
+                inflater.end();
             }
             DataInputStream in = new DataInputStream(new ByteArrayInputStream(raw.toByteArray()));
             if (in.readInt() != VERSION) throw new IllegalArgumentException("Unsupported chemistry catalogue version");
@@ -163,6 +185,17 @@ public final class CatalogWireCodec {
                     }
                 }
                 builder.canonicalAliases(aliases);
+            }
+            int passiveCount = count(in, PassiveComponents.MAX_ENTRIES);
+            if (passiveCount > 0) {
+                Set<String> seenPassive = new HashSet<>(passiveCount);
+                for (int i = 0; i < passiveCount; i++) {
+                    String id = string(in);
+                    if (!seenPassive.add(id)) {
+                        throw new IllegalArgumentException("Duplicate passive component in catalogue");
+                    }
+                    builder.addPassiveComponent(id);
+                }
             }
             if (in.read() != -1) throw new IllegalArgumentException("Trailing chemistry catalogue data");
             return builder.build();

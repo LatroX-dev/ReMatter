@@ -98,6 +98,19 @@ public final class WrenchInteractions {
         if (block instanceof ChemicalTankBlock) {
             return ChemicalTankBlock.connectsSide(state, clickedFace);
         }
+        if (block instanceof StorageBinBlock) {
+            return MachinePortMode.Side.local(state.getValue(StorageBinBlock.FACING), clickedFace) != MachinePortMode.Side.FRONT;
+        }
+        if (block instanceof FluidPumpBlock) {
+            var side = MachinePortMode.Side.local(state.getValue(FluidPumpBlock.FACING), clickedFace);
+            return side != MachinePortMode.Side.FRONT && side != MachinePortMode.Side.TOP && side != MachinePortMode.Side.BOTTOM;
+        }
+        if (block instanceof ChargingPadBlock) {
+            return clickedFace == Direction.DOWN;
+        }
+        if (block instanceof MatterVoidBlock) {
+            return MachinePortMode.Side.local(state.getValue(MatterVoidBlock.FACING), clickedFace) != MachinePortMode.Side.FRONT;
+        }
         if (block instanceof MachineBlock mb) {
             if (!MachinePortMode.configurable(mb.kind())) return false;
             var side = MachinePortMode.Side.local(state.getValue(MachineBlock.FACING), clickedFace);
@@ -128,6 +141,10 @@ public final class WrenchInteractions {
                 || block instanceof MatterLevelEmitterBlock
                 || block instanceof MatterMonitorBlock
                 || block instanceof ChemicalTankBlock
+                || block instanceof StorageBinBlock
+                || block instanceof FluidPumpBlock
+                || block instanceof ChargingPadBlock
+                || block instanceof MatterVoidBlock
                 || block instanceof MatterCableRelayBlock
                 || block instanceof TransportPipeBlock
                 || block instanceof PipeValveBlock
@@ -310,6 +327,71 @@ public final class WrenchInteractions {
             ModSounds.play(server, pos, ModSounds.WRENCH_CONFIGURE, 1.0F, 0.96F + server.getRandom().nextFloat() * 0.08F);
             return InteractionResult.SUCCESS;
         }
+        if (block instanceof StorageBinBlock) {
+            if (!(level instanceof ServerLevel server)) return InteractionResult.SUCCESS;
+            if (!(server.getBlockEntity(pos) instanceof StorageBinBlockEntity bin) || !bin.interact(player)) {
+                return InteractionResult.FAIL;
+            }
+            var side = MachinePortMode.Side.local(state.getValue(StorageBinBlock.FACING), hit.getDirection());
+            if (side == MachinePortMode.Side.FRONT) {
+                player.sendOverlayMessage(Component.translatable("port.rematter.closed.front"));
+                return InteractionResult.SUCCESS;
+            }
+            if (!bin.stepSideMode(side, true)) return InteractionResult.FAIL;
+            player.sendSystemMessage(Component.translatable("port.rematter.side_mode", side.label(), bin.sideMode(side).label()));
+            ModSounds.play(server, pos, ModSounds.WRENCH_CONFIGURE, 1.0F, 0.96F + server.getRandom().nextFloat() * 0.08F);
+            return InteractionResult.SUCCESS;
+        }
+        if (block instanceof FluidPumpBlock) {
+            if (!(level instanceof ServerLevel server)) return InteractionResult.SUCCESS;
+            if (!(server.getBlockEntity(pos) instanceof FluidPumpBlockEntity pump) || !pump.interact(player)) {
+                return InteractionResult.FAIL;
+            }
+            var side = MachinePortMode.Side.local(state.getValue(FluidPumpBlock.FACING), hit.getDirection());
+            if (side == MachinePortMode.Side.FRONT || side == MachinePortMode.Side.TOP || side == MachinePortMode.Side.BOTTOM) {
+                String closedKey = side == MachinePortMode.Side.FRONT ? "port.rematter.closed.front"
+                        : side == MachinePortMode.Side.TOP ? "port.rematter.closed.open_top"
+                        : "port.rematter.closed.environmental";
+                player.sendOverlayMessage(Component.translatable(closedKey));
+                return InteractionResult.SUCCESS;
+            }
+            if (!pump.stepPortMode(side, true)) return InteractionResult.FAIL;
+            player.sendSystemMessage(Component.translatable("port.rematter.side_mode", side.label(), pump.portMode(side).label()));
+            ModSounds.play(server, pos, ModSounds.WRENCH_CONFIGURE, 1.0F, 0.96F + server.getRandom().nextFloat() * 0.08F);
+            return InteractionResult.SUCCESS;
+        }
+        if (block instanceof ChargingPadBlock) {
+            if (!(level instanceof ServerLevel server)) return InteractionResult.SUCCESS;
+            if (!(server.getBlockEntity(pos) instanceof ChargingPadBlockEntity pad) || !pad.interact(player)) {
+                return InteractionResult.FAIL;
+            }
+            var side = MachinePortMode.Side.local(state.getValue(ChargingPadBlock.FACING), hit.getDirection());
+            if (side != MachinePortMode.Side.BOTTOM) {
+                String closedKey = side == MachinePortMode.Side.TOP ? "port.rematter.closed.environmental"
+                        : side == MachinePortMode.Side.FRONT ? "port.rematter.closed.front" : "port.rematter.closed.structure";
+                player.sendOverlayMessage(Component.translatable(closedKey));
+                return InteractionResult.SUCCESS;
+            }
+            if (!pad.stepPortMode(side, true)) return InteractionResult.FAIL;
+            player.sendSystemMessage(Component.translatable("port.rematter.side_mode", side.label(), pad.portMode(side).label()));
+            ModSounds.play(server, pos, ModSounds.WRENCH_CONFIGURE, 1.0F, 0.96F + server.getRandom().nextFloat() * 0.08F);
+            return InteractionResult.SUCCESS;
+        }
+        if (block instanceof MatterVoidBlock) {
+            if (!(level instanceof ServerLevel server)) return InteractionResult.SUCCESS;
+            if (!(server.getBlockEntity(pos) instanceof MatterVoidBlockEntity mv) || !mv.interact(player)) {
+                return InteractionResult.FAIL;
+            }
+            var side = MachinePortMode.Side.local(state.getValue(MatterVoidBlock.FACING), hit.getDirection());
+            if (side == MachinePortMode.Side.FRONT) {
+                player.sendOverlayMessage(Component.translatable("port.rematter.closed.front"));
+                return InteractionResult.SUCCESS;
+            }
+            if (!mv.stepPortMode(side, true)) return InteractionResult.FAIL;
+            player.sendSystemMessage(Component.translatable("port.rematter.side_mode", side.label(), mv.portMode(side).label()));
+            ModSounds.play(server, pos, ModSounds.WRENCH_CONFIGURE, 1.0F, 0.96F + server.getRandom().nextFloat() * 0.08F);
+            return InteractionResult.SUCCESS;
+        }
         if (block instanceof TransportPipeBlock) {
             if (!(level instanceof ServerLevel server)) return InteractionResult.SUCCESS;
             return TransportPipeBlock.toggleSideInteraction(player, server, pos, hit);
@@ -410,6 +492,69 @@ public final class WrenchInteractions {
             Direction next = state.getValue(ChemicalTankBlock.FACING).getClockWise();
             server.setBlock(pos, state.setValue(ChemicalTankBlock.FACING, next), Block.UPDATE_ALL);
             tank.afterRotation(server);
+            ModSounds.play(server, pos, ModSounds.WRENCH_ROTATE, 1.0F, 0.96F + server.getRandom().nextFloat() * 0.08F);
+            return InteractionResult.SUCCESS;
+        }
+        if (block instanceof StorageBinBlock) {
+            if (!(level instanceof ServerLevel server)) return InteractionResult.SUCCESS;
+            if (!(server.getBlockEntity(pos) instanceof StorageBinBlockEntity bin) || bin.locked() || !bin.interact(player)) {
+                return InteractionResult.FAIL;
+            }
+            if (!bin.canRemove(player)) {
+                player.sendSystemMessage(Component.translatable("message.rematter.private_machine"));
+                return InteractionResult.FAIL;
+            }
+            Direction next = state.getValue(StorageBinBlock.FACING).getClockWise();
+            server.setBlock(pos, state.setValue(StorageBinBlock.FACING, next), Block.UPDATE_ALL);
+            bin.afterRotation(server);
+            ModSounds.play(server, pos, ModSounds.WRENCH_ROTATE, 1.0F, 0.96F + server.getRandom().nextFloat() * 0.08F);
+            return InteractionResult.SUCCESS;
+        }
+        if (block instanceof FluidPumpBlock) {
+            if (!(level instanceof ServerLevel server)) return InteractionResult.SUCCESS;
+            if (!(server.getBlockEntity(pos) instanceof FluidPumpBlockEntity pump) || !pump.interact(player)) {
+                return InteractionResult.FAIL;
+            }
+            if (!pump.canRemove(player)) {
+                player.sendSystemMessage(Component.translatable("message.rematter.private_machine"));
+                return InteractionResult.FAIL;
+            }
+            Direction next = state.getValue(FluidPumpBlock.FACING).getClockWise();
+            server.setBlock(pos, state.setValue(FluidPumpBlock.FACING, next), Block.UPDATE_ALL);
+            server.invalidateCapabilities(pos);
+            TransportPipeBlock.refreshAround(server, pos);
+            ModSounds.play(server, pos, ModSounds.WRENCH_ROTATE, 1.0F, 0.96F + server.getRandom().nextFloat() * 0.08F);
+            return InteractionResult.SUCCESS;
+        }
+        if (block instanceof ChargingPadBlock) {
+            if (!(level instanceof ServerLevel server)) return InteractionResult.SUCCESS;
+            if (!(server.getBlockEntity(pos) instanceof ChargingPadBlockEntity pad) || !pad.interact(player)) {
+                return InteractionResult.FAIL;
+            }
+            if (!pad.canRemove(player)) {
+                player.sendSystemMessage(Component.translatable("message.rematter.private_machine"));
+                return InteractionResult.FAIL;
+            }
+            Direction next = state.getValue(ChargingPadBlock.FACING).getClockWise();
+            server.setBlock(pos, state.setValue(ChargingPadBlock.FACING, next), Block.UPDATE_ALL);
+            server.invalidateCapabilities(pos);
+            TransportPipeBlock.refreshAround(server, pos);
+            ModSounds.play(server, pos, ModSounds.WRENCH_ROTATE, 1.0F, 0.96F + server.getRandom().nextFloat() * 0.08F);
+            return InteractionResult.SUCCESS;
+        }
+        if (block instanceof MatterVoidBlock) {
+            if (!(level instanceof ServerLevel server)) return InteractionResult.SUCCESS;
+            if (!(server.getBlockEntity(pos) instanceof MatterVoidBlockEntity mv) || !mv.interact(player)) {
+                return InteractionResult.FAIL;
+            }
+            if (!mv.canRemove(player)) {
+                player.sendSystemMessage(Component.translatable("message.rematter.private_machine"));
+                return InteractionResult.FAIL;
+            }
+            Direction next = state.getValue(MatterVoidBlock.FACING).getClockWise();
+            server.setBlock(pos, state.setValue(MatterVoidBlock.FACING, next), Block.UPDATE_ALL);
+            server.invalidateCapabilities(pos);
+            TransportPipeBlock.refreshAround(server, pos);
             ModSounds.play(server, pos, ModSounds.WRENCH_ROTATE, 1.0F, 0.96F + server.getRandom().nextFloat() * 0.08F);
             return InteractionResult.SUCCESS;
         }
@@ -596,6 +741,23 @@ public final class WrenchInteractions {
         }
         if (block instanceof ChemicalTankBlock) {
             var side = MachinePortMode.Side.local(state.getValue(ChemicalTankBlock.FACING), hit.getDirection());
+            return side != MachinePortMode.Side.FRONT ? configurePortsOnly(player, level, pos, state, hit) : rotateOnly(player, level, pos, state);
+        }
+        if (block instanceof StorageBinBlock) {
+            var side = MachinePortMode.Side.local(state.getValue(StorageBinBlock.FACING), hit.getDirection());
+            return side != MachinePortMode.Side.FRONT ? configurePortsOnly(player, level, pos, state, hit) : rotateOnly(player, level, pos, state);
+        }
+        if (block instanceof FluidPumpBlock) {
+            var side = MachinePortMode.Side.local(state.getValue(FluidPumpBlock.FACING), hit.getDirection());
+            return (side != MachinePortMode.Side.FRONT && side != MachinePortMode.Side.BOTTOM)
+                    ? configurePortsOnly(player, level, pos, state, hit) : rotateOnly(player, level, pos, state);
+        }
+        if (block instanceof ChargingPadBlock) {
+            return hit.getDirection() == Direction.DOWN
+                    ? configurePortsOnly(player, level, pos, state, hit) : rotateOnly(player, level, pos, state);
+        }
+        if (block instanceof MatterVoidBlock) {
+            var side = MachinePortMode.Side.local(state.getValue(MatterVoidBlock.FACING), hit.getDirection());
             return side != MachinePortMode.Side.FRONT ? configurePortsOnly(player, level, pos, state, hit) : rotateOnly(player, level, pos, state);
         }
         if (block instanceof MatterCableBlock || block instanceof TransportPipeBlock) {
@@ -787,8 +949,11 @@ public final class WrenchInteractions {
     private static boolean blockChangedOrTankProtected(ServerLevel server, BlockPos pos, BlockState state,
                                                          @Nullable BlockEntity be, Player player) {
         return !server.isLoaded(pos) || server.getBlockState(pos) != state || server.getBlockEntity(pos) != be
+                || !MachineProtection.canBreak(server, pos, state, be, player)
                 || be instanceof ChemicalTankBlockEntity tank && !tank.canRemove(player)
-                || be instanceof PipeValveBlockEntity valve && !valve.canRemove(player);
+                || be instanceof StorageBinBlockEntity bin && (!bin.canRemove(player) || !bin.canDropLosslessly(server.registryAccess()))
+                || be instanceof PipeValveBlockEntity valve && !valve.canRemove(player)
+                || be instanceof FluidPumpBlockEntity pump && !pump.canRemove(player);
     }
 
     private static boolean canDismantle(Player player, ServerLevel server, BlockPos pos, BlockState state, @Nullable BlockEntity be) {
@@ -804,6 +969,10 @@ public final class WrenchInteractions {
                 valve.explainRemovalBlock(player);
                 return false;
             }
+            if (be instanceof FluidPumpBlockEntity pump) {
+                pump.explainRemovalBlock(player);
+                return false;
+            }
             boolean cellBlocked = be instanceof MachineBlockEntity machine && machine.canRemove(player) && !machine.canRemoveCell();
             if (!cellBlocked) player.sendSystemMessage(Component.translatable("message.rematter.private_machine"));
             return false;
@@ -815,6 +984,9 @@ public final class WrenchInteractions {
         return be instanceof MachineBlockEntity m && m.hasStoredResources()
                 || be instanceof EnergyCubeBlockEntity c && c.hasStoredContents()
                 || be instanceof ChemicalTankBlockEntity t && t.hasPortableState()
+                || be instanceof StorageBinBlockEntity b && b.hasPortableState()
+                || be instanceof FluidPumpBlockEntity fp && !fp.isEmpty()
+                || be instanceof ChargingPadBlockEntity cp && !cp.isEmpty()
                 || be instanceof CellTransferStationBlockEntity s && s.hasStoredContents()
                 || be instanceof WirelessAccessPointBlockEntity ap && !ap.isEmpty()
                 || be instanceof DimensionalEntangledLinkBlockEntity d && !d.isEmpty()

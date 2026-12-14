@@ -133,6 +133,23 @@ public final class ConfigurationCardItem extends Item {
             case "pipe_valve" -> data.pipeValveSetup().ifPresent(valve -> tooltip.accept(
                     Component.translatable("tooltip.rematter.config_card.pipe_valve",
                             Component.translatable("block.rematter.pipe_valve")).withStyle(ChatFormatting.AQUA)));
+            case "pipe_connector" -> data.pipeConnectorSetup().ifPresent(conn -> tooltip.accept(
+                    Component.translatable("tooltip.rematter.config_card.pipe_connector",
+                            Component.translatable("screen.rematter.pipe_connector.medium." + conn.medium().id()),
+                            Component.translatable("port.rematter.pipe_mode." + conn.sideOverride().getSerializedName()))
+                            .withStyle(ChatFormatting.AQUA)));
+            case "storage_bin" -> data.storageBinSetup().ifPresent(bin -> tooltip.accept(
+                    Component.translatable("tooltip.rematter.config_card.storage_bin",
+                            Component.translatable("block.rematter." + bin.sourceTier().id())).withStyle(ChatFormatting.AQUA)));
+            case "fluid_pump" -> data.fluidPumpSetup().ifPresent(pump -> tooltip.accept(
+                    Component.translatable("tooltip.rematter.config_card.fluid_pump",
+                            Component.translatable("block.rematter.fluid_pump")).withStyle(ChatFormatting.AQUA)));
+            case "charging_pad" -> data.chargingPadSetup().ifPresent(pad -> tooltip.accept(
+                    Component.translatable("tooltip.rematter.config_card.charging_pad",
+                            Component.translatable("block.rematter.charging_pad")).withStyle(ChatFormatting.AQUA)));
+            case "matter_void" -> data.matterVoidSetup().ifPresent(mv -> tooltip.accept(
+                    Component.translatable("tooltip.rematter.config_card.matter_void",
+                            Component.translatable("block.rematter.matter_void")).withStyle(ChatFormatting.AQUA)));
             case "matter_monitor" -> data.matterMonitorSetup().ifPresent(monitor -> tooltip.accept(
                     Component.translatable("tooltip.rematter.config_card.matter_monitor",
                             Component.translatable("block.rematter.matter_monitor")).withStyle(ChatFormatting.AQUA)));

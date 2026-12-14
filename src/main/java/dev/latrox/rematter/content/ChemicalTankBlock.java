@@ -107,9 +107,7 @@ public final class ChemicalTankBlock extends Block implements EntityBlock {
         TransportPipeBlock.refreshAround(level, pos);
     }
 
-    @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new ChemicalTankBlockEntity(pos, state);
-    }
+    @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new ChemicalTankBlockEntity(pos, state); }
 
     @Override public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         if (level.isClientSide() || type != ModContent.CHEMICAL_TANK_ENTITY.get()) return null;

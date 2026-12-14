@@ -7,6 +7,8 @@ import dev.latrox.rematter.client.anim.ChamberMotions;
 import dev.latrox.rematter.client.anim.MachineMotions;
 import dev.latrox.rematter.client.anim.MotionCue;
 import dev.latrox.rematter.client.anim.WorkEnvelope;
+import dev.latrox.rematter.content.FluidPumpBlock;
+import dev.latrox.rematter.content.FluidPumpBlockEntity;
 import dev.latrox.rematter.content.IndustrialStructure;
 import dev.latrox.rematter.content.MachineBlock;
 import dev.latrox.rematter.content.MachineBlockEntity;
@@ -69,6 +71,7 @@ public final class MachineSoundManager {
 
     private static final Map<BlockPos, MachineAudioController> ACTIVE = new HashMap<>();
     private static volatile Map<MachineKind, Voice> voices = Map.of();
+    private static volatile @Nullable Voice fluidPumpVoice;
     private static volatile boolean voicesReplaced;
 
     /** A profile with its sound events resolved; {@code cues} runs parallel to the profile's cue list. */
@@ -76,6 +79,12 @@ public final class MachineSoundManager {
         static @Nullable Voice plain(MachineKind kind) {
             var working = ModSounds.workingSound(kind);
             return working == null || !working.isBound() ? null
+                    : new Voice(MachineAudioProfile.fallback(working.getId().toString()), working.get(), null, List.of());
+        }
+
+        static @Nullable Voice plainFluidPump() {
+            var working = ModSounds.FLUID_PUMP_WORK;
+            return !working.isBound() ? null
                     : new Voice(MachineAudioProfile.fallback(working.getId().toString()), working.get(), null, List.of());
         }
 
@@ -117,11 +126,13 @@ public final class MachineSoundManager {
 
     public static void register() {
         MachineClientAudio.install(MachineSoundManager::onActiveTick);
+        MachineClientAudio.installFluidPump(MachineSoundManager::onFluidPumpActiveTick);
     }
 
     /** Client resource reload, also the first one at startup. Never throws; whatever is unusable is logged once. */
     public static void reload(ResourceManager resources) {
         var next = new EnumMap<MachineKind, Voice>(MachineKind.class);
+        Voice nextPumpVoice = null;
         try {
             String json = null;
             var resource = resources.getResource(PROFILES);
@@ -145,17 +156,34 @@ public final class MachineSoundManager {
                 Voice voice = choice.problem() == null ? Voice.of(choice.profile()) : null;
                 next.put(kind, voice == null ? plain : voice);
             }
+            Voice plainPump = Voice.plainFluidPump();
+            if (plainPump != null) {
+                var pumpChoice = MachineAudioProfile.choose(parsed, "fluid_pump",
+                        plainPump.profile().loop().event(), id -> Voice.event(id) != null);
+                if (pumpChoice.problem() != null && parsed.failure() == null) {
+                    ReMatter.LOGGER.warn("Machine audio profile for fluid_pump is unusable ({}); it keeps its plain working loop", pumpChoice.problem());
+                }
+                Voice resolvedPump = pumpChoice.problem() == null ? Voice.of(pumpChoice.profile()) : null;
+                nextPumpVoice = resolvedPump == null ? plainPump : resolvedPump;
+            }
         } catch (IOException | RuntimeException failed) {
             ReMatter.LOGGER.warn("Machine audio profiles {} could not be read; machines keep their plain working loop", PROFILES, failed);
             next.clear();
+            nextPumpVoice = null;
         }
         voices = Map.copyOf(next);
+        fluidPumpVoice = nextPumpVoice;
         voicesReplaced = true;
     }
 
     private static @Nullable Voice voice(MachineKind kind) {
         Voice voice = voices.get(kind);
         return voice != null ? voice : Voice.plain(kind);
+    }
+
+    private static @Nullable Voice fluidPumpVoice() {
+        Voice voice = fluidPumpVoice;
+        return voice != null ? voice : Voice.plainFluidPump();
     }
 
     @SubscribeEvent
@@ -192,16 +220,23 @@ public final class MachineSoundManager {
         }
         if (ACTIVE.isEmpty()) return;
 
-        // Phase 2: build connected-component wind leaders from the freshly updated snapshot.
+        // Phase 2: build connected-component bed leaders for Wind Generators and Fluid Pumps from the freshly updated snapshot.
         Map<BlockPos, Double> windDistSq = null;
+        Map<BlockPos, Double> pumpDistSq = null;
         for (var entry : ACTIVE.entrySet()) {
             MachineAudioController controller = entry.getValue();
-            if (controller.level == mc.level && controller.kind == MachineKind.WIND_GENERATOR && controller.isBedEligible()) {
-                if (windDistSq == null) windDistSq = new HashMap<>(8);
-                windDistSq.put(entry.getKey(), mc.player.distanceToSqr(controller.spot.x(), controller.spot.y(), controller.spot.z()));
+            if (controller.level == mc.level && controller.isBedEligible()) {
+                if (controller.kind == MachineKind.WIND_GENERATOR) {
+                    if (windDistSq == null) windDistSq = new HashMap<>(8);
+                    windDistSq.put(entry.getKey(), mc.player.distanceToSqr(controller.spot.x(), controller.spot.y(), controller.spot.z()));
+                } else if (controller.kind == null) {
+                    if (pumpDistSq == null) pumpDistSq = new HashMap<>(8);
+                    pumpDistSq.put(entry.getKey(), mc.player.distanceToSqr(controller.spot.x(), controller.spot.y(), controller.spot.z()));
+                }
             }
         }
         Set<BlockPos> windLeaders = windDistSq == null ? Set.of() : selectWindBedLeaders(windDistSq);
+        Set<BlockPos> pumpLeaders = pumpDistSq == null ? Set.of() : selectWindBedLeaders(pumpDistSq);
 
         // Phase 3: apply bed leadership, motion cues, and accents.
         Map<Long, List<BlockPos>> spatialGrid = ACTIVE.size() > 16 ? buildSpatialGrid(mc.level) : null;
@@ -213,8 +248,8 @@ public final class MachineSoundManager {
                     ? nearbyClusterSizeGrid(spatialGrid, entry.getKey())
                     : nearbyClusterSize(mc.level, entry.getKey());
             float clusterGain = 1.0F / (float) Math.sqrt(cluster);
-            boolean allowBed = controller.kind != MachineKind.WIND_GENERATOR
-                    || windLeaders.contains(entry.getKey());
+            boolean allowBed = controller.kind == MachineKind.WIND_GENERATOR ? windLeaders.contains(entry.getKey())
+                    : (controller.kind == null ? pumpLeaders.contains(entry.getKey()) : true);
             controller.tickAudio(mc, clusterGain, allowBed, clock);
             if (controller.isFinished()) {
                 iterator.remove();
@@ -366,6 +401,31 @@ public final class MachineSoundManager {
         ACTIVE.put(key, new MachineAudioController(clientLevel, key, kind, voice, spot, startStagger));
     }
 
+    private static void onFluidPumpActiveTick(Level level, BlockPos pos) {
+        if (!(level instanceof ClientLevel clientLevel)) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level != clientLevel || mc.player == null) return;
+        Voice voice = fluidPumpVoice();
+        if (voice == null) return;
+        Spot spot = new Spot(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, null);
+        if (mc.player.distanceToSqr(spot.x(), spot.y(), spot.z()) > MAX_HEARING_DISTANCE_SQR) {
+            return;
+        }
+        BlockPos key = pos.immutable();
+        MachineAudioController existing = ACTIVE.get(key);
+        if (existing != null && existing.matches(clientLevel, null)) {
+            existing.keepAlive();
+            return;
+        }
+        if (existing != null) {
+            existing.stopImmediately();
+        }
+        int startStagger = nearbyClusterSize(clientLevel, key) > 1
+                ? (int) Math.floorMod(key.asLong() * 31L, 5L)
+                : 0;
+        ACTIVE.put(key, new MachineAudioController(clientLevel, key, null, voice, spot, startStagger));
+    }
+
     private static int nearbyClusterSize(ClientLevel level, BlockPos center) {
         int count = 0;
         for (var entry : ACTIVE.entrySet()) {
@@ -380,7 +440,8 @@ public final class MachineSoundManager {
     private static final class MachineAudioController {
         private final ClientLevel level;
         private final BlockPos pos;
-        private final MachineKind kind;
+        /** Non-null for {@link MachineBlock}, {@code null} for standalone {@link FluidPumpBlock}. */
+        private final @Nullable MachineKind kind;
         private final Voice voice;
         private final MachineAudioProfile.Loop loop;
         private final MotionCue[] cues;
@@ -397,10 +458,11 @@ public final class MachineSoundManager {
         private boolean fastStop;
         private boolean stoppedThisTick;
         private @Nullable MachineBlockEntity cachedMachine;
+        private @Nullable FluidPumpBlockEntity cachedPump;
         private float lastMachineGain = 1.0F;
         private float currentGain = MASTER_GAIN;
 
-        private MachineAudioController(ClientLevel level, BlockPos pos, MachineKind kind, Voice voice, Spot spot, int startDelayTicks) {
+        private MachineAudioController(ClientLevel level, BlockPos pos, @Nullable MachineKind kind, Voice voice, Spot spot, int startDelayTicks) {
             this.level = level;
             this.pos = pos;
             this.kind = kind;
@@ -409,7 +471,7 @@ public final class MachineSoundManager {
             this.spot = spot;
             var profiles = voice.profile().cues();
             this.cues = new MotionCue[profiles.size()];
-            double phaseOffset = kind == MachineKind.WIND_GENERATOR ? MachineMotions.windPhaseOffset(pos) : 0.0;
+            double phaseOffset = (kind == MachineKind.WIND_GENERATOR || kind == null) ? MachineMotions.windPhaseOffset(pos) : 0.0;
             for (int i = 0; i < cues.length; i++) {
                 cues[i] = new MotionCue(profiles.get(i).period(), profiles.get(i).phase() + phaseOffset);
             }
@@ -417,14 +479,14 @@ public final class MachineSoundManager {
             this.holdTicks = loop.hold();
             this.startDelayTicks = startDelayTicks;
             int baseAccentOffset = voice.profile().accent() == null ? 0 : voice.profile().accent().offset();
-            if (kind == MachineKind.WIND_GENERATOR && voice.profile().accent() != null) {
+            if ((kind == MachineKind.WIND_GENERATOR || kind == null) && voice.profile().accent() != null) {
                 int span = Math.max(1, voice.profile().accent().interval());
                 baseAccentOffset = (baseAccentOffset + (int) Math.floorMod(pos.asLong() * 17L, span)) % span;
             }
             this.accentCooldown = baseAccentOffset;
         }
 
-        private boolean matches(ClientLevel currentLevel, MachineKind expectedKind) {
+        private boolean matches(ClientLevel currentLevel, @Nullable MachineKind expectedKind) {
             return this.level == currentLevel && this.kind == expectedKind && !this.fastStop;
         }
 
@@ -452,6 +514,7 @@ public final class MachineSoundManager {
             this.stoppedThisTick = true;
             this.bedRetryCooldown = 0;
             this.cachedMachine = null;
+            this.cachedPump = null;
             if (primaryLoop != null) {
                 primaryLoop.forceStop();
                 primaryLoop = null;
@@ -470,36 +533,57 @@ public final class MachineSoundManager {
         private void refreshState(Minecraft mc) {
             stoppedThisTick = false;
             cachedMachine = null;
+            cachedPump = null;
             if (mc.level != level || mc.player == null) {
                 stopImmediately();
                 return;
             }
             BlockState state = level.getBlockState(pos);
-            boolean blockMatches = state.getBlock() instanceof MachineBlock machineBlock && machineBlock.kind() == kind;
-            if (!blockMatches) {
-                stopImmediately();
-                return;
-            }
-            MachineBlockEntity machine = level.getBlockEntity(pos) instanceof MachineBlockEntity found ? found : null;
-            cachedMachine = machine;
-            // A structure that forms or breaks while it sounds moves its source between the chamber and the controller.
-            this.spot = Spot.of(pos, state, machine, voice);
-            if (mc.player.distanceToSqr(spot.x(), spot.y(), spot.z()) > MAX_HEARING_DISTANCE_SQR * 1.35) {
-                stopImmediately();
-                return;
-            }
-            float machineGain = machine != null ? machine.soundGain() : 1.0F;
-            if (machineGain > 0.0F) {
-                lastMachineGain = machineGain;
-            }
-            if (machineGain <= 0.0F) {
-                holdTicks = 0;
-                fastStop = true;
-            } else if (state.getValue(MachineBlock.ACTIVE)) {
-                holdTicks = loop.hold();
-                fastStop = false;
-            } else if (holdTicks > 0) {
-                holdTicks--;
+            if (kind == null) {
+                if (!(state.getBlock() instanceof FluidPumpBlock)) {
+                    stopImmediately();
+                    return;
+                }
+                cachedPump = level.getBlockEntity(pos) instanceof FluidPumpBlockEntity found ? found : null;
+                this.spot = new Spot(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, null);
+                if (mc.player.distanceToSqr(spot.x(), spot.y(), spot.z()) > MAX_HEARING_DISTANCE_SQR * 1.35) {
+                    stopImmediately();
+                    return;
+                }
+                lastMachineGain = 1.0F;
+                if (state.hasProperty(FluidPumpBlock.ACTIVE) && state.getValue(FluidPumpBlock.ACTIVE)) {
+                    holdTicks = loop.hold();
+                    fastStop = false;
+                } else if (holdTicks > 0) {
+                    holdTicks--;
+                }
+            } else {
+                boolean blockMatches = state.getBlock() instanceof MachineBlock machineBlock && machineBlock.kind() == kind;
+                if (!blockMatches) {
+                    stopImmediately();
+                    return;
+                }
+                MachineBlockEntity machine = level.getBlockEntity(pos) instanceof MachineBlockEntity found ? found : null;
+                cachedMachine = machine;
+                // A structure that forms or breaks while it sounds moves its source between the chamber and the controller.
+                this.spot = Spot.of(pos, state, machine, voice);
+                if (mc.player.distanceToSqr(spot.x(), spot.y(), spot.z()) > MAX_HEARING_DISTANCE_SQR * 1.35) {
+                    stopImmediately();
+                    return;
+                }
+                float machineGain = machine != null ? machine.soundGain() : 1.0F;
+                if (machineGain > 0.0F) {
+                    lastMachineGain = machineGain;
+                }
+                if (machineGain <= 0.0F) {
+                    holdTicks = 0;
+                    fastStop = true;
+                } else if (state.getValue(MachineBlock.ACTIVE)) {
+                    holdTicks = loop.hold();
+                    fastStop = false;
+                } else if (holdTicks > 0) {
+                    holdTicks--;
+                }
             }
 
             if (bedRetryCooldown > 0) {
@@ -561,6 +645,8 @@ public final class MachineSoundManager {
             MachineBlockEntity machine = cachedMachine;
             if (machine != null) {
                 followMotion(mc, machine, clock);
+            } else if (cachedPump != null) {
+                followPumpMotion(mc, cachedPump, clock);
             }
 
             var accent = voice.profile().accent();
@@ -601,6 +687,23 @@ public final class MachineSoundManager {
                 }
                 if (!cues[i].advance(work.turns(), work.drive(), cue.minDrive())) continue;
                 if (cue.mixing() != null && machine.preparationMixing() != cue.mixing()) continue;
+                if (liveCues.size() >= MAX_LIVE_CUES) continue;
+                float pitch = MotionCue.pitch(loop.pitch(), cue.stretch(), work.tempo(), cue.glides(), cue.pitchFrom(), cue.pitchTo(), work.progress());
+                play(mc, liveCues, voice.cues().get(i), cue.gain(), pitch);
+            }
+        }
+
+        /** Advances the Fluid Pump's hydraulic piston envelope and fires synced stroke cues even behind the player. */
+        private void followPumpMotion(Minecraft mc, FluidPumpBlockEntity pump, double clock) {
+            WorkEnvelope work = MachineMotions.sampleFluidPump(pump, clock);
+            var profiles = voice.profile().cues();
+            for (int i = 0; i < cues.length; i++) {
+                var cue = profiles.get(i);
+                if (heard[i] != work) {
+                    heard[i] = work;
+                    cues[i].reset();
+                }
+                if (!cues[i].advance(work.turns(), work.drive(), cue.minDrive())) continue;
                 if (liveCues.size() >= MAX_LIVE_CUES) continue;
                 float pitch = MotionCue.pitch(loop.pitch(), cue.stretch(), work.tempo(), cue.glides(), cue.pitchFrom(), cue.pitchTo(), work.progress());
                 play(mc, liveCues, voice.cues().get(i), cue.gain(), pitch);

@@ -2,17 +2,18 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "GGG",
-    "SCS",
-    "GGG"
+    "GBG",
+    "CAC",
+    "GBG"
   ],
   "key": {
     "G": "minecraft:glass",
-    "S": "rematter:pressure_seal",
-    "C": "minecraft:copper_ingot"
+    "B": "rematter:structural_bars",
+    "C": "minecraft:copper_ingot",
+    "A": "rematter:argil"
   },
   "result": {
     "id": "rematter:fluid_pipe",
-    "count": 12
+    "count": 8
   }
 }

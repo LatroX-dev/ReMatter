@@ -12,9 +12,12 @@ public final class PreparationInventoryPlan {
     private final int recoveryMask;
     private PreparationInventoryPlan(List<ItemStack> before,List<ItemStack> after,int recoveryMask){this.before=before;this.after=after;this.recoveryMask=recoveryMask;}
     public static Optional<PreparationInventoryPlan> simulate(PreparationRecipe recipe,IntFunction<ItemStack> slots,int maximum) {
+        return simulate(recipe,slots,maximum,dev.latrox.rematter.ReMatter.chemistry());
+    }
+    public static Optional<PreparationInventoryPlan> simulate(PreparationRecipe recipe,IntFunction<ItemStack> slots,int maximum,dev.latrox.rematter.chemistry.ChemistryRegistry registry) {
         var before=Arrays.stream(ROLES).mapToObj(slot->slots.apply(slot).copy()).toList();
         var input=new PreparationInput(before.get(0),before.get(1),before.get(2));
-        if(!recipe.matches(input,null))return Optional.empty();
+        if(!recipe.matches(input,registry))return Optional.empty();
         var after=new ArrayList<>(before.stream().map(ItemStack::copy).toList());
         after.get(0).shrink(recipe.primaryCount());
         if(recipe.secondary().isPresent())after.get(1).shrink(recipe.secondaryCount());

@@ -14,9 +14,9 @@ item_ids:
 
 Place two **Entangled Links** and connect their local sides to your Matter Cable networks. Hold an Entangled Link item or a **Configuration Card** and **shift-right-click the first Link, then right-click (or shift-right-click with a Link item) the second**. The on-screen message confirms selection and pairing.
 
-Both basic endpoints must have compatible ownership/security, be in the **same dimension**, remain in already loaded chunks and stay within **64 blocks**. They must refer to each other. The pair never forces chunk loading on its own.
+Both standard endpoints must have compatible ownership/security, be in the **same dimension**, remain in already loaded chunks and stay within **64 blocks**. They must refer to each other. The pair never forces chunk loading on its own.
 
-A basic Entangled Link counts as **one Basic cable connection** with `128 u/t` matter work and `4,096 FE/t` native routing. Controller and source budgets still apply. It creates no new allowance per parallel lane, side or second route.
+An Entangled Link counts as **one Standard cable connection** with `128 u/t` matter work and `4,096 FE/t` native routing. Controller and source budgets still apply. It creates no new allowance per parallel lane, side or second route.
 
 ## Cross-dimension links
 

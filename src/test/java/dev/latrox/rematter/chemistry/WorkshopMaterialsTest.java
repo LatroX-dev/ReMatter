@@ -183,7 +183,7 @@ class WorkshopMaterialsTest {
                 "rhevon_dust_separation","lumivex_dust_separation","cell_rack_reclaim","machine_frame_reclaim",
                 "ice_matrix_crystal_reclaim","copper_matrix_crystal_reclaim","leaf_matrix_crystal_reclaim","violet_matrix_crystal_reclaim",
                 "amber_matrix_crystal_reclaim","ember_matrix_crystal_reclaim","blue_matrix_crystal_reclaim","mint_matrix_crystal_reclaim",
-                "primal_crystal","discovery_lens");
+                "primal_crystal","discovery_lens","primal_shard_from_ore","primal_shard_from_ore_industrial");
         Path recipes = DATA.resolve("rematter/recipe");
         try (var files = Files.walk(recipes)) {
             for (Path file : files.filter(p -> p.toString().endsWith(".json")).toList()) {

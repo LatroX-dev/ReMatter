@@ -68,6 +68,10 @@ public final class SecurityCardInteractions {
                 || block instanceof PipeValveBlock
                 || block instanceof TransportPipeBlock
                 || block instanceof ChemicalTankBlock
+                || block instanceof StorageBinBlock
+                || block instanceof FluidPumpBlock
+                || block instanceof ChargingPadBlock
+                || block instanceof MatterVoidBlock
                 || block instanceof MatterMonitorBlock
                 || block instanceof SpatialAnchorBlock
                 || block instanceof EntangledLinkBlock
@@ -118,7 +122,15 @@ public final class SecurityCardInteractions {
             }
         }
         if (be == null || !isOwnedSecurityDevice(be)) return InteractionResult.FAIL;
+        if (isLocked(be)) {
+            player.sendOverlayMessage(Component.translatable("status.rematter.unknown_schema"));
+            return InteractionResult.FAIL;
+        }
         if (!(be.getLevel() instanceof ServerLevel targetLevel) || !targetLevel.mayInteract(player, be.getBlockPos())) {
+            return InteractionResult.FAIL;
+        }
+        if (ownerOf(be) == null && currentMode(be) != SecurityMode.PUBLIC) {
+            player.sendOverlayMessage(Component.translatable("message.rematter.private_machine"));
             return InteractionResult.FAIL;
         }
         if (!canAccess(be, player) || be instanceof MachineBlockEntity machine && !machine.stillValid(player)) {
@@ -128,6 +140,10 @@ public final class SecurityCardInteractions {
         if (!canManage(be, player)) {
             player.sendOverlayMessage(Component.translatable("message.rematter.security.owner_only"));
             return InteractionResult.FAIL;
+        }
+        // Atomically claim ownerless PUBLIC devices on single-click before setting a non-PUBLIC security mode.
+        if (ownerOf(be) == null && mode != SecurityMode.PUBLIC) {
+            if (!claimOwnerIfUnowned(be, player)) return InteractionResult.FAIL;
         }
         if (!applyMode(be, player, mode)) return InteractionResult.FAIL;
         Component name = deviceName(server, be);
@@ -202,7 +218,15 @@ public final class SecurityCardInteractions {
                     continue;
                 }
             } else if (be != null && isOwnedSecurityDevice(be)) {
-                if (canManage(be, player)) {
+                if (isLocked(be)) {
+                    skipped.add(be);
+                    continue;
+                }
+                if (ownerOf(be) == null) {
+                    // Never sweep-modify ownerless devices (matches cableOwner != null above).
+                    skipped.add(be);
+                    if (currentMode(be) != SecurityMode.PUBLIC) continue;
+                } else if (canManage(be, player)) {
                     manageable.add(be);
                 } else {
                     skipped.add(be);
@@ -283,6 +307,10 @@ public final class SecurityCardInteractions {
                 || be instanceof MatterLevelEmitterBlockEntity
                 || be instanceof MatterMonitorBlockEntity
                 || be instanceof ChemicalTankBlockEntity
+                || be instanceof StorageBinBlockEntity
+                || be instanceof FluidPumpBlockEntity
+                || be instanceof ChargingPadBlockEntity
+                || be instanceof MatterVoidBlockEntity
                 || be instanceof MatterCableRelayBlockEntity
                 || be instanceof PipeValveBlockEntity
                 || be instanceof TransportPipeBlockEntity
@@ -291,7 +319,58 @@ public final class SecurityCardInteractions {
                 || be instanceof DimensionalEntangledLinkBlockEntity;
     }
 
+    private static boolean isLocked(BlockEntity be) {
+        if (be instanceof MachineBlockEntity machine) return machine.hasUnsupportedData();
+        if (be instanceof EnergyCubeBlockEntity cube) return cube.locked();
+        if (be instanceof CellTransferStationBlockEntity station) return station.locked();
+        if (be instanceof MatterMonitorBlockEntity monitor) return monitor.locked();
+        if (be instanceof ChemicalTankBlockEntity tank) return tank.locked();
+        if (be instanceof StorageBinBlockEntity bin) return bin.locked();
+        if (be instanceof FluidPumpBlockEntity pump) return pump.locked();
+        if (be instanceof ChargingPadBlockEntity pad) return pad.locked();
+        if (be instanceof MatterVoidBlockEntity mv) return mv.locked();
+        if (be instanceof PipeValveBlockEntity valve) return valve.locked();
+        if (be instanceof TransportPipeBlockEntity pipe) return pipe.locked();
+        return false;
+    }
+
+    private static java.util.@Nullable UUID ownerOf(BlockEntity be) {
+        if (be instanceof MachineBlockEntity machine) return machine.networkOwner();
+        if (be instanceof EnergyCubeBlockEntity cube) return cube.owner();
+        if (be instanceof CellTransferStationBlockEntity station) return station.owner();
+        if (be instanceof WirelessAccessPointBlockEntity ap) return ap.owner();
+        if (be instanceof MatterLevelEmitterBlockEntity emitter) return emitter.owner();
+        if (be instanceof MatterMonitorBlockEntity monitor) return monitor.owner();
+        if (be instanceof ChemicalTankBlockEntity tank) return tank.owner();
+        if (be instanceof StorageBinBlockEntity bin) return bin.owner();
+        if (be instanceof FluidPumpBlockEntity pump) return pump.owner();
+        if (be instanceof ChargingPadBlockEntity pad) return pad.owner();
+        if (be instanceof MatterVoidBlockEntity mv) return mv.owner();
+        if (be instanceof MatterCableRelayBlockEntity relay) return relay.owner();
+        if (be instanceof PipeValveBlockEntity valve) return valve.owner();
+        if (be instanceof TransportPipeBlockEntity pipe) return pipe.owner();
+        if (be instanceof SpatialAnchorBlockEntity anchor) return anchor.owner();
+        if (be instanceof EntangledLinkBlockEntity link) return link.owner();
+        if (be instanceof DimensionalEntangledLinkBlockEntity dlink) return dlink.owner();
+        return null;
+    }
+
+    private static boolean claimOwnerIfUnowned(BlockEntity be, Player player) {
+        if (player.isSpectator() || player instanceof net.neoforged.neoforge.common.util.FakePlayer) return false;
+        if (be instanceof StorageBinBlockEntity bin) return bin.interact(player);
+        if (be instanceof FluidPumpBlockEntity pump) return pump.interact(player);
+        if (be instanceof ChargingPadBlockEntity pad) return pad.interact(player);
+        if (be instanceof MatterVoidBlockEntity mv) return mv.interact(player);
+        if (be instanceof TransportPipeBlockEntity pipe) {
+            if (pipe.locked() || pipe.securityMode() != SecurityMode.PUBLIC) return false;
+            pipe.placedBy(player);
+            return pipe.owner() != null;
+        }
+        return false;
+    }
+
     private static boolean canAccess(BlockEntity be, Player player) {
+        if (isLocked(be)) return false;
         if (be instanceof MachineBlockEntity machine) return machine.networkLive() && machine.canAccess(player);
         if (be instanceof EnergyCubeBlockEntity cube) return cube.canAccess(player) && !cube.locked();
         if (be instanceof CellTransferStationBlockEntity station) return station.canAccess(player) && !station.locked();
@@ -299,6 +378,10 @@ public final class SecurityCardInteractions {
         if (be instanceof MatterLevelEmitterBlockEntity emitter) return emitter.canAccess(player);
         if (be instanceof MatterMonitorBlockEntity monitor) return monitor.canAccess(player);
         if (be instanceof ChemicalTankBlockEntity tank) return tank.canAccess(player);
+        if (be instanceof StorageBinBlockEntity bin) return bin.canAccess(player) && !bin.locked();
+        if (be instanceof FluidPumpBlockEntity pump) return pump.canAccess(player);
+        if (be instanceof ChargingPadBlockEntity pad) return pad.canAccess(player);
+        if (be instanceof MatterVoidBlockEntity mv) return mv.canAccess(player);
         if (be instanceof MatterCableRelayBlockEntity valve) return valve.canAccess(player);
         if (be instanceof PipeValveBlockEntity valve) return valve.canAccess(player);
         if (be instanceof TransportPipeBlockEntity pipe) return pipe.canAccess(player);
@@ -309,6 +392,7 @@ public final class SecurityCardInteractions {
     }
 
     private static boolean canManage(BlockEntity be, Player player) {
+        if (isLocked(be)) return false;
         if (be instanceof MachineBlockEntity machine) return machine.canManageSecurity(player);
         if (be instanceof EnergyCubeBlockEntity cube) return !cube.locked() && cube.canManageSecurity(player);
         if (be instanceof CellTransferStationBlockEntity station) return !station.locked() && station.canManageSecurity(player);
@@ -316,6 +400,10 @@ public final class SecurityCardInteractions {
         if (be instanceof MatterLevelEmitterBlockEntity emitter) return emitter.canManageSecurity(player);
         if (be instanceof MatterMonitorBlockEntity monitor) return monitor.canManageSecurity(player);
         if (be instanceof ChemicalTankBlockEntity tank) return tank.canManageSecurity(player);
+        if (be instanceof StorageBinBlockEntity bin) return !bin.locked() && bin.canManageSecurity(player);
+        if (be instanceof FluidPumpBlockEntity pump) return pump.canManageSecurity(player);
+        if (be instanceof ChargingPadBlockEntity pad) return pad.canManageSecurity(player);
+        if (be instanceof MatterVoidBlockEntity mv) return mv.canManageSecurity(player);
         if (be instanceof MatterCableRelayBlockEntity valve) return valve.canManageSecurity(player);
         if (be instanceof PipeValveBlockEntity valve) return valve.canManageSecurity(player);
         if (be instanceof TransportPipeBlockEntity pipe) return pipe.canManageSecurity(player);
@@ -333,6 +421,10 @@ public final class SecurityCardInteractions {
         if (be instanceof MatterLevelEmitterBlockEntity emitter) return emitter.securityMode();
         if (be instanceof MatterMonitorBlockEntity monitor) return monitor.securityMode();
         if (be instanceof ChemicalTankBlockEntity tank) return tank.securityMode();
+        if (be instanceof StorageBinBlockEntity bin) return bin.securityMode();
+        if (be instanceof FluidPumpBlockEntity pump) return pump.securityMode();
+        if (be instanceof ChargingPadBlockEntity pad) return pad.securityMode();
+        if (be instanceof MatterVoidBlockEntity mv) return mv.securityMode();
         if (be instanceof MatterCableRelayBlockEntity valve) return valve.securityMode();
         if (be instanceof PipeValveBlockEntity valve) return valve.securityMode();
         if (be instanceof TransportPipeBlockEntity pipe) return pipe.securityMode();
@@ -350,6 +442,10 @@ public final class SecurityCardInteractions {
         if (be instanceof MatterLevelEmitterBlockEntity emitter) return emitter.setSecurityMode(player, mode);
         if (be instanceof MatterMonitorBlockEntity monitor) return monitor.setSecurityMode(player, mode);
         if (be instanceof ChemicalTankBlockEntity tank) return tank.setSecurityMode(player, mode);
+        if (be instanceof StorageBinBlockEntity bin) return bin.setSecurityMode(player, mode);
+        if (be instanceof FluidPumpBlockEntity pump) return pump.setSecurityMode(player, mode);
+        if (be instanceof ChargingPadBlockEntity pad) return pad.setSecurityMode(player, mode);
+        if (be instanceof MatterVoidBlockEntity mv) return mv.setSecurityMode(player, mode);
         if (be instanceof MatterCableRelayBlockEntity valve) return valve.setSecurityMode(player, mode);
         if (be instanceof PipeValveBlockEntity valve) return valve.setSecurityMode(player, mode);
         if (be instanceof TransportPipeBlockEntity pipe) return pipe.setSecurityMode(player, mode);
@@ -367,6 +463,10 @@ public final class SecurityCardInteractions {
         if (be instanceof MatterLevelEmitterBlockEntity emitter) return emitter.getDisplayName();
         if (be instanceof MatterMonitorBlockEntity monitor) return monitor.getDisplayName();
         if (be instanceof ChemicalTankBlockEntity tank) return tank.getDisplayName();
+        if (be instanceof StorageBinBlockEntity bin) return bin.getDisplayName();
+        if (be instanceof FluidPumpBlockEntity pump) return pump.getDisplayName();
+        if (be instanceof ChargingPadBlockEntity pad) return pad.getDisplayName();
+        if (be instanceof MatterVoidBlockEntity mv) return mv.getDisplayName();
         if (be instanceof MatterCableRelayBlockEntity valve) return valve.getDisplayName();
         if (be instanceof PipeValveBlockEntity valve) return valve.getDisplayName();
         if (be instanceof SpatialAnchorBlockEntity anchor) return anchor.getDisplayName();

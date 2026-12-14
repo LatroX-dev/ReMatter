@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "active_set": "workshop-v16",
+  "active_set": "workshop-v17",
   "machines": {
     "analyzer": {
       "role": "analyzer",
@@ -24,7 +24,7 @@
           "min_drive": 0.6
         }
       ],
-      "set": "workshop-v16"
+      "set": "workshop-v17"
     },
     "decomposer": {
       "role": "decomposer",
@@ -48,7 +48,7 @@
           "min_drive": 0.6
         }
       ],
-      "set": "workshop-v16"
+      "set": "workshop-v17"
     },
     "material_synthesizer": {
       "role": "synthesizer",
@@ -76,7 +76,7 @@
           ]
         }
       ],
-      "set": "workshop-v16"
+      "set": "workshop-v17"
     },
     "chemical_processor": {
       "role": "processor",
@@ -100,7 +100,7 @@
           "min_drive": 0.6
         }
       ],
-      "set": "workshop-v16"
+      "set": "workshop-v17"
     },
     "chemical_reactor_controller": {
       "role": "chemical_reactor",
@@ -131,7 +131,7 @@
         "jitter": 30,
         "gain": 1.0
       },
-      "set": "workshop-v16"
+      "set": "workshop-v17"
     },
     "decomposer_reactor_controller": {
       "role": "chemical_reactor",
@@ -162,7 +162,7 @@
         "jitter": 30,
         "gain": 1.0
       },
-      "set": "workshop-v16"
+      "set": "workshop-v17"
     },
     "synthesizer_reactor_controller": {
       "role": "chemical_reactor",
@@ -193,7 +193,7 @@
         "jitter": 30,
         "gain": 1.0
       },
-      "set": "workshop-v16"
+      "set": "workshop-v17"
     },
     "transmutation_reactor_controller": {
       "role": "transmutation_reactor",
@@ -224,7 +224,7 @@
         "jitter": 30,
         "gain": 0.9
       },
-      "set": "workshop-v16"
+      "set": "workshop-v17"
     },
     "primal_reactor_controller": {
       "role": "primal_reactor",
@@ -255,7 +255,7 @@
         "jitter": 34,
         "gain": 0.9
       },
-      "set": "workshop-v16"
+      "set": "workshop-v17"
     },
     "energy_reactor_controller": {
       "role": "energy_reactor",
@@ -286,7 +286,7 @@
         "jitter": 30,
         "gain": 0.85
       },
-      "set": "workshop-v16"
+      "set": "workshop-v17"
     },
     "hand_preparator": {
       "role": "hand_preparator",
@@ -300,7 +300,7 @@
         "fade_out": 14
       },
       "cues": [],
-      "set": "workshop-v16"
+      "set": "workshop-v17"
     },
     "material_preparator": {
       "role": "preparator",
@@ -333,7 +333,7 @@
         "gain": 1.0,
         "mixing": true
       },
-      "set": "workshop-v16"
+      "set": "workshop-v17"
     },
     "preparation_reactor_controller": {
       "role": "preparation_reactor",
@@ -364,7 +364,7 @@
         "jitter": 30,
         "gain": 1.0
       },
-      "set": "workshop-v16"
+      "set": "workshop-v17"
     },
     "sinter_furnace": {
       "role": "sinter",
@@ -385,7 +385,7 @@
         "jitter": 30,
         "gain": 0.6
       },
-      "set": "workshop-v16"
+      "set": "workshop-v17"
     },
     "crystal_generator": {
       "role": "generator",
@@ -406,7 +406,7 @@
         "jitter": 30,
         "gain": 1.0
       },
-      "set": "workshop-v16"
+      "set": "workshop-v17"
     },
     "industrial_crystal_generator": {
       "role": "generator",
@@ -427,7 +427,7 @@
         "jitter": 30,
         "gain": 1.0
       },
-      "set": "workshop-v16"
+      "set": "workshop-v17"
     },
     "wind_generator": {
       "role": "wind_turbine",
@@ -458,7 +458,7 @@
         "jitter": 40,
         "gain": 0.34
       },
-      "set": "workshop-v16"
+      "set": "workshop-v17"
     },
     "primal_converter": {
       "role": "converter",
@@ -479,7 +479,7 @@
         "jitter": 30,
         "gain": 1.0
       },
-      "set": "workshop-v16"
+      "set": "workshop-v17"
     },
     "atmospheric_collector": {
       "role": "atmospheric",
@@ -510,7 +510,7 @@
         "jitter": 20,
         "gain": 1.0
       },
-      "set": "workshop-v16"
+      "set": "workshop-v17"
     },
     "deep_extractor": {
       "role": "deep_extractor",
@@ -541,7 +541,38 @@
         "jitter": 28,
         "gain": 0.85
       },
-      "set": "workshop-v16"
+      "set": "workshop-v17"
+    },
+    "fluid_pump": {
+      "role": "fluid_pump",
+      "position": "block",
+      "loop": {
+        "event": "rematter:fluid_pump_work",
+        "gain": 0.44,
+        "pitch": 1.0,
+        "fade_in": 8,
+        "hold": 6,
+        "fade_out": 10
+      },
+      "cues": [
+        {
+          "event": "rematter:fluid_pump_cycle",
+          "source": "machine",
+          "period": 16,
+          "phase": 0.0,
+          "gain": 0.4,
+          "stretch": true,
+          "min_drive": 0.15
+        }
+      ],
+      "accent": {
+        "event": "rematter:fluid_pump_accent",
+        "interval": 140,
+        "offset": 56,
+        "jitter": 28,
+        "gain": 0.3
+      },
+      "set": "workshop-v17"
     }
   }
 }

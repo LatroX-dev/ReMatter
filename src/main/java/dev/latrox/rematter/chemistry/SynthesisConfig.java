@@ -44,6 +44,8 @@ public final class SynthesisConfig {
     private static final ModConfigSpec.LongValue PRIMAL_REACTOR_ENERGY;
     private static final ModConfigSpec.IntValue MASS_COMPRESSION_DISCOUNT;
     private static final ModConfigSpec.LongValue MASS_COMPRESSION_WASTE;
+    private static final ModConfigSpec.ConfigValue<List<? extends String>> ADDITIONAL_PASSIVE_COMPONENTS;
+    private static final ModConfigSpec.ConfigValue<List<? extends String>> BLOCKED_PASSIVE_COMPONENTS;
 
     static {
         var builder = new ModConfigSpec.Builder();
@@ -65,6 +67,14 @@ public final class SynthesisConfig {
         MASS_COMPRESSION_WASTE = builder
                 .comment("Bulk waste matter units (Silica, Soil, Alumina, Calcium Oxide, or Mineral Mix) consumed per 1,000 u Primal Matter when a Mass Compression Upgrade is active.")
                 .defineInRange("massCompressionWasteUnits", 4_000L, 100L, 64_000L);
+        builder.pop();
+        builder.push("components");
+        ADDITIONAL_PASSIVE_COMPONENTS = builder
+                .comment("Additional harmless, container-free passive metadata DataComponent IDs (namespace:path) allowed on items in Decomposers, Analyzers, Preparators, Sinter Furnaces, Route Finder feeding, and Discovery Lens tooltips at exact 1:1 base matter yield. Vanilla (minecraft:*), ReMatter (rematter:*), container/inventory, fluid, energy, enchantment, and damage components are forbidden. Merged with data/<ns>/rematter/passive_components/*.json on reload.")
+                .defineListAllowEmpty("additionalPassiveComponents", List::of, () -> "quality_food:quality", PassiveComponents::isValidConfigEntry);
+        BLOCKED_PASSIVE_COMPONENTS = builder
+                .comment("Passive metadata DataComponent IDs (namespace:path) explicitly removed from the active allowlist even if enabled by a data pack. Takes effect on server startup and /reload.")
+                .defineListAllowEmpty("blockedPassiveComponents", List::of, () -> "quality_food:quality", PassiveComponents::isValidBlockEntry);
         builder.pop();
         SPEC = builder.build();
     }
@@ -94,6 +104,16 @@ public final class SynthesisConfig {
 
     public static long massCompressionWasteUnits() {
         return !SPEC.isLoaded() ? 4_000L : MASS_COMPRESSION_WASTE.get();
+    }
+
+    public static List<String> additionalPassiveComponents() {
+        if (!SPEC.isLoaded()) return List.of();
+        return ADDITIONAL_PASSIVE_COMPONENTS.get().stream().map(String::valueOf).toList();
+    }
+
+    public static List<String> blockedPassiveComponents() {
+        if (!SPEC.isLoaded()) return List.of();
+        return BLOCKED_PASSIVE_COMPONENTS.get().stream().map(String::valueOf).toList();
     }
 
     private static boolean validNamespace(Object value) {

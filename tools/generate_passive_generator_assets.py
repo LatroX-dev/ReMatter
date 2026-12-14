@@ -1084,10 +1084,11 @@ def generate(check=False):
              'C': 'rematter:control_circuit', 'E': 'rematter:ember_matrix_crystal'},
         ),
         'wind_generator': (
-            ['BMB', 'LFL', 'OEO'],
+            ['BMB', 'LFL', 'CEO'],
             {'B': 'rematter:structural_bars', 'M': 'rematter:mint_matrix_crystal',
              'L': 'rematter:lumivex_ingot', 'F': 'rematter:machine_frame',
-             'O': 'rematter:optical_circuit', 'E': 'rematter:ember_matrix_crystal'},
+             'C': 'rematter:control_circuit', 'E': 'rematter:ember_matrix_crystal',
+             'O': 'rematter:optical_circuit'},
         ),
         'resonance_generator': (
             ['DVD', 'KFK', 'QEQ'],

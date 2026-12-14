@@ -7,6 +7,14 @@
         "items": [
           {
             "items": [
+              "rematter:control_circuit"
+            ],
+            "count": {
+              "min": 1
+            }
+          },
+          {
+            "items": [
               "rematter:ember_matrix_crystal"
             ],
             "count": {
@@ -42,7 +50,7 @@
               "rematter:optical_circuit"
             ],
             "count": {
-              "min": 2
+              "min": 1
             }
           },
           {

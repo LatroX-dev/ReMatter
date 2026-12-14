@@ -52,10 +52,20 @@ public final class MachineProtection {
         if (state.getBlock() instanceof MatterMonitorBlock && !(be instanceof MatterMonitorBlockEntity)) return false;
         if (state.getBlock() instanceof ChemicalTankBlock
                 && (!(be instanceof ChemicalTankBlockEntity tank) || !tank.canRemove(player))) return false;
+        if (state.getBlock() instanceof StorageBinBlock
+                && (!(be instanceof StorageBinBlockEntity bin) || !bin.canRemove(player)
+                || !bin.canDropLosslessly(level.registryAccess()))) return false;
+        if (state.getBlock() instanceof FluidPumpBlock
+                && (!(be instanceof FluidPumpBlockEntity pump) || !pump.canRemove(player))) return false;
+        if (state.getBlock() instanceof ChargingPadBlock
+                && (!(be instanceof ChargingPadBlockEntity pad) || !pad.canRemove(player))) return false;
+        if (state.getBlock() instanceof MatterVoidBlock
+                && (!(be instanceof MatterVoidBlockEntity mv) || !mv.canRemove(player))) return false;
         if (be instanceof MatterCableRelayBlockEntity relay && !relay.canRemove(player)) return false;
         if (state.getBlock() instanceof PipeValveBlock
                 && (!(be instanceof PipeValveBlockEntity valve) || !valve.canRemove(player))) return false;
-        if (be instanceof TransportPipeBlockEntity pipe && !pipe.canRemove(player)) return false;
+        if (state.getBlock() instanceof TransportPipeBlock
+                && (!(be instanceof TransportPipeBlockEntity pipe) || !pipe.canRemove(player))) return false;
         if (be instanceof SpatialAnchorBlockEntity anchor && !anchor.canRemove(player)) return false;
         if (be instanceof EntangledLinkBlockEntity link && !link.canRemove(player)) return false;
         if (be instanceof DimensionalEntangledLinkBlockEntity dlink && !dlink.canRemove(player)) return false;
@@ -77,6 +87,7 @@ public final class MachineProtection {
         if (!canBreak(level, pos, state, level.getBlockEntity(pos), event.getPlayer())) {
             if (level.getBlockEntity(pos) instanceof ChemicalTankBlockEntity tank) tank.explainRemovalBlock(event.getPlayer());
             else if (level.getBlockEntity(pos) instanceof PipeValveBlockEntity valve) valve.explainRemovalBlock(event.getPlayer());
+            else if (level.getBlockEntity(pos) instanceof FluidPumpBlockEntity pump) pump.explainRemovalBlock(event.getPlayer());
             event.setCanceled(true);
             event.setNotifyClient(true);
             return;
@@ -136,10 +147,19 @@ public final class MachineProtection {
                 && (!(be instanceof MatterMonitorBlockEntity monitor) || monitor.owner() != null || monitor.locked())) return true;
         if (state.getBlock() instanceof ChemicalTankBlock
                 && (!(be instanceof ChemicalTankBlockEntity tank) || tank.owner() != null || tank.hasStoredContents())) return true;
+        if (state.getBlock() instanceof StorageBinBlock
+                && (!(be instanceof StorageBinBlockEntity bin) || bin.owner() != null || bin.hasPortableState())) return true;
+        if (state.getBlock() instanceof FluidPumpBlock
+                && (!(be instanceof FluidPumpBlockEntity pump) || pump.owner() != null || !pump.isEmpty() || pump.storedFluidAmount() > 0L || pump.locked())) return true;
+        if (state.getBlock() instanceof ChargingPadBlock
+                && (!(be instanceof ChargingPadBlockEntity pad) || pad.owner() != null || !pad.isEmpty() || pad.locked())) return true;
+        if (state.getBlock() instanceof MatterVoidBlock
+                && (!(be instanceof MatterVoidBlockEntity mv) || mv.owner() != null || mv.locked())) return true;
         if (be instanceof MatterCableRelayBlockEntity relay && relay.owner() != null) return true;
         if (state.getBlock() instanceof PipeValveBlock
                 && (!(be instanceof PipeValveBlockEntity valve) || valve.owner() != null || valve.locked())) return true;
-        if (be instanceof TransportPipeBlockEntity pipe && pipe.owner() != null) return true;
+        if (state.getBlock() instanceof TransportPipeBlock
+                && (!(be instanceof TransportPipeBlockEntity pipe) || pipe.owner() != null || pipe.locked())) return true;
         if (be instanceof SpatialAnchorBlockEntity anchor && anchor.owner() != null) return true;
         if (be instanceof EntangledLinkBlockEntity link && link.owner() != null) return true;
         if (be instanceof DimensionalEntangledLinkBlockEntity dlink && dlink.owner() != null) return true;

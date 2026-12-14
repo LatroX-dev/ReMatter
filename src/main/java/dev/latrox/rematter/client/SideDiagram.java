@@ -50,6 +50,7 @@ final class SideDiagram {
         Look look(Side side);
         void step(Side side, boolean forward);
         boolean editable();
+        default boolean supportsNeighbors() { return true; }
     }
 
     private final EnumMap<Side, Pill> pills = new EnumMap<>(Side.class);
@@ -120,9 +121,10 @@ final class SideDiagram {
     }
     void show(Side side) { shown = side; }
     void update(boolean visible) {
-        neighborToggle.visible = visible;
-        neighborToggle.active = visible;
-        neighborToggle.refreshTooltip();
+        boolean showToggle = visible && host.supportsNeighbors();
+        neighborToggle.visible = showToggle;
+        neighborToggle.active = showToggle;
+        if (showToggle) neighborToggle.refreshTooltip();
         for (var entry : pills.entrySet()) {
             var pill = entry.getValue(); var look = host.look(entry.getKey());
             pill.look = look; pill.visible = visible;
@@ -266,7 +268,7 @@ final class SideDiagram {
             // A side without any connection is part of the casing, not a control.
             if (look.closed()) ScreenChrome.inset(g, x, y, w, h);
             else ScreenChrome.raised(g, x, y, w, h, isHoveredOrFocused() || shown == side, active);
-            if (showNeighbors && look.neighbor() != null && !look.neighbor().icon().isEmpty()) {
+            if (host.supportsNeighbors() && showNeighbors && look.neighbor() != null && !look.neighbor().icon().isEmpty()) {
                 neighborPlate(g, x, y, w, h, look, look.neighbor().icon());
                 if (side == Side.FRONT && !look.closed()) {
                     int gx = x + (w - 12) / 2, gy = y + (h - 12) / 2;

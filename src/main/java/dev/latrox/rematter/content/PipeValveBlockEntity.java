@@ -38,6 +38,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jspecify.annotations.Nullable;
@@ -130,8 +131,10 @@ public final class PipeValveBlockEntity extends BlockEntity implements MenuProvi
     private boolean redstonePowered;
     private boolean gateOpen = true;
     private boolean gateEvaluated = true;
+    private static final int PRIORITY_BUCKETS = PipeConnectorConfig.MAX_PRIORITY - PipeConnectorConfig.MIN_PRIORITY + 1;
     private long budgetTick = Long.MIN_VALUE;
     private long budgetSpent;
+    private final int[] roundRobinCursors = new int[Direction.values().length * PRIORITY_BUCKETS];
 
     private final SnapshotJournal<BudgetSnapshot> budgetJournal = new SnapshotJournal<>() {
         @Override protected BudgetSnapshot createSnapshot() { return new BudgetSnapshot(budgetTick, budgetSpent); }
@@ -140,6 +143,48 @@ public final class PipeValveBlockEntity extends BlockEntity implements MenuProvi
             budgetSpent = snapshot.spent();
         }
     };
+
+    private final SnapshotJournal<int[]> cursorJournal = new SnapshotJournal<>() {
+        @Override protected int[] createSnapshot() { return roundRobinCursors.clone(); }
+        @Override protected void revertToSnapshot(int[] snapshot) {
+            System.arraycopy(snapshot, 0, roundRobinCursors, 0, roundRobinCursors.length);
+        }
+    };
+
+    private static int cursorSlot(@Nullable Direction side, int priority) {
+        int d = side == null ? 0 : side.ordinal();
+        int p = Math.clamp(priority, PipeConnectorConfig.MIN_PRIORITY, PipeConnectorConfig.MAX_PRIORITY)
+                - PipeConnectorConfig.MIN_PRIORITY;
+        return d * PRIORITY_BUCKETS + p;
+    }
+
+    public int peekRoundRobinIndex(int size) {
+        return peekRoundRobinIndex(Direction.NORTH, 0, size);
+    }
+
+    public int peekRoundRobinIndex(@Nullable Direction side, int priority, int size) {
+        return size <= 0 ? 0 : Math.floorMod(roundRobinCursors[cursorSlot(side, priority)], size);
+    }
+
+    public void setRoundRobinNextIndex(int nextIndex, int size, TransactionContext tx) {
+        setRoundRobinNextIndex(Direction.NORTH, 0, nextIndex, size, tx);
+    }
+
+    public void setRoundRobinNextIndex(@Nullable Direction side, int priority, int nextIndex, int size, TransactionContext tx) {
+        if (size <= 0) return;
+        cursorJournal.updateSnapshots(tx);
+        roundRobinCursors[cursorSlot(side, priority)] = Math.floorMod(nextIndex, size);
+    }
+
+    /** Pipe Valves have no analog comparator signal; mark chunk dirty without triggering comparator neighbor walks. */
+    @Override public void setChanged() {
+        if (level instanceof ServerLevel server) {
+            var chunk = server.getChunkSource().getChunkNow(worldPosition.getX() >> 4, worldPosition.getZ() >> 4);
+            if (chunk != null) chunk.markUnsaved();
+        } else if (level != null) {
+            super.setChanged();
+        }
+    }
 
     public PipeValveBlockEntity(BlockPos pos, BlockState state) {
         super(ModContent.PIPE_VALVE_ENTITY.get(), pos, state);
@@ -196,13 +241,18 @@ public final class PipeValveBlockEntity extends BlockEntity implements MenuProvi
         return allowsResource(resourceId, null);
     }
 
-    /** Evaluates Whitelist/Blacklist filter using canonical chemical equivalence (Mekanism <-> ReMatter). */
+    /** Evaluates Whitelist/Blacklist filter using canonical chemical equivalence (Mekanism <-> ReMatter) for gases. */
     public boolean allowsResource(@Nullable Identifier primaryId, @Nullable Identifier secondaryId) {
+        return allowsResource(PipeMedium.GAS, primaryId, secondaryId);
+    }
+
+    /** Evaluates Whitelist/Blacklist filter for the given pipe medium (chemical alias equivalence only on GAS). */
+    public boolean allowsResource(PipeMedium medium, @Nullable Identifier primaryId, @Nullable Identifier secondaryId) {
         if (locked()) return false;
         if (filterSet.isEmpty()) return !filterWhitelist;
         boolean listed = (primaryId != null && filterSet.contains(primaryId))
                 || (secondaryId != null && filterSet.contains(secondaryId));
-        if (!listed) {
+        if (!listed && medium == PipeMedium.GAS) {
             for (Identifier entry : filterIds) {
                 if (GasExternalBridge.idsEquivalent(entry, primaryId)
                         || GasExternalBridge.idsEquivalent(entry, secondaryId)) {
@@ -338,6 +388,12 @@ public final class PipeValveBlockEntity extends BlockEntity implements MenuProvi
         if (side == null || !PipeValveBlock.connectsSide(getBlockState(), side)) return null;
         if (locked() || !networkLive() || securityMode != SecurityMode.PUBLIC) return null;
         return PipeNetwork.valveFluidHandler(this, side);
+    }
+
+    public @Nullable ResourceHandler<ItemResource> itemHandler(@Nullable Direction side) {
+        if (side == null || !PipeValveBlock.connectsSide(getBlockState(), side)) return null;
+        if (locked() || !networkLive() || securityMode != SecurityMode.PUBLIC) return null;
+        return PipeNetwork.valveItemHandler(this, side);
     }
 
     public boolean canManageSecurity(Player player) { return !locked() && MachineAccess.canManage(owner, player); }

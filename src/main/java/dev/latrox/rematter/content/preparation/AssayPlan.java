@@ -2,6 +2,7 @@ package dev.latrox.rematter.content.preparation;
 
 import dev.latrox.rematter.chemistry.ChemistryRegistry;
 import dev.latrox.rematter.content.MachineEnergyPolicy;
+import dev.latrox.rematter.content.PassiveItemComponents;
 import java.util.Optional;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemStack;
@@ -11,7 +12,7 @@ public record AssayPlan(String itemId,ItemStack sample,long energy,int ticks) {
     public AssayPlan { sample=sample.copy(); }
     @Override public ItemStack sample(){return sample.copy();}
     public static Optional<AssayPlan> create(ChemistryRegistry registry,ItemStack input,boolean alreadyKnown) {
-        if(input.isEmpty()||!input.getComponentsPatch().isEmpty())return Optional.empty();
+        if(input.isEmpty()||!PassiveItemComponents.hasOnlyPassiveComponents(input,registry))return Optional.empty();
         String id=BuiltInRegistries.ITEM.getKey(input.getItem()).toString();
         var profile=registry.profile(id).orElse(null);if(profile==null)return Optional.empty();
         long energy;int ticks;

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "rematter:block/matter_void_vortex",
+    "vortex": "rematter:block/matter_void_vortex"
+  },
+  "elements": [
+    {
+      "name": "front_vortex",
+      "from": [
+        3,
+        3,
+        1
+      ],
+      "to": [
+        13,
+        13,
+        1.5
+      ],
+      "shade": false,
+      "light_emission": 15,
+      "neoforge_data": {
+        "ambient_occlusion": false
+      },
+      "faces": {
+        "north": {
+          "texture": "#vortex"
+        }
+      }
+    }
+  ]
+}

@@ -6,6 +6,10 @@
   ],
   "substances": [
     {
+      "substance": "rematter:arcanium",
+      "phase": "solid"
+    },
+    {
       "substance": "rematter:clay",
       "phase": "solid"
     },

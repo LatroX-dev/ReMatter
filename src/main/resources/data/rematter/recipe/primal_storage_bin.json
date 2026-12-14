@@ -1,0 +1,21 @@
+{
+  "type": "rematter:storage_bin_upgrade_shaped",
+  "category": "misc",
+  "pattern": [
+    "QMQ",
+    "PBP",
+    "VCV"
+  ],
+  "key": {
+    "Q": "rematter:resonant_circuit",
+    "M": "rematter:primal_matrix_core",
+    "P": "rematter:primal_item_pipe",
+    "B": "rematter:resonant_storage_bin",
+    "V": "rematter:violet_matrix_crystal",
+    "C": "rematter:primal_crystal"
+  },
+  "result": {
+    "id": "rematter:primal_storage_bin",
+    "count": 1
+  }
+}

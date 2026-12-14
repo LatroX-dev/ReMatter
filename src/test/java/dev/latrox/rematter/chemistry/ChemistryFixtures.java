@@ -16,6 +16,7 @@ public final class ChemistryFixtures {
         registry.synthesisPolicy().entries().forEach((id, category) -> builder.allowSynthesis(id, category, registry.synthesisPolicy().requirement(id)));
         builder.canonicalAliases(registry.synthesisPolicy().canonicalAliases());
         registry.environmentSources().forEach(builder::addEnvironmentSource);
+        builder.addPassiveComponents(registry.passiveComponents());
         return builder;
     }
 

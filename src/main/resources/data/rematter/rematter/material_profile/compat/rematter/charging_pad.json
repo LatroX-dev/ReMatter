@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "item": "rematter:charging_pad",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 4624
+    },
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 2014
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 6750
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 5250
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 6428
+    }
+  ],
+  "decomposition_energy": 36000,
+  "synthesis_energy": 72000,
+  "ticks": 120
+}

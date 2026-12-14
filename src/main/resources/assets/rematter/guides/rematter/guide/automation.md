@@ -35,7 +35,18 @@ item_ids:
   - rematter:reinforced_gas_pipe
   - rematter:resonant_gas_pipe
   - rematter:primal_gas_pipe
+  - rematter:item_pipe
+  - rematter:reinforced_item_pipe
+  - rematter:resonant_item_pipe
+  - rematter:primal_item_pipe
   - rematter:pipe_valve
+  - rematter:storage_bin
+  - rematter:reinforced_storage_bin
+  - rematter:resonant_storage_bin
+  - rematter:primal_storage_bin
+  - rematter:fluid_pump
+  - rematter:charging_pad
+  - rematter:matter_void
   - rematter:matter_cable_relay
   - rematter:anchor_upgrade
   - rematter:spatial_anchor
@@ -116,9 +127,9 @@ Primal Cells also retain their inventory gesture for loading Shards or ore and m
 
 ## Larger Cells
 
-A 4M Cell holds **4,000,000 units** (4,000 ingots or buckets) and uses a Matrix Crystal and a Control Circuit. A 16M Cell holds **16,000,000 units** and uses a Matrix Cluster, a Control Circuit and two Rhevon Ingots. A 64M Cell holds **64,000,000 units** and uses two Clusters, an Optical Circuit, a Diamond Lattice and two Ender Conductors. A 256M Cell holds **256,000,000 units** and combines a Mint Matrix Crystal, two Clusters, two Optical Circuits, two Ender Conductors and a Netherite Sheath. A **Void Matter Cell** accepts whitelisted substance overflow and safely discards excess amounts once full.
+A 4M Cell holds **4,000,000 units** (4,000 ingots or buckets) and uses a Cell Housing, a Matrix Crystal and a Control Circuit. Higher tiers (**16M**, **64M**, and **256M**) upgrade directly from the previous Cell tier and carry over its stored contents and Cell Filter partition losslessly without requiring another Cell Housing. A **Void Matter Cell** accepts whitelisted substance overflow and safely discards excess amounts once full.
 
-A Cluster combines four Crystals with Rhedon, Virel, Structural Bars and Matrix Blend. An Optical Circuit uses Lumivex, glass, a Control Circuit and Diamond Lattices. Each Cell also needs a separately crafted Cell Housing.
+A Cluster combines four Crystals with Rhedon, Virel, Structural Bars and Matrix Blend. An Optical Circuit uses Lumivex, glass, a Control Circuit and Diamond Lattices. Cell Housings belong exclusively to Cells.
 
 <RecipeFor id="rematter:matrix_cluster" />
 <RecipeFor id="rematter:optical_circuit" />
@@ -209,13 +220,19 @@ Use **Production settings** for a hard stock target. Matter processes count the 
 - **Matter Level Emitter Modes & Hysteresis**: besides tracking a substance quantity, a **Matter Level Emitter** can monitor **Network Energy %**, **Primal Matter Stock**, **Stalled Machine Count**, **Fluid Level (mB)**, or **Gas Level (u)** directly on Pressurized Tanks, Fluid/Gas Pipe networks, or external tanks, with optional **Schmitt-Trigger Hysteresis** to prevent redstone oscillation.
 - **Matter Monitor**: a passive, silent wall telemetry panel displaying live substance stock (including Primal Matter reserves and per-minute trends), network power telemetry, Energy Reactor flux, worker status, adjacent Tank/Storage levels, or a full **Overview** dashboard with graphical fill bars and configurable green/amber/red alert thresholds. Sneak+Right-Click with an empty hand to cycle modes directly in-world, or place adjacent co-planar panels (up to **5×3**) to merge them into one seamless multi-panel control-room screen.
 - **Pressurized Tanks**: portable open-frame `1×1` vessels across four tiers (**64 B / 256 B / 1,024 B / 4,096 B**) with configurable per-side ReMatter ports (`Automatic`, `Fluid Input`, `Fluid Output`, `Chemical`, `Matter`, `Disabled`), typed filters (`Fluids`, `Matter`, `Chemicals`), GUI fill/drain slots, and **Void Excess** + **Clear Contents** controls. Breaking or dismantling a tank preserves its contents and settings, and upgrading a Pressurized Tank or Canister to the next tier carries its contents over losslessly.
-- **Fluid Pipes, Gas Pipes & Pipe Valve**: dedicated clear-glass **Fluid Pipes** (`1k / 8k / 64k / 512k mB/t`, showing live fluid flowing inside) and pressurized steel **Gas Pipes** (`1k / 8k / 64k / 512k u/t`) keep fluid and gas lines cleanly separated while interoperating with NeoForge fluids and Mekanism chemicals. Use a **Matter Wrench (Ports)** on any pipe face to cycle `Auto`, `Extract`, `Insert`, or `Disabled`, and insert an inline **Pipe Valve** for Redstone gating, One-Way flow, rate caps, and up to 8 Fluid/Gas/Chemical Whitelist or Blacklist filters.
+- **Fluid Pipes, Gas Pipes, Item Pipes & Pipe Valve**: dedicated clear-glass **Fluid Pipes** (`1k / 8k / 64k / 512k mB/t`), pressurized steel **Gas Pipes** (`1k / 8k / 64k / 512k u/t`), and transparent steel-ribbed pneumatic **Item Pipes** (`4 / 16 / 64 / 64` items per `20t / 10t / 5t / 1t` cycle, showing items gliding inside) keep all three media cleanly separated while interoperating with NeoForge inventories, fluids, and Mekanism chemicals. Every cable and pipe recipe yields **8** conduits, and higher tiers upgrade **8** conduits of the previous tier around one tier core (`Diamond Lattice`, `Ender Conductor`, `Primal Crystal`). Right-click any **connected device connector flange** (never the bare pipe barrel) with an empty hand to open its built-in **Pipe Connector** UI (Mode, **Round-Robin / Nearest First / Farthest First** distribution, destination **Priority** `-4..+4`, per-arm **Redstone** gating, and an 8-slot **Whitelist / Blacklist** filter). **Shift + Right-Click** with an empty hand or a **Matter Wrench (Ports)** quick-cycles `Auto`, `Extract`, `Insert`, or `Disabled`, and **Configuration Cards** copy/paste connector setups across matching pipe media. Use endpoint **Pipe Connectors** for per-machine routing, priority, and filtering, and insert an inline **Pipe Valve** between pipe segments whenever a trunk line needs **One-Way check-valve flow**, **throughput rate capping**, or a shared **inline Redstone shutoff**.
+- **Storage Bins**: four-tier single-item bulk storage (**4,096 / 16,384 / 65,536 / 1,048,576** items) with a recessed 3D front showcase. Mekanism-style quick transfers trigger strictly inside the recessed front **display window** (right-click with an item to insert, double right-click to insert all matching stacks, left-click to take **1 item**, Sneak+Left-Click to take a **full stack**). Clicking the outer casing or any of the other 5 sides opens the Settings UI (or **Sneak + Right-Click** with an empty hand on any port face to cycle `Input/Output`, `Input`, `Output`, `Auto-Eject`, or `Disabled` in-world). Includes **Lock**, **Void Overflow**, portable drop-with-data, Configuration Card support, and lossless tier crafting upgrades.
+- **Utility Devices**: the **Fluid Pump** extends a vertical intake shaft up to **64** blocks down to pull infinite `2×2` water without removing blocks or drain finite pools (such as Nether lava lakes) layer by layer from the outer rim inward, with a **Pause / Start** toggle, **Air / Cobblestone** drain fill, Speed/Efficiency upgrades, and configurable Left/Right/Back ports (the open mechanical top carries no port); the low-profile **Charging Pad** wirelessly charges standing authorized players' FE gear alongside 4 GUI charging bays (`32,000 FE/t`, configurable bottom port); and the **Matter Void** safely destroys Items, Fluids, and Gases with an 8-entry Whitelist/Blacklist filter, starting **Paused** on placement so pipes can be wired and filtered before enabling automated disposal (manual GUI trash drops remain available while paused). All four utility blocks support **Sneak + Right-Click** in-world port cycling with an empty hand and full **Configuration Card** copy/paste — note that pasting a Matter Void card with **Mode** enabled also applies its Start/Pause state, so keep **Filter** enabled alongside **Mode** (or uncheck **Mode** when only stamping filters or ports).
 
 <RecipeFor id="rematter:matter_monitor" />
 <RecipeFor id="rematter:pressurized_tank" />
 <RecipeFor id="rematter:reinforced_pressurized_tank" />
 <RecipeFor id="rematter:resonant_pressurized_tank" />
 <RecipeFor id="rematter:primal_pressurized_tank" />
+<RecipeFor id="rematter:storage_bin" />
+<RecipeFor id="rematter:reinforced_storage_bin" />
+<RecipeFor id="rematter:resonant_storage_bin" />
+<RecipeFor id="rematter:primal_storage_bin" />
 <RecipeFor id="rematter:fluid_pipe" />
 <RecipeFor id="rematter:reinforced_fluid_pipe" />
 <RecipeFor id="rematter:resonant_fluid_pipe" />
@@ -224,4 +241,11 @@ Use **Production settings** for a hard stock target. Matter processes count the 
 <RecipeFor id="rematter:reinforced_gas_pipe" />
 <RecipeFor id="rematter:resonant_gas_pipe" />
 <RecipeFor id="rematter:primal_gas_pipe" />
+<RecipeFor id="rematter:item_pipe" />
+<RecipeFor id="rematter:reinforced_item_pipe" />
+<RecipeFor id="rematter:resonant_item_pipe" />
+<RecipeFor id="rematter:primal_item_pipe" />
 <RecipeFor id="rematter:pipe_valve" />
+<RecipeFor id="rematter:fluid_pump" />
+<RecipeFor id="rematter:charging_pad" />
+<RecipeFor id="rematter:matter_void" />

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "PDP",
+    "PPP"
+  ],
+  "key": {
+    "P": "rematter:item_pipe",
+    "D": "rematter:diamond_lattice"
+  },
+  "result": {
+    "id": "rematter:reinforced_item_pipe",
+    "count": 8
+  }
+}

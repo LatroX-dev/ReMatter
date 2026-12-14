@@ -1,10 +1,9 @@
 {
   "type": "rematter:preparation",
   "primary": "rematter:primal_shard",
-  "primary_count": 4,
   "secondary": "rematter:matrix_crystal",
-  "energy": 256000,
-  "ticks": 3600,
+  "energy": 64000,
+  "ticks": 600,
   "minimum_tier": 2,
   "result": {
     "id": "rematter:primal_crystal",

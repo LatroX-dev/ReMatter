@@ -1,16 +1,16 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "rematter:matter_cell_upgrade_shaped",
   "category": "misc",
   "pattern": [
     " C ",
     "RMR",
-    " H "
+    " K "
   ],
   "key": {
     "C": "rematter:control_circuit",
     "R": "rematter:rhevon_ingot",
-    "M": "rematter:matrix_cluster",
-    "H": "rematter:cell_housing"
+    "M": "rematter:matter_cell_4m",
+    "K": "rematter:matrix_cluster"
   },
   "result": {
     "id": "rematter:matter_cell_16m",

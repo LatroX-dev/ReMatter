@@ -68,11 +68,15 @@ ORES = {
                        "minecraft:block/end_stone", "minecraft:block/end_stone", "#4a4152"),
 }
 # OreFeature vein size and per-chunk placement attempts by dimension.
-ORE_VEIN_SIZE = 5
+ORE_VEIN_SIZES = {
+    "minecraft:overworld": 5,
+    "minecraft:the_nether": 6,
+    "minecraft:the_end": 6,
+}
 ORE_ATTEMPTS = {
-    "minecraft:overworld": 4,
-    "minecraft:the_nether": 8,
-    "minecraft:the_end": 16,
+    "minecraft:overworld": 5,
+    "minecraft:the_nether": 10,
+    "minecraft:the_end": 18,
 }
 
 # The crystal layer of the ore, one character per texel of a 16 x 16 face:
@@ -375,8 +379,10 @@ def write_ores(out):
         silk = {"condition": "minecraft:match_tool", "predicate": {"predicates": {"minecraft:enchantments": [{"enchantments": "minecraft:silk_touch", "levels": {"min": 1}}]}}}
         out.json(DATA / f"rematter/loot_table/blocks/{name}.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:alternatives", "children": [
             {"type": "minecraft:item", "name": "rematter:" + name, "conditions": [silk]},
-            {"type": "minecraft:item", "name": "rematter:primal_shard", "conditions": [{"condition": "minecraft:survives_explosion"}]}]}]}]})
-        out.json(DATA / f"rematter/worldgen/configured_feature/{name}.json", {"type": "minecraft:ore", "config": {"size": ORE_VEIN_SIZE, "discard_chance_on_air_exposure": 0,
+            {"type": "minecraft:item", "name": "rematter:primal_shard", "functions": [
+                {"function": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:ore_drops"},
+                {"function": "minecraft:explosion_decay"}]}]}]}]})
+        out.json(DATA / f"rematter/worldgen/configured_feature/{name}.json", {"type": "minecraft:ore", "config": {"size": ORE_VEIN_SIZES[dimension], "discard_chance_on_air_exposure": 0,
             "targets": [{"target": {"predicate_type": "minecraft:block_match", "block": host}, "state": {"Name": "rematter:" + name}}]}})
         attempts = ORE_ATTEMPTS[dimension]
         out.json(DATA / f"rematter/worldgen/placed_feature/{name}.json", {"feature": "rematter:" + name, "placement": [
@@ -878,17 +884,18 @@ def write_devices(out):
         "entries": [{"type": "minecraft:item", "name": "rematter:entangled_link"}]}]})
     for name, keys, pattern in (
         ("primal_cell_16k", {"H": "rematter:cell_housing", "C": "rematter:control_circuit", "V": "rematter:violet_matrix_crystal"}, [" C ", " V ", " H "]),
-        ("primal_cell_64k", {"H": "rematter:cell_housing", "C": "rematter:optical_circuit", "V": "rematter:violet_matrix_crystal", "E": "rematter:ender_conductor"}, [" C ", "EVE", " H "]),
-        ("primal_cell_256k", {"H": "rematter:cell_housing", "C": "rematter:primal_crystal", "Q": "rematter:resonant_circuit", "N": "rematter:netherite_sheath"}, [" C ", "QHQ", "NCN"]),
-        ("primal_cell_1m", {"H": "rematter:cell_housing", "C": "rematter:primal_crystal", "Q": "rematter:resonant_circuit", "N": "rematter:netherite_sheath"}, ["CQC", "NHN", "CQC"]),
-        ("primal_cell_4m", {"H": "rematter:cell_housing", "K": "rematter:primal_matrix_core", "P": "rematter:primal_crystal", "C": "rematter:primal_cell_1m", "N": "rematter:netherite_sheath"}, ["NKN", "CHC", "PNP"]),
+        ("primal_cell_64k", {"P": "rematter:primal_cell_16k", "C": "rematter:optical_circuit", "V": "rematter:violet_matrix_crystal", "E": "rematter:ender_conductor"}, [" C ", "EPE", " V "]),
+        ("primal_cell_256k", {"P": "rematter:primal_cell_64k", "C": "rematter:primal_crystal", "Q": "rematter:resonant_circuit", "N": "rematter:netherite_sheath"}, [" C ", "QPQ", "N N"]),
+        ("primal_cell_1m", {"P": "rematter:primal_cell_256k", "C": "rematter:primal_crystal", "Q": "rematter:resonant_circuit", "N": "rematter:netherite_sheath"}, ["CQC", "NPN", " Q "]),
+        ("primal_cell_4m", {"H": "rematter:cell_housing", "K": "rematter:primal_matrix_core", "P": "rematter:primal_crystal", "C": "rematter:primal_cell_1m", "N": "rematter:netherite_sheath"}, ["NKN", "CHC", "NPN"]),
         ("primal_matrix_core", {"N": "rematter:netherite_sheath", "P": "rematter:primal_crystal", "R": "rematter:particle_resonator"}, ["NPN", "PRP", "NPN"]),
-        ("entangled_link", {"C": "rematter:primal_crystal", "D": "rematter:diamond_lattice", "N": "rematter:netherite_sheath", "E": "rematter:ender_conductor", "F": "rematter:machine_frame"}, ["CEC", "DFD", "CNC"])):
-        recipe_type = "rematter:primal_cell_upgrade_shaped" if name == "primal_cell_4m" else "minecraft:crafting_shaped"
+        ("entangled_link", {"C": "rematter:primal_crystal", "D": "rematter:diamond_lattice", "Q": "rematter:resonant_circuit", "E": "rematter:ender_conductor", "F": "rematter:machine_frame"}, ["EDE", "QFQ", "ECE"])):
+        recipe_type = "rematter:primal_cell_upgrade_shaped" if name in ("primal_cell_64k", "primal_cell_256k", "primal_cell_1m", "primal_cell_4m") else "minecraft:crafting_shaped"
         out.json(DATA / f"rematter/recipe/{name}.json", {"type": recipe_type, "category": "misc", "pattern": pattern, "key": keys, "result": {"id": "rematter:" + name, "count": 2 if name == "entangled_link" else 1}})
         out.json(DATA / f"rematter/advancement/recipes/{name}.json", shaped_discovery(name, pattern, keys))
     sources = ["rematter:" + name for name in ORES] + ["rematter:primal_shard"]
     out.json(DATA / "rematter/tags/item/primal_sources.json", {"replace": False, "values": sources})
+    out.json(DATA / "rematter/tags/item/primal_ores.json", {"replace": False, "values": ["rematter:" + name for name in ORES]})
     out.json(DATA / "rematter/tags/block/primal_ores.json", {"replace": False, "values": ["rematter:" + name for name in ORES]})
     out.json(DATA / "minecraft/tags/block/needs_iron_tool.json", {"replace": False, "values": ["#rematter:primal_ores"]})
 

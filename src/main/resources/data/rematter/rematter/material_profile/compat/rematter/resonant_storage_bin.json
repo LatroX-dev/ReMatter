@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "item": "rematter:resonant_storage_bin",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 3748
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 1624
+    },
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 5526
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 12124
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 5500
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 1250
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 7624
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 10000
+    },
+    {
+      "substance": "rematter:netherium",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 21728
+    }
+  ],
+  "decomposition_energy": 80000,
+  "synthesis_energy": 160000,
+  "ticks": 140
+}

@@ -16,6 +16,7 @@ import dev.latrox.rematter.chemistry.SynthesisRequirement;
 import dev.latrox.rematter.primal.PrimalPricing;
 import dev.latrox.rematter.research.MaterialResearch;
 import dev.latrox.rematter.research.ResearchCatalogue;
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -55,7 +56,8 @@ public final class SynthesisRoutePlanner {
     public enum Status {
         OK,
         NOT_SYNTHESIZABLE,
-        UNKNOWN_TARGET
+        UNKNOWN_TARGET,
+        BATCH_LIMIT_EXCEEDED
     }
 
     public enum RouteKind {
@@ -159,15 +161,35 @@ public final class SynthesisRoutePlanner {
             noteKey = noteKey == null ? "" : noteKey;
         }
 
-        /** True when every non-fluid feedstock in this route is available in the player's inventory. */
+        /** True when every non-fluid feedstock in this route is available in the player's inventory and covers the full deficit. */
         public boolean feedableFromInventory() {
-            boolean hasItem = false;
-            for (var feed : feedstocks) {
-                if (feed.fluid()) return false;
-                hasItem = true;
-                if (!feed.inInventory() || feed.ownedCount() < feed.count()) return false;
+            if (kind == RouteKind.INVENTORY && !fullyCoveredByBag) return false;
+            if (feedstocks.isEmpty() || feedstocks.size() > dev.latrox.rematter.network.RouteJobPayload.MAX_FEEDS) {
+                return false;
             }
-            return hasItem;
+            Map<String, Long> neededById = new HashMap<>();
+            Map<String, Integer> ownedById = new HashMap<>();
+            for (var feed : feedstocks) {
+                if (feed.fluid() || !feed.inInventory() || feed.count() <= 0
+                        || feed.count() > dev.latrox.rematter.network.RouteJobPayload.FeedEntry.MAX_FEED_COUNT) {
+                    return false;
+                }
+                neededById.merge(feed.id(), (long) feed.count(), Long::sum);
+                ownedById.merge(feed.id(), feed.ownedCount(), Math::min);
+            }
+            for (var e : neededById.entrySet()) {
+                long need = e.getValue();
+                if (need > ownedById.getOrDefault(e.getKey(), 0)
+                        || need > dev.latrox.rematter.network.RouteJobPayload.FeedEntry.MAX_FEED_COUNT) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        /** True when this route only requires decomposing feedstocks without downstream processing or synthesis jobs. */
+        public boolean isPureDecompose() {
+            return !steps.isEmpty() && steps.stream().allMatch(s -> s.machine() == MachineKind.DECOMPOSER);
         }
     }
 
@@ -281,7 +303,7 @@ public final class SynthesisRoutePlanner {
     private record ItemGroup(
             int itemCount,
             Map<SubstanceKey, Long> matter,
-            long totalMatter,
+            BigInteger totalMatter,
             long energy,
             int ticks,
             List<String> memberIds,
@@ -290,17 +312,18 @@ public final class SynthesisRoutePlanner {
             return wanted.containsAll(matter.keySet());
         }
 
-        long usefulAmount(Set<SubstanceKey> wanted) {
-            long sum = 0L;
+        BigInteger usefulAmount(Set<SubstanceKey> wanted) {
+            BigInteger sum = BigInteger.ZERO;
             for (var e : matter.entrySet()) {
-                if (wanted.contains(e.getKey())) sum += e.getValue();
+                if (wanted.contains(e.getKey()) && e.getValue() > 0L) {
+                    sum = sum.add(BigInteger.valueOf(e.getValue()));
+                }
             }
             return sum;
         }
 
         int purityPercent(Set<SubstanceKey> wanted) {
-            if (totalMatter <= 0L) return 0;
-            return (int) Math.clamp(Math.round(usefulAmount(wanted) * 100.0 / totalMatter), 0, 100);
+            return purityPercentExact(usefulAmount(wanted), totalMatter, 0);
         }
 
         int unwantedExoticCount(Set<SubstanceKey> wanted) {
@@ -338,10 +361,10 @@ public final class SynthesisRoutePlanner {
             Map<SubstanceKey, List<ItemGroup>> bySub = new HashMap<>();
             for (var entry : grouped.entrySet()) {
                 var key = entry.getKey();
-                long total = 0L;
+                BigInteger total = BigInteger.ZERO;
                 int exotic = 0;
                 for (var m : key.matter().entrySet()) {
-                    total += m.getValue();
+                    if (m.getValue() > 0L) total = total.add(BigInteger.valueOf(m.getValue()));
                     if (isExoticSubstance(m.getKey())) exotic++;
                 }
                 var ids = List.copyOf(entry.getValue());
@@ -469,12 +492,21 @@ public final class SynthesisRoutePlanner {
             return empty(Status.UNKNOWN_TARGET, TerminalBatchPlanner.TargetKind.SYNTHESIS_ITEM, resolvedId, "", qty);
         }
         SynthesisRequirement req = policy.requirement(resolvedId);
-        Map<SubstanceKey, Long> required = scale(profile.synthesisMatter(), qty);
+        Map<SubstanceKey, Long> required;
+        long synthEnergy;
+        int synthTicks;
+        try {
+            required = scale(profile.synthesisMatter(), qty);
+            synthEnergy = Math.multiplyExact(profile.synthesisEnergy(), (long) qty);
+            synthTicks = Math.multiplyExact(profile.ticks(), qty);
+        } catch (ArithmeticException overflow) {
+            return empty(Status.BATCH_LIMIT_EXCEEDED, TerminalBatchPlanner.TargetKind.SYNTHESIS_ITEM, resolvedId, "", qty);
+        }
         Set<String> excluded = buildExcludedItems(ctx, resolvedId, profile.matter());
         UnlockGuide unlock = buildUnlockGuide(ctx, TerminalBatchPlanner.TargetKind.SYNTHESIS_ITEM, resolvedId, profile.synthesisMatter(), excluded);
         return buildPlan(ctx, TerminalBatchPlanner.TargetKind.SYNTHESIS_ITEM, resolvedId, "", qty,
-                profile.itemCount(), required, Math.multiplyExact(profile.synthesisEnergy(), (long) qty),
-                profile.ticks() * qty, req.tier(), req.advancement(), excluded, unlock);
+                profile.itemCount(), required, synthEnergy,
+                synthTicks, req.tier(), req.advancement(), excluded, unlock);
     }
 
     private static RoutePlan planFluid(
@@ -490,12 +522,21 @@ public final class SynthesisRoutePlanner {
             return empty(Status.UNKNOWN_TARGET, TerminalBatchPlanner.TargetKind.SYNTHESIS_FLUID, fluidId, "", qty);
         }
         SynthesisRequirement req = policy.requirement(fluidId);
-        Map<SubstanceKey, Long> required = scale(profile.matter(), qty);
+        Map<SubstanceKey, Long> required;
+        long synthEnergy;
+        int synthTicks;
+        try {
+            required = scale(profile.matter(), qty);
+            synthEnergy = Math.multiplyExact(profile.synthesisEnergy(), (long) qty);
+            synthTicks = Math.multiplyExact(profile.ticks(), qty);
+        } catch (ArithmeticException overflow) {
+            return empty(Status.BATCH_LIMIT_EXCEEDED, TerminalBatchPlanner.TargetKind.SYNTHESIS_FLUID, fluidId, "", qty);
+        }
         Set<String> excluded = buildExcludedItemsForMatter(ctx, "", profile.matter());
         UnlockGuide unlock = buildUnlockGuide(ctx, TerminalBatchPlanner.TargetKind.SYNTHESIS_FLUID, fluidId, profile.matter(), excluded);
         return buildPlan(ctx, TerminalBatchPlanner.TargetKind.SYNTHESIS_FLUID, fluidId, "", qty,
-                profile.amount(), required, Math.multiplyExact(profile.synthesisEnergy(), (long) qty),
-                profile.ticks() * qty, req.tier(), req.advancement(), excluded, unlock);
+                profile.amount(), required, synthEnergy,
+                synthTicks, req.tier(), req.advancement(), excluded, unlock);
     }
 
     private static RoutePlan planSubstance(
@@ -511,7 +552,13 @@ public final class SynthesisRoutePlanner {
         if (ReservedSubstances.reserved(targetKey) || !chemistry.isKnown(targetKey)) {
             return empty(Status.UNKNOWN_TARGET, TerminalBatchPlanner.TargetKind.SUBSTANCE, idText, phaseText, qty);
         }
-        long units = Math.multiplyExact(1000L, qty);
+        long units;
+        try {
+            units = Math.multiplyExact(1000L, (long) qty);
+        } catch (ArithmeticException overflow) {
+            return empty(Status.BATCH_LIMIT_EXCEEDED, TerminalBatchPlanner.TargetKind.SUBSTANCE,
+                    targetKey.id().toString(), targetKey.phase().name().toLowerCase(Locale.ROOT), qty);
+        }
         Map<SubstanceKey, Long> required = Map.of(targetKey, units);
         UnlockGuide unlock = buildUnlockGuide(ctx, TerminalBatchPlanner.TargetKind.SUBSTANCE,
                 targetKey.id().toString(), required, Set.of());
@@ -557,6 +604,12 @@ public final class SynthesisRoutePlanner {
         // 1. Inventory route (if player carries matching non-circular feedstocks)
         buildInventoryRoute(ctx, idx, targetKind, targetId, qty, planningNeed, synthEnergy, synthTicks, requiredPressure, excluded)
                 .ifPresent(quick::add);
+        // 1b. Mixed or intermediate inventory + chemical process route when direct bag decomposition cannot cover 100%
+        if (quick.stream().noneMatch(AcquisitionRoute::feedableFromInventory)) {
+            buildInventoryChainRoute(ctx, idx, targetKind, targetId, qty, required, deficit, planningNeed,
+                    synthEnergy, synthTicks, requiredPressure, excluded)
+                    .ifPresent(quick::add);
+        }
 
         // 2. 1-item multi-substance synergy route (e.g. Raw Porkchop -> Protein + Water for Slimeball)
         if (planningNeed.size() >= 2) {
@@ -701,8 +754,9 @@ public final class SynthesisRoutePlanner {
         String familyId = family != null ? family.id() : "";
         String familyName = family != null ? family.name() : "";
         boolean derivable = family != null && family.derive();
+        long deriveMatterSum = sumMatterExact(matter).min(BigInteger.valueOf(Long.MAX_VALUE)).longValue();
         long derivePrimal = family != null ? family.derivePrimal()
-                : MaterialResearch.derivePrice(matter.values().stream().mapToLong(Long::longValue).sum());
+                : (deriveMatterSum > 0L ? MaterialResearch.derivePrice(deriveMatterSum) : 0L);
         int discoveryTier = family != null && family.discoveryTier() != null ? family.discoveryTier().ordinal() + 1 : 0;
         String reqDim = family != null ? family.requiredDimension() : "";
 
@@ -788,122 +842,527 @@ public final class SynthesisRoutePlanner {
         Map<SubstanceKey, Long> surplus = new TreeMap<>();
         long decompEnergy = 0L;
         int decompTicks = 0;
-        long totalUseful = 0L;
-        long totalRaw = 0L;
+        BigInteger totalUseful = BigInteger.ZERO;
+        BigInteger totalRaw = BigInteger.ZERO;
         Set<String> usedItemIds = new HashSet<>();
 
-        // Greedily pick best non-circular items currently in the player's inventory
+        try {
+            // Greedily pick best non-circular items currently in the player's inventory
+            while (!remaining.isEmpty()) {
+                Set<SubstanceKey> remKeys = remaining.keySet();
+                ItemGroup bestGroup = null;
+                Rep bestRep = null;
+                double bestScore = Double.NEGATIVE_INFINITY;
+                for (var entry : ctx.playerInventory().entrySet()) {
+                    String itemId = entry.getKey();
+                    int owned = entry.getValue();
+                    if (owned <= 0 || usedItemIds.contains(itemId) || excluded.contains(itemId)) continue;
+                    if (!isFeedstockCandidate(ctx.chemistry().synthesisPolicy(), ctx.itemExists(), itemId)) continue;
+                    MaterialProfile profile = ctx.chemistry().profile(itemId).orElse(null);
+                    if (profile == null || owned < profile.itemCount() || profile.matter().size() > 4) continue;
+                    int covered = 0;
+                    for (SubstanceKey k : remKeys) {
+                        if (profile.matter().containsKey(k)) covered++;
+                    }
+                    if (covered == 0) continue;
+                    BigInteger totalMatter = sumMatterExact(profile.matter());
+                    BigInteger useful = BigInteger.ZERO;
+                    int unwantedExotic = 0;
+                    for (var m : profile.matter().entrySet()) {
+                        if (remKeys.contains(m.getKey())) {
+                            if (m.getValue() > 0L) useful = useful.add(BigInteger.valueOf(m.getValue()));
+                        } else if (isExoticSubstance(m.getKey())) {
+                            unwantedExotic++;
+                        }
+                    }
+                    if (unwantedExotic > 0) continue;
+                    double purity = purityDoubleExact(useful, totalMatter);
+                    double score = covered * 180.0 + purity * 1.5 - (profile.decompositionEnergy() / 4000.0);
+                    if (score > bestScore) {
+                        bestScore = score;
+                        bestGroup = new ItemGroup(profile.itemCount(), profile.matter(), totalMatter,
+                                profile.decompositionEnergy(), profile.ticks(), List.of(itemId), 0);
+                        bestRep = new Rep(itemId, 0, List.of(itemId), true, owned);
+                    }
+                }
+                if (bestGroup == null || bestRep == null) break;
+                usedItemIds.add(bestRep.id());
+
+                int cappedOwned = Math.min(bestRep.ownedCount(), dev.latrox.rematter.network.RouteJobPayload.FeedEntry.MAX_FEED_COUNT);
+                int maxOwnedBatches = cappedOwned / bestGroup.itemCount();
+                int neededBatches = 0;
+                for (var e : remaining.entrySet()) {
+                    long yield = bestGroup.matter().getOrDefault(e.getKey(), 0L);
+                    if (yield > 0L) {
+                        neededBatches = Math.max(neededBatches, (int) Math.min(Integer.MAX_VALUE, ceilDiv(e.getValue(), yield)));
+                    }
+                }
+                int useBatches = Math.min(maxOwnedBatches, Math.max(1, neededBatches));
+                if (useBatches <= 0) break;
+
+                int useItems = Math.multiplyExact(useBatches, bestGroup.itemCount());
+                long eCost = Math.multiplyExact(bestGroup.energy(), (long) useBatches);
+                int tCost = Math.multiplyExact(bestGroup.ticks(), useBatches);
+                feeds.add(new FeedstockUse(false, bestRep.id(), useItems, 0, List.of(bestRep.id()),
+                        useBatches, eCost, tCost, true, bestRep.ownedCount()));
+                decompEnergy = Math.addExact(decompEnergy, eCost);
+                decompTicks = Math.addExact(decompTicks, tCost);
+                for (var m : bestGroup.matter().entrySet()) {
+                    long produced = Math.multiplyExact(m.getValue(), (long) useBatches);
+                    totalRaw = totalRaw.add(BigInteger.valueOf(produced));
+                    long need = remaining.getOrDefault(m.getKey(), 0L);
+                    long consumed = Math.min(need, produced);
+                    totalUseful = totalUseful.add(BigInteger.valueOf(consumed));
+                    if (need > consumed) remaining.put(m.getKey(), need - consumed);
+                    else remaining.remove(m.getKey());
+                    long extra = produced - consumed;
+                    if (extra > 0L) surplus.merge(m.getKey(), extra, Math::addExact);
+                }
+            }
+
+            if (feeds.isEmpty()) return Optional.empty();
+            // If only liquid water remains missing, check if water fluid can cover it cleanly (note as fluid needed)
+            boolean allCovered = remaining.isEmpty();
+            if (!allCovered && remaining.size() == 1 && remaining.containsKey(SubstanceKey.of("rematter:water", Phase.LIQUID))) {
+                var waterFluid = ctx.chemistry().fluidProfile("minecraft:water").orElse(null);
+                if (waterFluid != null && ctx.fluidExists().test("minecraft:water")) {
+                    long wNeed = remaining.get(SubstanceKey.of("rematter:water", Phase.LIQUID));
+                    long wYield = waterFluid.matter().getOrDefault(SubstanceKey.of("rematter:water", Phase.LIQUID), 1000L);
+                    if (wYield <= 0L) return Optional.empty();
+                    int wBatches = Math.toIntExact(ceilDiv(wNeed, wYield));
+                    long wEnergy = Math.multiplyExact(waterFluid.decompositionEnergy(), (long) wBatches);
+                    int wTicks = Math.multiplyExact(waterFluid.ticks(), wBatches);
+                    long wProduced = Math.multiplyExact(wYield, (long) wBatches);
+                    feeds.add(new FeedstockUse(true, "minecraft:water", Math.multiplyExact(wBatches, waterFluid.amount()), 0,
+                            List.of("minecraft:water"), wBatches, wEnergy, wTicks, false, 0));
+                    decompEnergy = Math.addExact(decompEnergy, wEnergy);
+                    decompTicks = Math.addExact(decompTicks, wTicks);
+                    totalRaw = totalRaw.add(BigInteger.valueOf(wProduced));
+                    totalUseful = totalUseful.add(BigInteger.valueOf(wNeed));
+                    long extra = wProduced - wNeed;
+                    if (extra > 0L) surplus.merge(SubstanceKey.of("rematter:water", Phase.LIQUID), extra, Math::addExact);
+                    remaining.clear();
+                    allCovered = true;
+                }
+            }
+
+            List<ProcessStep> steps = new ArrayList<>();
+            int totalDecompBatches = sumFeedBatchesExact(feeds);
+            steps.add(new ProcessStep(MachineKind.DECOMPOSER, "decompose", totalDecompBatches, decompEnergy, decompTicks, 0, "", ""));
+            appendFinalSynthesisStep(steps, targetKind, targetId, qty, synthEnergy, synthTicks);
+            int purity = purityPercentExact(totalUseful, totalRaw, 100);
+            String noteKey = allCovered ? "screen.rematter.route.note.inv_full" : "screen.rematter.route.note.inv_partial";
+            return Optional.of(new AcquisitionRoute(
+                    RouteKind.INVENTORY,
+                    "screen.rematter.route.tag.inventory",
+                    feeds, steps, surplus,
+                    Math.addExact(decompEnergy, synthEnergy),
+                    Math.addExact(decompTicks, synthTicks),
+                    purity,
+                    allCovered,
+                    false,
+                    0,
+                    requiredPressure,
+                    noteKey));
+        } catch (ArithmeticException overflow) {
+            return Optional.empty();
+        }
+    }
+
+    /**
+     * Builds a fully covered inventory + chemical process chain when direct bag decomposition alone cannot satisfy
+     * {@code planningNeed}. Supports both mixed direct+chain routes (e.g. Sand + Dirt for 2,000 Silica) and
+     * intermediate feedstocks carried in the bag (e.g. Sand -> Silica -> Silicon via Silica Electrolysis).
+     * Never falls back to environment extractors or fluid feeds so partial inventory coverage remains unfeedable.
+     */
+    private static Optional<AcquisitionRoute> buildInventoryChainRoute(
+            Context ctx,
+            CachedIndex idx,
+            TerminalBatchPlanner.TargetKind targetKind,
+            String targetId,
+            int qty,
+            Map<SubstanceKey, Long> required,
+            Map<SubstanceKey, Long> deficit,
+            Map<SubstanceKey, Long> planningNeed,
+            long synthEnergy,
+            int synthTicks,
+            int requiredPressure,
+            Set<String> excluded) {
+        if (ctx.playerInventory().isEmpty() || planningNeed.isEmpty()) return Optional.empty();
+
+        Map<String, Integer> bagRemaining = new LinkedHashMap<>();
+        for (var entry : ctx.playerInventory().entrySet()) {
+            String itemId = entry.getKey();
+            int owned = entry.getValue();
+            if (owned <= 0 || excluded.contains(itemId)) continue;
+            if (!isFeedstockCandidate(ctx.chemistry().synthesisPolicy(), ctx.itemExists(), itemId)) continue;
+            MaterialProfile profile = ctx.chemistry().profile(itemId).orElse(null);
+            if (profile == null || owned < profile.itemCount() || profile.matter().size() > 4) continue;
+            int cappedOwned = Math.min(owned, dev.latrox.rematter.network.RouteJobPayload.FeedEntry.MAX_FEED_COUNT);
+            if (cappedOwned >= profile.itemCount()) {
+                bagRemaining.put(itemId, cappedOwned);
+            }
+        }
+        if (bagRemaining.isEmpty()) return Optional.empty();
+
+        Map<SubstanceKey, Long> remaining = new TreeMap<>(planningNeed);
+        Map<SubstanceKey, Long> virtualStock = new HashMap<>();
+        if (!deficit.isEmpty()) {
+            for (var entry : ctx.networkStock().entrySet()) {
+                long have = entry.getValue();
+                long reservedForTopLevel = Math.min(have, required.getOrDefault(entry.getKey(), 0L));
+                long freeStock = have - reservedForTopLevel;
+                if (freeStock > 0L) virtualStock.put(entry.getKey(), freeStock);
+            }
+        }
+        Map<String, Integer> usedBatchesByItem = new LinkedHashMap<>();
+        LinkedHashMap<String, ProcessStep> mergedSteps = new LinkedHashMap<>();
+        int maxProcessSteps = (targetKind == TerminalBatchPlanner.TargetKind.SYNTHESIS_ITEM
+                || targetKind == TerminalBatchPlanner.TargetKind.SYNTHESIS_FLUID)
+                ? TerminalBatchPlanner.MAX_STEPS - 1
+                : TerminalBatchPlanner.MAX_STEPS;
+        int[] maxField = {0};
+        int[] budget = {128};
+
+        try {
+            // Phase 1: consume direct non-circular feedstocks from the player's inventory first.
+            consumeDirectFromBag(ctx, remaining, bagRemaining, usedBatchesByItem, virtualStock);
+
+            // Phase 2: resolve leftover needs via chemical process chains backed exclusively by virtualStock + bag.
+            Set<SubstanceKey> overallWanted = planningNeed.keySet();
+            for (var entry : remaining.entrySet()) {
+                if (budget[0] <= 0
+                        || !resolveSubstanceFromBag(ctx, idx, entry.getKey(), entry.getValue(), overallWanted,
+                                new HashSet<>(), bagRemaining, usedBatchesByItem, virtualStock, mergedSteps,
+                                maxProcessSteps, maxField, budget)) {
+                    return Optional.empty();
+                }
+            }
+            if (usedBatchesByItem.isEmpty() || mergedSteps.isEmpty()
+                    || usedBatchesByItem.size() > dev.latrox.rematter.network.RouteJobPayload.MAX_FEEDS
+                    || mergedSteps.size() > maxProcessSteps) {
+                return Optional.empty();
+            }
+
+            List<FeedstockUse> feeds = new ArrayList<>(usedBatchesByItem.size());
+            long decompEnergy = 0L;
+            int decompTicks = 0;
+            int totalDecompBatches = 0;
+            for (var entry : usedBatchesByItem.entrySet()) {
+                String itemId = entry.getKey();
+                int batches = entry.getValue();
+                MaterialProfile profile = ctx.chemistry().profile(itemId).orElse(null);
+                if (profile == null || batches <= 0) return Optional.empty();
+                int count = Math.multiplyExact(batches, profile.itemCount());
+                int owned = ctx.playerInventory().getOrDefault(itemId, 0);
+                if (count <= 0 || count > owned
+                        || count > dev.latrox.rematter.network.RouteJobPayload.FeedEntry.MAX_FEED_COUNT) {
+                    return Optional.empty();
+                }
+                long eCost = Math.multiplyExact(profile.decompositionEnergy(), (long) batches);
+                int tCost = Math.multiplyExact(profile.ticks(), batches);
+                feeds.add(new FeedstockUse(false, itemId, count, 0, List.of(itemId),
+                        batches, eCost, tCost, true, owned));
+                decompEnergy = Math.addExact(decompEnergy, eCost);
+                decompTicks = Math.addExact(decompTicks, tCost);
+                totalDecompBatches = Math.addExact(totalDecompBatches, batches);
+            }
+
+            List<ProcessStep> steps = new ArrayList<>(mergedSteps.size() + 2);
+            steps.add(new ProcessStep(MachineKind.DECOMPOSER, "decompose",
+                    totalDecompBatches, decompEnergy, decompTicks, 0, "", ""));
+            long totalEnergy = decompEnergy;
+            int totalTicks = decompTicks;
+            for (ProcessStep s : mergedSteps.values()) {
+                steps.add(s);
+                totalEnergy = Math.addExact(totalEnergy, s.energy());
+                totalTicks = Math.addExact(totalTicks, s.ticks());
+            }
+            appendFinalSynthesisStep(steps, targetKind, targetId, qty, synthEnergy, synthTicks);
+            totalEnergy = Math.addExact(totalEnergy, synthEnergy);
+            totalTicks = Math.addExact(totalTicks, synthTicks);
+
+            Map<SubstanceKey, Long> surplus = new TreeMap<>();
+            for (var e : virtualStock.entrySet()) {
+                long initialFree = deficit.isEmpty() ? 0L
+                        : Math.max(0L, ctx.networkStock().getOrDefault(e.getKey(), 0L)
+                                - Math.min(ctx.networkStock().getOrDefault(e.getKey(), 0L), required.getOrDefault(e.getKey(), 0L)));
+                long created = e.getValue() - initialFree;
+                if (created > 0L) surplus.put(e.getKey(), created);
+            }
+            BigInteger totalNeededUnits = sumMatterExact(planningNeed);
+            BigInteger totalSurplus = sumMatterExact(surplus);
+            int purity = purityPercentExact(totalNeededUnits, totalNeededUnits.add(totalSurplus), 100);
+
+            AcquisitionRoute route = new AcquisitionRoute(
+                    RouteKind.CHEMISTRY_CHAIN,
+                    "screen.rematter.route.tag.chemistry",
+                    feeds, steps, surplus,
+                    totalEnergy, totalTicks,
+                    purity, true, false, maxField[0], requiredPressure,
+                    "screen.rematter.route.note.chemistry");
+            return route.feedableFromInventory() ? Optional.of(route) : Optional.empty();
+        } catch (ArithmeticException overflow) {
+            return Optional.empty();
+        }
+    }
+
+    private static void consumeDirectFromBag(
+            Context ctx,
+            Map<SubstanceKey, Long> remaining,
+            Map<String, Integer> bagRemaining,
+            Map<String, Integer> usedBatchesByItem,
+            Map<SubstanceKey, Long> virtualStock) {
+        Set<String> usedItemIds = new HashSet<>();
         while (!remaining.isEmpty()) {
             Set<SubstanceKey> remKeys = remaining.keySet();
-            ItemGroup bestGroup = null;
-            Rep bestRep = null;
+            String bestId = null;
+            MaterialProfile bestProfile = null;
             double bestScore = Double.NEGATIVE_INFINITY;
-            for (var entry : ctx.playerInventory().entrySet()) {
+            for (var entry : bagRemaining.entrySet()) {
                 String itemId = entry.getKey();
-                int owned = entry.getValue();
-                if (owned <= 0 || usedItemIds.contains(itemId) || excluded.contains(itemId)) continue;
-                if (!isFeedstockCandidate(ctx.chemistry().synthesisPolicy(), ctx.itemExists(), itemId)) continue;
+                int avail = entry.getValue();
+                if (avail <= 0 || usedItemIds.contains(itemId)) continue;
                 MaterialProfile profile = ctx.chemistry().profile(itemId).orElse(null);
-                if (profile == null || owned < profile.itemCount() || profile.matter().size() > 4) continue;
+                if (profile == null || avail < profile.itemCount()) continue;
                 int covered = 0;
                 for (SubstanceKey k : remKeys) {
                     if (profile.matter().containsKey(k)) covered++;
                 }
                 if (covered == 0) continue;
-                long totalMatter = profile.matter().values().stream().mapToLong(Long::longValue).sum();
-                long useful = 0L;
+                BigInteger totalMatter = sumMatterExact(profile.matter());
+                BigInteger useful = BigInteger.ZERO;
                 int unwantedExotic = 0;
                 for (var m : profile.matter().entrySet()) {
-                    if (remKeys.contains(m.getKey())) useful += m.getValue();
-                    else if (isExoticSubstance(m.getKey())) unwantedExotic++;
+                    if (remKeys.contains(m.getKey())) {
+                        if (m.getValue() > 0L) useful = useful.add(BigInteger.valueOf(m.getValue()));
+                    } else if (isExoticSubstance(m.getKey())) {
+                        unwantedExotic++;
+                    }
                 }
                 if (unwantedExotic > 0) continue;
-                double purity = totalMatter <= 0 ? 0.0 : useful * 100.0 / totalMatter;
+                double purity = purityDoubleExact(useful, totalMatter);
                 double score = covered * 180.0 + purity * 1.5 - (profile.decompositionEnergy() / 4000.0);
-                if (score > bestScore) {
+                if (score > bestScore || (score == bestScore && bestId != null && itemId.compareTo(bestId) < 0)) {
                     bestScore = score;
-                    bestGroup = new ItemGroup(profile.itemCount(), profile.matter(), totalMatter,
-                            profile.decompositionEnergy(), profile.ticks(), List.of(itemId), 0);
-                    bestRep = new Rep(itemId, 0, List.of(itemId), true, owned);
+                    bestId = itemId;
+                    bestProfile = profile;
                 }
             }
-            if (bestGroup == null || bestRep == null) break;
-            usedItemIds.add(bestRep.id());
+            if (bestId == null || bestProfile == null) break;
+            usedItemIds.add(bestId);
 
-            int cappedOwned = Math.min(bestRep.ownedCount(), dev.latrox.rematter.network.RouteJobPayload.FeedEntry.MAX_FEED_COUNT);
-            int maxOwnedBatches = cappedOwned / bestGroup.itemCount();
+            int avail = bagRemaining.getOrDefault(bestId, 0);
+            int maxAvailBatches = avail / bestProfile.itemCount();
             int neededBatches = 0;
             for (var e : remaining.entrySet()) {
-                long yield = bestGroup.matter().getOrDefault(e.getKey(), 0L);
+                long yield = bestProfile.matter().getOrDefault(e.getKey(), 0L);
                 if (yield > 0L) {
                     neededBatches = Math.max(neededBatches, (int) Math.min(Integer.MAX_VALUE, ceilDiv(e.getValue(), yield)));
                 }
             }
-            int useBatches = Math.min(maxOwnedBatches, Math.max(1, neededBatches));
+            int useBatches = Math.min(maxAvailBatches, Math.max(1, neededBatches));
             if (useBatches <= 0) break;
 
-            int useItems = useBatches * bestGroup.itemCount();
-            long eCost = Math.multiplyExact(bestGroup.energy(), (long) useBatches);
-            int tCost = bestGroup.ticks() * useBatches;
-            feeds.add(new FeedstockUse(false, bestRep.id(), useItems, 0, List.of(bestRep.id()),
-                    useBatches, eCost, tCost, true, bestRep.ownedCount()));
-            decompEnergy += eCost;
-            decompTicks += tCost;
-            for (var m : bestGroup.matter().entrySet()) {
+            int useItems = Math.multiplyExact(useBatches, bestProfile.itemCount());
+            bagRemaining.put(bestId, avail - useItems);
+            usedBatchesByItem.merge(bestId, useBatches, Math::addExact);
+            for (var m : bestProfile.matter().entrySet()) {
                 long produced = Math.multiplyExact(m.getValue(), (long) useBatches);
-                totalRaw += produced;
                 long need = remaining.getOrDefault(m.getKey(), 0L);
                 long consumed = Math.min(need, produced);
-                totalUseful += consumed;
                 if (need > consumed) remaining.put(m.getKey(), need - consumed);
                 else remaining.remove(m.getKey());
                 long extra = produced - consumed;
-                if (extra > 0L) surplus.merge(m.getKey(), extra, Math::addExact);
+                if (extra > 0L) virtualStock.merge(m.getKey(), extra, Math::addExact);
             }
         }
+    }
 
-        if (feeds.isEmpty()) return Optional.empty();
-        // If only liquid water remains missing, check if water fluid can cover it cleanly (note as fluid needed)
-        boolean allCovered = remaining.isEmpty();
-        if (!allCovered && remaining.size() == 1 && remaining.containsKey(SubstanceKey.of("rematter:water", Phase.LIQUID))) {
-            var waterFluid = ctx.chemistry().fluidProfile("minecraft:water").orElse(null);
-            if (waterFluid != null && ctx.fluidExists().test("minecraft:water")) {
-                long wNeed = remaining.get(SubstanceKey.of("rematter:water", Phase.LIQUID));
-                long wYield = waterFluid.matter().getOrDefault(SubstanceKey.of("rematter:water", Phase.LIQUID), 1000L);
-                int wBatches = (int) ceilDiv(wNeed, wYield);
-                long wEnergy = waterFluid.decompositionEnergy() * wBatches;
-                int wTicks = waterFluid.ticks() * wBatches;
-                feeds.add(new FeedstockUse(true, "minecraft:water", wBatches * waterFluid.amount(), 0,
-                        List.of("minecraft:water"), wBatches, wEnergy, wTicks, false, 0));
-                decompEnergy += wEnergy;
-                decompTicks += wTicks;
-                totalRaw += wYield * wBatches;
-                totalUseful += wNeed;
-                long extra = wYield * wBatches - wNeed;
-                if (extra > 0L) surplus.merge(SubstanceKey.of("rematter:water", Phase.LIQUID), extra, Math::addExact);
-                remaining.clear();
-                allCovered = true;
+    private static long consumeSingleKeyFromBag(
+            Context ctx,
+            SubstanceKey key,
+            long deficit,
+            Set<SubstanceKey> overallWanted,
+            Map<String, Integer> bagRemaining,
+            Map<String, Integer> usedBatchesByItem,
+            Map<SubstanceKey, Long> virtualStock) {
+        Set<SubstanceKey> wanted = new HashSet<>(overallWanted);
+        wanted.add(key);
+        while (deficit > 0L) {
+            String bestId = null;
+            MaterialProfile bestProfile = null;
+            double bestScore = Double.NEGATIVE_INFINITY;
+            for (var entry : bagRemaining.entrySet()) {
+                String itemId = entry.getKey();
+                int avail = entry.getValue();
+                if (avail <= 0) continue;
+                MaterialProfile profile = ctx.chemistry().profile(itemId).orElse(null);
+                if (profile == null || avail < profile.itemCount()) continue;
+                long yield = profile.matter().getOrDefault(key, 0L);
+                if (yield <= 0L) continue;
+                BigInteger totalMatter = sumMatterExact(profile.matter());
+                BigInteger useful = BigInteger.ZERO;
+                int unwantedExotic = 0;
+                for (var m : profile.matter().entrySet()) {
+                    if (wanted.contains(m.getKey())) {
+                        if (m.getValue() > 0L) useful = useful.add(BigInteger.valueOf(m.getValue()));
+                    } else if (isExoticSubstance(m.getKey())) {
+                        unwantedExotic++;
+                    }
+                }
+                if (unwantedExotic > 0) continue;
+                double purity = purityDoubleExact(useful, totalMatter);
+                double score = purity * 2.0 + Math.min(60.0, Math.log10(Math.max(10.0, yield / (double) profile.itemCount())) * 20.0)
+                        - (profile.decompositionEnergy() / 4000.0);
+                if (score > bestScore || (score == bestScore && bestId != null && itemId.compareTo(bestId) < 0)) {
+                    bestScore = score;
+                    bestId = itemId;
+                    bestProfile = profile;
+                }
+            }
+            if (bestId == null || bestProfile == null) break;
+
+            int avail = bagRemaining.getOrDefault(bestId, 0);
+            int maxAvailBatches = avail / bestProfile.itemCount();
+            long yield = bestProfile.matter().getOrDefault(key, 0L);
+            int neededBatches = (int) Math.min(Integer.MAX_VALUE, ceilDiv(deficit, yield));
+            int useBatches = Math.min(maxAvailBatches, Math.max(1, neededBatches));
+            if (useBatches <= 0) break;
+
+            int useItems = Math.multiplyExact(useBatches, bestProfile.itemCount());
+            bagRemaining.put(bestId, avail - useItems);
+            usedBatchesByItem.merge(bestId, useBatches, Math::addExact);
+            for (var m : bestProfile.matter().entrySet()) {
+                long produced = Math.multiplyExact(m.getValue(), (long) useBatches);
+                if (m.getKey().equals(key)) {
+                    long consumed = Math.min(deficit, produced);
+                    deficit -= consumed;
+                    long extra = produced - consumed;
+                    if (extra > 0L) virtualStock.merge(key, extra, Math::addExact);
+                } else if (produced > 0L) {
+                    virtualStock.merge(m.getKey(), produced, Math::addExact);
+                }
             }
         }
+        return deficit;
+    }
 
-        List<ProcessStep> steps = new ArrayList<>();
-        int totalDecompBatches = feeds.stream().mapToInt(FeedstockUse::batches).sum();
-        steps.add(new ProcessStep(MachineKind.DECOMPOSER, "decompose", totalDecompBatches, decompEnergy, decompTicks, 0, "", ""));
-        appendFinalSynthesisStep(steps, targetKind, targetId, qty, synthEnergy, synthTicks);
-        int purity = totalRaw <= 0L ? 100 : (int) Math.clamp(Math.round(totalUseful * 100.0 / totalRaw), 0, 100);
-        String noteKey = allCovered ? "screen.rematter.route.note.inv_full" : "screen.rematter.route.note.inv_partial";
-        return Optional.of(new AcquisitionRoute(
-                RouteKind.INVENTORY,
-                "screen.rematter.route.tag.inventory",
-                feeds, steps, surplus,
-                decompEnergy + synthEnergy,
-                decompTicks + synthTicks,
-                purity,
-                allCovered,
-                false,
-                0,
-                requiredPressure,
-                noteKey));
+    private static boolean resolveSubstanceFromBag(
+            Context ctx,
+            CachedIndex idx,
+            SubstanceKey key,
+            long neededUnits,
+            Set<SubstanceKey> overallWanted,
+            Set<SubstanceKey> visiting,
+            Map<String, Integer> bagRemaining,
+            Map<String, Integer> usedBatchesByItem,
+            Map<SubstanceKey, Long> virtualStock,
+            LinkedHashMap<String, ProcessStep> mergedSteps,
+            int maxProcessSteps,
+            int[] maxField,
+            int[] budget) {
+        if (--budget[0] < 0) return false;
+        long have = virtualStock.getOrDefault(key, 0L);
+        long used = Math.min(have, neededUnits);
+        if (used > 0L) virtualStock.put(key, have - used);
+        long deficit = neededUnits - used;
+        if (deficit <= 0L) return true;
+
+        // Directly satisfy intermediate or leaf substances from remaining bag feedstocks before expanding further.
+        deficit = consumeSingleKeyFromBag(ctx, key, deficit, overallWanted, bagRemaining, usedBatchesByItem, virtualStock);
+        if (deficit <= 0L) return true;
+
+        if (visiting.contains(key) || visiting.size() >= MAX_DEPTH) return false;
+
+        List<ProcessRecipe> candidates = idx.processesBySubstance.getOrDefault(key, List.of()).stream()
+                .filter(r -> r.inputs().keySet().stream().noneMatch(visiting::contains))
+                .sorted(Comparator
+                        .comparingInt((ProcessRecipe r) -> r.type() == ProcessType.TRANSMUTATION ? 1 : 0)
+                        .thenComparingInt((ProcessRecipe r) -> -countOverlap(r.outputs().keySet(), overallWanted))
+                        .thenComparingInt(ProcessRecipe::minField)
+                        .thenComparingLong(ProcessRecipe::energy)
+                        .thenComparing(r -> r.id().toString()))
+                .toList();
+        if (candidates.isEmpty()) return false;
+
+        Set<SubstanceKey> nextVisiting = new HashSet<>(visiting);
+        nextVisiting.add(key);
+
+        for (ProcessRecipe recipe : candidates) {
+            if (budget[0] <= 0) return false;
+            long yield = recipe.outputs().getOrDefault(key, 0L);
+            if (yield <= 0L) continue;
+            long rawBatches = ceilDiv(deficit, yield);
+            if (rawBatches <= 0L || rawBatches > TerminalBatchPlanner.MAX_STEP_BATCHES) continue;
+            int batches = (int) rawBatches;
+
+            Map<String, Integer> branchBag = new LinkedHashMap<>(bagRemaining);
+            Map<String, Integer> branchUsed = new LinkedHashMap<>(usedBatchesByItem);
+            Map<SubstanceKey, Long> branchStock = new HashMap<>(virtualStock);
+            LinkedHashMap<String, ProcessStep> branchSteps = new LinkedHashMap<>(mergedSteps);
+            int[] branchField = {Math.max(maxField[0], recipe.minField())};
+
+            boolean ok = true;
+            for (var in : recipe.inputs().entrySet()) {
+                long inNeed = Math.multiplyExact(in.getValue(), (long) batches);
+                if (!resolveSubstanceFromBag(ctx, idx, in.getKey(), inNeed, overallWanted, nextVisiting,
+                        branchBag, branchUsed, branchStock, branchSteps, maxProcessSteps, branchField, budget)) {
+                    ok = false;
+                    break;
+                }
+            }
+            if (!ok) {
+                if (budget[0] <= 0) return false;
+                continue;
+            }
+
+            MachineKind machine = MachineRouting.primary(recipe);
+            if (!mergeStepBounded(branchSteps, new ProcessStep(machine, recipe.id().toString(), batches,
+                    Math.multiplyExact(recipe.energy(), (long) batches),
+                    Math.multiplyExact(recipe.ticks(), batches),
+                    recipe.minField(), recipe.catalyst(), ""))) {
+                continue;
+            }
+            if (branchSteps.size() > maxProcessSteps
+                    || branchUsed.size() > dev.latrox.rematter.network.RouteJobPayload.MAX_FEEDS) {
+                continue;
+            }
+            creditOutputs(recipe.outputs(), batches, key, deficit, branchStock);
+
+            bagRemaining.clear();
+            bagRemaining.putAll(branchBag);
+            usedBatchesByItem.clear();
+            usedBatchesByItem.putAll(branchUsed);
+            virtualStock.clear();
+            virtualStock.putAll(branchStock);
+            mergedSteps.clear();
+            mergedSteps.putAll(branchSteps);
+            maxField[0] = branchField[0];
+            return true;
+        }
+        return false;
+    }
+
+    private static boolean mergeStepBounded(LinkedHashMap<String, ProcessStep> map, ProcessStep step) {
+        String key = step.machine().name() + ":" + step.choiceId();
+        ProcessStep prev = map.get(key);
+        if (prev == null) {
+            if (step.batches() <= 0 || step.batches() > TerminalBatchPlanner.MAX_STEP_BATCHES) return false;
+            map.put(key, step);
+            return true;
+        }
+        long sumBatches = (long) prev.batches() + (long) step.batches();
+        if (sumBatches > TerminalBatchPlanner.MAX_STEP_BATCHES) return false;
+        map.put(key, new ProcessStep(
+                prev.machine(), prev.choiceId(),
+                (int) sumBatches,
+                Math.addExact(prev.energy(), step.energy()),
+                Math.addExact(prev.ticks(), step.ticks()),
+                Math.max(prev.minField(), step.minField()),
+                prev.catalyst().isEmpty() ? step.catalyst() : prev.catalyst(),
+                prev.dimensionHint().isEmpty() ? step.dimensionHint() : prev.dimensionHint()));
+        return true;
     }
 
     private static Optional<AcquisitionRoute> buildSynergyDecomposeRoute(
@@ -951,52 +1410,60 @@ public final class SynthesisRoutePlanner {
         for (var e : needed.entrySet()) {
             long yield = bestGroup.matter().getOrDefault(e.getKey(), 0L);
             if (yield > 0L) {
-                batches = Math.max(batches, (int) Math.min(TerminalBatchPlanner.MAX_STEP_BATCHES, ceilDiv(e.getValue(), yield)));
+                long rawBatches = ceilDiv(e.getValue(), yield);
+                if (rawBatches <= 0L || rawBatches > TerminalBatchPlanner.MAX_STEP_BATCHES) {
+                    return Optional.empty();
+                }
+                batches = Math.max(batches, (int) rawBatches);
             }
         }
-        Map<SubstanceKey, Long> remaining = new TreeMap<>(needed);
-        Map<SubstanceKey, Long> surplus = new TreeMap<>();
-        long totalUseful = 0L;
-        long totalRaw = 0L;
-        for (var m : bestGroup.matter().entrySet()) {
-            long produced = Math.multiplyExact(m.getValue(), (long) batches);
-            totalRaw += produced;
-            long req = remaining.getOrDefault(m.getKey(), 0L);
-            long used = Math.min(req, produced);
-            totalUseful += used;
-            if (req > used) remaining.put(m.getKey(), req - used);
-            else remaining.remove(m.getKey());
-            long extra = produced - used;
-            if (extra > 0L) surplus.merge(m.getKey(), extra, Math::addExact);
-        }
-
-        List<FeedstockUse> feeds = new ArrayList<>();
-        long energy = Math.multiplyExact(bestGroup.energy(), (long) batches);
-        int ticks = bestGroup.ticks() * batches;
-        feeds.add(new FeedstockUse(false, bestRep.id(), batches * bestGroup.itemCount(), bestRep.extraVariants(),
-                bestRep.variantIds(), batches, energy, ticks, bestRep.inInventory(), bestRep.ownedCount()));
-
-        // If any remaining substances weren't covered by the synergy item, fill them with cleanest single feedstocks
-        if (!remaining.isEmpty()) {
-            if (!fillRemainingWithDecomposer(ctx, idx, remaining, wantedKeys, excluded, modRanks, false, feeds, surplus)) {
-                return Optional.empty();
+        try {
+            Map<SubstanceKey, Long> remaining = new TreeMap<>(needed);
+            Map<SubstanceKey, Long> surplus = new TreeMap<>();
+            BigInteger totalUseful = BigInteger.ZERO;
+            BigInteger totalRaw = BigInteger.ZERO;
+            for (var m : bestGroup.matter().entrySet()) {
+                long produced = Math.multiplyExact(m.getValue(), (long) batches);
+                totalRaw = totalRaw.add(BigInteger.valueOf(produced));
+                long req = remaining.getOrDefault(m.getKey(), 0L);
+                long used = Math.min(req, produced);
+                totalUseful = totalUseful.add(BigInteger.valueOf(used));
+                if (req > used) remaining.put(m.getKey(), req - used);
+                else remaining.remove(m.getKey());
+                long extra = produced - used;
+                if (extra > 0L) surplus.merge(m.getKey(), extra, Math::addExact);
             }
-            energy = feeds.stream().mapToLong(FeedstockUse::energy).sum();
-            ticks = feeds.stream().mapToInt(FeedstockUse::ticks).sum();
-        }
 
-        List<ProcessStep> steps = new ArrayList<>();
-        steps.add(new ProcessStep(MachineKind.DECOMPOSER, "decompose",
-                feeds.stream().mapToInt(FeedstockUse::batches).sum(), energy, ticks, 0, "", ""));
-        appendFinalSynthesisStep(steps, targetKind, targetId, qty, synthEnergy, synthTicks);
-        int purity = totalRaw <= 0L ? 100 : (int) Math.clamp(Math.round(totalUseful * 100.0 / totalRaw), 0, 100);
-        return Optional.of(new AcquisitionRoute(
-                RouteKind.SYNERGY_DECOMPOSE,
-                "screen.rematter.route.tag.synergy",
-                feeds, steps, surplus,
-                energy + synthEnergy, ticks + synthTicks,
-                purity, false, false, 0, requiredPressure,
-                "screen.rematter.route.note.synergy"));
+            List<FeedstockUse> feeds = new ArrayList<>();
+            long energy = Math.multiplyExact(bestGroup.energy(), (long) batches);
+            int ticks = Math.multiplyExact(bestGroup.ticks(), batches);
+            feeds.add(new FeedstockUse(false, bestRep.id(), Math.multiplyExact(batches, bestGroup.itemCount()), bestRep.extraVariants(),
+                    bestRep.variantIds(), batches, energy, ticks, bestRep.inInventory(), bestRep.ownedCount()));
+
+            // If any remaining substances weren't covered by the synergy item, fill them with cleanest single feedstocks
+            if (!remaining.isEmpty()) {
+                if (!fillRemainingWithDecomposer(ctx, idx, remaining, wantedKeys, excluded, modRanks, false, feeds, surplus)) {
+                    return Optional.empty();
+                }
+                energy = sumFeedEnergyExact(feeds);
+                ticks = sumFeedTicksExact(feeds);
+            }
+
+            List<ProcessStep> steps = new ArrayList<>();
+            steps.add(new ProcessStep(MachineKind.DECOMPOSER, "decompose",
+                    sumFeedBatchesExact(feeds), energy, ticks, 0, "", ""));
+            appendFinalSynthesisStep(steps, targetKind, targetId, qty, synthEnergy, synthTicks);
+            int purity = purityPercentExact(totalUseful, totalRaw, 100);
+            return Optional.of(new AcquisitionRoute(
+                    RouteKind.SYNERGY_DECOMPOSE,
+                    "screen.rematter.route.tag.synergy",
+                    feeds, steps, surplus,
+                    Math.addExact(energy, synthEnergy), Math.addExact(ticks, synthTicks),
+                    purity, false, false, 0, requiredPressure,
+                    "screen.rematter.route.note.synergy"));
+        } catch (ArithmeticException overflow) {
+            return Optional.empty();
+        }
     }
 
     private static Optional<AcquisitionRoute> buildDecomposeComboRoute(
@@ -1016,30 +1483,33 @@ public final class SynthesisRoutePlanner {
         Map<SubstanceKey, Long> surplus = new TreeMap<>();
         List<FeedstockUse> feeds = new ArrayList<>();
 
-        if (!fillRemainingWithDecomposer(ctx, idx, remaining, needed.keySet(), excluded, modRanks, preferLowCost, feeds, surplus)) {
+        try {
+            if (!fillRemainingWithDecomposer(ctx, idx, remaining, needed.keySet(), excluded, modRanks, preferLowCost, feeds, surplus)) {
+                return Optional.empty();
+            }
+            if (feeds.isEmpty()) return Optional.empty();
+
+            long energy = sumFeedEnergyExact(feeds);
+            int ticks = sumFeedTicksExact(feeds);
+            BigInteger totalNeededUnits = sumMatterExact(needed);
+            BigInteger totalSurplus = sumMatterExact(surplus);
+            int purity = purityPercentExact(totalNeededUnits, totalNeededUnits.add(totalSurplus), 100);
+
+            List<ProcessStep> steps = new ArrayList<>();
+            steps.add(new ProcessStep(MachineKind.DECOMPOSER, "decompose",
+                    sumFeedBatchesExact(feeds), energy, ticks, 0, "", ""));
+            appendFinalSynthesisStep(steps, targetKind, targetId, qty, synthEnergy, synthTicks);
+
+            return Optional.of(new AcquisitionRoute(
+                    preferLowCost ? RouteKind.EARLY_DECOMPOSE : RouteKind.CLEAN_DECOMPOSE,
+                    preferLowCost ? "screen.rematter.route.tag.early" : "screen.rematter.route.tag.clean_bulk",
+                    feeds, steps, surplus,
+                    Math.addExact(energy, synthEnergy), Math.addExact(ticks, synthTicks),
+                    purity, false, false, 0, requiredPressure,
+                    surplus.isEmpty() ? "screen.rematter.route.note.zero_waste" : "screen.rematter.route.note.decomp"));
+        } catch (ArithmeticException overflow) {
             return Optional.empty();
         }
-        if (feeds.isEmpty()) return Optional.empty();
-
-        long energy = feeds.stream().mapToLong(FeedstockUse::energy).sum();
-        int ticks = feeds.stream().mapToInt(FeedstockUse::ticks).sum();
-        long totalNeededUnits = needed.values().stream().mapToLong(Long::longValue).sum();
-        long totalSurplus = surplus.values().stream().mapToLong(Long::longValue).sum();
-        int purity = (totalNeededUnits + totalSurplus) <= 0L ? 100
-                : (int) Math.clamp(Math.round(totalNeededUnits * 100.0 / (totalNeededUnits + totalSurplus)), 0, 100);
-
-        List<ProcessStep> steps = new ArrayList<>();
-        steps.add(new ProcessStep(MachineKind.DECOMPOSER, "decompose",
-                feeds.stream().mapToInt(FeedstockUse::batches).sum(), energy, ticks, 0, "", ""));
-        appendFinalSynthesisStep(steps, targetKind, targetId, qty, synthEnergy, synthTicks);
-
-        return Optional.of(new AcquisitionRoute(
-                preferLowCost ? RouteKind.EARLY_DECOMPOSE : RouteKind.CLEAN_DECOMPOSE,
-                preferLowCost ? "screen.rematter.route.tag.early" : "screen.rematter.route.tag.clean_bulk",
-                feeds, steps, surplus,
-                energy + synthEnergy, ticks + synthTicks,
-                purity, false, false, 0, requiredPressure,
-                surplus.isEmpty() ? "screen.rematter.route.note.zero_waste" : "screen.rematter.route.note.decomp"));
     }
 
     private static boolean fillRemainingWithDecomposer(
@@ -1065,10 +1535,12 @@ public final class SynthesisRoutePlanner {
             if (useFluid) {
                 long yield = bestFluid.matter().getOrDefault(key, 0L);
                 if (yield <= 0L) return false;
-                int batches = (int) Math.min(TerminalBatchPlanner.MAX_STEP_BATCHES, ceilDiv(need, yield));
+                long rawBatches = ceilDiv(need, yield);
+                if (rawBatches <= 0L || rawBatches > TerminalBatchPlanner.MAX_STEP_BATCHES) return false;
+                int batches = (int) rawBatches;
                 long eCost = Math.multiplyExact(bestFluid.decompositionEnergy(), (long) batches);
-                int tCost = bestFluid.ticks() * batches;
-                feeds.add(new FeedstockUse(true, bestFluid.fluidId(), batches * bestFluid.amount(), 0,
+                int tCost = Math.multiplyExact(bestFluid.ticks(), batches);
+                feeds.add(new FeedstockUse(true, bestFluid.fluidId(), Math.multiplyExact(batches, bestFluid.amount()), 0,
                         List.of(bestFluid.fluidId()), batches, eCost, tCost, false, 0));
                 applyProduction(bestFluid.matter(), batches, remaining, surplus);
                 continue;
@@ -1077,10 +1549,12 @@ public final class SynthesisRoutePlanner {
 
             long yield = bestItem.group().matter().getOrDefault(key, 0L);
             if (yield <= 0L) return false;
-            int batches = (int) Math.min(TerminalBatchPlanner.MAX_STEP_BATCHES, ceilDiv(need, yield));
+            long rawBatches = ceilDiv(need, yield);
+            if (rawBatches <= 0L || rawBatches > TerminalBatchPlanner.MAX_STEP_BATCHES) return false;
+            int batches = (int) rawBatches;
             long eCost = Math.multiplyExact(bestItem.group().energy(), (long) batches);
-            int tCost = bestItem.group().ticks() * batches;
-            feeds.add(new FeedstockUse(false, bestItem.rep().id(), batches * bestItem.group().itemCount(),
+            int tCost = Math.multiplyExact(bestItem.group().ticks(), batches);
+            feeds.add(new FeedstockUse(false, bestItem.rep().id(), Math.multiplyExact(batches, bestItem.group().itemCount()),
                     bestItem.rep().extraVariants(), bestItem.rep().variantIds(), batches, eCost, tCost,
                     bestItem.rep().inInventory(), bestItem.rep().ownedCount()));
             applyProduction(bestItem.group().matter(), batches, remaining, surplus);
@@ -1102,60 +1576,65 @@ public final class SynthesisRoutePlanner {
         var chemistry = ctx.chemistry();
         var modRanks = modRankMap(ctx.modPriority());
 
-        Map<SubstanceKey, Long> remaining = new TreeMap<>(needed);
-        Map<SubstanceKey, Long> surplus = new TreeMap<>();
-        List<FeedstockUse> feeds = new ArrayList<>();
-        List<ProcessStep> steps = new ArrayList<>();
-        long totalEnergy = 0L;
-        int totalTicks = 0;
-        boolean usedPrimal = false;
+        try {
+            Map<SubstanceKey, Long> remaining = new TreeMap<>(needed);
+            Map<SubstanceKey, Long> surplus = new TreeMap<>();
+            List<FeedstockUse> feeds = new ArrayList<>();
+            List<ProcessStep> steps = new ArrayList<>();
+            long totalEnergy = 0L;
+            int totalTicks = 0;
+            boolean usedPrimal = false;
 
-        for (SubstanceKey key : new ArrayList<>(remaining.keySet())) {
-            long need = remaining.getOrDefault(key, 0L);
-            if (need <= 0L) continue;
-            // Primal Converter is meaningful when it replaces a scarce/invented or hard-to-decompose element
-            var grade = PrimalPricing.grade(key.id());
-            if (grade.isEmpty() || key.phase() != Phase.SOLID) continue;
-            var def = chemistry.definition(key.id()).orElse(null);
-            if (def == null || !def.supports(Phase.SOLID)) continue;
-            boolean worthShortcut = grade.get() != PrimalPricing.Grade.COMMON
-                    || findBestSingleSubstanceItem(ctx, idx, key, needed.keySet(), excluded, modRanks, false) == null;
-            if (!worthShortcut) continue;
+            for (SubstanceKey key : new ArrayList<>(remaining.keySet())) {
+                long need = remaining.getOrDefault(key, 0L);
+                if (need <= 0L) continue;
+                // Primal Converter is meaningful when it replaces a scarce/invented or hard-to-decompose element
+                var grade = PrimalPricing.grade(key.id());
+                if (grade.isEmpty() || key.phase() != Phase.SOLID) continue;
+                var def = chemistry.definition(key.id()).orElse(null);
+                if (def == null || !def.supports(Phase.SOLID)) continue;
+                boolean worthShortcut = grade.get() != PrimalPricing.Grade.COMMON
+                        || findBestSingleSubstanceItem(ctx, idx, key, needed.keySet(), excluded, modRanks, false) == null;
+                if (!worthShortcut) continue;
 
-            long output = Math.max(PrimalPricing.MINIMUM_OUTPUT, ceilMultiple(need, PrimalPricing.MINIMUM_OUTPUT));
-            long primalCost = Math.multiplyExact(grade.get().primalPerUnit, output);
-            long eCost = PrimalPricing.ceilScale(grade.get().energy, output, PrimalPricing.REFERENCE_OUTPUT);
-            int tCost = (int) Math.min(Integer.MAX_VALUE, PrimalPricing.ceilScale(grade.get().ticks, output, PrimalPricing.REFERENCE_OUTPUT));
-            steps.add(new ProcessStep(MachineKind.PRIMAL_CONVERTER, key.id().toString(), (int) (output / PrimalPricing.MINIMUM_OUTPUT),
-                    eCost, tCost, 0, "", Long.toString(primalCost)));
-            totalEnergy += eCost;
-            totalTicks += tCost;
-            remaining.remove(key);
-            if (output > need) surplus.merge(key, output - need, Math::addExact);
-            usedPrimal = true;
-        }
-        if (!usedPrimal) return Optional.empty();
-
-        if (!remaining.isEmpty()) {
-            if (!fillRemainingWithDecomposer(ctx, idx, remaining, needed.keySet(), excluded, modRanks, false, feeds, surplus)) {
-                return Optional.empty();
+                long output = Math.max(PrimalPricing.MINIMUM_OUTPUT, ceilMultiple(need, PrimalPricing.MINIMUM_OUTPUT));
+                long primalCost = Math.multiplyExact(grade.get().primalPerUnit, output);
+                long eCost = PrimalPricing.ceilScale(grade.get().energy, output, PrimalPricing.REFERENCE_OUTPUT);
+                int tCost = (int) Math.min(Integer.MAX_VALUE, PrimalPricing.ceilScale(grade.get().ticks, output, PrimalPricing.REFERENCE_OUTPUT));
+                int primalBatches = Math.toIntExact(output / PrimalPricing.MINIMUM_OUTPUT);
+                steps.add(new ProcessStep(MachineKind.PRIMAL_CONVERTER, key.id().toString(), primalBatches,
+                        eCost, tCost, 0, "", Long.toString(primalCost)));
+                totalEnergy = Math.addExact(totalEnergy, eCost);
+                totalTicks = Math.addExact(totalTicks, tCost);
+                remaining.remove(key);
+                if (output > need) surplus.merge(key, output - need, Math::addExact);
+                usedPrimal = true;
             }
-            long decompE = feeds.stream().mapToLong(FeedstockUse::energy).sum();
-            int decompT = feeds.stream().mapToInt(FeedstockUse::ticks).sum();
-            steps.add(0, new ProcessStep(MachineKind.DECOMPOSER, "decompose",
-                    feeds.stream().mapToInt(FeedstockUse::batches).sum(), decompE, decompT, 0, "", ""));
-            totalEnergy += decompE;
-            totalTicks += decompT;
-        }
+            if (!usedPrimal) return Optional.empty();
 
-        appendFinalSynthesisStep(steps, targetKind, targetId, qty, synthEnergy, synthTicks);
-        return Optional.of(new AcquisitionRoute(
-                RouteKind.PRIMAL_SHORTCUT,
-                "screen.rematter.route.tag.primal",
-                feeds, steps, surplus,
-                totalEnergy + synthEnergy, totalTicks + synthTicks,
-                100, false, false, 0, requiredPressure,
-                "screen.rematter.route.note.primal"));
+            if (!remaining.isEmpty()) {
+                if (!fillRemainingWithDecomposer(ctx, idx, remaining, needed.keySet(), excluded, modRanks, false, feeds, surplus)) {
+                    return Optional.empty();
+                }
+                long decompE = sumFeedEnergyExact(feeds);
+                int decompT = sumFeedTicksExact(feeds);
+                steps.add(0, new ProcessStep(MachineKind.DECOMPOSER, "decompose",
+                        sumFeedBatchesExact(feeds), decompE, decompT, 0, "", ""));
+                totalEnergy = Math.addExact(totalEnergy, decompE);
+                totalTicks = Math.addExact(totalTicks, decompT);
+            }
+
+            appendFinalSynthesisStep(steps, targetKind, targetId, qty, synthEnergy, synthTicks);
+            return Optional.of(new AcquisitionRoute(
+                    RouteKind.PRIMAL_SHORTCUT,
+                    "screen.rematter.route.tag.primal",
+                    feeds, steps, surplus,
+                    Math.addExact(totalEnergy, synthEnergy), Math.addExact(totalTicks, synthTicks),
+                    100, false, false, 0, requiredPressure,
+                    "screen.rematter.route.note.primal"));
+        } catch (ArithmeticException overflow) {
+            return Optional.empty();
+        }
     }
 
     private static Optional<AcquisitionRoute> buildChemistryChainRoute(
@@ -1171,59 +1650,63 @@ public final class SynthesisRoutePlanner {
             Set<String> excluded,
             boolean renewableOnly) {
         var modRanks = modRankMap(ctx.modPriority());
-        Map<SubstanceKey, Long> virtualStock = new HashMap<>();
-        LinkedHashMap<String, ProcessStep> mergedSteps = new LinkedHashMap<>();
-        Map<SubstanceKey, Long> rawFeedNeed = new TreeMap<>();
-        int[] maxField = {0};
+        try {
+            Map<SubstanceKey, Long> virtualStock = new HashMap<>();
+            LinkedHashMap<String, ProcessStep> mergedSteps = new LinkedHashMap<>();
+            Map<SubstanceKey, Long> rawFeedNeed = new TreeMap<>();
+            int[] maxField = {0};
 
-        // Check for multi-substance synergy process first (e.g. Void Condensate Refining -> Enderion + Silica!)
-        for (var entry : needed.entrySet()) {
-            if (!resolveSubstanceViaMachine(ctx, idx, entry.getKey(), entry.getValue(), needed.keySet(),
-                    new HashSet<>(), virtualStock, mergedSteps, rawFeedNeed, maxField, renewableOnly)) {
-                return Optional.empty();
+            // Check for multi-substance synergy process first (e.g. Void Condensate Refining -> Enderion + Silica!)
+            for (var entry : needed.entrySet()) {
+                if (!resolveSubstanceViaMachine(ctx, idx, entry.getKey(), entry.getValue(), needed.keySet(),
+                        new HashSet<>(), virtualStock, mergedSteps, rawFeedNeed, maxField, renewableOnly)) {
+                    return Optional.empty();
+                }
             }
-        }
-        if (mergedSteps.isEmpty()) return Optional.empty();
+            if (mergedSteps.isEmpty()) return Optional.empty();
 
-        List<FeedstockUse> feeds = new ArrayList<>();
-        Map<SubstanceKey, Long> surplus = new TreeMap<>();
-        for (var e : virtualStock.entrySet()) {
-            if (e.getValue() > 0L) surplus.put(e.getKey(), e.getValue());
-        }
-        if (!rawFeedNeed.isEmpty()) {
-            if (renewableOnly) return Optional.empty();
-            Map<SubstanceKey, Long> rem = new TreeMap<>(rawFeedNeed);
-            if (!fillRemainingWithDecomposer(ctx, idx, rem, rawFeedNeed.keySet(), excluded, modRanks, false, feeds, surplus)) {
-                return Optional.empty();
+            List<FeedstockUse> feeds = new ArrayList<>();
+            Map<SubstanceKey, Long> surplus = new TreeMap<>();
+            for (var e : virtualStock.entrySet()) {
+                if (e.getValue() > 0L) surplus.put(e.getKey(), e.getValue());
             }
-        }
+            if (!rawFeedNeed.isEmpty()) {
+                if (renewableOnly) return Optional.empty();
+                Map<SubstanceKey, Long> rem = new TreeMap<>(rawFeedNeed);
+                if (!fillRemainingWithDecomposer(ctx, idx, rem, rawFeedNeed.keySet(), excluded, modRanks, false, feeds, surplus)) {
+                    return Optional.empty();
+                }
+            }
 
-        List<ProcessStep> steps = new ArrayList<>();
-        long totalEnergy = 0L;
-        int totalTicks = 0;
-        if (!feeds.isEmpty()) {
-            long decompE = feeds.stream().mapToLong(FeedstockUse::energy).sum();
-            int decompT = feeds.stream().mapToInt(FeedstockUse::ticks).sum();
-            steps.add(new ProcessStep(MachineKind.DECOMPOSER, "decompose",
-                    feeds.stream().mapToInt(FeedstockUse::batches).sum(), decompE, decompT, 0, "", ""));
-            totalEnergy += decompE;
-            totalTicks += decompT;
-        }
-        for (ProcessStep s : mergedSteps.values()) {
-            steps.add(s);
-            totalEnergy += s.energy();
-            totalTicks += s.ticks();
-        }
-        appendFinalSynthesisStep(steps, targetKind, targetId, qty, synthEnergy, synthTicks);
+            List<ProcessStep> steps = new ArrayList<>();
+            long totalEnergy = 0L;
+            int totalTicks = 0;
+            if (!feeds.isEmpty()) {
+                long decompE = sumFeedEnergyExact(feeds);
+                int decompT = sumFeedTicksExact(feeds);
+                steps.add(new ProcessStep(MachineKind.DECOMPOSER, "decompose",
+                        sumFeedBatchesExact(feeds), decompE, decompT, 0, "", ""));
+                totalEnergy = Math.addExact(totalEnergy, decompE);
+                totalTicks = Math.addExact(totalTicks, decompT);
+            }
+            for (ProcessStep s : mergedSteps.values()) {
+                steps.add(s);
+                totalEnergy = Math.addExact(totalEnergy, s.energy());
+                totalTicks = Math.addExact(totalTicks, s.ticks());
+            }
+            appendFinalSynthesisStep(steps, targetKind, targetId, qty, synthEnergy, synthTicks);
 
-        boolean isRenewable = feeds.stream().allMatch(FeedstockUse::fluid);
-        return Optional.of(new AcquisitionRoute(
-                isRenewable ? RouteKind.AUTOMATED : RouteKind.CHEMISTRY_CHAIN,
-                isRenewable ? "screen.rematter.route.tag.automated" : "screen.rematter.route.tag.chemistry",
-                feeds, steps, surplus,
-                totalEnergy + synthEnergy, totalTicks + synthTicks,
-                85, false, isRenewable, maxField[0], requiredPressure,
-                isRenewable ? "screen.rematter.route.note.automated" : "screen.rematter.route.note.chemistry"));
+            boolean isRenewable = feeds.stream().allMatch(FeedstockUse::fluid);
+            return Optional.of(new AcquisitionRoute(
+                    isRenewable ? RouteKind.AUTOMATED : RouteKind.CHEMISTRY_CHAIN,
+                    isRenewable ? "screen.rematter.route.tag.automated" : "screen.rematter.route.tag.chemistry",
+                    feeds, steps, surplus,
+                    Math.addExact(totalEnergy, synthEnergy), Math.addExact(totalTicks, synthTicks),
+                    85, false, isRenewable, maxField[0], requiredPressure,
+                    isRenewable ? "screen.rematter.route.note.automated" : "screen.rematter.route.note.chemistry"));
+        } catch (ArithmeticException overflow) {
+            return Optional.empty();
+        }
     }
 
     private static boolean resolveSubstanceViaMachine(
@@ -1254,31 +1737,44 @@ public final class SynthesisRoutePlanner {
             }
             var wf = ctx.chemistry().fluidProfile("minecraft:water").orElseThrow();
             long y = wf.matter().getOrDefault(key, 1000L);
-            int batches = (int) Math.min(TerminalBatchPlanner.MAX_STEP_BATCHES, ceilDiv(deficit, y));
-            mergeStep(mergedSteps, new ProcessStep(MachineKind.DECOMPOSER, MachineChoices.fluidChoiceId("minecraft:water"),
-                    batches, wf.decompositionEnergy() * batches, wf.ticks() * batches, 0, "", "minecraft:overworld"));
-            long extra = y * batches - deficit;
-            if (extra > 0L) virtualStock.merge(key, extra, Math::addExact);
-            return true;
+            if (y > 0L) {
+                long rawBatches = ceilDiv(deficit, y);
+                if (rawBatches > 0L && rawBatches <= TerminalBatchPlanner.MAX_STEP_BATCHES) {
+                    int batches = (int) rawBatches;
+                    if (mergeStepBounded(mergedSteps, new ProcessStep(MachineKind.DECOMPOSER, MachineChoices.fluidChoiceId("minecraft:water"),
+                            batches, Math.multiplyExact(wf.decompositionEnergy(), (long) batches),
+                            Math.multiplyExact(wf.ticks(), batches), 0, "", "minecraft:overworld"))) {
+                        long extra = Math.multiplyExact(y, (long) batches) - deficit;
+                        if (extra > 0L) virtualStock.merge(key, extra, Math::addExact);
+                        return true;
+                    }
+                }
+            }
         }
 
         // 1. Renewable environment sources (Air Collector / Deep Extractor)
         List<EnvironmentSource> envSources = idx.envBySubstance.getOrDefault(key, List.of());
         if (!envSources.isEmpty()) {
-            EnvironmentSource best = envSources.stream()
-                    .min(Comparator.comparingInt((EnvironmentSource s) -> s.dimensions().contains(ctx.currentDimension()) ? 0 : 1)
+            List<EnvironmentSource> sortedEnv = envSources.stream()
+                    .sorted(Comparator.comparingInt((EnvironmentSource s) -> s.dimensions().contains(ctx.currentDimension()) ? 0 : 1)
                             .thenComparingInt(s -> s.deepExtraction() ? 1 : 0)
-                            .thenComparingLong(EnvironmentSource::energy))
-                    .orElseThrow();
-            long yield = best.outputs().getOrDefault(key, 0L);
-            if (yield > 0L) {
-                int batches = (int) Math.min(TerminalBatchPlanner.MAX_STEP_BATCHES, ceilDiv(deficit, yield));
-                MachineKind machine = best.deepExtraction() ? MachineKind.DEEP_EXTRACTOR : MachineKind.ATMOSPHERIC_COLLECTOR;
-                long e = machine == MachineKind.ATMOSPHERIC_COLLECTOR ? Math.max(1L, best.energy() / 2L) : best.energy();
-                String dimHint = best.dimensions().stream().sorted().findFirst().orElse("");
-                mergeStep(mergedSteps, new ProcessStep(machine, best.id().toString(), batches,
-                        e * batches, best.ticks() * batches, 0, "", dimHint));
-                creditOutputs(best.outputs(), batches, key, deficit, virtualStock);
+                            .thenComparingLong(EnvironmentSource::energy)
+                            .thenComparing(s -> s.id().toString()))
+                    .toList();
+            for (EnvironmentSource env : sortedEnv) {
+                long yield = env.outputs().getOrDefault(key, 0L);
+                if (yield <= 0L) continue;
+                long rawBatches = ceilDiv(deficit, yield);
+                if (rawBatches <= 0L || rawBatches > TerminalBatchPlanner.MAX_STEP_BATCHES) continue;
+                int batches = (int) rawBatches;
+                MachineKind machine = env.deepExtraction() ? MachineKind.DEEP_EXTRACTOR : MachineKind.ATMOSPHERIC_COLLECTOR;
+                long e = machine == MachineKind.ATMOSPHERIC_COLLECTOR ? Math.max(1L, env.energy() / 2L) : env.energy();
+                String dimHint = env.dimensions().stream().sorted().findFirst().orElse("");
+                if (!mergeStepBounded(mergedSteps, new ProcessStep(machine, env.id().toString(), batches,
+                        Math.multiplyExact(e, (long) batches), Math.multiplyExact(env.ticks(), batches), 0, "", dimHint))) {
+                    continue;
+                }
+                creditOutputs(env.outputs(), batches, key, deficit, virtualStock);
                 return true;
             }
         }
@@ -1313,7 +1809,9 @@ public final class SynthesisRoutePlanner {
         for (ProcessRecipe recipe : candidates) {
             long yield = recipe.outputs().getOrDefault(key, 0L);
             if (yield <= 0L) continue;
-            int batches = (int) Math.min(TerminalBatchPlanner.MAX_STEP_BATCHES, ceilDiv(deficit, yield));
+            long rawBatches = ceilDiv(deficit, yield);
+            if (rawBatches <= 0L || rawBatches > TerminalBatchPlanner.MAX_STEP_BATCHES) continue;
+            int batches = (int) rawBatches;
             Map<SubstanceKey, Long> branchStock = new HashMap<>(virtualStock);
             LinkedHashMap<String, ProcessStep> branchSteps = new LinkedHashMap<>(mergedSteps);
             Map<SubstanceKey, Long> branchRaw = new TreeMap<>(rawFeedNeed);
@@ -1331,8 +1829,11 @@ public final class SynthesisRoutePlanner {
             if (!ok) continue;
 
             MachineKind machine = MachineRouting.primary(recipe);
-            mergeStep(branchSteps, new ProcessStep(machine, recipe.id().toString(), batches,
-                    recipe.energy() * batches, recipe.ticks() * batches, recipe.minField(), recipe.catalyst(), ""));
+            if (!mergeStepBounded(branchSteps, new ProcessStep(machine, recipe.id().toString(), batches,
+                    Math.multiplyExact(recipe.energy(), (long) batches),
+                    Math.multiplyExact(recipe.ticks(), batches), recipe.minField(), recipe.catalyst(), ""))) {
+                continue;
+            }
             creditOutputs(recipe.outputs(), batches, key, deficit, branchStock);
 
             virtualStock.clear();
@@ -1364,8 +1865,8 @@ public final class SynthesisRoutePlanner {
         for (FluidProfile fp : idx.fluidsBySubstance.getOrDefault(key, List.of())) {
             if (!ctx.fluidExists().test(fp.fluidId())) continue;
             long yield = fp.matter().getOrDefault(key, 0L);
-            long total = fp.matter().values().stream().mapToLong(Long::longValue).sum();
-            int purity = total <= 0L ? 100 : (int) Math.round(yield * 100.0 / total);
+            BigInteger total = sumMatterExact(fp.matter());
+            int purity = purityPercentExact(BigInteger.valueOf(Math.max(0L, yield)), total, 100);
             result.add(new SubstanceSourceOption(SourceType.DECOMPOSE_FLUID, fp.fluidId(), true, 0,
                     yield, fp.amount(), fp.decompositionEnergy(), fp.ticks(), purity, false, 0, 0, "",
                     extraOutputs(fp.matter(), key)));
@@ -1516,14 +2017,15 @@ public final class SynthesisRoutePlanner {
         }
         if (valid.isEmpty()) return null;
         int fallback = modRanks.size();
+        int minBatch = Math.max(1, group.itemCount());
         valid.sort(Comparator
-                .comparingInt((String id) -> playerInventory.getOrDefault(id, 0) > 0 ? 0 : 1)
+                .comparingInt((String id) -> playerInventory.getOrDefault(id, 0) >= minBatch ? 0 : 1)
                 .thenComparingInt((String id) -> isVanilla(id) ? 0 : 1)
                 .thenComparingInt((String id) -> modRanks.getOrDefault(namespace(id), fallback))
                 .thenComparing(Comparator.naturalOrder()));
         String primary = valid.getFirst();
         int owned = playerInventory.getOrDefault(primary, 0);
-        return new Rep(primary, valid.size() - 1, valid, owned > 0, owned);
+        return new Rep(primary, valid.size() - 1, valid, owned >= minBatch, owned);
     }
 
     private static List<String> selectExcludedSamples(String targetId, Set<String> excluded, Predicate<String> itemExists) {
@@ -1565,23 +2067,6 @@ public final class SynthesisRoutePlanner {
             long produced = Math.multiplyExact(out.getValue(), (long) batches);
             long leftover = out.getKey().equals(target) ? Math.max(0L, produced - consumed) : produced;
             if (leftover > 0L) stock.merge(out.getKey(), leftover, Math::addExact);
-        }
-    }
-
-    private static void mergeStep(LinkedHashMap<String, ProcessStep> map, ProcessStep step) {
-        String key = step.machine().name() + ":" + step.choiceId();
-        ProcessStep prev = map.get(key);
-        if (prev == null) {
-            map.put(key, step);
-        } else {
-            map.put(key, new ProcessStep(
-                    prev.machine(), prev.choiceId(),
-                    Math.min(TerminalBatchPlanner.MAX_STEP_BATCHES, prev.batches() + step.batches()),
-                    prev.energy() + step.energy(),
-                    prev.ticks() + step.ticks(),
-                    Math.max(prev.minField(), step.minField()),
-                    prev.catalyst().isEmpty() ? step.catalyst() : prev.catalyst(),
-                    prev.dimensionHint().isEmpty() ? step.dimensionHint() : prev.dimensionHint()));
         }
     }
 
@@ -1639,12 +2124,53 @@ public final class SynthesisRoutePlanner {
         return map;
     }
 
+    private static BigInteger sumMatterExact(Map<SubstanceKey, Long> matter) {
+        BigInteger sum = BigInteger.ZERO;
+        for (long v : matter.values()) {
+            if (v > 0L) sum = sum.add(BigInteger.valueOf(v));
+        }
+        return sum;
+    }
+
+    private static int purityPercentExact(BigInteger useful, BigInteger totalRaw, int emptyDefault) {
+        if (totalRaw.signum() <= 0) return emptyDefault;
+        if (useful.signum() <= 0) return 0;
+        BigInteger num = useful.multiply(BigInteger.valueOf(200L)).add(totalRaw);
+        BigInteger den = totalRaw.shiftLeft(1);
+        BigInteger pct = num.divide(den);
+        if (pct.compareTo(BigInteger.valueOf(100L)) >= 0) return 100;
+        return Math.max(0, pct.intValue());
+    }
+
+    private static double purityDoubleExact(BigInteger useful, BigInteger totalMatter) {
+        if (totalMatter.signum() <= 0 || useful.signum() <= 0) return 0.0;
+        return Math.clamp(useful.doubleValue() * 100.0 / totalMatter.doubleValue(), 0.0, 100.0);
+    }
+
+    private static long sumFeedEnergyExact(List<FeedstockUse> feeds) {
+        long sum = 0L;
+        for (var f : feeds) sum = Math.addExact(sum, f.energy());
+        return sum;
+    }
+
+    private static int sumFeedTicksExact(List<FeedstockUse> feeds) {
+        int sum = 0;
+        for (var f : feeds) sum = Math.addExact(sum, f.ticks());
+        return sum;
+    }
+
+    private static int sumFeedBatchesExact(List<FeedstockUse> feeds) {
+        int sum = 0;
+        for (var f : feeds) sum = Math.addExact(sum, f.batches());
+        return sum;
+    }
+
     private static long ceilDiv(long a, long b) {
         return a <= 0L ? 0L : (a - 1L) / b + 1L;
     }
 
     private static long ceilMultiple(long value, long unit) {
-        return ceilDiv(value, unit) * unit;
+        return Math.multiplyExact(ceilDiv(value, unit), unit);
     }
 
     private static RoutePlan empty(

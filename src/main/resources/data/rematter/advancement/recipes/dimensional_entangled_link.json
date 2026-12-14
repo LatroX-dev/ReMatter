@@ -39,7 +39,7 @@
           },
           {
             "items": [
-              "rematter:resonant_circuit"
+              "rematter:primal_crystal"
             ],
             "count": {
               "min": 2
@@ -47,7 +47,7 @@
           },
           {
             "items": [
-              "rematter:resonant_matter_cable"
+              "rematter:resonant_circuit"
             ],
             "count": {
               "min": 2

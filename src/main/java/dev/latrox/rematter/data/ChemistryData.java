@@ -143,6 +143,33 @@ public final class ChemistryData extends SimplePreparableReloadListener<Chemistr
             else sources.put(key, ChemistryDocuments.environmentSource(key, json));
         });
 
+        Set<String> blockedPassive = new HashSet<>(SynthesisConfig.blockedPassiveComponents());
+        Set<String> effectivePassive = new TreeSet<>();
+        readDirectory(manager, "rematter/passive_components", (id, json) -> {
+            if (disabled(json)) return;
+            for (String componentId : ChemistryDocuments.passiveComponents(json)) {
+                if (blockedPassive.contains(componentId)) continue;
+                if (effectivePassive.size() >= PassiveComponents.MAX_ENTRIES && !effectivePassive.contains(componentId)) {
+                    throw new IllegalArgumentException(
+                            "Active passive component allowlist exceeds limit of " + PassiveComponents.MAX_ENTRIES);
+                }
+                effectivePassive.add(componentId);
+            }
+        });
+        for (String extra : SynthesisConfig.additionalPassiveComponents()) {
+            if (!PassiveComponents.isValidAllowlistId(extra)) {
+                ReMatter.LOGGER.warn("Ignoring invalid or forbidden passive component in config: {}", extra);
+                continue;
+            }
+            if (blockedPassive.contains(extra)) continue;
+            if (effectivePassive.size() >= PassiveComponents.MAX_ENTRIES && !effectivePassive.contains(extra)) {
+                ReMatter.LOGGER.warn("Ignoring passive component {} from config: allowlist limit ({}) reached",
+                        extra, PassiveComponents.MAX_ENTRIES);
+                break;
+            }
+            effectivePassive.add(extra);
+        }
+
         SynthesisUnifier.Result unified = SynthesisUnifier.apply(
                 synthesis, requirements, synthesisGroups,
                 SynthesisConfig.unifyOutputs(), SynthesisConfig.modPriority());
@@ -155,6 +182,7 @@ public final class ChemistryData extends SimplePreparableReloadListener<Chemistr
         unified.allowed().forEach((id, category) -> builder.allowSynthesis(id, category, unified.requirements().get(id)));
         builder.canonicalAliases(unified.aliases());
         sources.values().forEach(builder::addEnvironmentSource);
+        builder.addPassiveComponents(effectivePassive);
         ChemistryRegistry result = builder.build();
         SynthesisOutputs.validate(result, this::defaultsFor);
         MachineEnergyPolicy.requireFits(result);

@@ -114,17 +114,37 @@ public final class PreparationRecipe implements Recipe<PreparationInput> {
     public List<ItemStack> additionalResults(){return results().subList(1,outputs.values.size());}
     public int energy(){return energy;}public int ticks(){return ticks;}public int minimumTier(){return minimumTier;}public int minPrecision(){return minPrecision;}
     public String process(){return process;}public boolean networkRecipe(){return networkRecipe;}public Set<PreparationStep> steps(){return steps;}
-    public boolean acceptsPrimary(ItemStack stack){return plain(stack)&&primary.test(stack);}
-    public boolean acceptsSecondary(ItemStack stack){return plain(stack)&&secondary.filter(i->i.test(stack)).isPresent();}
-    public boolean acceptsTertiary(ItemStack stack){return plain(stack)&&tertiary.filter(i->i.test(stack)).isPresent();}
+    public boolean acceptsPrimary(ItemStack stack){return acceptsPrimary(stack,dev.latrox.rematter.ReMatter.chemistry());}
+    public boolean acceptsPrimary(ItemStack stack,dev.latrox.rematter.chemistry.ChemistryRegistry registry){return plain(stack,registry)&&primary.test(stack);}
+    public boolean acceptsSecondary(ItemStack stack){return acceptsSecondary(stack,dev.latrox.rematter.ReMatter.chemistry());}
+    public boolean acceptsSecondary(ItemStack stack,dev.latrox.rematter.chemistry.ChemistryRegistry registry){return plain(stack,registry)&&secondary.filter(i->i.test(stack)).isPresent();}
+    public boolean acceptsTertiary(ItemStack stack){return acceptsTertiary(stack,dev.latrox.rematter.ReMatter.chemistry());}
+    public boolean acceptsTertiary(ItemStack stack,dev.latrox.rematter.chemistry.ChemistryRegistry registry){return plain(stack,registry)&&tertiary.filter(i->i.test(stack)).isPresent();}
     public boolean acceptsInsertion(PreparationInput input,int slot,ItemStack candidate) {
-        if(slot!=0&&slot!=3&&slot!=4||!plain(candidate))return false;
+        return acceptsInsertion(input,slot,candidate,dev.latrox.rematter.ReMatter.chemistry());
+    }
+    public boolean acceptsInsertion(PreparationInput input,int slot,ItemStack candidate,dev.latrox.rematter.chemistry.ChemistryRegistry registry) {
+        if(slot!=0&&slot!=3&&slot!=4||!plain(candidate,registry))return false;
         var a=slot==0?candidate:input.primary();var b=slot==3?candidate:input.secondary();var c=slot==4?candidate:input.tertiary();
-        return(a.isEmpty()||acceptsPrimary(a))&&(b.isEmpty()||acceptsSecondary(b))&&(c.isEmpty()||acceptsTertiary(c));
+        return(a.isEmpty()||acceptsPrimary(a,registry))&&(b.isEmpty()||acceptsSecondary(b,registry))&&(c.isEmpty()||acceptsTertiary(c,registry));
     }
     public boolean singleInput(){return secondary.isEmpty()&&tertiary.isEmpty();}
-    private static boolean plain(ItemStack stack){return !stack.isEmpty()&&stack.getComponentsPatch().isEmpty();}
-    @Override public boolean matches(PreparationInput input,Level level){return acceptsPrimary(input.primary())&&(secondary.isEmpty()?input.secondary().isEmpty():acceptsSecondary(input.secondary()))&&(tertiary.isEmpty()?input.tertiary().isEmpty():acceptsTertiary(input.tertiary()))&&PreparationWork.hasRequiredCounts(input.primary().getCount(),input.secondary().getCount(),input.tertiary().getCount(),primaryCount,secondary.isPresent()?secondaryCount:0,tertiary.isPresent()?tertiaryCount:0);}
+    private static boolean plain(ItemStack stack,dev.latrox.rematter.chemistry.ChemistryRegistry registry){
+        return dev.latrox.rematter.content.PassiveItemComponents.hasOnlyPassiveComponents(stack,registry);
+    }
+    public boolean matches(PreparationInput input,dev.latrox.rematter.chemistry.ChemistryRegistry registry) {
+        return acceptsPrimary(input.primary(),registry)
+                &&(secondary.isEmpty()?input.secondary().isEmpty():acceptsSecondary(input.secondary(),registry))
+                &&(tertiary.isEmpty()?input.tertiary().isEmpty():acceptsTertiary(input.tertiary(),registry))
+                &&PreparationWork.hasRequiredCounts(input.primary().getCount(),input.secondary().getCount(),input.tertiary().getCount(),
+                        primaryCount,secondary.isPresent()?secondaryCount:0,tertiary.isPresent()?tertiaryCount:0);
+    }
+    @Override public boolean matches(PreparationInput input,Level level){
+        var registry=level!=null&&level.isClientSide()
+                ?dev.latrox.rematter.network.ClientChemistry.current()
+                :dev.latrox.rematter.ReMatter.chemistry();
+        return matches(input,registry);
+    }
     @Override public ItemStack assemble(PreparationInput input){return result();}
     @Override public boolean isSpecial(){return true;}@Override public boolean showNotification(){return false;}@Override public String group(){return "";}
     @Override public RecipeSerializer<PreparationRecipe> getSerializer(){return PreparationRecipes.SERIALIZER.get();}@Override public RecipeType<PreparationRecipe> getType(){return PreparationRecipes.TYPE.get();}

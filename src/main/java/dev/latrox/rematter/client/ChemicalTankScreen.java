@@ -156,7 +156,7 @@ public final class ChemicalTankScreen extends AbstractContainerScreen<ChemicalTa
                 b -> sendConfig(menu.transferMode().next(), menu.filter(), false)));
         modeButton.setAccent(ACCENT);
 
-        voidExcessBtn = addRenderableWidget(DarkButton.icon(UiIcon.VENT,
+        voidExcessBtn = addRenderableWidget(DarkButton.icon(UiIcon.VOID,
                 tr(menu.voidExcess() ? "void_excess.on" : "void_excess.off"),
                 tr(menu.voidExcess() ? "void_excess_hint.on" : "void_excess_hint.off"),
                 leftPos + 172, topPos + 50, 24, 18,

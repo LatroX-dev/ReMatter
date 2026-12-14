@@ -38,7 +38,7 @@ public final class TransportPipeModel implements DynamicBlockStateModel {
     private final BlockStateModelPart straightZ;
     private final BlockStateModelPart straightX;
     private final BlockStateModelPart straightY;
-    /** [dir.ordinal()][modeIdx 0=pipe, 1=normal, 2=extract, 3=insert] */
+    /** [dir.ordinal()][modeIdx 0=pipe, 1=normal, 2=extract, 3=insert, 4=configured] */
     private final BlockStateModelPart[][] arms;
     private final Material.Baked particle;
     @BakedQuad.MaterialFlags private final int flags;
@@ -100,6 +100,7 @@ public final class TransportPipeModel implements DynamicBlockStateModel {
                 case NORMAL -> 1;
                 case EXTRACT -> 2;
                 case INSERT -> 3;
+                case CONFIGURED -> 4;
                 case NONE -> -1;
             };
             if (modeIdx >= 0) {
@@ -126,14 +127,16 @@ public final class TransportPipeModel implements DynamicBlockStateModel {
 
     public record Unbaked(ModelRef center, ModelRef straight,
                           ModelRef armPipe, ModelRef armNormal,
-                          ModelRef armExtract, ModelRef armInsert) implements CustomUnbakedBlockStateModel {
+                          ModelRef armExtract, ModelRef armInsert,
+                          ModelRef armConfigured) implements CustomUnbakedBlockStateModel {
         public static final MapCodec<Unbaked> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 ModelRef.CODEC.fieldOf("center").forGetter(Unbaked::center),
                 ModelRef.CODEC.fieldOf("straight").forGetter(Unbaked::straight),
                 ModelRef.CODEC.fieldOf("arm_pipe").forGetter(Unbaked::armPipe),
                 ModelRef.CODEC.fieldOf("arm_normal").forGetter(Unbaked::armNormal),
                 ModelRef.CODEC.fieldOf("arm_extract").forGetter(Unbaked::armExtract),
-                ModelRef.CODEC.fieldOf("arm_insert").forGetter(Unbaked::armInsert)
+                ModelRef.CODEC.fieldOf("arm_insert").forGetter(Unbaked::armInsert),
+                ModelRef.CODEC.fieldOf("arm_configured").forGetter(Unbaked::armConfigured)
         ).apply(instance, Unbaked::new));
 
         @Override public MapCodec<Unbaked> codec() { return MAP_CODEC; }
@@ -146,6 +149,7 @@ public final class TransportPipeModel implements DynamicBlockStateModel {
             resolver.markDependency(armNormal.model());
             resolver.markDependency(armExtract.model());
             resolver.markDependency(armInsert.model());
+            resolver.markDependency(armConfigured.model());
         }
 
         private static BlockStateModelPart bakeArm(ModelBaker baker, Identifier model, Direction dir) {
@@ -167,13 +171,14 @@ public final class TransportPipeModel implements DynamicBlockStateModel {
             var bakedStraightZ = new Variant(straight.model()).bake(baker);
             var bakedStraightX = new Variant(straight.model()).withYRot(Quadrant.R90).bake(baker);
             var bakedStraightY = new Variant(straight.model()).withXRot(Quadrant.R90).bake(baker);
-            var bakedArms = new BlockStateModelPart[6][4];
+            var bakedArms = new BlockStateModelPart[6][5];
             for (Direction dir : DIRS) {
                 int i = dir.ordinal();
                 bakedArms[i][0] = bakeArm(baker, armPipe.model(), dir);
                 bakedArms[i][1] = bakeArm(baker, armNormal.model(), dir);
                 bakedArms[i][2] = bakeArm(baker, armExtract.model(), dir);
                 bakedArms[i][3] = bakeArm(baker, armInsert.model(), dir);
+                bakedArms[i][4] = bakeArm(baker, armConfigured.model(), dir);
             }
             return new TransportPipeModel(bakedCenter, bakedStraightZ, bakedStraightX, bakedStraightY, bakedArms);
         }

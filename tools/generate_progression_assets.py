@@ -126,7 +126,7 @@ def generate(check=False):
     recipes = {
         'primal_converter': (['VOV', 'EFE', 'DND'], {'V': 'rematter:violet_matrix_crystal', 'O': 'rematter:optical_circuit', 'E': 'rematter:ender_conductor',
                              'F': 'rematter:machine_frame', 'D': 'rematter:diamond_lattice', 'N': 'rematter:netherite_sheath'}),
-        'crystal_generator': ([' E ', 'WFW', 'BCB'], {'E': 'rematter:ember_matrix_crystal', 'W': 'minecraft:copper_block', 'F': 'rematter:machine_frame',
+        'crystal_generator': ([' E ', 'WFW', 'BCB'], {'E': 'rematter:ember_matrix_crystal', 'W': 'minecraft:copper_ingot', 'F': 'rematter:machine_frame',
                               'B': 'rematter:structural_bars', 'C': 'rematter:control_circuit'}),
         'industrial_crystal_generator': (['EKE', 'DFD', 'EGE'], {'E': 'rematter:ember_matrix_crystal', 'K': 'rematter:energy_core',
                                          'D': 'rematter:diamond_lattice', 'F': 'rematter:machine_frame', 'G': 'rematter:matrix_cluster'})

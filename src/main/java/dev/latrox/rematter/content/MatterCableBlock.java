@@ -117,6 +117,8 @@ public final class MatterCableBlock extends PipeBlock {
                 else if (be instanceof ChemicalTankBlockEntity tank && !MachineAccess.canConnectCableToDevice(server, owner, mode, tank.owner(), tank.securityMode())) return false;
                 else if (be instanceof MatterCableRelayBlockEntity valve && !MachineAccess.canLinkCable(server, owner, mode, valve.owner(), valve.securityMode())) return false;
                 else if (be instanceof SpatialAnchorBlockEntity anchor && !MachineAccess.canConnectCableToDevice(server, owner, mode, anchor.owner(), anchor.securityMode())) return false;
+                else if (be instanceof FluidPumpBlockEntity pump && !MachineAccess.canConnectCableToDevice(server, owner, mode, pump.owner(), pump.securityMode())) return false;
+                else if (be instanceof ChargingPadBlockEntity pad && !MachineAccess.canConnectCableToDevice(server, owner, mode, pad.owner(), pad.securityMode())) return false;
                 else if (be instanceof dev.latrox.rematter.primal.EntangledLinkBlockEntity link && !MachineAccess.canLinkCable(server, owner, mode, link.owner(), link.securityMode())) return false;
                 else if (be instanceof dev.latrox.rematter.primal.DimensionalEntangledLinkBlockEntity dlink && !MachineAccess.canLinkCable(server, owner, mode, dlink.owner(), dlink.securityMode())) return false;
                 else if (be instanceof MachinePortBlockEntity port) {
@@ -141,6 +143,12 @@ public final class MatterCableBlock extends PipeBlock {
             return be instanceof SpatialAnchorBlockEntity anchor
                     ? anchor.connectsCable(outward)
                     : SpatialAnchorBlock.connectsSide(neighbor, outward);
+        }
+        if (neighbor.getBlock() instanceof FluidPumpBlock) {
+            return be instanceof FluidPumpBlockEntity pump ? pump.allowsPower(outward) : outward != Direction.DOWN;
+        }
+        if (neighbor.getBlock() instanceof ChargingPadBlock) {
+            return be instanceof ChargingPadBlockEntity pad ? pad.allowsPower(outward) : outward != Direction.UP;
         }
         if (neighbor.getBlock() instanceof WirelessAccessPointBlock) {
             return WirelessAccessPointBlock.connectsSide(neighbor, outward);

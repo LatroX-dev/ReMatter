@@ -83,18 +83,31 @@ public final class PipeValveBlock extends Block implements EntityBlock {
         if (block instanceof TransportPipeBlock) return true;
         if (block instanceof PipeValveBlock) return connectsSide(state, faceOnNeighbor);
         if (block instanceof ChemicalTankBlock) return ChemicalTankBlock.connectsSide(state, faceOnNeighbor);
+        if (block instanceof StorageBinBlock) {
+            return !(level.getBlockEntity(neighborPos) instanceof StorageBinBlockEntity bin)
+                    || (!bin.locked() && bin.worldSideMode(faceOnNeighbor) != StorageBinSideMode.DISABLED);
+        }
+        if (block instanceof FluidPumpBlock || block instanceof ChargingPadBlock || block instanceof MatterVoidBlock) {
+            return true;
+        }
         if (block instanceof MachinePortBlock) {
             var mode = state.getValue(MachinePortBlock.MODE);
-            return mode.allows(MachinePortMode.FLUID_INPUT) || mode.allows(MachinePortMode.FLUID_OUTPUT) || mode.allows(MachinePortMode.CHEMICAL);
+            return mode.allows(MachinePortMode.FLUID_INPUT) || mode.allows(MachinePortMode.FLUID_OUTPUT)
+                    || mode.allows(MachinePortMode.CHEMICAL)
+                    || mode.allows(MachinePortMode.ITEM_INPUT) || mode.allows(MachinePortMode.ITEM_OUTPUT);
         }
         if (block instanceof MachineBlock) {
             return level.getBlockEntity(neighborPos) instanceof MachineBlockEntity m
                     && (m.allowsPort(faceOnNeighbor, MachinePortMode.FLUID_INPUT)
                     || m.allowsPort(faceOnNeighbor, MachinePortMode.FLUID_OUTPUT)
-                    || m.allowsPort(faceOnNeighbor, MachinePortMode.CHEMICAL));
+                    || m.allowsPort(faceOnNeighbor, MachinePortMode.CHEMICAL)
+                    || m.allowsPort(faceOnNeighbor, MachinePortMode.ITEM_INPUT)
+                    || m.allowsPort(faceOnNeighbor, MachinePortMode.ITEM_OUTPUT));
         }
         if (!state.isAir() && level instanceof ServerLevel server) {
             if (server.getCapability(Capabilities.Fluid.BLOCK, neighborPos, state, null, faceOnNeighbor) != null) return true;
+            if (PipeNetwork.isExternalBlockChunkSafe(server, neighborPos)
+                    && server.getCapability(Capabilities.Item.BLOCK, neighborPos, state, null, faceOnNeighbor) != null) return true;
             if (GasExternalBridge.hasExternalEndpoint(server, neighborPos, faceOnNeighbor)) return true;
         }
         return false;

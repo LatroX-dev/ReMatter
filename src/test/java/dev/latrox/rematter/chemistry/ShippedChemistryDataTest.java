@@ -246,6 +246,10 @@ class ShippedChemistryDataTest {
                         ShippedChemistry.standalone().recipe(idOf(relative)).orElseThrow(), relative.toString());
                 case "environment_source" -> assertEquals(ChemistryDocuments.environmentSource(idOf(relative),json),
                         ShippedChemistry.standalone().environmentSource(idOf(relative)).orElseThrow());
+                case "passive_components" -> {
+                    var parsed = ChemistryDocuments.passiveComponents(json);
+                    assertTrue(ShippedChemistry.standalone().passiveComponents().containsAll(parsed), relative.toString());
+                }
                 case "synthesis" -> {
                     String item = ChemistryDocuments.string(json, "item");
                     String dependency = requiredMod(json, item, document);

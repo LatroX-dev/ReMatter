@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BOB",
+    "EFE",
+    "BCB"
+  ],
+  "key": {
+    "B": "rematter:structural_bars",
+    "O": "minecraft:obsidian",
+    "E": "rematter:ember_matrix_crystal",
+    "F": "rematter:machine_frame",
+    "C": "rematter:control_circuit"
+  },
+  "result": {
+    "id": "rematter:matter_void",
+    "count": 1
+  }
+}

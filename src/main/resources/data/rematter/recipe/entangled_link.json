@@ -2,14 +2,14 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "CEC",
-    "DFD",
-    "CNC"
+    "EDE",
+    "QFQ",
+    "ECE"
   ],
   "key": {
     "C": "rematter:primal_crystal",
     "D": "rematter:diamond_lattice",
-    "N": "rematter:netherite_sheath",
+    "Q": "rematter:resonant_circuit",
     "E": "rematter:ender_conductor",
     "F": "rematter:machine_frame"
   },

@@ -87,6 +87,93 @@ public final class PortSides {
         return true;
     }
 
+    public static final java.util.List<MachinePortMode> FLUID_PUMP_PORT_MODES = java.util.List.of(
+            MachinePortMode.AUTOMATIC, MachinePortMode.POWER, MachinePortMode.FLUID_OUTPUT,
+            MachinePortMode.REDSTONE, MachinePortMode.DISABLED);
+
+    public static final java.util.List<MachinePortMode> CHARGING_PAD_PORT_MODES = java.util.List.of(
+            MachinePortMode.AUTOMATIC, MachinePortMode.POWER, MachinePortMode.ITEM_INPUT,
+            MachinePortMode.ITEM_OUTPUT, MachinePortMode.REDSTONE, MachinePortMode.DISABLED);
+
+    public static final java.util.List<MachinePortMode> MATTER_VOID_PORT_MODES = java.util.List.of(
+            MachinePortMode.AUTOMATIC, MachinePortMode.ITEM_INPUT, MachinePortMode.FLUID_INPUT,
+            MachinePortMode.CHEMICAL, MachinePortMode.REDSTONE, MachinePortMode.DISABLED);
+
+    public static int sanitizeFluidPumpPorts(int raw) {
+        return pack(side -> {
+            if (side == Side.BOTTOM || side == Side.FRONT || side == Side.TOP) return MachinePortMode.DISABLED;
+            var mode = unpack(raw, side);
+            return FLUID_PUMP_PORT_MODES.contains(mode) ? mode : MachinePortMode.AUTOMATIC;
+        });
+    }
+
+    public static int sanitizeChargingPadPorts(int raw) {
+        return pack(side -> {
+            if (side != Side.BOTTOM) return MachinePortMode.DISABLED;
+            var mode = unpack(raw, side);
+            return CHARGING_PAD_PORT_MODES.contains(mode) ? mode : MachinePortMode.AUTOMATIC;
+        });
+    }
+
+    public static int sanitizeMatterVoidPorts(int raw) {
+        return pack(side -> {
+            if (side == Side.FRONT) return MachinePortMode.DISABLED;
+            var mode = unpack(raw, side);
+            return MATTER_VOID_PORT_MODES.contains(mode) ? mode : MachinePortMode.AUTOMATIC;
+        });
+    }
+
+    /** Strict canonical validator for Fluid Pump packed port nibbles (rejects upper bits, invalid ordinals, non-DISABLED front/top/bottom). */
+    public static boolean validPackedFluidPumpPorts(int packed) {
+        if ((packed & ~0x00FFFFFF) != 0) return false;
+        MachinePortMode[] modes = MachinePortMode.values();
+        for (Side side : Side.values()) {
+            int rawIdx = (packed >>> (side.ordinal() * 4)) & 0xF;
+            if (rawIdx >= modes.length) return false;
+            MachinePortMode mode = modes[rawIdx];
+            if (side == Side.FRONT || side == Side.TOP || side == Side.BOTTOM) {
+                if (mode != MachinePortMode.DISABLED) return false;
+            } else if (!FLUID_PUMP_PORT_MODES.contains(mode)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Strict canonical validator for Charging Pad packed port nibbles (only BOTTOM may be non-DISABLED). */
+    public static boolean validPackedChargingPadPorts(int packed) {
+        if ((packed & ~0x00FFFFFF) != 0) return false;
+        MachinePortMode[] modes = MachinePortMode.values();
+        for (Side side : Side.values()) {
+            int rawIdx = (packed >>> (side.ordinal() * 4)) & 0xF;
+            if (rawIdx >= modes.length) return false;
+            MachinePortMode mode = modes[rawIdx];
+            if (side != Side.BOTTOM) {
+                if (mode != MachinePortMode.DISABLED) return false;
+            } else if (!CHARGING_PAD_PORT_MODES.contains(mode)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Strict canonical validator for Matter Annihilator packed port nibbles (FRONT permanently DISABLED). */
+    public static boolean validPackedMatterVoidPorts(int packed) {
+        if ((packed & ~0x00FFFFFF) != 0) return false;
+        MachinePortMode[] modes = MachinePortMode.values();
+        for (Side side : Side.values()) {
+            int rawIdx = (packed >>> (side.ordinal() * 4)) & 0xF;
+            if (rawIdx >= modes.length) return false;
+            MachinePortMode mode = modes[rawIdx];
+            if (side == Side.FRONT) {
+                if (mode != MachinePortMode.DISABLED) return false;
+            } else if (!MATTER_VOID_PORT_MODES.contains(mode)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     public static int pack(java.util.function.Function<Side, MachinePortMode> roles) {
         int packed = 0;
         for (Side side : Side.values()) packed |= roles.apply(side).ordinal() << (4 * side.ordinal());
@@ -94,6 +181,10 @@ public final class PortSides {
     }
     public static MachinePortMode unpack(int packed, Side side) {
         return MachinePortMode.byIndex(packed >>> (4 * side.ordinal()) & 15);
+    }
+    public static int with(int packed, Side side, MachinePortMode next) {
+        int shift = 4 * side.ordinal();
+        return (packed & ~(15 << shift)) | ((next.ordinal() & 15) << shift);
     }
     public static int packAppearances(java.util.function.Function<Side, PortAppearance> appearances) {
         int packed = 0;

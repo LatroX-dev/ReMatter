@@ -1,0 +1,751 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "rematter:block/fluid_pump_front",
+    "front": "rematter:block/fluid_pump_front",
+    "top": "rematter:block/chassis_top",
+    "alcove": "rematter:block/chassis_alcove",
+    "inner": "rematter:block/casing_inner",
+    "bottom": "rematter:block/fluid_pump_bottom",
+    "sump": "rematter:block/fluid_pump_sump",
+    "barrel": "rematter:block/fluid_pump_barrel",
+    "steel": "rematter:block/fluid_pump_steel",
+    "motor": "rematter:block/fluid_pump_motor",
+    "copper": "rematter:block/fluid_pump_copper"
+  },
+  "elements": [
+    {
+      "name": "rear",
+      "from": [
+        0,
+        0,
+        10
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#alcove"
+        },
+        "up": {
+          "texture": "#top",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#bottom",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "name": "cheek_left",
+      "from": [
+        14,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#front",
+          "cullface": "north"
+        },
+        "west": {
+          "texture": "#alcove"
+        },
+        "up": {
+          "texture": "#top",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#bottom",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "name": "cheek_right",
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        2,
+        16,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#front",
+          "cullface": "north"
+        },
+        "east": {
+          "texture": "#alcove"
+        },
+        "up": {
+          "texture": "#top",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#bottom",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "name": "base",
+      "from": [
+        2,
+        0,
+        1
+      ],
+      "to": [
+        14,
+        4,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#front"
+        },
+        "up": {
+          "texture": "#alcove"
+        },
+        "down": {
+          "texture": "#bottom",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "name": "skirt",
+      "from": [
+        2,
+        0,
+        0
+      ],
+      "to": [
+        14,
+        1,
+        1
+      ],
+      "faces": {
+        "north": {
+          "texture": "#front",
+          "cullface": "north"
+        },
+        "up": {
+          "texture": "#inner"
+        },
+        "down": {
+          "texture": "#bottom",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "name": "ledge",
+      "from": [
+        2,
+        3,
+        0
+      ],
+      "to": [
+        14,
+        4,
+        1
+      ],
+      "neoforge_data": {
+        "ambient_occlusion": false
+      },
+      "faces": {
+        "north": {
+          "texture": "#front",
+          "cullface": "north"
+        },
+        "up": {
+          "texture": "#alcove"
+        },
+        "down": {
+          "texture": "#inner"
+        }
+      }
+    },
+    {
+      "name": "pump_sump",
+      "from": [
+        3,
+        4,
+        2
+      ],
+      "to": [
+        13,
+        5.5,
+        9
+      ],
+      "neoforge_data": {
+        "ambient_occlusion": false
+      },
+      "faces": {
+        "north": {
+          "texture": "#sump",
+          "uv": [
+            0,
+            0,
+            10,
+            1.5
+          ]
+        },
+        "south": {
+          "texture": "#sump",
+          "uv": [
+            0,
+            0,
+            10,
+            1.5
+          ]
+        },
+        "east": {
+          "texture": "#sump",
+          "uv": [
+            0,
+            0,
+            7,
+            1.5
+          ]
+        },
+        "west": {
+          "texture": "#sump",
+          "uv": [
+            0,
+            0,
+            7,
+            1.5
+          ]
+        },
+        "up": {
+          "texture": "#sump",
+          "uv": [
+            0,
+            0,
+            10,
+            7
+          ]
+        }
+      }
+    },
+    {
+      "name": "pump_cylinder",
+      "from": [
+        5.5,
+        5.5,
+        4
+      ],
+      "to": [
+        10.5,
+        11,
+        9
+      ],
+      "neoforge_data": {
+        "ambient_occlusion": false
+      },
+      "faces": {
+        "north": {
+          "texture": "#barrel",
+          "uv": [
+            0,
+            0,
+            5,
+            5.5
+          ]
+        },
+        "south": {
+          "texture": "#barrel",
+          "uv": [
+            0,
+            0,
+            5,
+            5.5
+          ]
+        },
+        "east": {
+          "texture": "#barrel",
+          "uv": [
+            0,
+            0,
+            5,
+            5.5
+          ]
+        },
+        "west": {
+          "texture": "#barrel",
+          "uv": [
+            0,
+            0,
+            5,
+            5.5
+          ]
+        },
+        "up": {
+          "texture": "#barrel",
+          "uv": [
+            0,
+            0,
+            5,
+            5
+          ]
+        }
+      }
+    },
+    {
+      "name": "piston_rod",
+      "from": [
+        7,
+        11,
+        5.5
+      ],
+      "to": [
+        9,
+        14,
+        7.5
+      ],
+      "neoforge_data": {
+        "ambient_occlusion": false
+      },
+      "faces": {
+        "north": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            2,
+            3
+          ]
+        },
+        "south": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            2,
+            3
+          ]
+        },
+        "east": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            2,
+            3
+          ]
+        },
+        "west": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            2,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "name": "guide_left",
+      "from": [
+        12,
+        5.5,
+        4.5
+      ],
+      "to": [
+        13.5,
+        14,
+        6
+      ],
+      "neoforge_data": {
+        "ambient_occlusion": false
+      },
+      "faces": {
+        "north": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            1.5,
+            8.5
+          ]
+        },
+        "south": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            1.5,
+            8.5
+          ]
+        },
+        "east": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            1.5,
+            8.5
+          ]
+        },
+        "west": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            1.5,
+            8.5
+          ]
+        },
+        "down": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            1.5,
+            1.5
+          ]
+        }
+      }
+    },
+    {
+      "name": "guide_right",
+      "from": [
+        2.5,
+        5.5,
+        4.5
+      ],
+      "to": [
+        4,
+        14,
+        6
+      ],
+      "neoforge_data": {
+        "ambient_occlusion": false
+      },
+      "faces": {
+        "north": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            1.5,
+            8.5
+          ]
+        },
+        "south": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            1.5,
+            8.5
+          ]
+        },
+        "east": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            1.5,
+            8.5
+          ]
+        },
+        "west": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            1.5,
+            8.5
+          ]
+        },
+        "down": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            1.5,
+            1.5
+          ]
+        }
+      }
+    },
+    {
+      "name": "motor_head",
+      "from": [
+        2.5,
+        14,
+        4
+      ],
+      "to": [
+        13.5,
+        15.5,
+        9.5
+      ],
+      "neoforge_data": {
+        "ambient_occlusion": false
+      },
+      "faces": {
+        "north": {
+          "texture": "#motor",
+          "uv": [
+            0,
+            0,
+            11,
+            1.5
+          ]
+        },
+        "south": {
+          "texture": "#motor",
+          "uv": [
+            0,
+            0,
+            11,
+            1.5
+          ]
+        },
+        "east": {
+          "texture": "#motor",
+          "uv": [
+            0,
+            0,
+            5.5,
+            1.5
+          ]
+        },
+        "west": {
+          "texture": "#motor",
+          "uv": [
+            0,
+            0,
+            5.5,
+            1.5
+          ]
+        },
+        "up": {
+          "texture": "#motor",
+          "uv": [
+            0,
+            0,
+            11,
+            5.5
+          ]
+        },
+        "down": {
+          "texture": "#motor",
+          "uv": [
+            0,
+            0,
+            11,
+            5.5
+          ]
+        }
+      }
+    },
+    {
+      "name": "motor_dome",
+      "from": [
+        5.5,
+        15.5,
+        5
+      ],
+      "to": [
+        10.5,
+        16,
+        8.5
+      ],
+      "neoforge_data": {
+        "ambient_occlusion": false
+      },
+      "faces": {
+        "north": {
+          "texture": "#copper",
+          "uv": [
+            0,
+            0,
+            5,
+            0.5
+          ]
+        },
+        "south": {
+          "texture": "#copper",
+          "uv": [
+            0,
+            0,
+            5,
+            0.5
+          ]
+        },
+        "east": {
+          "texture": "#copper",
+          "uv": [
+            0,
+            0,
+            3.5,
+            0.5
+          ]
+        },
+        "west": {
+          "texture": "#copper",
+          "uv": [
+            0,
+            0,
+            3.5,
+            0.5
+          ]
+        },
+        "up": {
+          "texture": "#copper",
+          "uv": [
+            0,
+            0,
+            5,
+            3.5
+          ],
+          "cullface": "up"
+        }
+      }
+    },
+    {
+      "name": "discharge_pipe",
+      "from": [
+        10.5,
+        7.5,
+        6.5
+      ],
+      "to": [
+        14,
+        9.5,
+        8.5
+      ],
+      "neoforge_data": {
+        "ambient_occlusion": false
+      },
+      "faces": {
+        "north": {
+          "texture": "#copper",
+          "uv": [
+            0,
+            0,
+            3.5,
+            2
+          ]
+        },
+        "south": {
+          "texture": "#copper",
+          "uv": [
+            0,
+            0,
+            3.5,
+            2
+          ]
+        },
+        "up": {
+          "texture": "#copper",
+          "uv": [
+            0,
+            0,
+            3.5,
+            2
+          ]
+        },
+        "down": {
+          "texture": "#copper",
+          "uv": [
+            0,
+            0,
+            3.5,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "name": "pressure_drum",
+      "from": [
+        2.5,
+        5.5,
+        6.5
+      ],
+      "to": [
+        5,
+        10.5,
+        9
+      ],
+      "neoforge_data": {
+        "ambient_occlusion": false
+      },
+      "faces": {
+        "north": {
+          "texture": "#barrel",
+          "uv": [
+            0,
+            0,
+            2.5,
+            5
+          ]
+        },
+        "south": {
+          "texture": "#barrel",
+          "uv": [
+            0,
+            0,
+            2.5,
+            5
+          ]
+        },
+        "east": {
+          "texture": "#barrel",
+          "uv": [
+            0,
+            0,
+            2.5,
+            5
+          ]
+        },
+        "west": {
+          "texture": "#barrel",
+          "uv": [
+            0,
+            0,
+            2.5,
+            5
+          ]
+        },
+        "up": {
+          "texture": "#barrel",
+          "uv": [
+            0,
+            0,
+            2.5,
+            2.5
+          ]
+        },
+        "down": {
+          "texture": "#barrel",
+          "uv": [
+            0,
+            0,
+            2.5,
+            2.5
+          ]
+        }
+      }
+    }
+  ]
+}

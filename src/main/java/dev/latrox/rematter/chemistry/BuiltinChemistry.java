@@ -91,6 +91,7 @@ public final class BuiltinChemistry {
                 Map.of(SILICON, 1_000L, OXYGEN, 1_000L), Map.of(SILICA, 1_000L), 32_000, 600);
         process(builder, "carbon_oxidation", ProcessType.REACTION,
                 Map.of(CARBON, 1_000L, OXYGEN, 1_000L), Map.of(CARBON_DIOXIDE, 1_000L), 16_000, 400);
+        builder.addPassiveComponents(PassiveComponents.DEFAULTS);
         return builder.build();
     }
 

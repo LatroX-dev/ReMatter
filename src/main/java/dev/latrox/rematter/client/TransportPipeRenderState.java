@@ -4,15 +4,22 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.util.LightCoordsUtil;
 
-/** Render state for live fluid flowing inside a clear-glass Fluid Pipe. */
+/** Render state for live fluid flowing inside clear-glass Fluid Pipes and items gliding inside transparent Item Pipes. */
 public final class TransportPipeRenderState extends BlockEntityRenderState implements SubmitNodeCollector.CustomGeometryRenderer {
     public boolean active;
     public int color = UiPalette.FLUID_FALLBACK;
     public boolean emissive;
     public float u0, v0, u1, v1;
     public boolean north, south, east, west, up, down;
+    public boolean hasItem;
+    public final ItemStackRenderState itemState = new ItemStackRenderState();
+    public float itemX = 0.5F;
+    public float itemY = 0.5F;
+    public float itemZ = 0.5F;
+    public float itemSpin;
 
     @Override
     public void render(PoseStack.Pose pose, VertexConsumer buffer) {

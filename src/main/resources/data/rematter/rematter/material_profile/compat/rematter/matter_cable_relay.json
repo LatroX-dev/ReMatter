@@ -5,22 +5,22 @@
     {
       "substance": "rematter:arcanium",
       "phase": "solid",
-      "amount": 1500
+      "amount": 2124
     },
     {
       "substance": "rematter:clay",
       "phase": "solid",
-      "amount": 1436
+      "amount": 1576
     },
     {
       "substance": "rematter:copper",
       "phase": "solid",
-      "amount": 2332
+      "amount": 2750
     },
     {
       "substance": "rematter:iron",
       "phase": "solid",
-      "amount": 2000
+      "amount": 2250
     },
     {
       "substance": "rematter:lapis",
@@ -30,7 +30,7 @@
     {
       "substance": "rematter:silica",
       "phase": "solid",
-      "amount": 2434
+      "amount": 2990
     }
   ],
   "decomposition_energy": 43000,

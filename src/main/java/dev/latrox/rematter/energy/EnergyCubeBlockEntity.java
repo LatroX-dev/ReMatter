@@ -117,6 +117,9 @@ public final class EnergyCubeBlockEntity extends BlockEntity implements WorldlyC
         securityMode = next;
         setChanged();
         touchTopology();
+        if (level instanceof ServerLevel server) {
+            dev.latrox.rematter.content.MatterMonitorBlockEntity.refreshAdjacentLoadedMonitors(server, worldPosition);
+        }
         return true;
     }
     public boolean cycleSecurityMode(Player player, boolean forward) {
@@ -674,7 +677,7 @@ public final class EnergyCubeBlockEntity extends BlockEntity implements WorldlyC
 
     /** Vanilla hoppers reach WorldlyContainer directly, without the NeoForge capability gate. */
     @Override public int[] getSlotsForFace(Direction side) {
-        if (!live() || !automationAllowed || sideMode(side) == EnergyCubeSideMode.DISABLED) return new int[0];
+        if (!live() || !automationAllowed || securityMode != SecurityMode.PUBLIC || sideMode(side) == EnergyCubeSideMode.DISABLED) return new int[0];
         return java.util.stream.IntStream.range(0, items.size()).toArray();
     }
 
@@ -698,7 +701,19 @@ public final class EnergyCubeBlockEntity extends BlockEntity implements WorldlyC
         }
     }
 
+    @Override public void setChanged() {
+        if (level instanceof ServerLevel server) {
+            var chunk = server.getChunkSource().getChunkNow(worldPosition.getX() >> 4, worldPosition.getZ() >> 4);
+            if (chunk != null) chunk.markUnsaved();
+            if (dev.latrox.rematter.content.FluidPumpBlockEntity.isUpdateRegionLoaded(server, worldPosition)) {
+                server.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
+            }
+        } else if (level != null) {
+            super.setChanged();
+        }
+    }
+
     @Override public boolean stillValid(Player player) {
-        return canAccess(player) && Container.stillValidBlockEntity(this, player);
+        return live() && canAccess(player) && Container.stillValidBlockEntity(this, player);
     }
 }

@@ -18,7 +18,7 @@
               "rematter:particle_resonator"
             ],
             "count": {
-              "min": 2
+              "min": 1
             }
           },
           {
@@ -26,7 +26,7 @@
               "rematter:primal_matrix_core"
             ],
             "count": {
-              "min": 2
+              "min": 1
             }
           },
           {
@@ -35,6 +35,14 @@
             ],
             "count": {
               "min": 1
+            }
+          },
+          {
+            "items": [
+              "rematter:resonant_circuit"
+            ],
+            "count": {
+              "min": 2
             }
           },
           {

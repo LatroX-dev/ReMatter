@@ -95,6 +95,14 @@ ENERGY_CABLE_TIERS = {
     'primal_energy_cube': 'primal_matter_cable',
 }
 
+# Matter Cells wear ReMatter's unified tier stripe colours across sizes (4M Basic Green, 16M Reinforced Coral-Red,
+# 64M Resonant Cyan-Blue); 256M wears its Mint Matrix Crystal (#57cddb) set in Netherite-dark armour.
+MATTER_CELL_TIERS = {
+    'matter_cell_4m': 'matter_cable',
+    'matter_cell_16m': 'reinforced_matter_cable',
+    'matter_cell_64m': 'resonant_matter_cable',
+}
+
 
 # Machine Port modes in the order of the block state property.
 # All Inputs use cool hues (Blue / Cyan / Emerald Green); all Outputs use warm red/orange hues (Copper / Coral / Ember Red).

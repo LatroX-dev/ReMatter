@@ -3,13 +3,12 @@
   "category": "misc",
   "pattern": [
     "PPP",
-    "ENE",
+    "PEP",
     "PPP"
   ],
   "key": {
     "P": "rematter:reinforced_fluid_pipe",
-    "E": "rematter:ender_conductor",
-    "N": "rematter:netherite_sheath"
+    "E": "rematter:ender_conductor"
   },
   "result": {
     "id": "rematter:resonant_fluid_pipe",

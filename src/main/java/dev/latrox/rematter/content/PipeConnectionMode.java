@@ -8,7 +8,8 @@ public enum PipeConnectionMode implements StringRepresentable {
     PIPE("pipe"),
     NORMAL("normal"),
     EXTRACT("extract"),
-    INSERT("insert");
+    INSERT("insert"),
+    CONFIGURED("configured");
 
     private final String id;
 
@@ -16,7 +17,7 @@ public enum PipeConnectionMode implements StringRepresentable {
 
     @Override public String getSerializedName() { return id; }
     public boolean isConnected() { return this != NONE; }
-    public boolean isEndpoint() { return this == NORMAL || this == EXTRACT || this == INSERT; }
-    public boolean allowsInsert() { return this == NORMAL || this == INSERT; }
+    public boolean isEndpoint() { return this == NORMAL || this == EXTRACT || this == INSERT || this == CONFIGURED; }
+    public boolean allowsInsert() { return this == NORMAL || this == INSERT || this == CONFIGURED; }
     public boolean allowsExtract() { return this == EXTRACT; }
 }

@@ -3,16 +3,16 @@
   "category": "misc",
   "pattern": [
     "BBB",
-    "SVS",
+    "ACA",
     "BBB"
   ],
   "key": {
     "B": "rematter:structural_bars",
-    "S": "rematter:pressure_seal",
-    "V": "rematter:virelite_ceramic"
+    "A": "rematter:argil",
+    "C": "minecraft:copper_ingot"
   },
   "result": {
     "id": "rematter:gas_pipe",
-    "count": 12
+    "count": 8
   }
 }

@@ -29,11 +29,11 @@ from pathlib import Path
 
 from family_geometry import Box, GeometryError, build, check_boxes, check_composition, emitted, mapped_uv
 from hardware_sprites import (GRAPHITE_FACE, NATURAL, PRIMAL_ANIMATION, PRIMAL_FRAMES, OwnedFiles, Sheet,
-                              cartridge_bottom,
+                              _armored_face, cartridge_bottom, cartridge_bottom_armored,
                               cartridge_side, cartridge_top, contacts, face_size, housing_face, neck, plate_back,
-                              plate_edge)
+                              plate_edge, plate_edge_armored, plate_edge_gunmetal)
 from machine_palette import RGB
-from family_palette import PRIMAL_BODY, LED
+from family_palette import CABLE_TIERS, MATTER_CELL_TIERS, PRIMAL_BODY, LED
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / 'src/main/resources/assets/rematter'
@@ -60,9 +60,10 @@ STATUS = {'empty': 'led_blue', 'stored': 'led_green', 'full': 'led_amber', 'lock
 UNLIT = 'status_off'
 BUDGET = 8
 # The cartridge at its mounted size. The faceplate is the bay opening of the Drive: 6 x 3 pixels.
+# Full-height solid cartridge with a crisp 0.5 px side grip seam behind the faceplate.
 FACEPLATE = Box('faceplate', (5, 6.5, 4.5), (11, 9.5, 5.5))
-NECK = Box('neck', (6, 7, 5.5), (10, 8.5, 7))
-BODY = Box('body', (5, 6.5, 7), (11, 9.5, 11.5))
+NECK = Box('neck', (5.5, 6.5, 5.5), (10.5, 9.5, 6), step=True)
+BODY = Box('body', (5, 6.5, 6), (11, 9.5, 11.5))
 CONTACTS = Box('contacts', (6, 7.5, 11.5), (10, 8.5, 12), step=True)
 # The light stands on the faceplate where the Drive puts it: 4.5 pixels from the right edge of the bay, 1 up.
 LIGHT = Box('status_light', (9.5, 7.5, 4), (10.5, 8.5, 4.5), emissive=True, step=True)
@@ -120,15 +121,24 @@ def core(name):
 
 
 class Cartridge:
-    """Tiles and models of the cartridges that share one sprite: the same body and the same storage crystal."""
+    """Tiles and models of the cartridges that share one sprite: the same body, tier trim and storage crystal."""
 
-    def __init__(self, primal, crystal):
+    def __init__(self, primal, crystal, tier_tag=None, armored=False):
         self.primal = primal
         self.crystal = crystal
-        # Matter Cells and the Cell Housing share a sprite; a coloured crystal gets its own, so no cell names a
-        # sprite that holds a hue from another recipe.
+        self.tier_tag = tier_tag
+        self.tier_color = CABLE_TIERS[MATTER_CELL_TIERS[tier_tag]]['stripe'] if tier_tag in MATTER_CELL_TIERS else None
+        self.armored = armored
+        # Cell Housing keeps the neutral cartridge sprite; tiered Matter Cells and coloured crystals get their own,
+        # so each size reads cleanly at a glance and no cell shares a sprite holding another cell's colour.
         name = 'cell_cartridge' + ('_primal' if primal else '')
-        self.sheet = Sheet(name if crystal in (None, 'matrix', 'primal') else f'{name}_{crystal}', 'body')
+        if tier_tag is not None:
+            sheet_name = f'{name}_{tier_tag.removeprefix("matter_cell_")}'
+        elif crystal in (None, 'matrix', 'primal'):
+            sheet_name = name
+        else:
+            sheet_name = f'{name}_{crystal}'
+        self.sheet = Sheet(sheet_name, 'body')
         self.cores = set()
 
     @staticmethod
@@ -143,9 +153,18 @@ class Cartridge:
                 # The light sprites are one flat colour; the centre texels stay clear of their atlas neighbours.
                 return 'light', *mapped_uv(face, box.lo, box.hi, *NATURAL[face], (7, 7), 16)
             if box.name == 'body' and face == 'up':
-                material, painter = f'body_top_{shown or "empty"}', cartridge_top(shown)
+                material = f'body_top_{shown or "empty"}'
+                painter = cartridge_top(shown, tier_color=self.tier_color, armored=self.armored)
             elif box.name == 'body' and face in ('east', 'west'):
-                material, painter = 'body_side', cartridge_side(self.primal)
+                material, painter = 'body_side', cartridge_side(self.primal, tier_color=self.tier_color, armored=self.armored)
+            elif self.armored and box.name == 'body' and face in ('north', 'south'):
+                material, painter = 'body_end_armored', _armored_face
+            elif self.armored and box.name == 'body' and face == 'down':
+                material, painter = 'body_bottom_armored', cartridge_bottom_armored
+            elif self.armored and box.name == 'faceplate' and face != 'south':
+                material, painter = 'plate_edge_armored', plate_edge_armored
+            elif self.tier_tag == 'matter_cell_64m' and box.name == 'faceplate' and face != 'south':
+                material, painter = 'plate_edge_gunmetal', plate_edge_gunmetal
             else:
                 for role in (face, 'rim', 'any'):
                     if (box.name, role) in PAINTERS:
@@ -184,8 +203,10 @@ def cartridges():
     shared, by_name = {}, {}
     for name in MODEL_NAMES:
         crystal = core(name)
-        # The empty socket of the housing lies on the sprite of the Matter Cells.
-        kind = (is_primal(name), 'matrix' if crystal is None else crystal)
+        tier_tag = name if name in MATTER_CELL_TIERS else None
+        armored = name == 'matter_cell_256m'
+        # Cell Housing keeps the neutral sheet; tiered Matter Cells get distinct tier-banded sheets.
+        kind = (is_primal(name), 'matrix' if crystal is None else crystal, tier_tag, armored)
         by_name[name] = shared.setdefault(kind, Cartridge(*kind))
         by_name[name].reserve(name)
     return by_name

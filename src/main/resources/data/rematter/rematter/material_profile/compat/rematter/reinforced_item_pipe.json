@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "item": "rematter:reinforced_item_pipe",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 62
+    },
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 132
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 125
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 125
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 125
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 375
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 673
+    }
+  ],
+  "decomposition_energy": 6000,
+  "synthesis_energy": 12000,
+  "ticks": 80
+}

@@ -20,6 +20,9 @@
         },
         "arm_insert": {
           "model": "rematter:block/resonant_fluid_pipe_arm_insert"
+        },
+        "arm_configured": {
+          "model": "rematter:block/resonant_fluid_pipe_arm_configured"
         }
       }
     }

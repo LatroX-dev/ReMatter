@@ -6,10 +6,6 @@
   ],
   "substances": [
     {
-      "substance": "rematter:cellulose",
-      "phase": "solid"
-    },
-    {
       "substance": "rematter:silica",
       "phase": "solid"
     }

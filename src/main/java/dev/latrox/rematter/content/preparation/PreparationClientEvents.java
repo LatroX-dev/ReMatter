@@ -13,7 +13,10 @@ import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
 public final class PreparationClientEvents {
     private PreparationClientEvents(){}
     @SubscribeEvent public static void received(RecipesReceivedEvent event){
-        if(!event.getRecipeTypes().contains(PreparationRecipes.TYPE.get()))return;
+        if(!event.getRecipeTypes().contains(PreparationRecipes.TYPE.get())){
+            PreparationRecipes.clearClient();
+            return;
+        }
         var entries=new ArrayList<PreparationRecipes.Entry>();
         for(var holder:event.getRecipeMap().values())if(holder.value() instanceof PreparationRecipe recipe)
             entries.add(new PreparationRecipes.Entry(holder.id().identifier(),recipe));

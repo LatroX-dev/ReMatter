@@ -37,6 +37,7 @@ public final class UiPalette {
     public static final int PRIMAL_GHOST = 0x998a5cff;
     public static final int PRESSURE_GHOST = 0xccefb47d;
     public static final int AMBER = 0xffe3a94b;
+    public static final int MINT = 0xff57cddb;
     public static final int VIOLET = 0xffb381e8;
     public static final int EMBER = 0xffea4848;
     public static final int BLUE = 0xff6794f1;
@@ -48,6 +49,9 @@ public final class UiPalette {
     public static final int CABLE_REINFORCED = 0xe8644d;
     public static final int CABLE_RESONANT = 0x2adbe1;
     public static final int CABLE_PRIMAL = 0x8a5cff;
+    public static final int TIER_BASIC = 0xff3ef090;
+    public static final int TIER_REINFORCED = 0xffe8644d;
+    public static final int TIER_RESONANT = 0xff2adbe1;
     public static final int ENERGY_GLINT = 0xe4decc;
     public static final int WHITE = 0xffffffff;
     public static final int STRUCTURE_HINT = 0xffffb45c;

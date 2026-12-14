@@ -47,29 +47,33 @@ public final class ToolSalvage {
 
     private ToolSalvage() {}
 
-    public static boolean hasOnlyAllowedDamage(ItemStack stack) {
-        if (stack.isEmpty()) return false;
+    public static boolean hasOnlyAllowedDamage(ChemistryRegistry registry, ItemStack stack) {
+        if (stack.isEmpty() || registry == null || PassiveItemComponents.hasEnchantmentState(stack)) return false;
+        if (PassiveItemComponents.hasOnlyPassiveComponents(stack, registry)) return true;
+        if (isEmptyRecoverableDevice(stack, registry)) return true;
+        if (!stack.isDamageableItem() || stack.getMaxDamage() <= 0) return false;
         var patch = stack.getComponentsPatch();
-        if (patch.isEmpty()) return true;
-        if (isEmptyRecoverableDevice(stack)) return true;
-        if (!stack.isDamageableItem() || stack.getMaxDamage() <= 0 || stack.isEnchanted()) return false;
-        if (patch.size() != 1) return false;
-        var only = patch.entrySet().iterator().next();
-        if (!only.getKey().equals(DataComponents.DAMAGE) || only.getValue().isEmpty()) return false;
+        for (var entry : patch.entrySet()) {
+            if (entry.getValue().isEmpty()) return false;
+            if (!entry.getKey().equals(DataComponents.DAMAGE)
+                    && !PassiveItemComponents.isAllowedType(entry.getKey(), registry)) {
+                return false;
+            }
+        }
         int damage = stack.getDamageValue();
         return damage >= 0 && damage < stack.getMaxDamage();
     }
 
     public static Optional<Plan> plan(ChemistryRegistry registry, ItemStack stack) {
-        if (!hasOnlyAllowedDamage(stack)) return Optional.empty();
+        if (!hasOnlyAllowedDamage(registry, stack)) return Optional.empty();
         var profile = MachineOperations.profile(registry, stack);
         if (profile == null) return Optional.empty();
-        return plan(profile, stack);
+        return plan(registry, profile, stack);
     }
 
-    public static Optional<Plan> plan(MaterialProfile profile, ItemStack stack) {
-        if (!hasOnlyAllowedDamage(stack)) return Optional.empty();
-        if (stack.getComponentsPatch().isEmpty() || isEmptyRecoverableDevice(stack)) {
+    public static Optional<Plan> plan(ChemistryRegistry registry, MaterialProfile profile, ItemStack stack) {
+        if (!hasOnlyAllowedDamage(registry, stack)) return Optional.empty();
+        if (PassiveItemComponents.hasOnlyPassiveComponents(stack, registry) || isEmptyRecoverableDevice(stack, registry)) {
             return Optional.of(new Plan(profile, profile.matter(), 0, stack.getMaxDamage()));
         }
         if (profile.itemCount() != 1) return Optional.empty();
@@ -80,16 +84,26 @@ public final class ToolSalvage {
     }
 
     /**
-     * Accepts only ReMatter items whose sole non-default component is verified empty portable state
+     * Accepts only ReMatter items whose sole non-passive component is verified empty portable state
      * (empty placed-and-broken machine/energy cube/cell transfer station, emptied unpartitioned Matter Cell,
-     * or Matter Wrench mode). Anything carrying resources, partitions, links, energy, fuel, active jobs,
-     * or unknown data is rejected.
+     * Security Card mode, or Matter Wrench mode), optionally alongside allowlisted passive metadata.
+     * Anything carrying resources, partitions, links, energy, fuel, active jobs, removed defaults,
+     * enchantments, or unknown data is rejected.
      */
-    static boolean isEmptyRecoverableDevice(ItemStack stack) {
+    static boolean isEmptyRecoverableDevice(ItemStack stack, ChemistryRegistry registry) {
+        if (stack.isEmpty() || registry == null || PassiveItemComponents.hasEnchantmentState(stack)
+                || stack.isDamaged() || (stack.isDamageableItem() && stack.getDamageValue() != 0)) {
+            return false;
+        }
         var patch = stack.getComponentsPatch();
-        if (patch.size() != 1) return false;
-        var only = patch.entrySet().iterator().next();
-        if (only.getValue().isEmpty()) return false;
+        Map.Entry<net.minecraft.core.component.DataComponentType<?>, Optional<?>> only = null;
+        for (var entry : patch.entrySet()) {
+            if (entry.getValue().isEmpty()) return false;
+            if (PassiveItemComponents.isAllowedType(entry.getKey(), registry)) continue;
+            if (only != null) return false;
+            only = entry;
+        }
+        if (only == null) return false;
 
         if (stack.getItem() instanceof MatterWrenchItem) {
             return only.getKey().equals(WrenchMode.TYPE.get());

@@ -219,7 +219,18 @@ public final class MekanismCompat {
                             if (live == null || !live.networkLive() || !(live.getLevel() instanceof ServerLevel sl)) return 0L;
                             return live.remainingBudget(sl.getGameTime());
                         },
-                        res -> true,
+                        res -> {
+                            TransportPipeBlockEntity live = ref.get();
+                            if (live == null || !live.networkLive() || !(live.getLevel() instanceof ServerLevel sl)) return false;
+                            if (!live.connectorRedstoneAllows(sl, side)) return false;
+                            Identifier cid = chemicalId(res);
+                            int idx = registeredResources.indexOf(res);
+                            Identifier primary = (idx >= 0 && ReMatter.chemistry().isKnown(registeredMappings.get(idx).matter()))
+                                    ? Identifier.tryParse(registeredMappings.get(idx).matter().id().toString())
+                                    : cid;
+                            Identifier secondary = (primary != null && !primary.equals(cid)) ? cid : GasExternalBridge.companionId(primary);
+                            return live.connectorAllowsResource(side, primary, secondary);
+                        },
                         registeredResources, registeredMappings);
             });
 

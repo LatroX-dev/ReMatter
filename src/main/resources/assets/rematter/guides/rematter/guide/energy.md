@@ -41,7 +41,7 @@ An **Energy Core** is the shared Ember capacitor building block behind every Ene
 
 ## Energy Cubes
 
-An Energy Cube keeps FE available between generation and use. Its recessed core and segmented charge display show its reserve. The four tiers build directly on each other (**Energy Cube** → **Reinforced Energy Cube** → **Resonant Energy Cube** → **Primal Energy Cube**), sharing the same Ember crystal identity while Copper, Ender-Jade, Saphir, and animated Primal bands match their progression tiers. Four identical horizontal ports accept the same centered cable connector on every side.
+An Energy Cube keeps FE available between generation and use. Its recessed core and segmented charge display show its reserve. The four tiers build directly on each other (**Energy Cube** → **Reinforced Energy Cube** → **Resonant Energy Cube** → **Primal Energy Cube**), sharing the same Ember crystal identity while Mint-Green, Coral-Red, Cyan-Blue, and animated Primal Violet bands match their progression tiers. Four identical horizontal ports accept the same centered cable connector on every side.
 
 | Cube | Stored energy | Shared transfer limit | Charge + Discharge bays |
 | --- | --- | --- | --- |
@@ -55,9 +55,9 @@ An Energy Cube keeps FE available between generation and use. Its recessed core 
 <RecipeFor id="rematter:resonant_energy_cube" />
 <RecipeFor id="rematter:primal_energy_cube" />
 
-Connect a source to an **Input** face and a machine or Matter Cable to an **Output** face, or cycle a face to **Input/Output** for bidirectional transfer. The front starts as Output, with all other faces as Input. Open **Sides** to use the named face map: left-click steps forward, right-click or Shift-click steps backward. Directions rotate with the cube. A **Disabled** face has plain casing and refuses transport, including vanilla hoppers. Input faces accept FE items into **Charge** or **Discharge** bays; Output faces release charged items from Charge bays and drained items from Discharge bays.
+Connect a source to an **Input** face and a machine or Matter Cable to an **Output** face, or cycle a face to **Input/Output** for bidirectional transfer. The front starts as Output, with all other faces as Input. Open **Sides** to use the named face map: left-click steps forward, right-click or Shift-click steps backward. Directions rotate with the cube. A **Disabled** face removes its port plate and refuses transport (including vanilla hoppers) — on horizontal faces this leaves the recessed frame open so the live 0–8 charge core stays clearly visible, while Top and Bottom become plain casing. Input faces accept FE items into **Charge** or **Discharge** bays; Output faces release charged items from Charge bays and drained items from Discharge bays.
 
-The core's pulses move **up while charging** and **down while discharging**, then settle when the stored energy stops changing. The charge level still shows the stored reserve. Enabled horizontal faces have the same appearance; a Disabled face hides its socket and core window behind plain casing.
+The core's pulses move **up while charging** and **down while discharging**, then settle when the stored energy stops changing. The charge level still shows the stored reserve across enabled and disabled horizontal faces alike.
 
 Insert a compatible FE item into a **Charge** slot to fill it from the cube, or into a **Discharge** slot to drain stored FE from the item into the cube. All outputs and Charge slots share the tier's output allowance, while external inputs and Discharge slots share its input limit.
 
@@ -69,7 +69,7 @@ Pack the hollow 3D cavity with any mix of **Energy Matrix Cells** (capacity) and
 
 | Tier | Matrix Cell Capacity | Matrix Provider Transfer |
 | --- | --- | --- |
-| Basic | 64,000,000 FE | 262,144 FE/t |
+| Standard | 64,000,000 FE | 262,144 FE/t |
 | Reinforced | 512,000,000 FE | 1,048,576 FE/t |
 | Resonant | 4,096,000,000 FE | 4,194,304 FE/t |
 | Primal | 32,768,000,000 FE | 16,777,216 FE/t |

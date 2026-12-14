@@ -10,11 +10,27 @@
       "phase": "solid"
     },
     {
+      "substance": "rematter:cinderium",
+      "phase": "solid"
+    },
+    {
+      "substance": "rematter:clay",
+      "phase": "solid"
+    },
+    {
       "substance": "rematter:copper",
       "phase": "solid"
     },
     {
+      "substance": "rematter:diamond",
+      "phase": "solid"
+    },
+    {
       "substance": "rematter:enderion",
+      "phase": "solid"
+    },
+    {
+      "substance": "rematter:gold",
       "phase": "solid"
     },
     {

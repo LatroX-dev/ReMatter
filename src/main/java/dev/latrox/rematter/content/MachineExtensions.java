@@ -1319,7 +1319,7 @@ final class MachineExtensions {
         int effSpeed = PrimalReactorRecipes.effectiveSpeed(machine.speed(), primalStability);
         work.duration = tier.ticks();
         long due = MachineEnergyPolicy.stepEnergy(batchEnergy, work.progress, effSpeed, work.duration, work.energyPaid);
-        if (machine.energy().getAmountAsLong() < due) {
+        if (machine.availableWorkEnergy() < due) {
             decayPrimalStability();
             work.status = "insufficient_energy";
             return;
@@ -1329,7 +1329,7 @@ final class MachineExtensions {
             work.restoredLanes = lanes;
         }
         if (due > 0) {
-            machine.setEnergySilent((int) (machine.energy().getAmountAsLong() - due));
+            machine.consumeWorkEnergy(due);
             work.energyPaid += due;
             work.energyRate = due;
         }
@@ -1463,7 +1463,7 @@ final class MachineExtensions {
         int effSpeed = PrimalReactorRecipes.effectiveSpeed(machine.speed(), primalStability);
         work.duration = plan.ticks();
         long due = MachineEnergyPolicy.stepEnergy(batchEnergy, work.progress, effSpeed, work.duration, work.energyPaid);
-        if (machine.energy().getAmountAsLong() < due) {
+        if (machine.availableWorkEnergy() < due) {
             decayPrimalStability();
             work.status = "insufficient_energy";
             return;
@@ -1473,7 +1473,7 @@ final class MachineExtensions {
             work.restoredLanes = lanes;
         }
         if (due > 0) {
-            machine.setEnergySilent((int) (machine.energy().getAmountAsLong() - due));
+            machine.consumeWorkEnergy(due);
             work.energyPaid += due;
             work.energyRate = due;
         }
@@ -1860,8 +1860,9 @@ final class MachineExtensions {
             out.addProperty("enrichmentInstalled",machine.hasEnrichmentUpgrade());
             out.addProperty("leachingField",machine.industrialField());
             String activeTier="";
-            var profile=MachineOperations.profile(ReMatter.chemistry(),machine.stack(0));
-            if(profile!=null&&ToolSalvage.plan(profile,machine.stack(0)).map(p->!p.damaged()).orElse(false)){
+            var reg=ReMatter.chemistry();
+            var profile=MachineOperations.profile(reg,machine.stack(0));
+            if(profile!=null&&ToolSalvage.plan(reg,profile,machine.stack(0)).map(p->!p.damaged()).orElse(false)){
                 var net=machine.matterNetwork(false);
                 var store=net.ready()?(viewer==null?net.inventory():net.telemetryInventory(machine.securityMode(),viewer)):null;
                 activeTier=machine.resolveOreProcessing(ReMatter.chemistry(),profile,store)

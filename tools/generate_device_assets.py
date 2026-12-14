@@ -2044,9 +2044,9 @@ def generate(check):
                 "E": "rematter:ender_conductor", "B": "rematter:blue_matrix_crystal",
                 "F": "rematter:machine_frame", "A": "rematter:anchor_upgrade",
                 "R": "rematter:rhevon_ingot", "K": "rematter:energy_core"}, 1),
-            ("dimensional_entangled_link", dimensional_link_models, ["EBE", "RLR", "QNQ"], {
-                "E": "rematter:ender_conductor", "B": "rematter:blue_matrix_crystal",
-                "R": "rematter:resonant_matter_cable", "L": "rematter:entangled_link",
+            ("dimensional_entangled_link", dimensional_link_models, ["PBP", "ELE", "QNQ"], {
+                "P": "rematter:primal_crystal", "B": "rematter:blue_matrix_crystal",
+                "E": "rematter:ender_conductor", "L": "rematter:entangled_link",
                 "Q": "rematter:resonant_circuit", "N": "rematter:netherite_sheath"}, 2),
     ):
         built = builder()
@@ -2122,21 +2122,36 @@ def generate(check):
     data_root = ROOT / "src/main/resources/data"
     out.json(data_root / "minecraft/tags/item/bookshelf_books.json", {"replace": False, "values": ["rematter:guide"]})
 
-    # Pipe Connector auto-routing support for Matter Cables, Fluid Pipes and Gas Pipes.
+    # Pipe Connector auto-routing support for Matter Cables, Fluid Pipes, Gas Pipes and Item Pipes.
     cable_ids = [
         "rematter:matter_cable",
         "rematter:reinforced_matter_cable",
         "rematter:resonant_matter_cable",
+        "rematter:primal_matter_cable",
     ]
     fluid_pipe_ids = [
         "rematter:fluid_pipe",
         "rematter:reinforced_fluid_pipe",
         "rematter:resonant_fluid_pipe",
+        "rematter:primal_fluid_pipe",
     ]
     gas_pipe_ids = [
         "rematter:gas_pipe",
         "rematter:reinforced_gas_pipe",
         "rematter:resonant_gas_pipe",
+        "rematter:primal_gas_pipe",
+    ]
+    item_pipe_ids = [
+        "rematter:item_pipe",
+        "rematter:reinforced_item_pipe",
+        "rematter:resonant_item_pipe",
+        "rematter:primal_item_pipe",
+    ]
+    storage_bin_ids = [
+        "rematter:storage_bin",
+        "rematter:reinforced_storage_bin",
+        "rematter:resonant_storage_bin",
+        "rematter:primal_storage_bin",
     ]
     tank_ids = [
         "rematter:pressurized_tank",
@@ -2157,9 +2172,9 @@ def generate(check):
         "rematter:primal_portable_energy_cell",
     ]
     out.json(data_root / "pipe_connector/tags/block/pipe_block.json",
-             {"replace": False, "values": [*cable_ids, *fluid_pipe_ids, *gas_pipe_ids]})
+             {"replace": False, "values": [*cable_ids, *fluid_pipe_ids, *gas_pipe_ids, *item_pipe_ids]})
     out.json(data_root / "pipe_connector/tags/item/placeable_items.json",
-             {"replace": False, "values": [*cable_ids, *fluid_pipe_ids, *gas_pipe_ids]})
+             {"replace": False, "values": [*cable_ids, *fluid_pipe_ids, *gas_pipe_ids, *item_pipe_ids]})
 
     # Curios wearability for Wireless Matter Terminal, all 4 Portable Energy Cell tiers, and Lenses.
     out.json(data_root / "curios/tags/item/belt.json", {
@@ -2187,7 +2202,11 @@ def generate(check):
     })
     out.json(data_root / "ae2/tags/item/p2p_attunements/fluid_p2p_tunnel.json", {
         "replace": False,
-        "values": [*fluid_pipe_ids, "rematter:pipe_valve", *canister_ids, *tank_ids],
+        "values": [*fluid_pipe_ids, "rematter:pipe_valve", "rematter:fluid_pump", *canister_ids, *tank_ids],
+    })
+    out.json(data_root / "ae2/tags/item/p2p_attunements/item_p2p_tunnel.json", {
+        "replace": False,
+        "values": [*item_pipe_ids, "rematter:pipe_valve", *storage_bin_ids, "rematter:matter_void"],
     })
     out.json(data_root / "appmek/tags/item/p2p_attunements/chemical_p2p_tunnel.json", {
         "replace": False,
@@ -2201,6 +2220,7 @@ def generate(check):
         "rematter:analyzer",
         "rematter:atmospheric_collector",
         "rematter:cell_transfer_station",
+        "rematter:charging_pad",
         "rematter:chemical_processor",
         "rematter:chemical_reactor_controller",
         "rematter:crystal_generator",
@@ -2215,9 +2235,11 @@ def generate(check):
         "rematter:energy_reactor_port",
         "rematter:entangled_link",
         "rematter:fluid_pipe",
+        "rematter:fluid_pump",
         "rematter:gas_pipe",
         "rematter:hand_preparator",
         "rematter:industrial_crystal_generator",
+        "rematter:item_pipe",
         "rematter:machine_port",
         "rematter:material_preparator",
         "rematter:material_synthesizer",
@@ -2227,6 +2249,7 @@ def generate(check):
         "rematter:matter_level_emitter",
         "rematter:matter_monitor",
         "rematter:matter_terminal",
+        "rematter:matter_void",
         "rematter:network_interface",
         "rematter:photovoltaic_generator",
         "rematter:pipe_valve",
@@ -2236,24 +2259,31 @@ def generate(check):
         "rematter:primal_energy_cube",
         "rematter:primal_fluid_pipe",
         "rematter:primal_gas_pipe",
+        "rematter:primal_item_pipe",
         "rematter:primal_machine_port",
         "rematter:primal_matter_cable",
         "rematter:primal_pressurized_tank",
         "rematter:primal_reactor_controller",
+        "rematter:primal_storage_bin",
         "rematter:reinforced_energy_cube",
         "rematter:reinforced_fluid_pipe",
         "rematter:reinforced_gas_pipe",
+        "rematter:reinforced_item_pipe",
         "rematter:reinforced_matter_cable",
         "rematter:reinforced_pressurized_tank",
+        "rematter:reinforced_storage_bin",
         "rematter:resonance_generator",
         "rematter:resonance_generator_part",
         "rematter:resonant_energy_cube",
         "rematter:resonant_fluid_pipe",
         "rematter:resonant_gas_pipe",
+        "rematter:resonant_item_pipe",
         "rematter:resonant_matter_cable",
         "rematter:resonant_pressurized_tank",
+        "rematter:resonant_storage_bin",
         "rematter:sinter_furnace",
         "rematter:spatial_anchor",
+        "rematter:storage_bin",
         "rematter:synthesizer_reactor_controller",
         "rematter:thermal_gradient_generator",
         "rematter:transmutation_machine_port",
@@ -2294,6 +2324,7 @@ def generate(check):
             *cable_ids,
             *fluid_pipe_ids,
             *gas_pipe_ids,
+            *item_pipe_ids,
             "rematter:matter_cable_relay",
             "rematter:pipe_valve",
             "rematter:entangled_link",

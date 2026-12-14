@@ -43,7 +43,7 @@ public final class EnergyCubeBlock extends Block implements EntityBlock {
     @Override public @Nullable BlockState getStateForPlacement(BlockPlaceContext context){return defaultBlockState().setValue(FACING,context.getHorizontalDirection().getOpposite());}
     @Override protected BlockState rotate(BlockState state,Rotation rotation){return state.setValue(FACING,rotation.rotate(state.getValue(FACING)));}
     @Override protected BlockState mirror(BlockState state,Mirror mirror){return rotate(state,mirror.getRotation(state.getValue(FACING)));}
-    @Override public BlockEntity newBlockEntity(BlockPos pos,BlockState state){return new EnergyCubeBlockEntity(pos,state);}
+    @Override public BlockEntity newBlockEntity(BlockPos pos,BlockState state){ return new EnergyCubeBlockEntity(pos,state); }
     @Override public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level,BlockState state,BlockEntityType<T> type){
         return level.isClientSide()||type!=ModContent.ENERGY_CUBE_ENTITY.get()?null:(world,pos,blockState,entity)->((EnergyCubeBlockEntity)entity).serverTick();
     }

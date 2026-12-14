@@ -10,7 +10,7 @@
               "minecraft:copper_ingot"
             ],
             "count": {
-              "min": 1
+              "min": 2
             }
           },
           {
@@ -18,12 +18,20 @@
               "minecraft:glass"
             ],
             "count": {
-              "min": 6
+              "min": 4
             }
           },
           {
             "items": [
-              "rematter:pressure_seal"
+              "rematter:argil"
+            ],
+            "count": {
+              "min": 1
+            }
+          },
+          {
+            "items": [
+              "rematter:structural_bars"
             ],
             "count": {
               "min": 2

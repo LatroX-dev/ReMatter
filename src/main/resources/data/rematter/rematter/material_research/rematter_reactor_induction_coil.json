@@ -46,10 +46,6 @@
       "phase": "solid"
     },
     {
-      "substance": "rematter:netherium",
-      "phase": "solid"
-    },
-    {
       "substance": "rematter:silica",
       "phase": "solid"
     }

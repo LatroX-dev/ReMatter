@@ -167,6 +167,24 @@ public final class ChemistryDocuments {
         return json.has(field) ? string(json, field) : fallback;
     }
 
+    public static Set<String> passiveComponents(JsonObject json) {
+        JsonArray entries = array(json, "components");
+        if (entries.isEmpty() || entries.size() > PassiveComponents.MAX_ENTRIES) {
+            throw new IllegalArgumentException("components must contain 1.." + PassiveComponents.MAX_ENTRIES + " entries");
+        }
+        Set<String> result = new java.util.TreeSet<>();
+        for (JsonElement element : entries) {
+            if (!element.isJsonPrimitive() || !element.getAsJsonPrimitive().isString()) {
+                throw new IllegalArgumentException("Expected string in components");
+            }
+            String id = PassiveComponents.validateAllowlistId(element.getAsString());
+            if (!result.add(id)) {
+                throw new IllegalArgumentException("Duplicate passive component in document: " + id);
+            }
+        }
+        return java.util.Collections.unmodifiableSet(result);
+    }
+
     public static SynthesisCategory synthesisCategory(JsonObject json) {
         return enumValue(SynthesisCategory.class, string(json, "category"));
     }

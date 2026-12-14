@@ -7,14 +7,6 @@
         "items": [
           {
             "items": [
-              "rematter:cell_housing"
-            ],
-            "count": {
-              "min": 1
-            }
-          },
-          {
-            "items": [
               "rematter:ender_conductor"
             ],
             "count": {
@@ -24,6 +16,14 @@
           {
             "items": [
               "rematter:optical_circuit"
+            ],
+            "count": {
+              "min": 1
+            }
+          },
+          {
+            "items": [
+              "rematter:primal_cell_16k"
             ],
             "count": {
               "min": 1

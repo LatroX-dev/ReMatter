@@ -1,0 +1,19 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "rematter:block/charging_pad"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "rematter:block/charging_pad_active_parts"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "rematter:block/port_plain_bottom_automatic"
+      }
+    ]
+  }
+}

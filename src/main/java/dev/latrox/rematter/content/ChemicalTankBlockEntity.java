@@ -159,6 +159,8 @@ public class ChemicalTankBlockEntity extends BlockEntity implements MenuProvider
     private @Nullable FluidResource cachedDisplaySource;
     private HolderLookup.@Nullable Provider cachedDisplayRegistries;
     private FluidResource cachedDisplayResult = FluidResource.EMPTY;
+    private int lastComparatorSignal = -1;
+    private boolean comparatorDirty;
 
     private final SnapshotJournal<TankSnapshot> journal = new SnapshotJournal<>() {
         @Override protected TankSnapshot createSnapshot() {
@@ -563,6 +565,9 @@ public class ChemicalTankBlockEntity extends BlockEntity implements MenuProvider
         level.invalidateCapabilities(worldPosition);
         lastSyncedAmount = -1L;
         syncVisuals();
+        if (level instanceof ServerLevel server) {
+            MatterMonitorBlockEntity.refreshAdjacentLoadedMonitors(server, worldPosition);
+        }
         return true;
     }
 
@@ -979,6 +984,7 @@ public class ChemicalTankBlockEntity extends BlockEntity implements MenuProvider
         if (ticking || !networkLive() || Transaction.getCurrentOpenedTransaction() != null) return;
         ticking = true;
         try {
+            if (comparatorDirty) updateComparator();
             var net = matterNetwork(transferMode != TransferMode.BUFFER);
             var inv = net.telemetryInventory(securityMode);
             networkReady = inv != null;
@@ -1221,8 +1227,44 @@ public class ChemicalTankBlockEntity extends BlockEntity implements MenuProvider
         return ModelData.of(PortSides.PLATES, packedPortAppearances());
     }
 
+    @Override public void setChanged() {
+        if (level instanceof ServerLevel) {
+            markChunkDirtyOnly();
+            updateComparator();
+        } else if (level != null) {
+            super.setChanged();
+        }
+    }
+
+    private void markChunkDirtyOnly() {
+        if (level instanceof ServerLevel server) {
+            var chunk = server.getChunkSource().getChunkNow(worldPosition.getX() >> 4, worldPosition.getZ() >> 4);
+            if (chunk != null) chunk.markUnsaved();
+        } else if (level != null) {
+            super.setChanged();
+        }
+    }
+
+    public int comparatorSignal() {
+        return !locked() && securityMode == SecurityMode.PUBLIC
+                ? MachineComparators.scale(storedAmount, capacity()) : 0;
+    }
+
+    private void updateComparator() {
+        if (!(level instanceof ServerLevel server) || isRemoved()) return;
+        int signal = comparatorSignal();
+        if (signal == lastComparatorSignal && !comparatorDirty) return;
+        if (!FluidPumpBlockEntity.isUpdateRegionLoaded(server, worldPosition)) {
+            comparatorDirty = true;
+            return;
+        }
+        comparatorDirty = false;
+        lastComparatorSignal = signal;
+        server.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
+    }
+
     private void syncVisuals() {
-        if (!(level instanceof ServerLevel server)) return;
+        if (!(level instanceof ServerLevel server) || isRemoved()) return;
         long visibleAmount = securityMode == SecurityMode.PUBLIC && !locked() ? storedAmount : 0L;
         SubstanceKey visibleKey = visibleAmount > 0L ? storedSubstance : null;
         FluidResource visibleFluid = visibleAmount > 0L ? storedFluid : FluidResource.EMPTY;
@@ -1230,7 +1272,8 @@ public class ChemicalTankBlockEntity extends BlockEntity implements MenuProvider
         int curPorts = packedPortAppearances();
         boolean active = visibleAmount > 0L;
         BlockState state = getBlockState();
-        if (state.getValue(ChemicalTankBlock.ACTIVE) != active) {
+        if (state.getValue(ChemicalTankBlock.ACTIVE) != active
+                && FluidPumpBlockEntity.isUpdateRegionLoaded(server, worldPosition)) {
             server.setBlock(worldPosition, state.setValue(ChemicalTankBlock.ACTIVE, active), Block.UPDATE_ALL);
         }
         if (visibleAmount != lastSyncedAmount || !Objects.equals(visibleKey, lastSyncedSubstance)
@@ -1243,7 +1286,7 @@ public class ChemicalTankBlockEntity extends BlockEntity implements MenuProvider
             lastSyncedExternalChemical = visibleExtChem;
             lastSyncedPorts = curPorts;
             server.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
-            server.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
+            updateComparator();
         }
     }
 
@@ -1879,10 +1922,9 @@ public class ChemicalTankBlockEntity extends BlockEntity implements MenuProvider
     }
 
     @Override public void preRemoveSideEffects(BlockPos pos, BlockState state) {
-        if (!locked() && level != null && !isEmpty()) {
-            net.minecraft.world.Containers.dropContents(level, pos, this);
+        if (!locked()) {
+            super.preRemoveSideEffects(pos, state);
         }
-        super.preRemoveSideEffects(pos, state);
     }
 
     @Override public int getContainerSize() { return SLOT_COUNT; }

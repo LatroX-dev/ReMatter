@@ -245,6 +245,26 @@ public final class ReMatterEmiPlugin implements EmiPlugin {
             for (var area : screen.viewerExclusionAreas())
                 consumer.accept(new Bounds(area.getX(), area.getY(), area.getWidth(), area.getHeight()));
         });
+        registry.addExclusionArea(dev.latrox.rematter.client.StorageBinScreen.class, (screen, consumer) -> {
+            for (var area : screen.viewerExclusionAreas())
+                consumer.accept(new Bounds(area.getX(), area.getY(), area.getWidth(), area.getHeight()));
+        });
+        registry.addExclusionArea(dev.latrox.rematter.client.FluidPumpScreen.class, (screen, consumer) -> {
+            for (var area : screen.viewerExclusionAreas())
+                consumer.accept(new Bounds(area.getX(), area.getY(), area.getWidth(), area.getHeight()));
+        });
+        registry.addExclusionArea(dev.latrox.rematter.client.ChargingPadScreen.class, (screen, consumer) -> {
+            for (var area : screen.viewerExclusionAreas())
+                consumer.accept(new Bounds(area.getX(), area.getY(), area.getWidth(), area.getHeight()));
+        });
+        registry.addExclusionArea(dev.latrox.rematter.client.MatterVoidScreen.class, (screen, consumer) -> {
+            for (var area : screen.viewerExclusionAreas())
+                consumer.accept(new Bounds(area.getX(), area.getY(), area.getWidth(), area.getHeight()));
+        });
+        registry.addExclusionArea(dev.latrox.rematter.client.PipeConnectorScreen.class, (screen, consumer) -> {
+            for (var area : screen.viewerExclusionAreas())
+                consumer.accept(new Bounds(area.getX(), area.getY(), area.getWidth(), area.getHeight()));
+        });
         ChemistryRegistry catalogue = ClientChemistry.current();
         displayed = catalogue;
         displayedPreparation = PreparationRecipes.clientRecipes();
@@ -260,6 +280,8 @@ public final class ReMatterEmiPlugin implements EmiPlugin {
             registry.addCategory(preparation);
             registry.addWorkstation(preparation, (EmiStack) preparation.icon);
         }
+        registry.addWorkstation(dev.emi.emi.api.recipe.VanillaEmiRecipeCategories.SMELTING,
+                EmiStack.of(ModContent.MACHINES.get(MachineKind.SINTER_FURNACE).get()));
         for (var recipe : PreparationDisplay.from(displayedPreparation))
             registry.addRecipe(new PreparationEmiRecipe(preparationCategories.get(recipe.machine()), recipe));
         var crystalFuelCategories = new EnumMap<MachineKind, EmiRecipeCategory>(MachineKind.class);

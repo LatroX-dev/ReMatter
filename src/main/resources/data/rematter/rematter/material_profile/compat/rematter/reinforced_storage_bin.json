@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "item": "rematter:reinforced_storage_bin",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 2124
+    },
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 1888
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 3250
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 1250
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 1250
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 7750
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 5634
+    }
+  ],
+  "decomposition_energy": 48000,
+  "synthesis_energy": 96000,
+  "ticks": 120
+}

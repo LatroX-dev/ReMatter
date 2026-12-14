@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "PEP",
+    "PPP"
+  ],
+  "key": {
+    "P": "rematter:reinforced_item_pipe",
+    "E": "rematter:ender_conductor"
+  },
+  "result": {
+    "id": "rematter:resonant_item_pipe",
+    "count": 8
+  }
+}

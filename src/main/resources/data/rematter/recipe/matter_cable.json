@@ -3,16 +3,16 @@
   "category": "misc",
   "pattern": [
     "BBB",
-    "CSC",
+    "CKC",
     "BBB"
   ],
   "key": {
     "B": "rematter:structural_bars",
     "C": "minecraft:copper_ingot",
-    "S": "rematter:silith"
+    "K": "rematter:control_circuit"
   },
   "result": {
     "id": "rematter:matter_cable",
-    "count": 12
+    "count": 8
   }
 }

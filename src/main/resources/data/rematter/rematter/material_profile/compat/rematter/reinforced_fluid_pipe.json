@@ -3,24 +3,14 @@
   "item": "rematter:reinforced_fluid_pipe",
   "matter": [
     {
-      "substance": "rematter:arcanium",
-      "phase": "solid",
-      "amount": 41
-    },
-    {
       "substance": "rematter:clay",
       "phase": "solid",
-      "amount": 83
+      "amount": 187
     },
     {
       "substance": "rematter:copper",
       "phase": "solid",
-      "amount": 208
-    },
-    {
-      "substance": "rematter:crystalline_silica",
-      "phase": "solid",
-      "amount": 20
+      "amount": 250
     },
     {
       "substance": "rematter:diamond",
@@ -35,12 +25,12 @@
     {
       "substance": "rematter:iron",
       "phase": "solid",
-      "amount": 145
+      "amount": 125
     },
     {
       "substance": "rematter:silica",
       "phase": "solid",
-      "amount": 631
+      "amount": 603
     }
   ],
   "decomposition_energy": 6000,

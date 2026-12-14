@@ -15,7 +15,7 @@
     {
       "substance": "rematter:clay",
       "phase": "solid",
-      "amount": 249
+      "amount": 250
     },
     {
       "substance": "rematter:copper",
@@ -45,7 +45,7 @@
     {
       "substance": "rematter:silica",
       "phase": "solid",
-      "amount": 2165
+      "amount": 2166
     }
   ],
   "decomposition_energy": 11000,

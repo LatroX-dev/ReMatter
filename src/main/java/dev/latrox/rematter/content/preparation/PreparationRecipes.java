@@ -37,9 +37,15 @@ public final class PreparationRecipes {
             var entries=new ArrayList<Entry>();
             for(var holder:manager.getRecipes())if(holder.value() instanceof PreparationRecipe recipe)entries.add(new Entry(holder.id().identifier(),recipe));
             entries.sort(Comparator.comparing(e->e.id().toString()));
-            if(PreparationWork.validCatalogue(entries.stream().map(Entry::id).toList()))return new Catalogue(List.copyOf(entries),true);
-            ReMatter.LOGGER.error("Rejected {} preparation recipes: at most {} recipes with unique identifiers are supported",entries.size(),PreparationWork.MAX_RECIPES);
-            return Catalogue.INVALID;
+            if(!PreparationWork.validCatalogue(entries.stream().map(Entry::id).toList())){
+                ReMatter.LOGGER.error("Rejected {} preparation recipes: at most {} recipes with unique identifiers are supported",entries.size(),PreparationWork.MAX_RECIPES);
+                return Catalogue.INVALID;
+            }
+            if(!PreparationCatalog.fitsSyncBudget(entries,level.registryAccess())){
+                ReMatter.LOGGER.error("Rejected {} preparation recipes: serialized catalogue exceeds {} bytes",entries.size(),PreparationCatalog.MAX_BYTES);
+                return Catalogue.INVALID;
+            }
+            return new Catalogue(List.copyOf(entries),true);
         });}
     }
     /** Strict access for exports that report an invalid catalogue themselves. */

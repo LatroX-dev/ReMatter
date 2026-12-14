@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "rematter:item_pipe",
+    "rematter:reinforced_item_pipe",
+    "rematter:resonant_item_pipe",
+    "rematter:primal_item_pipe",
+    "rematter:pipe_valve",
+    "rematter:storage_bin",
+    "rematter:reinforced_storage_bin",
+    "rematter:resonant_storage_bin",
+    "rematter:primal_storage_bin",
+    "rematter:matter_void"
+  ]
+}

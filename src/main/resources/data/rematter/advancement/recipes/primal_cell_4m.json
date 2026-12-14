@@ -18,7 +18,7 @@
               "rematter:netherite_sheath"
             ],
             "count": {
-              "min": 3
+              "min": 4
             }
           },
           {
@@ -34,7 +34,7 @@
               "rematter:primal_crystal"
             ],
             "count": {
-              "min": 2
+              "min": 1
             }
           },
           {

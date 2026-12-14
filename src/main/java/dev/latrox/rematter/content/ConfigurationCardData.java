@@ -33,8 +33,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Portable setup stored on a Configuration Card: Entangled Link pairing, Machine setup,
- * Energy Cube sides, Level Emitter, Pressurized Tank, Pipe Valve, Matter Monitor, or Cell Filter.
+ * Portable setup stored on a Configuration Card for copy/paste across compatible ReMatter devices,
+ * pipe connectors, cell filters, monitor targets, and Entangled Link pairing.
  * Includes a 6-bit {@code apply_mask} controlling which sections are stamped on paste.
  */
 public final class ConfigurationCardData {
@@ -131,6 +131,83 @@ public final class ConfigurationCardData {
     public record EnergyCubeSetup(EnergyCubeTier sourceTier, int packedSideModes, @Nullable SecurityMode securityMode) {
         public EnergyCubeSetup(EnergyCubeTier sourceTier, int packedSideModes) { this(sourceTier, packedSideModes, null); }
         public EnergyCubeSetup { Objects.requireNonNull(sourceTier); }
+    }
+
+    public record StorageBinSetup(StorageBinTier sourceTier, boolean voidOverflow, int packedSideModes,
+                                  RedstoneMode redstoneMode, boolean automation, @Nullable SecurityMode securityMode) {
+        public StorageBinSetup { Objects.requireNonNull(sourceTier); Objects.requireNonNull(redstoneMode); }
+    }
+
+    public record FluidPumpSetup(int packedPortModes, RedstoneMode redstoneMode, boolean automation,
+                                 boolean replaceDrainedWithCobble, boolean paused, @Nullable SecurityMode securityMode) {
+        public FluidPumpSetup { Objects.requireNonNull(redstoneMode); }
+        public FluidPumpSetup(int packedPortModes, RedstoneMode redstoneMode, boolean automation,
+                              boolean replaceDrainedWithCobble, @Nullable SecurityMode securityMode) {
+            this(packedPortModes, redstoneMode, automation, replaceDrainedWithCobble, false, securityMode);
+        }
+    }
+
+    public record ChargingPadSetup(int packedPortModes, RedstoneMode redstoneMode, boolean automation,
+                                   @Nullable SecurityMode securityMode) {
+        public ChargingPadSetup { Objects.requireNonNull(redstoneMode); }
+    }
+
+    public record MatterVoidSetup(boolean filterWhitelist, List<Identifier> filterIds, int packedPortModes,
+                                  RedstoneMode redstoneMode, boolean automation, boolean paused,
+                                  @Nullable SecurityMode securityMode) {
+        public MatterVoidSetup(boolean filterWhitelist, List<Identifier> filterIds, int packedPortModes,
+                               RedstoneMode redstoneMode, boolean automation, @Nullable SecurityMode securityMode) {
+            this(filterWhitelist, filterIds, packedPortModes, redstoneMode, automation, true, securityMode);
+        }
+
+        public MatterVoidSetup {
+            Objects.requireNonNull(redstoneMode);
+            if (filterIds == null || filterIds.isEmpty()) {
+                filterIds = List.of();
+            } else {
+                if (filterIds.size() > MatterVoidBlockEntity.MAX_FILTER_ENTRIES) {
+                    throw new IllegalArgumentException("Too many Matter Void filter entries: " + filterIds.size());
+                }
+                var clean = new LinkedHashSet<Identifier>(filterIds.size());
+                for (var id : filterIds) {
+                    if (id == null || id.getPath().isEmpty()
+                            || id.toString().length() > CellPartitionData.MAX_ID_LENGTH
+                            || !clean.add(id)) {
+                        throw new IllegalArgumentException("Invalid or duplicate Matter Void filter ID: " + id);
+                    }
+                }
+                filterIds = List.copyOf(clean);
+            }
+        }
+    }
+
+    public record PipeConnectorSetup(PipeMedium medium,
+                                     PipeSideOverride sideOverride,
+                                     PipeDistributionMode distribution,
+                                     int priority,
+                                     RedstoneMode redstoneMode,
+                                     boolean filterWhitelist,
+                                     List<Identifier> filterIds,
+                                     @Nullable SecurityMode securityMode) {
+        public PipeConnectorSetup {
+            medium = medium == null ? PipeMedium.ITEM : medium;
+            sideOverride = sideOverride == null ? PipeSideOverride.AUTO : sideOverride;
+            distribution = distribution == null ? PipeDistributionMode.ROUND_ROBIN : distribution;
+            priority = Math.clamp(priority, PipeConnectorConfig.MIN_PRIORITY, PipeConnectorConfig.MAX_PRIORITY);
+            redstoneMode = (redstoneMode == null || redstoneMode == RedstoneMode.PULSE)
+                    ? RedstoneMode.IGNORED : redstoneMode;
+            if (filterIds == null || filterIds.isEmpty()) {
+                filterIds = List.of();
+            } else {
+                var clean = new LinkedHashSet<Identifier>();
+                for (var id : filterIds) {
+                    if (id == null || id.getPath().isEmpty() || id.toString().length() > CellPartitionData.MAX_ID_LENGTH) continue;
+                    clean.add(id);
+                    if (clean.size() >= PipeConnectorConfig.MAX_FILTER_ENTRIES) break;
+                }
+                filterIds = List.copyOf(clean);
+            }
+        }
     }
 
     public record EmitterSetup(MatterLevelEmitterBlockEntity.SensorMode sensorMode,
@@ -337,6 +414,11 @@ public final class ConfigurationCardData {
             case "level_emitter" -> levelEmitterSetup().map(s -> fromLevelEmitter(s, mask)).orElse(null);
             case "pressurized_tank" -> pressurizedTankSetup().map(s -> fromPressurizedTank(s, mask)).orElse(null);
             case "pipe_valve" -> pipeValveSetup().map(s -> fromPipeValve(s, mask)).orElse(null);
+            case "pipe_connector" -> pipeConnectorSetup().map(s -> fromPipeConnector(s, mask)).orElse(null);
+            case "storage_bin" -> storageBinSetup().map(s -> fromStorageBin(s, mask)).orElse(null);
+            case "fluid_pump" -> fluidPumpSetup().map(s -> fromFluidPump(s, mask)).orElse(null);
+            case "charging_pad" -> chargingPadSetup().map(s -> fromChargingPad(s, mask)).orElse(null);
+            case "matter_void" -> matterVoidSetup().map(s -> fromMatterVoid(s, mask)).orElse(null);
             case "matter_monitor" -> matterMonitorSetup().map(s -> fromMatterMonitor(s, mask)).orElse(null);
             case "monitor_target" -> monitorTarget().map(t -> fromMonitorTarget(t.dimension(), t.pos(), t.face(), t.label())).orElse(null);
             case "cell_filter" -> cellFilterSetup().map(s -> fromCellFilter(s.spec()).withApplyMask(mask)).orElse(null);
@@ -353,6 +435,11 @@ public final class ConfigurationCardData {
             case "level_emitter" -> MASK_MODE | MASK_FILTER | MASK_REDSTONE | MASK_THRESHOLDS | MASK_SECURITY;
             case "pressurized_tank" -> MASK_SIDES | MASK_MODE | MASK_FILTER | MASK_THRESHOLDS | MASK_SECURITY;
             case "pipe_valve" -> MASK_MODE | MASK_FILTER | MASK_REDSTONE | MASK_THRESHOLDS | MASK_SECURITY;
+            case "pipe_connector" -> MASK_MODE | MASK_FILTER | MASK_REDSTONE | MASK_THRESHOLDS | MASK_SECURITY;
+            case "storage_bin" -> MASK_SIDES | MASK_MODE | MASK_REDSTONE | MASK_SECURITY;
+            case "fluid_pump" -> MASK_SIDES | MASK_MODE | MASK_REDSTONE | MASK_SECURITY;
+            case "charging_pad" -> MASK_SIDES | MASK_MODE | MASK_REDSTONE | MASK_SECURITY;
+            case "matter_void" -> MASK_SIDES | MASK_MODE | MASK_FILTER | MASK_REDSTONE | MASK_SECURITY;
             case "matter_monitor" -> MASK_MODE | MASK_FILTER | MASK_REDSTONE | MASK_THRESHOLDS | MASK_SECURITY;
             case "cell_filter" -> MASK_FILTER;
             default -> 0;
@@ -1012,6 +1099,248 @@ public final class ConfigurationCardData {
             return Optional.of(new SubstanceKey(parsedId, parsedPhase));
         } catch (IllegalArgumentException invalid) {
             return null;
+        }
+    }
+
+    public static ConfigurationCardData fromStorageBin(StorageBinSetup setup) { return fromStorageBin(setup, MASK_ALL); }
+
+    public static ConfigurationCardData fromStorageBin(StorageBinSetup setup, int applyMask) {
+        var tag = new CompoundTag();
+        tag.putInt("schema", SCHEMA);
+        tag.putString("kind", "storage_bin");
+        tag.putString("source", setup.sourceTier().id());
+        tag.putBoolean("void_overflow", setup.voidOverflow());
+        tag.putInt("side_modes", setup.packedSideModes());
+        tag.putString("redstone_mode", setup.redstoneMode().getSerializedName());
+        tag.putBoolean("automation", setup.automation());
+        if (setup.securityMode() != null) tag.putString("security", setup.securityMode().getSerializedName());
+        if ((applyMask & MASK_ALL) != MASK_ALL) tag.putInt("apply_mask", applyMask & MASK_ALL);
+        return new ConfigurationCardData(tag);
+    }
+
+    public static ConfigurationCardData fromFluidPump(FluidPumpSetup setup) { return fromFluidPump(setup, MASK_ALL); }
+
+    public static ConfigurationCardData fromFluidPump(FluidPumpSetup setup, int applyMask) {
+        var tag = new CompoundTag();
+        tag.putInt("schema", SCHEMA);
+        tag.putString("kind", "fluid_pump");
+        tag.putInt("ports", setup.packedPortModes());
+        tag.putString("redstone_mode", setup.redstoneMode().getSerializedName());
+        tag.putBoolean("automation", setup.automation());
+        tag.putBoolean("replace_drained", setup.replaceDrainedWithCobble());
+        if (setup.paused()) tag.putBoolean("paused", true);
+        if (setup.securityMode() != null) tag.putString("security", setup.securityMode().getSerializedName());
+        if ((applyMask & MASK_ALL) != MASK_ALL) tag.putInt("apply_mask", applyMask & MASK_ALL);
+        return new ConfigurationCardData(tag);
+    }
+
+    public static ConfigurationCardData fromChargingPad(ChargingPadSetup setup) { return fromChargingPad(setup, MASK_ALL); }
+
+    public static ConfigurationCardData fromChargingPad(ChargingPadSetup setup, int applyMask) {
+        var tag = new CompoundTag();
+        tag.putInt("schema", SCHEMA);
+        tag.putString("kind", "charging_pad");
+        tag.putInt("ports", setup.packedPortModes());
+        tag.putString("redstone_mode", setup.redstoneMode().getSerializedName());
+        tag.putBoolean("automation", setup.automation());
+        if (setup.securityMode() != null) tag.putString("security", setup.securityMode().getSerializedName());
+        if ((applyMask & MASK_ALL) != MASK_ALL) tag.putInt("apply_mask", applyMask & MASK_ALL);
+        return new ConfigurationCardData(tag);
+    }
+
+    public static ConfigurationCardData fromMatterVoid(MatterVoidSetup setup) { return fromMatterVoid(setup, MASK_ALL); }
+
+    public static ConfigurationCardData fromMatterVoid(MatterVoidSetup setup, int applyMask) {
+        var tag = new CompoundTag();
+        tag.putInt("schema", SCHEMA);
+        tag.putString("kind", "matter_void");
+        tag.putBoolean("filter_whitelist", setup.filterWhitelist());
+        var list = new ListTag();
+        for (var id : setup.filterIds()) list.add(StringTag.valueOf(id.toString()));
+        if (!list.isEmpty()) tag.put("filters", list);
+        tag.putInt("ports", setup.packedPortModes());
+        tag.putString("redstone_mode", setup.redstoneMode().getSerializedName());
+        tag.putBoolean("automation", setup.automation());
+        tag.putBoolean("paused", setup.paused());
+        if (setup.securityMode() != null) tag.putString("security", setup.securityMode().getSerializedName());
+        if ((applyMask & MASK_ALL) != MASK_ALL) tag.putInt("apply_mask", applyMask & MASK_ALL);
+        return new ConfigurationCardData(tag);
+    }
+
+    public static ConfigurationCardData fromPipeConnector(PipeConnectorSetup setup) {
+        return fromPipeConnector(setup, MASK_ALL);
+    }
+
+    public static ConfigurationCardData fromPipeConnector(PipeConnectorSetup setup, int applyMask) {
+        var tag = new CompoundTag();
+        tag.putInt("schema", SCHEMA);
+        tag.putString("kind", "pipe_connector");
+        tag.putString("medium", setup.medium().id());
+        tag.putString("side_override", setup.sideOverride().id());
+        tag.putString("distribution", setup.distribution().getSerializedName());
+        if (setup.priority() != 0) tag.putInt("priority", setup.priority());
+        tag.putString("redstone_mode", setup.redstoneMode().getSerializedName());
+        if (setup.filterWhitelist()) tag.putBoolean("filter_whitelist", true);
+        if (!setup.filterIds().isEmpty()) {
+            var list = new ListTag();
+            for (var id : setup.filterIds()) list.add(StringTag.valueOf(id.toString()));
+            tag.put("filters", list);
+        }
+        if (setup.securityMode() != null) tag.putString("security", setup.securityMode().getSerializedName());
+        writeMask(tag, applyMask);
+        return new ConfigurationCardData(tag);
+    }
+
+    private static @Nullable RedstoneMode readSimpleRedstoneStrict(CompoundTag raw) {
+        String rsRaw = readOptionalStringStrict(raw, "redstone_mode", "ignored", 32);
+        if (rsRaw == null) return null;
+        for (var rm : RedstoneMode.values()) {
+            if (rm.getSerializedName().equals(rsRaw) && rm != RedstoneMode.PULSE) return rm;
+        }
+        return null;
+    }
+
+    public Optional<StorageBinSetup> storageBinSetup() {
+        if (!kind().equals("storage_bin")) return Optional.empty();
+        try {
+            if (!(raw.get("source") instanceof StringTag srcTag)) return Optional.empty();
+            StorageBinTier tier = null;
+            for (var t : StorageBinTier.values()) if (t.id().equals(srcTag.value())) { tier = t; break; }
+            if (tier == null) return Optional.empty();
+            Boolean voidOv = readOptionalBooleanStrict(raw, "void_overflow", false);
+            Boolean auto = readOptionalBooleanStrict(raw, "automation", true);
+            RedstoneMode rs = readSimpleRedstoneStrict(raw);
+            if (voidOv == null || auto == null || rs == null) return Optional.empty();
+            int sides = StorageBinSideMode.defaultPacked();
+            if (raw.contains("side_modes")) {
+                if (!(raw.get("side_modes") instanceof IntTag t) || !StorageBinSideMode.validPacked(t.value())) return Optional.empty();
+                sides = t.value();
+            }
+            var sec = readOptionalSecurityStrict();
+            if (sec == null) return Optional.empty();
+            return Optional.of(new StorageBinSetup(tier, voidOv, sides, rs, auto, sec.orElse(null)));
+        } catch (RuntimeException invalid) {
+            return Optional.empty();
+        }
+    }
+
+    public Optional<FluidPumpSetup> fluidPumpSetup() {
+        if (!kind().equals("fluid_pump")) return Optional.empty();
+        try {
+            Boolean auto = readOptionalBooleanStrict(raw, "automation", true);
+            Boolean replaceDrained = readOptionalBooleanStrict(raw, "replace_drained", true);
+            Boolean paused = readOptionalBooleanStrict(raw, "paused", false);
+            RedstoneMode rs = readSimpleRedstoneStrict(raw);
+            if (auto == null || replaceDrained == null || paused == null || rs == null) return Optional.empty();
+            if (!(raw.get("ports") instanceof IntTag pt) || !PortSides.validPackedFluidPumpPorts(pt.value())) return Optional.empty();
+            int ports = pt.value();
+            var sec = readOptionalSecurityStrict();
+            if (sec == null) return Optional.empty();
+            return Optional.of(new FluidPumpSetup(ports, rs, auto, replaceDrained, paused, sec.orElse(null)));
+        } catch (RuntimeException invalid) {
+            return Optional.empty();
+        }
+    }
+
+    public Optional<ChargingPadSetup> chargingPadSetup() {
+        if (!kind().equals("charging_pad")) return Optional.empty();
+        try {
+            Boolean auto = readOptionalBooleanStrict(raw, "automation", true);
+            RedstoneMode rs = readSimpleRedstoneStrict(raw);
+            if (auto == null || rs == null) return Optional.empty();
+            if (!(raw.get("ports") instanceof IntTag pt) || !PortSides.validPackedChargingPadPorts(pt.value())) return Optional.empty();
+            int ports = pt.value();
+            var sec = readOptionalSecurityStrict();
+            if (sec == null) return Optional.empty();
+            return Optional.of(new ChargingPadSetup(ports, rs, auto, sec.orElse(null)));
+        } catch (RuntimeException invalid) {
+            return Optional.empty();
+        }
+    }
+
+    public Optional<MatterVoidSetup> matterVoidSetup() {
+        if (!kind().equals("matter_void")) return Optional.empty();
+        try {
+            Boolean wl = readOptionalBooleanStrict(raw, "filter_whitelist", false);
+            Boolean auto = readOptionalBooleanStrict(raw, "automation", true);
+            Boolean paused = readOptionalBooleanStrict(raw, "paused", true);
+            RedstoneMode rs = readSimpleRedstoneStrict(raw);
+            if (wl == null || auto == null || paused == null || rs == null) return Optional.empty();
+            if (!(raw.get("ports") instanceof IntTag pt) || !PortSides.validPackedMatterVoidPorts(pt.value())) return Optional.empty();
+            int ports = pt.value();
+            var ids = new LinkedHashSet<Identifier>();
+            if (raw.contains("filters")) {
+                if (!(raw.get("filters") instanceof ListTag listTag) || listTag.size() > MatterVoidBlockEntity.MAX_FILTER_ENTRIES) {
+                    return Optional.empty();
+                }
+                for (var entry : listTag) {
+                    if (!(entry instanceof StringTag s) || s.value().isEmpty() || s.value().length() > CellPartitionData.MAX_ID_LENGTH) {
+                        return Optional.empty();
+                    }
+                    Identifier parsed = Identifier.tryParse(s.value());
+                    if (parsed == null || parsed.getPath().isEmpty()
+                            || parsed.toString().length() > CellPartitionData.MAX_ID_LENGTH
+                            || !ids.add(parsed)) {
+                        return Optional.empty();
+                    }
+                }
+            }
+            var sec = readOptionalSecurityStrict();
+            if (sec == null) return Optional.empty();
+            return Optional.of(new MatterVoidSetup(wl, List.copyOf(ids), ports, rs, auto, paused, sec.orElse(null)));
+        } catch (RuntimeException invalid) {
+            return Optional.empty();
+        }
+    }
+
+    public Optional<PipeConnectorSetup> pipeConnectorSetup() {
+        if (!kind().equals("pipe_connector")) return Optional.empty();
+        try {
+            if (!(raw.get("medium") instanceof StringTag medTag)) return Optional.empty();
+            PipeMedium medium = null;
+            for (var m : PipeMedium.values()) if (m.id().equals(medTag.value())) { medium = m; break; }
+            if (medium == null) return Optional.empty();
+
+            String overrideRaw = readOptionalStringStrict(raw, "side_override", "auto", 32);
+            if (overrideRaw == null) return Optional.empty();
+            PipeSideOverride sideOverride = null;
+            for (var o : PipeSideOverride.values()) if (o.id().equals(overrideRaw)) { sideOverride = o; break; }
+            if (sideOverride == null) return Optional.empty();
+
+            String distRaw = readOptionalStringStrict(raw, "distribution", "round_robin", 32);
+            if (distRaw == null || !PipeDistributionMode.validName(distRaw)) return Optional.empty();
+            PipeDistributionMode dist = PipeDistributionMode.load(distRaw);
+
+            Integer priority = readOptionalIntStrict(raw, "priority", 0,
+                    PipeConnectorConfig.MIN_PRIORITY, PipeConnectorConfig.MAX_PRIORITY);
+            RedstoneMode rs = readSimpleRedstoneStrict(raw);
+            Boolean wl = readOptionalBooleanStrict(raw, "filter_whitelist", false);
+            if (priority == null || rs == null || wl == null) return Optional.empty();
+
+            var ids = new LinkedHashSet<Identifier>();
+            if (raw.contains("filters")) {
+                if (!(raw.get("filters") instanceof ListTag listTag)
+                        || listTag.size() > PipeConnectorConfig.MAX_FILTER_ENTRIES) {
+                    return Optional.empty();
+                }
+                for (var entry : listTag) {
+                    if (!(entry instanceof StringTag s) || s.value().isEmpty() || s.value().length() > CellPartitionData.MAX_ID_LENGTH) {
+                        return Optional.empty();
+                    }
+                    Identifier parsed = Identifier.tryParse(s.value());
+                    if (parsed == null || parsed.getPath().isEmpty()
+                            || parsed.toString().length() > CellPartitionData.MAX_ID_LENGTH
+                            || !ids.add(parsed)) {
+                        return Optional.empty();
+                    }
+                }
+            }
+            var sec = readOptionalSecurityStrict();
+            if (sec == null) return Optional.empty();
+            return Optional.of(new PipeConnectorSetup(medium, sideOverride, dist, priority, rs, wl,
+                    List.copyOf(ids), sec.orElse(null)));
+        } catch (RuntimeException invalid) {
+            return Optional.empty();
         }
     }
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Generate textures, 6-way modular block models, item models, blockstates, loot tables and recipes
-for ReMatter's Fluid Pipes (3 tiers), Gas Pipes (3 tiers), and inline Pipe Valve."""
+for ReMatter's Fluid Pipes (4 tiers), Gas Pipes (4 tiers), Item Pipes (4 tiers), and inline Pipe Valve."""
 from pathlib import Path
 import argparse
 
@@ -236,6 +236,143 @@ def _gas_pipe_sprites(stem, cable_key, tier_num):
     }
 
 
+def _item_pipe_sprites(stem, cable_key, tier_num):
+    """Transparent pneumatic 4x4 item-conveyor tube: clear borosilicate viewing bays between machined steel guide ribs,
+    segmented dark-graphite/tier outer rails, and riveted steel corner hubs — clearly distinct from smooth glass Fluid Pipes."""
+    is_primal = tier_num == 4
+    tier_rgb = CABLE_TIERS[cable_key]["stripe"]
+    tier_hi = lighten(tier_rgb, 0.28)
+    tier_lo = scale(tier_rgb, 0.62)
+    glass_tint = (*STEEL, 34)
+    glass_glint = (*TRIM, 96)
+    ribs = (3, 11, 19, 27)
+
+    def make_body(frame=0):
+        body = Sprite(fill=CLEAR)
+        # Clear viewing glass center between machined steel cross-ribs
+        body.rect(0, 13, 29, 19, glass_tint)
+        for bx in (5, 13, 21):
+            body.px(bx, 14, glass_glint)
+            body.px(bx + 1, 14, glass_glint)
+            body.px(bx + 1, 15, glass_glint)
+            body.px(bx + 2, 15, glass_glint)
+        # Periodic opaque steel guide-ring ribs framing each pneumatic bay (distinct silhouette vs smooth Fluid Pipe)
+        for rx in ribs:
+            body.col(rx, 13, 19, STEEL_SHADE)
+            body.px(rx, 14, TRIM)
+            body.px(rx, 15, STEEL)
+            body.px(rx, 18, STEEL_DEEP)
+        # Segmented mechanical outer rails: dark gunmetal clamp collars at ribs + tier-colored guide segments between
+        for x in range(29):
+            if x in ribs or (x - 1) in ribs:
+                body.px(x, 12, STEEL if x in ribs else PORT_METAL)
+                body.px(x, 19, STEEL_DEEP if x in ribs else PORT_DARK)
+            elif is_primal:
+                body.px(x, 12, _primal_rail_color(x, frame, 16))
+                body.px(x, 19, _primal_rail_color(x + 8, frame, 16))
+            else:
+                body.px(x, 12, tier_hi)
+                body.px(x, 19, tier_rgb)
+        # Compact steel+graphite device flange at u=29..32
+        body.rect(29, 10, 32, 22, BASE)
+        body.ring(29, 10, 32, 22, SEAM)
+        if is_primal:
+            for y in range(11, 21):
+                c = _primal_rail_color(y, frame, 10)
+                body.px(29, y, STEEL if y in (11, 15, 16, 20) else c)
+                body.px(30, y, c)
+        else:
+            body.col(29, 11, 21, STEEL)
+            body.col(30, 11, 21, tier_rgb)
+            body.px(30, 11, tier_hi)
+            body.px(30, 20, tier_lo)
+        body.col(31, 11, 21, SHADE)
+        return body
+
+    def make_hub(frame=0):
+        hub = Sprite(fill=CLEAR)
+        # Clear center inspection window inside riveted mechanical hub frame
+        hub.rect(12, 12, 20, 20, glass_tint)
+        hub.px(13, 13, glass_glint)
+        hub.px(14, 13, glass_glint)
+        hub.px(13, 14, glass_glint)
+        # Inner tier-colored collar ring
+        if is_primal:
+            for x in range(11, 21):
+                hub.px(x, 11, _primal_rail_color(x, frame, 10))
+                hub.px(x, 20, _primal_rail_color(x + 5, frame, 10))
+            for y in range(12, 20):
+                hub.px(11, y, _primal_rail_color(y, frame, 10))
+                hub.px(20, y, _primal_rail_color(y + 5, frame, 10))
+        else:
+            hub.ring(11, 11, 21, 21, tier_rgb)
+            hub.row(11, 12, 20, tier_hi)
+            hub.col(11, 12, 20, tier_hi)
+            hub.row(20, 12, 20, tier_lo)
+            hub.col(20, 12, 20, tier_lo)
+        # Heavy brushed-steel outer corner brackets (2x2 plates at each corner — unmistakable vs Fluid Pipe)
+        hub.ring(10, 10, 22, 22, SEAM)
+        for cx, cy in ((10, 10), (20, 10), (10, 20), (20, 20)):
+            hub.rect(cx, cy, cx + 2, cy + 2, STEEL_SHADE)
+            hub.px(cx, cy, TRIM if cx == 10 and cy == 10 else STEEL)
+            hub.px(cx + 1, cy + 1, STEEL_DEEP)
+        return hub
+
+    def make_mode_collar(col, frame=0):
+        c_hi = lighten(col, 0.30)
+        s = make_body(frame)
+        s.rect(29, 10, 32, 22, BASE)
+        s.ring(29, 10, 32, 22, SEAM)
+        s.col(29, 11, 21, col)
+        s.col(30, 11, 21, c_hi)
+        s.col(31, 11, 21, PRIMAL_BODY if is_primal else tier_rgb)
+        return s
+
+    if is_primal:
+        return {
+            stem: strip(make_body(f) for f in range(16)),
+            f"{stem}_hub": strip(make_hub(f) for f in range(16)),
+            f"{stem}_extract": strip(make_mode_collar(PORT_ENERGY_OUTPUT, f) for f in range(16)),
+            f"{stem}_insert": strip(make_mode_collar(PORT_ENERGY_INPUT, f) for f in range(16)),
+        }
+    return {
+        stem: make_body(0),
+        f"{stem}_hub": make_hub(0),
+        f"{stem}_extract": make_mode_collar(PORT_ENERGY_OUTPUT, 0),
+        f"{stem}_insert": make_mode_collar(PORT_ENERGY_INPUT, 0),
+    }
+
+
+def _pipe_adapter_plate_sprite(accent_col, accent_hi):
+    """Unmistakable 8x8 machined steel connector adapter flange (face u=8..24,v=8..24; rim u=0..3,v=8..24)."""
+    s = Sprite(fill=PORT_DARK)
+    # 8x8 front/back mounting plate (u=8..24, v=8..24)
+    s.rect(8, 8, 24, 24, BASE)
+    s.ring(8, 8, 24, 24, SEAM)
+    s.bevel(9, 9, 23, 23, HIGHLIGHT, SHADE)
+    # Corner mounting bolts
+    for cx, cy in ((9, 9), (21, 9), (9, 21), (21, 21)):
+        s.rect(cx, cy, cx + 2, cy + 2, STEEL_SHADE)
+        s.px(cx, cy, TRIM)
+        s.px(cx + 1, cy + 1, STEEL_DEEP)
+    # Crisp role-colored collar ring around pipe entry
+    s.rect(11, 11, 21, 21, WELL)
+    s.ring(11, 11, 21, 21, accent_col)
+    s.row(11, 12, 20, accent_hi)
+    s.col(11, 12, 20, accent_hi)
+    s.ring(12, 12, 20, 20, SEAM)
+    # 1.5 px armored outer rim (u=0..3, v=8..24) with bold glowing side status band
+    s.rect(0, 8, 3, 24, BASE)
+    s.col(0, 8, 24, SEAM)
+    s.col(1, 9, 23, accent_col)
+    s.col(2, 9, 23, accent_hi)
+    s.px(1, 8, STEEL)
+    s.px(2, 8, STEEL_DEEP)
+    s.px(1, 23, STEEL)
+    s.px(2, 23, STEEL_DEEP)
+    return s
+
+
 def _pipe_models(family, item_models, stem, medium_kind):
     """Build sleek 4x4 modular pipe models (seamless straight runs + compact 5x5 junctions + 6x6x1.5 flanges)."""
     hub_box = [Box("hub", (5.5, 5.5, 5.5), (10.5, 10.5, 10.5))]
@@ -256,17 +393,31 @@ def _pipe_models(family, item_models, stem, medium_kind):
     family.model(f"{stem}_arm_pipe", "network", {"pipe": stem}, pipe_arm,
                  lambda b, f: _pipe_uv_skin(b, f, "pipe"), context=pipe_arm + hub_box, particle=stem)
 
-    # Compact 6x6x1.5 device flange + 4x4 shaft (normal / extract / insert)
-    for mode, tex in (("normal", stem), ("extract", f"{stem}_extract"), ("insert", f"{stem}_insert")):
-        flange = Box("flange", (5, 5, 0), (11, 11, 1.5))
-        shaft = Box("shaft", (6, 6, 1.5), (10, 10, 5.5))
-        arm = [flange, shaft]
-        family.model(f"{stem}_arm_{mode}", "network", {"pipe": tex, "hub": f"{stem}_hub"}, arm,
-                     lambda b, f: _pipe_uv_skin(b, f, "hub" if b.name == "flange" and f in ("north", "south") else "pipe"),
-                     context=arm + hub_box, particle=stem)
+    # Compact 6x6x1.5 device flange for plain Auto connections; unmistakable stepped 8x8 Adapter Flange
+    # + 6x6 mode collar for Extract (Ember), Insert (Emerald), and Configured Auto (Steel/Copper/Ivory)!
+    normal_arm = [Box("flange", (5, 5, 0), (11, 11, 1.5)), Box("shaft", (6, 6, 1.5), (10, 10, 5.5))]
+    family.model(f"{stem}_arm_normal", "network", {"pipe": stem, "hub": f"{stem}_hub"}, normal_arm,
+                 lambda b, f: _pipe_uv_skin(b, f, "hub" if b.name == "flange" and f in ("north", "south") else "pipe"),
+                 context=normal_arm + hub_box, particle=stem)
+
+    for mode, pipe_tex, plate_tex in (
+        ("extract", f"{stem}_extract", "pipe_adapter_extract"),
+        ("insert", f"{stem}_insert", "pipe_adapter_insert"),
+        ("configured", stem, "pipe_adapter_configured"),
+    ):
+        adapter_plate = Box("adapter_plate", (4, 4, 0), (12, 12, 1.5))
+        collar = Box("flange_collar", (5, 5, 1.5), (11, 11, 2.5))
+        shaft = Box("shaft", (6, 6, 2.5), (10, 10, 5.5))
+        arm = [adapter_plate, collar, shaft]
+        family.model(
+            f"{stem}_arm_{mode}", "network",
+            {"pipe": pipe_tex, "plate": plate_tex},
+            arm,
+            lambda b, f: _pipe_uv_skin(b, f, "plate" if b.name == "adapter_plate" else "pipe"),
+            context=arm + hub_box, particle=stem,
+        )
 
     # Dynamic rematter:transport_pipe blockstate: derives straight-run vs junction + exact arm mode from ModelData
-    # (6 boolean blockstate arm flags = 64 states per pipe = 384 total instead of 375,000!).
     family.blockstates[stem] = {
         "multipart": [
             {
@@ -278,6 +429,7 @@ def _pipe_models(family, item_models, stem, medium_kind):
                     "arm_normal": {"model": f"rematter:block/{stem}_arm_normal"},
                     "arm_extract": {"model": f"rematter:block/{stem}_arm_extract"},
                     "arm_insert": {"model": f"rematter:block/{stem}_arm_insert"},
+                    "arm_configured": {"model": f"rematter:block/{stem}_arm_configured"},
                 }
             }
         ]
@@ -564,9 +716,20 @@ def generate(check=False):
                 mcmeta[k] = {"animation": {"frametime": 3, "interpolate": True}}
         _pipe_models(family, item_models, g_stem, "gas")
 
+        i_stem = f"{prefix}item_pipe"
+        i_sp = _item_pipe_sprites(i_stem, cable_key, tier_num)
+        sprites.update(i_sp)
+        if tier_num == 4:
+            for k in i_sp:
+                mcmeta[k] = {"animation": {"frametime": 3, "interpolate": True}}
+        _pipe_models(family, item_models, i_stem, "item")
+
     v_sprites, v_mcmeta = pipe_valve_models(family)
     sprites.update(v_sprites)
     mcmeta.update(v_mcmeta)
+    sprites["pipe_adapter_extract"] = _pipe_adapter_plate_sprite(PORT_ENERGY_OUTPUT, lighten(PORT_ENERGY_OUTPUT, 0.28))
+    sprites["pipe_adapter_insert"] = _pipe_adapter_plate_sprite(PORT_ENERGY_INPUT, lighten(PORT_ENERGY_INPUT, 0.28))
+    sprites["pipe_adapter_configured"] = _pipe_adapter_plate_sprite(COPPER, COPPER_LIGHT)
 
     out = GeneratedFiles(ROOT, check)
     for name, sprite in sprites.items():
@@ -578,28 +741,34 @@ def generate(check=False):
         for name, value in files.items():
             out.json(ASSETS / folder / f"{name}.json", value)
 
-    # Recipes & loot tables
+    # Recipes & loot tables (all Basic pipes craftable before Sinter Furnace, every tier yields 8, 8+1 ring upgrades)
     pipe_recipes = {
-        "fluid_pipe": (["GGG", "SCS", "GGG"], {
-            "G": "minecraft:glass", "S": "rematter:pressure_seal", "C": "minecraft:copper_ingot"}, 12),
+        "fluid_pipe": (["GBG", "CAC", "GBG"], {
+            "G": "minecraft:glass", "B": "rematter:structural_bars",
+            "C": "minecraft:copper_ingot", "A": "rematter:argil"}, 8),
         "reinforced_fluid_pipe": (["PPP", "PDP", "PPP"], {
             "P": "rematter:fluid_pipe", "D": "rematter:diamond_lattice"}, 8),
-        "resonant_fluid_pipe": (["PPP", "ENE", "PPP"], {
-            "P": "rematter:reinforced_fluid_pipe", "E": "rematter:ender_conductor",
-            "N": "rematter:netherite_sheath"}, 8),
-        "primal_fluid_pipe": (["PPP", "QCQ", "PPP"], {
-            "P": "rematter:resonant_fluid_pipe", "Q": "rematter:resonant_circuit",
-            "C": "rematter:primal_crystal"}, 8),
-        "gas_pipe": (["BBB", "SVS", "BBB"], {
-            "B": "rematter:structural_bars", "S": "rematter:pressure_seal", "V": "rematter:virelite_ceramic"}, 12),
+        "resonant_fluid_pipe": (["PPP", "PEP", "PPP"], {
+            "P": "rematter:reinforced_fluid_pipe", "E": "rematter:ender_conductor"}, 8),
+        "primal_fluid_pipe": (["PPP", "PCP", "PPP"], {
+            "P": "rematter:resonant_fluid_pipe", "C": "rematter:primal_crystal"}, 8),
+        "gas_pipe": (["BBB", "ACA", "BBB"], {
+            "B": "rematter:structural_bars", "A": "rematter:argil", "C": "minecraft:copper_ingot"}, 8),
         "reinforced_gas_pipe": (["PPP", "PDP", "PPP"], {
             "P": "rematter:gas_pipe", "D": "rematter:diamond_lattice"}, 8),
-        "resonant_gas_pipe": (["PPP", "ENE", "PPP"], {
-            "P": "rematter:reinforced_gas_pipe", "E": "rematter:ender_conductor",
-            "N": "rematter:netherite_sheath"}, 8),
-        "primal_gas_pipe": (["PPP", "QCQ", "PPP"], {
-            "P": "rematter:resonant_gas_pipe", "Q": "rematter:resonant_circuit",
-            "C": "rematter:primal_crystal"}, 8),
+        "resonant_gas_pipe": (["PPP", "PEP", "PPP"], {
+            "P": "rematter:reinforced_gas_pipe", "E": "rematter:ender_conductor"}, 8),
+        "primal_gas_pipe": (["PPP", "PCP", "PPP"], {
+            "P": "rematter:resonant_gas_pipe", "C": "rematter:primal_crystal"}, 8),
+        "item_pipe": (["GBG", "IKI", "GBG"], {
+            "G": "minecraft:glass", "B": "rematter:structural_bars",
+            "I": "minecraft:iron_ingot", "K": "rematter:control_circuit"}, 8),
+        "reinforced_item_pipe": (["PPP", "PDP", "PPP"], {
+            "P": "rematter:item_pipe", "D": "rematter:diamond_lattice"}, 8),
+        "resonant_item_pipe": (["PPP", "PEP", "PPP"], {
+            "P": "rematter:reinforced_item_pipe", "E": "rematter:ender_conductor"}, 8),
+        "primal_item_pipe": (["PPP", "PCP", "PPP"], {
+            "P": "rematter:resonant_item_pipe", "C": "rematter:primal_crystal"}, 8),
         "pipe_valve": ([" R ", "SMS", "CFC"], {
             "R": "minecraft:redstone", "S": "rematter:pressure_seal",
             "M": "rematter:mint_matrix_crystal", "C": "rematter:control_circuit",

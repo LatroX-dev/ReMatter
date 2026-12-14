@@ -20,6 +20,9 @@
         },
         "arm_insert": {
           "model": "rematter:block/primal_gas_pipe_arm_insert"
+        },
+        "arm_configured": {
+          "model": "rematter:block/primal_gas_pipe_arm_configured"
         }
       }
     }

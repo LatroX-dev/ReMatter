@@ -15,14 +15,14 @@ public final class MachineInputPolicy {
                                   ChemistryRegistry chemistry, List<PreparationRecipes.Entry> recipes) {
         if (candidate.isEmpty()) return false;
         if (PreparationTier.isPreparation(kind)) {
-            if (!candidate.getComponentsPatch().isEmpty()) return false;
+            if (!PassiveItemComponents.hasOnlyPassiveComponents(candidate, chemistry)) return false;
             return recipes.stream()
                     .filter(entry -> PreparationTier.permits(kind, entry.minimumTier(), entry.process()))
-                    .anyMatch(entry -> entry.recipe().acceptsInsertion(inputs, slot, candidate));
+                    .anyMatch(entry -> entry.recipe().acceptsInsertion(inputs, slot, candidate, chemistry));
         }
         if (slot != 0) return false;
         if (kind.decomposition()) return ToolSalvage.plan(chemistry, candidate).isPresent();
-        return kind == MachineKind.ANALYZER && candidate.getComponentsPatch().isEmpty()
+        return kind == MachineKind.ANALYZER && PassiveItemComponents.hasOnlyPassiveComponents(candidate, chemistry)
                 && MachineOperations.profile(chemistry, candidate) != null;
     }
 

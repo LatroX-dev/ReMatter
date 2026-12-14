@@ -1,18 +1,18 @@
 {
   "type": "rematter:preparation",
   "primary": "rematter:primal_crystal",
-  "primary_count": 8,
+  "primary_count": 2,
   "secondary": "rematter:spectrometer_lens",
   "tertiary": "rematter:optical_circuit",
   "tertiary_count": 2,
-  "energy": 256000,
-  "ticks": 4800,
+  "energy": 64000,
+  "ticks": 800,
   "minimum_tier": 2,
   "result": {
     "id": "rematter:discovery_lens",
     "count": 1
   },
-  "min_precision": 4,
+  "min_precision": 1,
   "steps": [
     "mix"
   ],

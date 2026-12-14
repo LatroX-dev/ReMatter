@@ -97,7 +97,7 @@ public final class TerminalJobCoordinator {
         }
     }
 
-    private static final class ActiveJob {
+    static final class ActiveJob {
         final int jobId;
         final ServerLevel level;
         final BlockPos anchorPos;
@@ -339,16 +339,38 @@ public final class TerminalJobCoordinator {
     static int submit(ServerLevel level, BlockPos anchorPos, UUID owner, UUID requester,
                       TerminalBatchPlanner.TargetKind targetKind, String targetId, String phase,
                       int requestedBatches, TerminalBatchPlanner.PlanResult plan) {
-        if (!plan.executable()) return -1;
+        ActiveJob job = reserveJob(level, anchorPos, owner, requester, targetKind, targetId, phase, requestedBatches, plan);
+        if (job == null) return -1;
+        activateJob(job);
+        return job.jobId;
+    }
+
+    /** Reserves a job slot in memory with zero external callbacks (no advancement events or ticks). */
+    static @Nullable ActiveJob reserveJob(ServerLevel level, BlockPos anchorPos, UUID owner, UUID requester,
+                                          TerminalBatchPlanner.TargetKind targetKind, String targetId, String phase,
+                                          int requestedBatches, TerminalBatchPlanner.PlanResult plan) {
+        if (!plan.executable()) return null;
         var byOwner = JOBS.computeIfAbsent(level.getServer(), ignored -> new HashMap<>());
         List<ActiveJob> list = byOwner.computeIfAbsent(owner, ignored -> new ArrayList<>());
-        if (list.size() >= MAX_ACTIVE_JOBS_PER_OWNER) return -1;
+        if (list.size() >= MAX_ACTIVE_JOBS_PER_OWNER) return null;
         int id = NEXT_JOB_ID.getAndIncrement();
         ActiveJob job = new ActiveJob(id, level, anchorPos, owner, requester, targetKind, targetId, phase, requestedBatches, plan.steps());
         list.add(job);
-        dev.latrox.rematter.guide.GuidanceProgress.award(level, requester, dev.latrox.rematter.guide.GuidanceEvent.ROUTE_PLANNER);
+        return job;
+    }
+
+    /** Releases a previously reserved job before activation without emitting external callbacks. */
+    static void abortReservedJob(ActiveJob job) {
+        var byOwner = JOBS.get(job.level.getServer());
+        if (byOwner == null) return;
+        List<ActiveJob> list = byOwner.get(job.owner);
+        if (list != null) list.remove(job);
+    }
+
+    /** Activates a reserved job after all physical item transfers are committed. */
+    static void activateJob(ActiveJob job) {
+        dev.latrox.rematter.guide.GuidanceProgress.award(job.level, job.requester, dev.latrox.rematter.guide.GuidanceEvent.ROUTE_PLANNER);
         tickJob(job, ReMatter.chemistry());
-        return id;
     }
 
     static boolean cancel(TerminalAnchor anchor, ServerPlayer viewer, int jobId) {

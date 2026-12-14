@@ -7,14 +7,6 @@
         "items": [
           {
             "items": [
-              "rematter:cell_housing"
-            ],
-            "count": {
-              "min": 1
-            }
-          },
-          {
-            "items": [
               "rematter:netherite_sheath"
             ],
             "count": {
@@ -23,10 +15,18 @@
           },
           {
             "items": [
+              "rematter:primal_cell_256k"
+            ],
+            "count": {
+              "min": 1
+            }
+          },
+          {
+            "items": [
               "rematter:primal_crystal"
             ],
             "count": {
-              "min": 4
+              "min": 2
             }
           },
           {

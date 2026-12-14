@@ -338,12 +338,20 @@ public class MachineBlock extends Block implements EntityBlock {
         if (data.contains("work")) {
             long paid = data.getCompoundOrEmpty("work").getLongOr("energy_paid", 0L);
             data.remove("work");
-            if (paid > 0) {
+            if (paid > 0L) {
                 var power = data.getCompoundOrEmpty("power");
                 int stored = Math.max(0, power.getIntOr("energy", 0));
-                int restored = (int) Math.min(machine.energyCapacity(), stored + paid);
-                power.putInt("energy", restored);
+                int cap = machine.energyCapacity();
+                long room = Math.max(0L, (long) cap - stored);
+                long intoBuffer = Math.min(paid, room);
+                power.putInt("energy", (int) (stored + intoBuffer));
                 data.put("power", power);
+                long overflow = paid - intoBuffer;
+                if (overflow > 0L) {
+                    long existing = Math.max(0L, data.getLongOr("refunded_work_energy", 0L));
+                    long totalOverflow = overflow > Long.MAX_VALUE - existing ? Long.MAX_VALUE : existing + overflow;
+                    data.putLong("refunded_work_energy", totalOverflow);
+                }
             }
         }
         // P1-01: When six heavily populated/partitioned cells together would exceed Minecraft's 2 MiB wire NBT quota,

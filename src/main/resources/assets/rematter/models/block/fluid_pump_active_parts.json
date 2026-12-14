@@ -1,0 +1,77 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "rematter:block/light_mint",
+    "light": "rematter:block/light_mint",
+    "col": "rematter:block/fluid_pump_column_active"
+  },
+  "elements": [
+    {
+      "name": "status_light",
+      "from": [
+        11,
+        1.5,
+        0.5
+      ],
+      "to": [
+        13,
+        2.5,
+        1
+      ],
+      "shade": false,
+      "light_emission": 15,
+      "faces": {
+        "north": {
+          "texture": "#light"
+        },
+        "east": {
+          "texture": "#light"
+        },
+        "west": {
+          "texture": "#light"
+        },
+        "up": {
+          "texture": "#light"
+        },
+        "down": {
+          "texture": "#light"
+        }
+      }
+    },
+    {
+      "name": "sight_column",
+      "from": [
+        6.5,
+        6,
+        3.5
+      ],
+      "to": [
+        9.5,
+        10.5,
+        4
+      ],
+      "shade": false,
+      "light_emission": 15,
+      "neoforge_data": {
+        "ambient_occlusion": false
+      },
+      "faces": {
+        "north": {
+          "texture": "#col"
+        },
+        "east": {
+          "texture": "#col"
+        },
+        "west": {
+          "texture": "#col"
+        },
+        "up": {
+          "texture": "#col"
+        },
+        "down": {
+          "texture": "#col"
+        }
+      }
+    }
+  ]
+}

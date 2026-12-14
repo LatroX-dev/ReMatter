@@ -327,7 +327,7 @@ final class TerminalMonitorPanel {
                     case RATE -> UiIcon.MONITOR;
                     case TARGET_CAP -> UiIcon.MACHINE;
                     case LEVEL_EMITTER -> UiIcon.INFO;
-                    case VOID_OVERFLOW -> UiIcon.STOCK;
+                    case VOID_OVERFLOW -> UiIcon.VOID;
                     case STALLED -> UiIcon.STATUS_WAITING;
                 };
                 ScreenChrome.icon(g, fallback, getX() + 1, getY() + 1, rowBadgeColor(entry));

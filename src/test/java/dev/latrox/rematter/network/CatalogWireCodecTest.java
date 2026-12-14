@@ -31,6 +31,8 @@ class CatalogWireCodecTest {
         assertEquals(original.synthesisPolicy().entries(), received.synthesisPolicy().entries());
         assertFalse(original.synthesisPolicy().canonicalAliases().isEmpty());
         assertEquals(original.synthesisPolicy().canonicalAliases(), received.synthesisPolicy().canonicalAliases());
+        assertEquals(original.passiveComponents(), received.passiveComponents());
+        assertTrue(received.allowsPassiveComponent("quality_food:quality"));
         assertFalse(received.synthesisPolicy().category("example:copper_sample").isPresent());
         ProcessRecipe electrolysis = received.recipe(SubstanceId.parse("rematter:water_electrolysis")).orElseThrow();
         assertEquals(Map.of(BuiltinChemistry.HYDROGEN, 1_000L, BuiltinChemistry.OXYGEN, 500L), electrolysis.outputs());
@@ -44,6 +46,7 @@ class CatalogWireCodecTest {
         assertTrue(empty.fluidProfiles().isEmpty());
         assertTrue(empty.processes().isEmpty());
         assertTrue(empty.synthesisPolicy().entries().isEmpty());
+        assertTrue(empty.passiveComponents().isEmpty());
     }
 
     @Test
@@ -64,6 +67,9 @@ class CatalogWireCodecTest {
         assertThrows(IllegalArgumentException.class, () -> CatalogWireCodec.decode(compress(ints(2, -1))));
         assertThrows(IllegalArgumentException.class, () -> CatalogWireCodec.decode(compress(ints(2, Integer.MAX_VALUE))));
         assertThrows(IllegalArgumentException.class, () -> CatalogWireCodec.decode(compress(ints(2, 1, Integer.MAX_VALUE))));
+        assertThrows(IllegalArgumentException.class, () -> CatalogWireCodec.decode(compress(ints(CatalogWireCodec.VERSION, -1))));
+        assertThrows(IllegalArgumentException.class, () -> CatalogWireCodec.decode(compress(ints(CatalogWireCodec.VERSION, Integer.MAX_VALUE))));
+        assertThrows(IllegalArgumentException.class, () -> CatalogWireCodec.decode(compress(ints(CatalogWireCodec.VERSION, 1, Integer.MAX_VALUE))));
     }
 
     @Test
@@ -99,7 +105,7 @@ class CatalogWireCodecTest {
     @Test
     void syncProtocolTracksWireCodecVersion() {
         assertEquals(Integer.toString(CatalogWireCodec.VERSION), CatalogSync.PROTOCOL);
-        assertTrue(CatalogWireCodec.VERSION >= 13);
+        assertTrue(CatalogWireCodec.VERSION >= 15);
     }
 
     private static byte[] ints(int... values) throws Exception {

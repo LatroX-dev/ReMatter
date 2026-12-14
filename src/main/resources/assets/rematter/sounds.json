@@ -3,7 +3,7 @@
     "subtitle": "subtitles.rematter.sinter_work",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/machine/sinter_work",
+        "name": "rematter:workshop-v17/machine/sinter_work",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
@@ -13,25 +13,25 @@
   "sinter_accent": {
     "sounds": [
       {
-        "name": "rematter:workshop-v16/machine/sinter_accent_1",
+        "name": "rematter:workshop-v17/machine/sinter_accent_1",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
       },
       {
-        "name": "rematter:workshop-v16/machine/sinter_accent_2",
+        "name": "rematter:workshop-v17/machine/sinter_accent_2",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
       },
       {
-        "name": "rematter:workshop-v16/machine/sinter_accent_3",
+        "name": "rematter:workshop-v17/machine/sinter_accent_3",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
       },
       {
-        "name": "rematter:workshop-v16/machine/sinter_accent_4",
+        "name": "rematter:workshop-v17/machine/sinter_accent_4",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
@@ -45,7 +45,7 @@
     "subtitle": "subtitles.rematter.analyzer_work",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/machine/analyzer_work",
+        "name": "rematter:workshop-v17/machine/analyzer_work",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
@@ -59,13 +59,13 @@
     "subtitle": "subtitles.rematter.analyzer_work",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/machine/analyzer_cycle_1",
+        "name": "rematter:workshop-v17/machine/analyzer_cycle_1",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
       },
       {
-        "name": "rematter:workshop-v16/machine/analyzer_cycle_2",
+        "name": "rematter:workshop-v17/machine/analyzer_cycle_2",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
@@ -76,7 +76,7 @@
     "subtitle": "subtitles.rematter.decomposer_work",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/machine/decomposer_work",
+        "name": "rematter:workshop-v17/machine/decomposer_work",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
@@ -90,25 +90,25 @@
     "subtitle": "subtitles.rematter.decomposer_work",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/machine/decomposer_cycle_1",
+        "name": "rematter:workshop-v17/machine/decomposer_cycle_1",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
       },
       {
-        "name": "rematter:workshop-v16/machine/decomposer_cycle_2",
+        "name": "rematter:workshop-v17/machine/decomposer_cycle_2",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
       },
       {
-        "name": "rematter:workshop-v16/machine/decomposer_cycle_3",
+        "name": "rematter:workshop-v17/machine/decomposer_cycle_3",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
       },
       {
-        "name": "rematter:workshop-v16/machine/decomposer_cycle_4",
+        "name": "rematter:workshop-v17/machine/decomposer_cycle_4",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
@@ -119,7 +119,7 @@
     "subtitle": "subtitles.rematter.synthesizer_work",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/machine/synthesizer_work",
+        "name": "rematter:workshop-v17/machine/synthesizer_work",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
@@ -133,19 +133,19 @@
     "subtitle": "subtitles.rematter.synthesizer_work",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/machine/synthesizer_cycle_1",
+        "name": "rematter:workshop-v17/machine/synthesizer_cycle_1",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
       },
       {
-        "name": "rematter:workshop-v16/machine/synthesizer_cycle_2",
+        "name": "rematter:workshop-v17/machine/synthesizer_cycle_2",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
       },
       {
-        "name": "rematter:workshop-v16/machine/synthesizer_cycle_3",
+        "name": "rematter:workshop-v17/machine/synthesizer_cycle_3",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
@@ -156,7 +156,7 @@
     "subtitle": "subtitles.rematter.processor_work",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/machine/processor_work",
+        "name": "rematter:workshop-v17/machine/processor_work",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
@@ -170,13 +170,13 @@
     "subtitle": "subtitles.rematter.processor_work",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/machine/processor_cycle_1",
+        "name": "rematter:workshop-v17/machine/processor_cycle_1",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
       },
       {
-        "name": "rematter:workshop-v16/machine/processor_cycle_2",
+        "name": "rematter:workshop-v17/machine/processor_cycle_2",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
@@ -187,7 +187,7 @@
     "subtitle": "subtitles.rematter.chemical_reactor_work",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/machine/chemical_reactor_work",
+        "name": "rematter:workshop-v17/machine/chemical_reactor_work",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 20
@@ -197,19 +197,19 @@
   "chemical_reactor_accent": {
     "sounds": [
       {
-        "name": "rematter:workshop-v16/machine/chemical_reactor_accent_1",
+        "name": "rematter:workshop-v17/machine/chemical_reactor_accent_1",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 20
       },
       {
-        "name": "rematter:workshop-v16/machine/chemical_reactor_accent_2",
+        "name": "rematter:workshop-v17/machine/chemical_reactor_accent_2",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 20
       },
       {
-        "name": "rematter:workshop-v16/machine/chemical_reactor_accent_3",
+        "name": "rematter:workshop-v17/machine/chemical_reactor_accent_3",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 20
@@ -220,19 +220,19 @@
     "subtitle": "subtitles.rematter.chemical_reactor_work",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/machine/chemical_reactor_cycle_1",
+        "name": "rematter:workshop-v17/machine/chemical_reactor_cycle_1",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 20
       },
       {
-        "name": "rematter:workshop-v16/machine/chemical_reactor_cycle_2",
+        "name": "rematter:workshop-v17/machine/chemical_reactor_cycle_2",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 20
       },
       {
-        "name": "rematter:workshop-v16/machine/chemical_reactor_cycle_3",
+        "name": "rematter:workshop-v17/machine/chemical_reactor_cycle_3",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 20
@@ -243,7 +243,7 @@
     "subtitle": "subtitles.rematter.hand_preparator_work",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/machine/hand_preparator_work",
+        "name": "rematter:workshop-v17/machine/hand_preparator_work",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
@@ -260,7 +260,7 @@
     "subtitle": "subtitles.rematter.preparator_work",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/machine/preparator_work",
+        "name": "rematter:workshop-v17/machine/preparator_work",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
@@ -270,19 +270,19 @@
   "preparator_accent": {
     "sounds": [
       {
-        "name": "rematter:workshop-v16/machine/preparator_accent_1",
+        "name": "rematter:workshop-v17/machine/preparator_accent_1",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
       },
       {
-        "name": "rematter:workshop-v16/machine/preparator_accent_2",
+        "name": "rematter:workshop-v17/machine/preparator_accent_2",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
       },
       {
-        "name": "rematter:workshop-v16/machine/preparator_accent_3",
+        "name": "rematter:workshop-v17/machine/preparator_accent_3",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
@@ -293,25 +293,25 @@
     "subtitle": "subtitles.rematter.preparator_work",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/machine/preparator_cycle_1",
+        "name": "rematter:workshop-v17/machine/preparator_cycle_1",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
       },
       {
-        "name": "rematter:workshop-v16/machine/preparator_cycle_2",
+        "name": "rematter:workshop-v17/machine/preparator_cycle_2",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
       },
       {
-        "name": "rematter:workshop-v16/machine/preparator_cycle_3",
+        "name": "rematter:workshop-v17/machine/preparator_cycle_3",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
       },
       {
-        "name": "rematter:workshop-v16/machine/preparator_cycle_4",
+        "name": "rematter:workshop-v17/machine/preparator_cycle_4",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
@@ -322,7 +322,7 @@
     "subtitle": "subtitles.rematter.preparation_reactor_work",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/machine/preparation_reactor_work",
+        "name": "rematter:workshop-v17/machine/preparation_reactor_work",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 20
@@ -332,19 +332,19 @@
   "preparation_reactor_accent": {
     "sounds": [
       {
-        "name": "rematter:workshop-v16/machine/preparation_reactor_accent_1",
+        "name": "rematter:workshop-v17/machine/preparation_reactor_accent_1",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 20
       },
       {
-        "name": "rematter:workshop-v16/machine/preparation_reactor_accent_2",
+        "name": "rematter:workshop-v17/machine/preparation_reactor_accent_2",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 20
       },
       {
-        "name": "rematter:workshop-v16/machine/preparation_reactor_accent_3",
+        "name": "rematter:workshop-v17/machine/preparation_reactor_accent_3",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 20
@@ -355,19 +355,19 @@
     "subtitle": "subtitles.rematter.preparation_reactor_work",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/machine/preparation_reactor_cycle_1",
+        "name": "rematter:workshop-v17/machine/preparation_reactor_cycle_1",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 20
       },
       {
-        "name": "rematter:workshop-v16/machine/preparation_reactor_cycle_2",
+        "name": "rematter:workshop-v17/machine/preparation_reactor_cycle_2",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 20
       },
       {
-        "name": "rematter:workshop-v16/machine/preparation_reactor_cycle_3",
+        "name": "rematter:workshop-v17/machine/preparation_reactor_cycle_3",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 20
@@ -378,7 +378,7 @@
     "subtitle": "subtitles.rematter.generator_work",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/machine/generator_work",
+        "name": "rematter:workshop-v17/machine/generator_work",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
@@ -388,19 +388,19 @@
   "generator_accent": {
     "sounds": [
       {
-        "name": "rematter:workshop-v16/machine/generator_accent_1",
+        "name": "rematter:workshop-v17/machine/generator_accent_1",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
       },
       {
-        "name": "rematter:workshop-v16/machine/generator_accent_2",
+        "name": "rematter:workshop-v17/machine/generator_accent_2",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
       },
       {
-        "name": "rematter:workshop-v16/machine/generator_accent_3",
+        "name": "rematter:workshop-v17/machine/generator_accent_3",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
@@ -414,7 +414,7 @@
     "subtitle": "subtitles.rematter.converter_work",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/machine/converter_work",
+        "name": "rematter:workshop-v17/machine/converter_work",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
@@ -424,19 +424,19 @@
   "converter_accent": {
     "sounds": [
       {
-        "name": "rematter:workshop-v16/machine/converter_accent_1",
+        "name": "rematter:workshop-v17/machine/converter_accent_1",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
       },
       {
-        "name": "rematter:workshop-v16/machine/converter_accent_2",
+        "name": "rematter:workshop-v17/machine/converter_accent_2",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
       },
       {
-        "name": "rematter:workshop-v16/machine/converter_accent_3",
+        "name": "rematter:workshop-v17/machine/converter_accent_3",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
@@ -450,7 +450,7 @@
     "subtitle": "subtitles.rematter.atmospheric_work",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/machine/atmospheric_work",
+        "name": "rematter:workshop-v17/machine/atmospheric_work",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
@@ -460,19 +460,19 @@
   "atmospheric_accent": {
     "sounds": [
       {
-        "name": "rematter:workshop-v16/machine/atmospheric_accent_1",
+        "name": "rematter:workshop-v17/machine/atmospheric_accent_1",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
       },
       {
-        "name": "rematter:workshop-v16/machine/atmospheric_accent_2",
+        "name": "rematter:workshop-v17/machine/atmospheric_accent_2",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
       },
       {
-        "name": "rematter:workshop-v16/machine/atmospheric_accent_3",
+        "name": "rematter:workshop-v17/machine/atmospheric_accent_3",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
@@ -483,19 +483,19 @@
     "subtitle": "subtitles.rematter.atmospheric_work",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/machine/atmospheric_cycle_1",
+        "name": "rematter:workshop-v17/machine/atmospheric_cycle_1",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
       },
       {
-        "name": "rematter:workshop-v16/machine/atmospheric_cycle_2",
+        "name": "rematter:workshop-v17/machine/atmospheric_cycle_2",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
       },
       {
-        "name": "rematter:workshop-v16/machine/atmospheric_cycle_3",
+        "name": "rematter:workshop-v17/machine/atmospheric_cycle_3",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
@@ -506,7 +506,7 @@
     "subtitle": "subtitles.rematter.deep_extractor_work",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/machine/deep_extractor_work",
+        "name": "rematter:workshop-v17/machine/deep_extractor_work",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 16
@@ -516,19 +516,19 @@
   "deep_extractor_accent": {
     "sounds": [
       {
-        "name": "rematter:workshop-v16/machine/deep_extractor_accent_1",
+        "name": "rematter:workshop-v17/machine/deep_extractor_accent_1",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 16
       },
       {
-        "name": "rematter:workshop-v16/machine/deep_extractor_accent_2",
+        "name": "rematter:workshop-v17/machine/deep_extractor_accent_2",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 16
       },
       {
-        "name": "rematter:workshop-v16/machine/deep_extractor_accent_3",
+        "name": "rematter:workshop-v17/machine/deep_extractor_accent_3",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 16
@@ -539,19 +539,19 @@
     "subtitle": "subtitles.rematter.deep_extractor_work",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/machine/deep_extractor_cycle_1",
+        "name": "rematter:workshop-v17/machine/deep_extractor_cycle_1",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 16
       },
       {
-        "name": "rematter:workshop-v16/machine/deep_extractor_cycle_2",
+        "name": "rematter:workshop-v17/machine/deep_extractor_cycle_2",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 16
       },
       {
-        "name": "rematter:workshop-v16/machine/deep_extractor_cycle_3",
+        "name": "rematter:workshop-v17/machine/deep_extractor_cycle_3",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 16
@@ -562,7 +562,7 @@
     "subtitle": "subtitles.rematter.transmutation_reactor_work",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/machine/transmutation_reactor_work",
+        "name": "rematter:workshop-v17/machine/transmutation_reactor_work",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 20
@@ -572,19 +572,19 @@
   "transmutation_reactor_accent": {
     "sounds": [
       {
-        "name": "rematter:workshop-v16/machine/transmutation_reactor_accent_1",
+        "name": "rematter:workshop-v17/machine/transmutation_reactor_accent_1",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 20
       },
       {
-        "name": "rematter:workshop-v16/machine/transmutation_reactor_accent_2",
+        "name": "rematter:workshop-v17/machine/transmutation_reactor_accent_2",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 20
       },
       {
-        "name": "rematter:workshop-v16/machine/transmutation_reactor_accent_3",
+        "name": "rematter:workshop-v17/machine/transmutation_reactor_accent_3",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 20
@@ -595,19 +595,19 @@
     "subtitle": "subtitles.rematter.transmutation_reactor_work",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/machine/transmutation_reactor_cycle_1",
+        "name": "rematter:workshop-v17/machine/transmutation_reactor_cycle_1",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 20
       },
       {
-        "name": "rematter:workshop-v16/machine/transmutation_reactor_cycle_2",
+        "name": "rematter:workshop-v17/machine/transmutation_reactor_cycle_2",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 20
       },
       {
-        "name": "rematter:workshop-v16/machine/transmutation_reactor_cycle_3",
+        "name": "rematter:workshop-v17/machine/transmutation_reactor_cycle_3",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 20
@@ -618,7 +618,7 @@
     "subtitle": "subtitles.rematter.primal_reactor_work",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/machine/primal_reactor_work",
+        "name": "rematter:workshop-v17/machine/primal_reactor_work",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 20
@@ -628,19 +628,19 @@
   "primal_reactor_accent": {
     "sounds": [
       {
-        "name": "rematter:workshop-v16/machine/primal_reactor_accent_1",
+        "name": "rematter:workshop-v17/machine/primal_reactor_accent_1",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 20
       },
       {
-        "name": "rematter:workshop-v16/machine/primal_reactor_accent_2",
+        "name": "rematter:workshop-v17/machine/primal_reactor_accent_2",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 20
       },
       {
-        "name": "rematter:workshop-v16/machine/primal_reactor_accent_3",
+        "name": "rematter:workshop-v17/machine/primal_reactor_accent_3",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 20
@@ -651,19 +651,19 @@
     "subtitle": "subtitles.rematter.primal_reactor_work",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/machine/primal_reactor_cycle_1",
+        "name": "rematter:workshop-v17/machine/primal_reactor_cycle_1",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 20
       },
       {
-        "name": "rematter:workshop-v16/machine/primal_reactor_cycle_2",
+        "name": "rematter:workshop-v17/machine/primal_reactor_cycle_2",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 20
       },
       {
-        "name": "rematter:workshop-v16/machine/primal_reactor_cycle_3",
+        "name": "rematter:workshop-v17/machine/primal_reactor_cycle_3",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 20
@@ -674,7 +674,7 @@
     "subtitle": "subtitles.rematter.energy_reactor_work",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/machine/energy_reactor_work",
+        "name": "rematter:workshop-v17/machine/energy_reactor_work",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 20
@@ -684,19 +684,19 @@
   "energy_reactor_accent": {
     "sounds": [
       {
-        "name": "rematter:workshop-v16/machine/energy_reactor_accent_1",
+        "name": "rematter:workshop-v17/machine/energy_reactor_accent_1",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 20
       },
       {
-        "name": "rematter:workshop-v16/machine/energy_reactor_accent_2",
+        "name": "rematter:workshop-v17/machine/energy_reactor_accent_2",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 20
       },
       {
-        "name": "rematter:workshop-v16/machine/energy_reactor_accent_3",
+        "name": "rematter:workshop-v17/machine/energy_reactor_accent_3",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 20
@@ -707,19 +707,19 @@
     "subtitle": "subtitles.rematter.energy_reactor_work",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/machine/energy_reactor_cycle_1",
+        "name": "rematter:workshop-v17/machine/energy_reactor_cycle_1",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 20
       },
       {
-        "name": "rematter:workshop-v16/machine/energy_reactor_cycle_2",
+        "name": "rematter:workshop-v17/machine/energy_reactor_cycle_2",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 20
       },
       {
-        "name": "rematter:workshop-v16/machine/energy_reactor_cycle_3",
+        "name": "rematter:workshop-v17/machine/energy_reactor_cycle_3",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 20
@@ -730,7 +730,7 @@
     "subtitle": "subtitles.rematter.wind_turbine_work",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/machine/wind_turbine_work",
+        "name": "rematter:workshop-v17/machine/wind_turbine_work",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 12
@@ -740,19 +740,19 @@
   "wind_turbine_accent": {
     "sounds": [
       {
-        "name": "rematter:workshop-v16/machine/wind_turbine_accent_1",
+        "name": "rematter:workshop-v17/machine/wind_turbine_accent_1",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 12
       },
       {
-        "name": "rematter:workshop-v16/machine/wind_turbine_accent_2",
+        "name": "rematter:workshop-v17/machine/wind_turbine_accent_2",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 12
       },
       {
-        "name": "rematter:workshop-v16/machine/wind_turbine_accent_3",
+        "name": "rematter:workshop-v17/machine/wind_turbine_accent_3",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 12
@@ -763,19 +763,75 @@
     "subtitle": "subtitles.rematter.wind_turbine_cycle",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/machine/wind_turbine_cycle_1",
+        "name": "rematter:workshop-v17/machine/wind_turbine_cycle_1",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 12
       },
       {
-        "name": "rematter:workshop-v16/machine/wind_turbine_cycle_2",
+        "name": "rematter:workshop-v17/machine/wind_turbine_cycle_2",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 12
       },
       {
-        "name": "rematter:workshop-v16/machine/wind_turbine_cycle_3",
+        "name": "rematter:workshop-v17/machine/wind_turbine_cycle_3",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "fluid_pump_work": {
+    "subtitle": "subtitles.rematter.fluid_pump_work",
+    "sounds": [
+      {
+        "name": "rematter:workshop-v17/machine/fluid_pump_work",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "fluid_pump_accent": {
+    "sounds": [
+      {
+        "name": "rematter:workshop-v17/machine/fluid_pump_accent_1",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 12
+      },
+      {
+        "name": "rematter:workshop-v17/machine/fluid_pump_accent_2",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 12
+      },
+      {
+        "name": "rematter:workshop-v17/machine/fluid_pump_accent_3",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "fluid_pump_cycle": {
+    "subtitle": "subtitles.rematter.fluid_pump_cycle",
+    "sounds": [
+      {
+        "name": "rematter:workshop-v17/machine/fluid_pump_cycle_1",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 12
+      },
+      {
+        "name": "rematter:workshop-v17/machine/fluid_pump_cycle_2",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 12
+      },
+      {
+        "name": "rematter:workshop-v17/machine/fluid_pump_cycle_3",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 12
@@ -786,19 +842,19 @@
     "subtitle": "subtitles.rematter.wrench_configure",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/tool/wrench_configure_1",
+        "name": "rematter:workshop-v17/tool/wrench_configure_1",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 10
       },
       {
-        "name": "rematter:workshop-v16/tool/wrench_configure_2",
+        "name": "rematter:workshop-v17/tool/wrench_configure_2",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 10
       },
       {
-        "name": "rematter:workshop-v16/tool/wrench_configure_3",
+        "name": "rematter:workshop-v17/tool/wrench_configure_3",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 10
@@ -809,13 +865,13 @@
     "subtitle": "subtitles.rematter.wrench_rotate",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/tool/wrench_rotate_1",
+        "name": "rematter:workshop-v17/tool/wrench_rotate_1",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 10
       },
       {
-        "name": "rematter:workshop-v16/tool/wrench_rotate_2",
+        "name": "rematter:workshop-v17/tool/wrench_rotate_2",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 10
@@ -826,7 +882,7 @@
     "subtitle": "subtitles.rematter.wrench_mode",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/tool/wrench_mode",
+        "name": "rematter:workshop-v17/tool/wrench_mode",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 10
@@ -837,7 +893,7 @@
     "subtitle": "subtitles.rematter.wrench_dismantle",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/tool/wrench_dismantle",
+        "name": "rematter:workshop-v17/tool/wrench_dismantle",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 10
@@ -848,7 +904,7 @@
     "subtitle": "subtitles.rematter.port_cycle",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/tool/port_cycle",
+        "name": "rematter:workshop-v17/tool/port_cycle",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 10
@@ -859,7 +915,7 @@
     "subtitle": "subtitles.rematter.config_card_read",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/tool/config_card_read",
+        "name": "rematter:workshop-v17/tool/config_card_read",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 10
@@ -870,7 +926,7 @@
     "subtitle": "subtitles.rematter.config_card_write",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/tool/config_card_write",
+        "name": "rematter:workshop-v17/tool/config_card_write",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 10
@@ -881,7 +937,7 @@
     "subtitle": "subtitles.rematter.config_card_clear",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/tool/config_card_clear",
+        "name": "rematter:workshop-v17/tool/config_card_clear",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 10
@@ -892,19 +948,19 @@
     "subtitle": "subtitles.rematter.cell_insert",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/tool/cell_insert_1",
+        "name": "rematter:workshop-v17/tool/cell_insert_1",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 10
       },
       {
-        "name": "rematter:workshop-v16/tool/cell_insert_2",
+        "name": "rematter:workshop-v17/tool/cell_insert_2",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 10
       },
       {
-        "name": "rematter:workshop-v16/tool/cell_insert_3",
+        "name": "rematter:workshop-v17/tool/cell_insert_3",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 10
@@ -915,13 +971,13 @@
     "subtitle": "subtitles.rematter.cell_extract",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/tool/cell_extract_1",
+        "name": "rematter:workshop-v17/tool/cell_extract_1",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 10
       },
       {
-        "name": "rematter:workshop-v16/tool/cell_extract_2",
+        "name": "rematter:workshop-v17/tool/cell_extract_2",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 10
@@ -932,7 +988,7 @@
     "subtitle": "subtitles.rematter.canister_fill",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/tool/canister_fill",
+        "name": "rematter:workshop-v17/tool/canister_fill",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 10
@@ -943,7 +999,7 @@
     "subtitle": "subtitles.rematter.canister_empty",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/tool/canister_empty",
+        "name": "rematter:workshop-v17/tool/canister_empty",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 10
@@ -954,7 +1010,7 @@
     "subtitle": "subtitles.rematter.cell_transfer",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/tool/cell_transfer",
+        "name": "rematter:workshop-v17/tool/cell_transfer",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 12
@@ -965,25 +1021,25 @@
     "subtitle": "subtitles.rematter.hand_crank",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/tool/hand_crank_1",
+        "name": "rematter:workshop-v17/tool/hand_crank_1",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 12
       },
       {
-        "name": "rematter:workshop-v16/tool/hand_crank_2",
+        "name": "rematter:workshop-v17/tool/hand_crank_2",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 12
       },
       {
-        "name": "rematter:workshop-v16/tool/hand_crank_3",
+        "name": "rematter:workshop-v17/tool/hand_crank_3",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 12
       },
       {
-        "name": "rematter:workshop-v16/tool/hand_crank_4",
+        "name": "rematter:workshop-v17/tool/hand_crank_4",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 12
@@ -994,7 +1050,7 @@
     "subtitle": "subtitles.rematter.analyzer_complete",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/tool/analyzer_complete",
+        "name": "rematter:workshop-v17/tool/analyzer_complete",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
@@ -1005,7 +1061,7 @@
     "subtitle": "subtitles.rematter.synthesizer_complete",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/machine/synthesizer_complete",
+        "name": "rematter:workshop-v17/machine/synthesizer_complete",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
@@ -1016,7 +1072,7 @@
     "subtitle": "subtitles.rematter.entangled_pair",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/tool/entangled_pair",
+        "name": "rematter:workshop-v17/tool/entangled_pair",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
@@ -1027,7 +1083,7 @@
     "subtitle": "subtitles.rematter.wireless_link",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/tool/wireless_link",
+        "name": "rematter:workshop-v17/tool/wireless_link",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 14
@@ -1038,7 +1094,7 @@
     "subtitle": "subtitles.rematter.terminal_order",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/tool/terminal_order",
+        "name": "rematter:workshop-v17/tool/terminal_order",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 10
@@ -1049,7 +1105,7 @@
     "subtitle": "subtitles.rematter.energy_cell_on",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/tool/energy_cell_on",
+        "name": "rematter:workshop-v17/tool/energy_cell_on",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 10
@@ -1060,7 +1116,7 @@
     "subtitle": "subtitles.rematter.energy_cell_off",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/tool/energy_cell_off",
+        "name": "rematter:workshop-v17/tool/energy_cell_off",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 10
@@ -1071,7 +1127,7 @@
     "subtitle": "subtitles.rematter.structure_formed",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/tool/structure_formed",
+        "name": "rematter:workshop-v17/tool/structure_formed",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 20
@@ -1082,7 +1138,7 @@
     "subtitle": "subtitles.rematter.action_denied",
     "sounds": [
       {
-        "name": "rematter:workshop-v16/tool/action_denied",
+        "name": "rematter:workshop-v17/tool/action_denied",
         "volume": 1.0,
         "pitch": 1.0,
         "attenuation_distance": 10

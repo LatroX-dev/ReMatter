@@ -1152,6 +1152,21 @@ public final class MatterMonitorBlockEntity extends BlockEntity implements MenuP
                     && allowsReMatterDeviceWith(effectiveOwner, effectiveSecurity, tank.owner(), tank.securityMode(), player);
             return ok ? new RemoteTargetCheck(true, blockId) : RemoteTargetCheck.INVALID;
         }
+        if (be instanceof StorageBinBlockEntity bin) {
+            boolean ok = !bin.locked() && bin.canAccess(player)
+                    && allowsReMatterDeviceWith(effectiveOwner, effectiveSecurity, bin.owner(), bin.securityMode(), player);
+            return ok ? new RemoteTargetCheck(true, blockId) : RemoteTargetCheck.INVALID;
+        }
+        if (be instanceof FluidPumpBlockEntity pump) {
+            boolean ok = !pump.locked() && pump.canAccess(player)
+                    && allowsReMatterDeviceWith(effectiveOwner, effectiveSecurity, pump.owner(), pump.securityMode(), player);
+            return ok ? new RemoteTargetCheck(true, blockId) : RemoteTargetCheck.INVALID;
+        }
+        if (be instanceof ChargingPadBlockEntity pad) {
+            boolean ok = !pad.locked() && pad.canAccess(player)
+                    && allowsReMatterDeviceWith(effectiveOwner, effectiveSecurity, pad.owner(), pad.securityMode(), player);
+            return ok ? new RemoteTargetCheck(true, blockId) : RemoteTargetCheck.INVALID;
+        }
         if (be instanceof EnergyCubeBlockEntity cube) {
             boolean ok = !cube.locked() && cube.canAccess(player)
                     && allowsReMatterDeviceWith(effectiveOwner, effectiveSecurity, cube.owner(), cube.securityMode(), player);
@@ -1320,7 +1335,9 @@ public final class MatterMonitorBlockEntity extends BlockEntity implements MenuP
 
     Reading menuReading(Player viewer, NetworkRateTracker tracker, PrimalRateWindow viewerPrimalRates) {
         if (!canAccess(viewer)) return Reading.EMPTY;
-        if (securityMode != SecurityMode.PUBLIC) return sample(viewer, tracker, viewerPrimalRates);
+        if (securityMode != SecurityMode.PUBLIC || displayMode == DisplayMode.TANK_LEVEL) {
+            return sample(viewer, tracker, viewerPrimalRates);
+        }
         return new Reading(primaryValue, secondaryValue, trendValue, networkReady,
                 detailLabel, detailColor, detailUnit, detailSub, overview, wallRows);
     }
@@ -1328,7 +1345,7 @@ public final class MatterMonitorBlockEntity extends BlockEntity implements MenuP
     /** Viewer-scoped telemetry read for Jade providers (never leaks cached or unauthorized private telemetry). */
     public Reading jadeReading(@Nullable Player viewer) {
         if (viewer == null || !canAccess(viewer)) return Reading.EMPTY;
-        if (securityMode != SecurityMode.PUBLIC) {
+        if (securityMode != SecurityMode.PUBLIC || displayMode == DisplayMode.TANK_LEVEL) {
             return sample(viewer, new NetworkRateTracker(), new PrimalRateWindow());
         }
         return new Reading(primaryValue, secondaryValue, trendValue, networkReady,
@@ -1591,35 +1608,53 @@ public final class MatterMonitorBlockEntity extends BlockEntity implements MenuP
         return new Reading(energyPct, 100L, netFe, true, "", 0, "%", "", data, List.of());
     }
 
+    private record StorageSample(Reading reading, String sourceKey, @Nullable BlockEntity sourceBe) {
+        static final StorageSample EMPTY = new StorageSample(Reading.EMPTY, "", null);
+    }
+
+    private String lastHistorySourceKey = "";
+    private java.lang.ref.@Nullable WeakReference<BlockEntity> lastHistorySourceBe;
+
     private Reading sampleStorage(ServerLevel server, @Nullable Player viewer) {
+        return sampleStorageWithSource(server, viewer).reading();
+    }
+
+    private StorageSample sampleStorageWithSource(ServerLevel server, @Nullable Player viewer) {
         if (remoteTargetPos != null) {
             if (worldPosition.distSqr(remoteTargetPos) > (long) MAX_REMOTE_RANGE * MAX_REMOTE_RANGE
                     || !server.getWorldBorder().isWithinBounds(remoteTargetPos)
                     || !isExternalTargetChunkSafe(server, remoteTargetPos)) {
-                return Reading.EMPTY;
+                return StorageSample.EMPTY;
             }
             var chunk = server.getChunkSource().getChunkNow(remoteTargetPos.getX() >> 4, remoteTargetPos.getZ() >> 4);
-            if (chunk == null) return Reading.EMPTY;
-            if (remoteTargetBlock != null) {
-                Identifier currentId = BuiltInRegistries.BLOCK.getKey(chunk.getBlockState(remoteTargetPos).getBlock());
-                if (!remoteTargetBlock.equals(currentId)) return Reading.EMPTY;
+            if (chunk == null) return StorageSample.EMPTY;
+            Identifier currentId = BuiltInRegistries.BLOCK.getKey(chunk.getBlockState(remoteTargetPos).getBlock());
+            if (remoteTargetBlock != null && !remoteTargetBlock.equals(currentId)) {
+                return StorageSample.EMPTY;
             }
             Reading remote = readBlockAt(server, remoteTargetPos, remoteTargetFace, viewer);
-            return remote != null ? remote : Reading.EMPTY;
+            if (remote == null) return StorageSample.EMPTY;
+            BlockEntity be = chunk.getBlockEntity(remoteTargetPos);
+            String key = "remote:" + remoteTargetPos.asLong() + ":" + currentId + ":" + storageFilter.id() + ":" + storageSlot;
+            return new StorageSample(remote, key, be);
         }
         Direction facing = getBlockState().getValue(MatterMonitorBlock.FACING);
         Direction rearDir = facing.getOpposite();
-        Reading emptyFallback = null;
+        StorageSample emptyFallback = null;
         for (BlockPos panelPos : wallPositions()) {
             BlockPos rearPos = panelPos.relative(rearDir);
             if (!isExternalTargetChunkSafe(server, rearPos)) continue;
             Reading found = readBlockAt(server, rearPos, facing, viewer);
             if (found != null) {
-                if (found.primary() > 0L) return found;
-                if (emptyFallback == null) emptyFallback = found;
+                var chunk = server.getChunkSource().getChunkNow(rearPos.getX() >> 4, rearPos.getZ() >> 4);
+                Identifier blockId = chunk == null ? null : BuiltInRegistries.BLOCK.getKey(chunk.getBlockState(rearPos).getBlock());
+                BlockEntity be = chunk == null ? null : chunk.getBlockEntity(rearPos);
+                String key = "rear:" + rearPos.asLong() + ":" + blockId + ":" + storageFilter.id() + ":" + storageSlot;
+                if (found.primary() > 0L) return new StorageSample(found, key, be);
+                if (emptyFallback == null) emptyFallback = new StorageSample(found, key, be);
             }
         }
-        return emptyFallback != null ? emptyFallback : Reading.EMPTY;
+        return emptyFallback != null ? emptyFallback : StorageSample.EMPTY;
     }
 
     private @Nullable Reading readMachineBlock(MachineBlockEntity machine, @Nullable Player viewer) {
@@ -1680,6 +1715,44 @@ public final class MatterMonitorBlockEntity extends BlockEntity implements MenuP
             if (storageSlot > 1) return null;
             if (!allowsReMatterDevice(cube.owner(), cube.securityMode(), viewer) || cube.locked()) return null;
             return Reading.storage(cube.energy(), cube.tier().capacity(), "ENERGY", 0xFFE66A2C, "FE", "");
+        }
+        if (be instanceof StorageBinBlockEntity bin) {
+            if (storageFilter != StorageFilter.AUTO && storageFilter != StorageFilter.ITEMS) return null;
+            if (storageSlot > 1) return null;
+            if (!allowsReMatterDevice(bin.owner(), bin.securityMode(), viewer) || bin.locked()) return null;
+            long cap = bin.capacity();
+            long cnt = bin.storedCount();
+            var item = bin.storedItem();
+            String label = item.isEmpty() ? "EMPTY" : cleanDetailLabel(BuiltInRegistries.ITEM.getKey(item.getItem()).toString());
+            int col = item.isEmpty() ? 0xFF5A6572 : 0xFF3EF090;
+            String flags = (bin.lockedFilter() ? "LOCK" : "")
+                    + (bin.lockedFilter() && bin.voidOverflow() ? "·" : "")
+                    + (bin.voidOverflow() ? "VOID" : "");
+            return Reading.storage(cnt, cap, label, col, "", flags);
+        }
+        if (be instanceof FluidPumpBlockEntity pump) {
+            if (storageFilter == StorageFilter.CHEMICAL || storageFilter == StorageFilter.ITEMS) return null;
+            if (storageSlot > 1) return null;
+            if (!allowsReMatterDevice(pump.owner(), pump.securityMode(), viewer) || pump.locked()) return null;
+            long fluidAmt = pump.storedFluidAmount();
+            if (storageFilter == StorageFilter.FLUID || (storageFilter == StorageFilter.AUTO && fluidAmt > 0L)) {
+                var fluidRes = pump.storedFluid();
+                if (!fluidRes.isEmpty() && fluidAmt > 0L) {
+                    Fluid f = fluidRes.getFluid();
+                    Identifier id = BuiltInRegistries.FLUID.getKey(f);
+                    return Reading.storage(fluidAmt, FluidPumpBlockEntity.TANK_CAPACITY,
+                            cleanDetailLabel(id != null ? id.toString() : "fluid"), fluidHintColor(f), "mB", "");
+                }
+                return Reading.storage(0L, FluidPumpBlockEntity.TANK_CAPACITY, "EMPTY", 0xFF5A6572, "mB", "");
+            }
+            return Reading.storage(pump.energyStored(), FluidPumpBlockEntity.ENERGY_CAPACITY, "PUMP FE", 0xFFE66A2C, "FE", "");
+        }
+        if (be instanceof ChargingPadBlockEntity pad) {
+            if (storageFilter != StorageFilter.AUTO && storageFilter != StorageFilter.ENERGY) return null;
+            if (storageSlot > 1) return null;
+            if (!allowsReMatterDevice(pad.owner(), pad.securityMode(), viewer) || pad.locked()) return null;
+            return Reading.storage(pad.energyStored(), ChargingPadBlockEntity.ENERGY_CAPACITY,
+                    pad.chargingActive() ? "CHARGING" : "ENERGY", pad.chargingActive() ? 0xFF4FE18E : 0xFFE66A2C, "FE", "");
         }
         if (be instanceof MachineBlockEntity machine) {
             return readMachineBlock(machine, viewer);
@@ -1975,8 +2048,31 @@ public final class MatterMonitorBlockEntity extends BlockEntity implements MenuP
                 options.redstoneRule());
     }
 
-    private void recordHistorySample(Reading r) {
-        if (!r.ready() || !isMultiPanelWall() || !(level instanceof ServerLevel server)) return;
+    private boolean sameHistorySource(String sourceKey, @Nullable BlockEntity sourceBe) {
+        if (!sourceKey.equals(lastHistorySourceKey)) return false;
+        BlockEntity prevBe = lastHistorySourceBe == null ? null : lastHistorySourceBe.get();
+        return prevBe == sourceBe;
+    }
+
+    private void recordHistorySample(Reading r, String sourceKey, @Nullable BlockEntity sourceBe) {
+        if (!r.ready()) {
+            if (history.length > 0 || !lastHistorySourceKey.isEmpty() || lastHistorySourceBe != null) {
+                history = new byte[0];
+                lastHistorySampleTick = Long.MIN_VALUE;
+                historyPeakScale = 0L;
+                lastHistorySourceKey = "";
+                lastHistorySourceBe = null;
+            }
+            return;
+        }
+        if (!sameHistorySource(sourceKey, sourceBe)) {
+            history = new byte[0];
+            lastHistorySampleTick = Long.MIN_VALUE;
+            historyPeakScale = 0L;
+            lastHistorySourceKey = sourceKey;
+            lastHistorySourceBe = sourceBe == null ? null : new java.lang.ref.WeakReference<>(sourceBe);
+        }
+        if (!isMultiPanelWall() || !(level instanceof ServerLevel server)) return;
         int samplePct = computeReadingPercent(r);
         if (samplePct < 0) {
             boolean hasSubject = target != null || !watchlist.isEmpty();
@@ -2011,7 +2107,20 @@ public final class MatterMonitorBlockEntity extends BlockEntity implements MenuP
     public void refreshTelemetryNow() {
         if (locked() || !isWallMaster()) return;
         boolean liveNow = networkLive();
-        var reading = sample(null, rateTracker, primalRates);
+        Reading reading;
+        String sourceKey;
+        @Nullable BlockEntity sourceBe;
+        if (displayMode == DisplayMode.TANK_LEVEL && level instanceof ServerLevel server) {
+            var storageSample = sampleStorageWithSource(server, null);
+            reading = storageSample.reading();
+            sourceKey = storageSample.sourceKey();
+            sourceBe = storageSample.sourceBe();
+        } else {
+            reading = sample(null, rateTracker, primalRates);
+            sourceKey = displayMode.id() + ":" + (target == null ? "" : target) + ":" + watchlist
+                    + ":" + (remoteTargetPos == null ? "" : remoteTargetPos.asLong());
+            sourceBe = null;
+        }
         if (liveNow) needsInitialSample = false;
         sampleRevision++;
         primaryValue = reading.primary();
@@ -2024,7 +2133,7 @@ public final class MatterMonitorBlockEntity extends BlockEntity implements MenuP
         detailSub = reading.detailSub();
         overview = reading.overview();
         wallRows = reading.wallRows();
-        recordHistorySample(reading);
+        recordHistorySample(reading, sourceKey, sourceBe);
         int nextAlarm = computeAlarmSignal(reading);
         boolean alarmChanged = nextAlarm != alarmSignal;
         alarmSignal = nextAlarm;
@@ -2189,16 +2298,40 @@ public final class MatterMonitorBlockEntity extends BlockEntity implements MenuP
         options.writeBuf(buf);
     }
 
+    /** Immediately refreshes any adjacent loaded TANK_LEVEL Matter Monitors when a target's security mode changes. */
+    public static void refreshAdjacentLoadedMonitors(ServerLevel server, BlockPos targetPos) {
+        for (Direction d : Direction.values()) {
+            BlockPos adj = targetPos.relative(d);
+            var chunk = server.getChunkSource().getChunkNow(adj.getX() >> 4, adj.getZ() >> 4);
+            if (chunk == null) continue;
+            if (chunk.getBlockEntity(adj) instanceof MatterMonitorBlockEntity monitor) {
+                var master = monitor.findLoadedWallMaster();
+                if (master != null && master.displayMode == DisplayMode.TANK_LEVEL) {
+                    master.refreshTelemetryNow();
+                    master.syncClient();
+                }
+            }
+        }
+    }
+
     @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
         boolean publicVisible = !locked() && securityMode == SecurityMode.PUBLIC;
+        boolean suppressStaleTank = false;
+        if (publicVisible && isWallMaster() && displayMode == DisplayMode.TANK_LEVEL
+                && level instanceof ServerLevel server && server.getServer().isSameThread()) {
+            var live = sampleStorageWithSource(server, null);
+            if (!live.reading().ready() || (!lastHistorySourceKey.isEmpty() && !sameHistorySource(live.sourceKey(), live.sourceBe()))) {
+                suppressStaleTank = true;
+            }
+        }
         tag.putBoolean("locked", !publicVisible);
         tag.putInt("ww", wallWidth);
         tag.putInt("wh", wallHeight);
         tag.putInt("ox", masterOffsetX);
         tag.putInt("oy", masterOffsetY);
         tag.putBoolean("wl", wallLinked);
-        tag.putBoolean("ready", publicVisible && networkReady);
+        tag.putBoolean("ready", publicVisible && networkReady && !suppressStaleTank);
         if (publicVisible && isWallMaster()) {
             tag.putString("mode", displayMode.id());
             tag.putString("tmode", thresholdMode.id());
@@ -2216,23 +2349,25 @@ public final class MatterMonitorBlockEntity extends BlockEntity implements MenuP
                 tag.putString("target_id", target.id().toString());
                 tag.putString("target_phase", target.phase().name().toLowerCase(Locale.ROOT));
             }
-            tag.putLong("p", primaryValue);
-            tag.putLong("s", secondaryValue);
-            tag.putLong("t", trendValue);
-            if (!detailLabel.isEmpty()) tag.putString("dl", detailLabel);
-            if (detailColor != 0) tag.putInt("dc", detailColor);
-            if (!detailUnit.isEmpty()) tag.putString("du", detailUnit);
-            if (!detailSub.isEmpty()) tag.putString("ds", detailSub);
-            if (displayMode == DisplayMode.OVERVIEW) {
-                tag.put("ov", overview.writeTag());
-            }
-            if (!wallRows.isEmpty()) {
-                var rowList = new ListTag();
-                for (var r : wallRows) rowList.add(r.writeTag());
-                tag.put("rows", rowList);
-            }
-            if (isMultiPanelWall() && options.showGraph() && history.length > 0) {
-                tag.putByteArray("hist", history);
+            if (!suppressStaleTank) {
+                tag.putLong("p", primaryValue);
+                tag.putLong("s", secondaryValue);
+                tag.putLong("t", trendValue);
+                if (!detailLabel.isEmpty()) tag.putString("dl", detailLabel);
+                if (detailColor != 0) tag.putInt("dc", detailColor);
+                if (!detailUnit.isEmpty()) tag.putString("du", detailUnit);
+                if (!detailSub.isEmpty()) tag.putString("ds", detailSub);
+                if (displayMode == DisplayMode.OVERVIEW) {
+                    tag.put("ov", overview.writeTag());
+                }
+                if (!wallRows.isEmpty()) {
+                    var rowList = new ListTag();
+                    for (var r : wallRows) rowList.add(r.writeTag());
+                    tag.put("rows", rowList);
+                }
+                if (isMultiPanelWall() && options.showGraph() && history.length > 0) {
+                    tag.putByteArray("hist", history);
+                }
             }
         }
         return tag;

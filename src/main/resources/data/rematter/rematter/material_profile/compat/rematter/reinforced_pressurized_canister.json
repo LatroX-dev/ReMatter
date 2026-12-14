@@ -45,7 +45,7 @@
     {
       "substance": "rematter:silica",
       "phase": "solid",
-      "amount": 10061
+      "amount": 10060
     }
   ],
   "decomposition_energy": 146000,

@@ -110,7 +110,7 @@ final class MachineSnapshots {
         if (machine != null && machine.kind() == MachineKind.ANALYZER) {
             ItemStack sample = machine.stack(0);
             var profile = MachineOperations.profile(registry, sample);
-            if (profile != null && machine.analysis().matches(MachineOperations.itemId(sample), sample.getComponentsPatch().isEmpty(), profile))
+            if (profile != null && machine.analysis().matches(MachineOperations.itemId(sample), PassiveItemComponents.hasOnlyPassiveComponents(sample, registry), profile))
                 displayed = profile.matter();
         }
         var entries = new ArrayList<MachineSnapshot.Entry>();
@@ -240,7 +240,25 @@ final class MachineSnapshots {
                 if(plan==null)return MachineSnapshot.Preview.EMPTY;
                 return preview(machine,registry,null,MachineSnapshot.ITEM_SOURCE+plan.itemId(),Map.of(),Map.of(),machine.cost(plan.energy()),plan.ticks(),"item",plan.itemId(),1);
             }
-            var holder = operations.preparationRecipe(); if (holder == null) return MachineSnapshot.Preview.EMPTY;
+            var holder = operations.preparationRecipe(registry);
+            if (holder == null) {
+                if (kind == MachineKind.SINTER_FURNACE && operations.preparationCatalogueValid()
+                        && machine.stack(3).isEmpty() && machine.stack(4).isEmpty()) {
+                    var smelt = operations.smeltingRecipe(registry);
+                    if (smelt != null) {
+                        var result = operations.smeltingOutput(smelt);
+                        if (!result.isEmpty()) {
+                            return preview(machine, registry, null,
+                                    "smelting:" + smelt.id().identifier() + ":" + MachineOperations.itemId(machine.stack(0)),
+                                    Map.of(), Map.of(),
+                                    operations.smeltingCost(smelt.value()),
+                                    MachineOperations.smeltingTicks(smelt.value()),
+                                    "item", MachineOperations.itemId(result), result.getCount());
+                        }
+                    }
+                }
+                return MachineSnapshot.Preview.EMPTY;
+            }
             var recipe = holder.value(); var result = recipe.result();
             return preview(machine, registry, null, holder.id().identifier().toString(), Map.of(), Map.of(),
                     operations.preparationCost(recipe), recipe.ticks(), "item", MachineOperations.itemId(result), result.getCount());
@@ -249,8 +267,10 @@ final class MachineSnapshots {
             ItemStack input = machine.stack(0);
             var salvage = kind.decomposition()
                     ? ToolSalvage.plan(registry, input).orElse(null)
-                    : (input.getComponentsPatch().isEmpty() ? java.util.Optional.ofNullable(MachineOperations.profile(registry, input))
-                            .map(p -> new ToolSalvage.Plan(p, p.matter(), 0, 0)).orElse(null) : null);
+                    : (PassiveItemComponents.hasOnlyPassiveComponents(input, registry)
+                            ? java.util.Optional.ofNullable(MachineOperations.profile(registry, input))
+                                    .map(p -> new ToolSalvage.Plan(p, p.matter(), 0, 0)).orElse(null)
+                            : null);
             if (salvage != null) {
                 var profile = salvage.profile();
                 String id = MachineOperations.itemId(input);

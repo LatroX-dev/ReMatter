@@ -4,11 +4,18 @@
     "rematter:matter_cable",
     "rematter:reinforced_matter_cable",
     "rematter:resonant_matter_cable",
+    "rematter:primal_matter_cable",
     "rematter:fluid_pipe",
     "rematter:reinforced_fluid_pipe",
     "rematter:resonant_fluid_pipe",
+    "rematter:primal_fluid_pipe",
     "rematter:gas_pipe",
     "rematter:reinforced_gas_pipe",
-    "rematter:resonant_gas_pipe"
+    "rematter:resonant_gas_pipe",
+    "rematter:primal_gas_pipe",
+    "rematter:item_pipe",
+    "rematter:reinforced_item_pipe",
+    "rematter:resonant_item_pipe",
+    "rematter:primal_item_pipe"
   ]
 }

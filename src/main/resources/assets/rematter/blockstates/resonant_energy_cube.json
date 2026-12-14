@@ -51,25 +51,25 @@
         },
         "sides": {
           "front": {
-            "disabled": "rematter:block/energy_cube_port_front_disabled",
+            "disabled": "rematter:block/resonant_energy_cube_port_front_disabled",
             "energy_input": "rematter:block/resonant_energy_cube_socket_front_energy_input",
             "energy_output": "rematter:block/resonant_energy_cube_socket_front_energy_output",
             "energy_input_output": "rematter:block/resonant_energy_cube_socket_front_energy_input_output"
           },
           "left": {
-            "disabled": "rematter:block/port_plain_left_disabled",
+            "disabled": "rematter:block/resonant_energy_cube_port_left_disabled",
             "energy_input": "rematter:block/resonant_energy_cube_socket_left_energy_input",
             "energy_output": "rematter:block/resonant_energy_cube_socket_left_energy_output",
             "energy_input_output": "rematter:block/resonant_energy_cube_socket_left_energy_input_output"
           },
           "back": {
-            "disabled": "rematter:block/port_plain_back_disabled",
+            "disabled": "rematter:block/resonant_energy_cube_port_back_disabled",
             "energy_input": "rematter:block/resonant_energy_cube_socket_back_energy_input",
             "energy_output": "rematter:block/resonant_energy_cube_socket_back_energy_output",
             "energy_input_output": "rematter:block/resonant_energy_cube_socket_back_energy_input_output"
           },
           "right": {
-            "disabled": "rematter:block/port_plain_right_disabled",
+            "disabled": "rematter:block/resonant_energy_cube_port_right_disabled",
             "energy_input": "rematter:block/resonant_energy_cube_socket_right_energy_input",
             "energy_output": "rematter:block/resonant_energy_cube_socket_right_energy_output",
             "energy_input_output": "rematter:block/resonant_energy_cube_socket_right_energy_input_output"
@@ -106,25 +106,25 @@
         },
         "sides": {
           "front": {
-            "disabled": "rematter:block/energy_cube_port_front_disabled",
+            "disabled": "rematter:block/resonant_energy_cube_port_front_disabled",
             "energy_input": "rematter:block/resonant_energy_cube_socket_front_energy_input",
             "energy_output": "rematter:block/resonant_energy_cube_socket_front_energy_output",
             "energy_input_output": "rematter:block/resonant_energy_cube_socket_front_energy_input_output"
           },
           "left": {
-            "disabled": "rematter:block/port_plain_left_disabled",
+            "disabled": "rematter:block/resonant_energy_cube_port_left_disabled",
             "energy_input": "rematter:block/resonant_energy_cube_socket_left_energy_input",
             "energy_output": "rematter:block/resonant_energy_cube_socket_left_energy_output",
             "energy_input_output": "rematter:block/resonant_energy_cube_socket_left_energy_input_output"
           },
           "back": {
-            "disabled": "rematter:block/port_plain_back_disabled",
+            "disabled": "rematter:block/resonant_energy_cube_port_back_disabled",
             "energy_input": "rematter:block/resonant_energy_cube_socket_back_energy_input",
             "energy_output": "rematter:block/resonant_energy_cube_socket_back_energy_output",
             "energy_input_output": "rematter:block/resonant_energy_cube_socket_back_energy_input_output"
           },
           "right": {
-            "disabled": "rematter:block/port_plain_right_disabled",
+            "disabled": "rematter:block/resonant_energy_cube_port_right_disabled",
             "energy_input": "rematter:block/resonant_energy_cube_socket_right_energy_input",
             "energy_output": "rematter:block/resonant_energy_cube_socket_right_energy_output",
             "energy_input_output": "rematter:block/resonant_energy_cube_socket_right_energy_input_output"
@@ -161,25 +161,25 @@
         },
         "sides": {
           "front": {
-            "disabled": "rematter:block/energy_cube_port_front_disabled",
+            "disabled": "rematter:block/resonant_energy_cube_port_front_disabled",
             "energy_input": "rematter:block/resonant_energy_cube_socket_front_energy_input",
             "energy_output": "rematter:block/resonant_energy_cube_socket_front_energy_output",
             "energy_input_output": "rematter:block/resonant_energy_cube_socket_front_energy_input_output"
           },
           "left": {
-            "disabled": "rematter:block/port_plain_left_disabled",
+            "disabled": "rematter:block/resonant_energy_cube_port_left_disabled",
             "energy_input": "rematter:block/resonant_energy_cube_socket_left_energy_input",
             "energy_output": "rematter:block/resonant_energy_cube_socket_left_energy_output",
             "energy_input_output": "rematter:block/resonant_energy_cube_socket_left_energy_input_output"
           },
           "back": {
-            "disabled": "rematter:block/port_plain_back_disabled",
+            "disabled": "rematter:block/resonant_energy_cube_port_back_disabled",
             "energy_input": "rematter:block/resonant_energy_cube_socket_back_energy_input",
             "energy_output": "rematter:block/resonant_energy_cube_socket_back_energy_output",
             "energy_input_output": "rematter:block/resonant_energy_cube_socket_back_energy_input_output"
           },
           "right": {
-            "disabled": "rematter:block/port_plain_right_disabled",
+            "disabled": "rematter:block/resonant_energy_cube_port_right_disabled",
             "energy_input": "rematter:block/resonant_energy_cube_socket_right_energy_input",
             "energy_output": "rematter:block/resonant_energy_cube_socket_right_energy_output",
             "energy_input_output": "rematter:block/resonant_energy_cube_socket_right_energy_input_output"
@@ -216,25 +216,25 @@
         },
         "sides": {
           "front": {
-            "disabled": "rematter:block/energy_cube_port_front_disabled",
+            "disabled": "rematter:block/resonant_energy_cube_port_front_disabled",
             "energy_input": "rematter:block/resonant_energy_cube_socket_front_energy_input",
             "energy_output": "rematter:block/resonant_energy_cube_socket_front_energy_output",
             "energy_input_output": "rematter:block/resonant_energy_cube_socket_front_energy_input_output"
           },
           "left": {
-            "disabled": "rematter:block/port_plain_left_disabled",
+            "disabled": "rematter:block/resonant_energy_cube_port_left_disabled",
             "energy_input": "rematter:block/resonant_energy_cube_socket_left_energy_input",
             "energy_output": "rematter:block/resonant_energy_cube_socket_left_energy_output",
             "energy_input_output": "rematter:block/resonant_energy_cube_socket_left_energy_input_output"
           },
           "back": {
-            "disabled": "rematter:block/port_plain_back_disabled",
+            "disabled": "rematter:block/resonant_energy_cube_port_back_disabled",
             "energy_input": "rematter:block/resonant_energy_cube_socket_back_energy_input",
             "energy_output": "rematter:block/resonant_energy_cube_socket_back_energy_output",
             "energy_input_output": "rematter:block/resonant_energy_cube_socket_back_energy_input_output"
           },
           "right": {
-            "disabled": "rematter:block/port_plain_right_disabled",
+            "disabled": "rematter:block/resonant_energy_cube_port_right_disabled",
             "energy_input": "rematter:block/resonant_energy_cube_socket_right_energy_input",
             "energy_output": "rematter:block/resonant_energy_cube_socket_right_energy_output",
             "energy_input_output": "rematter:block/resonant_energy_cube_socket_right_energy_input_output"

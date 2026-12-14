@@ -433,6 +433,9 @@ public final class SynthesisRouteScreen extends SubstanceScreenLayer {
             addWrappedText(out, tr("not_synthesizable.hint"), UiPalette.MUTED, wrapW);
         } else if (currentPlan.status() == SynthesisRoutePlanner.Status.UNKNOWN_TARGET) {
             addWrappedText(out, tr("unknown_target"), UiPalette.WARNING, wrapW);
+        } else if (currentPlan.status() == SynthesisRoutePlanner.Status.BATCH_LIMIT_EXCEEDED) {
+            addWrappedText(out, Component.translatable("screen.rematter.terminal.request.status.batch_limit_exceeded"),
+                    UiPalette.WARNING, wrapW);
         } else {
             var plan = currentPlan;
             if (!plan.excludedSampleIds().isEmpty()) {
@@ -467,7 +470,8 @@ public final class SynthesisRouteScreen extends SubstanceScreenLayer {
                 }
                 if (!u.allSubstancesKnown() && !u.bestOneItemSample().isEmpty()) {
                     Component sample = formatVariantName(u.bestOneItemSample(), u.bestOneItemVariants());
-                    addItemRow(out, tr(u.bestOneItemInInventory() ? "unlock.one_item_bag" : "unlock.one_item", sample),
+                    int sampleCount = unlockSampleCount(u.bestOneItemSample());
+                    addItemRow(out, tr(u.bestOneItemInInventory() ? "unlock.one_item_bag" : "unlock.one_item", sampleCount, sample),
                             UiPalette.PRIMAL_CORE_SOFT, u.bestOneItemSample(), u.bestOneItemVariantIds(), true, iconWrapW);
                 } else if (u.allSubstancesKnown() && u.derivable()) {
                     addWrappedText(out, tr("unlock.ready_to_derive", Quantities.number(u.derivePrimal())), UiPalette.ACCENT, wrapW);
@@ -663,6 +667,12 @@ public final class SynthesisRouteScreen extends SubstanceScreenLayer {
                 && (currentPlan.targetKind() == TargetKind.SYNTHESIS_ITEM || currentPlan.targetKind() == TargetKind.SYNTHESIS_FLUID);
     }
 
+    private int unlockSampleCount(String itemId) {
+        return ClientChemistry.current().profile(itemId)
+                .map(dev.latrox.rematter.chemistry.MaterialProfile::itemCount)
+                .orElse(1);
+    }
+
     private boolean canFeedUnlockSample() {
         return currentPlan != null && currentPlan.unlock().locked()
                 && currentPlan.unlock().bestOneItemInInventory()
@@ -679,11 +689,12 @@ public final class SynthesisRouteScreen extends SubstanceScreenLayer {
             return;
         }
         if (canFeedUnlockSample()) {
+            String sampleId = currentPlan.unlock().bestOneItemSample();
             ClientPacketDistributor.sendToServer(new RouteJobPayload(
                     menu != null ? menu.containerId : -1,
                     RouteJobPayload.Action.FEED_UNLOCK_SAMPLE,
                     currentPlan.targetKind(), currentPlan.targetId(), currentPlan.phase(), requestedQty(),
-                    List.of(new RouteJobPayload.FeedEntry(currentPlan.unlock().bestOneItemSample(), 1))));
+                    List.of(new RouteJobPayload.FeedEntry(sampleId, unlockSampleCount(sampleId)))));
             return;
         }
         if (canSelectInSynthesizer() && !ClientRouteContext.canStartRemoteJobs(menu, minecraft.player)) {
@@ -786,21 +797,23 @@ public final class SynthesisRouteScreen extends SubstanceScreenLayer {
             primaryActionButton.setMessage(tr("action.derive"));
             primaryActionButton.setTooltip(Tooltip.create(tr("action.derive_hint")));
         } else if (canFeedUnlockSample()) {
+            String sampleId = currentPlan.unlock().bestOneItemSample();
             primaryActionButton.active = true;
             primaryActionButton.setIcon(UiIcon.LOAD);
             primaryActionButton.setMessage(tr("action.feed_sample"));
             primaryActionButton.setTooltip(Tooltip.create(tr("action.feed_sample_hint",
-                    SubstanceNames.item(currentPlan.unlock().bestOneItemSample()))));
+                    unlockSampleCount(sampleId), SubstanceNames.item(sampleId))));
         } else if (currentPlan.unlock().locked()) {
             primaryActionButton.active = false;
             primaryActionButton.setIcon(UiIcon.LOCKED);
             primaryActionButton.setMessage(tr("action.locked"));
             primaryActionButton.setTooltip(Tooltip.create(tr("action.locked_hint")));
         } else if (remoteReady && stockComplete && feedRoute != null && !currentPlan.deficitMatter().isEmpty()) {
+            boolean pureDecompose = currentPlan.targetKind() == TargetKind.SUBSTANCE && feedRoute.isPureDecompose();
             primaryActionButton.active = true;
             primaryActionButton.setIcon(UiIcon.START);
             primaryActionButton.setMessage(tr("action.feed_and_start"));
-            primaryActionButton.setTooltip(Tooltip.create(tr("action.feed_and_start_hint")));
+            primaryActionButton.setTooltip(Tooltip.create(tr(pureDecompose ? "action.feed_decompose_hint" : "action.feed_and_start_hint")));
             if (canSelectInSynthesizer() && (menu == null || !menu.routeTerminalAvailable())) {
                 secondarySelectsLocal = true;
                 secondaryActionButton.setIcon(UiIcon.RECIPE);
@@ -923,6 +936,10 @@ public final class SynthesisRouteScreen extends SubstanceScreenLayer {
             }
         } else if (currentPlan != null && currentPlan.status() == SynthesisRoutePlanner.Status.NOT_SYNTHESIZABLE) {
             ScreenChrome.text(g, font, tr("allowlist_only").getString(), rightColX + 5, top + 66, rightColWidth - 10, UiPalette.WARNING);
+        } else if (currentPlan != null && currentPlan.status() == SynthesisRoutePlanner.Status.BATCH_LIMIT_EXCEEDED) {
+            ScreenChrome.text(g, font,
+                    Component.translatable("screen.rematter.terminal.request.status.batch_limit_exceeded").getString(),
+                    rightColX + 5, top + 66, rightColWidth - 10, UiPalette.WARNING);
         }
 
         // Right scrollable detail well with interactive icon rows

@@ -131,6 +131,8 @@ public class MachineBlockEntity extends BlockEntity implements WorldlyContainer,
     private MachineSoundLevel soundLevel = MachineSoundLevel.HIGH;
 
     private boolean ticking;
+    /** Persistent FE credit refunded when work stops while the main buffer is already near or at capacity. */
+    private long refundedWorkEnergy;
     private final ControllerEnergyBudget energyBudget;
     private final MachineExtensions extensions=new MachineExtensions(this);
     MachineExtensions extensions(){return extensions;}
@@ -154,13 +156,42 @@ public class MachineBlockEntity extends BlockEntity implements WorldlyContainer,
             TransferPreconditions.checkNonNegative(amount);
             if(!isLiveServerMachine()||kind().generator()||kind().isEnergyReactor()||PreparationTier.manual(kind())||!industrialStructureReady())return 0;
             this.capacity = energyCapacity();
-            if (this.energy >= this.capacity) return 0;
+            if (this.energy >= this.capacity || refundedWorkEnergy > 0L) return 0;
             return energyBudget.insert(level.getGameTime(),amount,NativeCableEnergy.rate(),transaction,allowed->super.insert(allowed,transaction));
         }
         @Override protected void onEnergyChanged(int previous) { if (!committingOwnedState) setChanged(); }
     }
     void setEnergySilent(int nextEnergy) { energy.setSilent(nextEnergy); }
     void publishEnergyChanged() { if (!committingOwnedState && isLiveServerMachine()) setChanged(); }
+    public long refundedWorkEnergy() { return refundedWorkEnergy; }
+    long availableWorkEnergy() {
+        long buf = energy.getAmountAsLong();
+        return refundedWorkEnergy > Long.MAX_VALUE - buf ? Long.MAX_VALUE : buf + refundedWorkEnergy;
+    }
+    private void drainRefundedIntoBuffer() {
+        if (refundedWorkEnergy <= 0L || Transaction.getCurrentOpenedTransaction() != null) return;
+        int cap = energyCapacity();
+        long current = energy.getAmountAsLong();
+        if (current >= cap) return;
+        long move = Math.min(refundedWorkEnergy, cap - current);
+        if (move > 0L) {
+            refundedWorkEnergy -= move;
+            setEnergySilent((int) (current + move));
+            if (!committingOwnedState && isLiveServerMachine()) setChanged();
+        }
+    }
+    void consumeWorkEnergy(long amount) {
+        if (amount <= 0L) return;
+        long fromRefund = Math.min(refundedWorkEnergy, amount);
+        if (fromRefund > 0L) {
+            refundedWorkEnergy -= fromRefund;
+        }
+        long fromBuffer = amount - fromRefund;
+        if (fromBuffer > 0L) {
+            setEnergySilent((int) Math.max(0L, energy.getAmountAsLong() - fromBuffer));
+        }
+        drainRefundedIntoBuffer();
+    }
     private final FluidStacksResourceHandler fluids = new FluidStacksResourceHandler(1, TANK_CAPACITY) {
         @Override public boolean isValid(int index, FluidResource resource) {
             return isLiveServerMachine() && !networkJobs && (kind().decomposition() || kind().synthesis())
@@ -211,8 +242,12 @@ public class MachineBlockEntity extends BlockEntity implements WorldlyContainer,
     void syncEnergyCapacity() {
         int cap = energyCapacity();
         energy.syncCapacity(cap);
-        if (Transaction.getCurrentOpenedTransaction() == null && energy.getAmountAsLong() > cap) {
-            energy.set(cap);
+        if (Transaction.getCurrentOpenedTransaction() == null) {
+            if (energy.getAmountAsLong() > cap) {
+                energy.set(cap);
+            } else {
+                drainRefundedIntoBuffer();
+            }
         }
     }
     /** Mekanism-style Sneak+Right-Click in-world upgrade installation. Returns true if the held item was handled. */
@@ -702,100 +737,57 @@ public class MachineBlockEntity extends BlockEntity implements WorldlyContainer,
         setChanged();
         return true;
     }
+    /**
+     * Evaluates live redstone permission for machine Auto-Eject:
+     * {@code IGNORED} always allows; {@code PULSE} gates batch start on the rising edge and permits ejecting completed
+     * batch outputs afterwards; {@code HIGH}/{@code LOW} call {@link #evaluateRedstoneSignal()} live on every check
+     * so configured dedicated {@code REDSTONE} ports and chunk-safety rules match machine processing identically.
+     */
+    private boolean redstoneAllowsAutoEject() {
+        if (!RedstoneMode.controllable(kind()) || redstoneMode == RedstoneMode.IGNORED || redstoneMode == RedstoneMode.PULSE) {
+            return true;
+        }
+        Boolean signal = evaluateRedstoneSignal();
+        return signal != null && redstoneMode.permits(signal, false);
+    }
+
     private void pushConfiguredOutputs(ServerLevel server) {
-        if (pushingOutputs) return;
+        if (pushingOutputs || !redstoneAllowsAutoEject()) return;
         boolean hasItem = !items.get(1).isEmpty() && MachinePortMode.ITEM_OUTPUT.supported(kind());
         boolean hasFluid = fluids.getAmountAsLong(0) > 0 && MachinePortMode.FLUID_OUTPUT.supported(kind());
         if (!hasItem && !hasFluid) return;
         pushingOutputs = true;
         try {
-            Direction front = getBlockState().getValue(MachineBlock.FACING);
+            var itemSource = VanillaContainerWrapper.of(this);
             for (var side : MachinePortMode.Side.values()) {
-                if (!isLiveServerMachine()) return;
+                if (!isLiveServerMachine() || !autoEject || !automationAllowed() || !redstoneAllowsAutoEject()) return;
                 if (!PortSides.available(kind(), side)) continue;
                 MachinePortMode mode = portMode(side);
                 if (mode != MachinePortMode.ITEM_OUTPUT && mode != MachinePortMode.FLUID_OUTPUT) continue;
+                Direction front = getBlockState().getValue(MachineBlock.FACING);
                 Direction worldDir = side.world(front);
-                BlockPos neighborPos = worldPosition.relative(worldDir);
-                if (server.getChunkSource().getChunkNow(neighborPos.getX() >> 4, neighborPos.getZ() >> 4) == null) continue;
+                UUID snapOwner = networkOwner();
+                SecurityMode snapMode = securityMode;
+                var ctx = new PipeNetwork.AccessContext(snapOwner, snapMode);
                 if (mode == MachinePortMode.ITEM_OUTPUT && !items.get(1).isEmpty()) {
-                    var target = server.getCapability(net.neoforged.neoforge.capabilities.Capabilities.Item.BLOCK, neighborPos, worldDir.getOpposite());
-                    if (target != null) {
-                        ItemStack out = items.get(1);
-                        ItemResource resource = ItemResource.of(out);
-                        int available = out.getCount();
-                        int accepted;
-                        try (var sim = Transaction.openRoot()) {
-                            accepted = target.insert(resource, available, sim);
-                        }
-                        if (accepted > 0 && isLiveServerMachine()) {
-                            transferItemOutputAtomically(target, resource, accepted);
-                        }
-                    }
+                    ItemStack out = items.get(1);
+                    PipeNetwork.pushItemAutoEject(server, worldPosition, worldDir, ctx,
+                            itemSource, 1, ItemResource.of(out), out.getCount(), itemVisualCommit, () ->
+                                    isLiveServerMachine() && autoEject && automationAllowed() && redstoneAllowsAutoEject()
+                                            && Objects.equals(networkOwner(), snapOwner) && securityMode == snapMode
+                                            && portMode(MachinePortMode.Side.local(getBlockState().getValue(MachineBlock.FACING), worldDir)) == MachinePortMode.ITEM_OUTPUT);
                 } else if (mode == MachinePortMode.FLUID_OUTPUT && fluids.getAmountAsLong(0) > 0) {
-                    var target = server.getCapability(net.neoforged.neoforge.capabilities.Capabilities.Fluid.BLOCK, neighborPos, worldDir.getOpposite());
-                    if (target != null) {
-                        FluidResource resource = fluids.getResource(0);
-                        int available = (int) Math.min(Integer.MAX_VALUE, fluids.getAmountAsLong(0));
-                        int accepted;
-                        try (var sim = Transaction.openRoot()) {
-                            accepted = target.insert(resource, available, sim);
-                        }
-                        if (accepted > 0 && isLiveServerMachine()) {
-                            transferFluidOutputAtomically(target, resource, accepted);
-                        }
-                    }
+                    FluidResource resource = fluids.getResource(0);
+                    int available = (int) Math.min(Integer.MAX_VALUE, fluids.getAmountAsLong(0));
+                    PipeNetwork.pushFluidAutoEject(server, worldPosition, worldDir, ctx,
+                            fluids, 0, resource, available, () ->
+                                    isLiveServerMachine() && autoEject && automationAllowed() && redstoneAllowsAutoEject()
+                                            && Objects.equals(networkOwner(), snapOwner) && securityMode == snapMode
+                                            && portMode(MachinePortMode.Side.local(getBlockState().getValue(MachineBlock.FACING), worldDir)) == MachinePortMode.FLUID_OUTPUT);
                 }
             }
         } finally {
             pushingOutputs = false;
-        }
-    }
-    private void transferItemOutputAtomically(ResourceHandler<ItemResource> target, ItemResource resource, int requested) {
-        var source = VanillaContainerWrapper.of(this);
-        int retry = 0;
-        try (var tx = Transaction.openRoot()) {
-            int taken = source.extract(1, resource, requested, tx);
-            if (taken > 0) {
-                int inserted = target.insert(resource, taken, tx);
-                if (inserted == taken) {
-                    itemVisualCommit.updateSnapshots(tx);
-                    tx.commit();
-                    return;
-                }
-                if (inserted > 0 && inserted < taken) retry = inserted;
-            }
-        }
-        if (retry > 0 && isLiveServerMachine()) {
-            try (var tx = Transaction.openRoot()) {
-                int taken = source.extract(1, resource, retry, tx);
-                if (taken == retry && target.insert(resource, taken, tx) == taken) {
-                    itemVisualCommit.updateSnapshots(tx);
-                    tx.commit();
-                }
-            }
-        }
-    }
-    private void transferFluidOutputAtomically(ResourceHandler<FluidResource> target, FluidResource resource, int requested) {
-        int retry = 0;
-        try (var tx = Transaction.openRoot()) {
-            int taken = fluids.extract(0, resource, requested, tx);
-            if (taken > 0) {
-                int inserted = target.insert(resource, taken, tx);
-                if (inserted == taken) {
-                    tx.commit();
-                    return;
-                }
-                if (inserted > 0 && inserted < taken) retry = inserted;
-            }
-        }
-        if (retry > 0 && isLiveServerMachine()) {
-            try (var tx = Transaction.openRoot()) {
-                int taken = fluids.extract(0, resource, retry, tx);
-                if (taken == retry && target.insert(resource, taken, tx) == taken) {
-                    tx.commit();
-                }
-            }
         }
     }
     private boolean automationAllowed() {
@@ -1156,6 +1148,7 @@ public class MachineBlockEntity extends BlockEntity implements WorldlyContainer,
         if (level instanceof ServerLevel server) {
             MatterCableBlock.refreshLoadedAround(server, worldPosition);
             TransportPipeBlock.refreshAround(server, worldPosition);
+            MatterMonitorBlockEntity.refreshAdjacentLoadedMonitors(server, worldPosition);
         }
         return true;
     }
@@ -1205,6 +1198,18 @@ public class MachineBlockEntity extends BlockEntity implements WorldlyContainer,
         boolean supportsTank = kind().decomposition() || kind().synthesis()
                 || (kind() == MachineKind.NETWORK_INTERFACE && fluids.getAmountAsLong(0) > 0);
         if (!supportsTank || (!allowsPort(side, MachinePortMode.FLUID_INPUT) && !allowsPort(side, MachinePortMode.FLUID_OUTPUT))) {
+            return false;
+        }
+        return MachineMatterNetwork.visible(actorMode, securityMode)
+                && MachineAccess.canConnectCableToDevice(level, actorOwner, actorMode, networkOwner(), securityMode);
+    }
+    /** Centralized access check for ReMatter Item Pipes reaching this machine's item ports. */
+    public boolean allowsItemPipeAccess(@Nullable Direction side, @Nullable UUID actorOwner, SecurityMode actorMode) {
+        if (side == null || !isLiveServerMachine() || !automationAllowed() || IndustrialStructure.isIndustrial(kind()) || kind().isStorage()) {
+            return false;
+        }
+        boolean supportsItems = MachinePortMode.ITEM_INPUT.supported(kind()) || MachinePortMode.ITEM_OUTPUT.supported(kind());
+        if (!supportsItems || (!allowsPort(side, MachinePortMode.ITEM_INPUT) && !allowsPort(side, MachinePortMode.ITEM_OUTPUT))) {
             return false;
         }
         return MachineMatterNetwork.visible(actorMode, securityMode)
@@ -1576,7 +1581,15 @@ public class MachineBlockEntity extends BlockEntity implements WorldlyContainer,
     }
     @Override public void setChanged() {
         if (bays != null) bays.flush();
-        super.setChanged();
+        if (level instanceof ServerLevel server) {
+            var chunk = server.getChunkSource().getChunkNow(worldPosition.getX() >> 4, worldPosition.getZ() >> 4);
+            if (chunk != null) chunk.markUnsaved();
+            if (FluidPumpBlockEntity.isUpdateRegionLoaded(server, worldPosition)) {
+                server.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
+            }
+        } else if (level != null) {
+            super.setChanged();
+        }
         publishItemVisuals();
     }
     /** Cached, component-free display stacks. Renderers must treat these as read-only. */
@@ -1632,7 +1645,8 @@ public class MachineBlockEntity extends BlockEntity implements WorldlyContainer,
     }
     public boolean hasStoredResources() {
         return extensions.hasResources()||unsupportedData != null || automationHost != null && automationHost.hasContents()
-                || !isEmpty() || fluids.getAmountAsLong(0) > 0 || energy.getAmountAsLong() > 0 || work.energyPaid > 0;
+                || !isEmpty() || fluids.getAmountAsLong(0) > 0 || energy.getAmountAsLong() > 0
+                || work.energyPaid > 0 || refundedWorkEnergy > 0L;
     }
     public @Nullable MachineAutomationHost automationHost() {
         if (kind() != MachineKind.NETWORK_INTERFACE) return null;
@@ -1906,6 +1920,7 @@ public class MachineBlockEntity extends BlockEntity implements WorldlyContainer,
             visuals.beginTick();
             if (PreparationTier.isPreparation(kind())) work.preparationStage = -1;
             try {
+                drainRefundedIntoBuffer();
                 tickMachine();
                 if (!isLiveServerMachine()) return;
                 if (autoEject && automationAllowed() && supportsAutoEject(kind())
@@ -2036,6 +2051,7 @@ public class MachineBlockEntity extends BlockEntity implements WorldlyContainer,
         if (registry != lastRegistry) {
             boolean initialLoad = lastRegistry == null;
             lastRegistry = registry;
+            operations.forgetPreparationRecipe();
             if (!initialLoad || work.restoredLanes == 0) {
                 resetProgress();
             }
@@ -2052,7 +2068,7 @@ public class MachineBlockEntity extends BlockEntity implements WorldlyContainer,
         if(extensions.tick())return;
         if(kind()==MachineKind.ANALYZER){
             var profile=MachineOperations.profile(registry,items.get(0));
-            if(profile!=null&&items.get(0).getComponentsPatch().isEmpty()&&knownMaterial(profile.itemId())){
+            if(profile!=null&&PassiveItemComponents.hasOnlyPassiveComponents(items.get(0),registry)&&knownMaterial(profile.itemId())){
                 if(!analysis.matches(profile.itemId(),true,profile))completeAnalysis(profile);
                 work.status="analyzed";control.runState(control.runState().pause());return;
             }
@@ -2187,7 +2203,7 @@ public class MachineBlockEntity extends BlockEntity implements WorldlyContainer,
                 work.ticket=planning().reserve(worker.id(),network==null?this:network.planningKey(),
                         activeStore==null?Set.of(this):Set.copyOf(activeStore.members()),level.getGameTime(),
                         reserveAdjustedContents(activeStore, operation.inputs()),activeStore==null?Long.MAX_VALUE:activeStore.capacity(),
-                        operation.inputs(),outputs,limit,energy.getAmountAsLong(),restoring>0?0L:firstTickPerBatch,operations.physicalLimit(operation),
+                        operation.inputs(),outputs,limit,availableWorkEnergy(),restoring>0?0L:firstTickPerBatch,operations.physicalLimit(operation),
                         targetActive()?settings.target():0,targetKey,
                         activeStore==null?key->false:activeStore::voidsOverflow);
             } catch(ArithmeticException invalidQuantity) {work.status="invalid_quantity";return;}
@@ -2209,7 +2225,7 @@ public class MachineBlockEntity extends BlockEntity implements WorldlyContainer,
         if (store != null) { storageSession.bind(store); boundNetwork = network; }
         long totalBatchEnergy = Math.multiplyExact(operation.cost(), work.ticket.remaining());
         long due = MachineEnergyPolicy.stepEnergy(totalBatchEnergy, work.progress, speed, work.duration, work.energyPaid);
-        if (energy.getAmountAsLong() < due) { work.status = PreparationTier.isPreparation(kind()) ? "energy" : "insufficient_energy"; return; }
+        if (availableWorkEnergy() < due) { work.status = PreparationTier.isPreparation(kind()) ? "energy" : "insufficient_energy"; return; }
         int plannedLanes = work.ticket.remaining();
         long perLaneUnits = ControllerThroughput.units(operation.inputs().values(), operation.outputs().values(), 1);
         var transferProgress = network == null
@@ -2219,7 +2235,7 @@ public class MachineBlockEntity extends BlockEntity implements WorldlyContainer,
                         plannedLanes, activeStoreFilter());
         boolean transferred = transferProgress.complete();
         if (due > 0) {
-            setEnergySilent((int) (energy.getAmountAsLong() - due));
+            consumeWorkEnergy(due);
             work.energyPaid += due;
             work.energyRate = due;
         }
@@ -2288,7 +2304,7 @@ public class MachineBlockEntity extends BlockEntity implements WorldlyContainer,
                 long fromPaid = Math.min(work.energyPaid, laneCost);
                 work.energyPaid -= fromPaid;
                 long remaining = laneCost - fromPaid;
-                if (remaining > 0) energy.set((int) (energy.getAmountAsLong() - remaining));
+                if (remaining > 0) consumeWorkEnergy(remaining);
                 long vented=operations.ventedAmount(operation);
                 ventedTotal=vented>Long.MAX_VALUE-ventedTotal?Long.MAX_VALUE:ventedTotal+vented;
                 if (supportsBatchControl()) {
@@ -2429,10 +2445,22 @@ public class MachineBlockEntity extends BlockEntity implements WorldlyContainer,
     /** Only a topology/layout restart retains work, still keyed to the exact job and quantity. */
     void resetProgressRetainingTransfer() { resetProgress(true); }
     private void refundWorkEnergy() {
-        if (work.energyPaid <= 0) return;
-        long restored = Math.min(energyCapacity(), energy.getAmountAsLong() + work.energyPaid);
-        work.energyPaid = 0;
-        energy.set((int) restored);
+        if (work.energyPaid <= 0L) return;
+        long paid = work.energyPaid;
+        work.energyPaid = 0L;
+        int cap = energyCapacity();
+        long current = energy.getAmountAsLong();
+        long room = Math.max(0L, (long) cap - current);
+        long intoBuffer = Math.min(paid, room);
+        if (intoBuffer > 0L) {
+            energy.set((int) (current + intoBuffer));
+        }
+        long overflow = paid - intoBuffer;
+        if (overflow > 0L) {
+            refundedWorkEnergy = overflow > Long.MAX_VALUE - refundedWorkEnergy
+                    ? Long.MAX_VALUE : refundedWorkEnergy + overflow;
+            if (!committingOwnedState && isLiveServerMachine()) setChanged();
+        }
     }
     private void resetProgress(boolean retainTransfer) {
         if(!retainTransfer)transferWork.completed();
@@ -2641,13 +2669,22 @@ public class MachineBlockEntity extends BlockEntity implements WorldlyContainer,
             savedWork.putLong("energy_paid", work.energyPaid);
             savedWork.putInt("lanes", activeLanes);
             energy.serialize(output.child("power"));
+            if (refundedWorkEnergy > 0L) output.putLong("refunded_work_energy", refundedWorkEnergy);
         } else if (work.energyPaid > 0) {
             int cap = energyCapacity();
+            long current = energy.getAmountAsLong();
+            long room = Math.max(0L, (long) cap - current);
+            long totalRefund = work.energyPaid > Long.MAX_VALUE - refundedWorkEnergy
+                    ? Long.MAX_VALUE : work.energyPaid + refundedWorkEnergy;
+            long intoBuffer = Math.min(totalRefund, room);
             var savedEnergy = new SimpleEnergyHandler(cap, ControllerEnergyBudget.maxInput(kind()), 0);
-            savedEnergy.set((int) Math.min(cap, energy.getAmountAsLong() + work.energyPaid));
+            savedEnergy.set((int) (current + intoBuffer));
             savedEnergy.serialize(output.child("power"));
+            long remainingRefund = totalRefund - intoBuffer;
+            if (remainingRefund > 0L) output.putLong("refunded_work_energy", remainingRefund);
         } else {
             energy.serialize(output.child("power"));
+            if (refundedWorkEnergy > 0L) output.putLong("refunded_work_energy", refundedWorkEnergy);
         }
         fluids.serialize(output.child("tank"));
     }
@@ -2670,6 +2707,7 @@ public class MachineBlockEntity extends BlockEntity implements WorldlyContainer,
         super.loadAdditional(input);
         interruptTerminalStep();
         worker.release();
+        refundedWorkEnergy = 0L;
         resetProgress();
         lastRegistry = null;
         operations.forgetPreparationRecipe();
@@ -2722,6 +2760,8 @@ public class MachineBlockEntity extends BlockEntity implements WorldlyContainer,
                     input.getStringOr("target_phase",""),Set.copyOf(input.read("vented_gases",Codec.STRING.listOf()).orElse(List.of())),
                     input.getLongOr("network_reserve",0L));
             ventedTotal=input.getLongOr("vented_total",0);if(ventedTotal<0)throw new IllegalArgumentException("Invalid vent counter");
+            refundedWorkEnergy = input.getLongOr("refunded_work_energy", 0L);
+            if (refundedWorkEnergy < 0L) throw new IllegalArgumentException("Invalid refunded work energy");
             redstoneMode = input.getString("redstone_mode").map(RedstoneMode::load).orElse(RedstoneMode.IGNORED);
             if (!RedstoneMode.controllable(kind())) redstoneMode = RedstoneMode.IGNORED;
             if (!RedstoneMode.supportsPulse(kind()) && redstoneMode == RedstoneMode.PULSE) redstoneMode = RedstoneMode.IGNORED;
@@ -2774,8 +2814,12 @@ public class MachineBlockEntity extends BlockEntity implements WorldlyContainer,
             items.set(MachineCellAccess.EFFICIENCY_SLOT, items.get(MachineCellAccess.SPEED_SLOT));
             items.set(MachineCellAccess.SPEED_SLOT, ItemStack.EMPTY);
         }
-        syncEnergyCapacity();
+        int loadedCap = energyCapacity();
+        energy.syncCapacity(loadedCap);
         energy.deserialize(input.childOrEmpty("power"));
+        if (Transaction.getCurrentOpenedTransaction() == null && energy.getAmountAsLong() > loadedCap) {
+            energy.set(loadedCap);
+        }
         ValueInput savedWork = input.childOrEmpty("work");
         String savedJob = savedWork.getStringOr("job", "");
         int savedProgress = savedWork.getIntOr("progress", 0);
@@ -2845,6 +2889,34 @@ public class MachineBlockEntity extends BlockEntity implements WorldlyContainer,
         if (MachineCellAccess.isCellSlot(kind(), index)) { setItem(index, stack); return; }
         if (insideTransaction) items.set(index, stack);
         else setItem(index, stack);
+    }
+
+    /** Atomically updates Decomposer slot 0 without emitting mid-batch neighbor callbacks; caller invokes setChanged(). */
+    boolean applyRouteFeedSilent(net.neoforged.neoforge.transfer.item.ItemResource resource, int count) {
+        if (count <= 0 || !isLiveServerMachine() || unsupportedData != null || networkJobs
+                || recoverySlot(0) || !kind().decomposition()) {
+            return false;
+        }
+        ItemStack probe = resource.toStack(1);
+        if (!canPlaceItem(0, probe)) return false;
+        ItemStack existing = items.get(0);
+        int cap = Math.min(probe.getMaxStackSize(), getMaxStackSize());
+        if (existing.isEmpty()) {
+            if (count > cap) return false;
+            items.set(0, resource.toStack(count));
+            return true;
+        }
+        if (!ItemStack.isSameItemSameComponents(existing, probe)) return false;
+        if (count > cap - existing.getCount()) return false;
+        ItemStack grown = existing.copy();
+        grown.grow(count);
+        items.set(0, grown);
+        return true;
+    }
+
+    /** Restores Decomposer slot 0 during silent route-transfer rollback without emitting callbacks. */
+    void restoreRouteFeedSlotSilent(ItemStack previous) {
+        items.set(0, previous.copy());
     }
     @Override public void onTransfer(int index, int amountChange, TransactionContext transaction) {
         if (index == 0 && amountChange != 0 && kind() == MachineKind.ANALYZER) inputTransferCommit.updateSnapshots(transaction);

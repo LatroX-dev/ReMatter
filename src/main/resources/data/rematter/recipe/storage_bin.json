@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BGB",
+    "ICI",
+    "BKB"
+  ],
+  "key": {
+    "B": "rematter:structural_bars",
+    "G": "minecraft:glass",
+    "I": "minecraft:iron_ingot",
+    "C": "minecraft:chest",
+    "K": "rematter:control_circuit"
+  },
+  "result": {
+    "id": "rematter:storage_bin",
+    "count": 1
+  }
+}

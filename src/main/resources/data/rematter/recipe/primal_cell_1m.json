@@ -1,13 +1,13 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "rematter:primal_cell_upgrade_shaped",
   "category": "misc",
   "pattern": [
     "CQC",
-    "NHN",
-    "CQC"
+    "NPN",
+    " Q "
   ],
   "key": {
-    "H": "rematter:cell_housing",
+    "P": "rematter:primal_cell_256k",
     "C": "rematter:primal_crystal",
     "Q": "rematter:resonant_circuit",
     "N": "rematter:netherite_sheath"

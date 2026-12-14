@@ -3,19 +3,29 @@
   "item": "rematter:matter_cable",
   "matter": [
     {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 62
+    },
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 70
+    },
+    {
       "substance": "rematter:copper",
       "phase": "solid",
-      "amount": 166
+      "amount": 375
     },
     {
       "substance": "rematter:iron",
       "phase": "solid",
-      "amount": 250
+      "amount": 375
     },
     {
       "substance": "rematter:silica",
       "phase": "solid",
-      "amount": 166
+      "amount": 194
     }
   ],
   "decomposition_energy": 4000,

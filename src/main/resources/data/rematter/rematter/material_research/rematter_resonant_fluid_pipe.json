@@ -6,10 +6,6 @@
   ],
   "substances": [
     {
-      "substance": "rematter:arcanium",
-      "phase": "solid"
-    },
-    {
       "substance": "rematter:cinderium",
       "phase": "solid"
     },
@@ -19,10 +15,6 @@
     },
     {
       "substance": "rematter:copper",
-      "phase": "solid"
-    },
-    {
-      "substance": "rematter:crystalline_silica",
       "phase": "solid"
     },
     {
@@ -39,10 +31,6 @@
     },
     {
       "substance": "rematter:iron",
-      "phase": "solid"
-    },
-    {
-      "substance": "rematter:netherium",
       "phase": "solid"
     },
     {

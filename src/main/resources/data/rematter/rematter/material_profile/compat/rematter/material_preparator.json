@@ -25,12 +25,12 @@
     {
       "substance": "rematter:iron",
       "phase": "solid",
-      "amount": 4500
+      "amount": 1500
     },
     {
       "substance": "rematter:silica",
       "phase": "solid",
-      "amount": 2579
+      "amount": 2122
     }
   ],
   "decomposition_energy": 55000,

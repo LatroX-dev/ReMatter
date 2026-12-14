@@ -220,10 +220,14 @@ def industrial_workshop():
                     minimum_tier=2, min_precision=4, steps=["separate"], results=outputs, network_recipe=False)
     preparation("parallel_upgrade", [("rematter:rhevon_ingot", 4), ("rematter:diamond_lattice", 2), ("rematter:optical_circuit", 2)],
                 "parallel_upgrade", energy=32000, ticks=400, minimum_tier=2, min_precision=4, steps=["mix"])
-    preparation("primal_crystal", [("rematter:primal_shard", 4), ("rematter:matrix_crystal", 1)], "primal_crystal",
-                energy=256000, ticks=1800, minimum_tier=2, min_precision=4, steps=["mix"], network_recipe=False)
-    preparation("discovery_lens", [("rematter:primal_crystal", 8), ("rematter:spectrometer_lens", 1), ("rematter:optical_circuit", 2)],
-                "discovery_lens", energy=256000, ticks=2400, minimum_tier=2, min_precision=4, steps=["mix"], network_recipe=False)
+    preparation("primal_crystal", [("rematter:primal_shard", 1), ("rematter:matrix_crystal", 1)], "primal_crystal",
+                energy=64000, ticks=300, minimum_tier=2, min_precision=4, steps=["mix"], network_recipe=False)
+    preparation("primal_shard_from_ore", [("#rematter:primal_ores", 1)], "primal_shard",
+                count=2, energy=8000, ticks=120, minimum_tier=1, steps=["grind"], network_recipe=False)
+    preparation("primal_shard_from_ore_industrial", [("#rematter:primal_ores", 1)], "primal_shard",
+                count=3, energy=24000, ticks=240, minimum_tier=2, min_precision=4, steps=["grind", "separate"], network_recipe=False)
+    preparation("discovery_lens", [("rematter:primal_crystal", 2), ("rematter:spectrometer_lens", 1), ("rematter:optical_circuit", 2)],
+                "discovery_lens", energy=64000, ticks=400, minimum_tier=2, min_precision=1, steps=["mix"], network_recipe=False)
     recipe("material_preparator_from_hand_preparator", {
         "type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["MBM", "BHB", "C C"],
         "key": {"M": "rematter:amber_matrix_crystal", "B": "rematter:structural_bars", "C": "rematter:control_circuit", "H": {"neoforge:ingredient_type": "rematter:empty_machine"}},
@@ -389,18 +393,18 @@ def generate():
     advancement("energy_matrix_controller", "rematter:energy_core")
     block_loot("energy_matrix_controller")
     recipe("energy_matrix_casing", {"type": "minecraft:crafting_shaped", "category": "misc",
-                                    "pattern": ["RSR", "KEK", "RSR"],
+                                    "pattern": ["SRS", "CEC", "SRS"],
                                     "key": {"R": "rematter:rhevon_ingot", "S": "rematter:structural_bars",
-                                            "K": "rematter:energy_core", "E": "rematter:ember_matrix_crystal"},
-                                    "result": {"id": "rematter:energy_matrix_casing", "count": 4}})
-    advancement("energy_matrix_casing", "rematter:energy_core")
+                                            "C": "minecraft:copper_ingot", "E": "rematter:ember_matrix_crystal"},
+                                    "result": {"id": "rematter:energy_matrix_casing", "count": 8}})
+    advancement("energy_matrix_casing", "rematter:rhevon_ingot")
     block_loot("energy_matrix_casing")
     recipe("energy_matrix_glass", {"type": "minecraft:crafting_shaped", "category": "misc",
-                                   "pattern": ["GRG", "KEK", "GRG"],
-                                   "key": {"G": "minecraft:glass", "R": "rematter:rhevon_ingot",
-                                           "K": "rematter:energy_core", "E": "rematter:ember_matrix_crystal"},
-                                   "result": {"id": "rematter:energy_matrix_glass", "count": 4}})
-    advancement("energy_matrix_glass", "rematter:energy_core")
+                                   "pattern": ["GSG", "RER", "GSG"],
+                                   "key": {"G": "minecraft:glass", "S": "rematter:structural_bars",
+                                           "R": "rematter:rhevon_ingot", "E": "rematter:ember_matrix_crystal"},
+                                   "result": {"id": "rematter:energy_matrix_glass", "count": 8}})
+    advancement("energy_matrix_glass", "rematter:rhevon_ingot")
     block_loot("energy_matrix_glass")
     recipe("energy_matrix_port", {"type": "minecraft:crafting_shaped", "category": "misc",
                                   "pattern": ["CEC", "BKB", "CEC"],

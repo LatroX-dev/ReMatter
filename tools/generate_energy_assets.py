@@ -50,10 +50,11 @@ RECIPES = {
         'K': SHARED_CORE, 'C': 'rematter:resonant_matter_cable',
         'N': 'rematter:netherite_sheath', 'B': 'rematter:reinforced_energy_cube',
         'Q': 'rematter:resonant_circuit', 'G': 'rematter:matrix_cluster'}),
-    'primal_energy_cube': ('rematter:energy_upgrade_shaped', ['KCK', 'PBP', 'RVR'], {
+    'primal_energy_cube': ('rematter:energy_upgrade_shaped', ['KCK', 'QBQ', 'VPR'], {
         'K': SHARED_CORE, 'C': 'rematter:primal_matter_cable',
-        'P': 'rematter:primal_matrix_core', 'B': 'rematter:resonant_energy_cube',
-        'R': 'rematter:particle_resonator', 'V': 'rematter:violet_matrix_crystal'}),
+        'Q': 'rematter:resonant_circuit', 'B': 'rematter:resonant_energy_cube',
+        'V': 'rematter:violet_matrix_crystal', 'P': 'rematter:primal_matrix_core',
+        'R': 'rematter:particle_resonator'}),
 }
 
 MATRIX_CELLS = {
@@ -388,9 +389,15 @@ def horizontal_plate(family, name, local, socket, body, port_style, mode):
                         slabs+[socket],texture,context=body+[socket],skip=skip,particle='casing_plain')
 
 
-def disabled_horizontal_model(local):
-    """The front keeps its Copper badge when disabled; other horizontal sides use plain casing."""
-    return 'energy_cube_port_front_disabled' if local=='front' else port_plates.blank_model('plain',local)
+def horizontal_disabled_plate(family, name, local, body):
+    """A disabled horizontal side keeps the open four-piece casing frame without any socket or solid wall,
+    leaving the recessed 0..8 Energy Core gauge clearly visible like a Pressurized Tank."""
+    face = port_plates.FACE[local]
+    slabs = boundary_slabs(body, face)
+    skip = [(box.name, side) for box in slabs for side in FACES if side != face]
+    face_sprite = name + ('_front' if local == 'front' else '_side')
+    return family.model(name + '_port_' + local + '_disabled', 'network', {'side': face_sprite},
+                        slabs, lambda box, side: 'side', context=body, skip=skip, particle='casing_plain')
 
 
 def check_recipes():
@@ -591,7 +598,6 @@ def assets(look=ENERGY_CUBE_LOOK, port_style=ENERGY_PORT_STYLE):
     family = Family()
     art = {**{f'energy_core_charge_{charge}': core(charge, look) for charge in range(9)},
            'primal_energy_core_charge_0': primal_core(0, look),
-           'energy_cube_front_plain': front_plain(),
            'energy_cube_top_plain': top_plain()}
     from work_sprites import strip,energy_core
     for charge in range(1,9):
@@ -600,9 +606,6 @@ def assets(look=ENERGY_CUBE_LOOK, port_style=ENERGY_PORT_STYLE):
             art[f'energy_core_charge_{charge}_{flow}']=strip(energy_core(charge,f,direction) for f in range(16))
             art[f'primal_energy_core_charge_{charge}_{flow}']=strip(primal_core(charge,look,f,direction) for f in range(16))
     body, sockets, source_parts = geometry(look, port_style)
-    family.models['energy_cube_port_side_front']={'parent':'minecraft:block/block','textures':{'particle':'#face'},
-                                                  'elements':[port_plates.face_element('front')]}
-    family.child('energy_cube_port_front_disabled','energy_cube_port_side_front',{'face':'energy_cube_front_plain'})
     family.child('energy_cube_port_top_disabled','port_side_top',{'face':'energy_cube_top_plain'})
     for name, tier in TIERS.items():
         cable = ENERGY_CABLE_TIERS[name]
@@ -624,12 +627,13 @@ def assets(look=ENERGY_CUBE_LOOK, port_style=ENERGY_PORT_STYLE):
         ports = {'type': port_plates.TYPE, 'default': {}, 'sides': {}}
         plates={};blank_horizontal={}
         for local, box in sockets.items():
-            ports['sides'][local]={'disabled':MODEL+disabled_horizontal_model(local)}
+            drawn_disabled = horizontal_disabled_plate(family, name, local, body)
+            ports['sides'][local] = {'disabled': MODEL + f'{name}_port_{local}_disabled'}
             for mode in ENERGY_PORT_MODES:
                 drawn_plate=horizontal_plate(family,name,local,box,body,port_style,mode)
                 plates[local]=drawn_plate  # All direction appearances have the same geometry.
                 ports['sides'][local][mode]=MODEL+f'{name}_socket_{local}_{mode}'
-            blank_horizontal[local]=[(port_plates.face_slab(local),(port_plates.FACE[local],))]
+            blank_horizontal[local] = drawn_disabled
         blank = []
         for local in ('top', 'bottom'):
             disabled_model = 'energy_cube_port_top_disabled' if local == 'top' else port_plates.blank_model('plain', local)

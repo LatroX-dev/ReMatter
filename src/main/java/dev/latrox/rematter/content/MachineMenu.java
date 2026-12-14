@@ -419,9 +419,31 @@ public final class MachineMenu extends AbstractContainerMenu {
         if(slot==1&&kind().hasChargeSlot())return stack.getCount()==1&&dev.latrox.rematter.energy.EnergyCubeBlockEntity.chargeable(stack);
         if(slot==0&&(kind()==MachineKind.ANALYZER||kind()==MachineKind.PRIMAL_CONVERTER)&&(stack.getItem() instanceof dev.latrox.rematter.primal.PrimalCellItem||dev.latrox.rematter.primal.PrimalCells.sourceUnits(stack)>0))return true;
         if(slot==0&&(kind().crystalGenerator()||kind().isEnergyReactor()))return stack.getComponentsPatch().isEmpty()&&extras.has("fuelIds")&&extras.getAsJsonArray("fuelIds").asList().stream().anyMatch(value->value.getAsString().equals(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString()));
-        if(slot==0&&kind()==MachineKind.INDUSTRIAL_PREPARATOR&&extras.has("assay")&&extras.get("assay").getAsBoolean())return MachineOperations.profile(dev.latrox.rematter.network.ClientChemistry.current(),stack)!=null&&stack.getComponentsPatch().isEmpty();
-        if((slot==3||slot==4)&&extras.has("recoveryMask")&&(extras.get("recoveryMask").getAsInt()&(1<<slot))!=0)return false;
         if (slot == 2) return MachineInputPolicy.acceptsUpgrade(kind(), stack);
+        if (PreparationTier.isPreparation(kind()) && (slot == 0 || slot == 3 || slot == 4)) {
+            int recoveryMask = extras.has("recoveryMask") ? extras.get("recoveryMask").getAsInt() : 0;
+            if ((recoveryMask & ((1 << 3) | (1 << 4))) != 0 || (recoveryMask & (1 << slot)) != 0) return false;
+            boolean assay = kind() == MachineKind.INDUSTRIAL_PREPARATOR && extras.has("assay") && extras.get("assay").getAsBoolean();
+            if (assay) {
+                var clientChem = dev.latrox.rematter.network.ClientChemistry.current();
+                return slot == 0
+                        && PassiveItemComponents.hasOnlyPassiveComponents(stack, clientChem)
+                        && MachineOperations.profile(clientChem, stack) != null;
+            }
+            if (MachineInputPolicy.accepts(kind(), slot, stack,
+                    new dev.latrox.rematter.content.preparation.PreparationInput(inventory.getItem(0), inventory.getItem(3), inventory.getItem(4)),
+                    dev.latrox.rematter.network.ClientChemistry.current(),
+                    dev.latrox.rematter.content.preparation.PreparationRecipes.clientRecipes().stream().filter(entry->kind()!=MachineKind.INDUSTRIAL_PREPARATOR||snapshot.structure().formed()&&entry.minPrecision()<=snapshot.structure().separation()).toList())) {
+                return true;
+            }
+            if (kind() == MachineKind.SINTER_FURNACE && slot == 0 && !stack.isEmpty()
+                    && PassiveItemComponents.hasOnlyPassiveComponents(stack, dev.latrox.rematter.network.ClientChemistry.current())) {
+                return player.level().recipeAccess()
+                        .propertySet(net.minecraft.world.item.crafting.RecipePropertySet.FURNACE_INPUT)
+                        .test(stack);
+            }
+            return false;
+        }
         return MachineInputPolicy.accepts(kind(), slot, stack,
                 new dev.latrox.rematter.content.preparation.PreparationInput(inventory.getItem(0), inventory.getItem(3), inventory.getItem(4)),
                 dev.latrox.rematter.network.ClientChemistry.current(),

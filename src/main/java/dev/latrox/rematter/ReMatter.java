@@ -43,8 +43,13 @@ public final class ReMatter {
         modBus.addListener(dev.latrox.rematter.network.MatterMonitorPayload::register);
         modBus.addListener(dev.latrox.rematter.network.ConfigurationCardPayload::register);
         modBus.addListener(dev.latrox.rematter.network.ChemicalTankPayload::register);
+        modBus.addListener(dev.latrox.rematter.network.StorageBinPayload::register);
+        modBus.addListener(dev.latrox.rematter.network.FluidPumpPayload::register);
+        modBus.addListener(dev.latrox.rematter.network.ChargingPadPayload::register);
+        modBus.addListener(dev.latrox.rematter.network.MatterVoidPayload::register);
         modBus.addListener(dev.latrox.rematter.network.MatterCableRelayPayload::register);
         modBus.addListener(dev.latrox.rematter.network.PipeValvePayload::register);
+        modBus.addListener(dev.latrox.rematter.network.PipeConnectorPayload::register);
         modBus.addListener(dev.latrox.rematter.network.SpatialAnchorPayload::register);
         modBus.addListener(dev.latrox.rematter.network.ChunkMapPayload::register);
         modBus.addListener(dev.latrox.rematter.network.EntangledLinkPayload::register);
@@ -87,6 +92,7 @@ public final class ReMatter {
         NeoForge.EVENT_BUS.addListener(dev.latrox.rematter.content.ChunkAnchorManager::onPlayerLogout);
         NeoForge.EVENT_BUS.addListener(dev.latrox.rematter.content.TransportPipeBlock::onChunkLoad);
         NeoForge.EVENT_BUS.addListener(dev.latrox.rematter.content.TransportPipeBlock::onChunkUnload);
+        NeoForge.EVENT_BUS.addListener(dev.latrox.rematter.content.StorageBinBlock::onLeftClickBlock);
         NeoForge.EVENT_BUS.addListener(dev.latrox.rematter.content.MatterMonitorBlock::onChunkLoad);
         NeoForge.EVENT_BUS.addListener(dev.latrox.rematter.content.MatterMonitorBlock::onChunkUnload);
         NeoForge.EVENT_BUS.addListener(dev.latrox.rematter.content.MatterMonitorBlock::onServerTick);

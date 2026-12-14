@@ -3,10 +3,11 @@ package dev.latrox.rematter.content;
 import java.util.Locale;
 import net.minecraft.util.StringRepresentable;
 
-/** Transport medium carried by a ReMatter pipe; Fluid Pipes and Gas Pipes never cross-connect. */
+/** Transport medium carried by a ReMatter pipe; Fluid, Gas, and Item Pipes never cross-connect. */
 public enum PipeMedium implements StringRepresentable {
     FLUID("fluid"),
-    GAS("gas");
+    GAS("gas"),
+    ITEM("item");
 
     private final String id;
 

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BMB",
+    "PFP",
+    "GCG"
+  ],
+  "key": {
+    "B": "rematter:structural_bars",
+    "M": "rematter:mint_matrix_crystal",
+    "P": "rematter:fluid_pipe",
+    "F": "rematter:machine_frame",
+    "G": "rematter:rhevon_ingot",
+    "C": "rematter:control_circuit"
+  },
+  "result": {
+    "id": "rematter:fluid_pump",
+    "count": 1
+  }
+}

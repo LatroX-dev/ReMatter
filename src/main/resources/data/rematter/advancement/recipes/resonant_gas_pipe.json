@@ -10,14 +10,6 @@
               "rematter:ender_conductor"
             ],
             "count": {
-              "min": 2
-            }
-          },
-          {
-            "items": [
-              "rematter:netherite_sheath"
-            ],
-            "count": {
               "min": 1
             }
           },
@@ -26,7 +18,7 @@
               "rematter:reinforced_gas_pipe"
             ],
             "count": {
-              "min": 6
+              "min": 8
             }
           }
         ]

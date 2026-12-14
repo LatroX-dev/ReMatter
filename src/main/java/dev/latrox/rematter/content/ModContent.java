@@ -43,12 +43,16 @@ public final class ModContent {
     public static final Map<EnergyMatrixProviderTier, DeferredBlock<EnergyMatrixProviderBlock>> ENERGY_MATRIX_PROVIDERS = new EnumMap<>(EnergyMatrixProviderTier.class);
     public static final Map<PressurizedTankTier, DeferredBlock<ChemicalTankBlock>> PRESSURIZED_TANKS = new EnumMap<>(PressurizedTankTier.class);
     public static final Map<PressurizedTankTier, DeferredItem<ChemicalTankItem>> PRESSURIZED_TANK_ITEMS = new EnumMap<>(PressurizedTankTier.class);
+    public static final Map<StorageBinTier, DeferredBlock<StorageBinBlock>> STORAGE_BINS = new EnumMap<>(StorageBinTier.class);
+    public static final Map<StorageBinTier, DeferredItem<StorageBinItem>> STORAGE_BIN_ITEMS = new EnumMap<>(StorageBinTier.class);
     public static final Map<PressurizedCanisterTier, DeferredItem<PressurizedCanisterItem>> PRESSURIZED_CANISTERS = new EnumMap<>(PressurizedCanisterTier.class);
     public static final Map<PortableEnergyCellTier, DeferredItem<PortableEnergyCellItem>> PORTABLE_ENERGY_CELLS = new EnumMap<>(PortableEnergyCellTier.class);
     public static final Map<PipeTier, DeferredBlock<TransportPipeBlock>> FLUID_PIPES = new EnumMap<>(PipeTier.class);
     public static final Map<PipeTier, DeferredItem<BlockItem>> FLUID_PIPE_ITEMS = new EnumMap<>(PipeTier.class);
     public static final Map<PipeTier, DeferredBlock<TransportPipeBlock>> GAS_PIPES = new EnumMap<>(PipeTier.class);
     public static final Map<PipeTier, DeferredItem<BlockItem>> GAS_PIPE_ITEMS = new EnumMap<>(PipeTier.class);
+    public static final Map<PipeTier, DeferredBlock<TransportPipeBlock>> ITEM_PIPES = new EnumMap<>(PipeTier.class);
+    public static final Map<PipeTier, DeferredItem<BlockItem>> ITEM_PIPE_ITEMS = new EnumMap<>(PipeTier.class);
     static {
         for (var tier : PressurizedTankTier.values()) {
             var block = BLOCKS.registerBlock(tier.id(), p -> new ChemicalTankBlock(p, tier),
@@ -57,6 +61,13 @@ public final class ModContent {
             PRESSURIZED_TANKS.put(tier, block);
             PRESSURIZED_TANK_ITEMS.put(tier, ITEMS.registerItem(tier.id(),
                     p -> new ChemicalTankItem(block.get(), p.useBlockDescriptionPrefix())));
+        }
+        for (var tier : StorageBinTier.values()) {
+            var block = BLOCKS.registerBlock(tier.id(), p -> new StorageBinBlock(p, tier),
+                    p -> p.mapColor(MapColor.METAL).strength(3.5F, 10.0F).sound(SoundType.METAL).pushReaction(PushReaction.BLOCK));
+            STORAGE_BINS.put(tier, block);
+            STORAGE_BIN_ITEMS.put(tier, ITEMS.registerItem(tier.id(),
+                    p -> new StorageBinItem(block.get(), p.useBlockDescriptionPrefix())));
         }
         for (var tier : PressurizedCanisterTier.values()) {
             PRESSURIZED_CANISTERS.put(tier, ITEMS.registerItem(tier.id(), p -> new PressurizedCanisterItem(p, tier)));
@@ -67,15 +78,21 @@ public final class ModContent {
         for (var tier : PipeTier.values()) {
             String fId = tier.blockId(PipeMedium.FLUID);
             var fBlock = BLOCKS.registerBlock(fId, p -> new TransportPipeBlock(p, PipeMedium.FLUID, tier),
-                    p -> p.mapColor(MapColor.NONE).strength(2.0F).sound(SoundType.GLASS).noOcclusion().pushReaction(PushReaction.BLOCK));
+                    p -> p.mapColor(MapColor.NONE).strength(2.0F).sound(SoundType.GLASS).noOcclusion().dynamicShape().pushReaction(PushReaction.BLOCK));
             FLUID_PIPES.put(tier, fBlock);
             FLUID_PIPE_ITEMS.put(tier, ITEMS.registerSimpleBlockItem(fBlock));
 
             String gId = tier.blockId(PipeMedium.GAS);
             var gBlock = BLOCKS.registerBlock(gId, p -> new TransportPipeBlock(p, PipeMedium.GAS, tier),
-                    p -> p.mapColor(MapColor.METAL).strength(2.5F).sound(SoundType.METAL).noOcclusion().pushReaction(PushReaction.BLOCK));
+                    p -> p.mapColor(MapColor.METAL).strength(2.5F).sound(SoundType.METAL).noOcclusion().dynamicShape().pushReaction(PushReaction.BLOCK));
             GAS_PIPES.put(tier, gBlock);
             GAS_PIPE_ITEMS.put(tier, ITEMS.registerSimpleBlockItem(gBlock));
+
+            String iId = tier.blockId(PipeMedium.ITEM);
+            var iBlock = BLOCKS.registerBlock(iId, p -> new TransportPipeBlock(p, PipeMedium.ITEM, tier),
+                    p -> p.mapColor(MapColor.NONE).strength(2.0F).sound(SoundType.GLASS).noOcclusion().dynamicShape().pushReaction(PushReaction.BLOCK));
+            ITEM_PIPES.put(tier, iBlock);
+            ITEM_PIPE_ITEMS.put(tier, ITEMS.registerSimpleBlockItem(iBlock));
         }
         for(var tier:EnergyCubeTier.values()) {
             var block=BLOCKS.registerBlock(tier.id(),p->new EnergyCubeBlock(tier,p),
@@ -341,6 +358,17 @@ public final class ModContent {
             p -> p.mapColor(MapColor.METAL).strength(4.0F, 12.0F).sound(SoundType.METAL).noOcclusion()
                     .lightLevel(state -> state.getValue(SpatialAnchorBlock.ACTIVE) ? 6 : 0).pushReaction(PushReaction.BLOCK));
     public static final DeferredItem<BlockItem> SPATIAL_ANCHOR_ITEM = ITEMS.registerSimpleBlockItem(SPATIAL_ANCHOR, p -> p.stacksTo(1));
+    public static final DeferredBlock<FluidPumpBlock> FLUID_PUMP = BLOCKS.registerBlock("fluid_pump", FluidPumpBlock::new,
+            p -> p.mapColor(MapColor.METAL).strength(3.5F, 10.0F).sound(SoundType.METAL)
+                    .lightLevel(state -> state.getValue(FluidPumpBlock.ACTIVE) ? 4 : 0).pushReaction(PushReaction.BLOCK));
+    public static final DeferredItem<BlockItem> FLUID_PUMP_ITEM = ITEMS.registerSimpleBlockItem(FLUID_PUMP);
+    public static final DeferredBlock<ChargingPadBlock> CHARGING_PAD = BLOCKS.registerBlock("charging_pad", ChargingPadBlock::new,
+            p -> p.mapColor(MapColor.METAL).strength(3.5F, 10.0F).sound(SoundType.METAL).noOcclusion()
+                    .lightLevel(state -> state.getValue(ChargingPadBlock.ACTIVE) ? 6 : 0).pushReaction(PushReaction.BLOCK));
+    public static final DeferredItem<BlockItem> CHARGING_PAD_ITEM = ITEMS.registerSimpleBlockItem(CHARGING_PAD);
+    public static final DeferredBlock<MatterVoidBlock> MATTER_VOID = BLOCKS.registerBlock("matter_void", MatterVoidBlock::new,
+            p -> p.mapColor(MapColor.METAL).strength(3.5F, 10.0F).sound(SoundType.METAL).pushReaction(PushReaction.BLOCK));
+    public static final DeferredItem<BlockItem> MATTER_VOID_ITEM = ITEMS.registerSimpleBlockItem(MATTER_VOID);
     public static final DeferredItem<Item> WIRELESS_BOOSTER = ITEMS.registerSimpleItem("wireless_booster", p -> p.stacksTo(16));
     public static final DeferredItem<WirelessMatterTerminalItem> WIRELESS_MATTER_TERMINAL = ITEMS.registerItem("wireless_matter_terminal", WirelessMatterTerminalItem::new);
     public static final DeferredItem<Item> ENERGY_CORE = ITEMS.registerSimpleItem("energy_core");
@@ -390,14 +418,34 @@ public final class ModContent {
                     PRESSURIZED_TANKS.values().stream().map(Supplier::get).toArray(Block[]::new)));
     public static final Supplier<MenuType<ChemicalTankMenu>> CHEMICAL_TANK_MENU = MENUS.register("pressurized_tank",
             () -> IMenuTypeExtension.create(ChemicalTankMenu::new));
+    public static final Supplier<BlockEntityType<StorageBinBlockEntity>> STORAGE_BIN_ENTITY = BLOCK_ENTITIES.register("storage_bin",
+            () -> new BlockEntityType<>(StorageBinBlockEntity::new, false,
+                    STORAGE_BINS.values().stream().map(Supplier::get).toArray(Block[]::new)));
+    public static final Supplier<MenuType<StorageBinMenu>> STORAGE_BIN_MENU = MENUS.register("storage_bin",
+            () -> IMenuTypeExtension.create(StorageBinMenu::new));
+    public static final Supplier<BlockEntityType<FluidPumpBlockEntity>> FLUID_PUMP_ENTITY = BLOCK_ENTITIES.register("fluid_pump",
+            () -> new BlockEntityType<>(FluidPumpBlockEntity::new, false, FLUID_PUMP.get()));
+    public static final Supplier<MenuType<FluidPumpMenu>> FLUID_PUMP_MENU = MENUS.register("fluid_pump",
+            () -> IMenuTypeExtension.create(FluidPumpMenu::new));
+    public static final Supplier<BlockEntityType<ChargingPadBlockEntity>> CHARGING_PAD_ENTITY = BLOCK_ENTITIES.register("charging_pad",
+            () -> new BlockEntityType<>(ChargingPadBlockEntity::new, false, CHARGING_PAD.get()));
+    public static final Supplier<MenuType<ChargingPadMenu>> CHARGING_PAD_MENU = MENUS.register("charging_pad",
+            () -> IMenuTypeExtension.create(ChargingPadMenu::new));
+    public static final Supplier<BlockEntityType<MatterVoidBlockEntity>> MATTER_VOID_ENTITY = BLOCK_ENTITIES.register("matter_void",
+            () -> new BlockEntityType<>(MatterVoidBlockEntity::new, false, MATTER_VOID.get()));
+    public static final Supplier<MenuType<MatterVoidMenu>> MATTER_VOID_MENU = MENUS.register("matter_void",
+            () -> IMenuTypeExtension.create(MatterVoidMenu::new));
     public static final Supplier<BlockEntityType<TransportPipeBlockEntity>> TRANSPORT_PIPE_ENTITY = BLOCK_ENTITIES.register("transport_pipe",
             () -> new BlockEntityType<>(TransportPipeBlockEntity::new, false,
-                    java.util.stream.Stream.concat(FLUID_PIPES.values().stream(), GAS_PIPES.values().stream())
+                    java.util.stream.Stream.of(FLUID_PIPES.values(), GAS_PIPES.values(), ITEM_PIPES.values())
+                            .flatMap(java.util.Collection::stream)
                             .map(Supplier::get).toArray(Block[]::new)));
     public static final Supplier<BlockEntityType<PipeValveBlockEntity>> PIPE_VALVE_ENTITY = BLOCK_ENTITIES.register("pipe_valve",
             () -> new BlockEntityType<>(PipeValveBlockEntity::new, false, PIPE_VALVE.get()));
     public static final Supplier<MenuType<PipeValveMenu>> PIPE_VALVE_MENU = MENUS.register("pipe_valve",
             () -> IMenuTypeExtension.create(PipeValveMenu::new));
+    public static final Supplier<MenuType<PipeConnectorMenu>> PIPE_CONNECTOR_MENU = MENUS.register("pipe_connector",
+            () -> IMenuTypeExtension.create(PipeConnectorMenu::new));
     public static final Supplier<MenuType<dev.latrox.rematter.primal.DimensionalEntangledLinkMenu>> DIMENSIONAL_LINK_MENU = MENUS.register("dimensional_entangled_link",
             () -> IMenuTypeExtension.create(dev.latrox.rematter.primal.DimensionalEntangledLinkMenu::new));
     public static final Supplier<MenuType<dev.latrox.rematter.primal.EntangledLinkMenu>> ENTANGLED_LINK_MENU = MENUS.register("entangled_link",
@@ -414,9 +462,13 @@ public final class ModContent {
                         output.accept(MATTER_LEVEL_EMITTER_ITEM.get());
                         output.accept(MATTER_MONITOR_ITEM.get());
                         PRESSURIZED_TANKS.values().forEach(block -> output.accept(block.get()));
+                        STORAGE_BINS.values().forEach(block -> output.accept(block.get()));
                         output.accept(MATTER_CABLE_RELAY_ITEM.get());
                         output.accept(PIPE_VALVE_ITEM.get());
                         output.accept(SPATIAL_ANCHOR_ITEM.get());
+                        output.accept(FLUID_PUMP_ITEM.get());
+                        output.accept(CHARGING_PAD_ITEM.get());
+                        output.accept(MATTER_VOID_ITEM.get());
                         ENERGY_CUBES.values().forEach(block->output.accept(block.get()));
                         output.accept(MATTER_CABLE_ITEM.get());
                         output.accept(REINFORCED_MATTER_CABLE_ITEM.get());
@@ -424,6 +476,7 @@ public final class ModContent {
                         output.accept(PRIMAL_MATTER_CABLE_ITEM.get());
                         FLUID_PIPES.values().forEach(block -> output.accept(block.get()));
                         GAS_PIPES.values().forEach(block -> output.accept(block.get()));
+                        ITEM_PIPES.values().forEach(block -> output.accept(block.get()));
                         output.accept(MATTER_WRENCH.get());
                         output.accept(CONFIGURATION_CARD.get());
                         output.accept(SECURITY_CARD.get());
@@ -556,6 +609,8 @@ public final class ModContent {
         WirelessTerminalData.register(bus);
         PortableEnergyCellData.register(bus);
         EnergyUpgradeRecipe.register(bus);
+        MatterCellUpgradeRecipe.register(bus);
+        StorageBinUpgradeRecipe.register(bus);
         CanisterShapedRecipe.register(bus);
         CanisterEmptyRecipe.register(bus);
         dev.latrox.rematter.content.preparation.PreparationRecipes.register(bus);
@@ -581,8 +636,17 @@ public final class ModContent {
         event.registerBlockEntity(Capabilities.Energy.BLOCK, WIRELESS_ACCESS_POINT_ENTITY.get(), WirelessAccessPointBlockEntity::sidedEnergy);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, SPATIAL_ANCHOR_ENTITY.get(), SpatialAnchorBlockEntity::energyHandler);
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, CHEMICAL_TANK_ENTITY.get(), ChemicalTankBlockEntity::fluidHandler);
+        event.registerBlockEntity(Capabilities.Item.BLOCK, STORAGE_BIN_ENTITY.get(), StorageBinBlockEntity::itemHandler);
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, FLUID_PUMP_ENTITY.get(), FluidPumpBlockEntity::energyHandler);
+        event.registerBlockEntity(Capabilities.Fluid.BLOCK, FLUID_PUMP_ENTITY.get(), FluidPumpBlockEntity::fluidHandler);
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, CHARGING_PAD_ENTITY.get(), ChargingPadBlockEntity::energyHandler);
+        event.registerBlockEntity(Capabilities.Item.BLOCK, CHARGING_PAD_ENTITY.get(), ChargingPadBlockEntity::itemHandler);
+        event.registerBlockEntity(Capabilities.Item.BLOCK, MATTER_VOID_ENTITY.get(), MatterVoidBlockEntity::itemHandler);
+        event.registerBlockEntity(Capabilities.Fluid.BLOCK, MATTER_VOID_ENTITY.get(), MatterVoidBlockEntity::fluidHandler);
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, TRANSPORT_PIPE_ENTITY.get(), TransportPipeBlockEntity::fluidHandler);
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, PIPE_VALVE_ENTITY.get(), PipeValveBlockEntity::fluidHandler);
+        event.registerBlockEntity(Capabilities.Item.BLOCK, TRANSPORT_PIPE_ENTITY.get(), TransportPipeBlockEntity::itemHandler);
+        event.registerBlockEntity(Capabilities.Item.BLOCK, PIPE_VALVE_ENTITY.get(), PipeValveBlockEntity::itemHandler);
         event.registerItem(Capabilities.Fluid.ITEM, PressurizedCanisterFluidHandler::of,
                 PRESSURIZED_CANISTERS.values().stream().map(Supplier::get).toArray(Item[]::new));
         event.registerItem(Capabilities.Energy.ITEM,

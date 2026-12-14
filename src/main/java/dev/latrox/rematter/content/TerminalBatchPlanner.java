@@ -324,12 +324,9 @@ public final class TerminalBatchPlanner {
             return empty(Status.REQUIRES_PRESSURE);
         }
 
-        PlannerState state = new PlannerState(registry, ctx);
-        for (var entry : profile.synthesisMatter().entrySet()) {
-            long needed = Math.multiplyExact(entry.getValue(), (long) batches);
-            if (!state.satisfy(entry.getKey(), needed, new HashSet<>())) {
-                return empty(Status.BATCH_LIMIT_EXCEEDED);
-            }
+        PlannerState state = new PlannerState(registry, ctx, MAX_STEPS - 1);
+        if (!state.satisfyAll(profile.synthesisMatter(), batches, new HashSet<>())) {
+            return empty(Status.BATCH_LIMIT_EXCEEDED);
         }
         if (!hasSynth) {
             state.missingMachines.add(MachineKind.SYNTHESIZER);
@@ -365,12 +362,9 @@ public final class TerminalBatchPlanner {
             return empty(Status.REQUIRES_PRESSURE);
         }
 
-        PlannerState state = new PlannerState(registry, ctx);
-        for (var entry : profile.matter().entrySet()) {
-            long needed = Math.multiplyExact(entry.getValue(), (long) batches);
-            if (!state.satisfy(entry.getKey(), needed, new HashSet<>())) {
-                return empty(Status.BATCH_LIMIT_EXCEEDED);
-            }
+        PlannerState state = new PlannerState(registry, ctx, MAX_STEPS - 1);
+        if (!state.satisfyAll(profile.matter(), batches, new HashSet<>())) {
+            return empty(Status.BATCH_LIMIT_EXCEEDED);
         }
         if (!hasSynth) {
             state.missingMachines.add(MachineKind.SYNTHESIZER);
@@ -395,19 +389,31 @@ public final class TerminalBatchPlanner {
         } catch (IllegalArgumentException invalid) {
             return empty(Status.FORBIDDEN_TARGET);
         }
+        return planSubstanceUnits(registry, targetKey, unitsOrBatches, ctx);
+    }
+
+    /** Authoritative process/environment planner for an explicit unit count of a substance goal. */
+    static PlanResult planSubstanceUnits(
+            ChemistryRegistry registry, SubstanceKey targetKey, long neededUnits, NetworkContext ctx) {
+        if (neededUnits <= 0L) {
+            return empty(Status.BATCH_LIMIT_EXCEEDED);
+        }
         if (ReservedSubstances.reserved(targetKey) || !registry.isKnown(targetKey)) {
             return empty(Status.FORBIDDEN_TARGET);
         }
-
         if (!ctx.knowsSubstance().test(targetKey)) return empty(Status.REQUIRES_RESEARCH);
 
-        PlannerState state = new PlannerState(registry, ctx);
-        Set<SubstanceKey> visiting = new HashSet<>();
-        visiting.add(targetKey);
-        if (!state.produceDirectly(targetKey, unitsOrBatches, visiting)) {
-            return state.specialFailure != null ? empty(state.specialFailure) : empty(Status.FORBIDDEN_TARGET);
+        try {
+            PlannerState state = new PlannerState(registry, ctx, MAX_STEPS);
+            Set<SubstanceKey> visiting = new HashSet<>();
+            visiting.add(targetKey);
+            if (!state.produceDirectly(targetKey, neededUnits, visiting)) {
+                return state.specialFailure != null ? empty(state.specialFailure) : empty(Status.FORBIDDEN_TARGET);
+            }
+            return state.finish();
+        } catch (ArithmeticException overflow) {
+            return empty(Status.BATCH_LIMIT_EXCEEDED);
         }
-        return state.finish();
     }
 
     private static PlanResult empty(Status status) {
@@ -417,16 +423,73 @@ public final class TerminalBatchPlanner {
     private static final class PlannerState {
         private final ChemistryRegistry registry;
         private final NetworkContext ctx;
+        private final int maxProcessSteps;
         private final Map<SubstanceKey, Long> virtualStock;
         private final LinkedHashMap<String, PlanStep> mergedSteps = new LinkedHashMap<>();
         private final Map<SubstanceKey, Long> missingRaw = new TreeMap<>();
         private final Set<MachineKind> missingMachines = EnumSet.noneOf(MachineKind.class);
         private Status specialFailure;
+        private int branchBudget = 64;
 
-        PlannerState(ChemistryRegistry registry, NetworkContext ctx) {
+        private record StateSnapshot(
+                Map<SubstanceKey, Long> virtualStock,
+                LinkedHashMap<String, PlanStep> mergedSteps,
+                Map<SubstanceKey, Long> missingRaw,
+                EnumSet<MachineKind> missingMachines,
+                Status specialFailure,
+                boolean overflowed) {}
+
+        PlannerState(ChemistryRegistry registry, NetworkContext ctx, int maxProcessSteps) {
             this.registry = registry;
             this.ctx = ctx;
+            this.maxProcessSteps = maxProcessSteps;
             this.virtualStock = new HashMap<>(ctx.stock());
+        }
+
+        private StateSnapshot snapshot() {
+            return new StateSnapshot(
+                    new HashMap<>(virtualStock),
+                    new LinkedHashMap<>(mergedSteps),
+                    new TreeMap<>(missingRaw),
+                    missingMachines.isEmpty() ? EnumSet.noneOf(MachineKind.class) : EnumSet.copyOf(missingMachines),
+                    specialFailure,
+                    overflowed);
+        }
+
+        private void restore(StateSnapshot snap) {
+            virtualStock.clear();
+            virtualStock.putAll(snap.virtualStock());
+            mergedSteps.clear();
+            mergedSteps.putAll(snap.mergedSteps());
+            missingRaw.clear();
+            missingRaw.putAll(snap.missingRaw());
+            missingMachines.clear();
+            missingMachines.addAll(snap.missingMachines());
+            specialFailure = snap.specialFailure();
+            overflowed = snap.overflowed();
+        }
+
+        boolean satisfyAll(Map<SubstanceKey, Long> inputs, int batches, Set<SubstanceKey> visiting) {
+            Map<SubstanceKey, Long> deficits = new LinkedHashMap<>();
+            for (var entry : inputs.entrySet()) {
+                long needed = Math.multiplyExact(entry.getValue(), (long) batches);
+                if (needed <= 0L) continue;
+                long have = virtualStock.getOrDefault(entry.getKey(), 0L);
+                long used = Math.min(have, needed);
+                if (used > 0L) {
+                    virtualStock.put(entry.getKey(), have - used);
+                }
+                long deficit = needed - used;
+                if (deficit > 0L) {
+                    deficits.put(entry.getKey(), deficit);
+                }
+            }
+            for (var entry : deficits.entrySet()) {
+                if (!satisfy(entry.getKey(), entry.getValue(), visiting)) {
+                    return false;
+                }
+            }
+            return mergedSteps.size() <= MAX_STEPS && !overflowed;
         }
 
         boolean satisfy(SubstanceKey key, long needed, Set<SubstanceKey> visiting) {
@@ -486,8 +549,9 @@ public final class TerminalBatchPlanner {
                 return !overflowed;
             }
 
-            ProcessRecipe recipe = chooseProcessRecipe(key, visiting);
-            if ((localDeepSource || localAirSource) && (recipe == null || chooseProcessMachine(recipe) == null)) {
+            List<ProcessRecipe> candidates = rankProcessRecipes(key, neededUnits, visiting);
+            boolean hasProcessMachine = candidates.stream().anyMatch(r -> chooseProcessMachine(r) != null);
+            if ((localDeepSource || localAirSource) && !hasProcessMachine) {
                 if (sourceExceedsLimit) {
                     overflowed = true;
                     specialFailure = Status.BATCH_LIMIT_EXCEEDED;
@@ -498,22 +562,62 @@ public final class TerminalBatchPlanner {
                 else missingMachines.add(localAirSource ? MachineKind.ATMOSPHERIC_COLLECTOR : MachineKind.DEEP_EXTRACTOR);
                 return true;
             }
-            if (recipe == null) return false;
+            if (candidates.isEmpty()) return false;
+            if (candidates.size() == 1 || branchBudget <= 0) {
+                return applyProcessRecipe(candidates.getFirst(), key, neededUnits, visiting);
+            }
+
+            StateSnapshot before = snapshot();
+            StateSnapshot firstFailure = null;
+            boolean firstResult = false;
+            for (int i = 0; i < candidates.size(); i++) {
+                if (i > 0) {
+                    if (branchBudget <= 0) break;
+                    branchBudget--;
+                    restore(before);
+                }
+                boolean ok = applyProcessRecipe(candidates.get(i), key, neededUnits, visiting);
+                boolean cleanBranch = ok
+                        && !overflowed
+                        && specialFailure == before.specialFailure()
+                        && missingRaw.equals(before.missingRaw())
+                        && missingMachines.equals(before.missingMachines())
+                        && mergedSteps.size() <= maxProcessSteps;
+                if (cleanBranch) {
+                    return true;
+                }
+                if (i == 0) {
+                    firstFailure = snapshot();
+                    firstResult = ok;
+                }
+            }
+            if (firstFailure != null) {
+                restore(firstFailure);
+            }
+            return firstResult;
+        }
+
+        private boolean applyProcessRecipe(
+                ProcessRecipe recipe, SubstanceKey key, long neededUnits, Set<SubstanceKey> visiting) {
             long perBatch = recipe.outputs().getOrDefault(key, 0L);
+            if (perBatch <= 0L) return false;
             long batchesLong = ceilDiv(neededUnits, perBatch);
-            if (batchesLong > MAX_STEP_BATCHES) {
+            if (batchesLong <= 0L || batchesLong > MAX_STEP_BATCHES) {
                 overflowed = true;
                 specialFailure = Status.BATCH_LIMIT_EXCEEDED;
                 return false;
             }
             int batches = (int) batchesLong;
-            for (var inEntry : recipe.inputs().entrySet()) {
-                long inNeeded = Math.multiplyExact(inEntry.getValue(), (long) batches);
-                if (!satisfy(inEntry.getKey(), inNeeded, visiting)) {
+            try {
+                if (!satisfyAll(recipe.inputs(), batches, visiting)) {
                     overflowed = true;
                     specialFailure = Status.BATCH_LIMIT_EXCEEDED;
                     return false;
                 }
+            } catch (ArithmeticException overflow) {
+                overflowed = true;
+                specialFailure = Status.BATCH_LIMIT_EXCEEDED;
+                return false;
             }
             MachineKind machine = chooseProcessMachine(recipe);
             if (machine == null) {
@@ -522,7 +626,14 @@ public final class TerminalBatchPlanner {
                 machine = required;
             }
             appendStep(new PlanStep(StepKind.PROCESS, machine, recipe.id().toString(), batches, recipe.energy()));
-            creditSurplus(recipe.outputs(), batches, key, neededUnits);
+            if (overflowed) return false;
+            try {
+                creditSurplus(recipe.outputs(), batches, key, neededUnits);
+            } catch (ArithmeticException overflow) {
+                overflowed = true;
+                specialFailure = Status.BATCH_LIMIT_EXCEEDED;
+                return false;
+            }
             return !overflowed;
         }
 
@@ -536,7 +647,7 @@ public final class TerminalBatchPlanner {
             return null;
         }
 
-        private ProcessRecipe chooseProcessRecipe(SubstanceKey target, Set<SubstanceKey> visiting) {
+        private List<ProcessRecipe> rankProcessRecipes(SubstanceKey target, long neededUnits, Set<SubstanceKey> visiting) {
             List<ProcessRecipe> candidates = new ArrayList<>();
             Status blockedReason = null;
             for (ProcessRecipe recipe : registry.processes()) {
@@ -589,26 +700,39 @@ public final class TerminalBatchPlanner {
                 if (blockedReason != null && specialFailure == null) {
                     specialFailure = blockedReason;
                 }
-                return null;
+                return List.of();
             }
             candidates.sort(Comparator
-                    .comparingInt((ProcessRecipe r) -> scoreRecipe(r))
+                    .comparingInt((ProcessRecipe r) -> scoreRecipe(r, target, neededUnits))
                     .reversed()
                     .thenComparingLong(ProcessRecipe::energy)
                     .thenComparing(r -> r.id().toString()));
-            return candidates.getFirst();
+            return candidates;
         }
 
-        private int scoreRecipe(ProcessRecipe recipe) {
+        private int scoreRecipe(ProcessRecipe recipe, SubstanceKey target, long neededUnits) {
             int score = 0;
-            if (chooseProcessMachine(recipe) != null) score += 100;
-            boolean allInStock = recipe.inputs().entrySet().stream()
-                    .allMatch(e -> virtualStock.getOrDefault(e.getKey(), 0L) >= e.getValue());
-            if (allInStock) score += 50;
-            long inStockCount = recipe.inputs().keySet().stream()
-                    .filter(k -> virtualStock.getOrDefault(k, 0L) > 0)
-                    .count();
-            score += (int) (inStockCount * 10);
+            if (chooseProcessMachine(recipe) != null) score += 200;
+            long perBatch = recipe.outputs().getOrDefault(target, 0L);
+            long batchesLong = perBatch > 0L ? ceilDiv(neededUnits, perBatch) : Long.MAX_VALUE;
+            boolean withinBatchLimit = batchesLong > 0L && batchesLong <= MAX_STEP_BATCHES;
+            if (withinBatchLimit) {
+                score += 20;
+                boolean allInStock = true;
+                int inStockCount = 0;
+                for (var entry : recipe.inputs().entrySet()) {
+                    long have = virtualStock.getOrDefault(entry.getKey(), 0L);
+                    if (have > 0L) inStockCount++;
+                    try {
+                        long totalNeed = Math.multiplyExact(entry.getValue(), batchesLong);
+                        if (have < totalNeed) allInStock = false;
+                    } catch (ArithmeticException overflow) {
+                        allInStock = false;
+                    }
+                }
+                if (allInStock) score += 50;
+                score += inStockCount * 10;
+            }
             if (recipe.minField() == 0) score += 5;
             return score;
         }

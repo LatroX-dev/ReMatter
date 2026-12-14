@@ -63,7 +63,8 @@ Current mechanism timings that the cues are written against (animation ticks at 
 | Primal Reactor | prismatic gimbal & orbiting motes | 40 | deep gravitational orbital breath cresting at 0.95 s |
 | Energy Reactor | thermal-induction power chamber pulses | 32 | deep power-vault bed + warm thermal-induction flux pulse at 0.72 s |
 | Wind Generator | 3-blade aerodynamic rotor (nacelle at `y + 2.5`) | 32 | warm muffled nacelle hub + calm aerodynamic blade pass per 120° sweep |
-| Energy Matrix, Thermal Gradient Generator, Photovoltaic Generator, Resonance Generator | silent storage / solid-state passive devices | — | silent by design, like Energy Cubes and Matter Drive |
+| Fluid Pump | reciprocating vertical crosshead hydraulic piston | 16 | warm muffled pressurized chamber hum + smooth click-free hydraulic piston stroke |
+| Energy Matrix, Thermal Gradient Generator, Photovoltaic Generator, Resonance Generator, Storage Bins, Matter Void, Charging Pad, Item Pipes | silent storage / solid-state passive & logistics devices | — | silent by design, like Energy Cubes and Matter Drive |
 
 When a mechanism's timing changes in the renderer, the cue for it changes in the same change.
 
@@ -80,13 +81,14 @@ profile, a per-clip record (checksum, loudness, measurements) and the provenance
 | `workshop-v13` | deep MOSS-SoundEffect v2.0 + studio builds for the four endgame roles, archived unchanged |
 | `workshop-v14` | click-free Smooth Rotary Bore for Deep-Core Extractor, dedicated deep Energy Reactor role, and silent Energy Matrix, archived unchanged |
 | `workshop-v15` | dedicated MOSS-SoundEffect v2.0 + studio Wind Generator role (`wind_turbine_work`, `wind_turbine_cycle`, `wind_turbine_accent`) + silent solid-state passive generators, archived unchanged |
-| `workshop-v16` | the current set: fixes `wind_generator` profile lookup to `wind_turbine`, lowers Wind Generator gains (`0.45 / 0.40 / 0.34`) and attenuation (`12` blocks) for calm multi-turbine installations |
+| `workshop-v16` | fixes `wind_generator` profile lookup to `wind_turbine`, lowers Wind Generator gains (`0.45 / 0.40 / 0.34`) and attenuation (`12` blocks) for calm multi-turbine installations, archived unchanged |
+| `workshop-v17` | the current set: adds dedicated MOSS-SoundEffect v2.0 + studio Hydraulic Fluid Pump role (`fluid_pump_work`, `fluid_pump_cycle`, `fluid_pump_accent`) synced to the 16-tick piston animation at calm gains (`0.44 / 0.40 / 0.30`) and `12`-block attenuation, preserving all `workshop-v16` clips and profiles |
 
 `tools/generate_sound_assets.py` installs the selection into the resource folder and writes `sounds.json`,
 `machine_audio.json` and `artwork/sound-rendered.json`. Three constants at its top select what is installed:
 
 ```python
-ACTIVE_SET = "workshop-v16"
+ACTIVE_SET = "workshop-v17"
 ROLE_OVERRIDES = {}      # machine role -> set, for example {"generator": "studio-v10"}
 EVENT_OVERRIDES = {}     # interaction event -> set, for example {"wrench_configure": "studio-v10"}
 ```

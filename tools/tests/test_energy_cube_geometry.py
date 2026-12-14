@@ -1,7 +1,7 @@
 """Energy Cube ports remain physically identical around the four horizontal sides.
 
-Each side owns its complete outward face: a socket and frame while enabled, an unbroken casing face while
-disabled. The charge core remains behind those faces. Check all tiers, charge/flow states and alternatives."""
+Each side owns its complete outward face: a socket and frame while enabled, and the open four-piece casing frame
+without a socket while disabled so the recessed charge core stays visible. Check all tiers, charge/flow states and alternatives."""
 from collections import Counter
 import json
 from pathlib import Path
@@ -163,8 +163,9 @@ class EnergyCubeGeometryTests(unittest.TestCase):
                         self.assertTrue(found, 'no centered physical seat with a copper contact for a cable')
 
 
-    def test_disabled_horizontal_and_top_faces_are_unbroken_casing_with_front_and_top_orientation_marks(self):
+    def test_disabled_horizontal_faces_are_open_frames_exposing_charge_core_and_top_bottom_stay_solid(self):
         family,_=energy.assets()
+        expected_frame_rects = {(0, 0, 16, 2), (0, 14, 16, 16), (0, 2, 2, 14), (14, 2, 16, 14)}
         for name in energy.TIERS:
             entry=family.blockstates[name]['multipart'][4]['apply']
             self.assertEqual(set(entry['sides']),{'front','left','back','right','top','bottom'})
@@ -172,18 +173,20 @@ class EnergyCubeGeometryTests(unittest.TestCase):
                 face=port_plates.FACE[local]
                 model=resolve_model(family,entry['sides'][local]['disabled'].removeprefix('rematter:block/'))
                 quads=side_quads([model],face)
-                self.assertEqual(len(quads),1)
-                rectangle,depth,texture,_,emission=quads[0]
-                self.assertEqual(rectangle,(0,0,16,16),'disabled side leaves a window or cutout')
-                self.assertEqual(depth,0,'disabled casing must lie on the block boundary')
-                expected_tex='rematter:block/energy_cube_front_plain' if local=='front' else 'rematter:block/casing_plain'
-                self.assertEqual(texture,expected_tex)
-                self.assertEqual(emission,0,'disabled face must not expose the emissive charge window')
-                self.assertEqual(set(model['elements'][0]['faces']),{face})
-                self.assertEqual(model['elements'][0]['faces'][face]['cullface'],face)
+                self.assertEqual(len(quads),4,'disabled horizontal side must be the four-piece open casing frame')
+                self.assertEqual({q[0] for q in quads}, expected_frame_rects,
+                                 'disabled horizontal frame must leave the 12x12 charge core window open without any socket')
+                expected_tex=f'rematter:block/{name}_front' if local=='front' else f'rematter:block/{name}_side'
+                for rectangle,depth,texture,_,emission in quads:
+                    self.assertEqual(depth,0,'disabled frame slabs must lie on the block boundary')
+                    self.assertEqual(texture,expected_tex)
+                    self.assertEqual(emission,0,'disabled frame itself must stay non-emissive')
+                for element in model['elements']:
+                    self.assertEqual(set(element['faces']),{face})
+                    self.assertEqual(element['faces'][face]['cullface'],face)
             for face in HORIZONTAL:
                 self.assertTrue(all(quad[1]>0 for quad in side_quads([family.models[name]],face)),
-                                'common housing retains an outer face that would overlap a blank panel')
+                                'common housing retains an outer face that would overlap a side plate')
             self.assertEqual(entry['sides']['top']['disabled'],'rematter:block/energy_cube_port_top_disabled')
             self.assertEqual(entry['sides']['bottom']['disabled'],'rematter:block/port_plain_bottom_disabled')
             for local in ('top','bottom'):
@@ -192,6 +195,7 @@ class EnergyCubeGeometryTests(unittest.TestCase):
 
     def test_mixed_blank_and_connected_compositions_cover_every_direction_charge_and_flow(self):
         family,_=energy.assets()
+        expected_frame_rects = {(0, 0, 16, 2), (0, 14, 16, 16), (0, 2, 2, 14), (14, 2, 16, 14)}
         # Charge0 uses the same geometry for all flows; the other eight charges use three independent models.
         states=[(0,'none')]+[(c,f) for c in range(1,9) for f in ('none','in','out')]
         for name in energy.TIERS:
@@ -203,10 +207,14 @@ class EnergyCubeGeometryTests(unittest.TestCase):
                 models=[family.models[name],charge_model(family,name,8,'in')]+side_models(family,name,{disabled})
                 face=port_plates.FACE[disabled]
                 outer=[q for q in side_quads(models,face) if q[1]==0]
-                self.assertEqual(len(outer),1,'mixed configuration still overlays housing/socket on its blank face')
-                self.assertEqual(outer[0][0],(0,0,16,16))
-                expected_tex='rematter:block/energy_cube_front_plain' if disabled=='front' else 'rematter:block/casing_plain'
-                self.assertEqual(outer[0][2],expected_tex)
+                self.assertEqual(len(outer),4,'disabled horizontal side must show only the 4-piece open frame on depth 0')
+                self.assertEqual({q[0] for q in outer}, expected_frame_rects)
+                expected_tex=f'rematter:block/{name}_front' if disabled=='front' else f'rematter:block/{name}_side'
+                for q in outer:
+                    self.assertEqual(q[2],expected_tex)
+                core_quads=[q for q in side_quads(models,face) if q[0]==(2,2,14,14) and q[1]==2]
+                self.assertEqual(len(core_quads),1,'recessed glowing charge core must remain unobstructed on disabled side')
+                self.assertGreater(core_quads[0][4],0,'charge 8 core behind disabled side must be emissive')
 
 
 class EnergyTierProvenanceTests(unittest.TestCase):

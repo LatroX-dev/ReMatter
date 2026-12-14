@@ -1,0 +1,85 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "rematter:block/casing_plain",
+    "side": "rematter:block/resonant_energy_cube_side"
+  },
+  "elements": [
+    {
+      "name": "port_face_cube_plinth_west",
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        0.5,
+        2,
+        16
+      ],
+      "faces": {
+        "west": {
+          "texture": "#side",
+          "cullface": "west"
+        }
+      }
+    },
+    {
+      "name": "port_face_cube_cap_west",
+      "from": [
+        0,
+        14,
+        0
+      ],
+      "to": [
+        0.5,
+        16,
+        16
+      ],
+      "faces": {
+        "west": {
+          "texture": "#side",
+          "cullface": "west"
+        }
+      }
+    },
+    {
+      "name": "port_face_cube_post_0_0_west",
+      "from": [
+        0,
+        2,
+        0
+      ],
+      "to": [
+        0.5,
+        14,
+        2
+      ],
+      "faces": {
+        "west": {
+          "texture": "#side",
+          "cullface": "west"
+        }
+      }
+    },
+    {
+      "name": "port_face_cube_post_0_14_west",
+      "from": [
+        0,
+        2,
+        14
+      ],
+      "to": [
+        0.5,
+        14,
+        16
+      ],
+      "faces": {
+        "west": {
+          "texture": "#side",
+          "cullface": "west"
+        }
+      }
+    }
+  ]
+}

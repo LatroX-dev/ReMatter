@@ -7,7 +7,15 @@
         "items": [
           {
             "items": [
-              "rematter:pressure_seal"
+              "minecraft:copper_ingot"
+            ],
+            "count": {
+              "min": 1
+            }
+          },
+          {
+            "items": [
+              "rematter:argil"
             ],
             "count": {
               "min": 2
@@ -19,14 +27,6 @@
             ],
             "count": {
               "min": 6
-            }
-          },
-          {
-            "items": [
-              "rematter:virelite_ceramic"
-            ],
-            "count": {
-              "min": 1
             }
           }
         ]

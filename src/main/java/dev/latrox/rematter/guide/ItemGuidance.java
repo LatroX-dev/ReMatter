@@ -39,6 +39,8 @@ public final class ItemGuidance {
         MATTER_CABLE,
         FLUID_TRANSPORT,
         GAS_TRANSPORT,
+        ITEM_TRANSPORT,
+        ITEM_STORAGE,
         MONITORING,
         LINK,
         MULTIBLOCK_PART,
@@ -184,7 +186,7 @@ public final class ItemGuidance {
         items.put("rematter:resonant_matter_cable", cable(MatterCableBlock.Tier.RESONANT));
         items.put("rematter:primal_matter_cable", cable(MatterCableBlock.Tier.PRIMAL));
 
-        // Fluid & Gas Pipes (all 4 tiers)
+        // Fluid, Gas & Item Pipes (all 4 tiers)
         for (var tier : PipeTier.values()) {
             String rate = num(tier.ratePerTick());
             items.put("rematter:" + tier.blockId(PipeMedium.FLUID), new Spec(Role.FLUID_TRANSPORT,
@@ -193,6 +195,11 @@ public final class ItemGuidance {
             items.put("rematter:" + tier.blockId(PipeMedium.GAS), new Spec(Role.GAS_TRANSPORT,
                     List.of(Hint.of("gas_pipe", rate)),
                     List.of(Hint.detail("gas_pipe", rate))));
+            String batch = num(tier.itemBatchSize());
+            String perSec = num((tier.itemBatchSize() * 20L) / tier.itemIntervalTicks());
+            items.put("rematter:" + tier.blockId(PipeMedium.ITEM), new Spec(Role.ITEM_TRANSPORT,
+                    List.of(Hint.of("item_pipe", batch, perSec)),
+                    List.of(Hint.detail("item_pipe", batch, tier.itemIntervalTicks()))));
         }
 
         // Fluid & Gas Storage (Pressurized Tanks & Canisters)
@@ -206,6 +213,24 @@ public final class ItemGuidance {
                     List.of(Hint.of("pressurized_canister", num(tier.capacity()), num(tier.capacity() / 1_000))),
                     List.of(Hint.detail("pressurized_canister"))));
         }
+
+        // Bulk Item Storage (Storage Bins, all 4 tiers)
+        for (var tier : dev.latrox.rematter.content.StorageBinTier.values()) {
+            items.put("rematter:" + tier.id(), new Spec(Role.ITEM_STORAGE,
+                    List.of(Hint.of("storage_bin", num(tier.capacity()))),
+                    List.of(Hint.detail("storage_bin", num(tier.ejectBatchSize())))));
+        }
+
+        // Utility Logistics Devices
+        items.put("rematter:fluid_pump", new Spec(Role.EXTRACTION,
+                List.of(Hint.of("fluid_pump")),
+                List.of(Hint.detail("fluid_pump"))));
+        items.put("rematter:charging_pad", new Spec(Role.ENERGY_STORAGE,
+                List.of(Hint.of("charging_pad")),
+                List.of(Hint.detail("charging_pad"))));
+        items.put("rematter:matter_void", new Spec(Role.STORAGE,
+                List.of(Hint.of("matter_void")),
+                List.of(Hint.detail("matter_void"))));
 
         // Monitoring & Sensors
         items.put("rematter:matter_monitor", new Spec(Role.MONITORING,

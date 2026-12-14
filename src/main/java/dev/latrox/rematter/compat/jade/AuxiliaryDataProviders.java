@@ -38,6 +38,10 @@ final class AuxiliaryDataProviders {
     static final String PIPE_VALVE_KEY = "rematter:pipe_valve";
     static final String CABLE_KEY = "rematter:matter_cable";
     static final String STATION_KEY = "rematter:cell_transfer_station";
+    static final String STORAGE_BIN_KEY = "rematter:storage_bin";
+    static final String FLUID_PUMP_KEY = "rematter:fluid_pump";
+    static final String CHARGING_PAD_KEY = "rematter:charging_pad";
+    static final String MATTER_VOID_KEY = "rematter:matter_void";
 
     private AuxiliaryDataProviders() {}
 
@@ -266,17 +270,10 @@ final class AuxiliaryDataProviders {
         @Override public Identifier getUid() { return ReMatterJadePlugin.TRANSPORT_PIPE; }
         @Override public void appendServerData(CompoundTag data, BlockAccessor accessor) {
             if (!(accessor.getBlockEntity() instanceof TransportPipeBlockEntity pipe)) return;
-            CompoundTag view = new CompoundTag();
-            boolean allowed = pipe.canAccess(accessor.getPlayer());
-            view.putBoolean("locked", !allowed);
-            if (allowed) {
-                view.putString("medium", pipe.medium().id());
-                view.putInt("rate", pipe.tier().ratePerTick());
-                var dir = TransportPipeBlock.targetedSide(accessor.getPosition(), accessor.getHitResult().getLocation(), accessor.getHitResult().getDirection());
-                view.putString("side", dir.getName());
-                view.putString("sideMode", pipe.sideOverride(dir).getSerializedName());
-            }
-            data.put(TRANSPORT_PIPE_KEY, view);
+            boolean allowed = !pipe.locked() && pipe.canAccess(accessor.getPlayer());
+            var dir = TransportPipeBlock.targetedSide(accessor.getPosition(), accessor.getHitResult().getLocation(), accessor.getHitResult().getDirection());
+            ServerLevel sl = accessor.getLevel() instanceof ServerLevel s ? s : null;
+            data.put(TRANSPORT_PIPE_KEY, JadeViews.transportPipe(pipe, sl, dir, allowed));
         }
     };
 
@@ -285,7 +282,7 @@ final class AuxiliaryDataProviders {
         @Override public void appendServerData(CompoundTag data, BlockAccessor accessor) {
             if (!(accessor.getBlockEntity() instanceof PipeValveBlockEntity valve)) return;
             CompoundTag view = new CompoundTag();
-            boolean allowed = valve.canAccess(accessor.getPlayer());
+            boolean allowed = !valve.locked() && valve.canAccess(accessor.getPlayer());
             view.putBoolean("locked", !allowed);
             if (allowed) {
                 if (!valve.customName().isEmpty()) view.putString("customName", valve.customName());
@@ -338,6 +335,90 @@ final class AuxiliaryDataProviders {
                 }
             }
             data.put(STATION_KEY, view);
+        }
+    };
+
+    static final IServerDataProvider<BlockAccessor> STORAGE_BIN = new IServerDataProvider<>() {
+        @Override public Identifier getUid() { return ReMatterJadePlugin.STORAGE_BIN; }
+        @Override public void appendServerData(CompoundTag data, BlockAccessor accessor) {
+            if (!(accessor.getBlockEntity() instanceof dev.latrox.rematter.content.StorageBinBlockEntity bin)) return;
+            CompoundTag view = new CompoundTag();
+            boolean allowed = !bin.locked() && bin.canAccess(accessor.getPlayer());
+            view.putBoolean("locked", !allowed);
+            if (allowed) {
+                if (!bin.customName().isEmpty()) view.putString("customName", bin.customName());
+                view.putInt("count", bin.storedCount());
+                view.putInt("capacity", bin.capacity());
+                view.putBoolean("lockFilter", bin.lockedFilter());
+                view.putBoolean("voidOverflow", bin.voidOverflow());
+                var item = bin.storedItem();
+                if (!item.isEmpty()) {
+                    var id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item.getItem());
+                    if (id != null) view.putString("itemId", id.toString());
+                }
+            }
+            data.put(STORAGE_BIN_KEY, view);
+        }
+    };
+
+    static final IServerDataProvider<BlockAccessor> FLUID_PUMP = new IServerDataProvider<>() {
+        @Override public Identifier getUid() { return ReMatterJadePlugin.FLUID_PUMP; }
+        @Override public void appendServerData(CompoundTag data, BlockAccessor accessor) {
+            if (!(accessor.getBlockEntity() instanceof dev.latrox.rematter.content.FluidPumpBlockEntity pump)) return;
+            CompoundTag view = new CompoundTag();
+            boolean allowed = !pump.locked() && pump.canAccess(accessor.getPlayer());
+            view.putBoolean("locked", !allowed);
+            if (allowed) {
+                if (!pump.customName().isEmpty()) view.putString("customName", pump.customName());
+                view.putInt("energy", (int) pump.energyStored());
+                view.putInt("energyCap", dev.latrox.rematter.content.FluidPumpBlockEntity.ENERGY_CAPACITY);
+                view.putInt("fluidAmt", (int) pump.storedFluidAmount());
+                view.putInt("fluidCap", dev.latrox.rematter.content.FluidPumpBlockEntity.TANK_CAPACITY);
+                view.putInt("intakeDepth", pump.intakeDepth());
+                view.putBoolean("replaceDrained", pump.replaceDrainedWithCobble());
+                view.putString("status", pump.statusKey());
+                var fr = pump.storedFluid();
+                if (!fr.isEmpty() && pump.storedFluidAmount() > 0L) {
+                    var id = net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(fr.getFluid());
+                    if (id != null) view.putString("fluidId", id.toString());
+                }
+            }
+            data.put(FLUID_PUMP_KEY, view);
+        }
+    };
+
+    static final IServerDataProvider<BlockAccessor> CHARGING_PAD = new IServerDataProvider<>() {
+        @Override public Identifier getUid() { return ReMatterJadePlugin.CHARGING_PAD; }
+        @Override public void appendServerData(CompoundTag data, BlockAccessor accessor) {
+            if (!(accessor.getBlockEntity() instanceof dev.latrox.rematter.content.ChargingPadBlockEntity pad)) return;
+            CompoundTag view = new CompoundTag();
+            boolean allowed = !pad.locked() && pad.canAccess(accessor.getPlayer());
+            view.putBoolean("locked", !allowed);
+            if (allowed) {
+                if (!pad.customName().isEmpty()) view.putString("customName", pad.customName());
+                view.putInt("energy", (int) pad.energyStored());
+                view.putInt("capacity", dev.latrox.rematter.content.ChargingPadBlockEntity.ENERGY_CAPACITY);
+                view.putBoolean("active", pad.chargingActive());
+            }
+            data.put(CHARGING_PAD_KEY, view);
+        }
+    };
+
+    static final IServerDataProvider<BlockAccessor> MATTER_VOID = new IServerDataProvider<>() {
+        @Override public Identifier getUid() { return ReMatterJadePlugin.MATTER_VOID; }
+        @Override public void appendServerData(CompoundTag data, BlockAccessor accessor) {
+            if (!(accessor.getBlockEntity() instanceof dev.latrox.rematter.content.MatterVoidBlockEntity mv)) return;
+            CompoundTag view = new CompoundTag();
+            boolean allowed = !mv.locked() && mv.canAccess(accessor.getPlayer());
+            view.putBoolean("locked", !allowed);
+            if (allowed) {
+                if (!mv.customName().isEmpty()) view.putString("customName", mv.customName());
+                view.putLong("voided", mv.voidedCount());
+                view.putBoolean("paused", mv.paused());
+                view.putBoolean("whitelist", mv.filterWhitelist());
+                view.putInt("filterCount", mv.filterIds().size());
+            }
+            data.put(MATTER_VOID_KEY, view);
         }
     };
 }

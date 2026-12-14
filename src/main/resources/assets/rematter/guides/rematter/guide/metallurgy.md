@@ -55,6 +55,8 @@ The last three blends are mixed in the Material Preparator; see [Crystals and ad
 
 An ordinary furnace or blast furnace can also turn Rhevon and Lumivex Powder into their ingots. Virelite uses the Sinter Furnace, or its optional Oritech route.
 
+The **Sinter Furnace** also works as a powered electric furnace: whenever no ReMatter sintering recipe matches the input, it automatically falls back to standard Vanilla furnace smelting powered by FE (`1,600 FE` and `100` ticks base, accelerated and discounted by installed **Speed** and **Efficiency** upgrades).
+
 ## Regrind the same alloy
 
 One Rhevon or Lumivex Ingot can be ground back into **one powder of that same alloy** in the powered Preparator. It does not separate into the original ingredients or multiply the metal.

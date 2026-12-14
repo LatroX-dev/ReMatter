@@ -1,0 +1,20 @@
+{
+  "type": "rematter:storage_bin_upgrade_shaped",
+  "category": "misc",
+  "pattern": [
+    "RDR",
+    "PBP",
+    "RCR"
+  ],
+  "key": {
+    "R": "rematter:rhevon_ingot",
+    "D": "rematter:diamond_lattice",
+    "P": "rematter:reinforced_item_pipe",
+    "B": "rematter:storage_bin",
+    "C": "rematter:control_circuit"
+  },
+  "result": {
+    "id": "rematter:reinforced_storage_bin",
+    "count": 1
+  }
+}

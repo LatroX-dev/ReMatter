@@ -1,0 +1,20 @@
+{
+  "type": "rematter:storage_bin_upgrade_shaped",
+  "category": "misc",
+  "pattern": [
+    "OEO",
+    "PBP",
+    "ONO"
+  ],
+  "key": {
+    "O": "rematter:optical_circuit",
+    "E": "rematter:ender_conductor",
+    "P": "rematter:resonant_item_pipe",
+    "B": "rematter:reinforced_storage_bin",
+    "N": "rematter:netherite_sheath"
+  },
+  "result": {
+    "id": "rematter:resonant_storage_bin",
+    "count": 1
+  }
+}

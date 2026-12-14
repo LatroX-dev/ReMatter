@@ -32,6 +32,9 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
@@ -51,7 +54,7 @@ public final class PipeValveScreen extends AbstractContainerScreen<PipeValveMenu
     private static final int ACCENT = UiPalette.ACCENT;
     private static final int[] RATE_PRESETS = {0, 1_000, 4_000, 8_000, 16_000, 64_000};
 
-    private record ResourceChoice(Identifier id, String displayLabel, boolean fluid) {}
+    private record ResourceChoice(Identifier id, String displayLabel, boolean fluid, ItemStack itemIcon) {}
 
     private final ScrollModel scroll = new ScrollModel(LIST_ROWS);
     private final ScrollBar bar = new ScrollBar(scroll);
@@ -314,17 +317,32 @@ public final class PipeValveScreen extends AbstractContainerScreen<PipeValveMenu
                 return FluidResource.of(fluid).getHoverName().getString();
             }
         }
+        if (BuiltInRegistries.ITEM.containsKey(id)) {
+            Item item = BuiltInRegistries.ITEM.getValue(id);
+            if (item != Items.AIR) {
+                return new ItemStack(item).getHoverName().getString();
+            }
+        }
         String path = id.getPath();
         return path.isEmpty() ? id.toString() : path;
     }
 
+    private static ItemStack itemIconFor(Identifier id) {
+        if (BuiltInRegistries.ITEM.containsKey(id)) {
+            Item item = BuiltInRegistries.ITEM.getValue(id);
+            if (item != Items.AIR) return new ItemStack(item);
+        }
+        return ItemStack.EMPTY;
+    }
+
     private void rebuildChoices() {
         var all = new LinkedHashMap<Identifier, ResourceChoice>();
+        String query = resourceBox == null ? "" : resourceBox.getValue().strip().toLowerCase(Locale.ROOT);
         for (Fluid fluid : BuiltInRegistries.FLUID) {
             if (fluid == Fluids.EMPTY || !fluid.isSource(fluid.defaultFluidState())) continue;
             Identifier id = BuiltInRegistries.FLUID.getKey(fluid);
             if (id != null && id.toString().length() <= CellPartitionData.MAX_ID_LENGTH) {
-                all.putIfAbsent(id, new ResourceChoice(id, FluidResource.of(fluid).getHoverName().getString(), true));
+                all.putIfAbsent(id, new ResourceChoice(id, FluidResource.of(fluid).getHoverName().getString(), true, ItemStack.EMPTY));
             }
         }
         var catalogue = ClientChemistry.current();
@@ -337,16 +355,42 @@ public final class PipeValveScreen extends AbstractContainerScreen<PipeValveMenu
                         all.putIfAbsent(id, new ResourceChoice(id,
                                 SubstanceNames.substance(def.id().toString(),
                                         def.phases().contains(Phase.GAS) ? "gas" : "liquid", true).getString(),
-                                false));
+                                false, ItemStack.EMPTY));
                     }
                 }
             }
         }
+        // Always offer items currently in the player's inventory for 1-click Item Pipe valve filtering.
+        if (minecraft != null && minecraft.player != null) {
+            var inv = minecraft.player.getInventory();
+            for (int i = 0; i < inv.getContainerSize(); i++) {
+                ItemStack st = inv.getItem(i);
+                if (st.isEmpty()) continue;
+                Identifier id = BuiltInRegistries.ITEM.getKey(st.getItem());
+                if (id != null && id.toString().length() <= CellPartitionData.MAX_ID_LENGTH) {
+                    all.putIfAbsent(id, new ResourceChoice(id, st.getHoverName().getString(), false, st.copyWithCount(1)));
+                }
+            }
+        }
+        // When searching with 2+ characters, also match registered items (bounded to 64 matches for smooth typing).
+        if (query.length() >= 2) {
+            int addedItems = 0;
+            for (Item item : BuiltInRegistries.ITEM) {
+                if (item == Items.AIR) continue;
+                Identifier id = BuiltInRegistries.ITEM.getKey(item);
+                if (id == null || id.toString().length() > CellPartitionData.MAX_ID_LENGTH || all.containsKey(id)) continue;
+                String idStr = id.toString().toLowerCase(Locale.ROOT);
+                String name = new ItemStack(item).getHoverName().getString();
+                if (idStr.contains(query) || name.toLowerCase(Locale.ROOT).contains(query)) {
+                    all.put(id, new ResourceChoice(id, name, false, new ItemStack(item)));
+                    if (++addedItems >= 64) break;
+                }
+            }
+        }
         for (Identifier id : draftFilter) {
-            all.putIfAbsent(id, new ResourceChoice(id, readableLabel(id), BuiltInRegistries.FLUID.containsKey(id)));
+            all.putIfAbsent(id, new ResourceChoice(id, readableLabel(id), BuiltInRegistries.FLUID.containsKey(id), itemIconFor(id)));
         }
 
-        String query = resourceBox == null ? "" : resourceBox.getValue().strip().toLowerCase(Locale.ROOT);
         pickerItems = all.values().stream()
                 .filter(c -> query.isEmpty()
                         || c.id().toString().toLowerCase(Locale.ROOT).contains(query)
@@ -600,10 +644,16 @@ public final class PipeValveScreen extends AbstractContainerScreen<PipeValveMenu
         @Override protected void extractContents(GuiGraphicsExtractor g, int mx, int my, float partial) {
             ScreenChrome.raised(g, getX(), getY(), getWidth(), getHeight(), selected || isHoveredOrFocused(), active);
             if (choice != null) {
-                int color = PressurizedCanisterVisuals.fluidColor(choice.id());
-                g.fill(getX() + 3, getY() + 3, getX() + 7, getY() + getHeight() - 3, color);
-                String text = choice.displayLabel() + "  (" + choice.id() + ")";
-                ScreenChrome.text(g, font, text, getX() + 10, getY() + 5, getWidth() - 14, selected ? ACCENT : TEXT);
+                if (!choice.itemIcon().isEmpty()) {
+                    g.item(choice.itemIcon(), getX() + 2, getY() + 1);
+                    String text = choice.displayLabel() + "  (" + choice.id() + ")";
+                    ScreenChrome.text(g, font, text, getX() + 20, getY() + 5, getWidth() - 24, selected ? ACCENT : TEXT);
+                } else {
+                    int color = PressurizedCanisterVisuals.fluidColor(choice.id());
+                    g.fill(getX() + 3, getY() + 3, getX() + 7, getY() + getHeight() - 3, color);
+                    String text = choice.displayLabel() + "  (" + choice.id() + ")";
+                    ScreenChrome.text(g, font, text, getX() + 10, getY() + 5, getWidth() - 14, selected ? ACCENT : TEXT);
+                }
             }
         }
     }

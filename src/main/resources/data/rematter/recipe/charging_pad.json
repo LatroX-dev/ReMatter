@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RKR",
+    "MFM",
+    "ECE"
+  ],
+  "key": {
+    "R": "rematter:rhevon_ingot",
+    "K": "rematter:energy_core",
+    "M": "rematter:matter_cable",
+    "F": "rematter:machine_frame",
+    "E": "rematter:ember_matrix_crystal",
+    "C": "rematter:control_circuit"
+  },
+  "result": {
+    "id": "rematter:charging_pad",
+    "count": 1
+  }
+}
