@@ -1,6 +1,7 @@
 package dev.latrox.rematter.content;
 
 import dev.latrox.rematter.chemistry.ChemistryRegistry;
+import dev.latrox.rematter.content.planning.ProductionIndex;
 import dev.latrox.rematter.chemistry.EnvironmentSource;
 import dev.latrox.rematter.chemistry.FluidProfile;
 import dev.latrox.rematter.chemistry.MaterialProfile;
@@ -43,6 +44,8 @@ import java.util.function.Predicate;
  */
 public final class SynthesisRoutePlanner {
     public static final int MAX_DEPTH = 6;
+    // Depth alone cannot contain branching in modded recipe graphs. Each suggestion has its own budget.
+    private static final int MAX_MACHINE_BRANCHES = 256;
     public static final int MAX_QUANTITY = TerminalBatchPlanner.MAX_REQUEST_BATCHES;
     public static final int DEFAULT_SOURCE_LIMIT = 8;
 
@@ -347,8 +350,7 @@ public final class SynthesisRoutePlanner {
         final List<ItemGroup> groups;
         final Map<SubstanceKey, List<ItemGroup>> groupsBySubstance;
         final Map<SubstanceKey, List<FluidProfile>> fluidsBySubstance;
-        final Map<SubstanceKey, List<EnvironmentSource>> envBySubstance;
-        final Map<SubstanceKey, List<ProcessRecipe>> processesBySubstance;
+        final ProductionIndex production;
 
         CachedIndex(ChemistryRegistry chemistry) {
             Map<GroupKey, List<String>> grouped = new LinkedHashMap<>();
@@ -380,23 +382,10 @@ public final class SynthesisRoutePlanner {
                     fluidMap.computeIfAbsent(sk, ignored -> new ArrayList<>()).add(fp);
                 }
             }
-            Map<SubstanceKey, List<EnvironmentSource>> envMap = new HashMap<>();
-            for (EnvironmentSource src : chemistry.environmentSources()) {
-                for (SubstanceKey sk : src.outputs().keySet()) {
-                    envMap.computeIfAbsent(sk, ignored -> new ArrayList<>()).add(src);
-                }
-            }
-            Map<SubstanceKey, List<ProcessRecipe>> procMap = new HashMap<>();
-            for (ProcessRecipe recipe : chemistry.processes()) {
-                for (SubstanceKey sk : recipe.outputs().keySet()) {
-                    procMap.computeIfAbsent(sk, ignored -> new ArrayList<>()).add(recipe);
-                }
-            }
+            this.production = ProductionIndex.of(chemistry);
             this.groups = List.copyOf(groupList);
             this.groupsBySubstance = bySub;
             this.fluidsBySubstance = fluidMap;
-            this.envBySubstance = envMap;
-            this.processesBySubstance = procMap;
         }
     }
 
@@ -532,7 +521,7 @@ public final class SynthesisRoutePlanner {
         } catch (ArithmeticException overflow) {
             return empty(Status.BATCH_LIMIT_EXCEEDED, TerminalBatchPlanner.TargetKind.SYNTHESIS_FLUID, fluidId, "", qty);
         }
-        Set<String> excluded = buildExcludedItemsForMatter(ctx, "", profile.matter());
+        Set<String> excluded = new LinkedHashSet<>(indexFor(ctx.chemistry()).production.sameComposition(profile.matter()));
         UnlockGuide unlock = buildUnlockGuide(ctx, TerminalBatchPlanner.TargetKind.SYNTHESIS_FLUID, fluidId, profile.matter(), excluded);
         return buildPlan(ctx, TerminalBatchPlanner.TargetKind.SYNTHESIS_FLUID, fluidId, "", qty,
                 profile.amount(), required, synthEnergy,
@@ -682,53 +671,10 @@ public final class SynthesisRoutePlanner {
         // Same research family (e.g. slime_ball + slime_block, all 19 diamond items, blaze_rod + blaze_powder + blaze_block)
         ctx.research().forItem(targetId).ifPresent(family -> excluded.addAll(family.items()));
         ctx.research().forItem(canonical).ifPresent(family -> excluded.addAll(family.items()));
-        // Any profile unified to the same canonical target
-        for (MaterialProfile profile : ctx.chemistry().profiles()) {
-            if (policy.canonicalTarget(profile.itemId()).equals(canonical)) {
-                excluded.add(profile.itemId());
-            }
-        }
-        excluded.addAll(buildExcludedItemsForMatter(ctx, targetId, targetMatter));
+        var index = indexFor(ctx.chemistry()).production;
+        excluded.addAll(index.equivalents(canonical));
+        excluded.addAll(index.sameComposition(targetMatter));
         return excluded;
-    }
-
-    private static Set<String> buildExcludedItemsForMatter(Context ctx, String targetId, Map<SubstanceKey, Long> targetMatter) {
-        Set<String> excluded = new LinkedHashSet<>();
-        if (targetMatter.isEmpty()) return excluded;
-        for (MaterialProfile profile : ctx.chemistry().profiles()) {
-            if (profile.itemId().equals(targetId)) {
-                excluded.add(profile.itemId());
-                continue;
-            }
-            if (isExactMultiple(profile.matter(), targetMatter)) {
-                excluded.add(profile.itemId());
-            }
-        }
-        return excluded;
-    }
-
-    /** True when candidate has the exact same substance keys and a constant positive ratio to target. */
-    static boolean isExactMultiple(Map<SubstanceKey, Long> candidate, Map<SubstanceKey, Long> target) {
-        if (candidate.size() != target.size() || candidate.isEmpty()) return false;
-        if (!candidate.keySet().equals(target.keySet())) return false;
-        long firstCand = -1L;
-        long firstTarg = -1L;
-        for (var e : target.entrySet()) {
-            long c = candidate.getOrDefault(e.getKey(), 0L);
-            long t = e.getValue();
-            if (c <= 0L || t <= 0L) return false;
-            if (firstCand < 0L) {
-                firstCand = c;
-                firstTarg = t;
-            } else {
-                // Cross-multiply to compare c / t == firstCand / firstTarg without floating point error
-                if (java.math.BigInteger.valueOf(c).multiply(java.math.BigInteger.valueOf(firstTarg))
-                        .compareTo(java.math.BigInteger.valueOf(firstCand).multiply(java.math.BigInteger.valueOf(t))) != 0) {
-                    return false;
-                }
-            }
-        }
-        return true;
     }
 
     private static UnlockGuide buildUnlockGuide(
@@ -1275,7 +1221,7 @@ public final class SynthesisRoutePlanner {
 
         if (visiting.contains(key) || visiting.size() >= MAX_DEPTH) return false;
 
-        List<ProcessRecipe> candidates = idx.processesBySubstance.getOrDefault(key, List.of()).stream()
+        List<ProcessRecipe> candidates = idx.production.recipes(key).stream()
                 .filter(r -> r.inputs().keySet().stream().noneMatch(visiting::contains))
                 .sorted(Comparator
                         .comparingInt((ProcessRecipe r) -> r.type() == ProcessType.TRANSMUTATION ? 1 : 0)
@@ -1656,14 +1602,15 @@ public final class SynthesisRoutePlanner {
             Map<SubstanceKey, Long> rawFeedNeed = new TreeMap<>();
             int[] maxField = {0};
 
+            int[] remainingBranches = {MAX_MACHINE_BRANCHES};
             // Check for multi-substance synergy process first (e.g. Void Condensate Refining -> Enderion + Silica!)
             for (var entry : needed.entrySet()) {
                 if (!resolveSubstanceViaMachine(ctx, idx, entry.getKey(), entry.getValue(), needed.keySet(),
-                        new HashSet<>(), virtualStock, mergedSteps, rawFeedNeed, maxField, renewableOnly)) {
+                        new HashSet<>(), virtualStock, mergedSteps, rawFeedNeed, maxField, renewableOnly, remainingBranches)) {
                     return Optional.empty();
                 }
             }
-            if (mergedSteps.isEmpty()) return Optional.empty();
+            if (remainingBranches[0] < 0 || mergedSteps.isEmpty()) return Optional.empty();
 
             List<FeedstockUse> feeds = new ArrayList<>();
             Map<SubstanceKey, Long> surplus = new TreeMap<>();
@@ -1720,7 +1667,8 @@ public final class SynthesisRoutePlanner {
             LinkedHashMap<String, ProcessStep> mergedSteps,
             Map<SubstanceKey, Long> rawFeedNeed,
             int[] maxField,
-            boolean renewableOnly) {
+            boolean renewableOnly,
+            int[] remainingBranches) {
         long have = virtualStock.getOrDefault(key, 0L);
         long used = Math.min(have, neededUnits);
         if (used > 0L) virtualStock.put(key, have - used);
@@ -1753,7 +1701,7 @@ public final class SynthesisRoutePlanner {
         }
 
         // 1. Renewable environment sources (Air Collector / Deep Extractor)
-        List<EnvironmentSource> envSources = idx.envBySubstance.getOrDefault(key, List.of());
+        List<EnvironmentSource> envSources = idx.production.sources(key);
         if (!envSources.isEmpty()) {
             List<EnvironmentSource> sortedEnv = envSources.stream()
                     .sorted(Comparator.comparingInt((EnvironmentSource s) -> s.dimensions().contains(ctx.currentDimension()) ? 0 : 1)
@@ -1787,7 +1735,7 @@ public final class SynthesisRoutePlanner {
 
         // 2. Chemical process recipes (prefer synergy processes that also yield other overallWanted substances,
         //    and non-transmutation / lower field processes!)
-        List<ProcessRecipe> candidates = idx.processesBySubstance.getOrDefault(key, List.of()).stream()
+        List<ProcessRecipe> candidates = idx.production.recipes(key).stream()
                 .filter(r -> r.inputs().keySet().stream().noneMatch(visiting::contains))
                 .sorted(Comparator
                         .comparingInt((ProcessRecipe r) -> r.type() == ProcessType.TRANSMUTATION ? 1 : 0)
@@ -1807,6 +1755,7 @@ public final class SynthesisRoutePlanner {
         nextVisiting.add(key);
 
         for (ProcessRecipe recipe : candidates) {
+            if (remainingBranches[0]-- <= 0) return false;
             long yield = recipe.outputs().getOrDefault(key, 0L);
             if (yield <= 0L) continue;
             long rawBatches = ceilDiv(deficit, yield);
@@ -1821,7 +1770,7 @@ public final class SynthesisRoutePlanner {
             for (var in : recipe.inputs().entrySet()) {
                 long inNeed = Math.multiplyExact(in.getValue(), (long) batches);
                 if (!resolveSubstanceViaMachine(ctx, idx, in.getKey(), inNeed, overallWanted, nextVisiting,
-                        branchStock, branchSteps, branchRaw, branchField, renewableOnly)) {
+                        branchStock, branchSteps, branchRaw, branchField, renewableOnly, remainingBranches)) {
                     ok = false;
                     break;
                 }
@@ -1905,7 +1854,7 @@ public final class SynthesisRoutePlanner {
         }
 
         // Renewable environment sources
-        for (EnvironmentSource env : idx.envBySubstance.getOrDefault(key, List.of())) {
+        for (EnvironmentSource env : idx.production.sources(key)) {
             long yield = env.outputs().getOrDefault(key, 0L);
             String dim = env.dimensions().stream().sorted().findFirst().orElse("");
             result.add(new SubstanceSourceOption(SourceType.ENVIRONMENT, env.id().toString(), false, 0,
@@ -1913,7 +1862,7 @@ public final class SynthesisRoutePlanner {
         }
 
         // Chemical processes (top 2)
-        idx.processesBySubstance.getOrDefault(key, List.of()).stream()
+        idx.production.recipes(key).stream()
                 .sorted(Comparator.comparingInt((ProcessRecipe r) -> r.type() == ProcessType.TRANSMUTATION ? 1 : 0)
                         .thenComparingInt(ProcessRecipe::minField)
                         .thenComparingLong(ProcessRecipe::energy))

@@ -11,6 +11,7 @@ import dev.latrox.rematter.chemistry.Phase;
 import dev.latrox.rematter.chemistry.ReservedSubstances;
 import dev.latrox.rematter.chemistry.SubstanceId;
 import dev.latrox.rematter.chemistry.SubstanceKey;
+import dev.latrox.rematter.content.monitor.MonitorRows;
 import dev.latrox.rematter.energy.EnergyCubeBlockEntity;
 import dev.latrox.rematter.network.CellTransferPayload;
 import java.math.BigInteger;
@@ -1454,34 +1455,30 @@ public final class MatterMonitorBlockEntity extends BlockEntity implements MenuP
     private static List<WallRow> buildTopSubstanceRows(@Nullable MatterNetworkInventory inv,
                                                        Map<SubstanceKey, Long> rates, long primalAmt, long primalCap, long primalRate,
                                                        MatterMonitorOptions.ListSort sort, int maxRows) {
-        record Entry(SubstanceKey key, long amount, long capacity, long rate, int pct) {}
-        var all = new ArrayList<Entry>();
-        if (inv != null) {
-            long cap = inv.capacity();
-            for (var e : inv.contents().entrySet()) {
-                if (e.getValue() != null && e.getValue() > 0L) {
-                    long amt = e.getValue();
-                    int pct = cap > 0L ? safePercent(amt, cap) : -1;
-                    all.add(new Entry(e.getKey(), amt, cap, rates.getOrDefault(e.getKey(), 0L), pct));
-                }
-            }
-        }
-        if (primalAmt > 0L) {
-            int pct = primalCap > 0L ? safePercent(primalAmt, primalCap) : -1;
-            all.add(new Entry(new SubstanceKey(ReservedSubstances.PRIMAL_MATTER, Phase.SOLID), primalAmt, primalCap, primalRate, pct));
-        }
+        record Entry(SubstanceKey key, long amount, int pct) {}
         Comparator<Entry> cmp = switch (sort) {
             case LOWEST -> Comparator.comparingInt((Entry e) -> e.pct() < 0 ? 101 : e.pct())
                     .thenComparingLong(Entry::amount).thenComparing(Entry::key);
             case NAME -> Comparator.comparing((Entry e) -> e.key().id().path()).thenComparing(Entry::key);
             default -> Comparator.comparingLong(Entry::amount).reversed().thenComparing(Entry::key);
         };
-        all.sort(cmp);
-        int count = Math.min(Math.clamp(maxRows, MatterMonitorOptions.MIN_LIST_ROWS, MAX_WALL_ROWS), all.size());
-        var rows = new ArrayList<WallRow>(count);
-        for (int i = 0; i < count; i++) {
-            var e = all.get(i);
-            rows.add(makeSubstanceRow(e.key(), e.amount(), e.rate(), e.pct()));
+        int limit = Math.clamp(maxRows, MatterMonitorOptions.MIN_LIST_ROWS, MAX_WALL_ROWS);
+        var selected = new MonitorRows<>(limit, cmp);
+        if (inv != null) {
+            long cap = inv.capacity();
+            for (var entry : inv.contents().entrySet()) {
+                long amount = entry.getValue();
+                if (amount > 0L) selected.offer(new Entry(entry.getKey(), amount, cap > 0L ? safePercent(amount, cap) : -1));
+            }
+        }
+        if (primalAmt > 0L) {
+            int pct = primalCap > 0L ? safePercent(primalAmt, primalCap) : -1;
+            selected.offer(new Entry(new SubstanceKey(ReservedSubstances.PRIMAL_MATTER, Phase.SOLID), primalAmt, pct));
+        }
+        var rows = new ArrayList<WallRow>(limit);
+        for (var entry : selected.visible()) {
+            long rate = ReservedSubstances.reserved(entry.key()) ? primalRate : rates.getOrDefault(entry.key(), 0L);
+            rows.add(makeSubstanceRow(entry.key(), entry.amount(), rate, entry.pct()));
         }
         return List.copyOf(rows);
     }
@@ -1518,30 +1515,28 @@ public final class MatterMonitorBlockEntity extends BlockEntity implements MenuP
 
     private Reading sampleNetworkStatus(MachineMatterNetwork net, @Nullable Player viewer) {
         long active = 0L, total = 0L, stalled = 0L;
-        var stalledList = isMultiPanelWall() ? new ArrayList<MachineBlockEntity>() : null;
+        MonitorRows<MachineBlockEntity> stalledList = null;
+        if (isMultiPanelWall()) {
+            Comparator<MachineBlockEntity> order = options.listSort() == MatterMonitorOptions.ListSort.NAME
+                    ? Comparator.comparing((MachineBlockEntity m) -> !m.customName().isEmpty()
+                            ? m.customName().toLowerCase(Locale.ROOT) : m.kind().id())
+                    : Comparator.comparing(m -> m.getLevel() == null ? "" : m.getLevel().dimension().identifier().toString());
+            int limit = Math.clamp(options.maxListRows(), MatterMonitorOptions.MIN_LIST_ROWS, MAX_WALL_ROWS);
+            stalledList = new MonitorRows<>(limit, order.thenComparing(BlockEntity::getBlockPos));
+        }
         for (var w : net.workers()) {
             if (!MachineMatterNetwork.visible(securityMode, w, viewer)) continue;
             total++;
             if (TerminalMonitorCollector.isWorkingStatus(w)) active++;
             else if (TerminalMonitorCollector.isStalledStatus(w.work().status)) {
                 stalled++;
-                if (stalledList != null) stalledList.add(w);
+                if (stalledList != null) stalledList.offer(w);
             }
         }
         List<WallRow> rows = List.of();
-        if (stalledList != null && !stalledList.isEmpty()) {
-            if (options.listSort() == MatterMonitorOptions.ListSort.NAME) {
-                stalledList.sort(Comparator.comparing((MachineBlockEntity m) -> !m.customName().isEmpty()
-                                ? m.customName().toLowerCase(Locale.ROOT) : m.kind().id())
-                        .thenComparing(BlockEntity::getBlockPos));
-            } else {
-                stalledList.sort(Comparator.comparing((MachineBlockEntity m) -> m.getLevel() == null ? "" : m.getLevel().dimension().identifier().toString())
-                        .thenComparing(BlockEntity::getBlockPos));
-            }
-            int count = Math.min(Math.clamp(options.maxListRows(), MatterMonitorOptions.MIN_LIST_ROWS, MAX_WALL_ROWS), stalledList.size());
-            var built = new ArrayList<WallRow>(count);
-            for (int i = 0; i < count; i++) {
-                var w = stalledList.get(i);
+        if (stalledList != null && stalled > 0) {
+            var built = new ArrayList<WallRow>(MAX_WALL_ROWS);
+            for (var w : stalledList.visible()) {
                 String name = !w.customName().isEmpty() ? w.customName() : formatMachineLabel(w.kind().id());
                 String reason = formatStalledReason(w.work().status);
                 int color = isCriticalStall(w.work().status) ? 0xFFEA4848 : 0xFFE3A94B;

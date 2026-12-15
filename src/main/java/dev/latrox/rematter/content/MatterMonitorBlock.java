@@ -1022,9 +1022,9 @@ public final class MatterMonitorBlock extends Block implements EntityBlock {
             boolean chunkLoaded = loadedChunks != null && !loadedChunks.isEmpty();
             var refreshedMasters = new HashSet<BlockPos>();
             if (chunkLoaded) {
-                for (ChunkPos cp : loadedChunks) {
-                    enqueueMonitorsNearChunk(level, cp, refreshedMasters);
-                }
+                MonitorChunkScan.visit(loadedChunks, PROPAGATION_RADIUS_PISTON + 2,
+                        chunk -> snapshotMonitors(level, chunk),
+                        (pos, local) -> refreshLoadedMonitor(level, pos, local, refreshedMasters));
             }
             var saved = MatterMonitorAlarmSavedData.getExisting(level);
             if (saved == null || saved.isEmpty()) continue;
@@ -1088,59 +1088,29 @@ public final class MatterMonitorBlock extends Block implements EntityBlock {
                 || (master.redstoneAlarm() && master.securityMode() == SecurityMode.PUBLIC && !master.networkReady());
     }
 
-    private static void enqueueMonitorsNearChunk(ServerLevel level, ChunkPos cp, Set<BlockPos> refreshedMasters) {
-        // Snapshot monitor positions BEFORE any refreshTelemetryNow() call so an active alarm cannot mutate
-        // LevelChunk.blockEntities (e.g. trapdoor breaking a comparator in the same chunk) during iteration (P1-02).
-        // Scan up to +-3 chunks so a 32-block remote target whose adjacent Double Chest half loads 1 chunk further still refreshes (P2-02).
-        var monitorPositions = new ArrayList<BlockPos>();
-        var localMonitorPositions = new HashSet<BlockPos>();
-        for (int dx = -3; dx <= 3; dx++) {
-            for (int dz = -3; dz <= 3; dz++) {
-                LevelChunk chunk = level.getChunkSource().getChunkNow(cp.x() + dx, cp.z() + dz);
-                if (chunk == null) continue;
-                boolean self = dx == 0 && dz == 0;
-                boolean localRing = Math.abs(dx) <= 1 && Math.abs(dz) <= 1;
-                for (BlockEntity be : chunk.getBlockEntities().values()) {
-                    if (!(be instanceof MatterMonitorBlockEntity monitor) || monitor.isRemoved()) continue;
-                    BlockPos pos = monitor.getBlockPos();
-                    boolean localMatch = self || (localRing && isWithinChunkMargin(pos, cp, PROPAGATION_RADIUS_PISTON + 2));
-                    BlockPos remote = monitor.remoteTargetPos();
-                    boolean remoteNearChunk = remote != null
-                            && Math.abs((remote.getX() >> 4) - cp.x()) <= 1
-                            && Math.abs((remote.getZ() >> 4) - cp.z()) <= 1;
-                    if (!localMatch && !remoteNearChunk) {
-                        continue;
-                    }
-                    BlockPos imm = pos.immutable();
-                    monitorPositions.add(imm);
-                    if (localMatch) localMonitorPositions.add(imm);
-                }
+    /** An alarm can remove block entities during refresh, so finish the snapshot before any callbacks. */
+    private static List<MonitorChunkScan.Panel> snapshotMonitors(ServerLevel level, ChunkPos cp) {
+        LevelChunk chunk = level.getChunkSource().getChunkNow(cp.x(), cp.z());
+        if (chunk == null || chunk.getBlockEntities().isEmpty()) return List.of();
+        var panels = new ArrayList<MonitorChunkScan.Panel>();
+        for (BlockEntity be : chunk.getBlockEntities().values()) {
+            if (be instanceof MatterMonitorBlockEntity monitor && !monitor.isRemoved()) {
+                panels.add(new MonitorChunkScan.Panel(monitor.getBlockPos().immutable(), monitor.remoteTargetPos()));
             }
         }
-        for (BlockPos pos : monitorPositions) {
-            LevelChunk chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
-            if (chunk == null || !(chunk.getBlockEntity(pos) instanceof MatterMonitorBlockEntity monitor) || monitor.isRemoved()) {
-                continue;
-            }
-            BlockState state = chunk.getBlockState(pos);
-            if (state.getBlock() instanceof MatterMonitorBlock) {
-                MatterMonitorBlockEntity master = monitor.findLoadedWallMaster();
-                if (master != null && needsPreFlushRefresh(master) && refreshedMasters.add(master.getBlockPos().immutable())) {
-                    master.refreshTelemetryNow();
-                }
-                if (localMonitorPositions.contains(pos)) {
-                    enqueueDeferredAlarmTargets(level, pos, state.getValue(FACING));
-                }
-            }
-        }
+        return panels;
     }
 
-    private static boolean isWithinChunkMargin(BlockPos pos, ChunkPos cp, int margin) {
-        int minX = cp.getMinBlockX() - margin;
-        int maxX = cp.getMaxBlockX() + margin;
-        int minZ = cp.getMinBlockZ() - margin;
-        int maxZ = cp.getMaxBlockZ() + margin;
-        return pos.getX() >= minX && pos.getX() <= maxX && pos.getZ() >= minZ && pos.getZ() <= maxZ;
+    private static void refreshLoadedMonitor(ServerLevel level, BlockPos pos, boolean local, Set<BlockPos> refreshedMasters) {
+        LevelChunk chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+        if (chunk == null || !(chunk.getBlockEntity(pos) instanceof MatterMonitorBlockEntity monitor) || monitor.isRemoved()) return;
+        BlockState state = chunk.getBlockState(pos);
+        if (!(state.getBlock() instanceof MatterMonitorBlock)) return;
+        MatterMonitorBlockEntity master = monitor.findLoadedWallMaster();
+        if (master != null && needsPreFlushRefresh(master) && refreshedMasters.add(master.getBlockPos().immutable())) {
+            master.refreshTelemetryNow();
+        }
+        if (local) enqueueDeferredAlarmTargets(level, pos, state.getValue(FACING));
     }
 
     public static void onLevelUnload(LevelEvent.Unload event) {

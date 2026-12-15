@@ -1,13 +1,9 @@
 package dev.latrox.rematter.content;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
-import com.mojang.serialization.Dynamic;
-import com.mojang.serialization.DynamicOps;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.MapLike;
-import com.mojang.serialization.RecordBuilder;
-import java.util.stream.Stream;
+import static dev.latrox.rematter.content.MachineSchema.RAW_TAG_CODEC;
+import static dev.latrox.rematter.content.MachineSchema.STORED_DATA;
+import dev.latrox.rematter.content.machine.MachineSignals;
 import dev.latrox.rematter.ReMatter;
 import dev.latrox.rematter.primal.EntangledLinks.DimPos;
 import dev.latrox.rematter.automation.AutomationPort;
@@ -23,8 +19,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.Container;
@@ -48,7 +42,6 @@ import org.jspecify.annotations.Nullable;
 import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.StacksResourceHandler;
 import net.neoforged.neoforge.transfer.TransferPreconditions;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
@@ -66,24 +59,6 @@ public class MachineBlockEntity extends BlockEntity implements WorldlyContainer,
     private static final Map<ServerLevel, BatchReservations> PLANNING = new java.util.WeakHashMap<>();
     public static final int MAX_ENERGY_CAPACITY = MatterLimits.MAX_MACHINE_ENERGY;
     public static final int TANK_CAPACITY = MatterLimits.MACHINE_FLUID;
-    private static final Codec<Tag> RAW_TAG_CODEC = Codec.PASSTHROUGH.xmap(
-            dynamic -> dynamic.convert(NbtOps.INSTANCE).getValue(), tag -> new Dynamic<>(NbtOps.INSTANCE, tag));
-    private static final Set<String> BLOCK_ENTITY_METADATA = Set.of("id", "x", "y", "z", "components");
-    /** Every stored key except the block-entity metadata that vanilla writes itself. */
-    private static final MapCodec<CompoundTag> STORED_DATA = new MapCodec<>() {
-        @Override public <T> Stream<T> keys(DynamicOps<T> ops) { return Stream.empty(); }
-        @Override public <T> DataResult<CompoundTag> decode(DynamicOps<T> ops, MapLike<T> input) {
-            var tag = new CompoundTag();
-            input.entries().forEach(entry -> ops.getStringValue(entry.getFirst()).result()
-                    .filter(key -> !BLOCK_ENTITY_METADATA.contains(key))
-                    .ifPresent(key -> tag.put(key, ops.convertTo(NbtOps.INSTANCE, entry.getSecond()))));
-            return DataResult.success(tag);
-        }
-        @Override public <T> RecordBuilder<T> encode(CompoundTag input, DynamicOps<T> ops, RecordBuilder<T> prefix) {
-            for (String key : input.keySet()) prefix.add(key, NbtOps.INSTANCE.convertTo(ops, input.get(key)));
-            return prefix;
-        }
-    };
     private NonNullList<ItemStack> items = NonNullList.withSize(MachineCellAccess.INVENTORY_SIZE, ItemStack.EMPTY);
     private final MachineCellBays bays = new MachineCellBays(kind(), this::stack, this::touchObservations, this::setChanged);
     private final MachineStorageSession storageSession = new MachineStorageSession();
@@ -925,71 +900,10 @@ public class MachineBlockEntity extends BlockEntity implements WorldlyContainer,
         }
         setChanged();
     }
-    private boolean signalAreaLoaded(BlockPos center) {
-        if (!(level instanceof ServerLevel server)) return level != null;
-        var chunkSource = server.getChunkSource();
-        int minCx = (center.getX() - 3) >> 4, maxCx = (center.getX() + 3) >> 4;
-        int minCz = (center.getZ() - 3) >> 4, maxCz = (center.getZ() + 3) >> 4;
-        for (int cx = minCx; cx <= maxCx; cx++) {
-            for (int cz = minCz; cz <= maxCz; cz++) {
-                if (chunkSource.getChunkNow(cx, cz) == null) return false;
-            }
-        }
-        return true;
-    }
-    /**
-     * Evaluates Redstone control signal without force-loading unloaded neighbor chunks.
-     * Returns {@code null} when a required signal border chunk is not loaded.
-     */
     @Nullable Boolean evaluateRedstoneSignal() {
-        if (level == null) return Boolean.FALSE;
-        if (!signalAreaLoaded(worldPosition)) return null;
-        if (!IndustrialStructure.isIndustrial(kind())) {
-            if (MachinePortMode.configurable(kind())) {
-                Direction front = getBlockState().getValue(MachineBlock.FACING);
-                boolean hasDedicated = false;
-                boolean dedicatedSignal = false;
-                for (var side : MachinePortMode.Side.values()) {
-                    if (!PortSides.available(kind(), side)) continue;
-                    if (sides.mode(kind(), side) == MachinePortMode.REDSTONE) {
-                        hasDedicated = true;
-                        Direction worldSide = side.world(front);
-                        if (!dedicatedSignal && level.getSignal(worldPosition.relative(worldSide), worldSide) > 0) {
-                            dedicatedSignal = true;
-                        }
-                    }
-                }
-                if (hasDedicated) return dedicatedSignal;
-            }
-            return level.hasNeighborSignal(worldPosition);
-        }
-        if (level.hasNeighborSignal(worldPosition)) return Boolean.TRUE;
-        var formation = IndustrialStructure.inspect(this);
-        if (!formation.formed()) return Boolean.FALSE;
-        boolean hasDedicated = false;
-        boolean dedicatedSignal = false;
-        boolean autoSignal = false;
-        boolean sawUnknown = false;
-        for (var port : formation.ports()) {
-            if (level instanceof ServerLevel server
-                    && server.getChunkSource().getChunkNow(port.position().getX() >> 4, port.position().getZ() >> 4) == null) {
-                sawUnknown = true;
-                continue;
-            }
-            if (!(level.getBlockEntity(port.position()) instanceof MachinePortBlockEntity pbe)) continue;
-            var mode = pbe.mode();
-            if (mode == MachinePortMode.REDSTONE) {
-                hasDedicated = true;
-                if (!signalAreaLoaded(port.position())) { sawUnknown = true; continue; }
-                if (!dedicatedSignal && level.hasNeighborSignal(port.position())) dedicatedSignal = true;
-            } else if (mode == MachinePortMode.AUTOMATIC) {
-                if (!signalAreaLoaded(port.position())) { sawUnknown = true; continue; }
-                if (!autoSignal && level.hasNeighborSignal(port.position())) autoSignal = true;
-            }
-        }
-        if (hasDedicated) return dedicatedSignal ? Boolean.TRUE : (sawUnknown ? null : Boolean.FALSE);
-        return autoSignal ? Boolean.TRUE : (sawUnknown ? null : Boolean.FALSE);
+        return MachineSignals.evaluate(this);
     }
+
     boolean isRedstonePowered() {
         Boolean signal = evaluateRedstoneSignal();
         return Boolean.TRUE.equals(signal);
@@ -1590,7 +1504,8 @@ public class MachineBlockEntity extends BlockEntity implements WorldlyContainer,
         } else if (level != null) {
             super.setChanged();
         }
-        publishItemVisuals();
+        // The tick publishes the final state once after all its transfers have settled.
+        if (!ticking) publishItemVisuals();
     }
     /** Cached, component-free display stacks. Renderers must treat these as read-only. */
     public ItemStack visibleInputItem() { return visuals.input(); }
@@ -2713,34 +2628,8 @@ public class MachineBlockEntity extends BlockEntity implements WorldlyContainer,
         operations.forgetPreparationRecipe();
         cachedNetwork = null;
         items = NonNullList.withSize(MachineCellAccess.inventorySize(kind()), ItemStack.EMPTY);
-        var context = input.lookup().createSerializationContext(NbtOps.INSTANCE);
-        var savedItems = input.read("items", RAW_TAG_CODEC).flatMap(raw -> ItemStack.OPTIONAL_CODEC.listOf().parse(context, raw).result());
-        var savedTank = input.childOrEmpty("tank").read(StacksResourceHandler.VALUE_IO_KEY, RAW_TAG_CODEC)
-                .flatMap(raw -> FluidStack.OPTIONAL_CODEC.listOf().parse(context, raw).result());
-        String rejection = MachineSchema.rejection(input.getInt("schema"), input.getString("owner"),
-                savedItems.map(List::size), items.size(), savedTank.map(List::size), fluids.size(),
-                input.read("power", RAW_TAG_CODEC));
-        if (rejection == null && savedItems.isPresent()) {
-            var previewStacks = savedItems.get();
-            int expectedEffCount = 0;
-            if (MachineEnergyPolicy.supportsEfficiencyUpgrade(kind())) {
-                ItemStack effStack = previewStacks.size() > MachineCellAccess.EFFICIENCY_SLOT
-                        ? previewStacks.get(MachineCellAccess.EFFICIENCY_SLOT) : ItemStack.EMPTY;
-                if (!IndustrialStructure.isIndustrial(kind()) && MachineEnergyPolicy.supportsUpgrades(kind())
-                        && effStack.isEmpty() && previewStacks.size() > MachineCellAccess.SPEED_SLOT
-                        && previewStacks.get(MachineCellAccess.SPEED_SLOT).is(ModContent.EFFICIENCY_UPGRADE.get())) {
-                    effStack = previewStacks.get(MachineCellAccess.SPEED_SLOT);
-                }
-                if (effStack.is(ModContent.EFFICIENCY_UPGRADE.get())) {
-                    expectedEffCount = Math.clamp(effStack.getCount(), 0, MachineEnergyPolicy.MAX_UPGRADES);
-                }
-            }
-            int expectedCap = MachineEnergyPolicy.energyCapacity(kind(), expectedEffCount);
-            int savedPowerEnergy = input.childOrEmpty("power").getIntOr("energy", 0);
-            if (savedPowerEnergy > expectedCap) {
-                rejection = "saved energy " + savedPowerEnergy + " exceeds capacity " + expectedCap;
-            }
-        }
+        var preview = MachineSchema.preview(input, kind(), items.size(), fluids.size());
+        String rejection = preview.rejection();
         unsupportedData = null;
         if (rejection != null) {
             // Keep everything exactly as stored; the machine stays inert and its item carries the data unchanged.
@@ -2805,7 +2694,7 @@ public class MachineBlockEntity extends BlockEntity implements WorldlyContainer,
         try{extensions.load(input);}catch(RuntimeException invalidExtensions){unsupportedData=input.read(STORED_DATA).orElseGet(CompoundTag::new);work.status="unsupported_data";bays.mountAll();return;}
         ValueInput savedAnalysis = input.childOrEmpty("analysis");
         analysis = AnalysisState.restore(savedAnalysis.getStringOr("item", ""), savedAnalysis.getStringOr("profile", ""));
-        var stacks = savedItems.orElseThrow();
+        var stacks = preview.items().orElseThrow();
         for (int i = 0; i < Math.min(items.size(), stacks.size()); i++) items.set(i, stacks.get(i));
         // Migrate legacy compact Efficiency Upgrades from the shared slot 2 into the dedicated Efficiency slot 10.
         if (!IndustrialStructure.isIndustrial(kind()) && MachineEnergyPolicy.supportsUpgrades(kind())

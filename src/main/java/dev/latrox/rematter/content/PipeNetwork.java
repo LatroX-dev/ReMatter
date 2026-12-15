@@ -4,10 +4,10 @@ import dev.latrox.rematter.chemistry.MatterStore;
 import dev.latrox.rematter.chemistry.Phase;
 import dev.latrox.rematter.chemistry.ReservedSubstances;
 import dev.latrox.rematter.chemistry.SubstanceKey;
+import dev.latrox.rematter.content.PipeRouting.Target;
 import java.lang.ref.WeakReference;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -33,11 +33,9 @@ import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Chunk-safe, security-enforcing, transactional, valve-aware BFS router for ReMatter Fluid Pipes,
- * Gas Pipes, Pipe Valves, and Fluid/Gas Level Emitters.
- * Guarantees exact conservation (zero duplication/loss), strict Fluid/Gas separation,
- * shared per-node transactional tick budgets, transactional round-robin cursors, O(N) predecessor
- * path reconstruction, and end-to-end access control across every traversed edge and endpoint.
+ * Server-side item, fluid and gas transfers and level sensing. A successful transfer
+ * reserves every conduit budget and updates distribution cursors in the same transaction.
+ * Visual state changes only after the root transaction commits.
  */
 public final class PipeNetwork {
     public static final int MAX_VISITED_NODES = 1_024;
@@ -74,10 +72,10 @@ public final class PipeNetwork {
                             List<TransportPipeBlockEntity> pipes, List<PipeValveBlockEntity> valves,
                             List<PipeFlowHop> pipeHops) {}
 
-    private record OrderedSink(SinkRoute route, int nextCursor, int tierSize) {}
+    private record OrderedSink(Target route, int nextCursor, int tierSize) {}
 
     private static List<OrderedSink> orderSinksByDistribution(
-            List<SinkRoute> sinks, PipeDistributionMode mode, java.util.function.BiFunction<Integer, Integer, Integer> cursorByPriorityAndLen) {
+            List<Target> sinks, PipeDistributionMode mode, java.util.function.BiFunction<Integer, Integer, Integer> cursorByPriorityAndLen) {
         if (sinks.isEmpty()) return List.of();
         var out = new ArrayList<OrderedSink>(sinks.size());
         int i = 0;
@@ -117,12 +115,7 @@ public final class PipeNetwork {
 
     private static final int PRIORITY_BUCKETS = PipeConnectorConfig.MAX_PRIORITY - PipeConnectorConfig.MIN_PRIORITY + 1;
 
-    private record BfsNode(BlockPos pos, @Nullable Direction enteredFace, long minRate,
-                           @Nullable TransportPipeBlockEntity pipe, @Nullable PipeValveBlockEntity valve,
-                           @Nullable UUID nodeOwner, SecurityMode nodeMode,
-                           @Nullable BfsNode parent) {}
-
-    private static boolean chunkLoaded(ServerLevel level, BlockPos pos) {
+    static boolean chunkLoaded(ServerLevel level, BlockPos pos) {
         return level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) != null;
     }
 
@@ -150,330 +143,13 @@ public final class PipeNetwork {
         return true;
     }
 
-    private static @Nullable Direction directionBetween(BlockPos from, BlockPos to) {
-        int dx = to.getX() - from.getX();
-        int dy = to.getY() - from.getY();
-        int dz = to.getZ() - from.getZ();
-        if (Math.abs(dx) + Math.abs(dy) + Math.abs(dz) != 1) return null;
-        if (dx > 0) return Direction.EAST;
-        if (dx < 0) return Direction.WEST;
-        if (dy > 0) return Direction.UP;
-        if (dy < 0) return Direction.DOWN;
-        return dz > 0 ? Direction.SOUTH : Direction.NORTH;
-    }
-
-    private static SinkRoute buildRoute(BlockPos endpointPos, Direction endpointFace, BfsNode tail, int priority) {
-        var nodes = new ArrayList<BfsNode>();
-        var pipes = new ArrayList<TransportPipeBlockEntity>();
-        var valves = new ArrayList<PipeValveBlockEntity>();
-        for (BfsNode cur = tail; cur != null; cur = cur.parent) {
-            nodes.add(cur);
-            if (cur.pipe != null) pipes.add(cur.pipe);
-            if (cur.valve != null) valves.add(cur.valve);
-        }
-        Collections.reverse(nodes);
-        Collections.reverse(pipes);
-        Collections.reverse(valves);
-        var pipeHops = new ArrayList<PipeFlowHop>(pipes.size());
-        for (int i = 0; i < nodes.size(); i++) {
-            BfsNode node = nodes.get(i);
-            if (node.pipe == null) continue;
-            Direction fromDir = node.enteredFace;
-            if (fromDir == null && i > 0) {
-                fromDir = directionBetween(node.pos, nodes.get(i - 1).pos);
-            }
-            Direction toDir = i + 1 < nodes.size()
-                    ? directionBetween(node.pos, nodes.get(i + 1).pos)
-                    : directionBetween(node.pos, endpointPos);
-            if (toDir == null && i + 1 == nodes.size() && endpointFace != null) {
-                toDir = endpointFace.getOpposite();
-            }
-            pipeHops.add(new PipeFlowHop(node.pipe, fromDir, toDir, i));
-        }
-        return new SinkRoute(endpointPos, endpointFace, tail.minRate, priority,
-                new AccessContext(tail.nodeOwner, tail.nodeMode), List.copyOf(pipes), List.copyOf(valves),
-                List.copyOf(pipeHops));
-    }
-
-    private static long routeRemainingBudget(SinkRoute route, long gameTick) {
-        long cap = Long.MAX_VALUE;
-        for (var p : route.pipes) {
-            cap = Math.min(cap, p.remainingBudget(gameTick));
-            if (cap <= 0L) return 0L;
-        }
-        for (var v : route.valves) {
-            cap = Math.min(cap, v.remainingBudget(gameTick));
-            if (cap <= 0L) return 0L;
-        }
-        return cap;
-    }
-
-    private static void reserveRouteBudget(SinkRoute route, long gameTick, long amount, TransactionContext tx) {
-        if (amount <= 0L) return;
-        for (var p : route.pipes) p.reserveBudget(gameTick, amount, tx);
-        for (var v : route.valves) v.reserveBudget(gameTick, amount, tx);
-    }
-
-    /**
-     * Discovers all reachable, access-permitted endpoint receivers of {@code medium} starting from {@code startPos},
-     * using O(1) predecessor parent chains and reconstructing path lists only for discovered sink endpoints.
-     */
+    /** Returns detailed paths on request. Normal routing works directly on shared predecessor chains. */
     public static List<SinkRoute> findReceivers(
-            ServerLevel level,
-            BlockPos startPos,
-            @Nullable Direction startEnteredFace,
-            PipeMedium medium,
-            AccessContext originCtx,
-            @Nullable BlockPos excludePos,
-            @Nullable Direction excludeFace,
-            @Nullable Identifier primaryResourceId,
-            @Nullable Identifier secondaryResourceId) {
-        var routes = new ArrayList<SinkRoute>();
-        if (!chunkLoaded(level, startPos)) return routes;
-
-        long gameTick = level.getGameTime();
-        var visited = new HashSet<Long>();
-        var seenEndpoints = new HashSet<String>();
-        var queue = new ArrayDeque<BfsNode>();
-
-        BlockState startState = level.getBlockState(startPos);
-        if (startState.getBlock() instanceof TransportPipeBlock startPipeBlock) {
-            if (startPipeBlock.medium() != medium) return routes;
-            if (!(level.getBlockEntity(startPos) instanceof TransportPipeBlockEntity startBe)
-                    || !startBe.networkLive()) return routes;
-            if (startEnteredFace != null) {
-                if (startBe.sideOverride(startEnteredFace) == PipeSideOverride.DISABLED) return routes;
-                if (!startBe.connectorRedstoneAllows(level, startEnteredFace)) return routes;
-                if (!startBe.connectorAllowsResource(startEnteredFace, primaryResourceId, secondaryResourceId)) return routes;
-            }
-            if (!originCtx.allowsConduitLink(level, startBe.owner(), startBe.securityMode())) return routes;
-            long budget = startBe.remainingBudget(gameTick);
-            if (budget <= 0L) return routes;
-            visited.add(startPos.asLong());
-            queue.add(new BfsNode(startPos, startEnteredFace, budget, startBe, null,
-                    startBe.owner(), startBe.securityMode(), null));
-        } else if (startState.getBlock() instanceof PipeValveBlock && startEnteredFace != null) {
-            if (!PipeValveBlock.connectsSide(startState, startEnteredFace)) return routes;
-            if (!(level.getBlockEntity(startPos) instanceof PipeValveBlockEntity valve)
-                    || !valve.networkLive() || valve.locked()) return routes;
-            if (!originCtx.allowsConduitLink(level, valve.owner(), valve.securityMode())) return routes;
-            Direction exitFace = startEnteredFace.getOpposite();
-            if (!valve.allowsDirection(startEnteredFace, exitFace)
-                    || !valve.allowsResource(medium, primaryResourceId, secondaryResourceId)) return routes;
-            long budget = valve.remainingBudget(gameTick);
-            if (budget <= 0L) return routes;
-            visited.add(startPos.asLong());
-            queue.add(new BfsNode(startPos, startEnteredFace, budget, null, valve,
-                    valve.owner(), valve.securityMode(), null));
-        } else {
-            return routes;
-        }
-
-        // Pre-resolve composite source identity (double-chest partner & multiblock controller) to block self-loops (A02).
-        BlockPos excludePartnerPos = null;
-        MachineBlockEntity excludeController = null;
-        if (excludePos != null && chunkLoaded(level, excludePos)) {
-            BlockState srcState = level.getBlockState(excludePos);
-            if (srcState.getBlock() instanceof net.minecraft.world.level.block.ChestBlock
-                    && srcState.hasProperty(net.minecraft.world.level.block.ChestBlock.TYPE)
-                    && srcState.getValue(net.minecraft.world.level.block.ChestBlock.TYPE) != net.minecraft.world.level.block.state.properties.ChestType.SINGLE) {
-                excludePartnerPos = excludePos.relative(net.minecraft.world.level.block.ChestBlock.getConnectedDirection(srcState));
-            } else if (srcState.getBlock() instanceof MachinePortBlock
-                    && level.getBlockEntity(excludePos) instanceof MachinePortBlockEntity srcPort) {
-                excludeController = excludeFace != null ? srcPort.controller(excludeFace) : srcPort.controller(null);
-            }
-        }
-
-        while (!queue.isEmpty() && visited.size() < MAX_VISITED_NODES) {
-            BfsNode cur = queue.poll();
-            BlockState curState = level.getBlockState(cur.pos);
-
-            // Case A: Standing on a PipeValve — exits ONLY through its opposite axial face!
-            if (curState.getBlock() instanceof PipeValveBlock) {
-                if (cur.enteredFace == null || cur.valve == null || !cur.valve.networkLive() || cur.valve.locked()) continue;
-                AccessContext curCtx = new AccessContext(cur.nodeOwner, cur.nodeMode);
-                Direction exitDir = cur.enteredFace.getOpposite();
-                BlockPos nextPos = cur.pos.relative(exitDir);
-                if (!chunkLoaded(level, nextPos)) continue;
-                Direction faceOnNext = exitDir.getOpposite();
-                BlockState nextState = level.getBlockState(nextPos);
-                if (nextState.getBlock() instanceof TransportPipeBlock nextPipeBlock) {
-                    if (nextPipeBlock.medium() != medium) continue;
-                    if (level.getBlockEntity(nextPos) instanceof TransportPipeBlockEntity nextBe
-                            && nextBe.networkLive()
-                            && nextBe.sideOverride(faceOnNext) != PipeSideOverride.DISABLED
-                            && curCtx.allowsConduitLink(level, nextBe.owner(), nextBe.securityMode())
-                            && originCtx.allowsTransit(level, nextBe.owner(), nextBe.securityMode())) {
-                        long budget = nextBe.remainingBudget(gameTick);
-                        if (budget > 0L && visited.add(nextPos.asLong())) {
-                            queue.add(new BfsNode(nextPos, faceOnNext, Math.min(cur.minRate, budget),
-                                    nextBe, null, nextBe.owner(), nextBe.securityMode(), cur));
-                        }
-                    }
-                } else if (nextState.getBlock() instanceof PipeValveBlock) {
-                    if (PipeValveBlock.connectsSide(nextState, faceOnNext)
-                            && level.getBlockEntity(nextPos) instanceof PipeValveBlockEntity nextValve
-                            && nextValve.networkLive() && !nextValve.locked()
-                            && curCtx.allowsConduitLink(level, nextValve.owner(), nextValve.securityMode())
-                            && originCtx.allowsTransit(level, nextValve.owner(), nextValve.securityMode())
-                            && nextValve.allowsDirection(faceOnNext, faceOnNext.getOpposite())
-                            && nextValve.allowsResource(medium, primaryResourceId, secondaryResourceId)) {
-                        long budget = nextValve.remainingBudget(gameTick);
-                        if (budget > 0L && visited.add(nextPos.asLong())) {
-                            queue.add(new BfsNode(nextPos, faceOnNext, Math.min(cur.minRate, budget),
-                                    null, nextValve, nextValve.owner(), nextValve.securityMode(), cur));
-                        }
-                    }
-                } else if (isReachableSinkEndpoint(level, nextPos, nextState, faceOnNext, medium, originCtx, curCtx,
-                        excludePos, excludeFace, excludePartnerPos, excludeController)) {
-                    String key = nextPos.asLong() + ":" + faceOnNext.ordinal();
-                    if (seenEndpoints.add(key)) {
-                        routes.add(buildRoute(nextPos, faceOnNext, cur, 0));
-                    }
-                }
-                continue;
-            }
-
-            // Case B: Standing on a TransportPipeBlock — live-validate every side override and neighbor!
-            if (cur.pipe == null || !cur.pipe.networkLive()
-                    || !(curState.getBlock() instanceof TransportPipeBlock curPipeBlock)
-                    || curPipeBlock.medium() != medium) continue;
-            AccessContext curCtx = new AccessContext(cur.nodeOwner, cur.nodeMode);
-
-            for (Direction dir : Direction.values()) {
-                PipeSideOverride override = cur.pipe.sideOverride(dir);
-                if (override == PipeSideOverride.DISABLED) continue;
-                BlockPos nextPos = cur.pos.relative(dir);
-                if (!chunkLoaded(level, nextPos)) continue;
-                Direction faceOnNext = dir.getOpposite();
-                BlockState nextState = level.getBlockState(nextPos);
-                Block nextBlock = nextState.getBlock();
-
-                if (nextBlock instanceof TransportPipeBlock nextPipeBlock) {
-                    if (nextPipeBlock.medium() != medium) continue;
-                    if (level.getBlockEntity(nextPos) instanceof TransportPipeBlockEntity nextBe
-                            && nextBe.networkLive()
-                            && nextBe.sideOverride(faceOnNext) != PipeSideOverride.DISABLED
-                            && curCtx.allowsConduitLink(level, nextBe.owner(), nextBe.securityMode())
-                            && originCtx.allowsTransit(level, nextBe.owner(), nextBe.securityMode())) {
-                        long budget = nextBe.remainingBudget(gameTick);
-                        if (budget > 0L && visited.add(nextPos.asLong())) {
-                            queue.add(new BfsNode(nextPos, faceOnNext, Math.min(cur.minRate, budget),
-                                    nextBe, null, nextBe.owner(), nextBe.securityMode(), cur));
-                        }
-                    }
-                } else if (nextBlock instanceof PipeValveBlock) {
-                    if (PipeValveBlock.connectsSide(nextState, faceOnNext)
-                            && level.getBlockEntity(nextPos) instanceof PipeValveBlockEntity nextValve
-                            && nextValve.networkLive() && !nextValve.locked()
-                            && curCtx.allowsConduitLink(level, nextValve.owner(), nextValve.securityMode())
-                            && originCtx.allowsTransit(level, nextValve.owner(), nextValve.securityMode())
-                            && nextValve.allowsDirection(faceOnNext, faceOnNext.getOpposite())
-                            && nextValve.allowsResource(medium, primaryResourceId, secondaryResourceId)) {
-                        long budget = nextValve.remainingBudget(gameTick);
-                        if (budget > 0L && visited.add(nextPos.asLong())) {
-                            queue.add(new BfsNode(nextPos, faceOnNext, Math.min(cur.minRate, budget),
-                                    null, nextValve, nextValve.owner(), nextValve.securityMode(), cur));
-                        }
-                    }
-                } else if (override != PipeSideOverride.EXTRACT
-                        && cur.pipe.connectorRedstoneAllows(level, dir)
-                        && cur.pipe.connectorAllowsResource(dir, primaryResourceId, secondaryResourceId)
-                        && isReachableSinkEndpoint(level, nextPos, nextState, faceOnNext, medium, originCtx, curCtx,
-                        excludePos, excludeFace, excludePartnerPos, excludeController)) {
-                    String key = nextPos.asLong() + ":" + faceOnNext.ordinal();
-                    if (seenEndpoints.add(key)) {
-                        routes.add(buildRoute(nextPos, faceOnNext, cur, cur.pipe.connectorConfig(dir).priority()));
-                    }
-                }
-            }
-        }
-        // Stable sort by destination connector priority descending (preserving exact BFS distance order within each tier).
-        routes.sort((a, b) -> Integer.compare(b.priority(), a.priority()));
-        return routes;
-    }
-
-    private static boolean isReachableSinkEndpoint(ServerLevel level, BlockPos pos, BlockState state, Direction face,
-                                                   PipeMedium medium, AccessContext originCtx, AccessContext lastEdgeCtx,
-                                                   @Nullable BlockPos excludePos, @Nullable Direction excludeFace,
-                                                   @Nullable BlockPos excludePartnerPos,
-                                                   @Nullable MachineBlockEntity excludeController) {
-        if (pos.equals(excludePos) && (medium == PipeMedium.ITEM || face == excludeFace)) return false;
-        if (medium == PipeMedium.ITEM && excludePartnerPos != null && pos.equals(excludePartnerPos)) return false;
-        Block block = state.getBlock();
-        if (state.isAir()
-                || block instanceof TransportPipeBlock
-                || block instanceof PipeValveBlock
-                || block instanceof MatterLevelEmitterBlock
-                || block instanceof MatterCableBlock
-                || block instanceof MatterCableRelayBlock) {
-            return false;
-        }
-        if (block instanceof MatterVoidBlock) {
-            if (!(level.getBlockEntity(pos) instanceof MatterVoidBlockEntity mv)) return false;
-            return mv.allowsPipeInput(face, medium, originCtx) && mv.allowsPipeInput(face, medium, lastEdgeCtx);
-        }
-        if (block instanceof ChemicalTankBlock) {
-            if (medium == PipeMedium.ITEM) return false;
-            if (pos.equals(excludePos)) return false;
-            if (!ChemicalTankBlock.connectsSide(state, face)) return false;
-            if (!(level.getBlockEntity(pos) instanceof ChemicalTankBlockEntity tank)) return false;
-            return medium == PipeMedium.FLUID
-                    ? tank.allowsFluidInput(face, originCtx) && tank.allowsFluidInput(face, lastEdgeCtx)
-                    : tank.allowsChemicalInput(face, originCtx) && tank.allowsChemicalInput(face, lastEdgeCtx);
-        }
-        if (block instanceof MachineBlock) {
-            if (!(level.getBlockEntity(pos) instanceof MachineBlockEntity machine)) return false;
-            return switch (medium) {
-                case FLUID -> machine.allowsFluidPipeAccess(face, originCtx.owner(), originCtx.mode())
-                        && machine.allowsFluidPipeAccess(face, lastEdgeCtx.owner(), lastEdgeCtx.mode())
-                        && machine.allowsPort(face, MachinePortMode.FLUID_INPUT);
-                case GAS -> machine.allowsGasPipeAccess(face, originCtx.owner(), originCtx.mode())
-                        && machine.allowsGasPipeAccess(face, lastEdgeCtx.owner(), lastEdgeCtx.mode());
-                case ITEM -> machine.allowsItemPipeAccess(face, originCtx.owner(), originCtx.mode())
-                        && machine.allowsItemPipeAccess(face, lastEdgeCtx.owner(), lastEdgeCtx.mode())
-                        && machine.allowsPort(face, MachinePortMode.ITEM_INPUT);
-            };
-        }
-        if (block instanceof MachinePortBlock) {
-            if (!(level.getBlockEntity(pos) instanceof MachinePortBlockEntity port)) return false;
-            var controller = port.controller(face);
-            if (controller == null || !controller.automation()) return false;
-            if (medium == PipeMedium.ITEM && excludeController != null && controller == excludeController) return false;
-            if (!originCtx.allowsEndpoint(level, controller.networkOwner(), controller.securityMode())
-                    || !lastEdgeCtx.allowsEndpoint(level, controller.networkOwner(), controller.securityMode())) return false;
-            return switch (medium) {
-                case FLUID -> port.mode().allows(MachinePortMode.FLUID_INPUT);
-                case GAS -> port.mode().allows(MachinePortMode.CHEMICAL) && controller.chemicalAutomationAllowed();
-                case ITEM -> port.mode().allows(MachinePortMode.ITEM_INPUT);
-            };
-        }
-        if (medium == PipeMedium.ITEM && block instanceof StorageBinBlock) {
-            if (!(level.getBlockEntity(pos) instanceof StorageBinBlockEntity bin)) return false;
-            return bin.allowsPipeInsert(face, originCtx) && bin.allowsPipeInsert(face, lastEdgeCtx);
-        }
-        if (medium == PipeMedium.ITEM && block instanceof ChargingPadBlock) {
-            if (!(level.getBlockEntity(pos) instanceof ChargingPadBlockEntity pad)) return false;
-            return pad.allowsPipeAccess(face, originCtx) && pad.allowsPipeAccess(face, lastEdgeCtx)
-                    && pad.worldPortMode(face).allows(MachinePortMode.ITEM_INPUT);
-        }
-        if (medium == PipeMedium.ITEM && block instanceof dev.latrox.rematter.energy.EnergyCubeBlock) {
-            if (!(level.getBlockEntity(pos) instanceof dev.latrox.rematter.energy.EnergyCubeBlockEntity cube) || cube.locked()) return false;
-            return originCtx.allowsEndpoint(level, cube.owner(), cube.securityMode())
-                    && lastEdgeCtx.allowsEndpoint(level, cube.owner(), cube.securityMode())
-                    && cube.sidedItems(face) != null;
-        }
-        if (originCtx.mode() != SecurityMode.PUBLIC || lastEdgeCtx.mode() != SecurityMode.PUBLIC) {
-            return false;
-        }
-        return switch (medium) {
-            case FLUID -> isExternalWriteRegionSafe(level, pos)
-                    && level.getCapability(Capabilities.Fluid.BLOCK, pos, face) != null;
-            case GAS -> isExternalWriteRegionSafe(level, pos)
-                    && GasExternalBridge.hasExternalEndpoint(level, pos, face);
-            case ITEM -> isExternalWriteRegionSafe(level, pos)
-                    && level.getCapability(Capabilities.Item.BLOCK, pos, face) != null;
-        };
+            ServerLevel level, BlockPos startPos, @Nullable Direction startEnteredFace,
+            PipeMedium medium, AccessContext originCtx, @Nullable BlockPos excludePos, @Nullable Direction excludeFace,
+            @Nullable Identifier primaryResourceId, @Nullable Identifier secondaryResourceId) {
+        return new PipeRouting(level, startPos, startEnteredFace, medium, originCtx, excludePos, excludeFace)
+                .receivers(primaryResourceId, secondaryResourceId).stream().map(Target::snapshot).toList();
     }
 
     // -------------------------------------------------------------------------------------------------
@@ -581,27 +257,28 @@ public final class PipeNetwork {
                 }
 
                 PipeDistributionMode distMode = extractor.connectorConfig(dir).distribution();
+                var search = new PipeRouting(level, extractor.getBlockPos(), dir, PipeMedium.FLUID, originCtx, srcPos, srcFace);
                 boolean deliveredAny = false;
                 for (FluidResource candidate : candidates) {
                     pipeBudget = extractor.remainingBudget(gameTick);
                     if (pipeBudget <= 0L) break;
                     Identifier fluidId = BuiltInRegistries.FLUID.getKey(candidate.getFluid());
                     if (!extractor.connectorAllowsResource(dir, fluidId, null)) continue;
-                    List<SinkRoute> sinks = findReceivers(level, extractor.getBlockPos(), dir, PipeMedium.FLUID,
-                            originCtx, srcPos, srcFace, fluidId, null);
+                    List<Target> sinks = search.receivers(fluidId, null);
                     if (sinks.isEmpty()) continue;
 
                     for (var ord : orderSinksByDistribution(sinks, distMode,
                             (prio, len) -> extractor.peekRoundRobinIndex(dir, prio, len))) {
-                        SinkRoute route = ord.route();
-                        long routeCap = routeRemainingBudget(route, gameTick);
-                        if (routeCap <= 0L) continue;
-                        ResourceHandler<FluidResource> sink = resolveFluidSink(level, route.endpointPos, route.endpointFace, originCtx, route.lastEdgeCtx);
+                        Target route = ord.route();
+                        long routeCap = Math.min(route.rateHint(), extractor.remainingBudget(gameTick));
+                        if (routeCap <= 0L) break;
+                        ResourceHandler<FluidResource> sink = resolveFluidSink(level, route.endpointPos(), route.endpointFace(), originCtx, route.lastEdgeCtx());
                         if (sink == null) continue;
                         int cap = (int) Math.min(Integer.MAX_VALUE, routeCap);
                         int moved = transferFluidAtomic(source, sink, candidate, cap, route, gameTick,
                                 extractor, dir, route.priority(), ord.nextCursor(), ord.tierSize(), sideIdx, originCtx.mode() == SecurityMode.PUBLIC);
                         if (moved > 0) {
+                            search.afterTransfer();
                             deliveredAny = true;
                             movedAny = true;
                         }
@@ -635,7 +312,7 @@ public final class PipeNetwork {
     }
 
     private static int transferFluidAtomic(ResourceHandler<FluidResource> source, ResourceHandler<FluidResource> sink,
-                                           FluidResource resource, int maxAmount, SinkRoute route, long gameTick,
+                                           FluidResource resource, int maxAmount, Target route, long gameTick,
                                            TransportPipeBlockEntity extractor, Direction entrySide, int priority,
                                            int nextRoundRobinIdx, int sinkCount,
                                            int servedSideIdx, boolean publicDisplay) {
@@ -649,18 +326,21 @@ public final class PipeNetwork {
             simInserted = sink.insert(resource, simExtracted, sim);
         }
         if (simInserted <= 0) return 0;
+        // A full sink needs no path walk. Recheck the shared path after every successful probe.
+        simInserted = (int) Math.min(simInserted, route.remainingBudget(gameTick));
+        if (simInserted <= 0) return 0;
         try (var tx = Transaction.openRoot()) {
             int extracted = source.extract(resource, simInserted, tx);
             if (extracted <= 0) return 0;
             int inserted = sink.insert(resource, extracted, tx);
             if (inserted == extracted) {
-                reserveRouteBudget(route, gameTick, inserted, tx);
+                route.reserve(gameTick, inserted, tx);
                 if (sinkCount > 1) {
                     extractor.setRoundRobinNextIndex(entrySide, priority, nextRoundRobinIdx, sinkCount, tx);
                 }
                 extractor.setExtractSideNextIndex((servedSideIdx + 1) % Direction.values().length, tx);
                 if (publicDisplay) {
-                    attachFluidDisplayCommit(route.pipes, resource, tx);
+                    attachFluidDisplayCommit(route, resource, tx);
                 }
                 tx.commit();
                 return inserted;
@@ -669,15 +349,13 @@ public final class PipeNetwork {
         return 0;
     }
 
-    private static void attachFluidDisplayCommit(List<TransportPipeBlockEntity> pipes, FluidResource resource, TransactionContext tx) {
-        if (pipes.isEmpty() || resource.isEmpty()) return;
+    private static void attachFluidDisplayCommit(Target route, FluidResource resource, TransactionContext tx) {
+        if (resource.isEmpty()) return;
         var visualHook = new SnapshotJournal<Boolean>() {
             @Override protected Boolean createSnapshot() { return Boolean.FALSE; }
             @Override protected void revertToSnapshot(Boolean snapshot) {}
             @Override protected void onRootCommit(Boolean originalState) {
-                for (var p : pipes) {
-                    if (p.networkLive()) p.markFluidFlow(resource);
-                }
+                route.showFluid(resource);
             }
         };
         visualHook.updateSnapshots(tx);
@@ -806,8 +484,8 @@ public final class PipeNetwork {
             BlockPos srcPos = hostPos.relative(enteredFace);
             Direction srcFace = enteredFace.getOpposite();
             Identifier fluidId = BuiltInRegistries.FLUID.getKey(resource.getFluid());
-            List<SinkRoute> sinks = findReceivers(level, hostPos, enteredFace, PipeMedium.FLUID,
-                    originCtx, srcPos, srcFace, fluidId, null);
+            List<Target> sinks = new PipeRouting(level, hostPos, enteredFace, PipeMedium.FLUID,
+                    originCtx, srcPos, srcFace).receivers(fluidId, null);
             if (sinks.isEmpty()) return 0;
 
             long gameTick = level.getGameTime();
@@ -826,11 +504,11 @@ public final class PipeNetwork {
                     (prio, len) -> startPipe != null ? startPipe.peekRoundRobinIndex(enteredFace, prio, len)
                             : (startValve != null ? startValve.peekRoundRobinIndex(enteredFace, prio, len) : 0))) {
                 if (remaining <= 0) break;
-                SinkRoute route = ord.route();
-                long routeBudget = routeRemainingBudget(route, gameTick);
+                Target route = ord.route();
+                long routeBudget = route.remainingBudget(gameTick);
                 int cap = (int) Math.min(remaining, routeBudget);
                 if (cap <= 0) continue;
-                ResourceHandler<FluidResource> sink = resolveFluidSink(level, route.endpointPos, route.endpointFace, originCtx, route.lastEdgeCtx);
+                ResourceHandler<FluidResource> sink = resolveFluidSink(level, route.endpointPos(), route.endpointFace(), originCtx, route.lastEdgeCtx());
                 if (sink == null) continue;
                 int inserted = sink.insert(resource, cap, tx);
                 if (inserted > 0) {
@@ -841,9 +519,9 @@ public final class PipeNetwork {
                         nextRrByPrio[b] = ord.nextCursor();
                         modRrByPrio[b] = ord.tierSize();
                     }
-                    reserveRouteBudget(route, gameTick, inserted, tx);
+                    route.reserve(gameTick, inserted, tx);
                     if (originCtx.mode() == SecurityMode.PUBLIC) {
-                        attachFluidDisplayCommit(route.pipes, resource, tx);
+                        attachFluidDisplayCommit(route, resource, tx);
                     }
                 }
             }
@@ -980,27 +658,28 @@ public final class PipeNetwork {
                 }
 
                 PipeDistributionMode distMode = extractor.connectorConfig(dir).distribution();
+                var search = new PipeRouting(level, extractor.getBlockPos(), dir, PipeMedium.ITEM, originCtx, srcPos, srcFace);
                 boolean deliveredAny = false;
                 for (ItemResource candidate : candidates) {
                     pipeBudget = extractor.remainingBudget(gameTick);
                     if (pipeBudget <= 0L) break;
                     Identifier itemId = BuiltInRegistries.ITEM.getKey(candidate.getItem());
                     if (!extractor.connectorAllowsResource(dir, itemId, null)) continue;
-                    List<SinkRoute> sinks = findReceivers(level, extractor.getBlockPos(), dir, PipeMedium.ITEM,
-                            originCtx, srcPos, srcFace, itemId, null);
+                    List<Target> sinks = search.receivers(itemId, null);
                     if (sinks.isEmpty()) continue;
 
                     for (var ord : orderSinksByDistribution(sinks, distMode,
                             (prio, len) -> extractor.peekRoundRobinIndex(dir, prio, len))) {
-                        SinkRoute route = ord.route();
-                        long routeCap = routeRemainingBudget(route, gameTick);
-                        if (routeCap <= 0L) continue;
-                        ResourceHandler<ItemResource> sink = resolveItemSink(level, route.endpointPos, route.endpointFace, originCtx, route.lastEdgeCtx);
+                        Target route = ord.route();
+                        long routeCap = Math.min(route.rateHint(), extractor.remainingBudget(gameTick));
+                        if (routeCap <= 0L) break;
+                        ResourceHandler<ItemResource> sink = resolveItemSink(level, route.endpointPos(), route.endpointFace(), originCtx, route.lastEdgeCtx());
                         if (sink == null) continue;
                         int cap = (int) Math.min(Integer.MAX_VALUE, routeCap);
                         int moved = transferItemAtomic(source, sink, candidate, cap, route, gameTick,
                                 extractor, originCtx.mode(), dir, route.priority(), ord.tierSize(), ord.nextCursor(), sideIdx);
                         if (moved > 0) {
+                            search.afterTransfer();
                             deliveredAny = true;
                             movedAny = true;
                         }
@@ -1033,7 +712,7 @@ public final class PipeNetwork {
     }
 
     private static int transferItemAtomic(ResourceHandler<ItemResource> source, ResourceHandler<ItemResource> sink,
-                                          ItemResource resource, int maxAmount, SinkRoute route, long gameTick,
+                                          ItemResource resource, int maxAmount, Target route, long gameTick,
                                           TransportPipeBlockEntity extractor, SecurityMode originMode,
                                           Direction entrySide, int priority,
                                           int sinkCount, int nextRoundRobinIdx, int servedSideIdx) {
@@ -1047,18 +726,21 @@ public final class PipeNetwork {
             simInserted = sink.insert(resource, simExtracted, sim);
         }
         if (simInserted <= 0) return 0;
+        // A full sink needs no path walk. Recheck the shared path after every successful probe.
+        simInserted = (int) Math.min(simInserted, route.remainingBudget(gameTick));
+        if (simInserted <= 0) return 0;
         try (var tx = Transaction.openRoot()) {
             int extracted = source.extract(resource, simInserted, tx);
             if (extracted <= 0) return 0;
             int inserted = sink.insert(resource, extracted, tx);
             if (inserted == extracted) {
-                reserveRouteBudget(route, gameTick, inserted, tx);
+                route.reserve(gameTick, inserted, tx);
                 if (sinkCount > 1) {
                     extractor.setRoundRobinNextIndex(entrySide, priority, nextRoundRobinIdx, sinkCount, tx);
                 }
                 extractor.setExtractSideNextIndex((servedSideIdx + 1) % Direction.values().length, tx);
                 if (originMode == SecurityMode.PUBLIC) {
-                    attachItemDisplayCommit(route.pipeHops, resource, tx);
+                    attachItemDisplayCommit(route, resource, tx);
                 }
                 tx.commit();
                 return inserted;
@@ -1067,17 +749,13 @@ public final class PipeNetwork {
         return 0;
     }
 
-    private static void attachItemDisplayCommit(List<PipeFlowHop> pipeHops, ItemResource resource, TransactionContext tx) {
-        if (pipeHops.isEmpty() || resource.isEmpty()) return;
+    private static void attachItemDisplayCommit(Target route, ItemResource resource, TransactionContext tx) {
+        if (resource.isEmpty()) return;
         var visualHook = new SnapshotJournal<Boolean>() {
             @Override protected Boolean createSnapshot() { return Boolean.FALSE; }
             @Override protected void revertToSnapshot(Boolean snapshot) {}
             @Override protected void onRootCommit(Boolean originalState) {
-                for (var hop : pipeHops) {
-                    if (hop.pipe().networkLive()) {
-                        hop.pipe().markItemFlow(resource, hop.fromDir(), hop.toDir(), hop.hopIndex());
-                    }
-                }
+                route.showItem(resource);
             }
         };
         visualHook.updateSnapshots(tx);
@@ -1202,8 +880,8 @@ public final class PipeNetwork {
             BlockPos srcPos = hostPos.relative(enteredFace);
             Direction srcFace = enteredFace.getOpposite();
             Identifier itemId = BuiltInRegistries.ITEM.getKey(resource.getItem());
-            List<SinkRoute> sinks = findReceivers(level, hostPos, enteredFace, PipeMedium.ITEM,
-                    originCtx, srcPos, srcFace, itemId, null);
+            List<Target> sinks = new PipeRouting(level, hostPos, enteredFace, PipeMedium.ITEM,
+                    originCtx, srcPos, srcFace).receivers(itemId, null);
             if (sinks.isEmpty()) return 0;
 
             long gameTick = level.getGameTime();
@@ -1222,11 +900,11 @@ public final class PipeNetwork {
                     (prio, len) -> startPipe != null ? startPipe.peekRoundRobinIndex(enteredFace, prio, len)
                             : (startValve != null ? startValve.peekRoundRobinIndex(enteredFace, prio, len) : 0))) {
                 if (remaining <= 0) break;
-                SinkRoute route = ord.route();
-                long routeBudget = routeRemainingBudget(route, gameTick);
+                Target route = ord.route();
+                long routeBudget = route.remainingBudget(gameTick);
                 int cap = (int) Math.min(remaining, routeBudget);
                 if (cap <= 0) continue;
-                ResourceHandler<ItemResource> sink = resolveItemSink(level, route.endpointPos, route.endpointFace, originCtx, route.lastEdgeCtx);
+                ResourceHandler<ItemResource> sink = resolveItemSink(level, route.endpointPos(), route.endpointFace(), originCtx, route.lastEdgeCtx());
                 if (sink == null) continue;
                 int inserted = sink.insert(resource, cap, tx);
                 if (inserted > 0) {
@@ -1237,9 +915,9 @@ public final class PipeNetwork {
                         nextRrByPrio[b] = ord.nextCursor();
                         modRrByPrio[b] = ord.tierSize();
                     }
-                    reserveRouteBudget(route, gameTick, inserted, tx);
+                    route.reserve(gameTick, inserted, tx);
                     if (originCtx.mode() == SecurityMode.PUBLIC) {
-                        attachItemDisplayCommit(route.pipeHops, resource, tx);
+                        attachItemDisplayCommit(route, resource, tx);
                     }
                 }
             }
@@ -1500,6 +1178,7 @@ public final class PipeNetwork {
                 if (candidates.isEmpty()) continue;
 
                 PipeDistributionMode distMode = extractor.connectorConfig(dir).distribution();
+                var search = new PipeRouting(level, extractor.getBlockPos(), dir, PipeMedium.GAS, originCtx, srcPos, srcFace);
                 boolean deliveredAny = false;
                 for (var candidate : candidates) {
                     pipeBudget = extractor.remainingBudget(gameTick);
@@ -1512,19 +1191,19 @@ public final class PipeNetwork {
                             : GasExternalBridge.companionId(primaryId);
                     if (!extractor.connectorAllowsResource(dir, primaryId, secondaryId)) continue;
 
-                    List<SinkRoute> sinks = findReceivers(level, extractor.getBlockPos(), dir, PipeMedium.GAS,
-                            originCtx, srcPos, srcFace, primaryId, secondaryId);
+                    List<Target> sinks = search.receivers(primaryId, secondaryId);
                     if (sinks.isEmpty()) continue;
 
                     for (var ord : orderSinksByDistribution(sinks, distMode,
                             (prio, len) -> extractor.peekRoundRobinIndex(dir, prio, len))) {
-                        SinkRoute route = ord.route();
-                        long routeCap = routeRemainingBudget(route, gameTick);
-                        if (routeCap <= 0L) continue;
+                        Target route = ord.route();
+                        long routeCap = Math.min(route.rateHint(), extractor.remainingBudget(gameTick));
+                        if (routeCap <= 0L) break;
                         long moved = transferGasAtomic(level, srcPos, srcFace, route, originCtx,
                                 candidate.matterKey(), candidate.externalId(), routeCap, gameTick,
                                 extractor, dir, route.priority(), ord.nextCursor(), ord.tierSize(), sideIdx);
                         if (moved > 0L) {
+                            search.afterTransfer();
                             deliveredAny = true;
                             movedAny = true;
                         }
@@ -1672,7 +1351,7 @@ public final class PipeNetwork {
     }
 
     private static long transferGasAtomic(ServerLevel level, BlockPos srcPos, Direction srcFace,
-                                          SinkRoute route, AccessContext originCtx,
+                                          Target route, AccessContext originCtx,
                                           @Nullable SubstanceKey matterKey, @Nullable Identifier extId,
                                           long maxBudgetU, long gameTick,
                                           TransportPipeBlockEntity extractor, Direction entrySide, int priority,
@@ -1688,18 +1367,20 @@ public final class PipeNetwork {
         if (simExtracted <= 0L) return 0L;
         long simInserted;
         try (var sim = Transaction.openRoot()) {
-            simInserted = insertGasIntoEndpoint(level, route.endpointPos, route.endpointFace, originCtx, route.lastEdgeCtx,
+            simInserted = insertGasIntoEndpoint(level, route.endpointPos(), route.endpointFace(), originCtx, route.lastEdgeCtx(),
                     matterKey, extId, simExtracted, sim);
         }
+        if (simInserted <= 0L) return 0L;
+        simInserted = Math.min(simInserted, route.remainingBudget(gameTick) / unitScale);
         if (simInserted <= 0L) return 0L;
         try (var tx = Transaction.openRoot()) {
             long extracted = extractGasFromEndpoint(level, srcPos, srcFace, originCtx, matterKey, extId, simInserted, tx);
             if (extracted <= 0L) return 0L;
-            long inserted = insertGasIntoEndpoint(level, route.endpointPos, route.endpointFace, originCtx, route.lastEdgeCtx,
+            long inserted = insertGasIntoEndpoint(level, route.endpointPos(), route.endpointFace(), originCtx, route.lastEdgeCtx(),
                     matterKey, extId, extracted, tx);
             if (inserted == extracted) {
                 long budgetCostU = GasExternalBridge.saturatingMultiply(inserted, unitScale);
-                reserveRouteBudget(route, gameTick, budgetCostU, tx);
+                route.reserve(gameTick, budgetCostU, tx);
                 if (sinkCount > 1) {
                     extractor.setRoundRobinNextIndex(entrySide, priority, nextRoundRobinIdx, sinkCount, tx);
                 }
@@ -1725,8 +1406,8 @@ public final class PipeNetwork {
             Direction srcFace = enteredFace.getOpposite();
             Identifier primaryId = matterKey != null ? Identifier.tryParse(matterKey.id().toString()) : extId;
             Identifier secondaryId = (matterKey != null && extId != null) ? extId : GasExternalBridge.companionId(primaryId);
-            List<SinkRoute> sinks = findReceivers(level, hostPos, enteredFace, PipeMedium.GAS,
-                    originCtx, srcPos, srcFace, primaryId, secondaryId);
+            List<Target> sinks = new PipeRouting(level, hostPos, enteredFace, PipeMedium.GAS,
+                    originCtx, srcPos, srcFace).receivers(primaryId, secondaryId);
             if (sinks.isEmpty()) return 0L;
 
             long gameTick = level.getGameTime();
@@ -1746,11 +1427,11 @@ public final class PipeNetwork {
                     (prio, len) -> startPipe != null ? startPipe.peekRoundRobinIndex(enteredFace, prio, len)
                             : (startValve != null ? startValve.peekRoundRobinIndex(enteredFace, prio, len) : 0))) {
                 if (remaining <= 0L) break;
-                SinkRoute route = ord.route();
-                long cap = Math.min(remaining, routeRemainingBudget(route, gameTick) / unitScale);
+                Target route = ord.route();
+                long cap = Math.min(remaining, route.remainingBudget(gameTick) / unitScale);
                 if (cap <= 0L) continue;
-                long inserted = insertGasIntoEndpoint(level, route.endpointPos, route.endpointFace,
-                        originCtx, route.lastEdgeCtx, matterKey, extId, cap, tx);
+                long inserted = insertGasIntoEndpoint(level, route.endpointPos(), route.endpointFace(),
+                        originCtx, route.lastEdgeCtx(), matterKey, extId, cap, tx);
                 if (inserted > 0L) {
                     remaining -= inserted;
                     totalMoved += inserted;
@@ -1759,7 +1440,7 @@ public final class PipeNetwork {
                         nextRrByPrio[b] = ord.nextCursor();
                         modRrByPrio[b] = ord.tierSize();
                     }
-                    reserveRouteBudget(route, gameTick, GasExternalBridge.saturatingMultiply(inserted, unitScale), tx);
+                    route.reserve(gameTick, GasExternalBridge.saturatingMultiply(inserted, unitScale), tx);
                 }
             }
             for (int b = 0; b < PRIORITY_BUCKETS; b++) {

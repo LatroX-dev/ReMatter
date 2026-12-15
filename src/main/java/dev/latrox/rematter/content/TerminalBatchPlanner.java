@@ -1,6 +1,7 @@
 package dev.latrox.rematter.content;
 
 import dev.latrox.rematter.chemistry.ChemistryRegistry;
+import dev.latrox.rematter.content.planning.ProductionIndex;
 import dev.latrox.rematter.chemistry.EnvironmentSource;
 import dev.latrox.rematter.chemistry.FluidProfile;
 import dev.latrox.rematter.chemistry.MaterialProfile;
@@ -422,6 +423,7 @@ public final class TerminalBatchPlanner {
 
     private static final class PlannerState {
         private final ChemistryRegistry registry;
+        private final ProductionIndex production;
         private final NetworkContext ctx;
         private final int maxProcessSteps;
         private final Map<SubstanceKey, Long> virtualStock;
@@ -441,6 +443,7 @@ public final class TerminalBatchPlanner {
 
         PlannerState(ChemistryRegistry registry, NetworkContext ctx, int maxProcessSteps) {
             this.registry = registry;
+            this.production = ProductionIndex.of(registry);
             this.ctx = ctx;
             this.maxProcessSteps = maxProcessSteps;
             this.virtualStock = new HashMap<>(ctx.stock());
@@ -523,7 +526,7 @@ public final class TerminalBatchPlanner {
             boolean needsProbe = false;
             boolean needsOpenAir = false;
             boolean sourceExceedsLimit = false;
-            for (EnvironmentSource source : registry.environmentSources()) {
+            for (EnvironmentSource source : production.sources(key)) {
                 Long yield = source.outputs().get(key);
                 if (yield == null) continue;
                 boolean hasLocalWorker = ctx.environmentWorkers().stream().anyMatch(worker ->
@@ -650,16 +653,14 @@ public final class TerminalBatchPlanner {
         private List<ProcessRecipe> rankProcessRecipes(SubstanceKey target, long neededUnits, Set<SubstanceKey> visiting) {
             List<ProcessRecipe> candidates = new ArrayList<>();
             Status blockedReason = null;
-            for (ProcessRecipe recipe : registry.processes()) {
-                if (!recipe.outputs().containsKey(target)) continue;
+            for (ProcessRecipe recipe : production.recipes(target)) {
                 if (recipe.inputs().keySet().stream().anyMatch(visiting::contains)) continue;
                 if (!recipe.requiresAdvancement().isEmpty() && !ctx.hasAdvancement().allows(StepKind.PROCESS, recipe.id().toString(), recipe.requiresAdvancement())) {
                     if (blockedReason == null) blockedReason = Status.REQUIRES_ADVANCEMENT;
                     continue;
                 }
                 if (recipe.requiresKnownOutputs() && recipe.product() != null) {
-                    boolean knownOut = registry.substances().stream()
-                            .filter(def -> def.id().equals(recipe.product()))
+                    boolean knownOut = registry.definition(recipe.product()).stream()
                             .flatMap(def -> def.phases().stream().map(p -> new SubstanceKey(def.id(), p)))
                             .anyMatch(ctx.knowsSubstance());
                     if (!knownOut) {

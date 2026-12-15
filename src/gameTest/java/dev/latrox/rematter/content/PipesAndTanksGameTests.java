@@ -62,6 +62,9 @@ import org.jspecify.annotations.Nullable;
 @EventBusSubscriber(modid = "rematter")
 public final class PipesAndTanksGameTests {
     private static final Map<String, Consumer<GameTestHelper>> TESTS = Map.ofEntries(
+            Map.entry("fluid_routing_never_returns_to_source_machine", PipeRoutingGameTests::compactMachineLoop),
+            Map.entry("fluid_routing_never_returns_to_controller_port", PipeRoutingGameTests::controllerLoop),
+            Map.entry("item_routing_full_grid_filters_and_shared_budget", PipeRoutingGameTests::blockedGrid),
             Map.entry("resonance_generator_four_block_range_and_bottom_port", PipesAndTanksGameTests::resonanceFourBlockRangeAndBottomPort),
             Map.entry("pressurized_tank_four_tiers_trimode_fluids_and_canisters", PipesAndTanksGameTests::pressurizedTankFourTiersAndCanisters),
             Map.entry("portable_energy_cell_four_tiers_and_upgrade_preservation", PipesAndTanksGameTests::portableEnergyCellFourTiersAndUpgrade),

@@ -6,9 +6,6 @@ import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.MapLike;
 import com.mojang.serialization.RecordBuilder;
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -80,7 +77,7 @@ import org.jspecify.annotations.Nullable;
  * BFS hop / highest-Y / outer-rim first) with explicit owner BreakBlockEvent/EntityPlaceEvent/mayInteract authorization,
  * deferred neighbor physics until commit, and toggleable Cobblestone/Air drain replacement (keeping the 1x1 vertical
  * bore open while matching fluid remains below).
- * Supports Speed & Efficiency upgrades (GUI-only, blocked from hoppers), 4 connectable sides (front & bottom closed),
+ * Supports Speed & Efficiency upgrades (GUI-only, blocked from hoppers), 3 connectable sides (left, right and back),
  * Redstone gating across both pumping and fluid extraction, ReMatter Security, and unknown-schema raw preservation.
  */
 public final class FluidPumpBlockEntity extends BlockEntity implements MenuProvider, WorldlyContainer {
@@ -96,6 +93,9 @@ public final class FluidPumpBlockEntity extends BlockEntity implements MenuProvi
     public static final int MAX_SCAN_RADIUS = 32;
     public static final int MAX_SCAN_DEPTH = 64;
     public static final int SCAN_BUDGET_PER_TICK = 512;
+    static final int TARGET_BUDGET_PER_TICK = 16;
+    static final int PATH_SEGMENT_LENGTH = 512;
+    private static final Direction[] SCAN_DIRECTIONS = Direction.values();
     private static final int SCAN_SPAN_XZ = MAX_SCAN_RADIUS * 2 + 1; // 65 (-32..+32)
     private static final int SCAN_SPAN_Y = MAX_INTAKE_DEPTH + MAX_SCAN_DEPTH; // 128 (pumpY-1 down to anchorY-64)
     private static final int SCAN_CELL_VOLUME = SCAN_SPAN_Y * SCAN_SPAN_XZ * SCAN_SPAN_XZ; // 540,800 (~67.6 KB BitSet)
@@ -174,21 +174,21 @@ public final class FluidPumpBlockEntity extends BlockEntity implements MenuProvi
     private int scanLowerMaxY;
     private ScanPhase scanPhase = ScanPhase.IDLE;
     private java.util.@Nullable BitSet scanLowerProtected;
-    private java.util.@Nullable BitSet scanMainVisited;
+    private @Nullable DrainPlan drainPlan;
     private int @Nullable [] scanQueueCells;
     private int @Nullable [] scanQueueDists;
     private int scanQueueHead;
     private int scanQueueTail;
-    private long @Nullable [] scanDiscovered;
-    private int scanDiscoveredCount;
-    private long @Nullable [] cachedTargetKeys;
-    private int cachedTargetCursor;
+    private int lastTickPathSteps;
+    private int lastTickTargetPolls;
     private int lastTickScanExpansions;
 
     public FluidPumpBlockEntity(BlockPos pos, BlockState state) {
         super(ModContent.FLUID_PUMP_ENTITY.get(), pos, state);
     }
 
+    int lastTickPathSteps() { return lastTickPathSteps; }
+    int lastTickTargetPolls() { return lastTickTargetPolls; }
     int lastTickScanExpansions() { return lastTickScanExpansions; }
 
     public boolean locked() { return unsupportedData != null; }
@@ -592,15 +592,11 @@ public final class FluidPumpBlockEntity extends BlockEntity implements MenuProvi
         cachedFluid = null;
         scanPhase = ScanPhase.IDLE;
         scanLowerProtected = null;
-        scanMainVisited = null;
+        drainPlan = null;
         scanQueueCells = null;
         scanQueueDists = null;
         scanQueueHead = 0;
         scanQueueTail = 0;
-        scanDiscovered = null;
-        scanDiscoveredCount = 0;
-        cachedTargetKeys = null;
-        cachedTargetCursor = -1;
     }
 
     private void setIntakeDepth(ServerLevel server, int nextDepth) {
@@ -644,7 +640,8 @@ public final class FluidPumpBlockEntity extends BlockEntity implements MenuProvi
         if (Transaction.getLifecycle() != Transaction.Lifecycle.NONE) return;
         ticking = true;
         lastTickScanExpansions = 0;
-        int[] tickScanBudget = {SCAN_BUDGET_PER_TICK};
+        lastTickTargetPolls = 0;
+        lastTickPathSteps = 0;
         try {
             if (comparatorDirty) updateComparator();
 
@@ -747,68 +744,50 @@ public final class FluidPumpBlockEntity extends BlockEntity implements MenuProvi
             }
 
             // Finite pool (e.g. Lava Lake): incrementally discover the full bounded connected pool within <= 512 expansions/tick.
-            boolean scannedThisTick = false;
-            if (cachedAnchor == null || !cachedAnchor.equals(intakeAnchor)
-                    || cachedFluid == null || !cachedFluid.isSame(fluidType)) {
+            if (!intakeAnchor.equals(cachedAnchor) || cachedFluid == null || !cachedFluid.isSame(fluidType)
+                    || (scanPhase == ScanPhase.COMPLETE && (drainPlan == null || drainPlan.empty()))) {
                 startIncrementalScan(server, intakeAnchor, fluidType);
-                scannedThisTick = true;
             }
             if (scanPhase != ScanPhase.COMPLETE) {
-                scannedThisTick = true;
-                advanceIncrementalScan(server, tickScanBudget);
+                advanceIncrementalScan(server);
             }
             if (scanPhase != ScanPhase.COMPLETE) {
-                // Keep advancing the bounded multi-tick scan before draining inner blocks so outer rims & sub-basins are never stranded.
-                cooldown = Math.max(0, cycleTicks() - 1);
-                setStatusAndActive(server, "pumping", true);
+                continueScanNextTick(server);
                 return;
             }
 
-            int skipped = 0;
-            while (skipped < 16) {
-                BlockPos drainPos = pollNextValidTarget(server, intakeAnchor, fluidType);
-                if (drainPos == null) {
-                    if (!scannedThisTick && tickScanBudget[0] > 0) {
-                        startIncrementalScan(server, intakeAnchor, fluidType);
-                        scannedThisTick = true;
-                        advanceIncrementalScan(server, tickScanBudget);
-                        if (scanPhase != ScanPhase.COMPLETE) {
-                            cooldown = Math.max(0, cycleTicks() - 1);
-                            setStatusAndActive(server, "pumping", true);
-                            return;
-                        }
-                        drainPos = pollNextValidTarget(server, intakeAnchor, fluidType);
-                    }
-                    if (drainPos == null) {
-                        setStatusAndActive(server, "no_fluid", false);
-                        return;
-                    }
-                }
-                if (!server.getWorldBorder().isWithinBounds(drainPos) || !isUpdateRegionLoaded(server, drainPos)) {
-                    skipped++;
+            DrainPlan plan = drainPlan;
+            // Each attempt, even a stale entry or a veto, counts against the same per-tick limit.
+            // Reserve capacity for one full path segment plus both post-hook rechecks.
+            while (plan != null && plan == drainPlan && !plan.empty()
+                    && lastTickTargetPolls < TARGET_BUDGET_PER_TICK && lastTickPathSteps < PATH_SEGMENT_LENGTH) {
+                lastTickTargetPolls++;
+                BlockPos drainPos = posFromTargetKey(plan.peek());
+                BlockPos cursor = plan.cursor == null ? drainPos : plan.cursor;
+                plan.cursor = null;
+                BlockState drainState = liquidSource(server, drainPos, fluidType);
+                if (drainState == null) {
+                    plan.remove();
                     continue;
                 }
-                var drainChunk = server.getChunkSource().getChunkNow(drainPos.getX() >> 4, drainPos.getZ() >> 4);
-                if (drainChunk == null) {
-                    skipped++;
-                    continue;
+                BlockPos checked = checkPathSegment(server, plan, cursor, intakeAnchor, fluidType);
+                if (checked == null) {
+                    // A broken branch may have a different live path. Rebuild before draining any ancestor.
+                    invalidateScanCache();
+                    continueScanNextTick(server);
+                    return;
                 }
-                BlockState drainState = drainChunk.getBlockState(drainPos);
-                if (!(drainState.getBlock() instanceof LiquidBlock)
-                        || !drainState.getFluidState().getType().isSame(fluidType)
-                        || !drainState.getFluidState().isSource()) {
-                    skipped++;
-                    continue;
+                if (!checked.equals(intakeAnchor)) {
+                    plan.cursor = checked;
+                    continueScanNextTick(server);
+                    return;
                 }
-                if (!server.mayInteract(actor, drainPos)) {
-                    skipped++;
-                    continue;
-                }
+                plan.remove();
+                if (!isUpdateRegionLoaded(server, drainPos) || !server.mayInteract(actor, drainPos)) continue;
                 // Consult claim/protection listeners via BreakBlockEvent BEFORE modifying the world.
                 BreakBlockEvent breakEvt = new BreakBlockEvent(server, drainPos, drainState, actor);
                 NeoForge.EVENT_BUS.post(breakEvt);
                 if (breakEvt.isCanceled()) {
-                    skipped++;
                     continue;
                 }
                 // Re-verify pump identity, energy/tank capacity, and exact source identity after hook callbacks!
@@ -818,13 +797,17 @@ public final class FluidPumpBlockEntity extends BlockEntity implements MenuProvi
                     return;
                 }
                 if (!isUpdateRegionLoaded(server, drainPos)) {
-                    skipped++;
                     continue;
                 }
                 BlockState currentDrainState = server.getBlockState(drainPos);
                 if (!currentDrainState.equals(drainState) || !server.mayInteract(actor, drainPos)) {
-                    skipped++;
                     continue;
+                }
+                if (!intakeAnchor.equals(resolveIntakeAnchor(server))
+                        || !pathStillLive(server, plan, drainPos, intakeAnchor, fluidType)) {
+                    invalidateScanCache();
+                    continueScanNextTick(server);
+                    return;
                 }
                 // Dry-run energy & tank capacity before modifying the world block.
                 try (var sim = Transaction.openRoot()) {
@@ -857,12 +840,20 @@ public final class FluidPumpBlockEntity extends BlockEntity implements MenuProvi
                         if (isUpdateRegionLoaded(server, drainPos) && server.getBlockState(drainPos).equals(replacement)) {
                             server.setBlock(drainPos, drainState, silentFlags);
                         }
-                        skipped++;
                         continue;
                     }
                     if (!isUpdateRegionLoaded(server, drainPos) || !server.getFluidState(drainPos).isEmpty()) {
                         return;
                     }
+                }
+                // A placement callback can also sever the path. Only our own staged block may be restored.
+                if (snap != null && !pathStillLive(server, plan, drainPos, intakeAnchor, fluidType)) {
+                    if (server.getBlockState(drainPos).equals(replacement)) {
+                        server.setBlock(drainPos, drainState, silentFlags);
+                    }
+                    invalidateScanCache();
+                    if (installedState() != null) continueScanNextTick(server);
+                    return;
                 }
                 boolean booked = false;
                 if (installedState() != null) {
@@ -900,8 +891,15 @@ public final class FluidPumpBlockEntity extends BlockEntity implements MenuProvi
                 }
                 return;
             }
-            setStatusAndActive(server, "no_fluid", false);
+            if (plan != null && plan == drainPlan && !plan.empty()) {
+                continueScanNextTick(server);
+            } else {
+                setStatusAndActive(server, "no_fluid", false);
+            }
         } finally {
+            // A partial proof is only useful on consecutive pump ticks. Start it again after a
+            // pause, a full tank, a loss of power or a Redstone stop, retaining the ordered targets.
+            if (lastTickTargetPolls == 0 && drainPlan != null) drainPlan.cursor = null;
             ticking = false;
         }
     }
@@ -1034,33 +1032,111 @@ public final class FluidPumpBlockEntity extends BlockEntity implements MenuProvi
         scanQueueTail++;
     }
 
-    private void recordDiscoveredSource(int dist, int cell) {
-        if (scanDiscovered == null) {
-            scanDiscovered = new long[256];
-            scanDiscoveredCount = 0;
-        } else if (scanDiscoveredCount >= scanDiscovered.length) {
-            scanDiscovered = java.util.Arrays.copyOf(scanDiscovered, scanDiscovered.length * 2);
-        }
-        scanDiscovered[scanDiscoveredCount++] = packTargetKey(dist, cell);
+    private void continueScanNextTick(ServerLevel server) {
+        cooldown = cycleTicks() - 1;
+        setStatusAndActive(server, "pumping", true);
     }
 
-    private @Nullable BlockPos pollNextValidTarget(ServerLevel server, BlockPos anchor, Fluid fluidType) {
-        if (!anchor.equals(cachedAnchor) || cachedFluid == null || !cachedFluid.isSame(fluidType)
-                || scanPhase != ScanPhase.COMPLETE || cachedTargetKeys == null) {
-            return null;
-        }
-        while (cachedTargetCursor >= 0) {
-            BlockPos candidate = posFromTargetKey(cachedTargetKeys[cachedTargetCursor--]);
-            if (!server.getWorldBorder().isWithinBounds(candidate)) continue;
-            var chunk = server.getChunkSource().getChunkNow(candidate.getX() >> 4, candidate.getZ() >> 4);
-            if (chunk == null) continue;
-            BlockState st = chunk.getBlockState(candidate);
-            FluidState fs = st.getFluidState();
-            if (st.getBlock() instanceof LiquidBlock && !fs.isEmpty() && fs.getType().isSame(fluidType) && fs.isSource()) {
-                return candidate;
+    private static @Nullable BlockState liquidSource(ServerLevel server, BlockPos pos, Fluid fluid) {
+        if (!server.getWorldBorder().isWithinBounds(pos)) return null;
+        var chunk = server.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+        if (chunk == null) return null;
+        BlockState state = chunk.getBlockState(pos);
+        FluidState fs = state.getFluidState();
+        return state.getBlock() instanceof LiquidBlock && fs.isSource() && fs.getType().isSame(fluid) ? state : null;
+    }
+
+    /**
+     * Walk backwards along the actual discovery tree, checking flowing bridges as well as sources.
+     * The caller checks the target itself, which may already be staged for replacement after a place hook.
+     * A winding channel longer than a segment retains its cursor for the next tick.
+     */
+    private @Nullable BlockPos checkPathSegment(ServerLevel server, DrainPlan plan, BlockPos from,
+                                                BlockPos anchor, Fluid fluid) {
+        var pos = from.mutable();
+        for (int step = 0; step < PATH_SEGMENT_LENGTH && !pos.equals(anchor); step++) {
+            lastTickPathSteps++;
+            int cell = cellIndex(pos.getX(), pos.getY(), pos.getZ());
+            Direction parent = plan.parent(cell);
+            if (parent == null) return null;
+            pos.move(parent);
+            if (!server.getWorldBorder().isWithinBounds(pos)) return null;
+            var chunk = server.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+            if (chunk == null) return null;
+            BlockState state = chunk.getBlockState(pos);
+            if (!(state.getBlock() instanceof LiquidBlock) || !state.getFluidState().getType().isSame(fluid)) {
+                return null;
             }
         }
-        return null;
+        return pos.immutable();
+    }
+
+    /** Recheck both ends after event callbacks, including the whole route for normal lake geometries. */
+    private boolean pathStillLive(ServerLevel server, DrainPlan plan, BlockPos target, BlockPos anchor, Fluid fluid) {
+        return plan == drainPlan && (target.equals(anchor)
+                || (liquidSource(server, anchor, fluid) != null && checkPathSegment(server, plan, target, anchor, fluid) != null));
+    }
+
+    /**
+     * A paged max-heap orders sources as the bounded BFS finds them. No whole-lake sort, array growth
+     * or copy is needed at scan completion. One byte per visited cell records the direction back to
+     * the intake, with zero meaning unseen and -1 marking the root. Both stores allocate pages lazily.
+     */
+    private static final class DrainPlan {
+        private static final int PAGE_SIZE = 1024;
+        private static final int PAGE_COUNT = (SCAN_CELL_VOLUME + PAGE_SIZE - 1) / PAGE_SIZE;
+        private final long[][] keys = new long[PAGE_COUNT][];
+        private final byte[][] back = new byte[PAGE_COUNT][];
+        private int size;
+        private @Nullable BlockPos cursor;
+
+        boolean visited(int cell) {
+            byte[] page = back[cell / PAGE_SIZE];
+            return page != null && page[cell % PAGE_SIZE] != 0;
+        }
+
+        void visit(int cell, @Nullable Direction parent) {
+            int page = cell / PAGE_SIZE;
+            if (back[page] == null) back[page] = new byte[PAGE_SIZE];
+            back[page][cell % PAGE_SIZE] = (byte) (parent == null ? -1 : parent.ordinal() + 1);
+        }
+
+        @Nullable Direction parent(int cell) {
+            if (cell < 0 || !visited(cell)) return null;
+            int value = back[cell / PAGE_SIZE][cell % PAGE_SIZE];
+            return value > 0 ? SCAN_DIRECTIONS[value - 1] : null;
+        }
+
+        boolean empty() { return size == 0; }
+        long peek() { return get(0); }
+        private long get(int i) { return keys[i / PAGE_SIZE][i % PAGE_SIZE]; }
+        private void set(int i, long key) { keys[i / PAGE_SIZE][i % PAGE_SIZE] = key; }
+
+        void add(long key) {
+            int i = size++;
+            if (i % PAGE_SIZE == 0) keys[i / PAGE_SIZE] = new long[PAGE_SIZE];
+            while (i > 0) {
+                int parent = (i - 1) / 2;
+                if (get(parent) >= key) break;
+                set(i, get(parent));
+                i = parent;
+            }
+            set(i, key);
+        }
+
+        void remove() {
+            long last = get(--size);
+            int i = 0;
+            while (i < size / 2) {
+                int child = 2 * i + 1;
+                if (child + 1 < size && get(child + 1) > get(child)) child++;
+                if (get(child) <= last) break;
+                set(i, get(child));
+                i = child;
+            }
+            if (size > 0) set(i, last);
+            if (size % PAGE_SIZE == 0) keys[size / PAGE_SIZE] = null;
+        }
     }
 
     /**
@@ -1138,14 +1214,14 @@ public final class FluidPumpBlockEntity extends BlockEntity implements MenuProvi
             scanPhase = ScanPhase.COMPLETE;
             return;
         }
-        scanMainVisited = new java.util.BitSet(SCAN_CELL_VOLUME);
-        scanMainVisited.set(startCell);
+        drainPlan = new DrainPlan();
+        drainPlan.visit(startCell, null);
         enqueueScanNode(startCell, 0);
-        recordDiscoveredSource(0, startCell);
+        drainPlan.add(packTargetKey(0, startCell));
         scanPhase = ScanPhase.MAIN_SPANNING;
     }
 
-    private void advanceIncrementalScan(ServerLevel server, int[] tickScanBudget) {
+    private void advanceIncrementalScan(ServerLevel server) {
         if (scanPhase == ScanPhase.COMPLETE || scanPhase == ScanPhase.IDLE
                 || cachedAnchor == null || cachedFluid == null) {
             return;
@@ -1159,12 +1235,11 @@ public final class FluidPumpBlockEntity extends BlockEntity implements MenuProvi
         // Phase 1: discover fluid at y <= scanLowerMaxY reachable from nextAnchor (counted against the single tick budget).
         if (scanPhase == ScanPhase.LOWER_REACHABLE) {
             int lowerMaxY = scanLowerMaxY;
-            while (tickScanBudget[0] > 0 && scanQueueCells != null && scanQueueHead < scanQueueTail) {
+            while (lastTickScanExpansions < SCAN_BUDGET_PER_TICK && scanQueueCells != null && scanQueueHead < scanQueueTail) {
                 int curCell = scanQueueCells[scanQueueHead++];
-                tickScanBudget[0]--;
                 lastTickScanExpansions++;
                 BlockPos cur = posFromCell(curCell);
-                for (Direction d : Direction.values()) {
+                for (Direction d : SCAN_DIRECTIONS) {
                     int nx = cur.getX() + d.getStepX();
                     int ny = cur.getY() + d.getStepY();
                     int nz = cur.getZ() + d.getStepZ();
@@ -1193,15 +1268,14 @@ public final class FluidPumpBlockEntity extends BlockEntity implements MenuProvi
 
         // Phase 2: BFS spanning tree from anchor avoiding lowerProtected (all remaining budget this tick).
         if (scanPhase == ScanPhase.MAIN_SPANNING) {
-            while (tickScanBudget[0] > 0 && scanQueueCells != null && scanQueueDists != null && scanQueueHead < scanQueueTail) {
+            while (lastTickScanExpansions < SCAN_BUDGET_PER_TICK && scanQueueCells != null && scanQueueDists != null && scanQueueHead < scanQueueTail) {
                 int curCell = scanQueueCells[scanQueueHead];
                 int curDist = scanQueueDists[scanQueueHead];
                 scanQueueHead++;
-                tickScanBudget[0]--;
                 lastTickScanExpansions++;
                 BlockPos cur = posFromCell(curCell);
                 int nextDist = curDist + 1;
-                for (Direction d : Direction.values()) {
+                for (Direction d : SCAN_DIRECTIONS) {
                     int nx = cur.getX() + d.getStepX();
                     int ny = cur.getY() + d.getStepY();
                     int nz = cur.getZ() + d.getStepZ();
@@ -1210,42 +1284,28 @@ public final class FluidPumpBlockEntity extends BlockEntity implements MenuProvi
                     int dz = nz - pz;
                     if (dx * dx + dz * dz > maxRadiusSq) continue;
                     int nxtCell = cellIndex(nx, ny, nz);
-                    if (nxtCell < 0 || scanMainVisited == null || scanMainVisited.get(nxtCell)) continue;
+                    if (nxtCell < 0 || drainPlan == null || drainPlan.visited(nxtCell)) continue;
                     if (scanLowerProtected != null && scanLowerProtected.get(nxtCell)) continue;
                     var nxtChunk = server.getChunkSource().getChunkNow(nx >> 4, nz >> 4);
                     if (nxtChunk == null) continue;
                     BlockState ns = nxtChunk.getBlockState(new BlockPos(nx, ny, nz));
                     FluidState nfs = ns.getFluidState();
                     if (ns.getBlock() instanceof LiquidBlock && !nfs.isEmpty() && nfs.getType().isSame(fluidType)) {
-                        scanMainVisited.set(nxtCell);
+                        drainPlan.visit(nxtCell, d.getOpposite());
                         enqueueScanNode(nxtCell, nextDist);
                         if (nfs.isSource()) {
-                            recordDiscoveredSource(nextDist, nxtCell);
+                            drainPlan.add(packTargetKey(nextDist, nxtCell));
                         }
                     }
                 }
             }
             if (scanQueueCells == null || scanQueueHead >= scanQueueTail) {
-                // Sort ascending; polling from cachedTargetCursor down to 0 drains strictly decreasing BFS hop distance
-                // (tie-broken by highest Y, then farthest horizontal radius), so removing any target NEVER disconnects
-                // any remaining source from the anchor!
-                if (scanDiscovered != null && scanDiscoveredCount > 0) {
-                    java.util.Arrays.sort(scanDiscovered, 0, scanDiscoveredCount);
-                    cachedTargetKeys = java.util.Arrays.copyOf(scanDiscovered, scanDiscoveredCount);
-                    cachedTargetCursor = scanDiscoveredCount - 1;
-                } else {
-                    cachedTargetKeys = null;
-                    cachedTargetCursor = -1;
-                }
-                // Release temporary scan structures immediately after sorting.
+                // Retain only the ordered targets and the parent directions for live path checks.
                 scanLowerProtected = null;
-                scanMainVisited = null;
                 scanQueueCells = null;
                 scanQueueDists = null;
                 scanQueueHead = 0;
                 scanQueueTail = 0;
-                scanDiscovered = null;
-                scanDiscoveredCount = 0;
                 scanPhase = ScanPhase.COMPLETE;
             }
         }

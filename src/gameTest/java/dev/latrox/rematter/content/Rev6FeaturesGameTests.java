@@ -77,6 +77,8 @@ public final class Rev6FeaturesGameTests {
             Map.entry("rev6_charge_slot_priority_generators_and_cubes", Rev6FeaturesGameTests::chargeSlotPriorityGeneratorsAndCubes),
             Map.entry("rev6_charge_slot_priority_matrix_and_reactor", Rev6FeaturesGameTests::chargeSlotPriorityMatrixAndReactor),
             Map.entry("rev6_monitor_option_2a_solo_and_linked", Rev6FeaturesGameTests::monitorOption2aSoloAndLinked),
+            Map.entry("monitor_chunk_load_scan_union_and_tick_lifetime", MonitorChunkScanGameTests::denseChunkLoads),
+            Map.entry("monitor_chunk_load_remote_then_local_alarm", MonitorChunkScanGameTests::overlappingLocalAndRemote),
             Map.entry("rev6_monitor_redstone_alarm_signals", Rev6FeaturesGameTests::monitorRedstoneAlarmSignals),
             Map.entry("rev6_monitor_item_storage_filter_and_slots", Rev6FeaturesGameTests::monitorItemStorageFilterAndSlots),
             Map.entry("rev6_monitor_remote_target_and_security", Rev6FeaturesGameTests::monitorRemoteTargetAndSecurity),

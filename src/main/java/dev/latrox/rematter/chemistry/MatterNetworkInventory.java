@@ -1,15 +1,12 @@
 package dev.latrox.rematter.chemistry;
 
-import java.util.AbstractList;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.TreeMap;
-import java.util.ArrayDeque;
 import java.util.HashSet;
 import java.util.function.ToLongFunction;
 import org.jspecify.annotations.Nullable;
@@ -222,11 +219,17 @@ public final class MatterNetworkInventory implements MatterStore {
     }
 
     @Override public boolean hasTypeSpace(Map<SubstanceKey, Long> inputs, Map<SubstanceKey, Long> outputs) {
-        synchronized (MatterInventory.MUTATION_LOCK) { return plan(inputs, outputs, true, null) != null; }
+        synchronized (MatterInventory.MUTATION_LOCK) {
+            return plan(members, inputs, outputs, true) != null;
+        }
     }
+
     @Override public boolean canApply(Map<SubstanceKey, Long> inputs, Map<SubstanceKey, Long> outputs) {
-        synchronized (MatterInventory.MUTATION_LOCK) { return plan(inputs, outputs, false, null) != null; }
+        synchronized (MatterInventory.MUTATION_LOCK) {
+            return plan(members, inputs, outputs, false) != null;
+        }
     }
+
     @Override public boolean apply(Map<SubstanceKey, Long> inputs, Map<SubstanceKey, Long> outputs) {
         return commit(inputs, outputs, null);
     }
@@ -242,51 +245,75 @@ public final class MatterNetworkInventory implements MatterStore {
     private boolean commit(Map<SubstanceKey, Long> inputs, Map<SubstanceKey, Long> outputs,
                            @Nullable List<MemberActivity> activity) {
         synchronized (MatterInventory.MUTATION_LOCK) {
-            var plan = plan(inputs, outputs, false, activity);
-            if (plan == null) return false;
-            // Every replacement is already validated. No callback or fallible partial allocation occurs here.
-            for (int i=0;i<members.size();i++) if (plan.touched(i)) members.get(i).replaceWithValidated(plan.get(i));
+            var lane = plan(members, inputs, outputs, false);
+            if (lane == null) return false;
+            // All touched copies have passed the same checks as a single-cell transaction.
+            for (int i = 0; i < members.size(); i++) {
+                if (lane.after().get(i) == members.get(i)) continue;
+                if (activity != null) {
+                    activity.add(new MemberActivity(members.get(i), !lane.allocation().withdrawals().get(i).isEmpty(),
+                            !lane.allocation().deposits().get(i).isEmpty()));
+                }
+                members.get(i).replaceWithValidated(lane.after().get(i));
+            }
             return true;
         }
     }
 
-    /** The members as seen by one planning attempt: untouched members are read in place, touched ones are copies. */
-    private final class Draft extends AbstractList<MatterInventory> {
-        private final MatterInventory[] copies = new MatterInventory[members.size()];
-        @Override public MatterInventory get(int index) { return copies[index] != null ? copies[index] : members.get(index); }
-        @Override public int size() { return copies.length; }
-        boolean touched(int index) { return copies[index] != null; }
-        MatterInventory edit(int index) {
-            if (copies[index] == null) copies[index] = members.get(index).planningCopy();
-            return copies[index];
+    private record Lane(List<MatterInventory> after, MatterOutputAllocator.Allocation allocation) {}
+
+    /** One planner for readiness, actual application and the executable prefix simulated for cable routing. */
+    private @Nullable Lane plan(List<MatterInventory> before, Map<SubstanceKey, Long> inputs,
+                                Map<SubstanceKey, Long> outputs, boolean typesOnly) {
+        try {
+            validateTotals();
+            var checkedInputs = MatterAmounts.copy(inputs);
+            var checkedOutputs = MatterAmounts.copy(outputs);
+            if (!aggregateFits(before, checkedInputs, checkedOutputs, typesOnly)) return null;
+            var allocation = MatterOutputAllocator.allocate(before, policies, checkedInputs, checkedOutputs,
+                    typesOnly, this::voidsOverflow);
+            if (allocation == null) return null;
+            if (typesOnly) return new Lane(before, allocation);
+
+            var after = new ArrayList<>(before);
+            for (int i = 0; i < before.size(); i++) {
+                var take = allocation.withdrawals().get(i);
+                var put = allocation.deposits().get(i);
+                if (take.isEmpty() && put.isEmpty()) continue;
+                var copy = before.get(i).planningCopy();
+                if (!copy.apply(take, put)) return null;
+                after.set(i, copy);
+            }
+            return new Lane(after, allocation);
+        } catch (ArithmeticException overflow) {
+            return null;
         }
     }
 
-    /** Necessary conditions that need no allocation: enough input and enough total room for the net non-voidable output. */
-    private boolean aggregateFits(Map<SubstanceKey, Long> inputs, Map<SubstanceKey, Long> outputs, boolean typesOnly) {
+    /** Reject shortages before any working copies or flow graph are allocated. */
+    private boolean aggregateFits(List<MatterInventory> cells, Map<SubstanceKey, Long> inputs,
+                                  Map<SubstanceKey, Long> outputs, boolean typesOnly) {
         for (var input : inputs.entrySet()) {
             long available = 0;
-            for (int i = 0; i < members.size(); i++) {
-                if (policies.get(i).canWithdraw(input.getKey())) available = Math.addExact(available, members.get(i).amount(input.getKey()));
+            for (int i = 0; i < cells.size(); i++) {
+                if (policies.get(i).canWithdraw(input.getKey()))
+                    available = Math.addExact(available, cells.get(i).amount(input.getKey()));
             }
             if (available < input.getValue()) return false;
         }
         if (typesOnly) return true;
-        long nonVoidOutput = 0;
-        for (var entry : outputs.entrySet()) {
-            if (!voidsOverflow(entry.getKey())) {
-                if (restricted && !acceptsDeposit(entry.getKey())) return false;
-                nonVoidOutput = Math.addExact(nonVoidOutput, entry.getValue());
-            }
+        long required = 0;
+        for (var output : outputs.entrySet()) {
+            if (!voidsOverflow(output.getKey())) required = Math.addExact(required, output.getValue());
         }
         long room = MatterAmounts.total(inputs);
-        for (int i = 0; i < members.size(); i++) {
-            if (policies.get(i).allowsAnyDeposit()) room = Math.addExact(room, members.get(i).freeSpace());
+        for (int i = 0; i < cells.size(); i++) {
+            if (policies.get(i).allowsAnyDeposit()) room = Math.addExact(room, cells.get(i).freeSpace());
         }
-        return room >= nonVoidOutput;
+        return room >= required;
     }
 
-    /** Exact read-only per-key cell routing plan matching sequential {@link #apply} / {@link MatterOutputAllocator} across {@code plannedLanes}. */
+    /** Physical owners used by the executable prefix of consecutive batches. */
     public record KeyTransferPlan(
             Map<SubstanceKey, List<MatterInventory>> withdrawnByKey,
             Map<SubstanceKey, List<MatterInventory>> depositedByKey,
@@ -297,199 +324,32 @@ public final class MatterNetworkInventory implements MatterStore {
         return planTransferKeys(inputs, outputs, 1);
     }
 
-    public @Nullable KeyTransferPlan planTransferKeys(Map<SubstanceKey, Long> singleInputs, Map<SubstanceKey, Long> singleOutputs, int lanes) {
+    public @Nullable KeyTransferPlan planTransferKeys(Map<SubstanceKey, Long> inputs, Map<SubstanceKey, Long> outputs,
+                                                      int lanes) {
         if (lanes < 1) return null;
         synchronized (MatterInventory.MUTATION_LOCK) {
-            try {
-                validateTotals();
-                var checkedInputs = MatterAmounts.copy(singleInputs);
-                var checkedOutputs = MatterAmounts.copy(singleOutputs);
-                // Lazy copy-on-write over live members: avoids eagerly cloning untouched cells on every tick.
-                var working = new MatterInventory[members.size()];
-                var withdrawnByKey = new TreeMap<SubstanceKey, List<MatterInventory>>();
-                var depositedByKey = new TreeMap<SubstanceKey, List<MatterInventory>>();
-                var voidedKeys = new HashSet<SubstanceKey>();
-                int plannedLanes = 0;
-                for (int lane = 0; lane < lanes; lane++) {
-                    var laneResult = planSingleLaneOn(working, checkedInputs, checkedOutputs);
-                    if (laneResult == null) break; // Return the executable prefix (lanes 0..lane-1) instead of discarding earlier lanes.
-                    working = laneResult.nextWorking();
-                    laneResult.withdrawnByKey().forEach((k, list) -> withdrawnByKey.computeIfAbsent(k, ignored -> new ArrayList<>()).addAll(list));
-                    laneResult.depositedByKey().forEach((k, list) -> depositedByKey.computeIfAbsent(k, ignored -> new ArrayList<>()).addAll(list));
-                    voidedKeys.addAll(laneResult.voidedKeys());
-                    plannedLanes++;
-                }
-                return plannedLanes > 0 ? new KeyTransferPlan(withdrawnByKey, depositedByKey, voidedKeys, plannedLanes) : null;
-            } catch (ArithmeticException overflow) {
-                return null;
-            }
-        }
-    }
-
-    private final class OverlayDraft extends AbstractList<MatterInventory> {
-        private final MatterInventory[] base;
-        private final MatterInventory[] edits;
-
-        OverlayDraft(MatterInventory[] base) {
-            this.base = base;
-            this.edits = new MatterInventory[base.length];
-        }
-
-        @Override public int size() { return base.length; }
-
-        @Override public MatterInventory get(int index) {
-            var e = edits[index];
-            if (e != null) return e;
-            var b = base[index];
-            return b != null ? b : members.get(index);
-        }
-
-        MatterInventory edit(int index) {
-            var e = edits[index];
-            if (e == null) {
-                var b = base[index];
-                e = (b != null ? b : members.get(index)).planningCopy();
-                edits[index] = e;
-            }
-            return e;
-        }
-
-        MatterInventory[] merged() {
-            var next = base.clone();
-            for (int i = 0; i < edits.length; i++) if (edits[i] != null) next[i] = edits[i];
-            return next;
-        }
-    }
-
-    private record LanePlanResult(
-            MatterInventory[] nextWorking,
-            Map<SubstanceKey, List<MatterInventory>> withdrawnByKey,
-            Map<SubstanceKey, List<MatterInventory>> depositedByKey,
-            java.util.Set<SubstanceKey> voidedKeys) {}
-
-    private @Nullable LanePlanResult planSingleLaneOn(MatterInventory[] baseMembers,
-                                                      Map<SubstanceKey, Long> checkedInputs,
-                                                      Map<SubstanceKey, Long> checkedOutputs) {
-        var pending = new ArrayDeque<List<Integer>>(); pending.add(List.of());
-        var visited = new HashSet<List<Integer>>(); var budget = new MatterOutputAllocator.Budget();
-        int attempts = 0;
-        while (!pending.isEmpty() && attempts++ < 64 && !budget.exhausted()) {
-            var selected = pending.removeLast(); if (!visited.add(selected)) continue;
-            var copies = new OverlayDraft(baseMembers);
-            var withdrawnByKey = new TreeMap<SubstanceKey, List<MatterInventory>>();
-            var decisions = new ArrayList<Integer>(); var alternatives = new ArrayList<Integer>();
-            boolean inputFailed = false;
-            for (var input : checkedInputs.entrySet()) {
-                long remaining = input.getValue();
-                while (remaining > 0) {
-                    var candidates = new ArrayList<Integer>();
-                    for (int i = 0; i < copies.size(); i++)
-                        if (policies.get(i).canWithdraw(input.getKey()) && copies.get(i).amount(input.getKey()) > 0) candidates.add(i);
-                    if (candidates.isEmpty()) return null;
-                    candidates.sort(Comparator.<Integer>comparingLong(i -> copies.get(i).amount(input.getKey())).thenComparingInt(i -> i));
-                    int step = decisions.size(); int choice = step < selected.size() ? selected.get(step) : 0;
-                    if (choice >= candidates.size()) throw new IllegalStateException("Invalid input allocation alternative");
-                    decisions.add(choice); alternatives.add(candidates.size());
-                    int member = candidates.get(choice);
-                    long extracted = copies.edit(member).extract(input.getKey(), remaining);
-                    if (extracted == 0) { inputFailed = true; break; }
-                    remaining -= extracted;
-                    withdrawnByKey.computeIfAbsent(input.getKey(), k -> new ArrayList<>()).add(members.get(member));
-                }
-                if (inputFailed) return null;
-            }
-            var allocation = MatterOutputAllocator.allocate(copies, checkedOutputs, false, this::voidsOverflow,
-                    (c, k) -> policies.get(c).canDeposit(k), budget);
-            if (allocation != null) {
-                var depositedByKey = new TreeMap<SubstanceKey, List<MatterInventory>>();
-                var allocatedTotals = new TreeMap<SubstanceKey, Long>();
+            var working = members;
+            var withdrawn = new TreeMap<SubstanceKey, List<MatterInventory>>();
+            var deposited = new TreeMap<SubstanceKey, List<MatterInventory>>();
+            var voided = new HashSet<SubstanceKey>();
+            int planned = 0;
+            for (; planned < lanes; planned++) {
+                var lane = plan(working, inputs, outputs, false);
+                if (lane == null) break;
+                working = lane.after();
+                var remaining = new TreeMap<>(outputs);
                 for (int i = 0; i < members.size(); i++) {
-                    if (!allocation.get(i).isEmpty() && !copies.edit(i).apply(Map.of(), allocation.get(i))) {
-                        throw new IllegalStateException("Invalid output allocation");
-                    }
-                    for (var e : allocation.get(i).entrySet()) {
-                        if (e.getValue() > 0L) {
-                            depositedByKey.computeIfAbsent(e.getKey(), k -> new ArrayList<>()).add(members.get(i));
-                            allocatedTotals.merge(e.getKey(), e.getValue(), Math::addExact);
-                        }
+                    var owner = members.get(i);
+                    for (var key : lane.allocation().withdrawals().get(i).keySet())
+                        withdrawn.computeIfAbsent(key, k -> new ArrayList<>()).add(owner);
+                    for (var entry : lane.allocation().deposits().get(i).entrySet()) {
+                        deposited.computeIfAbsent(entry.getKey(), k -> new ArrayList<>()).add(owner);
+                        remaining.merge(entry.getKey(), entry.getValue(), Math::subtractExact);
                     }
                 }
-                var voidedKeys = new HashSet<SubstanceKey>();
-                for (var out : checkedOutputs.entrySet()) {
-                    long placed = allocatedTotals.getOrDefault(out.getKey(), 0L);
-                    if (placed < out.getValue()) voidedKeys.add(out.getKey());
-                }
-                return new LanePlanResult(copies.merged(), withdrawnByKey, depositedByKey, voidedKeys);
+                remaining.forEach((key, amount) -> { if (amount > 0) voided.add(key); });
             }
-            for (int step = 0; step < decisions.size() && pending.size() < 64; step++) {
-                for (int choice = 0; choice < alternatives.get(step) && pending.size() < 64; choice++) {
-                    if (choice == decisions.get(step)) continue;
-                    var next = new ArrayList<>(decisions.subList(0, step)); next.add(choice);
-                    if (!visited.contains(next)) pending.add(List.copyOf(next));
-                }
-            }
-        }
-        return null;
-    }
-
-    private @Nullable Draft plan(Map<SubstanceKey, Long> inputs, Map<SubstanceKey, Long> outputs,
-                                 boolean typesOnly, @Nullable List<MemberActivity> activity) {
-        try {
-            validateTotals();
-            var checkedInputs = MatterAmounts.copy(inputs);
-            var checkedOutputs = MatterAmounts.copy(outputs);
-            if (!aggregateFits(checkedInputs, checkedOutputs, typesOnly)) return null;
-            var pending = new ArrayDeque<List<Integer>>(); pending.add(List.of());
-            var visited = new HashSet<List<Integer>>(); var budget = new MatterOutputAllocator.Budget();
-            int attempts=0;
-            while(!pending.isEmpty() && attempts++<64 && !budget.exhausted()) {
-                var selected=pending.removeLast(); if(!visited.add(selected))continue;
-                var copies=new Draft();
-                var withdrawn = activity == null ? null : new boolean[members.size()];
-                var decisions=new ArrayList<Integer>(); var alternatives=new ArrayList<Integer>();
-                for(var input:checkedInputs.entrySet()) {
-                    long remaining=input.getValue();
-                    while(remaining>0) {
-                        var candidates=new ArrayList<Integer>();
-                        for(int i=0;i<copies.size();i++)if(policies.get(i).canWithdraw(input.getKey())&&copies.get(i).amount(input.getKey())>0)candidates.add(i);
-                        if(candidates.isEmpty())return null; // Total input availability does not depend on allocation.
-                        candidates.sort(Comparator.<Integer>comparingLong(i -> copies.get(i).amount(input.getKey())).thenComparingInt(i -> i));
-                        int step=decisions.size();int choice=step<selected.size()?selected.get(step):0;
-                        if(choice>=candidates.size())throw new IllegalStateException("Invalid input allocation alternative");
-                        decisions.add(choice);alternatives.add(candidates.size());
-                        int member = candidates.get(choice);
-                        long extracted = copies.edit(member).extract(input.getKey(),remaining);
-                        if(extracted==0)return null; // A binding may disappear after candidate selection; never retry without progress.
-                        remaining -= extracted;
-                        if (withdrawn != null && extracted > 0) withdrawn[member] = true;
-                    }
-                }
-                var allocation=MatterOutputAllocator.allocate(copies,checkedOutputs,typesOnly,this::voidsOverflow,
-                        (c, k) -> policies.get(c).canDeposit(k), budget);
-                if(allocation!=null) {
-                    if(!typesOnly)for(int i=0;i<copies.size();i++)
-                        if(!allocation.get(i).isEmpty()&&!copies.edit(i).apply(Map.of(),allocation.get(i)))throw new IllegalStateException("Invalid output allocation");
-                    if (activity != null && withdrawn != null) {
-                        for (int i = 0; i < members.size(); i++) {
-                            boolean deposited = !allocation.get(i).isEmpty();
-                            if (withdrawn[i] || deposited) activity.add(new MemberActivity(members.get(i), withdrawn[i], deposited));
-                        }
-                    }
-                    return copies;
-                }
-                // A different input owner can release the only sufficiently large cell or a required type slot.
-                for(int step=0;step<decisions.size()&&pending.size()<64;step++) {
-                    for(int choice=0;choice<alternatives.get(step)&&pending.size()<64;choice++) {
-                        if(choice==decisions.get(step))continue;
-                        var next=new ArrayList<>(decisions.subList(0,step));next.add(choice);
-                        if(!visited.contains(next))pending.add(List.copyOf(next));
-                    }
-                }
-            }
-            return null;
-        } catch (ArithmeticException overflow) {
-            // Exact aggregate quantities must never wrap or saturate into a usable resource count.
-            return null;
+            return planned == 0 ? null : new KeyTransferPlan(withdrawn, deposited, voided, planned);
         }
     }
 

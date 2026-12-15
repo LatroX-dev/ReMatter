@@ -11,7 +11,9 @@ public final class MachineComparators {
     public static int scale(long amount, long capacity) {
         if (amount <= 0 || capacity <= 0) return 0;
         if (amount >= capacity) return 15;
-        return 1 + (int) Math.min(14L, (14L * amount) / capacity);
+        if (amount <= Long.MAX_VALUE / 14) return 1 + (int) (14L * amount / capacity);
+        return 1 + java.math.BigInteger.valueOf(amount).multiply(java.math.BigInteger.valueOf(14))
+                .divide(java.math.BigInteger.valueOf(capacity)).intValueExact();
     }
 
     public static int machine(MachineBlockEntity machine) {

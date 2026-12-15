@@ -3,6 +3,7 @@ package dev.latrox.rematter.content;
 import dev.latrox.rematter.ReMatter;
 import dev.latrox.rematter.chemistry.ChemistryRegistry;
 import dev.latrox.rematter.chemistry.MaterialProfile;
+import dev.latrox.rematter.content.planning.ProductionIndex;
 import dev.latrox.rematter.chemistry.SubstanceKey;
 import dev.latrox.rematter.network.RouteJobPayload;
 import dev.latrox.rematter.research.ResearchData;
@@ -2080,13 +2081,9 @@ public final class RouteJobHandler {
         set.add(canonical);
         ResearchData.current().forItem(targetId).ifPresent(f -> set.addAll(f.items()));
         ResearchData.current().forItem(canonical).ifPresent(f -> set.addAll(f.items()));
-        chemistry.profile(targetId).ifPresent(targetProfile -> {
-            for (MaterialProfile p : chemistry.profiles()) {
-                if (SynthesisRoutePlanner.isExactMultiple(p.matter(), targetProfile.matter())) {
-                    set.add(p.itemId());
-                }
-            }
-        });
+        var index = ProductionIndex.of(chemistry);
+        set.addAll(index.equivalents(canonical));
+        chemistry.profile(targetId).ifPresent(profile -> set.addAll(index.sameComposition(profile.matter())));
         return set;
     }
 

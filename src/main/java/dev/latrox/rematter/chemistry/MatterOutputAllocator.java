@@ -1,187 +1,338 @@
 package dev.latrox.rematter.chemistry;
 
 import java.util.*;
+import java.util.function.Predicate;
+import org.jspecify.annotations.Nullable;
 
-/** Bounded exact-capacity flow with per-cell type-slot constraints; exhaustion rejects without mutation. */
+/** Plans one batch without touching live cells. Every branch shares the same work budget. */
 final class MatterOutputAllocator {
     private static final int MAX_PLANS = 256;
     private static final int WORK_BUDGET = 2_000_000;
     private MatterOutputAllocator() {}
 
-    static List<Map<SubstanceKey,Long>> allocate(List<MatterInventory> cells, Map<SubstanceKey,Long> outputs, boolean typesOnly, Budget budget) {
-        return allocate(cells, outputs, typesOnly, key -> false, budget);
-    }
+    record Allocation(List<Map<SubstanceKey, Long>> withdrawals, List<Map<SubstanceKey, Long>> deposits,
+                      long stored) {}
+    private record Pile(int input, int cell, long amount) {}
+    private record Target(int output, int cell) {}
 
-    static List<Map<SubstanceKey,Long>> allocate(List<MatterInventory> cells, Map<SubstanceKey,Long> outputs,
-                                                 boolean typesOnly, java.util.function.Predicate<SubstanceKey> voidOverflow,
-                                                 Budget budget) {
-        return allocate(cells, outputs, typesOnly, voidOverflow, (cell, key) -> true, budget);
-    }
-
-    static List<Map<SubstanceKey,Long>> allocate(List<MatterInventory> cells, Map<SubstanceKey,Long> outputs,
-                                                 boolean typesOnly, java.util.function.Predicate<SubstanceKey> voidOverflow,
-                                                 java.util.function.BiPredicate<Integer, SubstanceKey> canDepositCell,
-                                                 Budget budget) {
-        var requiredOutputs = new TreeMap<SubstanceKey, Long>();
-        var voidableOutputs = new TreeMap<SubstanceKey, Long>();
-        for (var entry : outputs.entrySet()) {
-            if (!ReservedSubstances.reserved(entry.getKey()) && voidOverflow.test(entry.getKey())) {
-                voidableOutputs.put(entry.getKey(), entry.getValue());
-            } else {
-                requiredOutputs.put(entry.getKey(), entry.getValue());
-            }
-        }
-        int count = cells.size();
-        List<TreeMap<SubstanceKey, Long>> base;
-        if (requiredOutputs.isEmpty()) {
-            base = new ArrayList<>(count);
-            for (int c = 0; c < count; c++) base.add(new TreeMap<>());
-        } else {
-            if (count == 0) return null;
-            base = allocateExact(cells, requiredOutputs, typesOnly, canDepositCell, budget);
-            if (base == null) return null;
-        }
-        if (!typesOnly && !voidableOutputs.isEmpty() && count > 0) {
-            long[] remSpace = new long[count];
-            int[] remTypes = new int[count];
-            for (int c = 0; c < count; c++) {
-                var cell = cells.get(c);
-                long usedInPlan = 0;
-                int newTypesInPlan = 0;
-                for (var e : base.get(c).entrySet()) {
-                    usedInPlan = Math.addExact(usedInPlan, e.getValue());
-                    if (!cell.occupiesType(e.getKey())) newTypesInPlan++;
-                }
-                remSpace[c] = Math.max(0L, cell.freeSpace() - usedInPlan);
-                remTypes[c] = Math.max(0, (cell.maximumTypes() - cell.typeCount()) - newTypesInPlan);
-            }
-            for (var entry : voidableOutputs.entrySet()) {
-                var key = entry.getKey();
-                long remaining = entry.getValue();
-                // Pass 0: top up finite cells that already hold this substance type.
-                for (int c = 0; c < count && remaining > 0; c++) {
-                    var cell = cells.get(c);
-                    boolean present = cell.occupiesType(key) || base.get(c).containsKey(key);
-                    if (!present || !canDepositCell.test(c, key) || !cell.accepts(key) || remSpace[c] <= 0) continue;
-                    long sent = Math.min(remaining, remSpace[c]);
-                    base.get(c).merge(key, sent, Math::addExact);
-                    remSpace[c] -= sent;
-                    remaining -= sent;
-                }
-                // Pass 1: fill compatible finite cells that have free type slots and free space.
-                for (int c = 0; c < count && remaining > 0; c++) {
-                    var cell = cells.get(c);
-                    boolean present = cell.occupiesType(key) || base.get(c).containsKey(key);
-                    if (present || !canDepositCell.test(c, key) || !cell.accepts(key) || remTypes[c] <= 0 || remSpace[c] <= 0) continue;
-                    long sent = Math.min(remaining, remSpace[c]);
-                    base.get(c).merge(key, sent, Math::addExact);
-                    remSpace[c] -= sent;
-                    remTypes[c]--;
-                    remaining -= sent;
-                }
-                // Any remaining > 0 exceeds all compatible finite cells and is voided cleanly.
-            }
-        }
-        return base.stream().map(MatterAmounts::copy).toList();
-    }
-
-    private static List<TreeMap<SubstanceKey,Long>> allocateExact(List<MatterInventory> cells, Map<SubstanceKey,Long> outputs, boolean typesOnly,
-                                                                  java.util.function.BiPredicate<Integer, SubstanceKey> canDepositCell, Budget budget) {
-        var keys=List.copyOf(outputs.keySet()); int count=cells.size(); long required=MatterAmounts.total(outputs);
-        // Only the output keys matter here, so each cell answers per key instead of copying its whole type table.
-        var existing=new ArrayList<BitSet>(); int[] freeTypes=new int[count]; long[] freeSpace=new long[count];
-        for(int i=0;i<count;i++) {
-            var cell=cells.get(i); var types=new BitSet(keys.size());
-            for(int k=0;k<keys.size();k++) if(cell.occupiesType(keys.get(k))) types.set(k);
-            existing.add(types); freeTypes[i]=cell.maximumTypes()-cell.typeCount();
-            freeSpace[i]=typesOnly?required:cell.freeSpace();
-        }
-        var pending=new ArrayDeque<BitSet>(); var visited=new HashSet<BitSet>(); pending.add(new BitSet());
-        int plans=0;
+    static @Nullable Allocation allocate(List<MatterInventory> cells, List<MatterNetworkInventory.MemberPolicy> policies,
+                                         Map<SubstanceKey, Long> inputs, Map<SubstanceKey, Long> outputs,
+                                         boolean typesOnly, Predicate<SubstanceKey> voidsOverflow) {
+        var budget = new Budget();
         try {
-            while(!pending.isEmpty() && plans++<MAX_PLANS) {
-                var forbidden=pending.removeLast(); if(!visited.add(forbidden)) continue;
-                int source=keys.size()+count, sink=source+1;
-                var flow=new Flow(sink+1,budget); var links=new ArrayList<Link>();
-                for(int k=0;k<keys.size();k++) {
-                    var key=keys.get(k); long amount=outputs.get(key); flow.add(source,k,amount);
-                    // Existing types first avoids needless fragmentation; bounded alternatives fix conflicts.
-                    for(int pass=0;pass<2;pass++) for(int c=0;c<count;c++) {
-                        boolean present=existing.get(c).get(k);
-                        if(!canDepositCell.test(c, key) || !cells.get(c).accepts(key) || (pass==0)!=present || freeSpace[c]==0 || !present&&freeTypes[c]==0 || forbidden.get(k*count+c)) continue;
-                        var edge=flow.add(k,keys.size()+c,Math.min(amount,freeSpace[c]));
-                        links.add(new Link(k,c,edge,present));
+            var inputKeys = List.copyOf(inputs.keySet());
+            var piles = new ArrayList<Pile>();
+            var canReleaseSpace = new boolean[cells.size()];
+            var canReleaseType = new boolean[cells.size()];
+            for (int i = 0; i < inputKeys.size(); i++) {
+                var key = inputKeys.get(i);
+                if (ReservedSubstances.reserved(key)) return null;
+                long demand = inputs.get(key);
+                long available = 0;
+                for (int c = 0; c < cells.size(); c++) {
+                    budget.work();
+                    if (!policies.get(c).canWithdraw(key)) continue;
+                    long amount = cells.get(c).amount(key);
+                    if (amount <= 0) continue;
+                    available = Math.addExact(available, amount);
+                    piles.add(new Pile(i, c, amount));
+                    canReleaseSpace[c] = true;
+                    if (amount <= demand) canReleaseType[c] = true;
+                }
+                if (available < demand) return null;
+            }
+            // Prefer emptying small piles when several sources can provide the same input.
+            piles.sort(Comparator.comparingLong(Pile::amount).thenComparingInt(Pile::cell));
+
+            var required = new ArrayList<SubstanceKey>();
+            var optional = new ArrayList<SubstanceKey>();
+            for (var key : outputs.keySet()) {
+                if (ReservedSubstances.reserved(key)) return null;
+                if (!voidsOverflow.test(key)) required.add(key);
+                else if (!typesOnly) optional.add(key);
+            }
+            var outputKeys = new ArrayList<>(required);
+            outputKeys.addAll(optional);
+            var targets = new ArrayList<Target>();
+            // Even a partial withdrawal can make room, but only emptying a pile releases its type.
+            int[] destinations = new int[cells.size()];
+            int count = 0;
+            for (int c = 0; c < cells.size() && !outputKeys.isEmpty(); c++) {
+                if (typesOnly || canReleaseSpace[c] || cells.get(c).freeSpace() > 0) destinations[count++] = c;
+            }
+            for (int k = 0; k < outputKeys.size(); k++) {
+                var key = outputKeys.get(k);
+                // Existing types first to limit fragmentation.
+                for (int pass = 0; pass < 2; pass++) {
+                    for (int i = 0; i < count; i++) {
+                        budget.work();
+                        int c = destinations[i];
+                        var cell = cells.get(c);
+                        if (cell.occupiesType(key) != (pass == 0)) continue;
+                        if (pass == 1 && cell.typeCount() == cell.maximumTypes() && !canReleaseType[c]) continue;
+                        if (policies.get(c).canDeposit(key) && cell.accepts(key)) targets.add(new Target(k, c));
                     }
                 }
-                for(int c=0;c<count;c++) flow.add(keys.size()+c,sink,freeSpace[c]);
-                if(flow.maximum(source,sink,required)!=required) continue;
-                int[] used=new int[count];
-                for(var link:links) if(!link.existing()&&link.edge().sent()>0) used[link.cell()]++;
-                int conflict=-1;
-                for(int c=0;c<count;c++) if(used[c]>freeTypes[c]) {conflict=c;break;}
-                if(conflict<0) {
-                    var result=new ArrayList<TreeMap<SubstanceKey,Long>>(count);
-                    for(int c=0;c<count;c++) result.add(new TreeMap<>());
-                    for(var link:links) if(link.edge().sent()>0) result.get(link.cell()).put(keys.get(link.key()),link.edge().sent());
-                    return result;
-                }
-                // Any legal solution must omit at least one currently used new-type edge in this cell.
-                for(var link:links) if(link.cell()==conflict&&!link.existing()&&link.edge().sent()>0) {
-                    var next=(BitSet)forbidden.clone(); next.set(link.key()*count+link.cell());
-                    if(!visited.contains(next)) pending.add(next);
-                    if(pending.size()>=MAX_PLANS) break;
+            }
+            return new Problem(cells, inputKeys, inputs, piles, outputKeys, outputs, required.size(), targets, typesOnly)
+                    .search(budget);
+        } catch (BudgetExceeded exhausted) {
+            // A partial search cannot establish that overflow is unavoidable.
+            return null;
+        }
+    }
+
+    /** Cell indices and eligibility stay fixed while alternate allocations are explored. */
+    private record Problem(List<MatterInventory> cells, List<SubstanceKey> inputKeys, Map<SubstanceKey, Long> inputs,
+                           List<Pile> piles, List<SubstanceKey> outputKeys, Map<SubstanceKey, Long> outputs,
+                           int requiredCount, List<Target> targets, boolean typesOnly) {
+        @Nullable Allocation search(Budget budget) {
+            var pending = new ArrayDeque<BitSet>();
+            var visited = new HashSet<BitSet>();
+            pending.add(new BitSet());
+            Allocation best = null;
+            while (!pending.isEmpty()) {
+                var constraints = pending.removeLast();
+                if (!visited.add(constraints)) continue;
+                if (visited.size() > MAX_PLANS) return null;
+                var candidate = route(constraints, budget);
+                if (candidate == null || best != null && candidate.stored() <= best.stored()) continue;
+
+                int conflict = typeConflict(candidate);
+                if (conflict < 0) {
+                    best = candidate;
+                    if (typesOnly || best.stored() == MatterAmounts.total(outputs)) return best;
+                } else {
+                    alternatives(pending, constraints, candidate, conflict);
                 }
             }
-        } catch (BudgetExceeded exhausted) { /* No real inventory has been touched. */ }
-        return null;
+            return best;
+        }
+
+        /**
+         * An output can use either existing room (cell -> sink) or room made by consuming a
+         * particular input (cell -> input -> sink). The latter edges cap the total release
+         * at the recipe demand, including when several cells must each supply just a part.
+         */
+        private @Nullable Allocation route(BitSet constraints, Budget budget) {
+            long[] remaining = new long[inputKeys.size()];
+            for (int i = 0; i < remaining.length; i++) remaining[i] = inputs.get(inputKeys.get(i));
+            var releases = new Edge[piles.size()];
+            if (outputKeys.isEmpty()) return new Allocation(withdrawals(remaining, releases, constraints),
+                    emptyRows(cells.size()), 0);
+
+            long[] space = new long[cells.size()];
+            for (int c = 0; c < cells.size(); c++) space[c] = cells.get(c).freeSpace();
+            // The first bits force entire input piles to be consumed. Later bits forbid specific deposits.
+            for (int p = constraints.nextSetBit(0); p >= 0 && p < piles.size(); p = constraints.nextSetBit(p + 1)) {
+                var pile = piles.get(p);
+                if (pile.amount() > remaining[pile.input()]) return null;
+                remaining[pile.input()] -= pile.amount();
+                space[pile.cell()] = Math.addExact(space[pile.cell()], pile.amount());
+            }
+
+            int cellStart = outputKeys.size();
+            int inputStart = cellStart + cells.size();
+            int source = inputStart + inputKeys.size();
+            int sink = source + 1;
+            var flow = new Flow(sink + 1, budget);
+            var deposits = new Edge[targets.size()];
+            for (int t = 0; t < targets.size(); t++) {
+                if (constraints.get(piles.size() + t)) continue;
+                var target = targets.get(t);
+                long amount = outputs.get(outputKeys.get(target.output()));
+                deposits[t] = flow.add(target.output(), cellStart + target.cell(), amount);
+            }
+            for (int c = 0; c < cells.size(); c++) {
+                if (typesOnly || space[c] > 0) flow.add(cellStart + c, sink, typesOnly ? Long.MAX_VALUE : space[c]);
+            }
+            if (!typesOnly) {
+                for (int i = 0; i < remaining.length; i++) flow.add(inputStart + i, sink, remaining[i]);
+                for (int p = 0; p < piles.size(); p++) {
+                    if (constraints.get(p)) continue;
+                    var pile = piles.get(p);
+                    releases[p] = flow.add(cellStart + pile.cell(), inputStart + pile.input(), pile.amount());
+                }
+            }
+
+            // The second pass can reroute mandatory products, but cannot undo their saturated source edges.
+            long required = connectOutputs(flow, source, 0, requiredCount);
+            if (flow.maximum(source, sink, required) != required) return null;
+            long optional = connectOutputs(flow, source, requiredCount, outputKeys.size());
+            long stored = Math.addExact(required, flow.maximum(source, sink, optional));
+            var put = emptyRows(cells.size());
+            for (int t = 0; t < targets.size(); t++) {
+                if (deposits[t] == null || deposits[t].sent() == 0) continue;
+                var target = targets.get(t);
+                add(put, target.cell(), outputKeys.get(target.output()), deposits[t].sent());
+            }
+            return new Allocation(withdrawals(remaining, releases, constraints), put, stored);
+        }
+
+        private long connectOutputs(Flow flow, int source, int first, int end) {
+            long total = 0;
+            for (int k = first; k < end; k++) {
+                long amount = outputs.get(outputKeys.get(k));
+                flow.add(source, k, amount);
+                total = Math.addExact(total, amount);
+            }
+            return total;
+        }
+
+        private List<Map<SubstanceKey, Long>> withdrawals(long[] remaining, Edge[] releases, BitSet constraints) {
+            var take = emptyRows(cells.size());
+            for (int p = 0; p < piles.size(); p++) {
+                if (releases[p] != null) remaining[piles.get(p).input()] -= releases[p].sent();
+            }
+            // After reserving all room needed by the outputs, any eligible pile may supply the rest.
+            for (int p = 0; p < piles.size(); p++) {
+                var pile = piles.get(p);
+                long amount = releases[p] == null ? 0 : releases[p].sent();
+                if (constraints.get(p)) amount = pile.amount();
+                long extra = Math.min(remaining[pile.input()], pile.amount() - amount);
+                remaining[pile.input()] -= extra;
+                if (amount + extra > 0) add(take, pile.cell(), inputKeys.get(pile.input()), amount + extra);
+            }
+            return take;
+        }
+
+        private int typeConflict(Allocation candidate) {
+            for (int c = 0; c < cells.size(); c++) {
+                var cell = cells.get(c);
+                var put = candidate.deposits().get(c);
+                if (put.isEmpty() || put.size() <= cell.maximumTypes() - cell.typeCount()) continue;
+                if (!cell.hasTypeSpace(candidate.withdrawals().get(c), put)) return c;
+            }
+            return -1;
+        }
+
+        private void alternatives(ArrayDeque<BitSet> pending, BitSet constraints, Allocation candidate, int cell) {
+            // A legal assignment must omit a used product here or empty another existing type.
+            // Each branch fixes one additional decision, never iterating over quantity units.
+            for (int t = 0; t < targets.size(); t++) {
+                var target = targets.get(t);
+                if (target.cell() == cell && candidate.deposits().get(cell).containsKey(outputKeys.get(target.output())))
+                    branch(pending, constraints, piles.size() + t);
+            }
+            for (int p = 0; p < piles.size(); p++) {
+                var pile = piles.get(p);
+                if (pile.cell() != cell) continue;
+                var key = inputKeys.get(pile.input());
+                if (pile.amount() <= inputs.get(key) && candidate.withdrawals().get(cell).getOrDefault(key, 0L) < pile.amount())
+                    branch(pending, constraints, p);
+            }
+        }
     }
-    private record Link(int key,int cell,Edge edge,boolean existing) {}
-    static final class Budget {
-        int remaining=WORK_BUDGET;
-        void work() { if(--remaining<0) throw new BudgetExceeded(); }
-        boolean exhausted() { return remaining<0; }
+
+    private static void branch(ArrayDeque<BitSet> pending, BitSet current, int bit) {
+        if (pending.size() >= MAX_PLANS) throw new BudgetExceeded();
+        var next = (BitSet) current.clone();
+        next.set(bit);
+        pending.add(next);
     }
+
+    private static List<Map<SubstanceKey, Long>> emptyRows(int count) {
+        return new ArrayList<>(Collections.nCopies(count, Map.of()));
+    }
+
+    private static void add(List<Map<SubstanceKey, Long>> rows, int cell, SubstanceKey key, long amount) {
+        if (rows.get(cell).isEmpty()) rows.set(cell, new TreeMap<>());
+        rows.get(cell).put(key, amount);
+    }
+
+    private static final class Budget {
+        private int remaining = WORK_BUDGET;
+
+        void work() {
+            if (--remaining < 0) throw new BudgetExceeded();
+        }
+    }
+
     private static final class BudgetExceeded extends RuntimeException {
-        private BudgetExceeded() { super(null,null,false,false); }
+        private BudgetExceeded() { super(null, null, false, false); }
     }
+
     private static final class Edge {
-        final int target,reverse; final long initial; long remaining;
-        Edge(int target,int reverse,long capacity) {this.target=target;this.reverse=reverse;this.initial=capacity;this.remaining=capacity;}
-        long sent() {return initial-remaining;}
+        final int target, reverse;
+        final long initial;
+        long remaining;
+
+        Edge(int target, int reverse, long capacity) {
+            this.target = target;
+            this.reverse = reverse;
+            this.initial = capacity;
+            this.remaining = capacity;
+        }
+
+        long sent() { return initial - remaining; }
     }
+
+    /** Dinic's algorithm. Both product passes operate on the same residual graph. */
     private static final class Flow {
-        final List<List<Edge>> graph; final Budget budget; final int[] depth,next;
-        Flow(int size,Budget budget) {
-            this.budget=budget; graph=new ArrayList<>(size); for(int i=0;i<size;i++)graph.add(new ArrayList<>());
-            depth=new int[size];next=new int[size];
+        private final List<List<Edge>> graph;
+        private final Budget budget;
+        private final int[] depth, next;
+
+        Flow(int size, Budget budget) {
+            this.budget = budget;
+            graph = new ArrayList<>(size);
+            for (int i = 0; i < size; i++) graph.add(new ArrayList<>());
+            depth = new int[size];
+            next = new int[size];
         }
-        Edge add(int from,int to,long capacity) {
-            budget.work(); var edge=new Edge(to,graph.get(to).size(),capacity);
-            graph.get(from).add(edge);graph.get(to).add(new Edge(from,graph.get(from).size()-1,0));return edge;
+
+        Edge add(int from, int to, long capacity) {
+            budget.work();
+            var edge = new Edge(to, graph.get(to).size(), capacity);
+            graph.get(from).add(edge);
+            graph.get(to).add(new Edge(from, graph.get(from).size() - 1, 0));
+            return edge;
         }
-        long maximum(int source,int sink,long wanted) {
-            long sent=0;
-            while(sent<wanted&&levels(source,sink)) {
-                Arrays.fill(next,0); long part;
-                while(sent<wanted&&(part=send(source,sink,wanted-sent))>0) sent=Math.addExact(sent,part);
+
+        long maximum(int source, int sink, long wanted) {
+            long sent = 0;
+            while (sent < wanted && levels(source, sink)) {
+                Arrays.fill(next, 0);
+                long part;
+                while (sent < wanted && (part = send(source, sink, wanted - sent)) > 0) {
+                    sent = Math.addExact(sent, part);
+                }
             }
             return sent;
         }
-        boolean levels(int source,int sink) {
-            Arrays.fill(depth,-1);depth[source]=0;var queue=new ArrayDeque<Integer>();queue.add(source);
-            while(!queue.isEmpty()) {
-                int node=queue.removeFirst();
-                for(var edge:graph.get(node)) {budget.work();if(edge.remaining>0&&depth[edge.target]<0){depth[edge.target]=depth[node]+1;queue.add(edge.target);}}
-            }return depth[sink]>=0;
+
+        private boolean levels(int source, int sink) {
+            Arrays.fill(depth, -1);
+            depth[source] = 0;
+            var queue = new ArrayDeque<Integer>();
+            queue.add(source);
+            while (!queue.isEmpty()) {
+                int node = queue.removeFirst();
+                for (var edge : graph.get(node)) {
+                    budget.work();
+                    if (edge.remaining > 0 && depth[edge.target] < 0) {
+                        depth[edge.target] = depth[node] + 1;
+                        queue.add(edge.target);
+                    }
+                }
+            }
+            return depth[sink] >= 0;
         }
-        long send(int node,int sink,long amount) {
-            if(node==sink)return amount;
-            for(;next[node]<graph.get(node).size();next[node]++) {
-                budget.work();var edge=graph.get(node).get(next[node]);
-                if(edge.remaining<=0||depth[edge.target]!=depth[node]+1)continue;
-                long sent=send(edge.target,sink,Math.min(amount,edge.remaining));
-                if(sent>0){edge.remaining-=sent;graph.get(edge.target).get(edge.reverse).remaining+=sent;return sent;}
-            }return 0;
+
+        private long send(int node, int sink, long amount) {
+            if (node == sink) return amount;
+            for (; next[node] < graph.get(node).size(); next[node]++) {
+                budget.work();
+                var edge = graph.get(node).get(next[node]);
+                if (edge.remaining <= 0 || depth[edge.target] != depth[node] + 1) continue;
+                long sent = send(edge.target, sink, Math.min(amount, edge.remaining));
+                if (sent > 0) {
+                    edge.remaining -= sent;
+                    graph.get(edge.target).get(edge.reverse).remaining += sent;
+                    return sent;
+                }
+            }
+            return 0;
         }
     }
 }
