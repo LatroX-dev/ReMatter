@@ -54,7 +54,7 @@ public final class MachinePortBlockEntity extends BlockEntity {
     }
     private boolean live() {
         return !isRemoved() && level instanceof ServerLevel server && server.getServer().isSameThread()
-                && level.hasChunkAt(worldPosition) && level.getBlockEntity(worldPosition) == this;
+                && LoadedChunks.contains(level, worldPosition) && level.getBlockEntity(worldPosition) == this;
     }
     /** Null side is a graph lookup only; capability providers require an actual exterior side. */
     public @Nullable MachineBlockEntity controller(@Nullable Direction side) {

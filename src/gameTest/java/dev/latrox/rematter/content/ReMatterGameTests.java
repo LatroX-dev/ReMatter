@@ -507,7 +507,7 @@ public final class ReMatterGameTests {
             h.assertTrue(plugged.minX==0&&plugged.minY==5/16D&&plugged.maxY==11/16D,"Outline misses the device flange");
             h.assertTrue(plain.minX==0&&plain.minY==6/16D&&plain.maxY==10/16D,"Cable-to-cable outline changed");
             // Structure rotation and mirroring carry the flange with its arm.
-            var turned=first.rotate(Rotation.CLOCKWISE_90);
+            var turned=first.rotate(h.getLevel(), h.absolutePos(new BlockPos(3, 2, 2)), Rotation.CLOCKWISE_90);
             h.assertTrue(arm(turned,net.minecraft.core.Direction.NORTH)&&flange(turned,net.minecraft.core.Direction.NORTH)
                     &&arm(turned,net.minecraft.core.Direction.SOUTH)&&!flange(turned,net.minecraft.core.Direction.SOUTH)
                     &&!arm(turned,west)&&!flange(turned,west),"Rotation separated a flange from its arm");

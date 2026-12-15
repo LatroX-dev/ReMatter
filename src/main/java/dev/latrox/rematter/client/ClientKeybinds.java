@@ -91,7 +91,6 @@ public final class ClientKeybinds {
     }
 
     @SubscribeEvent
-    @SuppressWarnings("removal")
     public static void onScreenKeyPressed(ScreenEvent.KeyPressed.Pre event) {
         if (OPEN_ROUTE_FINDER.isUnbound()) return;
         var keyEvent = event.getKeyEvent();
@@ -127,7 +126,7 @@ public final class ClientKeybinds {
         }
         // 3. Hovered item slot in any container screen (inventory, chest, machine, crafting table)
         if (screen instanceof AbstractContainerScreen<?> container) {
-            var slot = container.getSlotUnderMouse();
+            var slot = container.getHoveredSlot();
             if (slot != null && slot.hasItem()) {
                 ItemStack stack = slot.getItem();
                 if (PressurizedCanisterData.read(stack) instanceof PressurizedCanisterData.State.Matter matter) {

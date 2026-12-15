@@ -2,7 +2,7 @@ package dev.latrox.rematter.compat.rs.mixin;
 
 import java.util.List;
 import java.util.Set;
-import net.neoforged.fml.loading.LoadingModList;
+import net.neoforged.fml.loading.FMLLoader;
 import org.objectweb.asm.tree.ClassNode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,7 +19,7 @@ public final class RsMixinPlugin implements IMixinConfigPlugin {
     @Override public void onLoad(String mixinPackage) {}
     @Override public String getRefMapperConfig() { return null; }
     @Override public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        var mods = LoadingModList.get();
+        var mods = FMLLoader.getCurrent().getLoadingModList();
         if (mods == null || mods.getModFileById("refinedstorage") == null) return false;
         ClassNode target;
         try { target = MixinService.getService().getBytecodeProvider().getClassNode(targetClassName); }

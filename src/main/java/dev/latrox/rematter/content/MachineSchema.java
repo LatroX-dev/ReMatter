@@ -1,13 +1,7 @@
 package dev.latrox.rematter.content;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
-import com.mojang.serialization.DynamicOps;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.MapLike;
-import com.mojang.serialization.RecordBuilder;
-import java.util.stream.Stream;
 import java.util.List;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.world.item.ItemStack;
@@ -32,31 +26,15 @@ final class MachineSchema {
 
     static final Codec<Tag> RAW_TAG_CODEC = Codec.PASSTHROUGH.xmap(
             dynamic -> dynamic.convert(NbtOps.INSTANCE).getValue(), tag -> new Dynamic<>(NbtOps.INSTANCE, tag));
-    private static final Set<String> BLOCK_ENTITY_METADATA = Set.of("id", "x", "y", "z", "components");
-    /** Every stored key except the block-entity metadata that vanilla writes itself. */
-    static final MapCodec<CompoundTag> STORED_DATA = new MapCodec<>() {
-        @Override public <T> Stream<T> keys(DynamicOps<T> ops) { return Stream.empty(); }
-        @Override public <T> DataResult<CompoundTag> decode(DynamicOps<T> ops, MapLike<T> input) {
-            var tag = new CompoundTag();
-            input.entries().forEach(entry -> ops.getStringValue(entry.getFirst()).result()
-                    .filter(key -> !BLOCK_ENTITY_METADATA.contains(key))
-                    .ifPresent(key -> tag.put(key, ops.convertTo(NbtOps.INSTANCE, entry.getSecond()))));
-            return DataResult.success(tag);
-        }
-        @Override public <T> RecordBuilder<T> encode(CompoundTag input, DynamicOps<T> ops, RecordBuilder<T> prefix) {
-            for (String key : input.keySet()) prefix.add(key, NbtOps.INSTANCE.convertTo(ops, input.get(key)));
-            return prefix;
-        }
-    };
-
     record Preview(Optional<List<ItemStack>> items, @Nullable String rejection) {}
 
     /** Validate the entire saved inventory, tank and upgrade-dependent power limit before mutation. */
     static Preview preview(ValueInput input, MachineKind kind, int slotCount, int tankCount) {
-        var context = input.lookup().createSerializationContext(NbtOps.INSTANCE);
-        var savedItems = input.read("items", RAW_TAG_CODEC).flatMap(raw -> ItemStack.OPTIONAL_CODEC.listOf().parse(context, raw).result());
-        var savedTank = input.childOrEmpty("tank").read(StacksResourceHandler.VALUE_IO_KEY, RAW_TAG_CODEC)
-                .flatMap(raw -> FluidStack.OPTIONAL_CODEC.listOf().parse(context, raw).result());
+        // A failed decode can carry partial results. Treat those as unsupported data, as before.
+        var savedItems = input.read("items", Codec.PASSTHROUGH)
+                .flatMap(value -> StoredItemStacks.parseSlotList(value, 99));
+        var savedTank = input.childOrEmpty("tank").read(StacksResourceHandler.VALUE_IO_KEY, Codec.PASSTHROUGH)
+                .flatMap(value -> value.read(FluidStack.OPTIONAL_CODEC.listOf()).result());
         String rejection = MachineSchema.rejection(input.getInt("schema"), input.getString("owner"),
                 savedItems.map(List::size), slotCount, savedTank.map(List::size), tankCount,
                 input.read("power", RAW_TAG_CODEC));

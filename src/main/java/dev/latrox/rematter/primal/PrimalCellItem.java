@@ -1,5 +1,6 @@
 package dev.latrox.rematter.primal;
 
+import dev.latrox.rematter.content.ItemDetails;
 import java.util.function.Consumer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.SlotAccess;
@@ -13,7 +14,7 @@ import net.minecraft.world.item.component.TooltipDisplay;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 /** A physically separate reserve. It never implements an ordinary matter storage capability. */
-public final class PrimalCellItem extends Item {
+public final class PrimalCellItem extends Item implements ItemDetails {
     private final long capacity;
     public PrimalCellItem(Properties properties, long capacity) {
         super(properties.stacksTo(1));
@@ -23,7 +24,7 @@ public final class PrimalCellItem extends Item {
     @Override public boolean isBarVisible(ItemStack stack) { return true; }
     @Override public int getBarWidth(ItemStack stack) { var view = PrimalCells.view(stack); return view.readable() ? (int)(13L * view.amount() / capacity) : 13; }
     @Override public int getBarColor(ItemStack stack) { return PrimalCells.view(stack).readable() ? PrimalVisualColors.BODY : PrimalVisualColors.FAULT; }
-    @Override public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+    @Override public void appendDetails(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
         var view = PrimalCells.view(stack);
         tooltip.accept(Component.translatable(view.readable() ? "item.rematter.primal_cell.usage" : "item.rematter.primal_cell.locked", view.amount(), capacity));
         tooltip.accept(Component.translatable("item.rematter.primal_cell.load_hint"));

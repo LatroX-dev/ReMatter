@@ -6,7 +6,6 @@ import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -104,7 +103,7 @@ public final class IndustrialAutoBuilder {
 
     static boolean hasLiftableFloor(ServerLevel level, MachineBlockEntity controller) {
         BlockPos below = controller.getBlockPos().below();
-        if (!level.hasChunkAt(below)) return false;
+        if (!LoadedChunks.contains(level, below)) return false;
         BlockState belowState = level.getBlockState(below);
         if (clearForPlacement(belowState)) return false;
         return !belowState.is(ModContent.reactorCasing(controller.kind()));
@@ -127,7 +126,7 @@ public final class IndustrialAutoBuilder {
                     buildOrigin, facing, new IndustrialStructure.Cell(x, y, depth, IndustrialStructure.Role.INTERIOR, null));
             if (lifting) {
                 if (x == 0 && y == 0 && depth == 0) {
-                    if (!level.hasChunkAt(worldPos)) return IndustrialStructure.Material.UNLOADED;
+                    if (!LoadedChunks.contains(level, worldPos)) return IndustrialStructure.Material.UNLOADED;
                     BlockState above = level.getBlockState(worldPos);
                     return clearForPlacement(above) ? IndustrialStructure.Material.CONTROLLER : IndustrialStructure.Material.OTHER;
                 }
@@ -160,7 +159,7 @@ public final class IndustrialAutoBuilder {
 
         var obstructedPositions = new LinkedHashSet<BlockPos>();
         if (lifting) {
-            if (!level.hasChunkAt(origin)
+            if (!LoadedChunks.contains(level, origin)
                     || claimedByAnotherChamber(level, player, controller, origin)
                     || !level.mayInteract(player, origin)
                     || !level.mayInteract(player, oldOrigin)
@@ -178,7 +177,7 @@ public final class IndustrialAutoBuilder {
         }
         for (var cell : IndustrialStructure.layout(blueprint.shape())) {
             BlockPos cellPos = IndustrialStructure.worldPosition(origin, facing, cell);
-            if (!level.hasChunkAt(cellPos) || claimedByAnotherChamber(level, player, controller, cellPos)) {
+            if (!LoadedChunks.contains(level, cellPos) || claimedByAnotherChamber(level, player, controller, cellPos)) {
                 obstructedPositions.add(cellPos.immutable());
             }
         }
@@ -202,7 +201,7 @@ public final class IndustrialAutoBuilder {
                 obstructedPositions.add(targetPos.immutable());
                 continue;
             }
-            if (!level.hasChunkAt(targetPos)) {
+            if (!LoadedChunks.contains(level, targetPos)) {
                 obstructedPositions.add(targetPos.immutable());
                 continue;
             }
@@ -533,7 +532,7 @@ public final class IndustrialAutoBuilder {
     private static Component formatObstructionWarning(ServerLevel level, LinkedHashSet<BlockPos> obstructedPositions) {
         BlockPos first = obstructedPositions.iterator().next();
         int count = obstructedPositions.size();
-        if (level.hasChunkAt(first)) {
+        if (LoadedChunks.contains(level, first)) {
             BlockState state = level.getBlockState(first);
             if (!state.isAir()) {
                 Component blockName = state.getBlock().getName().copy().withStyle(ChatFormatting.GOLD);
@@ -571,7 +570,7 @@ public final class IndustrialAutoBuilder {
         boolean suspended = "down".equals(orientation);
         Direction anchorFace = suspended ? Direction.DOWN : Direction.UP;
         BlockPos anchor = pos.relative(anchorFace.getOpposite());
-        if (!level.hasChunkAt(anchor)) return false;
+        if (!LoadedChunks.contains(level, anchor)) return false;
         BlockState support = level.getBlockState(anchor);
         return ModContent.isAnyReactorCasing(support)
                 || (!ModContent.isAnyReactorGlass(support) && support.isFaceSturdy(level, anchor, anchorFace, SupportType.FULL));

@@ -1,17 +1,10 @@
 package dev.latrox.rematter.content;
 
-import com.mojang.serialization.DataResult;
-import com.mojang.serialization.DynamicOps;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.MapLike;
-import com.mojang.serialization.RecordBuilder;
-import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -20,7 +13,6 @@ import net.minecraft.nbt.ByteTag;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntTag;
 import net.minecraft.nbt.LongTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -67,27 +59,11 @@ public final class MatterVoidBlockEntity extends BlockEntity implements MenuProv
     private static final int DEFAULT_PORT_MODES = PortSides.pack(
             side -> side == MachinePortMode.Side.FRONT ? MachinePortMode.DISABLED : MachinePortMode.AUTOMATIC);
 
-    private static final Set<String> METADATA = Set.of("id", "x", "y", "z", "components", "keepPacked");
     private static final Set<String> FIELDS_V1 = Set.of(
             "schema", "owner", "security", "custom_name", "port_modes", "redstone_mode",
             "automation", "paused", "filter_whitelist", "filter_count",
             "filter_0", "filter_1", "filter_2", "filter_3", "filter_4", "filter_5", "filter_6", "filter_7",
             "voided_count");
-
-    private static final MapCodec<CompoundTag> RAW = new MapCodec<>() {
-        @Override public <T> Stream<T> keys(DynamicOps<T> ops) { return Stream.empty(); }
-        @Override public <T> DataResult<CompoundTag> decode(DynamicOps<T> ops, MapLike<T> input) {
-            var raw = new CompoundTag();
-            input.entries().forEach(entry -> ops.getStringValue(entry.getFirst()).result()
-                    .filter(key -> !METADATA.contains(key))
-                    .ifPresent(key -> raw.put(key, ops.convertTo(NbtOps.INSTANCE, entry.getSecond()))));
-            return DataResult.success(raw);
-        }
-        @Override public <T> RecordBuilder<T> encode(CompoundTag raw, DynamicOps<T> ops, RecordBuilder<T> prefix) {
-            for (String key : raw.keySet()) prefix.add(key, NbtOps.INSTANCE.convertTo(ops, raw.get(key)));
-            return prefix;
-        }
-    };
 
     public static int sanitizePortModes(int raw) {
         return PortSides.sanitizeMatterVoidPorts(raw);
@@ -529,7 +505,7 @@ public final class MatterVoidBlockEntity extends BlockEntity implements MenuProv
 
     @Override protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        if (locked()) { output.store(RAW, unsupportedData); return; }
+        if (locked()) { output.store(unsupportedData.copy()); return; }
         output.putInt("schema", SCHEMA);
         if (owner != null) output.putString("owner", owner.toString());
         if (securityMode != SecurityMode.PUBLIC) output.putString("security", securityMode.getSerializedName());
@@ -548,7 +524,7 @@ public final class MatterVoidBlockEntity extends BlockEntity implements MenuProv
 
     @Override protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        CompoundTag raw = input.read(RAW).orElseGet(CompoundTag::new);
+        CompoundTag raw = BlockEntityRawData.read(input).tag();
         unsupportedData = raw;
         owner = null;
         securityMode = SecurityMode.PUBLIC;

@@ -5,6 +5,7 @@ import dev.latrox.rematter.automation.AutomationPort.*;
 import dev.latrox.rematter.automation.AutomationRecipeCatalogue;
 import dev.latrox.rematter.chemistry.ChemistryRegistry;
 import dev.latrox.rematter.chemistry.ProcessRecipe;
+import dev.latrox.rematter.content.preparation.IngredientItems;
 import dev.latrox.rematter.content.preparation.PreparationRecipe;
 import dev.latrox.rematter.content.preparation.PreparationRecipes;
 import dev.latrox.rematter.research.ResearchService;
@@ -68,7 +69,7 @@ public final class MachineAutomationRecipes {
         return catalogue;
     }
     private static List<String> items(Ingredient ingredient) {
-        return ingredient.items().filter(holder->ingredient.test(new net.minecraft.world.item.ItemStack(holder))).map(holder->BuiltInRegistries.ITEM.getKey(holder.value()).toString()).distinct().sorted().toList();
+        return IngredientItems.candidates(ingredient).filter(holder->ingredient.test(new net.minecraft.world.item.ItemStack(holder))).map(holder->BuiltInRegistries.ITEM.getKey(holder.value()).toString()).distinct().sorted().toList();
     }
     public static boolean supports(MachineBlockEntity machine,Recipe recipe) {
         return supports(machine, recipe, null);

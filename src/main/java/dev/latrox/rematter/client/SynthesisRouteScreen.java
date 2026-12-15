@@ -1,23 +1,27 @@
 package dev.latrox.rematter.client;
 
+import static dev.latrox.rematter.client.RouteDetails.TEXT_LINE_H;
+import static dev.latrox.rematter.client.RouteDetails.phaseColor;
+import static dev.latrox.rematter.client.RouteDetails.tailVisibleRows;
+import static dev.latrox.rematter.client.RouteDetails.tr;
+import static dev.latrox.rematter.client.RouteDetails.unlockSampleCount;
+import static dev.latrox.rematter.client.RouteTargets.parseSubstanceKey;
+import static dev.latrox.rematter.client.RouteTargets.targetDisplayName;
+
 import dev.latrox.rematter.chemistry.ChemistryRegistry;
-import dev.latrox.rematter.chemistry.Phase;
-import dev.latrox.rematter.chemistry.SubstanceId;
 import dev.latrox.rematter.chemistry.SubstanceKey;
+import dev.latrox.rematter.client.RouteDetails.DetailRow;
+import dev.latrox.rematter.client.RouteDetails.RouteTab;
+import dev.latrox.rematter.client.RouteTargets.FilterMode;
 import dev.latrox.rematter.client.ui.DarkButton;
 import dev.latrox.rematter.client.ui.ScrollBar;
 import dev.latrox.rematter.client.ui.ScrollModel;
 import dev.latrox.rematter.content.MachineChoices;
 import dev.latrox.rematter.content.MachineKind;
 import dev.latrox.rematter.content.MachineMenu;
-import dev.latrox.rematter.content.ModContent;
 import dev.latrox.rematter.content.SynthesisRoutePlanner;
 import dev.latrox.rematter.content.SynthesisRoutePlanner.AcquisitionRoute;
-import dev.latrox.rematter.content.SynthesisRoutePlanner.FeedstockUse;
-import dev.latrox.rematter.content.SynthesisRoutePlanner.ProcessStep;
 import dev.latrox.rematter.content.SynthesisRoutePlanner.RoutePlan;
-import dev.latrox.rematter.content.SynthesisRoutePlanner.SourceType;
-import dev.latrox.rematter.content.TerminalBatchPlanner;
 import dev.latrox.rematter.content.TerminalBatchPlanner.CatalogTarget;
 import dev.latrox.rematter.content.TerminalBatchPlanner.TargetKind;
 import dev.latrox.rematter.network.ClientChemistry;
@@ -26,7 +30,6 @@ import dev.latrox.rematter.network.MachineActionPayload;
 import dev.latrox.rematter.network.RouteJobPayload;
 import dev.latrox.rematter.network.SelectProcessPayload;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -38,10 +41,7 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.Rect2i;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jspecify.annotations.Nullable;
@@ -54,43 +54,6 @@ import org.lwjgl.glfw.GLFW;
  */
 public final class SynthesisRouteScreen extends SubstanceScreenLayer {
     private static final int ROW_H = 20;
-    private static final int TEXT_LINE_H = 11;
-    private static final int ICON_ROW_H = 18;
-
-    private enum FilterMode { ALL, MATERIALS, SUBSTANCES }
-    private enum RouteTab { FASTEST, AUTOMATED, SOURCES }
-    private enum RowKind { TEXT, ITEM, FLUID, SUBSTANCE }
-
-    private record DetailRow(
-            RowKind kind,
-            List<FormattedCharSequence> lines,
-            int color,
-            int height,
-            String resourceId,
-            List<String> variantIds,
-            boolean allowRouteJump,
-            @Nullable SubstanceKey substanceKey,
-            long substanceAmount) {
-        static DetailRow text(FormattedCharSequence seq, int color) {
-            return new DetailRow(RowKind.TEXT, List.of(seq), color, TEXT_LINE_H, "", List.of(), false, null, 0L);
-        }
-        static DetailRow spacer() {
-            return new DetailRow(RowKind.TEXT, List.of(), UiPalette.MUTED, 5, "", List.of(), false, null, 0L);
-        }
-        static DetailRow item(List<FormattedCharSequence> lines, int color, String itemId, List<String> variants, boolean allowRouteJump) {
-            int h = Math.max(ICON_ROW_H, lines.size() * TEXT_LINE_H + 4);
-            return new DetailRow(RowKind.ITEM, lines, color, h, itemId, variants, allowRouteJump, null, 0L);
-        }
-        static DetailRow fluid(List<FormattedCharSequence> lines, int color, String fluidId, boolean allowRouteJump) {
-            int h = Math.max(ICON_ROW_H, lines.size() * TEXT_LINE_H + 4);
-            return new DetailRow(RowKind.FLUID, lines, color, h, fluidId, List.of(), allowRouteJump, null, 0L);
-        }
-        static DetailRow substance(List<FormattedCharSequence> lines, int color, SubstanceKey key, long amount) {
-            int h = Math.max(ICON_ROW_H, lines.size() * TEXT_LINE_H + 4);
-            return new DetailRow(RowKind.SUBSTANCE, lines, color, h, "", List.of(), true, key, amount);
-        }
-        boolean interactive() { return kind != RowKind.TEXT; }
-    }
 
     private record BadgeHit(int x, int y, int w, int h, SubstanceKey key, long amount) {}
     private record ResourceHit(int x, int y, int w, int h, boolean fluid, String id, List<String> variants, boolean allowRouteJump) {}
@@ -154,10 +117,6 @@ public final class SynthesisRouteScreen extends SubstanceScreenLayer {
     }
 
     @Override public boolean isOverlayLayer() { return stacked; }
-
-    private static Component tr(String key, Object... args) {
-        return Component.translatable("screen.rematter.route." + key, args);
-    }
 
     private int accent() {
         return menu != null ? UiPalette.machineAccent(menu.kind()) : UiPalette.machineAccent(MachineKind.TERMINAL);
@@ -312,22 +271,7 @@ public final class SynthesisRouteScreen extends SubstanceScreenLayer {
         shownResearchRev = ClientResearchState.revision();
         shownFamiliesRev = ClientResearchFamilies.revision();
         shownLanguage = net.minecraft.locale.Language.getInstance();
-        allTargets = TerminalBatchPlanner.listTargets(
-                shownCatalogue,
-                id -> {
-                    Identifier k = Identifier.tryParse(id);
-                    return k != null && BuiltInRegistries.ITEM.containsKey(k);
-                },
-                id -> {
-                    Identifier k = Identifier.tryParse(id);
-                    return k != null && BuiltInRegistries.FLUID.containsKey(k);
-                },
-                ClientResearchState::known,
-                ClientResearchState::knownSubstance,
-                ClientResearchState.enabled()).stream()
-                .sorted(Comparator.comparing(CatalogTarget::unlocked).reversed()
-                        .thenComparing(t -> targetDisplayName(t).getString(), String.CASE_INSENSITIVE_ORDER))
-                .toList();
+        allTargets = RouteTargets.list(shownCatalogue);
 
         if (!initializedSelection && initialId != null && !initialId.isEmpty()) {
             initializedSelection = true;
@@ -337,19 +281,7 @@ public final class SynthesisRouteScreen extends SubstanceScreenLayer {
     }
 
     private void selectTargetById(@Nullable TargetKind kind, String id, @Nullable String phase) {
-        String canonical = kind == TargetKind.SYNTHESIS_ITEM
-                ? shownCatalogue.synthesisPolicy().canonicalTarget(id)
-                : id;
-        CatalogTarget match = null;
-        for (CatalogTarget t : allTargets) {
-            if (kind != null && t.kind() != kind) continue;
-            if (t.id().equals(id) || t.id().equals(canonical)) {
-                if (phase == null || phase.isEmpty() || t.phase().equalsIgnoreCase(phase)) {
-                    match = t;
-                    break;
-                }
-            }
-        }
+        var match = RouteTargets.find(shownCatalogue, allTargets, kind, id, phase);
         if (match != null) {
             selected = match;
             nonSynthItemId = null;
@@ -360,19 +292,7 @@ public final class SynthesisRouteScreen extends SubstanceScreenLayer {
     }
 
     private void applyFilter() {
-        String q = search == null ? "" : search.getValue().strip().toLowerCase(Locale.ROOT);
-        filteredTargets = allTargets.stream()
-                .filter(t -> switch (activeFilter) {
-                    case ALL -> true;
-                    case MATERIALS -> t.kind() != TargetKind.SUBSTANCE;
-                    case SUBSTANCES -> t.kind() == TargetKind.SUBSTANCE;
-                })
-                .filter(t -> q.isEmpty()
-                        || targetDisplayName(t).getString().toLowerCase(Locale.ROOT).contains(q)
-                        || t.id().toLowerCase(Locale.ROOT).contains(q)
-                        || (t.kind() == TargetKind.SUBSTANCE
-                                && SubstanceLabels.matchesSymbol(SubstanceLabels.iconLabel(t.id()), q)))
-                .toList();
+        filteredTargets = RouteTargets.filter(allTargets, activeFilter, search == null ? "" : search.getValue());
 
         targetScroll.setSize(filteredTargets.size());
         if (nonSynthItemId == null) {
@@ -421,224 +341,14 @@ public final class SynthesisRouteScreen extends SubstanceScreenLayer {
     }
 
     private void rebuildDetailRows() {
-        List<DetailRow> out = new ArrayList<>();
-        int wrapW = Math.max(90, rightColWidth - 16);
-        int iconWrapW = Math.max(70, rightColWidth - 36);
-        if (currentPlan == null) {
-            addWrappedText(out, tr("select_prompt"), UiPalette.MUTED, wrapW);
-        } else if (currentPlan.status() == SynthesisRoutePlanner.Status.NOT_SYNTHESIZABLE) {
-            addItemRow(out, tr("not_synthesizable.title", SubstanceNames.item(currentPlan.targetId())),
-                    UiPalette.WARNING, currentPlan.targetId(), List.of(), false, iconWrapW);
-            addWrappedText(out, tr("not_synthesizable.body"), UiPalette.TEXT, wrapW);
-            addWrappedText(out, tr("not_synthesizable.hint"), UiPalette.MUTED, wrapW);
-        } else if (currentPlan.status() == SynthesisRoutePlanner.Status.UNKNOWN_TARGET) {
-            addWrappedText(out, tr("unknown_target"), UiPalette.WARNING, wrapW);
-        } else if (currentPlan.status() == SynthesisRoutePlanner.Status.BATCH_LIMIT_EXCEEDED) {
-            addWrappedText(out, Component.translatable("screen.rematter.terminal.request.status.batch_limit_exceeded"),
-                    UiPalette.WARNING, wrapW);
-        } else {
-            var plan = currentPlan;
-            if (!plan.excludedSampleIds().isEmpty()) {
-                var names = Component.empty();
-                for (String id : plan.excludedSampleIds()) {
-                    if (!names.getSiblings().isEmpty()) names.append(", ");
-                    names.append(SubstanceNames.item(id));
-                }
-                int extra = Math.max(0, plan.excludedTotalCount() - plan.excludedSampleIds().size());
-                Component excl = extra > 0 ? tr("excluded_more", names, extra) : tr("excluded", names);
-                addWrappedText(out, excl, UiPalette.MUTED, wrapW);
-            }
-
-            if (plan.unlock().locked()) {
-                var u = plan.unlock();
-                String fam = u.familyName().isEmpty() ? targetLabel(plan).getString() : u.familyName();
-                addWrappedText(out, u.derivable()
-                        ? tr("unlock.header_derive", fam, Quantities.number(u.derivePrimal()))
-                        : tr("unlock.header_locked", fam), UiPalette.PRIMAL_LIGHT, wrapW);
-                for (var s : u.substances()) {
-                    Component subName = SubstanceNames.labelled(s.key());
-                    if (s.known()) {
-                        addSubstanceRow(out, tr("unlock.sub_known", subName), UiPalette.ACCENT, s.key(), 1000L, iconWrapW);
-                    } else if (!s.sampleItemId().isEmpty()) {
-                        Component sample = formatVariantName(s.sampleItemId(), s.sampleVariants());
-                        addItemRow(out, tr(s.sampleInInventory() ? "unlock.sub_missing_bag" : "unlock.sub_missing", subName, sample),
-                                s.sampleInInventory() ? UiPalette.PORT_ENERGY_INPUT : UiPalette.WARNING,
-                                s.sampleItemId(), s.sampleVariantIds(), true, iconWrapW);
-                    } else {
-                        addSubstanceRow(out, tr("unlock.sub_missing_none", subName), UiPalette.WARNING, s.key(), 1000L, iconWrapW);
-                    }
-                }
-                if (!u.allSubstancesKnown() && !u.bestOneItemSample().isEmpty()) {
-                    Component sample = formatVariantName(u.bestOneItemSample(), u.bestOneItemVariants());
-                    int sampleCount = unlockSampleCount(u.bestOneItemSample());
-                    addItemRow(out, tr(u.bestOneItemInInventory() ? "unlock.one_item_bag" : "unlock.one_item", sampleCount, sample),
-                            UiPalette.PRIMAL_CORE_SOFT, u.bestOneItemSample(), u.bestOneItemVariantIds(), true, iconWrapW);
-                } else if (u.allSubstancesKnown() && u.derivable()) {
-                    addWrappedText(out, tr("unlock.ready_to_derive", Quantities.number(u.derivePrimal())), UiPalette.ACCENT, wrapW);
-                }
-                out.add(DetailRow.spacer());
-            }
-
-            switch (activeTab) {
-                case FASTEST -> appendRoutes(out, plan.quickRoutes(), wrapW, iconWrapW, tr("no_quick_routes"));
-                case AUTOMATED -> appendRoutes(out, plan.automatedRoutes(), wrapW, iconWrapW, tr("no_auto_routes"));
-                case SOURCES -> appendSourcesBySubstance(out, plan, wrapW, iconWrapW);
-            }
-        }
-        detailRows = List.copyOf(out);
+        detailRows = new RouteDetails(font).rows(currentPlan, activeTab, rightColWidth);
         int viewportH = Math.max(TEXT_LINE_H, (footerY - 5) - detailTop);
         detailScroll.setVisibleRows(tailVisibleRows(detailRows, viewportH));
         detailScroll.setSize(detailRows.size());
     }
 
-    private static int tailVisibleRows(List<DetailRow> list, int viewportHeight) {
-        int used = 0, count = 0;
-        for (int i = list.size() - 1; i >= 0; i--) {
-            int h = list.get(i).height();
-            if (count > 0 && used + h > viewportHeight) break;
-            used += h;
-            count++;
-        }
-        return Math.max(1, count);
-    }
-
-    private void appendRoutes(List<DetailRow> out, List<AcquisitionRoute> routes, int wrapW, int iconWrapW, Component emptyMsg) {
-        if (routes.isEmpty()) {
-            addWrappedText(out, emptyMsg, UiPalette.MUTED, wrapW);
-            return;
-        }
-        for (int i = 0; i < routes.size(); i++) {
-            var route = routes.get(i);
-            int headerColor = switch (route.kind()) {
-                case INVENTORY -> UiPalette.PORT_ENERGY_INPUT;
-                case SYNERGY_DECOMPOSE -> UiPalette.ACCENT_BRIGHT;
-                case PRIMAL_SHORTCUT -> UiPalette.PRIMAL_LIGHT;
-                case AUTOMATED, CHEMISTRY_CHAIN -> UiPalette.VIOLET;
-                default -> UiPalette.AMBER;
-            };
-            addWrappedText(out, Component.translatable(route.tagKey()), headerColor, wrapW);
-            for (FeedstockUse feed : route.feedstocks()) {
-                if (feed.fluid()) {
-                    Component line = tr("feed_fluid", Quantities.number(feed.count()), SubstanceNames.fluid(feed.id()));
-                    addFluidRow(out, line, UiPalette.LIQUID, feed.id(), true, iconWrapW);
-                } else {
-                    Component itemName = formatVariantName(feed.id(), feed.extraVariants());
-                    Component line = feed.inInventory()
-                            ? tr("feed_item_bag", feed.count(), itemName, feed.ownedCount())
-                            : tr("feed_item", feed.count(), itemName);
-                    addItemRow(out, line, feed.inInventory() ? UiPalette.PORT_ENERGY_INPUT : UiPalette.TEXT,
-                            feed.id(), feed.variantIds(), true, iconWrapW);
-                }
-            }
-            for (ProcessStep step : route.steps()) {
-                if (step.machine() == MachineKind.DECOMPOSER && step.choiceId().equals("decompose")) continue;
-                String machineItemId = BuiltInRegistries.ITEM.getKey(ModContent.MACHINES.get(step.machine()).get().asItem()).toString();
-                if (step.machine() == MachineKind.PRIMAL_CONVERTER) {
-                    addItemRow(out, tr("step_primal", SubstanceNames.substance(step.choiceId(), "solid", true),
-                                    Quantities.number(Long.parseLong(step.dimensionHint().isEmpty() ? "0" : step.dimensionHint()))),
-                            UiPalette.PRIMAL_LIGHT, machineItemId, List.of(), false, iconWrapW);
-                } else if (step.machine() == MachineKind.SYNTHESIZER) {
-                    Component req = route.requiredPressure() > 1
-                            ? tr("step_synth_tier", route.requiredPressure(), step.batches())
-                            : tr("step_synth", step.batches());
-                    addItemRow(out, req, UiPalette.machineAccent(MachineKind.SYNTHESIZER), machineItemId, List.of(), false, iconWrapW);
-                } else {
-                    Component name = SubstanceNames.choice(step.machine(), step.choiceId());
-                    Component machineName = Component.translatable("block.rematter." + step.machine().id());
-                    Component line = step.minField() > 0
-                            ? tr("step_process_field", machineName, name, step.batches(), step.minField())
-                            : tr("step_process", machineName, name, step.batches());
-                    addItemRow(out, line, UiPalette.TEXT, machineItemId, List.of(), false, iconWrapW);
-                }
-            }
-            addWrappedText(out, tr("route_stats", Quantities.number(route.totalEnergy()), formatTime(route.totalTicks()), route.purityPercent()),
-                    UiPalette.MUTED, wrapW);
-            if (!route.noteKey().isEmpty()) {
-                addWrappedText(out, Component.translatable(route.noteKey()), UiPalette.MUTED, wrapW);
-            }
-            if (i + 1 < routes.size()) out.add(DetailRow.spacer());
-        }
-    }
-
-    private void appendSourcesBySubstance(List<DetailRow> out, RoutePlan plan, int wrapW, int iconWrapW) {
-        boolean first = true;
-        for (var entry : plan.sourcesBySubstance().entrySet()) {
-            if (!first) out.add(DetailRow.spacer());
-            first = false;
-            SubstanceKey key = entry.getKey();
-            long req = plan.requiredMatter().getOrDefault(key, 0L);
-            addSubstanceRow(out, tr("source_header", SubstanceNames.labelled(key), SubstanceNames.phase(key.phase()), Quantities.number(req)),
-                    phaseColor(key.phase()), key, req, iconWrapW);
-            if (entry.getValue().isEmpty()) {
-                addWrappedText(out, tr("source_none"), UiPalette.WARNING, wrapW);
-                continue;
-            }
-            for (var opt : entry.getValue()) {
-                Component line = formatSourceOption(opt);
-                switch (opt.type()) {
-                    case DECOMPOSE_ITEM -> addItemRow(out, line,
-                            opt.inInventory() ? UiPalette.PORT_ENERGY_INPUT : UiPalette.TEXT,
-                            opt.id(), opt.variantIds(), true, iconWrapW);
-                    case DECOMPOSE_FLUID -> addFluidRow(out, line, UiPalette.LIQUID, opt.id(), true, iconWrapW);
-                    case ENVIRONMENT -> addItemRow(out, line, UiPalette.VIOLET,
-                            BuiltInRegistries.ITEM.getKey(ModContent.MACHINES.get(MachineKind.ATMOSPHERIC_COLLECTOR).get().asItem()).toString(),
-                            List.of(), false, iconWrapW);
-                    case PROCESS -> addItemRow(out, line, UiPalette.VIOLET,
-                            BuiltInRegistries.ITEM.getKey(ModContent.MACHINES.get(opt.minField() > 0 ? MachineKind.INDUSTRIAL_REACTOR : MachineKind.REACTOR).get().asItem()).toString(),
-                            List.of(), false, iconWrapW);
-                    case PRIMAL -> addItemRow(out, line, UiPalette.PRIMAL_LIGHT,
-                            BuiltInRegistries.ITEM.getKey(ModContent.MACHINES.get(MachineKind.PRIMAL_CONVERTER).get().asItem()).toString(),
-                            List.of(), false, iconWrapW);
-                }
-            }
-        }
-    }
-
     public static Component formatSourceOption(SynthesisRoutePlanner.SubstanceSourceOption opt) {
-        return switch (opt.type()) {
-            case DECOMPOSE_ITEM -> {
-                Component name = formatVariantName(opt.id(), opt.extraVariants());
-                yield opt.inInventory()
-                        ? tr("source_item_bag", name, Quantities.number(opt.yieldPerBatch()), opt.purityPercent(), opt.ownedCount())
-                        : tr("source_item", name, Quantities.number(opt.yieldPerBatch()), opt.purityPercent());
-            }
-            case DECOMPOSE_FLUID -> tr("source_fluid", SubstanceNames.fluid(opt.id()),
-                    Quantities.number(opt.inputBatchCount()), Quantities.number(opt.yieldPerBatch()));
-            case ENVIRONMENT -> tr("source_env", SubstanceNames.choice(MachineKind.ATMOSPHERIC_COLLECTOR, opt.id()),
-                    Quantities.number(opt.yieldPerBatch()));
-            case PROCESS -> opt.minField() > 0
-                    ? tr("source_process_field", SubstanceNames.choice(MachineKind.INDUSTRIAL_REACTOR, opt.id()),
-                            Quantities.number(opt.yieldPerBatch()), opt.minField())
-                    : tr("source_process", SubstanceNames.choice(MachineKind.REACTOR, opt.id()),
-                            Quantities.number(opt.yieldPerBatch()));
-            case PRIMAL -> tr("source_primal", Quantities.number(opt.inputBatchCount()), Quantities.number(opt.yieldPerBatch()));
-        };
-    }
-
-    private static Component formatVariantName(String itemId, int extraVariants) {
-        Component base = SubstanceNames.item(itemId);
-        return extraVariants > 0 ? tr("variants", base, extraVariants) : base;
-    }
-
-    private void addWrappedText(List<DetailRow> out, Component text, int color, int wrapW) {
-        for (var seq : font.split(text, wrapW)) {
-            out.add(DetailRow.text(seq, color));
-        }
-    }
-
-    private void addItemRow(List<DetailRow> out, Component text, int color, String itemId, List<String> variants, boolean allowRouteJump, int iconWrapW) {
-        var split = font.split(text, iconWrapW);
-        if (!split.isEmpty()) out.add(DetailRow.item(split, color, itemId, variants, allowRouteJump));
-    }
-
-    private void addFluidRow(List<DetailRow> out, Component text, int color, String fluidId, boolean allowRouteJump, int iconWrapW) {
-        var split = font.split(text, iconWrapW);
-        if (!split.isEmpty()) out.add(DetailRow.fluid(split, color, fluidId, allowRouteJump));
-    }
-
-    private void addSubstanceRow(List<DetailRow> out, Component text, int color, SubstanceKey key, long amount, int iconWrapW) {
-        var split = font.split(text, iconWrapW);
-        if (!split.isEmpty()) out.add(DetailRow.substance(split, color, key, amount));
+        return RouteDetails.formatSourceOption(opt);
     }
 
     private @Nullable AcquisitionRoute feedableInventoryRoute() {
@@ -665,12 +375,6 @@ public final class SynthesisRouteScreen extends SubstanceScreenLayer {
                 && currentPlan != null && currentPlan.status() == SynthesisRoutePlanner.Status.OK
                 && !currentPlan.unlock().locked()
                 && (currentPlan.targetKind() == TargetKind.SYNTHESIS_ITEM || currentPlan.targetKind() == TargetKind.SYNTHESIS_FLUID);
-    }
-
-    private int unlockSampleCount(String itemId) {
-        return ClientChemistry.current().profile(itemId)
-                .map(dev.latrox.rematter.chemistry.MaterialProfile::itemCount)
-                .orElse(1);
     }
 
     private boolean canFeedUnlockSample() {
@@ -1183,46 +887,6 @@ public final class SynthesisRouteScreen extends SubstanceScreenLayer {
         if (quantityBox != null && quantityBox.isFocused()) return quantityBox.charTyped(event);
         if (search != null && search.isFocused()) return search.charTyped(event);
         return super.charTyped(event);
-    }
-
-    private static Component targetLabel(RoutePlan plan) {
-        return switch (plan.targetKind()) {
-            case SYNTHESIS_ITEM -> SubstanceNames.item(plan.targetId());
-            case SYNTHESIS_FLUID -> SubstanceNames.fluid(plan.targetId());
-            case SUBSTANCE -> SubstanceNames.substance(plan.targetId(), plan.phase(), true);
-        };
-    }
-
-    private static Component targetDisplayName(CatalogTarget t) {
-        return switch (t.kind()) {
-            case SUBSTANCE -> {
-                SubstanceKey key = parseSubstanceKey(t.id(), t.phase());
-                yield key != null ? SubstanceNames.labelled(key) : Component.literal(t.id());
-            }
-            case SYNTHESIS_ITEM -> SubstanceNames.item(t.id());
-            case SYNTHESIS_FLUID -> SubstanceNames.fluid(t.id());
-        };
-    }
-
-    private static @Nullable SubstanceKey parseSubstanceKey(String id, String phase) {
-        try {
-            return new SubstanceKey(SubstanceId.parse(id), Phase.valueOf(phase.toUpperCase(Locale.ROOT)));
-        } catch (IllegalArgumentException invalid) {
-            return null;
-        }
-    }
-
-    private static int phaseColor(Phase phase) {
-        return switch (phase) {
-            case SOLID -> UiPalette.ACCENT;
-            case LIQUID -> UiPalette.LIQUID;
-            case GAS -> UiPalette.GAS;
-        };
-    }
-
-    private static String formatTime(int ticks) {
-        int seconds = Math.max(1, (ticks + 19) / 20);
-        return seconds >= 60 ? (seconds / 60) + "m " + (seconds % 60) + "s" : seconds + "s";
     }
 
     private static boolean inside(double x, double y, int l, int t, int w, int h) {

@@ -6,7 +6,6 @@ import dev.latrox.rematter.client.UiIcon;
 import dev.latrox.rematter.client.UiPalette;
 import dev.latrox.rematter.compat.EnergyReactorDisplay;
 import dev.latrox.rematter.content.MachineKind;
-import java.util.List;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
@@ -49,7 +48,7 @@ final class EnergyReactorCategory implements IRecipeCategory<EnergyReactorDispla
     @Override public IDrawable getIcon() { return icon; }
     @Override public int getWidth() { return WIDTH; }
     @Override public int getHeight() { return HEIGHT; }
-    @Override public Identifier getRegistryName(EnergyReactorDisplay recipe) { return recipe.recipeId(); }
+    @Override public Identifier getIdentifier(EnergyReactorDisplay recipe) { return recipe.recipeId(); }
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, EnergyReactorDisplay recipe, IFocusGroup focuses) {

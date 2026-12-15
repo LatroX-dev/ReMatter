@@ -1,5 +1,6 @@
 package dev.latrox.rematter.content.generation;
 
+import dev.latrox.rematter.content.LoadedChunks;
 import dev.latrox.rematter.content.MachineBlock;
 import dev.latrox.rematter.content.MachineEnergyPolicy;
 import dev.latrox.rematter.content.MachineKind;
@@ -299,7 +300,7 @@ public final class PassiveGenerators {
         for (int dh = -1; dh <= 1; dh++) {
             for (int dy = -1; dy <= 1; dy++) {
                 BlockPos p = rotorCenter.relative(right, dh).above(dy);
-                if (!level.hasChunkAt(p)) return false;
+                if (!LoadedChunks.contains(level, p)) return false;
                 BlockState state = level.getBlockState(p);
                 if (!state.getCollisionShape(level, p).isEmpty()) return false;
             }
@@ -311,7 +312,7 @@ public final class PassiveGenerators {
                 if (dx == 0 && dz == 0) continue;
                 for (int dy = -3; dy <= 3; dy++) {
                     cursor.set(basePos.getX() + dx, basePos.getY() + dy, basePos.getZ() + dz);
-                    if (!level.hasChunkAt(cursor)) continue;
+                    if (!LoadedChunks.contains(level, cursor)) continue;
                     BlockState other = level.getBlockState(cursor);
                     if (other.getBlock() instanceof MachineBlock mb && mb.kind() == MachineKind.WIND_GENERATOR) {
                         return false;

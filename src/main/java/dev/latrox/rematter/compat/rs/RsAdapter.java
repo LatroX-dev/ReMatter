@@ -12,6 +12,7 @@ import com.refinedmods.refinedstorage.common.api.support.network.InWorldNetworkN
 import com.refinedmods.refinedstorage.common.api.support.network.NetworkNodeContainerProvider;
 import dev.latrox.rematter.ReMatter;
 import dev.latrox.rematter.automation.*;
+import dev.latrox.rematter.content.LoadedChunks;
 import dev.latrox.rematter.content.MachineBlockEntity;
 import dev.latrox.rematter.content.MachinePortMode;
 import java.util.function.BooleanSupplier;
@@ -174,7 +175,7 @@ public final class RsAdapter implements AutomationAdapter {
         if(!closed&&liveHost(level))level.invalidateCapabilities(host.getBlockPos());
     }
     private boolean liveHost(ServerLevel level) {
-        return host.getLevel()==level&&!host.isRemoved()&&level.hasChunkAt(host.getBlockPos())
+        return host.getLevel()==level&&!host.isRemoved()&&LoadedChunks.contains(level, host.getBlockPos())
                 &&level.getBlockEntity(host.getBlockPos())==host;
     }
     @Override public void close() {

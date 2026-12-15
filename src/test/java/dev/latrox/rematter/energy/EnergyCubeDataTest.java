@@ -1,6 +1,11 @@
 package dev.latrox.rematter.energy;
 
+import dev.latrox.rematter.content.BlockEntityRawData;
 import java.util.UUID;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.nbt.*;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
@@ -39,23 +44,29 @@ class EnergyCubeDataTest {
         for(int packed:new int[]{-1,4096,1<<12,Integer.MIN_VALUE})assertFalse(EnergyCubeData.validModes(packed));
         for(int mode=0;mode<4;mode++){int packed=0;for(int i=0;i<6;i++)packed|=mode<<(i*2);assertTrue(EnergyCubeData.validModes(packed));}
     }
-    @Test void rawCodecKeepsUnknownNestedDataWhileIgnoringOnlyVanillaMetadata(){
+    private static CompoundTag readRaw(CompoundTag disk) {
+        return BlockEntityRawData.read(TagValueInput.create(ProblemReporter.DISCARDING, RegistryAccess.EMPTY, disk)).tag();
+    }
+
+    @Test void rawDataKeepsUnknownNestedDataWhileIgnoringOnlyVanillaMetadata(){
         var raw=valid(EnergyCubeTier.BASIC);raw.putInt("schema",44);var future=new CompoundTag();future.putLong("stored",9000000000L);raw.put("future",future);
-        var encoded=EnergyCubeData.RAW.codec().encodeStart(NbtOps.INSTANCE,raw).getOrThrow();
-        assertEquals(raw,EnergyCubeData.RAW.codec().parse(NbtOps.INSTANCE,encoded).getOrThrow());
+        var output = TagValueOutput.createWithoutContext(ProblemReporter.DISCARDING);
+        output.store(raw.copy());
+        var encoded = output.buildResult();
+        assertEquals(raw,readRaw(encoded));
         var withMetadata=raw.copy();withMetadata.putString("id","rematter:energy_cube");withMetadata.putInt("x",17);
-        assertEquals(raw,EnergyCubeData.RAW.codec().parse(NbtOps.INSTANCE,withMetadata).getOrThrow());
+        assertEquals(raw,readRaw(withMetadata));
     }
     @Test void chunkPackingMetadataDoesNotLockCurrentPayloadOrHideFutureFields(){
         for(var tier:EnergyCubeTier.values())for(boolean packed:new boolean[]{false,true}){
             var raw=valid(tier);raw.putString("owner",UUID.randomUUID().toString());
             var disk=raw.copy();disk.putString("id","rematter:energy_cube");disk.putInt("x",17);disk.putInt("y",64);disk.putInt("z",-3);disk.putBoolean("keepPacked",packed);
-            var before=disk.copy();var decoded=EnergyCubeData.RAW.codec().parse(NbtOps.INSTANCE,disk).getOrThrow();
+            var before=disk.copy();var decoded=readRaw(disk);
             assertEquals(raw,decoded);assertEquals(before,disk);
             assertNull(EnergyCubeData.rejection(decoded,tier,true,tier.chargingSlots()));
             var future=new CompoundTag();future.putLong("stored",9_000_000_000L);disk.put("future_resource",future);
             var protectedPayload=raw.copy();protectedPayload.put("future_resource",future.copy());
-            decoded=EnergyCubeData.RAW.codec().parse(NbtOps.INSTANCE,disk).getOrThrow();
+            decoded=readRaw(disk);
             assertEquals(protectedPayload,decoded);
             assertNotNull(EnergyCubeData.rejection(decoded,tier,true,tier.chargingSlots()));
         }

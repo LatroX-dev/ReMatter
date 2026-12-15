@@ -32,7 +32,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.GameType;
@@ -48,6 +47,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
@@ -65,6 +65,8 @@ public final class PipesAndTanksGameTests {
             Map.entry("fluid_routing_never_returns_to_source_machine", PipeRoutingGameTests::compactMachineLoop),
             Map.entry("fluid_routing_never_returns_to_controller_port", PipeRoutingGameTests::controllerLoop),
             Map.entry("item_routing_full_grid_filters_and_shared_budget", PipeRoutingGameTests::blockedGrid),
+            Map.entry("pipe_extraction_two_accepted_types_per_medium", PipeRoutingGameTests::twoAcceptedTypes),
+            Map.entry("pipe_extraction_slot_window_64_and_65", PipeRoutingGameTests::slotWindow),
             Map.entry("resonance_generator_four_block_range_and_bottom_port", PipesAndTanksGameTests::resonanceFourBlockRangeAndBottomPort),
             Map.entry("pressurized_tank_four_tiers_trimode_fluids_and_canisters", PipesAndTanksGameTests::pressurizedTankFourTiersAndCanisters),
             Map.entry("portable_energy_cell_four_tiers_and_upgrade_preservation", PipesAndTanksGameTests::portableEnergyCellFourTiersAndUpgrade),
@@ -88,6 +90,10 @@ public final class PipesAndTanksGameTests {
 
     private static Identifier id(String path) {
         return Identifier.fromNamespaceAndPath("rematter_tests", path);
+    }
+
+    @SubscribeEvent public static void registerTestStorage(RegisterCapabilitiesEvent event) {
+        PipeRoutingGameTests.registerTestStorage(event);
     }
 
     @SubscribeEvent public static void functions(net.neoforged.neoforge.registries.RegisterEvent event) {

@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.Rotation;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
+import net.neoforged.neoforge.network.connection.ConnectionType;
 
 /** Real item prototypes, component checks and serializer round trips. Registered only in the test mod. */
 @EventBusSubscriber(modid="rematter")
@@ -80,7 +81,7 @@ public final class IndustrialPreparationGameTests {
         h.assertTrue(ItemStack.matches(preserved,filled),"Recipe matching mutated the rejected filled machine");h.succeed();
     }
     private static void codec(GameTestHelper h){
-        var buffer=new RegistryFriendlyByteBuf(Unpooled.buffer(),h.getLevel().registryAccess());
+        var buffer=new RegistryFriendlyByteBuf(Unpooled.buffer(),h.getLevel().registryAccess(), ConnectionType.OTHER);
         try{
             var expected=recipe();PreparationRecipe.STREAM_CODEC.encode(buffer,expected);var actual=PreparationRecipe.STREAM_CODEC.decode(buffer);
             h.assertTrue(actual.minimumTier()==2&&actual.minPrecision()==4&&actual.steps().equals(Set.of(PreparationStep.SEPARATE)),"Capabilities changed in transit");

@@ -36,7 +36,7 @@ import org.jspecify.annotations.Nullable;
  * same NeoForge {@link Transaction}, re-validating slot identity before each target and guarding
  * against re-entrancy per physical source slot.
  */
-public final class PortableEnergyCellItem extends Item {
+public final class PortableEnergyCellItem extends Item implements ItemDetails {
     public static final int CAPACITY = 4_000_000;
     public static final int MAX_TRANSFER = 16_000;
     private static final int BAR_COLOR = 0xEA4848;
@@ -121,7 +121,7 @@ public final class PortableEnergyCellItem extends Item {
     @Override
     public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
         if (!autoCharge(stack) || !(entity instanceof Player player) || player.isSpectator()) return;
-        if (Transaction.getCurrentOpenedTransaction() != null) return;
+        if (TransferState.hasOpenTransaction()) return;
         int slotIdx = findInventorySlot(player.getInventory(), stack);
         if (slotIdx < 0) return;
         var wrapper = VanillaContainerWrapper.of(player.getInventory());
@@ -139,14 +139,14 @@ public final class PortableEnergyCellItem extends Item {
     public static void tickInCurio(Player player, ItemAccess sourceAccess, @Nullable Supplier<ItemStack> liveSlotStack,
                                    String slotKey, ItemStack stack) {
         if (player.level().isClientSide() || !autoCharge(stack) || player.isSpectator()) return;
-        if (Transaction.getCurrentOpenedTransaction() != null) return;
+        if (TransferState.hasOpenTransaction()) return;
         chargePlayerFromAccess(player, sourceAccess, liveSlotStack, slotKey, stack.getItem(), -1, true);
     }
 
     /** Charges player inventory items and any Curios-equipped items atomically from a battery in the player's inventory. */
     public static int chargePlayerItems(ItemStack batteryStack, Player player) {
         if (batteryStack.isEmpty() || !(batteryStack.getItem() instanceof PortableEnergyCellItem)) return 0;
-        if (Transaction.getCurrentOpenedTransaction() != null) return 0;
+        if (TransferState.hasOpenTransaction()) return 0;
         int slotIdx = findInventorySlot(player.getInventory(), batteryStack);
         if (slotIdx < 0) return 0;
         var wrapper = VanillaContainerWrapper.of(player.getInventory());
@@ -158,7 +158,7 @@ public final class PortableEnergyCellItem extends Item {
     /** Distributes up to the cell's per-tick transfer limit atomically within an Inventory. */
     public static int chargeInventoryItems(ItemStack batteryStack, Inventory inventory) {
         if (batteryStack.isEmpty() || !(batteryStack.getItem() instanceof PortableEnergyCellItem)) return 0;
-        if (Transaction.getCurrentOpenedTransaction() != null) return 0;
+        if (TransferState.hasOpenTransaction()) return 0;
         int slotIdx = findInventorySlot(inventory, batteryStack);
         if (slotIdx < 0) return 0;
         var wrapper = VanillaContainerWrapper.of(inventory);
@@ -177,7 +177,7 @@ public final class PortableEnergyCellItem extends Item {
     static int chargeHandlersAtomically(ItemAccess sourceAccess, @Nullable Supplier<ItemStack> liveSlotStack,
                                         Item expectedItem, boolean requireAutoCharge,
                                         String sourceSlotKey, java.util.List<EnergyHandler> sinks, int budget) {
-        if (budget <= 0 || sinks.isEmpty() || Transaction.getCurrentOpenedTransaction() != null) return 0;
+        if (budget <= 0 || sinks.isEmpty() || TransferState.hasOpenTransaction()) return 0;
         var active = ACTIVE_SLOTS.get();
         if (!active.add(sourceSlotKey)) return 0;
         try {
@@ -385,7 +385,7 @@ public final class PortableEnergyCellItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+    public void appendDetails(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
         tooltip.accept(Component.translatable("tooltip.rematter.portable_energy_cell.energy", energy(stack), capacity())
                 .withStyle(ChatFormatting.RED));
         boolean active = autoCharge(stack);

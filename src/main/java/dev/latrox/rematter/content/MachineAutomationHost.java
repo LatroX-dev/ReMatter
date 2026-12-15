@@ -29,7 +29,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jspecify.annotations.Nullable;
 
 /** The interface alone owns transferred inputs and undelivered outputs. Workers only hold temporary leases. */
@@ -180,7 +179,7 @@ public final class MachineAutomationHost implements AutomationPort {
     }
     /** Records what the owner received by hand. The order's worker lease ends first, so no batch resumes on released inputs. */
     boolean releaseHeld(UUID orderId,Map<Resource,Long> taken) {
-        if(!live()||lockedData!=null||Transaction.getCurrentOpenedTransaction()!=null)return false;
+        if(!live()||lockedData!=null||TransferState.hasOpenTransaction())return false;
         var order=ledger.releasable(orderId).orElse(null);if(order==null)return false;
         var worker=assigned.get(orderId);
         if(worker!=null)release(orderId,worker);
@@ -189,7 +188,7 @@ public final class MachineAutomationHost implements AutomationPort {
         changed();return true;
     }
     public void tick() {
-        if(!live()||ticking||revoking||Transaction.getCurrentOpenedTransaction()!=null)return;
+        if(!live()||ticking||revoking||TransferState.hasOpenTransaction())return;
         ticking=true;
         try {
             var level=(ServerLevel)machine.getLevel();
@@ -334,7 +333,7 @@ public final class MachineAutomationHost implements AutomationPort {
     }
     @Override public boolean busy() { return !active()||ledger.busy(); }
     @Override public boolean acceptTransferred(String recipeId,String revision,int batches,Map<Resource,Long> inputs,Action action) {
-        if(!active()||Transaction.getCurrentOpenedTransaction()!=null)return false;
+        if(!active()||TransferState.hasOpenTransaction())return false;
         refreshCatalogue();
         Recipe current = catalogue.get(recipeId);
         if (current == null || !current.revision().equals(revision) || !canOffer(current, offeringWorkers())) return false;
@@ -366,14 +365,14 @@ public final class MachineAutomationHost implements AutomationPort {
         return offered;
     }
     @Override public long insert(SubstanceKey key,long maximum,Action action) {
-        if(!active()||maximum<=0||Transaction.getCurrentOpenedTransaction()!=null||!ReMatter.chemistry().isKnown(key))return 0;
+        if(!active()||maximum<=0||TransferState.hasOpenTransaction()||!ReMatter.chemistry().isKnown(key))return 0;
         var network=machine.matterNetwork(true);if(!elected(network))return 0;
         long accepted=network.transferHostMatter(machine,key,maximum,true,action==Action.SIMULATE);
         if(accepted>0&&action==Action.EXECUTE)changed();
         return accepted;
     }
     @Override public long extract(SubstanceKey key,long maximum,Action action) {
-        if(!active()||maximum<=0||Transaction.getCurrentOpenedTransaction()!=null||!ReMatter.chemistry().isKnown(key))return 0;
+        if(!active()||maximum<=0||TransferState.hasOpenTransaction()||!ReMatter.chemistry().isKnown(key))return 0;
         var network=machine.matterNetwork(true);if(!elected(network))return 0;
         long extracted=network.transferHostMatter(machine,key,maximum,false,action==Action.SIMULATE);
         if(extracted>0&&action==Action.EXECUTE)changed();
@@ -385,7 +384,7 @@ public final class MachineAutomationHost implements AutomationPort {
         return ledger.pendingOutputs().stream().filter(delivery->completedAt.getOrDefault(delivery.orderId(),Long.MIN_VALUE)<now).toList();
     }
     @Override public boolean beginDelivery(UUID orderId,Resource resource,long offered) {
-        if(!active()||offered<=0||Transaction.getCurrentOpenedTransaction()!=null)return false;
+        if(!active()||offered<=0||TransferState.hasOpenTransaction())return false;
         boolean held=pendingOutputs().stream().anyMatch(delivery->delivery.orderId().equals(orderId)
                 &&delivery.resource().equals(resource)&&delivery.amount()>=offered);
         if(!held||!ledger.beginDelivery(orderId,resource,offered))return false;
@@ -399,7 +398,7 @@ public final class MachineAutomationHost implements AutomationPort {
     }
     @Override public List<Delivery> pendingRefunds() { return active()?ledger.pendingRefunds():List.of(); }
     @Override public boolean beginRefund(UUID orderId,Resource resource,long offered) {
-        if(!active()||offered<=0||Transaction.getCurrentOpenedTransaction()!=null||!ledger.beginRefund(orderId,resource,offered))return false;
+        if(!active()||offered<=0||TransferState.hasOpenTransaction()||!ledger.beginRefund(orderId,resource,offered))return false;
         changed();
         if(active())return true;
         ledger.finishRefund(orderId,resource,0);

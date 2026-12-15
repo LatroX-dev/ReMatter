@@ -3,6 +3,7 @@ package dev.latrox.rematter;
 import com.mojang.logging.LogUtils;
 import dev.latrox.rematter.chemistry.ChemistryRegistry;
 import dev.latrox.rematter.compat.mekanism.MekanismCompat;
+import dev.latrox.rematter.content.ItemDetails;
 import dev.latrox.rematter.content.ModContent;
 import dev.latrox.rematter.data.ChemistryData;
 import dev.latrox.rematter.network.CatalogSync;
@@ -29,6 +30,7 @@ public final class ReMatter {
         dev.latrox.rematter.chemistry.SynthesisConfig.register(container);
         dev.latrox.rematter.content.ChunkLoadingConfig.register(container);
         ModContent.register(modBus);
+        modBus.addListener(ItemDetails::register);
         dev.latrox.rematter.primal.PrimalContent.register(modBus);
         modBus.addListener(dev.latrox.rematter.content.ChunkAnchorManager::registerTicketController);
         modBus.addListener(dev.latrox.rematter.network.MachineActionPayload::register);

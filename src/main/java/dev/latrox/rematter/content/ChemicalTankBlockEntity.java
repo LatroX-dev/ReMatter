@@ -1,34 +1,18 @@
 package dev.latrox.rematter.content;
 
-import com.mojang.serialization.DataResult;
-import com.mojang.serialization.DynamicOps;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.MapLike;
-import com.mojang.serialization.RecordBuilder;
-import dev.latrox.rematter.ReMatter;
-import dev.latrox.rematter.chemistry.Phase;
-import dev.latrox.rematter.chemistry.ReservedSubstances;
-import dev.latrox.rematter.chemistry.SubstanceId;
 import dev.latrox.rematter.chemistry.SubstanceKey;
 import dev.latrox.rematter.network.CellTransferPayload;
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Objects;
-import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.ByteTag;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.IntTag;
-import net.minecraft.nbt.LongTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.Connection;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -49,17 +33,12 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.model.data.ModelData;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
-import net.neoforged.neoforge.transfer.fluid.FluidUtil;
-import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jspecify.annotations.Nullable;
 
@@ -103,29 +82,6 @@ public class ChemicalTankBlockEntity extends BlockEntity implements MenuProvider
         }
     }
 
-    private record TankSnapshot(FluidResource fluid, @Nullable SubstanceKey substance,
-                                @Nullable Identifier externalChemical, long amount) {}
-
-    private static final Set<String> METADATA = Set.of("id", "x", "y", "z", "components", "keepPacked");
-    private static final Set<String> FIELDS_V1 = Set.of("schema", "owner", "security", "custom_name", "mode",
-            "filter_id", "filter_phase", "sub_id", "sub_phase", "amount");
-    private static final Set<String> FIELDS_V2 = Set.of("schema", "owner", "security", "custom_name", "mode",
-            "filter_kind", "filter_id", "filter_phase", "sub_id", "sub_phase", "fluid", "ext_chem", "amount", "ports", "slots", "void_excess");
-    private static final MapCodec<CompoundTag> RAW = new MapCodec<>() {
-        @Override public <T> Stream<T> keys(DynamicOps<T> ops) { return Stream.empty(); }
-        @Override public <T> DataResult<CompoundTag> decode(DynamicOps<T> ops, MapLike<T> input) {
-            var raw = new CompoundTag();
-            input.entries().forEach(entry -> ops.getStringValue(entry.getFirst()).result()
-                    .filter(key -> !METADATA.contains(key))
-                    .ifPresent(key -> raw.put(key, ops.convertTo(NbtOps.INSTANCE, entry.getSecond()))));
-            return DataResult.success(raw);
-        }
-        @Override public <T> RecordBuilder<T> encode(CompoundTag raw, DynamicOps<T> ops, RecordBuilder<T> prefix) {
-            for (String key : raw.keySet()) prefix.add(key, NbtOps.INSTANCE.convertTo(ops, raw.get(key)));
-            return prefix;
-        }
-    };
-
     private @Nullable CompoundTag unsupportedData;
     private @Nullable UUID owner;
     private SecurityMode securityMode = SecurityMode.PUBLIC;
@@ -133,12 +89,8 @@ public class ChemicalTankBlockEntity extends BlockEntity implements MenuProvider
     private TransferMode transferMode = TransferMode.BUFFER;
     private boolean voidExcess;
     private TankFilter filter = TankFilter.NONE;
-    private FluidResource storedFluid = FluidResource.EMPTY;
-    private @Nullable SubstanceKey storedSubstance;
-    private @Nullable Identifier storedExternalChemical;
-    private long storedAmount;
     private final net.minecraft.core.NonNullList<ItemStack> items = net.minecraft.core.NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
-    private final EnumMap<MachinePortMode.Side, MachinePortMode> portModes = defaultPortModes();
+    private final EnumMap<MachinePortMode.Side, MachinePortMode> portModes = TankStorageData.defaultPortModes();
     private boolean networkReady;
     private @Nullable MachineMatterNetwork cachedNetwork;
     private long lastSyncedAmount = -1L;
@@ -147,113 +99,16 @@ public class ChemicalTankBlockEntity extends BlockEntity implements MenuProvider
     private @Nullable Identifier lastSyncedExternalChemical;
     private int lastSyncedPorts = -1;
 
-    private static EnumMap<MachinePortMode.Side, MachinePortMode> defaultPortModes() {
-        var map = new EnumMap<MachinePortMode.Side, MachinePortMode>(MachinePortMode.Side.class);
-        for (var side : MachinePortMode.Side.values()) {
-            map.put(side, side == MachinePortMode.Side.FRONT ? MachinePortMode.DISABLED : MachinePortMode.AUTOMATIC);
-        }
-        return map;
-    }
-
     private boolean ticking;
-    private @Nullable FluidResource cachedDisplaySource;
-    private HolderLookup.@Nullable Provider cachedDisplayRegistries;
-    private FluidResource cachedDisplayResult = FluidResource.EMPTY;
     private int lastComparatorSignal = -1;
     private boolean comparatorDirty;
 
-    private final SnapshotJournal<TankSnapshot> journal = new SnapshotJournal<>() {
-        @Override protected TankSnapshot createSnapshot() {
-            return new TankSnapshot(storedFluid, storedSubstance, storedExternalChemical, storedAmount);
-        }
-        @Override protected void revertToSnapshot(TankSnapshot snapshot) {
-            storedFluid = snapshot.fluid();
-            storedSubstance = snapshot.substance();
-            storedExternalChemical = snapshot.externalChemical();
-            storedAmount = snapshot.amount();
-        }
-        @Override protected void onRootCommit(TankSnapshot originalState) {
-            setChanged();
-            syncVisuals();
-        }
-    };
-
-    private final ResourceHandler<FluidResource> fluidBridge = new ResourceHandler<>() {
-        @Override public int size() { return 1; }
-
-        @Override public FluidResource getResource(int index) {
-            if (index != 0 || storedAmount <= 0L || storedFluid.isEmpty()) return FluidResource.EMPTY;
-            return storedFluid;
-        }
-
-        @Override public long getAmountAsLong(int index) {
-            if (index != 0 || storedAmount <= 0L || storedFluid.isEmpty()) return 0L;
-            return storedAmount;
-        }
-
-        @Override public long getCapacityAsLong(int index, FluidResource resource) {
-            if (index != 0 || locked()) return 0L;
-            if (!filter.isNone() && filter.kind() != TankFilter.Kind.FLUID) return 0L;
-            if (!resource.isEmpty() && !isValid(0, resource)) return 0L;
-            return capacity();
-        }
-
-        @Override public boolean isValid(int index, FluidResource resource) {
-            if (index != 0 || resource.isEmpty() || locked() || !filter.matchesFluid(resource)) return false;
-            return isAcceptableFluid(resource, level != null ? level.registryAccess() : null);
-        }
-
-        @Override public int insert(int index, FluidResource resource, int amount, TransactionContext tx) {
-            if (index != 0 || amount <= 0 || !isValid(0, resource)) return 0;
-            if (storedSubstance != null && storedAmount > 0L) return 0;
-            if (storedExternalChemical != null && storedAmount > 0L) return 0;
-            if (!storedFluid.isEmpty() && storedAmount > 0L && !storedFluid.equals(resource)) return 0;
-            long cap = capacity();
-
-            // 1. Already holding a physical FluidResource: exact lossless 1:1 append (optional excess voiding).
-            if (!storedFluid.isEmpty() && storedAmount > 0L) {
-                long space = Math.max(0L, cap - storedAmount);
-                long add = Math.min(amount, space);
-                if (add > 0L) {
-                    journal.updateSnapshots(tx);
-                    storedAmount += add;
-                }
-                return voidExcess ? amount : (int) add;
-            }
-
-            // 2. Empty tank: store ANY vanilla/modded/patched FluidResource strictly as storedFluid
-            //    without silently converting physical fluids (Water, Lava, Oil, etc.) into ReMatter Matter.
-            long add = Math.min(amount, cap);
-            if (add <= 0L) return 0;
-            journal.updateSnapshots(tx);
-            storedFluid = resource;
-            storedSubstance = null;
-            storedExternalChemical = null;
-            storedAmount = add;
-            return voidExcess ? amount : (int) add;
-        }
-
-        @Override public int extract(int index, FluidResource resource, int amount, TransactionContext tx) {
-            if (index != 0 || amount <= 0 || resource.isEmpty() || storedAmount <= 0L || locked()) return 0;
-            if (storedFluid.isEmpty() || !storedFluid.equals(resource)) return 0;
-            int extracted = (int) Math.min(amount, storedAmount);
-            if (extracted <= 0) return 0;
-            journal.updateSnapshots(tx);
-            storedAmount -= extracted;
-            if (storedAmount <= 0L) clearStorageFields();
-            return extracted;
-        }
-    };
-
-    private void clearStorageFields() {
-        storedAmount = 0L;
-        storedFluid = FluidResource.EMPTY;
-        storedSubstance = null;
-        storedExternalChemical = null;
-        cachedDisplaySource = null;
-        cachedDisplayRegistries = null;
-        cachedDisplayResult = FluidResource.EMPTY;
-    }
+    private final TankContents contents = new TankContents(this, () -> {
+        setChanged();
+        syncVisuals();
+    });
+    private final ResourceHandler<FluidResource> fluidBridge = contents.fluidBridge();
+    private final TankContainerSlots containerSlots = new TankContainerSlots(this, items, fluidBridge);
 
     public ChemicalTankBlockEntity(BlockPos pos, BlockState state) {
         super(ModContent.CHEMICAL_TANK_ENTITY.get(), pos, state);
@@ -267,9 +122,9 @@ public class ChemicalTankBlockEntity extends BlockEntity implements MenuProvider
     public long networkRatePerTick() { return tier().networkRate(); }
 
     public boolean locked() { return unsupportedData != null; }
-    public boolean hasStoredContents() { return locked() || storedAmount > 0L || !isEmpty(); }
+    public boolean hasStoredContents() { return locked() || contents.storedAmount() > 0L || !isEmpty(); }
     public boolean hasPortableState() {
-        return locked() || storedAmount > 0L || !filter.isNone() || voidExcess
+        return locked() || contents.storedAmount() > 0L || !filter.isNone() || voidExcess
                 || transferMode != TransferMode.BUFFER || hasCustomPorts() || !customName.isEmpty();
     }
     public int packedPortModes() { return PortSides.pack(this::portMode); }
@@ -279,27 +134,11 @@ public class ChemicalTankBlockEntity extends BlockEntity implements MenuProvider
     public TransferMode transferMode() { return transferMode; }
     public boolean voidExcess() { return voidExcess; }
     public TankFilter filter() { return filter; }
-    public TankFilter currentContentFilter() {
-        if (storedAmount <= 0L) return TankFilter.NONE;
-        if (!storedFluid.isEmpty()) {
-            Identifier fid = BuiltInRegistries.FLUID.getKey(storedFluid.getFluid());
-            TankFilter f = TankFilter.tryFluid(fid);
-            return f != null ? f : TankFilter.NONE;
-        }
-        if (storedSubstance != null) {
-            TankFilter f = TankFilter.tryMatter(storedSubstance);
-            return f != null ? f : TankFilter.NONE;
-        }
-        if (storedExternalChemical != null) {
-            TankFilter f = TankFilter.tryChemical(storedExternalChemical);
-            return f != null ? f : TankFilter.NONE;
-        }
-        return TankFilter.NONE;
-    }
-    public FluidResource storedFluid() { return storedFluid; }
-    public @Nullable SubstanceKey storedSubstance() { return storedSubstance; }
-    public @Nullable Identifier storedExternalChemical() { return storedExternalChemical; }
-    public long storedAmount() { return storedAmount; }
+    public TankFilter currentContentFilter() { return contents.currentContentFilter(); }
+    public FluidResource storedFluid() { return contents.storedFluid(); }
+    public @Nullable SubstanceKey storedSubstance() { return contents.storedSubstance(); }
+    public @Nullable Identifier storedExternalChemical() { return contents.storedExternalChemical(); }
+    public long storedAmount() { return contents.storedAmount(); }
     public boolean networkReady() { return networkReady; }
 
     public MachinePortMode portMode(MachinePortMode.Side side) {
@@ -441,87 +280,40 @@ public class ChemicalTankBlockEntity extends BlockEntity implements MenuProvider
 
     /** Direct transactional ReMatter substance insertion (Gas Pipes, Mekanism mapped chemicals, Canisters). */
     public long insertSubstance(SubstanceKey key, long amount, TransactionContext tx) {
-        if (!networkLive() || key == null || amount <= 0L || key.phase() == Phase.SOLID || ReservedSubstances.reserved(key)) return 0L;
-        if (!acceptsSubstance(key)) return 0L;
-        long space = Math.max(0L, capacity() - storedAmount);
-        long add = Math.min(amount, space);
-        if (add > 0L) {
-            journal.updateSnapshots(tx);
-            storedFluid = FluidResource.EMPTY;
-            storedExternalChemical = null;
-            storedSubstance = key;
-            storedAmount += add;
-        }
-        return voidExcess ? amount : add;
+        return contents.insertSubstance(key, amount, tx);
     }
 
     /** Direct transactional ReMatter substance extraction (Gas Pipes, Mekanism mapped chemicals, Canisters). */
     public long extractSubstance(SubstanceKey key, long amount, TransactionContext tx) {
-        if (!networkLive() || key == null || amount <= 0L || storedSubstance == null || !storedSubstance.equals(key) || storedAmount <= 0L) return 0L;
-        long extracted = Math.min(amount, storedAmount);
-        if (extracted <= 0L) return 0L;
-        journal.updateSnapshots(tx);
-        storedAmount -= extracted;
-        if (storedAmount <= 0L) clearStorageFields();
-        return extracted;
+        return contents.extractSubstance(key, amount, tx);
     }
 
     /** Direct transactional insertion of any non-radioactive external Mekanism chemical ID (pass-through storage). */
     public long insertExternalChemical(Identifier chemicalId, long amount, TransactionContext tx) {
-        if (!networkLive() || chemicalId == null || amount <= 0L || !acceptsExternalChemical(chemicalId)) return 0L;
-        long space = Math.max(0L, capacity() - storedAmount);
-        long add = Math.min(amount, space);
-        if (add > 0L) {
-            journal.updateSnapshots(tx);
-            storedFluid = FluidResource.EMPTY;
-            storedSubstance = null;
-            storedExternalChemical = chemicalId;
-            storedAmount += add;
-        }
-        return voidExcess ? amount : add;
+        return contents.insertExternalChemical(chemicalId, amount, tx);
     }
 
     /** Direct transactional extraction of an external Mekanism chemical ID (requires active non-radioactive resolution). */
     public long extractExternalChemical(Identifier chemicalId, long amount, TransactionContext tx) {
-        if (!networkLive() || chemicalId == null || amount <= 0L || storedExternalChemical == null
-                || !storedExternalChemical.equals(chemicalId) || storedAmount <= 0L
-                || !GasExternalBridge.isValidExternalChemical(chemicalId)) return 0L;
-        long extracted = Math.min(amount, storedAmount);
-        if (extracted <= 0L) return 0L;
-        journal.updateSnapshots(tx);
-        storedAmount -= extracted;
-        if (storedAmount <= 0L) clearStorageFields();
-        return extracted;
+        return contents.extractExternalChemical(chemicalId, amount, tx);
     }
 
     /** Occupancy-independent substance suitability for NeoForge ResourceHandler#isValid and #getCapacityAsLong. */
     public boolean supportsSubstance(SubstanceKey key) {
-        if (locked() || key == null || key.phase() == Phase.SOLID || ReservedSubstances.reserved(key)
-                || key.id().toString().length() > CellPartitionData.MAX_ID_LENGTH) return false;
-        return filter.matchesSubstance(key);
+        return contents.supportsSubstance(key);
     }
 
     /** Occupancy-independent external chemical suitability for NeoForge ResourceHandler#isValid and #getCapacityAsLong. */
     public boolean supportsExternalChemical(Identifier chemicalId) {
-        if (locked() || chemicalId == null || chemicalId.toString().length() > CellPartitionData.MAX_ID_LENGTH) return false;
-        if (!GasExternalBridge.isValidExternalChemical(chemicalId)) return false;
-        GasExternalBridge.Adapter adapter = GasExternalBridge.get();
-        if (adapter != null && adapter.equivalentMatterId(chemicalId) != null) return false;
-        return filter.matchesExternalChemical(chemicalId);
+        return contents.supportsExternalChemical(chemicalId);
     }
 
     public boolean acceptsSubstance(SubstanceKey key) {
-        if (!supportsSubstance(key)) return false;
-        if (!storedFluid.isEmpty() && storedAmount > 0L) return false;
-        if (storedExternalChemical != null && storedAmount > 0L) return false;
-        return storedSubstance == null || storedAmount <= 0L || storedSubstance.equals(key);
+        return contents.acceptsSubstance(key);
     }
 
     public boolean acceptsExternalChemical(Identifier chemicalId) {
-        if (!supportsExternalChemical(chemicalId)) return false;
-        if (!storedFluid.isEmpty() && storedAmount > 0L) return false;
-        if (storedSubstance != null && storedAmount > 0L) return false;
-        return storedExternalChemical == null || storedAmount <= 0L || storedExternalChemical.equals(chemicalId);
+        return contents.acceptsExternalChemical(chemicalId);
     }
 
     public void setCustomName(String next) {
@@ -536,16 +328,16 @@ public class ChemicalTankBlockEntity extends BlockEntity implements MenuProvider
     public boolean canAccess(Player player) { return !locked() && MachineAccess.allows(level, owner, securityMode, player); }
     public boolean canRemove(Player player) {
         return !locked() && !player.isSpectator() && canAccess(player)
-                && Transaction.getCurrentOpenedTransaction() == null
+                && !TransferState.hasOpenTransaction()
                 && portableDataFitsWireBudget();
     }
 
     boolean portableDataFitsWireBudget() {
-        if (storedAmount <= 0L || storedFluid.isEmpty() || storedFluid.isComponentsPatchEmpty()) return true;
+        if (contents.storedAmount() <= 0L || contents.storedFluid().isEmpty() || contents.storedFluid().isComponentsPatchEmpty()) return true;
         if (level == null) return true;
         var registries = level.registryAccess();
-        if (!isAcceptableFluid(storedFluid, registries)) return false;
-        return fitsNbtLimits(savePortableData(registries), MAX_PORTABLE_TANK_NBT_DEPTH, MAX_PORTABLE_TANK_NBT_BYTES);
+        if (!isAcceptableFluid(contents.storedFluid(), registries)) return false;
+        return TankStorageData.fitsPortableBudget(savePortableData(registries));
     }
     void explainRemovalBlock(Player player) {
         if (locked()) player.sendOverlayMessage(Component.translatable("status.rematter.unknown_schema"));
@@ -637,202 +429,37 @@ public class ChemicalTankBlockEntity extends BlockEntity implements MenuProvider
 
     /** Full bidirectional Pressurized Canister support (Fluid mode, Matter mode, and Empty across all 4 tiers). */
     public boolean interactCanister(Player player, ItemStack stack) {
-        if (!networkLive() || player.isSpectator() || !canAccess(player) || stack.getCount() != 1
-                || !(stack.getItem() instanceof PressurizedCanisterItem canisterItem)
-                || Transaction.getCurrentOpenedTransaction() != null) return false;
-        int canCap = canisterItem.capacity();
-        PressurizedCanisterData.State state = PressurizedCanisterData.read(stack);
-
-        // 1. Matter Canister: top up when sneaking (never fall through to deposit/void!), otherwise deposit into tank
-        if (state instanceof PressurizedCanisterData.State.Matter matter) {
-            if (player.isShiftKeyDown()) {
-                if (storedSubstance != null && storedSubstance.equals(matter.key())
-                        && matter.amount() < canCap && storedAmount > 0L) {
-                    try (var tx = Transaction.openRoot()) {
-                        long moved = extractSubstance(matter.key(), canCap - matter.amount(), tx);
-                        if (moved <= 0L) return false;
-                        writeCanisterMatter(stack, matter.key(), matter.amount() + (int) moved, tx);
-                        tx.commit();
-                    }
-                    ModSounds.play(level, worldPosition, ModSounds.CANISTER_FILL);
-                    return true;
-                }
-                return false;
-            }
-            if (!acceptsSubstance(matter.key())) return false;
-            try (var tx = Transaction.openRoot()) {
-                long moved = insertSubstance(matter.key(), matter.amount(), tx);
-                if (moved <= 0L) return false;
-                int rem = matter.amount() - (int) moved;
-                writeCanisterMatter(stack, matter.key(), rem, tx);
-                tx.commit();
-            }
-            ModSounds.play(level, worldPosition, ModSounds.CANISTER_EMPTY);
-            return true;
-        }
-
-        // 2. Physical Fluid Canister: top up when sneaking (never fall through to deposit/void!), otherwise deposit into tank
-        if (state instanceof PressurizedCanisterData.State.Fluid fluidState) {
-            Fluid fluid = BuiltInRegistries.FLUID.getOptional(fluidState.fluidId()).orElse(Fluids.EMPTY);
-            if (fluid == Fluids.EMPTY) return false;
-            FluidResource resource = FluidResource.of(fluid);
-            if (player.isShiftKeyDown()) {
-                if (fluidState.amount() < canCap
-                        && resource.equals(fluidBridge.getResource(0)) && fluidBridge.getAmountAsLong(0) > 0L) {
-                    try (var tx = Transaction.openRoot()) {
-                        int moved = fluidBridge.extract(0, resource, canCap - fluidState.amount(), tx);
-                        if (moved <= 0) return false;
-                        writeCanisterFluid(stack, fluidState.fluidId(), fluidState.amount() + moved, tx);
-                        tx.commit();
-                    }
-                    ModSounds.play(level, worldPosition, ModSounds.CANISTER_FILL);
-                    return true;
-                }
-                return false;
-            }
-            try (var tx = Transaction.openRoot()) {
-                int moved = fluidBridge.insert(0, resource, fluidState.amount(), tx);
-                if (moved <= 0) return false;
-                writeCanisterFluid(stack, fluidState.fluidId(), fluidState.amount() - moved, tx);
-                tx.commit();
-            }
-            ModSounds.play(level, worldPosition, ModSounds.CANISTER_EMPTY);
-            return true;
-        }
-
-        // 3. Empty Canister: extract physical fluid OR ReMatter substance up to canister tier capacity!
-        if (state instanceof PressurizedCanisterData.State.Empty && storedAmount > 0L) {
-            if (!storedFluid.isEmpty()) {
-                if (!storedFluid.isComponentsPatchEmpty()) return false;
-                Identifier fluidId = BuiltInRegistries.FLUID.getKey(storedFluid.getFluid());
-                if (fluidId == null || storedFluid.getFluid() == Fluids.EMPTY) return false;
-                try (var tx = Transaction.openRoot()) {
-                    int moved = fluidBridge.extract(0, storedFluid, canCap, tx);
-                    if (moved <= 0) return false;
-                    writeCanisterFluid(stack, fluidId, moved, tx);
-                    tx.commit();
-                }
-                ModSounds.play(level, worldPosition, ModSounds.CANISTER_FILL);
-                return true;
-            }
-            if (storedSubstance != null) {
-                SubstanceKey key = storedSubstance;
-                if (!PressurizedCanisterData.validMatter(key)) return false;
-                try (var tx = Transaction.openRoot()) {
-                    long moved = extractSubstance(key, canCap, tx);
-                    if (moved <= 0L) return false;
-                    writeCanisterMatter(stack, key, (int) moved, tx);
-                    tx.commit();
-                }
-                ModSounds.play(level, worldPosition, ModSounds.CANISTER_FILL);
-                return true;
-            }
-        }
-        return false;
+        return TankHandTransfer.interactCanister(this, fluidBridge, player, stack);
     }
 
-    private static void writeCanisterMatter(ItemStack stack, SubstanceKey key, int amount, TransactionContext tx) {
-        snapshotCanister(stack, tx);
-        PressurizedCanisterData.writeMatter(stack, key, amount);
-    }
-
-    private static void writeCanisterFluid(ItemStack stack, Identifier fluidId, int amount, TransactionContext tx) {
-        snapshotCanister(stack, tx);
-        PressurizedCanisterData.writeFluid(stack, fluidId, amount);
-    }
-
-    private static void snapshotCanister(ItemStack stack, TransactionContext tx) {
-        var type = PressurizedCanisterData.TYPE.get();
-        var component = new SnapshotJournal<Optional<PressurizedCanisterData>>() {
-            @Override protected Optional<PressurizedCanisterData> createSnapshot() {
-                return Optional.ofNullable(stack.get(type));
-            }
-            @Override protected void revertToSnapshot(Optional<PressurizedCanisterData> previous) {
-                if (previous.isPresent()) stack.set(type, previous.get());
-                else stack.remove(type);
-            }
-        };
-        component.updateSnapshots(tx);
-    }
-
-    private void setSlotInTransaction(int slot, ItemStack updated, TransactionContext tx) {
-        var slotJournal = new SnapshotJournal<ItemStack>() {
-            @Override protected ItemStack createSnapshot() { return items.get(slot).copy(); }
-            @Override protected void revertToSnapshot(ItemStack previous) { items.set(slot, previous); }
-            @Override protected void onRootCommit(ItemStack original) { setChanged(); }
-        };
-        slotJournal.updateSnapshots(tx);
-        items.set(slot, updated);
-    }
-
-    static java.math.@Nullable BigInteger exactFluidTotal(
+    static @Nullable BigInteger exactFluidTotal(
             @Nullable ResourceHandler<FluidResource> handler, FluidResource expected) {
         if (handler == null || expected.isEmpty()) return null;
         int slots = handler.size();
         if (slots < 0) return null;
-        java.math.BigInteger total = java.math.BigInteger.ZERO;
+        BigInteger total = BigInteger.ZERO;
         for (int i = 0; i < slots; i++) {
             long amt = handler.getAmountAsLong(i);
             if (amt < 0L) return null;
             if (amt > 0L && expected.equals(handler.getResource(i))) {
-                total = total.add(java.math.BigInteger.valueOf(amt));
+                total = total.add(BigInteger.valueOf(amt));
             }
         }
         return total;
     }
 
     static boolean preservedExactFill(
-            java.math.@Nullable BigInteger before, java.math.@Nullable BigInteger after, int inserted) {
+            @Nullable BigInteger before, @Nullable BigInteger after, int inserted) {
         if (before == null || after == null || inserted <= 0) return false;
-        return after.subtract(before).compareTo(java.math.BigInteger.valueOf(inserted)) >= 0;
-    }
-
-    private boolean handContainerPreservesExactFill(ItemStack held, FluidResource res) {
-        if (held.isEmpty() || res.isEmpty()) return false;
-        var probeContainer = new net.minecraft.world.SimpleContainer(1);
-        probeContainer.setItem(0, held.copyWithCount(1));
-        var probeWrapper = net.neoforged.neoforge.transfer.item.VanillaContainerWrapper.of(probeContainer);
-        var probeAccess = net.neoforged.neoforge.transfer.access.ItemAccess.forHandlerIndexStrict(probeWrapper, 0);
-        var probeCap = probeAccess.getCapability(Capabilities.Fluid.ITEM);
-        var before = exactFluidTotal(probeCap, res);
-        if (before == null) return false;
-        int amount = (int) Math.min(Integer.MAX_VALUE, storedAmount);
-        if (amount <= 0) return false;
-        try (var sim = Transaction.openRoot()) {
-            int inserted = probeCap.insert(res, amount, sim);
-            if (inserted <= 0) return false;
-            var after = exactFluidTotal(probeAccess.getCapability(Capabilities.Fluid.ITEM), res);
-            return preservedExactFill(before, after, inserted);
-        }
-    }
-
-    private ResourceHandler<FluidResource> insertOnlyFluidBridge() {
-        return new ResourceHandler<>() {
-            @Override public int size() { return fluidBridge.size(); }
-            @Override public FluidResource getResource(int index) { return fluidBridge.getResource(index); }
-            @Override public long getAmountAsLong(int index) { return fluidBridge.getAmountAsLong(index); }
-            @Override public long getCapacityAsLong(int index, FluidResource resource) { return fluidBridge.getCapacityAsLong(index, resource); }
-            @Override public boolean isValid(int index, FluidResource resource) { return fluidBridge.isValid(index, resource); }
-            @Override public int insert(int index, FluidResource resource, int amount, TransactionContext tx) {
-                return fluidBridge.insert(index, resource, amount, tx);
-            }
-            @Override public int extract(int index, FluidResource resource, int amount, TransactionContext tx) { return 0; }
-        };
+        return after.subtract(before).compareTo(BigInteger.valueOf(inserted)) >= 0;
     }
 
     public boolean interactBucket(Player player, InteractionHand hand) {
-        if (!networkLive() || player.isSpectator() || !canAccess(player)
-                || Transaction.getCurrentOpenedTransaction() != null) return false;
-        ResourceHandler<FluidResource> handler = fluidBridge;
-        if (!storedFluid.isEmpty()
-                && !handContainerPreservesExactFill(player.getItemInHand(hand), storedFluid)) {
-            handler = insertOnlyFluidBridge();
-        }
-        return FluidUtil.interactWithFluidHandler(player, hand, worldPosition, handler, null);
+        return TankHandTransfer.interactBucket(this, fluidBridge, player, hand);
     }
 
     public boolean setVoidExcess(@Nullable Player actor, boolean next) {
-        if (locked() || !networkLive() || Transaction.getCurrentOpenedTransaction() != null) return false;
+        if (locked() || !networkLive() || TransferState.hasOpenTransaction()) return false;
         if (actor != null && (actor.isSpectator() || !stillValid(actor))) return false;
         if (voidExcess == next) return false;
         voidExcess = next;
@@ -849,29 +476,11 @@ public class ChemicalTankBlockEntity extends BlockEntity implements MenuProvider
     /** Side-effect-free pre-validation so failed card pastes never claim an unowned Pressurized Tank. */
     public boolean canApplyCopiedSetup(Player player, ConfigurationCardData.PressurizedTankSetup setup, int applyMask, boolean allowSecurity) {
         if (locked() || !loadedOnServer() || player.isSpectator() || !canAccess(player) || !stillValid(player)
-                || Transaction.getCurrentOpenedTransaction() != null) {
+                || TransferState.hasOpenTransaction()) {
             return false;
         }
-        boolean applySides = (applyMask & ConfigurationCardData.MASK_SIDES) != 0;
-        boolean applyMode = (applyMask & ConfigurationCardData.MASK_MODE) != 0;
-        boolean applyFilter = (applyMask & ConfigurationCardData.MASK_FILTER) != 0;
-        boolean applyThresholds = (applyMask & ConfigurationCardData.MASK_THRESHOLDS) != 0;
-        boolean applySecurity = (applyMask & ConfigurationCardData.MASK_SECURITY) != 0;
-        boolean anyNonSecurity = applySides || applyMode || applyFilter || applyThresholds;
-        boolean canApplySecurity = applySecurity && allowSecurity && setup.securityMode() != null
-                && ConfigurationCardInteractions.canChangeSecurityViaCard(player, owner);
-        if (!anyNonSecurity) return canApplySecurity;
-        if (applySides && !validPackedTankPorts(setup.packedPortModes())) return false;
-        TankFilter nextFilter = applyFilter ? setup.filter() : filter;
-        if (applyFilter && !nextFilter.isNone() && !nextFilter.equals(filter)) {
-            if (nextFilter.kind() == TankFilter.Kind.FLUID && !nextFilter.isValidInRegistry()) return false;
-            if (nextFilter.kind() == TankFilter.Kind.CHEMICAL
-                    && !nextFilter.isValidInRegistry()
-                    && !Objects.equals(nextFilter.resourceId(), storedExternalChemical)) {
-                return false;
-            }
-        }
-        return true;
+        return TankCardApplication.resolve(player, owner, setup, applyMask, allowSecurity)
+                .accepts(setup, filter, contents.storedExternalChemical());
     }
 
     public boolean applyCopiedSetup(Player player, ConfigurationCardData.PressurizedTankSetup setup, int applyMask) {
@@ -882,16 +491,9 @@ public class ChemicalTankBlockEntity extends BlockEntity implements MenuProvider
         if (!networkLive() || !canApplyCopiedSetup(player, setup, applyMask, allowSecurity)) {
             return false;
         }
-        boolean applySides = (applyMask & ConfigurationCardData.MASK_SIDES) != 0;
-        boolean applyMode = (applyMask & ConfigurationCardData.MASK_MODE) != 0;
-        boolean applyFilter = (applyMask & ConfigurationCardData.MASK_FILTER) != 0;
-        boolean applyThresholds = (applyMask & ConfigurationCardData.MASK_THRESHOLDS) != 0;
-        boolean applySecurity = (applyMask & ConfigurationCardData.MASK_SECURITY) != 0;
-        boolean anyNonSecurity = applySides || applyMode || applyFilter || applyThresholds;
-        boolean canApplySecurity = applySecurity && allowSecurity && setup.securityMode() != null
-                && ConfigurationCardInteractions.canChangeSecurityViaCard(player, owner);
+        var application = TankCardApplication.resolve(player, owner, setup, applyMask, allowSecurity);
 
-        if (!anyNonSecurity) {
+        if (!application.hasConfiguration()) {
             boolean ok = setSecurityMode(player, setup.securityMode());
             if (ok) {
                 setChanged();
@@ -900,11 +502,11 @@ public class ChemicalTankBlockEntity extends BlockEntity implements MenuProvider
             return ok;
         }
 
-        TransferMode nextMode = applyMode ? setup.transferMode() : transferMode;
-        TankFilter nextFilter = applyFilter ? setup.filter() : filter;
+        TransferMode nextMode = application.mode() ? setup.transferMode() : transferMode;
+        TankFilter nextFilter = application.filter() ? setup.filter() : filter;
 
         boolean anyChanged = false;
-        if (applySides) {
+        if (application.sides()) {
             boolean portsChanged = false;
             for (var side : MachinePortMode.Side.values()) {
                 if (side == MachinePortMode.Side.FRONT) continue;
@@ -925,14 +527,14 @@ public class ChemicalTankBlockEntity extends BlockEntity implements MenuProvider
                 }
             }
         }
-        if (applyMode || applyFilter) {
+        if (application.mode() || application.filter()) {
             configure(player, nextMode, nextFilter, false);
             anyChanged = true;
         }
-        if (applyThresholds) {
+        if (application.thresholds()) {
             if (setVoidExcess(player, setup.voidExcess())) anyChanged = true;
         }
-        if (canApplySecurity) {
+        if (application.security()) {
             if (setSecurityMode(player, setup.securityMode())) anyChanged = true;
         }
         if (anyChanged) {
@@ -947,27 +549,20 @@ public class ChemicalTankBlockEntity extends BlockEntity implements MenuProvider
     }
 
     void configure(@Nullable Player actor, TransferMode nextMode, @Nullable TankFilter nextFilter, boolean clearContents) {
-        if (locked() || !networkLive() || Transaction.getCurrentOpenedTransaction() != null) return;
+        if (locked() || !networkLive() || TransferState.hasOpenTransaction()) return;
         if (clearContents && (actor == null || actor.isSpectator() || !stillValid(actor))) return;
-        if (clearContents && storedExternalChemical != null && !GasExternalBridge.isValidExternalChemical(storedExternalChemical)) {
+        if (clearContents && contents.storedExternalChemical() != null && !GasExternalBridge.isValidExternalChemical(contents.storedExternalChemical())) {
             return;
         }
         TransferMode resolved = nextMode == null ? TransferMode.BUFFER : nextMode;
         TankFilter resolvedFilter = nextFilter == null ? TankFilter.NONE : nextFilter;
-        if (!resolvedFilter.isNone() && !resolvedFilter.equals(filter)) {
-            if (resolvedFilter.kind() == TankFilter.Kind.FLUID && !resolvedFilter.isValidInRegistry()) return;
-            if (resolvedFilter.kind() == TankFilter.Kind.CHEMICAL
-                    && !resolvedFilter.isValidInRegistry()
-                    && !Objects.equals(resolvedFilter.resourceId(), storedExternalChemical)) {
-                return;
-            }
-        }
+        if (!TankCardApplication.acceptsFilter(resolvedFilter, filter, contents.storedExternalChemical())) return;
         boolean changed = transferMode != resolved || !Objects.equals(filter, resolvedFilter);
         boolean modeChanged = transferMode != resolved;
         transferMode = resolved;
         filter = resolvedFilter;
-        if (clearContents && storedAmount > 0L) {
-            clearStorageFields();
+        if (clearContents && contents.storedAmount() > 0L) {
+            contents.clearStorageFields();
             changed = true;
         }
         if (changed) {
@@ -981,40 +576,15 @@ public class ChemicalTankBlockEntity extends BlockEntity implements MenuProvider
     }
 
     public void serverTick() {
-        if (ticking || !networkLive() || Transaction.getCurrentOpenedTransaction() != null) return;
+        if (ticking || !networkLive() || TransferState.hasOpenTransaction()) return;
         ticking = true;
         try {
             if (comparatorDirty) updateComparator();
             var net = matterNetwork(transferMode != TransferMode.BUFFER);
             var inv = net.telemetryInventory(securityMode);
             networkReady = inv != null;
-            if (inv != null) {
-                if (transferMode == TransferMode.DRAIN_TO_NETWORK && storedSubstance != null && storedAmount > 0L) {
-                    net.transferTankMatter(this, storedSubstance, storedAmount, true, moved -> {
-                        storedAmount -= moved;
-                        if (storedAmount <= 0L) clearStorageFields();
-                    });
-                } else if (transferMode == TransferMode.FILL_FROM_NETWORK) {
-                    SubstanceKey desired = filter.kind() == TankFilter.Kind.MATTER
-                            ? filter.matter()
-                            : (filter.isNone() ? storedSubstance : null);
-                    if (desired != null && desired.phase() != Phase.SOLID && !ReservedSubstances.reserved(desired)
-                            && storedAmount < capacity() && acceptsSubstance(desired)) {
-                        long available = inv.amount(desired);
-                        long reserve = owner == null || !(level instanceof ServerLevel srv)
-                                ? 0L
-                                : NetworkReservesSavedData.get(srv.getServer()).amount(owner, desired);
-                        long usable = Math.max(0L, available - reserve);
-                        net.transferTankMatter(this, desired, Math.min(usable, capacity() - storedAmount), false, moved -> {
-                            storedFluid = FluidResource.EMPTY;
-                            storedExternalChemical = null;
-                            storedSubstance = desired;
-                            storedAmount += moved;
-                        });
-                    }
-                }
-            }
-            tickContainerSlots();
+            if (inv != null) contents.transfer(net, inv);
+            containerSlots.tick();
             syncVisuals();
         } finally {
             ticking = false;
@@ -1023,200 +593,12 @@ public class ChemicalTankBlockEntity extends BlockEntity implements MenuProvider
 
     /** True iff {@code stack} is a bucket, Pressurized Canister, or modded Fluid/Chemical container item. */
     public static boolean isContainerItem(ItemStack stack) {
-        if (stack.isEmpty()) return false;
-        if (stack.getItem() instanceof PressurizedCanisterItem) return true;
-        if (net.neoforged.neoforge.transfer.access.ItemAccess.forStack(stack).getCapability(Capabilities.Fluid.ITEM) != null) return true;
-        return GasExternalBridge.isChemicalItem(stack);
+        return TankContainerSlots.isContainerItem(stack);
     }
 
     /** True iff {@code stack} currently holds liquid, gas, or chemical contents (used for smart Shift-Click routing). */
     public static boolean hasContainerContents(ItemStack stack) {
-        if (stack.isEmpty()) return false;
-        if (stack.getItem() instanceof PressurizedCanisterItem) {
-            return PressurizedCanisterItem.storedAmount(stack) > 0;
-        }
-        var fluidCap = net.neoforged.neoforge.transfer.access.ItemAccess.forStack(stack).getCapability(Capabilities.Fluid.ITEM);
-        if (fluidCap != null) {
-            for (int i = 0; i < fluidCap.size(); i++) {
-                if (!fluidCap.getResource(i).isEmpty() && fluidCap.getAmountAsLong(i) > 0L) return true;
-            }
-        }
-        return GasExternalBridge.hasChemicalContents(stack);
-    }
-
-    private void tickContainerSlots() {
-        if (locked()) return;
-        long rate = Math.max(4_000L, networkRatePerTick());
-        processDrainSlot(rate);
-        processFillSlot(rate);
-    }
-
-    private void processDrainSlot(long rate) {
-        ItemStack stack = items.get(SLOT_DRAIN);
-        if (stack.isEmpty() || stack.getCount() != 1 || (!voidExcess && storedAmount >= capacity())) return;
-        if (stack.getItem() instanceof PressurizedCanisterItem) {
-            var state = PressurizedCanisterData.read(stack);
-            if (state instanceof PressurizedCanisterData.State.Matter matter && matter.amount() > 0) {
-                long req = voidExcess
-                        ? Math.min(matter.amount(), rate)
-                        : Math.min(Math.min(matter.amount(), rate), capacity() - storedAmount);
-                if (req <= 0L || !acceptsSubstance(matter.key())) return;
-                try (var tx = Transaction.openRoot()) {
-                    long moved = insertSubstance(matter.key(), req, tx);
-                    if (moved > 0L) {
-                        ItemStack updated = stack.copy();
-                        int rem = matter.amount() - (int) moved;
-                        if (rem <= 0) PressurizedCanisterData.writeEmpty(updated);
-                        else PressurizedCanisterData.writeMatter(updated, matter.key(), rem);
-                        setSlotInTransaction(SLOT_DRAIN, updated, tx);
-                        tx.commit();
-                    }
-                }
-            } else if (state instanceof PressurizedCanisterData.State.Fluid fluidState && fluidState.amount() > 0) {
-                if (!BuiltInRegistries.FLUID.containsKey(fluidState.fluidId())) return;
-                Fluid f = BuiltInRegistries.FLUID.getValue(fluidState.fluidId());
-                if (f == Fluids.EMPTY) return;
-                FluidResource res = FluidResource.of(f);
-                int req = (int) Math.min(Math.min(fluidState.amount(), rate), Integer.MAX_VALUE);
-                if (req <= 0) return;
-                try (var tx = Transaction.openRoot()) {
-                    int moved = fluidBridge.insert(0, res, req, tx);
-                    if (moved > 0) {
-                        ItemStack updated = stack.copy();
-                        int rem = fluidState.amount() - moved;
-                        if (rem <= 0) PressurizedCanisterData.writeEmpty(updated);
-                        else PressurizedCanisterData.writeFluid(updated, fluidState.fluidId(), rem);
-                        setSlotInTransaction(SLOT_DRAIN, updated, tx);
-                        tx.commit();
-                    }
-                }
-            }
-            return;
-        }
-        var wrapper = net.neoforged.neoforge.transfer.item.VanillaContainerWrapper.of(this);
-        var slotAccess = net.neoforged.neoforge.transfer.access.ItemAccess.forHandlerIndexStrict(wrapper, SLOT_DRAIN);
-        var fluidCap = slotAccess.getCapability(Capabilities.Fluid.ITEM);
-        if (fluidCap != null) {
-            int maxMb = (int) Math.min(Integer.MAX_VALUE, rate);
-            for (int i = 0; i < fluidCap.size(); i++) {
-                FluidResource res = fluidCap.getResource(i);
-                if (res.isEmpty() || fluidCap.getAmountAsLong(i) <= 0L) continue;
-                int simPull;
-                try (var sim = Transaction.openRoot()) { simPull = fluidCap.extract(res, maxMb, sim); }
-                if (simPull <= 0) continue;
-                int simPush;
-                try (var sim = Transaction.openRoot()) { simPush = fluidBridge.insert(0, res, simPull, sim); }
-                if (simPush <= 0) continue;
-                try (var tx = Transaction.openRoot()) {
-                    int pulled = fluidCap.extract(res, simPush, tx);
-                    if (pulled <= 0) continue;
-                    int pushed = fluidBridge.insert(0, res, pulled, tx);
-                    if (pushed == pulled) {
-                        tx.commit();
-                        return;
-                    }
-                }
-            }
-        }
-        if (GasExternalBridge.isChemicalItem(stack)) {
-            try (var tx = Transaction.openRoot()) {
-                long moved = GasExternalBridge.drainChemicalItem(slotAccess, this, rate, tx);
-                if (moved > 0L) tx.commit();
-            }
-        }
-    }
-
-    private void processFillSlot(long rate) {
-        ItemStack stack = items.get(SLOT_FILL);
-        if (stack.isEmpty() || stack.getCount() != 1 || storedAmount <= 0L) return;
-        if (stack.getItem() instanceof PressurizedCanisterItem) {
-            int canCap = PressurizedCanisterItem.capacity(stack);
-            var state = PressurizedCanisterData.read(stack);
-            if (state instanceof PressurizedCanisterData.State.Locked) return;
-            SubstanceKey sub = storedSubstance;
-            FluidResource curFluid = storedFluid;
-            if (sub != null) {
-                if (!PressurizedCanisterData.validMatter(sub)) return;
-                int curAmt = 0;
-                if (state instanceof PressurizedCanisterData.State.Matter m) {
-                    if (!sub.equals(m.key())) return;
-                    curAmt = m.amount();
-                } else if (!(state instanceof PressurizedCanisterData.State.Empty)) {
-                    return;
-                }
-                long req = Math.min(Math.min(canCap - curAmt, rate), storedAmount);
-                if (req <= 0L) return;
-                try (var tx = Transaction.openRoot()) {
-                    long moved = extractSubstance(sub, req, tx);
-                    if (moved > 0L) {
-                        ItemStack updated = stack.copy();
-                        PressurizedCanisterData.writeMatter(updated, sub, curAmt + (int) moved);
-                        setSlotInTransaction(SLOT_FILL, updated, tx);
-                        tx.commit();
-                    }
-                }
-            } else if (!curFluid.isEmpty() && curFluid.isComponentsPatchEmpty()) {
-                Identifier fluidId = BuiltInRegistries.FLUID.getKey(curFluid.getFluid());
-                if (fluidId == null) return;
-                int curAmt = 0;
-                if (state instanceof PressurizedCanisterData.State.Fluid f) {
-                    if (!fluidId.equals(f.fluidId())) return;
-                    curAmt = f.amount();
-                } else if (!(state instanceof PressurizedCanisterData.State.Empty)) {
-                    return;
-                }
-                int req = (int) Math.min(Math.min(canCap - curAmt, rate), storedAmount);
-                if (req <= 0) return;
-                try (var tx = Transaction.openRoot()) {
-                    int moved = fluidBridge.extract(0, curFluid, req, tx);
-                    if (moved > 0) {
-                        ItemStack updated = stack.copy();
-                        PressurizedCanisterData.writeFluid(updated, fluidId, curAmt + moved);
-                        setSlotInTransaction(SLOT_FILL, updated, tx);
-                        tx.commit();
-                    }
-                }
-            }
-            return;
-        }
-        var wrapper = net.neoforged.neoforge.transfer.item.VanillaContainerWrapper.of(this);
-        var slotAccess = net.neoforged.neoforge.transfer.access.ItemAccess.forHandlerIndexStrict(wrapper, SLOT_FILL);
-        var fluidCap = slotAccess.getCapability(Capabilities.Fluid.ITEM);
-        if (fluidCap != null) {
-            FluidResource res = fluidBridge.getResource(0);
-            if (!res.isEmpty()) {
-                int maxMb = (int) Math.min(Integer.MAX_VALUE, rate);
-                int simPull;
-                try (var sim = Transaction.openRoot()) { simPull = fluidBridge.extract(0, res, maxMb, sim); }
-                if (simPull > 0) {
-                    int simPush;
-                    try (var sim = Transaction.openRoot()) { simPush = fluidCap.insert(res, simPull, sim); }
-                    if (simPush > 0) {
-                        var beforeInItem = exactFluidTotal(fluidCap, res);
-                        if (beforeInItem != null) {
-                            try (var tx = Transaction.openRoot()) {
-                                int pulled = fluidBridge.extract(0, res, simPush, tx);
-                                if (pulled > 0) {
-                                    int pushed = fluidCap.insert(res, pulled, tx);
-                                    if (pushed == pulled && preservedExactFill(beforeInItem,
-                                            exactFluidTotal(slotAccess.getCapability(Capabilities.Fluid.ITEM), res),
-                                            pushed)) {
-                                        tx.commit();
-                                        return;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        if (GasExternalBridge.isChemicalItem(stack)) {
-            try (var tx = Transaction.openRoot()) {
-                long moved = GasExternalBridge.fillChemicalItem(slotAccess, this, rate, tx);
-                if (moved > 0L) tx.commit();
-            }
-        }
+        return TankContainerSlots.hasContainerContents(stack);
     }
 
     private int packedPortAppearances() {
@@ -1247,7 +629,7 @@ public class ChemicalTankBlockEntity extends BlockEntity implements MenuProvider
 
     public int comparatorSignal() {
         return !locked() && securityMode == SecurityMode.PUBLIC
-                ? MachineComparators.scale(storedAmount, capacity()) : 0;
+                ? MachineComparators.scale(contents.storedAmount(), capacity()) : 0;
     }
 
     private void updateComparator() {
@@ -1265,10 +647,10 @@ public class ChemicalTankBlockEntity extends BlockEntity implements MenuProvider
 
     private void syncVisuals() {
         if (!(level instanceof ServerLevel server) || isRemoved()) return;
-        long visibleAmount = securityMode == SecurityMode.PUBLIC && !locked() ? storedAmount : 0L;
-        SubstanceKey visibleKey = visibleAmount > 0L ? storedSubstance : null;
-        FluidResource visibleFluid = visibleAmount > 0L ? storedFluid : FluidResource.EMPTY;
-        Identifier visibleExtChem = visibleAmount > 0L ? storedExternalChemical : null;
+        long visibleAmount = securityMode == SecurityMode.PUBLIC && !locked() ? contents.storedAmount() : 0L;
+        SubstanceKey visibleKey = visibleAmount > 0L ? contents.storedSubstance() : null;
+        FluidResource visibleFluid = visibleAmount > 0L ? contents.storedFluid() : FluidResource.EMPTY;
+        Identifier visibleExtChem = visibleAmount > 0L ? contents.storedExternalChemical() : null;
         int curPorts = packedPortAppearances();
         boolean active = visibleAmount > 0L;
         BlockState state = getBlockState();
@@ -1313,12 +695,9 @@ public class ChemicalTankBlockEntity extends BlockEntity implements MenuProvider
      * allocation << 2 MiB even for arbitrary transient StreamCodec components.
      */
     public static final int MAX_DISPLAY_FLUID_NBT_BYTES = 1_536;
-    private static final int MAX_DISPLAY_FLUID_NBT_DEPTH = 16;
     /** Strict persistence & portable-item wire limits so portable tank BLOCK_ENTITY_DATA stays << 2 MiB NbtAccounter quota. */
     public static final int MAX_STORED_FLUID_NBT_BYTES = 32_768;
-    private static final int MAX_STORED_FLUID_NBT_DEPTH = 64;
     public static final int MAX_PORTABLE_TANK_NBT_BYTES = 40_960;
-    private static final int MAX_PORTABLE_TANK_NBT_DEPTH = 72;
 
     /**
      * Validates that a {@link FluidResource} is lossless across persistence (no transient components stripped by
@@ -1326,159 +705,12 @@ public class ChemicalTankBlockEntity extends BlockEntity implements MenuProvider
      * tank drops and upgrades always remain safely decodable over the network.
      */
     public static boolean isAcceptableFluid(@Nullable FluidResource resource, HolderLookup.@Nullable Provider registries) {
-        if (resource == null || resource.isEmpty()) return false;
-        if (resource.isComponentsPatchEmpty()) return true;
-        if (hasTransientComponent(resource)) return false;
-        var ops = registries != null ? registries.createSerializationContext(NbtOps.INSTANCE) : NbtOps.INSTANCE;
-        var encoded = FluidResource.CODEC.encodeStart(ops, resource).result().orElse(null);
-        if (encoded == null || !fitsNbtLimits(encoded, MAX_STORED_FLUID_NBT_DEPTH, MAX_STORED_FLUID_NBT_BYTES)) {
-            return false;
-        }
-        var roundTripped = FluidResource.CODEC.parse(ops, encoded).result().orElse(FluidResource.EMPTY);
-        if (!resource.equals(roundTripped)) return false;
-        if (registries instanceof net.minecraft.core.RegistryAccess regAccess) {
-            io.netty.buffer.ByteBuf rawBuf = io.netty.buffer.Unpooled.buffer(64, MAX_STORED_FLUID_NBT_BYTES);
-            try {
-                var scratch = new RegistryFriendlyByteBuf(rawBuf, regAccess, net.neoforged.neoforge.network.connection.ConnectionType.NEOFORGE);
-                FluidResource.STREAM_CODEC.encode(scratch, resource);
-                if (scratch.readableBytes() > MAX_STORED_FLUID_NBT_BYTES) return false;
-            } catch (RuntimeException ignored) {
-                return false;
-            } finally {
-                rawBuf.release();
-            }
-        }
-        return true;
-    }
-
-    /** Context-free structural validation for {@code fluid} NBT tags when no RegistryAccess is available (e.g. Recipe.assemble). */
-    private static boolean validateFluidTagStructural(net.minecraft.nbt.@Nullable Tag tag) {
-        if (!(tag instanceof CompoundTag compound)) return false;
-        if (!fitsNbtLimits(compound, MAX_STORED_FLUID_NBT_DEPTH, MAX_STORED_FLUID_NBT_BYTES)) return false;
-        for (String key : compound.keySet()) {
-            if (!"id".equals(key) && !"components".equals(key)) return false;
-        }
-        if (!(compound.get("id") instanceof net.minecraft.nbt.StringTag idTag)) return false;
-        Identifier fid = Identifier.tryParse(idTag.value());
-        if (fid == null || !BuiltInRegistries.FLUID.containsKey(fid)) return false;
-        if (BuiltInRegistries.FLUID.getValue(fid) == Fluids.EMPTY) return false;
-        if (compound.contains("components") && !(compound.get("components") instanceof CompoundTag)) return false;
-        return true;
+        return TankFluidCodec.isAcceptableFluid(resource, registries);
     }
 
     /** Strict raw-nibble validation of packed tank ports before any MachinePortMode fallback can hide invalid ordinals. */
     static boolean validPackedTankPorts(int packed) {
         return PortSides.validPackedTankPorts(packed);
-    }
-
-    private static boolean isCanonicalBooleanByte(net.minecraft.nbt.@Nullable Tag tag) {
-        return tag instanceof ByteTag b && (b.byteValue() == 0 || b.byteValue() == 1);
-    }
-
-    private static boolean consumeBytes(int[] remaining, long bytes) {
-        if (bytes < 0L || bytes > remaining[0]) return false;
-        remaining[0] -= (int) bytes;
-        return true;
-    }
-
-    private static boolean consumeUtf(int[] remaining, String s) {
-        if (2L + s.length() > remaining[0]) return false;
-        int len = 2;
-        for (int i = 0; i < s.length(); i++) {
-            char c = s.charAt(i);
-            len += (c >= 1 && c <= 0x7F) ? 1 : (c > 0x7FF ? 3 : 2);
-            if (len > remaining[0]) return false;
-        }
-        remaining[0] -= len;
-        return true;
-    }
-
-    private static boolean measureTag(net.minecraft.nbt.Tag tag, int remainingDepth, int[] remaining) {
-        if (remainingDepth < 0) return false;
-        if (tag instanceof CompoundTag compound) {
-            // Minecraft NbtAccounter.pushDepth() counts every CompoundTag container, including empty ones.
-            if (remainingDepth <= 0 || !consumeBytes(remaining, 1)) return false;
-            for (String key : compound.keySet()) {
-                if (!consumeUtf(remaining, key) || !consumeBytes(remaining, 1)) return false;
-                net.minecraft.nbt.Tag child = compound.get(key);
-                if (child != null && !measureTag(child, remainingDepth - 1, remaining)) return false;
-            }
-            return true;
-        }
-        if (tag instanceof net.minecraft.nbt.ByteArrayTag arr) {
-            return consumeBytes(remaining, 4L + arr.size());
-        }
-        if (tag instanceof net.minecraft.nbt.IntArrayTag arr) {
-            return consumeBytes(remaining, 4L + (long) arr.size() * 4L);
-        }
-        if (tag instanceof net.minecraft.nbt.LongArrayTag arr) {
-            return consumeBytes(remaining, 4L + (long) arr.size() * 8L);
-        }
-        if (tag instanceof net.minecraft.nbt.ListTag list) {
-            // Minecraft NbtAccounter.pushDepth() counts every ListTag container, including empty ones.
-            if (remainingDepth <= 0 || !consumeBytes(remaining, 5) || list.size() > remaining[0]) return false;
-            byte rawType = 0;
-            for (int i = 0; i < list.size(); i++) {
-                byte elementType = list.get(i).getId();
-                if (rawType == 0) {
-                    rawType = elementType;
-                } else if (rawType != elementType) {
-                    rawType = net.minecraft.nbt.Tag.TAG_COMPOUND;
-                    break;
-                }
-            }
-            for (int i = 0; i < list.size(); i++) {
-                net.minecraft.nbt.Tag element = list.get(i);
-                // Mixed ListTags wrap non-compound (and wrapper-shaped compound) elements in CompoundTag("", elem) on wire.
-                boolean wrapped = rawType == net.minecraft.nbt.Tag.TAG_COMPOUND
-                        && !(element instanceof CompoundTag c && !(c.size() == 1 && c.contains("")));
-                if (wrapped && (remainingDepth <= 1 || !consumeBytes(remaining, 4))) return false;
-                if (!measureTag(element, remainingDepth - (wrapped ? 2 : 1), remaining)) return false;
-            }
-            return true;
-        }
-        if (tag instanceof net.minecraft.nbt.StringTag str) {
-            return consumeUtf(remaining, str.value());
-        }
-        return consumeBytes(remaining, tag.sizeInBytes());
-    }
-
-    private static boolean fitsNbtLimits(net.minecraft.nbt.Tag tag, int maxDepth, int maxBytes) {
-        int[] remaining = {maxBytes};
-        return measureTag(tag, maxDepth, remaining);
-    }
-
-    private static boolean hasTransientComponent(FluidResource raw) {
-        for (var entry : raw.getComponentsPatch().entrySet()) {
-            if (entry.getKey().isTransient()) return true;
-        }
-        return false;
-    }
-
-    private static boolean fitsStreamLimit(FluidResource raw, net.minecraft.core.RegistryAccess registries,
-                                           net.neoforged.neoforge.network.connection.ConnectionType connectionType) {
-        io.netty.buffer.ByteBuf rawBuf = io.netty.buffer.Unpooled.buffer(64, MAX_DISPLAY_FLUID_NBT_BYTES);
-        try {
-            var scratch = new RegistryFriendlyByteBuf(rawBuf, registries, connectionType);
-            FluidResource.STREAM_CODEC.encode(scratch, raw);
-            return scratch.readableBytes() <= MAX_DISPLAY_FLUID_NBT_BYTES;
-        } catch (RuntimeException ignored) {
-            return false;
-        } finally {
-            rawBuf.release();
-        }
-    }
-
-    private static FluidResource plainFallbackFluid(FluidResource raw) {
-        Component custom = raw.get(net.minecraft.core.component.DataComponents.CUSTOM_NAME);
-        if (custom != null) {
-            String plain = CustomNames.sanitize(custom.getString());
-            if (!plain.isEmpty()) {
-                return FluidResource.of(raw.getFluid(), net.minecraft.core.component.DataComponentPatch.builder()
-                        .set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.literal(plain)).build());
-            }
-        }
-        return FluidResource.of(raw.getFluid());
     }
 
     /**
@@ -1489,21 +721,7 @@ public class ChemicalTankBlockEntity extends BlockEntity implements MenuProvider
      */
     public static FluidResource boundedDisplayFluid(@Nullable FluidResource raw,
                                                     HolderLookup.@Nullable Provider registries) {
-        if (raw == null || raw.isEmpty()) return FluidResource.EMPTY;
-        if (raw.isComponentsPatchEmpty()) return raw;
-        var ops = registries != null ? registries.createSerializationContext(NbtOps.INSTANCE) : NbtOps.INSTANCE;
-        var encoded = FluidResource.CODEC.encodeStart(ops, raw).result().orElse(null);
-        if (encoded == null || !fitsNbtLimits(encoded, MAX_DISPLAY_FLUID_NBT_DEPTH, MAX_DISPLAY_FLUID_NBT_BYTES)) {
-            return plainFallbackFluid(raw);
-        }
-        if (registries instanceof net.minecraft.core.RegistryAccess regAccess) {
-            if (!fitsStreamLimit(raw, regAccess, net.neoforged.neoforge.network.connection.ConnectionType.NEOFORGE)) {
-                return plainFallbackFluid(raw);
-            }
-        } else if (hasTransientComponent(raw)) {
-            return plainFallbackFluid(raw);
-        }
-        return raw;
+        return TankFluidCodec.boundedDisplayFluid(raw, registries);
     }
 
     /**
@@ -1511,46 +729,12 @@ public class ChemicalTankBlockEntity extends BlockEntity implements MenuProvider
      * falling back to a safe plain fluid view if any component overflows or throws during stream serialization.
      */
     public static void writeSafeDisplayFluid(RegistryFriendlyByteBuf buf, @Nullable FluidResource displayFluid) {
-        FluidResource safe = boundedDisplayFluid(displayFluid, buf.registryAccess());
-        if (safe.isEmpty()) {
-            buf.writeBoolean(false);
-            return;
-        }
-        if (tryWriteBoundedFluid(buf, safe)) return;
-        FluidResource fallback = plainFallbackFluid(safe);
-        if (!fallback.equals(safe) && tryWriteBoundedFluid(buf, fallback)) return;
-        if (tryWriteBoundedFluid(buf, FluidResource.of(safe.getFluid()))) return;
-        buf.writeBoolean(false);
-    }
-
-    private static boolean tryWriteBoundedFluid(RegistryFriendlyByteBuf target, FluidResource fluid) {
-        io.netty.buffer.ByteBuf rawBuf = io.netty.buffer.Unpooled.buffer(64, MAX_DISPLAY_FLUID_NBT_BYTES);
-        try {
-            var scratch = new RegistryFriendlyByteBuf(rawBuf, target.registryAccess(), target.getConnectionType());
-            FluidResource.STREAM_CODEC.encode(scratch, fluid);
-            if (scratch.readableBytes() > MAX_DISPLAY_FLUID_NBT_BYTES) return false;
-            target.writeBoolean(true);
-            target.writeBytes(scratch);
-            return true;
-        } catch (RuntimeException ignored) {
-            return false;
-        } finally {
-            rawBuf.release();
-        }
+        TankFluidCodec.writeSafeDisplayFluid(buf, displayFluid);
     }
 
     /** Per-instance cached bounded display FluidResource (O(1) reference hit across menu ticks and viewers). */
     public FluidResource cachedDisplayFluid(HolderLookup.@Nullable Provider registries) {
-        if (storedAmount <= 0L || storedFluid.isEmpty()) return FluidResource.EMPTY;
-        if (storedFluid.isComponentsPatchEmpty()) return storedFluid;
-        if (cachedDisplaySource == storedFluid && cachedDisplayRegistries == registries) {
-            return cachedDisplayResult;
-        }
-        FluidResource resolved = boundedDisplayFluid(storedFluid, registries);
-        cachedDisplaySource = storedFluid;
-        cachedDisplayRegistries = registries;
-        cachedDisplayResult = resolved;
-        return resolved;
+        return contents.cachedDisplayFluid(registries);
     }
 
     /** Resolves component-aware display name for a physical fluid (honoring CUSTOM_NAME and FluidType descriptions). */
@@ -1562,12 +746,12 @@ public class ChemicalTankBlockEntity extends BlockEntity implements MenuProvider
 
     /** Bounded human-readable ID string of non-SubstanceKey stored content for menu init and S2C sync. */
     public String storedDisplayContentId() {
-        if (!storedFluid.isEmpty()) {
-            Identifier id = BuiltInRegistries.FLUID.getKey(storedFluid.getFluid());
+        if (!contents.storedFluid().isEmpty()) {
+            Identifier id = BuiltInRegistries.FLUID.getKey(contents.storedFluid().getFluid());
             return id == null ? "" : dev.latrox.rematter.network.ChemicalTankPayload.boundedContentId("fluid:" + id);
         }
-        if (storedExternalChemical != null) {
-            return dev.latrox.rematter.network.ChemicalTankPayload.boundedContentId("chem:" + storedExternalChemical);
+        if (contents.storedExternalChemical() != null) {
+            return dev.latrox.rematter.network.ChemicalTankPayload.boundedContentId("chem:" + contents.storedExternalChemical());
         }
         return "";
     }
@@ -1577,10 +761,10 @@ public class ChemicalTankBlockEntity extends BlockEntity implements MenuProvider
         buf.writeEnum(tier());
         buf.writeEnum(transferMode);
         TankFilter.writeBuf(buf, filter);
-        buf.writeBoolean(storedSubstance != null);
-        if (storedSubstance != null) CellTransferPayload.writeKey(buf, storedSubstance);
+        buf.writeBoolean(contents.storedSubstance() != null);
+        if (contents.storedSubstance() != null) CellTransferPayload.writeKey(buf, contents.storedSubstance());
         buf.writeUtf(storedDisplayContentId(), dev.latrox.rematter.network.ChemicalTankPayload.MAX_CONTENT_ID_LENGTH);
-        buf.writeVarLong(storedAmount);
+        buf.writeVarLong(contents.storedAmount());
         buf.writeBoolean(networkReady);
         buf.writeUtf(customName, CustomNames.MAX_LENGTH);
         buf.writeVarInt(packedPortModes());
@@ -1591,27 +775,7 @@ public class ChemicalTankBlockEntity extends BlockEntity implements MenuProvider
         CompoundTag tag = new CompoundTag();
         tag.putInt("ports", PortSides.pack(this::portMode));
         if (locked() || securityMode != SecurityMode.PUBLIC) return tag;
-        if (storedAmount > 0L) {
-            if (!storedFluid.isEmpty()) {
-                Identifier id = BuiltInRegistries.FLUID.getKey(storedFluid.getFluid());
-                if (id != null) {
-                    tag.putString("fluid_id", id.toString());
-                    FluidResource safeFluid = cachedDisplayFluid(registries);
-                    if (!safeFluid.isEmpty() && !safeFluid.isComponentsPatchEmpty()) {
-                        FluidResource.CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), safeFluid)
-                                .result().ifPresent(encoded -> tag.put("fluid", encoded));
-                    }
-                    tag.putLong("amount", storedAmount);
-                }
-            } else if (storedSubstance != null) {
-                tag.putString("sub_id", storedSubstance.id().toString());
-                tag.putString("sub_phase", storedSubstance.phase().name().toLowerCase(Locale.ROOT));
-                tag.putLong("amount", storedAmount);
-            } else if (storedExternalChemical != null) {
-                tag.putString("ext_chem", storedExternalChemical.toString());
-                tag.putLong("amount", storedAmount);
-            }
-        }
+        contents.writeDisplay(tag, registries);
         return tag;
     }
 
@@ -1632,41 +796,7 @@ public class ChemicalTankBlockEntity extends BlockEntity implements MenuProvider
                 }
             }
         }
-        clearStorageFields();
-        long amt = Math.clamp(input.getLongOr("amount", 0L), 0L, capacity());
-        if (amt > 0L) {
-            var fullFluid = input.read("fluid", FluidResource.CODEC);
-            var rawFluid = input.getString("fluid_id");
-            var rawExt = input.getString("ext_chem");
-            var rawId = input.getString("sub_id");
-            var rawPhase = input.getString("sub_phase");
-            if (fullFluid.isPresent() && !fullFluid.get().isEmpty()) {
-                storedFluid = fullFluid.get();
-                storedAmount = amt;
-            } else if (rawFluid.isPresent()) {
-                Identifier fid = Identifier.tryParse(rawFluid.get());
-                if (fid != null && BuiltInRegistries.FLUID.containsKey(fid)) {
-                    Fluid fluid = BuiltInRegistries.FLUID.getValue(fid);
-                    if (fluid != Fluids.EMPTY) {
-                        storedFluid = FluidResource.of(fluid);
-                        storedAmount = amt;
-                    }
-                }
-            } else if (rawExt.isPresent() && rawExt.get().length() <= CellPartitionData.MAX_ID_LENGTH) {
-                Identifier cid = Identifier.tryParse(rawExt.get());
-                if (cid != null) {
-                    storedExternalChemical = cid;
-                    storedAmount = amt;
-                }
-            } else if (rawId.isPresent() && rawPhase.isPresent() && rawId.get().length() <= CellPartitionData.MAX_ID_LENGTH) {
-                try {
-                    storedSubstance = new SubstanceKey(SubstanceId.parse(rawId.get()), Phase.valueOf(rawPhase.get().toUpperCase(Locale.ROOT)));
-                    storedAmount = amt;
-                } catch (IllegalArgumentException ignored) {
-                    clearStorageFields();
-                }
-            }
-        }
+        contents.readDisplay(input);
         if (prevPorts != packedPortAppearances()) {
             requestModelDataUpdate();
             if (level != null && level.isClientSide()) {
@@ -1708,74 +838,12 @@ public class ChemicalTankBlockEntity extends BlockEntity implements MenuProvider
      */
     public static boolean validatePortableTag(CompoundTag raw, PressurizedTankTier sourceTier, long targetCapacity,
                                               HolderLookup.@Nullable Provider registries) {
-        if (raw == null || !(raw.get("schema") instanceof IntTag)) return false;
-        if (!fitsNbtLimits(raw, MAX_PORTABLE_TANK_NBT_DEPTH, MAX_PORTABLE_TANK_NBT_BYTES)) return false;
-        int schema = raw.getIntOr("schema", -1);
-        if ((schema != 1 && schema != 2)
-                || (schema == 1 && !FIELDS_V1.containsAll(raw.keySet()))
-                || (schema == 2 && !FIELDS_V2.containsAll(raw.keySet()))) return false;
-        if (raw.contains("owner")) {
-            if (!(raw.get("owner") instanceof net.minecraft.nbt.StringTag ownerTag)) return false;
-            try { UUID.fromString(ownerTag.value()); }
-            catch (IllegalArgumentException invalid) { return false; }
-        }
-        if (raw.contains("security") && (!(raw.get("security") instanceof net.minecraft.nbt.StringTag secTag)
-                || !SecurityMode.validName(secTag.value()))) return false;
-        if (raw.contains("mode")) {
-            if (!(raw.get("mode") instanceof net.minecraft.nbt.StringTag modeTag)) return false;
-            var mode = TransferMode.load(modeTag.value());
-            if (!mode.id().equals(modeTag.value())) return false;
-        }
-        if (raw.contains("void_excess") && !isCanonicalBooleanByte(raw.get("void_excess"))) return false;
-        if (raw.contains("custom_name") && (!(raw.get("custom_name") instanceof net.minecraft.nbt.StringTag nameTag)
-                || nameTag.value().isEmpty())) return false;
-        if (TankFilter.readNbtStrict(raw) == null) return false;
-        if (raw.contains("ports")) {
-            if (!(raw.get("ports") instanceof IntTag) || !validPackedTankPorts(raw.getIntOr("ports", -1))) return false;
-        }
-        if (raw.contains("slots")) return false; // Portable tank items must never carry hidden container slot items.
-
-        boolean hasSub = raw.contains("sub_id") || raw.contains("sub_phase");
-        boolean hasFluid = raw.contains("fluid");
-        boolean hasExt = raw.contains("ext_chem");
-        int storageModes = (hasSub ? 1 : 0) + (hasFluid ? 1 : 0) + (hasExt ? 1 : 0);
-        if (storageModes > 1) return false;
-        if (storageModes > 0 || raw.contains("amount")) {
-            if (storageModes == 0 || !(raw.get("amount") instanceof LongTag)) return false;
-            long amt = raw.getLongOr("amount", -1L);
-            if (amt <= 0L || amt > sourceTier.capacity() || amt > targetCapacity) return false;
-            if (hasFluid) {
-                if (!validateFluidTagStructural(raw.get("fluid"))) return false;
-                if (registries != null) {
-                    var ops = registries.createSerializationContext(NbtOps.INSTANCE);
-                    var parsed = FluidResource.CODEC.parse(ops, raw.get("fluid")).result().orElse(FluidResource.EMPTY);
-                    if (parsed.isEmpty() || !isAcceptableFluid(parsed, registries)) return false;
-                }
-            } else if (hasSub) {
-                if (!(raw.get("sub_id") instanceof net.minecraft.nbt.StringTag sidTag)
-                        || !(raw.get("sub_phase") instanceof net.minecraft.nbt.StringTag spTag)) return false;
-                if (sidTag.value().length() > CellPartitionData.MAX_ID_LENGTH) return false;
-                try {
-                    Phase p = Phase.valueOf(spTag.value().toUpperCase(Locale.ROOT));
-                    if (p == Phase.SOLID) return false;
-                    var key = new SubstanceKey(SubstanceId.parse(sidTag.value()), p);
-                    if (ReservedSubstances.reserved(key)) return false;
-                } catch (IllegalArgumentException invalid) { return false; }
-            } else if (hasExt) {
-                if (!(raw.get("ext_chem") instanceof net.minecraft.nbt.StringTag cidTag)) return false;
-                String rawCid = cidTag.value();
-                if (rawCid.isEmpty() || rawCid.length() > CellPartitionData.MAX_ID_LENGTH) return false;
-                Identifier cid = Identifier.tryParse(rawCid);
-                if (cid == null || cid.toString().length() > CellPartitionData.MAX_ID_LENGTH
-                        || !GasExternalBridge.isValidExternalChemical(cid)) return false;
-            }
-        }
-        return true;
+        return TankStorageData.validatePortableTag(raw, sourceTier, targetCapacity, registries);
     }
 
     @Override protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        if (unsupportedData != null) { output.store(RAW, unsupportedData); return; }
+        if (unsupportedData != null) { output.store(unsupportedData.copy()); return; }
         output.putInt("schema", 2);
         if (owner != null) output.putString("owner", owner.toString());
         if (securityMode != SecurityMode.PUBLIC) output.putString("security", securityMode.getSerializedName());
@@ -1789,19 +857,7 @@ public class ChemicalTankBlockEntity extends BlockEntity implements MenuProvider
         if (!isEmpty()) {
             output.store("slots", ItemStack.OPTIONAL_CODEC.listOf(), List.copyOf(items));
         }
-        if (storedAmount > 0L) {
-            if (!storedFluid.isEmpty()) {
-                output.store("fluid", FluidResource.CODEC, storedFluid);
-                output.putLong("amount", storedAmount);
-            } else if (storedSubstance != null) {
-                output.putString("sub_id", storedSubstance.id().toString());
-                output.putString("sub_phase", storedSubstance.phase().name().toLowerCase(Locale.ROOT));
-                output.putLong("amount", storedAmount);
-            } else if (storedExternalChemical != null) {
-                output.putString("ext_chem", storedExternalChemical.toString());
-                output.putLong("amount", storedAmount);
-            }
-        }
+        contents.save(output);
     }
 
     @Override protected void loadAdditional(ValueInput input) {
@@ -1813,112 +869,28 @@ public class ChemicalTankBlockEntity extends BlockEntity implements MenuProvider
         transferMode = TransferMode.BUFFER;
         voidExcess = false;
         filter = TankFilter.NONE;
-        clearStorageFields();
+        contents.clearStorageFields();
         items.replaceAll(s -> ItemStack.EMPTY);
         portModes.clear();
-        portModes.putAll(defaultPortModes());
+        portModes.putAll(TankStorageData.defaultPortModes());
         networkReady = false;
 
-        var raw = input.read(RAW).orElseGet(CompoundTag::new);
+        var raw = BlockEntityRawData.read(input).tag();
         unsupportedData = raw;
-        if (!(raw.get("schema") instanceof IntTag)) return;
-        int schema = raw.getIntOr("schema", -1);
-        if ((schema != 1 && schema != 2)
-                || (schema == 1 && !FIELDS_V1.containsAll(raw.keySet()))
-                || (schema == 2 && !FIELDS_V2.containsAll(raw.keySet()))) return;
-
-        UUID loadedOwner = null;
-        if (raw.contains("owner")) {
-            try { loadedOwner = UUID.fromString(raw.getStringOr("owner", "")); }
-            catch (IllegalArgumentException invalid) { return; }
-        }
-        if (raw.contains("security") && !SecurityMode.validName(raw.getStringOr("security", ""))) return;
-        var mode = TransferMode.load(raw.getStringOr("mode", "buffer"));
-        if (raw.contains("mode") && !mode.id().equals(raw.getStringOr("mode", ""))) return;
-        if (raw.contains("void_excess") && !isCanonicalBooleanByte(raw.get("void_excess"))) return;
-        boolean loadedVoidExcess = raw.getBooleanOr("void_excess", false);
-        if (raw.contains("custom_name") && raw.getString("custom_name").isEmpty()) return;
-
-        TankFilter loadedFilter = TankFilter.readNbtStrict(raw);
-        if (loadedFilter == null) return;
-
-        EnumMap<MachinePortMode.Side, MachinePortMode> loadedPorts = defaultPortModes();
-        if (raw.contains("ports")) {
-            if (!(raw.get("ports") instanceof IntTag) || !validPackedTankPorts(raw.getIntOr("ports", -1))) return;
-            int packed = raw.getIntOr("ports", -1);
-            for (var side : MachinePortMode.Side.values()) {
-                if (side == MachinePortMode.Side.FRONT) continue;
-                loadedPorts.put(side, PortSides.unpack(packed, side));
-            }
-        }
-
-        List<ItemStack> loadedSlots = List.of(ItemStack.EMPTY, ItemStack.EMPTY);
-        if (raw.contains("slots")) {
-            var decoded = input.read("slots", ItemStack.OPTIONAL_CODEC.listOf());
-            if (decoded.isEmpty() || decoded.get().size() != SLOT_COUNT) return;
-            for (var st : decoded.get()) {
-                if (!st.isEmpty() && st.getCount() != 1) return;
-            }
-            loadedSlots = decoded.get();
-        }
-
-        boolean hasSub = raw.contains("sub_id") || raw.contains("sub_phase");
-        boolean hasFluid = raw.contains("fluid");
-        boolean hasExt = raw.contains("ext_chem");
-        int storageModes = (hasSub ? 1 : 0) + (hasFluid ? 1 : 0) + (hasExt ? 1 : 0);
-        if (storageModes > 1) return;
-
-        FluidResource loadedFluid = FluidResource.EMPTY;
-        SubstanceKey loadedSub = null;
-        Identifier loadedExt = null;
-        long loadedAmt = raw.getLongOr("amount", 0L);
-
-        if (storageModes > 0 || raw.contains("amount")) {
-            if (storageModes == 0 || !(raw.get("amount") instanceof LongTag) || loadedAmt <= 0L || loadedAmt > capacity()) return;
-            if (hasFluid) {
-                loadedFluid = input.read("fluid", FluidResource.CODEC).orElse(FluidResource.EMPTY);
-                if (loadedFluid.isEmpty()) return;
-            } else if (hasSub) {
-                loadedSub = readKey(input, "sub_id", "sub_phase");
-                if (loadedSub == null) return;
-            } else if (hasExt) {
-                String rawCid = raw.getStringOr("ext_chem", "");
-                if (rawCid.isEmpty() || rawCid.length() > CellPartitionData.MAX_ID_LENGTH) return;
-                loadedExt = Identifier.tryParse(rawCid);
-                if (loadedExt == null || loadedExt.toString().length() > CellPartitionData.MAX_ID_LENGTH
-                        || !GasExternalBridge.isValidExternalChemical(loadedExt)) return;
-            }
-        }
-
+        var loaded = TankStorageData.load(input, raw, capacity());
+        if (loaded == null) return;
         unsupportedData = null;
-        owner = loadedOwner;
-        securityMode = raw.getString("security").map(SecurityMode::load).orElse(SecurityMode.PUBLIC);
-        customName = CustomNames.sanitize(raw.getStringOr("custom_name", ""));
-        transferMode = mode;
-        voidExcess = loadedVoidExcess;
-        filter = loadedFilter;
+        owner = loaded.owner();
+        securityMode = loaded.security();
+        customName = loaded.name();
+        transferMode = loaded.mode();
+        voidExcess = loaded.voidExcess();
+        filter = loaded.filter();
         portModes.clear();
-        portModes.putAll(loadedPorts);
-        storedFluid = loadedFluid;
-        storedSubstance = loadedSub;
-        storedExternalChemical = loadedExt;
-        storedAmount = loadedAmt;
-        for (int i = 0; i < SLOT_COUNT; i++) items.set(i, loadedSlots.get(i));
+        portModes.putAll(loaded.ports());
+        contents.restore(loaded);
+        for (int i = 0; i < SLOT_COUNT; i++) items.set(i, loaded.slots().get(i));
         if (level instanceof ServerLevel) touchTopology();
-    }
-
-    private static @Nullable SubstanceKey readKey(ValueInput input, String idKey, String phaseKey) {
-        var rawId = input.getString(idKey);
-        var rawPhase = input.getString(phaseKey);
-        if (rawId.isPresent() && rawPhase.isPresent() && rawId.get().length() <= CellPartitionData.MAX_ID_LENGTH) {
-            try {
-                Phase p = Phase.valueOf(rawPhase.get().toUpperCase(Locale.ROOT));
-                if (p == Phase.SOLID) return null;
-                var key = new SubstanceKey(SubstanceId.parse(rawId.get()), p);
-                return ReservedSubstances.reserved(key) ? null : key;
-            } catch (IllegalArgumentException ignored) { return null; }
-        }
-        return null;
     }
 
     @Override public void preRemoveSideEffects(BlockPos pos, BlockState state) {
@@ -1932,19 +904,19 @@ public class ChemicalTankBlockEntity extends BlockEntity implements MenuProvider
     @Override public ItemStack getItem(int slot) { return slot >= 0 && slot < SLOT_COUNT ? items.get(slot) : ItemStack.EMPTY; }
 
     @Override public ItemStack removeItem(int slot, int amount) {
-        if (locked() || Transaction.getCurrentOpenedTransaction() != null) return ItemStack.EMPTY;
+        if (locked() || TransferState.hasOpenTransaction()) return ItemStack.EMPTY;
         var res = net.minecraft.world.ContainerHelper.removeItem(items, slot, amount);
         if (!res.isEmpty()) setChanged();
         return res;
     }
 
     @Override public ItemStack removeItemNoUpdate(int slot) {
-        return locked() || Transaction.getCurrentOpenedTransaction() != null
+        return locked() || TransferState.hasOpenTransaction()
                 ? ItemStack.EMPTY : net.minecraft.world.ContainerHelper.takeItem(items, slot);
     }
 
     @Override public void setItem(int slot, ItemStack stack) {
-        if (locked() || Transaction.getCurrentOpenedTransaction() != null) return;
+        if (locked() || TransferState.hasOpenTransaction()) return;
         if (slot < 0 || slot >= SLOT_COUNT) return;
         if (!stack.isEmpty() && (stack.getCount() != 1 || !isContainerItem(stack))) return;
         items.set(slot, stack);
@@ -1961,7 +933,7 @@ public class ChemicalTankBlockEntity extends BlockEntity implements MenuProvider
 
     @Override public boolean canPlaceItem(int slot, ItemStack stack) {
         return !locked() && slot >= 0 && slot < SLOT_COUNT
-                && (Transaction.getCurrentOpenedTransaction() != null || isContainerItem(stack));
+                && (TransferState.hasOpenTransaction() || isContainerItem(stack));
     }
 
     /** Manual GUI container slots only; block Vanilla hoppers from pulling/pushing items across security boundaries. */
@@ -1972,7 +944,7 @@ public class ChemicalTankBlockEntity extends BlockEntity implements MenuProvider
     @Override public int getMaxStackSize() { return 1; }
 
     @Override public void clearContent() {
-        if (!locked() && Transaction.getCurrentOpenedTransaction() == null) {
+        if (!locked() && !TransferState.hasOpenTransaction()) {
             items.replaceAll(s -> ItemStack.EMPTY);
             setChanged();
         }

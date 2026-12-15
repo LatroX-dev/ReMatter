@@ -12,6 +12,7 @@ import java.util.Set;
 import java.util.zip.DeflaterOutputStream;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.neoforged.neoforge.network.connection.ConnectionType;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -28,7 +29,7 @@ class ResearchKnowledgePayloadTest {
     @Test void compressedKnowledgeAndActualChunkCodecRoundTripWithoutCatalogueOrdinals() {
         var expected = small(true); assertEquals(expected, ResearchKnowledgeWireCodec.decode(ResearchKnowledgeWireCodec.encode(expected)));
         for (var fragment : ResearchKnowledgePayload.chunks(1, expected)) {
-            var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
+            var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY, ConnectionType.OTHER);
             try {
                 ResearchKnowledgePayload.CODEC.encode(buffer, fragment);
                 var read = ResearchKnowledgePayload.CODEC.decode(buffer); assertEquals(0, buffer.readableBytes());
@@ -75,7 +76,7 @@ class ResearchKnowledgePayloadTest {
     }
     @Test void learnedNotificationCodecCarriesOnlyTheCompletedPublicFamily() {
         var notice = new ResearchLearnedPayload("rematter:iron", "Iron", false);
-        var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
+        var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY, ConnectionType.OTHER);
         try { ResearchLearnedPayload.CODEC.encode(buffer, notice); assertEquals(notice, ResearchLearnedPayload.CODEC.decode(buffer)); assertEquals(0, buffer.readableBytes()); }
         finally { buffer.release(); }
         assertThrows(IllegalArgumentException.class, () -> new ResearchLearnedPayload("bad id", "Iron", false));

@@ -31,9 +31,7 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LeverBlock;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -42,6 +40,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
+import net.neoforged.neoforge.network.connection.ConnectionType;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 /** Server GameTests for Matter Wrench, Energy Cube face/break consistency, Drive front bays, Redstone modes, Comparators and Tool Salvage. */
@@ -555,7 +554,7 @@ public final class WrenchAndWorkshopGameTests {
         h.assertTrue(!unformedSnapshot.structure().formed(), "Standalone controller without shell must be unformed");
 
         var initBuf = new net.minecraft.network.RegistryFriendlyByteBuf(
-                io.netty.buffer.Unpooled.buffer(), h.getLevel().registryAccess());
+                io.netty.buffer.Unpooled.buffer(), h.getLevel().registryAccess(), ConnectionType.OTHER);
         MachineMenu.writeMachineInit(initBuf, reactor, false, -1);
         var clientMenu = new MachineMenu(12, owner.getInventory(), initBuf);
         h.assertTrue(clientMenu.kind() == MachineKind.INDUSTRIAL_REACTOR,

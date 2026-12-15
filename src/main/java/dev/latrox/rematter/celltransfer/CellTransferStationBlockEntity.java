@@ -9,7 +9,6 @@ import net.minecraft.core.*;
 import net.minecraft.nbt.*;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.*;
@@ -154,7 +153,7 @@ public final class CellTransferStationBlockEntity extends BlockEntity implements
         return new CellTransferPayload(containerId,revision,status,view.ordinary>0||view.primal>0,view.locked,view.partial,selection,view.slots,view.rows,view.ordinary,view.primal,last?movedOrdinary:0,last?movedPrimal:0);
     }
     public boolean configure(Player player,CellTransferConfigPayload action){
-        if(transferring||inspecting||Transaction.getCurrentOpenedTransaction()!=null||!canAct(player)||revision()!=action.revision())return false;
+        if(transferring||inspecting||TransferState.hasOpenTransaction()||!canAct(player)||revision()!=action.revision())return false;
         if(action.action()==CellTransferConfigPayload.Action.TRANSFER)return transfer(player,action.revision())>0;
         try {
             switch(action.action()){
@@ -220,7 +219,7 @@ public final class CellTransferStationBlockEntity extends BlockEntity implements
     }
 
     public Optional<CellPartitionData.Spec> copyCardFilter(Player player) {
-        if (transferring || inspecting || Transaction.getCurrentOpenedTransaction() != null || !canAct(player)) {
+        if (transferring || inspecting || TransferState.hasOpenTransaction() || !canAct(player)) {
             return Optional.empty();
         }
         for (int slot : new int[]{0, 1}) {
@@ -237,7 +236,7 @@ public final class CellTransferStationBlockEntity extends BlockEntity implements
     }
 
     public boolean applyCardFilter(Player player, CellPartitionData.Spec spec) {
-        if (transferring || inspecting || Transaction.getCurrentOpenedTransaction() != null || !canAct(player)) {
+        if (transferring || inspecting || TransferState.hasOpenTransaction() || !canAct(player)) {
             return false;
         }
         for (int slot : new int[]{1, 0}) {
@@ -256,7 +255,7 @@ public final class CellTransferStationBlockEntity extends BlockEntity implements
         return true;
     }
     public long transfer(Player player,long expectedRevision){
-        if(transferring||inspecting||Transaction.getCurrentOpenedTransaction()!=null||!canAct(player)||revision()!=expectedRevision)return 0;
+        if(transferring||inspecting||TransferState.hasOpenTransaction()||!canAct(player)||revision()!=expectedRevision)return 0;
         transferring=true;
         try {
             var initial=preview();if(initial.locked||initial.ordinary==0&&initial.primal==0||revision()!=expectedRevision)return 0;
@@ -298,27 +297,30 @@ public final class CellTransferStationBlockEntity extends BlockEntity implements
         return new Visual(mask,tiers,statuses);
     }
     private void publishVisuals(){
-        if(!installed()||transferring||Transaction.getCurrentOpenedTransaction()!=null)return;
+        if(!installed()||transferring||TransferState.hasOpenTransaction())return;
         var next=visuals();if(next.mask==publishedMask&&next.tiers==publishedTiers&&next.statuses==publishedStatuses)return;
         publishedMask=next.mask;publishedTiers=next.tiers;publishedStatuses=next.statuses;level.sendBlockUpdated(worldPosition,getBlockState(),getBlockState(),3);
     }
     public int visibleCellMask(){return level!=null&&level.isClientSide()?visualMask:visuals().mask;}
     public int visibleCellTier(int bay){return bay<0||bay>=SLOTS?0:((level!=null&&level.isClientSide()?visualTiers:visuals().tiers)>>>(bay*4))&0xF;}
     public CellStatus visibleCellStatus(int bay){return bay<0||bay>=SLOTS?CellStatus.ABSENT:CellStatus.decode(((level!=null&&level.isClientSide()?visualStatuses:visuals().statuses)>>>(bay*3))&7);}
-    @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries){var tag=new CompoundTag();var value=Transaction.getCurrentOpenedTransaction()==null?visuals():new Visual(Math.max(0,publishedMask),Math.max(0,publishedTiers),Math.max(0,publishedStatuses));tag.putInt("cell_mask",value.mask);tag.putInt("cell_tiers",value.tiers);tag.putInt("cell_statuses",value.statuses);return tag;}
+    @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries){var tag=new CompoundTag();var value=!TransferState.hasOpenTransaction()?visuals():new Visual(Math.max(0,publishedMask),Math.max(0,publishedTiers),Math.max(0,publishedStatuses));tag.putInt("cell_mask",value.mask);tag.putInt("cell_tiers",value.tiers);tag.putInt("cell_statuses",value.statuses);return tag;}
     @Override public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getUpdatePacket(){return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);}
     @Override public void handleUpdateTag(ValueInput input){visualMask=input.getIntOr("cell_mask",0)&3;visualTiers=input.getIntOr("cell_tiers",0)&0xFF;visualStatuses=input.getIntOr("cell_statuses",0)&63;}
     @Override public void onDataPacket(net.minecraft.network.Connection connection,ValueInput input){handleUpdateTag(input);}
     @Override public void preRemoveSideEffects(BlockPos pos,BlockState state){}
     @Override public void setChanged(){super.setChanged();if(items!=null){refreshRevision();publishVisuals();if(installed())level.updateNeighbourForOutputSignal(worldPosition,getBlockState().getBlock());}}
     @Override protected void saveAdditional(ValueOutput output){
-        super.saveAdditional(output);if(locked()){output.store(CellTransferData.RAW,unsupportedData);return;}
+        super.saveAdditional(output);if(locked()){output.store(unsupportedData.copy());return;}
         output.putInt("schema",CellTransferData.SCHEMA);if(owner!=null)output.putString("owner",owner.toString());
         if(securityMode!=SecurityMode.PUBLIC)output.putString("security",securityMode.getSerializedName());
         output.store("items",ItemStack.OPTIONAL_CODEC.listOf(),List.copyOf(items));output.putBoolean("all",selection.all());output.putBoolean("primal_selected",selection.primalSelected());output.store("selection",CellTransferData.TAG,CellTransferData.keys(selection));
     }
     @Override protected void loadAdditional(ValueInput input){
-        super.loadAdditional(input);var raw=input.read(CellTransferData.RAW).orElseGet(CompoundTag::new);var decoded=CellTransferData.read(raw,input.lookup());
+        super.loadAdditional(input);
+        var storedData = BlockEntityRawData.read(input);
+        var raw = storedData.tag();
+        var decoded = CellTransferData.read(raw,storedData.ops());
         items.replaceAll(s->ItemStack.EMPTY);selection=CellTransferSelection.ALL;owner=raw.getString("owner").map(CellTransferData::owner).orElse(null);securityMode=SecurityMode.PUBLIC;unsupportedData=decoded.isPresent()?null:raw;
         if(decoded.isPresent()){var state=decoded.get();for(int i=0;i<SLOTS;i++)items.set(i,state.items().get(i));selection=state.selection();owner=state.owner();securityMode=state.securityMode();}
         observed=null;advanceRevision();publishedMask=publishedTiers=publishedStatuses=-1;
@@ -331,10 +333,10 @@ public final class CellTransferStationBlockEntity extends BlockEntity implements
     @Override public ItemStack getItem(int index){return items.get(index);}
     @Override public boolean canPlaceItem(int index,ItemStack stack){return !locked()&&stack.getCount()==1&&CellTransferData.isCell(stack);}
     @Override public int getMaxStackSize(){return 1;}
-    @Override public void setItem(int index,ItemStack stack){if(!locked()&&!transferring&&!inspecting&&Transaction.getCurrentOpenedTransaction()==null&&(stack.isEmpty()||stack.getCount()==1&&CellTransferData.isCell(stack))){if(!stack.isEmpty())for(int i=0;i<SLOTS;i++)if(i!=index&&items.get(i)==stack)return;items.set(index,stack);setChanged();}}
-    @Override public ItemStack removeItem(int index,int amount){if(locked()||transferring||inspecting||Transaction.getCurrentOpenedTransaction()!=null)return ItemStack.EMPTY;var result=ContainerHelper.removeItem(items,index,amount);if(!result.isEmpty())setChanged();return result;}
-    @Override public ItemStack removeItemNoUpdate(int index){return locked()||transferring||inspecting||Transaction.getCurrentOpenedTransaction()!=null?ItemStack.EMPTY:ContainerHelper.takeItem(items,index);}
-    @Override public void clearContent(){if(!locked()&&!transferring&&!inspecting&&Transaction.getCurrentOpenedTransaction()==null){items.replaceAll(s->ItemStack.EMPTY);setChanged();}}
+    @Override public void setItem(int index,ItemStack stack){if(!locked()&&!transferring&&!inspecting&&!TransferState.hasOpenTransaction()&&(stack.isEmpty()||stack.getCount()==1&&CellTransferData.isCell(stack))){if(!stack.isEmpty())for(int i=0;i<SLOTS;i++)if(i!=index&&items.get(i)==stack)return;items.set(index,stack);setChanged();}}
+    @Override public ItemStack removeItem(int index,int amount){if(locked()||transferring||inspecting||TransferState.hasOpenTransaction())return ItemStack.EMPTY;var result=ContainerHelper.removeItem(items,index,amount);if(!result.isEmpty())setChanged();return result;}
+    @Override public ItemStack removeItemNoUpdate(int index){return locked()||transferring||inspecting||TransferState.hasOpenTransaction()?ItemStack.EMPTY:ContainerHelper.takeItem(items,index);}
+    @Override public void clearContent(){if(!locked()&&!transferring&&!inspecting&&!TransferState.hasOpenTransaction()){items.replaceAll(s->ItemStack.EMPTY);setChanged();}}
     @Override public boolean stillValid(Player player){return canAccess(player)&&Container.stillValidBlockEntity(this,player);}
     @Override public int[] getSlotsForFace(Direction side){return new int[0];}
     @Override public boolean canPlaceItemThroughFace(int slot,ItemStack stack,@Nullable Direction side){return false;}

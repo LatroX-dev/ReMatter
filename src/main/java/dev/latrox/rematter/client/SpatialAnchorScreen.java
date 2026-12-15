@@ -3,6 +3,7 @@ package dev.latrox.rematter.client;
 import static dev.latrox.rematter.client.UiPalette.*;
 
 import dev.latrox.rematter.client.ui.DarkButton;
+import dev.latrox.rematter.content.LoadedChunks;
 import dev.latrox.rematter.content.MachineKind;
 import dev.latrox.rematter.content.MachinePortMode;
 import dev.latrox.rematter.content.RedstoneMode;
@@ -156,7 +157,7 @@ public final class SpatialAnchorScreen extends AbstractContainerScreen<SpatialAn
     @Override protected void setInitialFocus() {}
 
     private SideDiagram.@Nullable Neighbor inspectNeighbor(MachinePortMode.Side side) {
-        if (minecraft == null || minecraft.level == null || !minecraft.level.hasChunkAt(menu.blockPos())) return null;
+        if (minecraft == null || minecraft.level == null || !LoadedChunks.contains(minecraft.level, menu.blockPos())) return null;
         var state = minecraft.level.getBlockState(menu.blockPos());
         if (!state.hasProperty(SpatialAnchorBlock.FACING)) return null;
         return SideDiagram.inspectNeighbor(minecraft.level, menu.blockPos(), state.getValue(SpatialAnchorBlock.FACING), side);

@@ -1,6 +1,5 @@
 package dev.latrox.rematter.content;
 
-import com.mojang.serialization.MapCodec;
 import dev.latrox.rematter.chemistry.MatterNetworkInventory;
 import dev.latrox.rematter.chemistry.Phase;
 import dev.latrox.rematter.chemistry.ReservedSubstances;
@@ -13,14 +12,12 @@ import java.util.Objects;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.Container;
 import net.minecraft.world.MenuProvider;
@@ -40,7 +37,6 @@ import org.jspecify.annotations.Nullable;
 public final class MatterLevelEmitterBlockEntity extends BlockEntity implements MenuProvider {
     public static final long MAX_THRESHOLD = 1_000_000_000_000L;
     public static final long DEFAULT_THRESHOLD = 1_000L;
-    private static final MapCodec<CompoundTag> RAW = MapCodec.assumeMapUnsafe(CompoundTag.CODEC);
 
     public enum SensorMode {
         SUBSTANCE("substance"),
@@ -559,19 +555,15 @@ public final class MatterLevelEmitterBlockEntity extends BlockEntity implements 
                 target = null;
             }
         }
-        var rawTag = input.read(RAW).orElseGet(CompoundTag::new);
-        if (rawTag.contains("resource_filter")) {
-            Tag rf = rawTag.get("resource_filter");
-            if (rf instanceof StringTag) {
-                String raw = rawTag.getStringOr("resource_filter", "");
-                Identifier parsed = raw.length() <= CellPartitionData.MAX_ID_LENGTH ? Identifier.tryParse(raw) : null;
-                if (parsed != null && parsed.toString().length() <= CellPartitionData.MAX_ID_LENGTH) {
-                    resourceFilter = parsed;
-                } else {
-                    invalidResourceFilterTag = rf.copy();
-                }
-            } else if (rf != null) {
-                invalidResourceFilterTag = rf.copy();
+        var filter = input.read("resource_filter", ExtraCodecs.NBT);
+        if (filter.isPresent()) {
+            Tag value = filter.get();
+            Identifier parsed = value instanceof StringTag id && id.value().length() <= CellPartitionData.MAX_ID_LENGTH
+                    ? Identifier.tryParse(id.value()) : null;
+            if (parsed != null && parsed.toString().length() <= CellPartitionData.MAX_ID_LENGTH) {
+                resourceFilter = parsed;
+            } else {
+                invalidResourceFilterTag = value.copy();
             }
         }
         long max = sensorMode.maxThreshold();

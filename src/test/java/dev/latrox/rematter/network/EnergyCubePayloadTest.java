@@ -4,6 +4,7 @@ import dev.latrox.rematter.energy.EnergyCubeTier;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.neoforged.neoforge.network.connection.ConnectionType;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -11,12 +12,12 @@ class EnergyCubePayloadTest {
     @Test void fullTierCapacityUsesExactIntSyncWithoutShortTruncation(){
         for(var tier:EnergyCubeTier.values()){
             var snapshot=new EnergyCubePayload(4,tier.ordinal(),tier.capacity(),1,false,"Main Buffer");
-            var buffer=new RegistryFriendlyByteBuf(Unpooled.buffer(),RegistryAccess.EMPTY);
+            var buffer=new RegistryFriendlyByteBuf(Unpooled.buffer(),RegistryAccess.EMPTY, ConnectionType.OTHER);
             try{EnergyCubePayload.CODEC.encode(buffer,snapshot);assertEquals(snapshot,EnergyCubePayload.CODEC.decode(buffer));assertEquals(0,buffer.readableBytes());}
             finally{buffer.release();}
         }
         var rename=new EnergyCubePayload.Rename(4,"Reactor Reserve");
-        var rbuf=new RegistryFriendlyByteBuf(Unpooled.buffer(),RegistryAccess.EMPTY);
+        var rbuf=new RegistryFriendlyByteBuf(Unpooled.buffer(),RegistryAccess.EMPTY, ConnectionType.OTHER);
         try{EnergyCubePayload.Rename.CODEC.encode(rbuf,rename);assertEquals(rename,EnergyCubePayload.Rename.CODEC.decode(rbuf));assertEquals(0,rbuf.readableBytes());}
         finally{rbuf.release();}
     }

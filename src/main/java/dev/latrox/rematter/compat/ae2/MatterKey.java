@@ -69,7 +69,10 @@ public final class MatterKey extends AEKey {
     @Override public Object getPrimaryKey() { return substance; }
     @Override public Identifier getId() { return Identifier.parse(substance.id().toString()); }
     @Override public boolean hasComponents() { return false; }
-    @Override public void toTag(ValueOutput output) { output.store(CODEC, this); }
+    @Override public void toTag(ValueOutput output) {
+        output.store("substance", ID_CODEC, substance.id());
+        output.store("phase", PHASE_CODEC, substance.phase());
+    }
     @Override public void writeToPacket(RegistryFriendlyByteBuf output) {
         output.writeUtf(substance.id().toString(), 512);
         output.writeEnum(substance.phase());

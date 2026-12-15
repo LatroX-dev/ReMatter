@@ -19,6 +19,7 @@ import dev.latrox.rematter.content.PipeValveBlockEntity;
 import dev.latrox.rematter.content.PressurizedCanisterData;
 import dev.latrox.rematter.content.PressurizedCanisterItem;
 import dev.latrox.rematter.content.SecurityMode;
+import dev.latrox.rematter.content.TransferState;
 import dev.latrox.rematter.content.TransportPipeBlockEntity;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
@@ -316,7 +317,7 @@ public final class MekanismCompat {
             return InteractionResult.SUCCESS;
         }
         if (machine == null || !level.mayInteract(player, pos) || !machine.interact(player)
-                || Transaction.getCurrentOpenedTransaction() != null) {
+                || TransferState.hasOpenTransaction()) {
             return InteractionResult.SUCCESS;
         }
         if (player.isShiftKeyDown()) {

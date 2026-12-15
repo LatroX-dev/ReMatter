@@ -32,7 +32,6 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.fluid.FluidUtil;
-import net.neoforged.neoforge.transfer.transaction.RootCommitJournal;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jspecify.annotations.Nullable;
@@ -42,7 +41,7 @@ import org.jspecify.annotations.Nullable;
  * or a single physical fluid (16 buckets), bridging terminals, drives, machines, Mekanism chemical tanks,
  * and world fluid blocks without bypassing decomposition or synthesis permissions.
  */
-public final class PressurizedCanisterItem extends Item {
+public final class PressurizedCanisterItem extends Item implements ItemDetails {
     public static final int CAPACITY = PressurizedCanisterData.CAPACITY;
     private static final int MATTER_BAR_COLOR = 0x57CDDB;
     private static final int FLUID_BAR_COLOR = 0x3E9AE8;
@@ -158,7 +157,7 @@ public final class PressurizedCanisterItem extends Item {
                 if (level.mayInteract(player, pos) && player.mayUseItemAt(pos, dir, stack)
                         && !level.getFluidState(pos).isEmpty()) {
                     var handler = ItemAccess.forPlayerInteraction(player, hand).getCapability(Capabilities.Fluid.ITEM);
-                    if (handler != null && !FluidUtil.tryPickupFluid(handler, player, level, pos, dir).isEmpty()) {
+                    if (handler != null && !FluidUtil.tryPickupFluid(handler, player, level, pos, dir, null).isEmpty()) {
                         return InteractionResult.SUCCESS;
                     }
                 }
@@ -174,7 +173,7 @@ public final class PressurizedCanisterItem extends Item {
                 if (level.mayInteract(player, hitPos) && level.mayInteract(player, targetPos)
                         && player.mayUseItemAt(targetPos, dir, stack)) {
                     var handler = ItemAccess.forPlayerInteraction(player, hand).getCapability(Capabilities.Fluid.ITEM);
-                    if (handler != null && !FluidUtil.tryPlaceFluid(handler, player, level, hand, targetPos).isEmpty()) {
+                    if (handler != null && !FluidUtil.tryPlaceFluid(handler, player, level, targetPos, false, null).isEmpty()) {
                         return InteractionResult.SUCCESS;
                     }
                 }
@@ -306,7 +305,7 @@ public final class PressurizedCanisterItem extends Item {
         if (!machine.canAccess(player) || !machine.networkLive() || maximum <= 0
                 || !PressurizedCanisterData.validMatter(key)
                 || !ReMatter.chemistry().isKnown(key)
-                || Transaction.getCurrentOpenedTransaction() != null) {
+                || TransferState.hasOpenTransaction()) {
             return Deposit.NONE;
         }
         if (machine.kind().isStorage()) {
@@ -337,7 +336,7 @@ public final class PressurizedCanisterItem extends Item {
             MachineBlockEntity machine, Player player, @Nullable SubstanceKey filter, int maximum,
             java.util.function.@Nullable BiConsumer<SubstanceKey, Integer> beforeNotify) {
         if (!machine.canAccess(player) || !machine.networkLive() || maximum <= 0
-                || Transaction.getCurrentOpenedTransaction() != null) {
+                || TransferState.hasOpenTransaction()) {
             return Optional.empty();
         }
         if (machine.kind().isStorage()) {
@@ -456,7 +455,7 @@ public final class PressurizedCanisterItem extends Item {
         if (!machine.canAccess(player) || !machine.networkLive() || unit <= 0L || maxChem <= 0
                 || !PressurizedCanisterData.validMatter(key)
                 || !ReMatter.chemistry().isKnown(key)
-                || Transaction.getCurrentOpenedTransaction() != null) {
+                || TransferState.hasOpenTransaction()) {
             return ScaledChemicalDeposit.NONE;
         }
         long targetChem = Math.min(maxChem, PressurizedCanisterData.CAPACITY / unit);
@@ -496,7 +495,7 @@ public final class PressurizedCanisterItem extends Item {
             ToIntBiFunction<Integer, TransactionContext> insertItem) {
         if (!machine.canAccess(player) || !machine.networkLive() || unit <= 0L || maxChem <= 0
                 || !PressurizedCanisterData.validMatter(key)
-                || Transaction.getCurrentOpenedTransaction() != null) {
+                || TransferState.hasOpenTransaction()) {
             return 0;
         }
         long targetChem = Math.min(maxChem, PressurizedCanisterData.CAPACITY / unit);
@@ -546,7 +545,7 @@ public final class PressurizedCanisterItem extends Item {
         if (!network.ready() || network.inventory() == null || maximum <= 0
                 || !PressurizedCanisterData.validMatter(key)
                 || !ReMatter.chemistry().isKnown(key)
-                || Transaction.getCurrentOpenedTransaction() != null) {
+                || TransferState.hasOpenTransaction()) {
             return Deposit.NONE;
         }
         var inventory = network.inventory();
@@ -582,7 +581,7 @@ public final class PressurizedCanisterItem extends Item {
             @Nullable SubstanceKey filter, int maximum,
             java.util.function.@Nullable BiConsumer<SubstanceKey, Integer> beforeNotify) {
         if (!network.ready() || network.inventory() == null || maximum <= 0
-                || Transaction.getCurrentOpenedTransaction() != null) {
+                || TransferState.hasOpenTransaction()) {
             return Optional.empty();
         }
         var inventory = network.inventory();
@@ -633,7 +632,7 @@ public final class PressurizedCanisterItem extends Item {
             dev.latrox.rematter.primal.EntangledLinks.@Nullable DimPos originKey,
             @Nullable SubstanceKey selected, boolean drainToNetwork) {
         Inventory inventory = player.getInventory();
-        if (!network.ready() || Transaction.getCurrentOpenedTransaction() != null) return 0;
+        if (!network.ready() || TransferState.hasOpenTransaction()) return 0;
         int size = inventory.getContainerSize();
         if (drainToNetwork) {
             for (int i = 0; i < size; i++) {
@@ -696,7 +695,7 @@ public final class PressurizedCanisterItem extends Item {
     }
 
     @Override
-    public void appendHoverText(
+    public void appendDetails(
             ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
         int cap = capacity();
         switch (PressurizedCanisterData.read(stack)) {

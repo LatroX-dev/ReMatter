@@ -2,6 +2,7 @@ package dev.latrox.rematter.client;
 
 import dev.latrox.rematter.content.IndustrialBlueprint;
 import dev.latrox.rematter.content.IndustrialStructure;
+import dev.latrox.rematter.content.LoadedChunks;
 import dev.latrox.rematter.content.MachineKind;
 import dev.latrox.rematter.content.MachineMenu;
 import dev.latrox.rematter.content.MachinePortMode;
@@ -858,7 +859,7 @@ final class MachineSettingsPanel {
         var extras = menu.extras();
         if (minecraft.level == null || !extras.has("blockX") || !extras.has("blockY") || !extras.has("blockZ")) return null;
         var pos = new net.minecraft.core.BlockPos(extras.get("blockX").getAsInt(), extras.get("blockY").getAsInt(), extras.get("blockZ").getAsInt());
-        if (!minecraft.level.hasChunkAt(pos)) return null;
+        if (!LoadedChunks.contains(minecraft.level, pos)) return null;
         var state = minecraft.level.getBlockState(pos);
         if (!state.hasProperty(dev.latrox.rematter.content.MachineBlock.FACING)) return null;
         return SideDiagram.inspectNeighbor(minecraft.level, pos, state.getValue(dev.latrox.rematter.content.MachineBlock.FACING), side);

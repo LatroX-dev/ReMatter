@@ -1,5 +1,6 @@
 package dev.latrox.rematter.client;
 
+import dev.latrox.rematter.content.LoadedChunks;
 import dev.latrox.rematter.content.MachinePortMode.Side;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -76,7 +77,7 @@ final class SideDiagram {
     static @Nullable Neighbor inspectNeighbor(@Nullable Level level, @Nullable BlockPos pos, @Nullable Direction front, Side side) {
         if (level == null || pos == null || front == null) return null;
         BlockPos adjPos = pos.relative(side.world(front));
-        if (!level.hasChunkAt(adjPos)) return null;
+        if (!LoadedChunks.contains(level, adjPos)) return null;
         BlockState adjState = level.getBlockState(adjPos);
         if (adjState.isAir()) return null;
         Item item = adjState.getBlock().asItem();

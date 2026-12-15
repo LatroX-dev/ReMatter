@@ -6,7 +6,6 @@ import net.minecraft.core.*;
 import net.minecraft.nbt.*;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.*;
@@ -339,19 +338,22 @@ public final class EnergyCubeBlockEntity extends BlockEntity implements WorldlyC
             public long getAmountAsLong(int index) { return available() ? itemHandler.getAmountAsLong(index) : 0; }
             public long getCapacityAsLong(int index, ItemResource resource) { return available() ? 1 : 0; }
             public boolean isValid(int index, ItemResource resource) {
+                return accepts(index, resource, TransferState.containerCallbackParent());
+            }
+            private boolean accepts(int index, ItemResource resource, @Nullable TransactionContext parent) {
                 if (!available() || !sideMode(side).allowsInput() || !itemHandler.isValid(index, resource)) return false;
                 ItemStack candidate = resource.toStack();
-                if (isDischargeSlot(index)) return canDischargeStack(candidate);
+                if (isDischargeSlot(index)) return canDischargeStack(candidate, parent);
                 return sideMode(side) != EnergyCubeSideMode.INPUT_OUTPUT || !fullyChargedStack(candidate);
             }
             public int insert(int index, ItemResource resource, int amount, TransactionContext tx) {
                 TransferPreconditions.checkNonEmptyNonNegative(resource, amount);
-                return isValid(index, resource) ? itemHandler.insert(index, resource, amount, tx) : 0;
+                return accepts(index, resource, tx) ? itemHandler.insert(index, resource, amount, tx) : 0;
             }
             public int extract(int index, ItemResource resource, int amount, TransactionContext tx) {
                 TransferPreconditions.checkNonEmptyNonNegative(resource, amount);
                 if (!available() || !sideMode(side).allowsOutput()) return 0;
-                boolean readyToLeave = isDischargeSlot(index) ? depletedForDischarge(index) : fullyCharged(index);
+                boolean readyToLeave = isDischargeSlot(index) ? depletedForDischarge(index, tx) : fullyCharged(index);
                 return readyToLeave ? itemHandler.extract(index, resource, amount, tx) : 0;
             }
         };
@@ -374,10 +376,15 @@ public final class EnergyCubeBlockEntity extends BlockEntity implements WorldlyC
     }
 
     public static boolean canDischargeStack(ItemStack stack) {
+        return canDischargeStack(stack, TransferState.containerCallbackParent());
+    }
+
+    private static boolean canDischargeStack(ItemStack stack, @Nullable TransactionContext parent) {
         if (stack.isEmpty()) return false;
         var handler = ItemAccess.forStack(stack.copyWithCount(1)).getCapability(Capabilities.Energy.ITEM);
         if (handler == null || handler.getAmountAsLong() <= 0) return false;
-        try (var sim = Transaction.open(Transaction.getCurrentOpenedTransaction())) {
+        if (parent == null && Transaction.getLifecycle() != Transaction.Lifecycle.NONE) return false;
+        try (var sim = Transaction.open(parent)) {
             return handler.extract(1, sim) > 0;
         }
     }
@@ -387,10 +394,11 @@ public final class EnergyCubeBlockEntity extends BlockEntity implements WorldlyC
         return handler != null && handler.getCapacityAsLong() > 0 && handler.getAmountAsLong() >= handler.getCapacityAsLong();
     }
 
-    private boolean depletedForDischarge(int index) {
+    private boolean depletedForDischarge(int index, @Nullable TransactionContext parent) {
         var handler = ItemAccess.forHandlerIndexStrict(itemHandler, index).getCapability(Capabilities.Energy.ITEM);
         if (handler == null || handler.getAmountAsLong() <= 0) return true;
-        try (var sim = Transaction.open(Transaction.getCurrentOpenedTransaction())) {
+        if (parent == null && Transaction.getLifecycle() != Transaction.Lifecycle.NONE) return false;
+        try (var sim = Transaction.open(parent)) {
             return handler.extract(1, sim) == 0;
         }
     }
@@ -400,7 +408,7 @@ public final class EnergyCubeBlockEntity extends BlockEntity implements WorldlyC
     }
 
     public void serverTick() {
-        if (ticking || !live() || Transaction.getCurrentOpenedTransaction() != null) return;
+        if (ticking || !live() || TransferState.hasOpenTransaction()) return;
         ticking = true;
         try {
             long gameTime = level.getGameTime();
@@ -576,7 +584,7 @@ public final class EnergyCubeBlockEntity extends BlockEntity implements WorldlyC
 
     @Override protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        if (locked()) { output.store(EnergyCubeData.RAW, unsupportedData); return; }
+        if (locked()) { output.store(unsupportedData.copy()); return; }
         output.putInt("schema", EnergyCubeData.SCHEMA);
         output.putLong("energy", energy());
         output.putInt("side_modes", sideModes);
@@ -595,9 +603,10 @@ public final class EnergyCubeBlockEntity extends BlockEntity implements WorldlyC
 
     @Override protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        var raw = input.read(EnergyCubeData.RAW).orElseGet(CompoundTag::new);
-        var decodedCharge = EnergyCubeData.items(raw, input.lookup());
-        var decodedDischarge = EnergyCubeData.dischargeItems(raw, input.lookup());
+        var storedData = BlockEntityRawData.read(input);
+        var raw = storedData.tag();
+        var decodedCharge = EnergyCubeData.items(raw, storedData.ops());
+        var decodedDischarge = EnergyCubeData.dischargeItems(raw, storedData.ops());
         boolean hasDischargeTag = raw.contains("discharge_items");
         String rejection = EnergyCubeData.rejection(
                 raw, tier,
@@ -648,18 +657,18 @@ public final class EnergyCubeBlockEntity extends BlockEntity implements WorldlyC
     @Override public ItemStack getItem(int slot) { return items.get(slot); }
 
     @Override public ItemStack removeItem(int slot, int amount) {
-        if (locked() || Transaction.getCurrentOpenedTransaction() != null) return ItemStack.EMPTY;
+        if (locked() || TransferState.hasOpenTransaction()) return ItemStack.EMPTY;
         var result = ContainerHelper.removeItem(items, slot, amount);
         if (!result.isEmpty()) setChanged();
         return result;
     }
 
     @Override public ItemStack removeItemNoUpdate(int slot) {
-        return locked() || Transaction.getCurrentOpenedTransaction() != null ? ItemStack.EMPTY : ContainerHelper.takeItem(items, slot);
+        return locked() || TransferState.hasOpenTransaction() ? ItemStack.EMPTY : ContainerHelper.takeItem(items, slot);
     }
 
     @Override public void setItem(int slot, ItemStack stack) {
-        if (locked() || Transaction.getCurrentOpenedTransaction() != null) return;
+        if (locked() || TransferState.hasOpenTransaction()) return;
         if (!stack.isEmpty() && (stack.getCount() != 1 || !canPlaceItem(slot, stack))) return;
         items.set(slot, stack);
         setChanged();
@@ -689,13 +698,13 @@ public final class EnergyCubeBlockEntity extends BlockEntity implements WorldlyC
 
     @Override public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
         if (!live() || !automationAllowed || !sideMode(side).allowsOutput()) return false;
-        return isDischargeSlot(slot) ? depletedForDischarge(slot) : fullyCharged(slot);
+        return isDischargeSlot(slot) ? depletedForDischarge(slot, TransferState.containerCallbackParent()) : fullyCharged(slot);
     }
 
     @Override public int getMaxStackSize() { return 1; }
 
     @Override public void clearContent() {
-        if (!locked() && Transaction.getCurrentOpenedTransaction() == null) {
+        if (!locked() && !TransferState.hasOpenTransaction()) {
             items.replaceAll(stack -> ItemStack.EMPTY);
             setChanged();
         }

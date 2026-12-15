@@ -474,7 +474,7 @@ public final class IndustrialStructure {
     }
     private static boolean live(MachineBlockEntity machine) {
         return isIndustrial(machine.kind()) && machine.getLevel() instanceof ServerLevel level && level.getServer().isSameThread()
-                && !machine.isRemoved() && level.hasChunkAt(machine.getBlockPos()) && level.getBlockEntity(machine.getBlockPos()) == machine;
+                && !machine.isRemoved() && LoadedChunks.contains(level, machine.getBlockPos()) && level.getBlockEntity(machine.getBlockPos()) == machine;
     }
     /** The shell alone. Within one game tick an unchanged epoch confirms it; otherwise its watched chunks must be unchanged. */
     private static Formation raw(MachineBlockEntity machine) {
@@ -672,7 +672,7 @@ public final class IndustrialStructure {
         var origin = machine.getBlockPos();
         return IndustrialBlueprint.inferPartial(machine.kind(), (x, y, depth) -> {
             var pos = worldPosition(origin, facing, new Cell(x, y, depth, Role.INTERIOR, null));
-            if (!level.hasChunkAt(pos)) return Material.UNLOADED;
+            if (!LoadedChunks.contains(level, pos)) return Material.UNLOADED;
             if (!pos.equals(origin)) for (var box : occupied) if (box.contains(pos)) return Material.OTHER;
             return material(level, machine, pos);
         });
@@ -797,7 +797,7 @@ public final class IndustrialStructure {
         return material(level, machine, pos);
     }
     private static Material material(ServerLevel level,MachineBlockEntity machine,BlockPos pos){
-        if(!level.hasChunkAt(pos))return Material.UNLOADED;
+        if(!LoadedChunks.contains(level, pos))return Material.UNLOADED;
         var state=level.getBlockState(pos);
         if(pos.equals(machine.getBlockPos()))return level.getBlockEntity(pos)==machine?Material.CONTROLLER:Material.OTHER;
         if(state.isAir())return Material.AIR;
@@ -926,7 +926,7 @@ public final class IndustrialStructure {
      */
     static @Nullable MachineBlockEntity associatedController(MachinePortBlockEntity port){
         if(!(port.getLevel() instanceof ServerLevel level)||!level.getServer().isSameThread()||port.isRemoved()
-                ||!level.hasChunkAt(port.getBlockPos())||level.getBlockEntity(port.getBlockPos())!=port)return null;
+                ||!LoadedChunks.contains(level, port.getBlockPos())||level.getBlockEntity(port.getBlockPos())!=port)return null;
         var seen=PORTS.computeIfAbsent(port,ignored->new PortObservation());
         long tick=level.getGameTime(),epoch=ChunkRevisions.epoch();
         var known=seen.controller==null?null:seen.controller.get();
@@ -949,7 +949,7 @@ public final class IndustrialStructure {
     }
     /** Controllers whose formed shell or retained claim contains the part. An unformed shape protects nothing. */
     static List<MachineBlockEntity> controllersUsing(ServerLevel level,BlockPos partPos){
-        if(!level.getServer().isSameThread()||!level.hasChunkAt(partPos))return List.of();
+        if(!level.getServer().isSameThread()||!LoadedChunks.contains(level, partPos))return List.of();
         var result=new ArrayList<MachineBlockEntity>();
         for(var machine:candidates(level,around(partPos,MAX_SIZE-1))){
             var shell=inspect(machine);var claim=machine.industrialProtectionClaim();

@@ -4,6 +4,7 @@ import com.mojang.authlib.GameProfile;
 import dev.latrox.rematter.chemistry.MatterInventory;
 import dev.latrox.rematter.chemistry.Phase;
 import dev.latrox.rematter.chemistry.SubstanceKey;
+import dev.latrox.rematter.content.preparation.IngredientItems;
 import dev.latrox.rematter.network.RouteJobPayload;
 import dev.latrox.rematter.primal.DimensionalEntangledLinkBlockEntity;
 import dev.latrox.rematter.primal.PrimalCellData;
@@ -159,7 +160,7 @@ public final class FullAuditRegressionsGameTests {
                 exactClean.add(ItemStack.EMPTY);
                 exactFilled.add(ItemStack.EMPTY);
             } else {
-                ItemStack sample = optIng.get().items().findFirst()
+                ItemStack sample = IngredientItems.candidates(optIng.get()).findFirst()
                         .map(hd -> new ItemStack(hd.value())).orElse(ItemStack.EMPTY);
                 exactClean.add(sample.copy());
                 if (!replacedOne && sample.is(PrimalContent.PRIMAL_CELL_1M.get())) {

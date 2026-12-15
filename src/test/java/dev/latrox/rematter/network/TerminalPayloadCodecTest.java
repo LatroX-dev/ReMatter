@@ -14,6 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
+import net.neoforged.neoforge.network.connection.ConnectionType;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -23,7 +24,7 @@ class TerminalPayloadCodecTest {
     private static final String RECIPE = "rematter:water_electrolysis";
 
     private static <T> T roundTrip(StreamCodec<RegistryFriendlyByteBuf, T> codec, T value) {
-        var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
+        var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY, ConnectionType.OTHER);
         try {
             codec.encode(buffer, value);
             T decoded = codec.decode(buffer);
@@ -33,7 +34,7 @@ class TerminalPayloadCodecTest {
     }
 
     private static void assertRejected(StreamCodec<RegistryFriendlyByteBuf, ?> codec, java.util.function.Consumer<RegistryFriendlyByteBuf> writer) {
-        var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
+        var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY, ConnectionType.OTHER);
         try {
             writer.accept(buffer);
             assertThrows(RuntimeException.class, () -> codec.decode(buffer));

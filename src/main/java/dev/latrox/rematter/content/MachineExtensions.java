@@ -15,11 +15,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
-import net.neoforged.neoforge.transfer.energy.EnergyHandlerUtil;
-import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
 import net.neoforged.neoforge.transfer.transaction.*;
 import org.jspecify.annotations.Nullable;
 
@@ -46,65 +42,37 @@ final class MachineExtensions {
     private long checkpointBackoffTicks = 100L;
     private final PrimalCells.Journal primal;
     private final PrimalCells.Journal sourceCell;
-    private final CrystalBurner burner=new CrystalBurner();
-    private long fuelBatchTotal;
-    private PassiveGenerators.Evaluation passiveEval=PassiveGenerators.Evaluation.IDLE;
-    private long passiveEvalTick=Long.MIN_VALUE;
-    private final ControllerEnergyBudget outputBudget=new ControllerEnergyBudget();
-    private int primalStability;
     private OreProcessing.LeachingMode leachingMode = OreProcessing.LeachingMode.OFF;
-    private long matrixEnergy, matrixLastInRate, matrixLastOutRate, matrixTickIn, matrixTickOut;
-    private long matrixRateTick = Long.MIN_VALUE;
-    private boolean matrixAutoOutput = true;
-    private int matrixPushDepth;
-    private final Map<BlockPos, Long> matrixDirectInputTicks = new HashMap<>();
-    private record MatrixState(long energy, long tickIn, long tickOut) {}
-    private final SnapshotJournal<MatrixState> matrixJournal = new SnapshotJournal<>() {
-        @Override protected MatrixState createSnapshot() { return new MatrixState(matrixEnergy, matrixTickIn, matrixTickOut); }
-        @Override protected void revertToSnapshot(MatrixState state) {
-            matrixEnergy = state.energy();
-            matrixTickIn = state.tickIn();
-            matrixTickOut = state.tickOut();
-        }
-        @Override protected void onRootCommit(MatrixState originalState) {
-            if (matrixEnergy != originalState.energy()) machine.setChanged();
-        }
-    };
-    private long reactorEnergy, reactorLastGenRate, reactorLastOutRate, reactorTickOut;
-    private long reactorRateTick = Long.MIN_VALUE;
-    private int reactorFlux;
-    private EnergyReactorRecipes.FuelMode reactorFuelMode = EnergyReactorRecipes.FuelMode.CRYSTAL;
-    private EnergyReactorRecipes.MatterFuelFilter reactorMatterFilter = EnergyReactorRecipes.MatterFuelFilter.AUTO;
-    private EnergyReactorRecipes.CoolantMode reactorCoolantMode = EnergyReactorRecipes.CoolantMode.AUTO;
-    private boolean reactorAllowNetworkPrimal = true;
-    private boolean reactorCooled;
-    private String reactorActiveFuel = "";
-    private String reactorActiveCoolant = "";
-    private record ReactorState(long energy, long tickOut) {}
-    private final SnapshotJournal<ReactorState> reactorJournal = new SnapshotJournal<>() {
-        @Override protected ReactorState createSnapshot() { return new ReactorState(reactorEnergy, reactorTickOut); }
-        @Override protected void revertToSnapshot(ReactorState state) {
-            reactorEnergy = state.energy();
-            reactorTickOut = state.tickOut();
-        }
-        @Override protected void onRootCommit(ReactorState originalState) {
-            if (reactorEnergy != originalState.energy()) machine.setChanged();
-        }
-    };
     private static final int MAX_LOCAL_RESEARCH_STEP_RECEIPTS = 256;
     private static final long MAX_RESEARCH_ENERGY_CREDIT = 16_000_000L;
-    static final int RESEARCH_SESSIONS_PAGE_SIZE = 32;
-    static final int RESEARCH_MATERIALS_PAGE_SIZE = 128;
+    static final int RESEARCH_SESSIONS_PAGE_SIZE = MachineResearchPages.SESSIONS;
+    static final int RESEARCH_MATERIALS_PAGE_SIZE = MachineResearchPages.MATERIALS;
     private long persistenceBackoffUntil = Long.MIN_VALUE;
     private int activeResearchStepIndex;
-    private boolean chargingSlot;
     private record EnergyState(int amount,long revision,long partial,long credit,long conversionPaid,Map<UUID,Long> stepPaid,Map<UUID,StepReceiptMeta> stepMeta){}
     private final SnapshotJournal<EnergyState> energyJournal=new SnapshotJournal<>(){
         @Override protected EnergyState createSnapshot(){return new EnergyState((int)machine.energy().getAmountAsLong(),energyReceiptRevision,partialEnergyDebt,researchEnergyCredit,conversionEnergyPaid,Map.copyOf(localResearchEnergyPaid),Map.copyOf(localResearchStepMeta));}
         @Override protected void revertToSnapshot(EnergyState state){machine.setEnergySilent(state.amount());energyReceiptRevision=state.revision();partialEnergyDebt=state.partial();researchEnergyCredit=state.credit();conversionEnergyPaid=state.conversionPaid();localResearchEnergyPaid.clear();localResearchEnergyPaid.putAll(state.stepPaid());localResearchStepMeta.clear();localResearchStepMeta.putAll(state.stepMeta());}
         @Override protected void onRootCommit(EnergyState originalState){if(machine.energy().getAmountAsLong()!=originalState.amount())machine.publishEnergyChanged();}
     };
-    MachineExtensions(MachineBlockEntity machine){this.machine=machine;primal=new PrimalCells.Journal(()->machine.stack(MachineCellAccess.PRIMAL_SLOT));sourceCell=new PrimalCells.Journal(()->machine.stack(0));}
+
+    private final MachineFuelBatch fuelBatch = new MachineFuelBatch();
+    private final EnergyMatrixController matrix;
+    private final EnergyReactorController reactor;
+    private final PrimalReactorController primalReactor;
+    private final MachineGenerator generator;
+
+    MachineExtensions(MachineBlockEntity machine) {
+        this.machine = machine;
+        primal = new PrimalCells.Journal(() -> machine.stack(MachineCellAccess.PRIMAL_SLOT));
+        sourceCell = new PrimalCells.Journal(() -> machine.stack(0));
+        var distribution = new MachineEnergyDistribution();
+        matrix = new EnergyMatrixController(machine);
+        reactor = new EnergyReactorController(machine, fuelBatch, primal, distribution);
+        primalReactor = new PrimalReactorController(machine, primal);
+        generator = new MachineGenerator(machine, fuelBatch, distribution, energyJournal);
+    }
+
     boolean assayMode(){return assay&&machine.kind()==MachineKind.INDUSTRIAL_PREPARATOR;}
     OreProcessing.LeachingMode leachingMode(){return leachingMode.clamp(machine.kind()==MachineKind.INDUSTRIAL_DECOMPOSER);}
     void setLeachingMode(OreProcessing.LeachingMode mode){leachingMode=mode.clamp(machine.kind()==MachineKind.INDUSTRIAL_DECOMPOSER);}
@@ -331,7 +299,7 @@ final class MachineExtensions {
     }
     private boolean checkpoint(boolean ordinaryOutput){
         if(level().getGameTime()<checkpointRetryTick)return false;
-        if(Transaction.getCurrentOpenedTransaction()!=null)throw new IllegalStateException("Identity checkpoint inside transfer");
+        if(TransferState.hasOpenTransaction())throw new IllegalStateException("Identity checkpoint inside transfer");
         var containers=new LinkedHashSet<MachineBlockEntity>();containers.add(machine);
         if(ordinaryOutput)containers.addAll(machine.matterNetwork(true).checkpointStores());
         var server=level().getServer();
@@ -387,10 +355,10 @@ final class MachineExtensions {
             machine.work().status="research_energy_debt";return true;
         }
         if(researchEnergyCredit>0L)drainRecoveredEnergyCredit();
-        if(machine.kind().passiveGenerator()){tickPassiveGenerator();return true;}
-        if(machine.kind().crystalGenerator()){tickGenerator();return true;}
-        if(machine.kind().isEnergyMatrix()){tickEnergyMatrix();return true;}
-        if(machine.kind().isEnergyReactor()){tickEnergyReactor();return true;}
+        if(machine.kind().passiveGenerator()){generator.tickPassiveGenerator();return true;}
+        if(machine.kind().crystalGenerator()){generator.tickCrystalGenerator();return true;}
+        if(machine.kind().isEnergyMatrix()){matrix.tick();return true;}
+        if(machine.kind().isEnergyReactor()){reactor.tick();return true;}
         try{
             if((machine.kind()==MachineKind.ANALYZER||machine.kind()==MachineKind.PRIMAL_CONVERTER)
                     &&level().getGameTime()<persistenceBackoffUntil){
@@ -399,7 +367,7 @@ final class MachineExtensions {
                 return true;
             }
             if(machine.kind()==MachineKind.PRIMAL_CONVERTER){tickConverter();return true;}
-            if(machine.kind()==MachineKind.PRIMAL_REACTOR){tickPrimalReactor();return true;}
+            if(machine.kind()==MachineKind.PRIMAL_REACTOR){primalReactor.tick();return true;}
             if(machine.kind()!=MachineKind.ANALYZER||!researchRunning||researchId==null)return false;
             if(!owned()){machine.work().status="research_owner";return true;}
             // Detach before redstone gating so pausing/closing the session on Analyzer B never waits to swallow a pending pulse on A.
@@ -475,11 +443,10 @@ final class MachineExtensions {
             return true;
         }
     }
-    int primalStability() { return primalStability; }
-    int primalMaxStability() {
-        return machine.kind() == MachineKind.PRIMAL_REACTOR
-                ? PrimalReactorRecipes.seedMaxStability(machine.stack(MachineCellAccess.DISCOVERY_SLOT)) : 0;
-    }
+
+    int primalStability() { return primalReactor.primalStability(); }
+    int primalMaxStability() { return primalReactor.primalMaxStability(); }
+
     long availablePrimalTotal() {
         return availablePrimalTotal(null);
     }
@@ -490,1044 +457,40 @@ final class MachineExtensions {
         long netAmount = viewer == null ? net.primalAmount() : net.primalAmount(machine.securityMode(), viewer);
         return Math.addExact(localAmount, netAmount);
     }
-    long matrixEnergy() { return matrixEnergy; }
-    long matrixCapacity() {
-        return machine.kind().isEnergyMatrix() && machine.industrialStructureReady()
-                ? IndustrialStructure.inspect(machine).performance().matrixCapacity() : 0L;
-    }
-    long matrixTransferRate() {
-        return machine.kind().isEnergyMatrix() && machine.industrialStructureReady()
-                ? IndustrialStructure.inspect(machine).performance().matrixTransferRate() : 0L;
-    }
-    long matrixInRate() { return matrixLastInRate; }
-    long matrixOutRate() { return matrixLastOutRate; }
-    boolean matrixAutoOutput() { return matrixAutoOutput; }
-    int matrixFillPermille() {
-        long cap = matrixCapacity();
-        if (cap <= 0L || matrixEnergy <= 0L) return 0;
-        return (int) Math.clamp(Math.min(matrixEnergy, cap) * 1_000L / cap, 0L, 1_000L);
-    }
 
-    private void advanceMatrixRateWindow(long now) {
-        if (matrixRateTick == now) return;
-        matrixLastInRate = (matrixRateTick != Long.MIN_VALUE && now == matrixRateTick + 1L) ? matrixTickIn : 0L;
-        matrixLastOutRate = (matrixRateTick != Long.MIN_VALUE && now == matrixRateTick + 1L) ? matrixTickOut : 0L;
-        matrixTickIn = 0L;
-        matrixTickOut = 0L;
-        matrixRateTick = now;
-    }
+    long matrixEnergy() { return matrix.matrixEnergy(); }
+    long matrixCapacity() { return matrix.matrixCapacity(); }
+    long matrixTransferRate() { return matrix.matrixTransferRate(); }
+    long matrixInRate() { return matrix.matrixInRate(); }
+    long matrixOutRate() { return matrix.matrixOutRate(); }
+    boolean matrixAutoOutput() { return matrix.matrixAutoOutput(); }
+    int matrixFillPermille() { return matrix.matrixFillPermille(); }
+    EnergyHandler matrixPortEnergy(BlockPos portPos, Direction side, MachinePortMode portMode) { return matrix.matrixPortEnergy(portPos, side, portMode); }
 
-    private int insertMatrixEnergy(int amount, TransactionContext tx) {
-        net.neoforged.neoforge.transfer.TransferPreconditions.checkNonNegative(amount);
-        if (!machine.networkLive() || !machine.kind().isEnergyMatrix() || !machine.industrialStructureReady()) return 0;
-        advanceMatrixRateWindow(level().getGameTime());
-        long cap = matrixCapacity();
-        long rate = matrixTransferRate();
-        long room = Math.max(0L, cap - matrixEnergy);
-        long budget = Math.max(0L, rate - matrixTickIn);
-        int added = (int) Math.min((long) amount, Math.min(room, budget));
-        if (added > 0) {
-            matrixJournal.updateSnapshots(tx);
-            matrixEnergy += added;
-            matrixTickIn += added;
-        }
-        return added;
-    }
+    long reactorEnergy() { return reactor.reactorEnergy(); }
+    long reactorCapacity() { return reactor.reactorCapacity(); }
+    long reactorMaxOutputRate() { return reactor.reactorMaxOutputRate(); }
+    long reactorGenRate() { return reactor.reactorGenRate(); }
+    long reactorOutRate() { return reactor.reactorOutRate(); }
+    int reactorFlux() { return reactor.reactorFlux(); }
+    EnergyReactorRecipes.FuelMode reactorFuelMode() { return reactor.reactorFuelMode(); }
+    EnergyReactorRecipes.MatterFuelFilter reactorMatterFilter() { return reactor.reactorMatterFilter(); }
+    EnergyReactorRecipes.CoolantMode reactorCoolantMode() { return reactor.reactorCoolantMode(); }
+    boolean reactorAllowNetworkPrimal() { return reactor.reactorAllowNetworkPrimal(); }
+    boolean reactorCooled() { return reactor.reactorCooled(); }
+    void setReactorEnergyForTest(long energy) { reactor.setReactorEnergyForTest(energy); }
+    EnergyHandler reactorPortEnergy() { return reactor.reactorPortEnergy(); }
 
-    private int extractMatrixEnergy(int amount, TransactionContext tx) {
-        net.neoforged.neoforge.transfer.TransferPreconditions.checkNonNegative(amount);
-        if (!machine.networkLive() || !machine.kind().isEnergyMatrix() || !machine.industrialStructureReady()) return 0;
-        advanceMatrixRateWindow(level().getGameTime());
-        long rate = matrixTransferRate();
-        long budget = Math.max(0L, rate - matrixTickOut);
-        int taken = (int) Math.min((long) amount, Math.min(matrixEnergy, budget));
-        if (taken > 0) {
-            matrixJournal.updateSnapshots(tx);
-            matrixEnergy -= taken;
-            matrixTickOut += taken;
-        }
-        return taken;
-    }
-
-    private final EnergyHandler matrixItemSink = new EnergyHandler() {
-        @Override public long getAmountAsLong() { return matrixEnergy; }
-        @Override public long getCapacityAsLong() { return matrixCapacity(); }
-        @Override public int insert(int amount, TransactionContext tx) { return insertMatrixEnergy(amount, tx); }
-        @Override public int extract(int amount, TransactionContext tx) { return 0; }
-    };
-
-    private final EnergyHandler matrixItemSource = new EnergyHandler() {
-        @Override public long getAmountAsLong() { return matrixEnergy; }
-        @Override public long getCapacityAsLong() { return matrixCapacity(); }
-        @Override public int insert(int amount, TransactionContext tx) { return 0; }
-        @Override public int extract(int amount, TransactionContext tx) { return extractMatrixEnergy(amount, tx); }
-    };
-
-    EnergyHandler matrixPortEnergy(BlockPos portPos, Direction side, MachinePortMode portMode) {
-        BlockPos immutablePort = portPos.immutable();
-        boolean allowInsert = portMode == MachinePortMode.AUTOMATIC || portMode == MachinePortMode.POWER;
-        boolean allowExtract = portMode == MachinePortMode.AUTOMATIC || portMode == MachinePortMode.POWER_OUTPUT;
-        return new EnergyHandler() {
-            @Override public long getAmountAsLong() { return machine.networkLive() && machine.industrialStructureReady() ? matrixEnergy : 0L; }
-            @Override public long getCapacityAsLong() { return machine.networkLive() && machine.industrialStructureReady() ? matrixCapacity() : 0L; }
-            @Override public int insert(int amount, TransactionContext tx) {
-                net.neoforged.neoforge.transfer.TransferPreconditions.checkNonNegative(amount);
-                if (!allowInsert || matrixPushDepth > 0) return 0;
-                int added = insertMatrixEnergy(amount, tx);
-                if (added > 0 && isDirectMatrixNeighbor(immutablePort, side)) {
-                    long tick = level().getGameTime();
-                    new RootCommitJournal(() -> matrixDirectInputTicks.put(immutablePort, tick)).updateSnapshots(tx);
-                }
-                return added;
-            }
-            @Override public int extract(int amount, TransactionContext tx) {
-                net.neoforged.neoforge.transfer.TransferPreconditions.checkNonNegative(amount);
-                return allowExtract ? extractMatrixEnergy(amount, tx) : 0;
-            }
-        };
-    }
-
-    private boolean isDirectMatrixNeighbor(BlockPos portPos, Direction outward) {
-        return MatterCablePower.isDirectEnergyNeighbor(level(), portPos.relative(outward));
-    }
-
-    private void tickEnergyMatrix() {
-        var work = machine.work();
-        long now = level().getGameTime();
-        advanceMatrixRateWindow(now);
-        if (!machine.industrialStructureReady()) {
-            work.status = IndustrialStructure.inspect(machine).diagnostic();
-            return;
-        }
-        var formation = IndustrialStructure.inspect(machine);
-        long cap = formation.performance().matrixCapacity();
-        long rate = formation.performance().matrixTransferRate();
-        var itemHandler = VanillaContainerWrapper.of(machine);
-
-        // 1. Drain discharge item in slot 0 into the matrix.
-        if (!chargingSlot && machine.networkLive() && Transaction.getCurrentOpenedTransaction() == null
-                && !machine.stack(0).isEmpty() && machine.stack(0).getCount() == 1
-                && matrixEnergy < cap && matrixTickIn < rate) {
-            chargingSlot = true;
-            try {
-                var source = ItemAccess.forHandlerIndexStrict(itemHandler, 0).getCapability(Capabilities.Energy.ITEM);
-                int offer = (int) Math.min(Integer.MAX_VALUE, Math.max(0L, rate - matrixTickIn));
-                if (source != null && offer > 0 && source.getAmountAsLong() > 0 && machine.networkLive()) {
-                    try (var tx = Transaction.openRoot()) {
-                        if (EnergyHandlerUtil.move(source, matrixItemSink, offer, tx) > 0) tx.commit();
-                    }
-                }
-            } finally {
-                chargingSlot = false;
-            }
-        }
-        if (!machine.networkLive() || machine.hasUnsupportedData()) return;
-        if (!machine.industrialStructureReady()) {
-            work.status = IndustrialStructure.inspect(machine).diagnostic();
-            return;
-        }
-        formation = IndustrialStructure.inspect(machine);
-        cap = formation.performance().matrixCapacity();
-        rate = formation.performance().matrixTransferRate();
-
-        // 2. Charge item in slot 1 FIRST so internal charging always has priority over external output.
-        if (!chargingSlot && machine.networkLive() && Transaction.getCurrentOpenedTransaction() == null
-                && !machine.stack(1).isEmpty() && machine.stack(1).getCount() == 1
-                && matrixEnergy > 0 && matrixTickOut < rate) {
-            chargingSlot = true;
-            try {
-                var sink = ItemAccess.forHandlerIndexStrict(itemHandler, 1).getCapability(Capabilities.Energy.ITEM);
-                int offer = (int) Math.min(Integer.MAX_VALUE, Math.max(0L, rate - matrixTickOut));
-                if (sink != null && offer > 0 && sink.getAmountAsLong() < sink.getCapacityAsLong() && machine.networkLive()) {
-                    try (var tx = Transaction.openRoot()) {
-                        if (EnergyHandlerUtil.move(matrixItemSource, sink, offer, tx) > 0) tx.commit();
-                    }
-                }
-            } finally {
-                chargingSlot = false;
-            }
-        }
-        if (!machine.networkLive() || machine.hasUnsupportedData()) return;
-        if (!machine.industrialStructureReady()) {
-            work.status = IndustrialStructure.inspect(machine).diagnostic();
-            return;
-        }
-        formation = IndustrialStructure.inspect(machine);
-        cap = formation.performance().matrixCapacity();
-        rate = formation.performance().matrixTransferRate();
-
-        // 3. Push remaining surplus power out of formed POWER_OUTPUT ports (always) and AUTOMATIC ports (when Auto-Output is enabled), while Redstone allows.
-        if (matrixEnergy > 0 && matrixTickOut < rate && machine.redstoneAllowsWork()) {
-            for (var port : formation.ports()) {
-                if (!machine.networkLive() || machine.hasUnsupportedData() || !machine.industrialStructureReady()
-                        || !machine.redstoneAllowsWork()) break;
-                var liveFormation = IndustrialStructure.inspect(machine);
-                if (!liveFormation.formed()) break;
-                rate = liveFormation.performance().matrixTransferRate();
-                if (matrixEnergy <= 0 || matrixTickOut >= rate) break;
-                if (!level().hasChunkAt(port.position())) continue;
-                if (!(level().getBlockEntity(port.position()) instanceof MachinePortBlockEntity portEntity)) continue;
-                if (portEntity.controller(port.outward()) != machine && portEntity.controller(null) != machine) continue;
-                var portMode = portEntity.mode();
-                boolean pushes = portMode == MachinePortMode.POWER_OUTPUT
-                        || (matrixAutoOutput && portMode == MachinePortMode.AUTOMATIC);
-                if (!pushes) continue;
-                long lastIn = matrixDirectInputTicks.getOrDefault(port.position(), -10L);
-                if (portMode == MachinePortMode.AUTOMATIC && now - lastIn <= 1L) continue;
-                BlockPos target = port.position().relative(port.outward());
-                if (level().getChunkSource().getChunkNow(target.getX() >> 4, target.getZ() >> 4) == null) continue;
-                if (level().getBlockEntity(target) instanceof MachinePortBlockEntity otherPort
-                        && otherPort.controller(port.outward().getOpposite()) == machine) continue;
-                var sink = level().getCapability(Capabilities.Energy.BLOCK, target, port.outward().getOpposite());
-                if (sink == null) continue;
-                MatterCablePower.energizeIfCable(sink);
-                int offer = (int) Math.min(Integer.MAX_VALUE, Math.max(0L, rate - matrixTickOut));
-                if (offer <= 0) break;
-                matrixPushDepth++;
-                try (var tx = Transaction.openRoot()) {
-                    if (EnergyHandlerUtil.move(matrixItemSource, sink, offer, tx) > 0) tx.commit();
-                } finally {
-                    matrixPushDepth--;
-                }
-            }
-        }
-        if (!machine.networkLive() || machine.hasUnsupportedData()) return;
-
-        boolean flowing = matrixTickIn > 0 || matrixTickOut > 0;
-        work.processedThisTick = flowing || matrixEnergy > 0;
-        work.energyRate = flowing ? Math.max(matrixTickIn, matrixTickOut) : 0L;
-        work.status = cap > 0 && matrixEnergy >= cap ? "energy_full" : flowing ? "working" : "ready";
-    }
-
-    long reactorEnergy() { return reactorEnergy; }
-    long reactorCapacity() {
-        return machine.kind().isEnergyReactor() && machine.industrialStructureReady()
-                ? IndustrialStructure.inspect(machine).performance().reactorCapacity() : 0L;
-    }
-    long reactorMaxOutputRate() {
-        return machine.kind().isEnergyReactor() && machine.industrialStructureReady()
-                ? IndustrialStructure.inspect(machine).performance().reactorMaxOutputRate() : 0L;
-    }
-    long reactorGenRate() { return reactorLastGenRate; }
-    long reactorOutRate() { return reactorLastOutRate; }
-    int reactorFlux() { return reactorFlux; }
-    EnergyReactorRecipes.FuelMode reactorFuelMode() { return reactorFuelMode; }
-    EnergyReactorRecipes.MatterFuelFilter reactorMatterFilter() { return reactorMatterFilter; }
-    EnergyReactorRecipes.CoolantMode reactorCoolantMode() { return reactorCoolantMode; }
-    boolean reactorAllowNetworkPrimal() { return reactorAllowNetworkPrimal; }
-    boolean reactorCooled() { return reactorCooled; }
-    void setReactorEnergyForTest(long energy) { this.reactorEnergy = Math.max(0L, energy); }
-
-    private void advanceReactorRateWindow(long now) {
-        if (reactorRateTick == now) return;
-        reactorLastOutRate = (reactorRateTick != Long.MIN_VALUE && now == reactorRateTick + 1L) ? reactorTickOut : 0L;
-        reactorTickOut = 0L;
-        reactorRateTick = now;
-    }
-
-    private int extractReactorEnergy(int amount, TransactionContext tx) {
-        net.neoforged.neoforge.transfer.TransferPreconditions.checkNonNegative(amount);
-        if (!machine.networkLive() || !machine.kind().isEnergyReactor() || !machine.industrialStructureReady()) return 0;
-        advanceReactorRateWindow(level().getGameTime());
-        long rate = reactorMaxOutputRate();
-        long budget = Math.max(0L, rate - reactorTickOut);
-        int taken = (int) Math.min((long) amount, Math.min(reactorEnergy, budget));
-        if (taken > 0) {
-            reactorJournal.updateSnapshots(tx);
-            reactorEnergy -= taken;
-            reactorTickOut += taken;
-        }
-        return taken;
-    }
-
-    private final EnergyHandler reactorSource = new EnergyHandler() {
-        @Override public long getAmountAsLong() { return machine.networkLive() && machine.industrialStructureReady() ? reactorEnergy : 0L; }
-        @Override public long getCapacityAsLong() { return machine.networkLive() && machine.industrialStructureReady() ? reactorCapacity() : 0L; }
-        @Override public int insert(int amount, TransactionContext tx) { return 0; }
-        @Override public int extract(int amount, TransactionContext tx) { return extractReactorEnergy(amount, tx); }
-    };
-
-    EnergyHandler reactorPortEnergy() {
-        return reactorSource;
-    }
-
-    private int pushRoundRobin;
-
-    private static int moveEnergy(EnergyHandler source, EnergyHandler sink, int offer) {
-        if (offer <= 0) return 0;
-        try (var tx = Transaction.openRoot()) {
-            int moved = EnergyHandlerUtil.move(source, sink, offer, tx);
-            if (moved > 0) tx.commit();
-            return moved;
-        }
-    }
-
-    private void distributeEnergyFairly(EnergyHandler source, List<EnergyHandler> sinks, long maxTotalOffer) {
-        if (sinks.isEmpty() || maxTotalOffer <= 0L || source.getAmountAsLong() <= 0L) return;
-        pushRoundRobin = distributeEnergyFairly(source, sinks, maxTotalOffer, pushRoundRobin);
-    }
+    int generationRate() { return generator.generationRate(); }
+    int maxGeneratorPushRate() { return generator.maxGeneratorPushRate(); }
+    void invalidatePassiveEval() { generator.invalidatePassiveEval(); }
+    PassiveGenerators.Evaluation passiveEvaluation() { return generator.passiveEvaluation(); }
+    int passiveOutputPermille() { return generator.passiveOutputPermille(); }
+    boolean passiveResonanceVoid() { return generator.passiveResonanceVoid(); }
+    EnergyHandler output() { return generator.output(); }
 
     static int distributeEnergyFairly(EnergyHandler source, List<EnergyHandler> sinks, long maxTotalOffer, int startCursor) {
-        int n = sinks.size();
-        if (n == 0 || maxTotalOffer <= 0L) return startCursor;
-        long remaining = Math.min(maxTotalOffer, source.getAmountAsLong());
-        if (remaining <= 0L) return startCursor;
-        int start = Math.floorMod(startCursor, n);
-        long baseShare = remaining / n;
-        long extra = remaining % n;
-        for (int i = 0; i < n; i++) {
-            long offer = baseShare + (i < extra ? 1L : 0L);
-            if (offer <= 0L) continue;
-            int idx = (start + i) % n;
-            while (offer > 0L) {
-                int step = (int) Math.min(Integer.MAX_VALUE, offer);
-                int moved = moveEnergy(source, sinks.get(idx), step);
-                remaining -= moved;
-                offer -= moved;
-                if (moved < step) break;
-            }
-        }
-        for (int i = 0; i < n && remaining > 0L; i++) {
-            int idx = (start + i) % n;
-            while (remaining > 0L) {
-                int step = (int) Math.min(Integer.MAX_VALUE, remaining);
-                int moved = moveEnergy(source, sinks.get(idx), step);
-                remaining -= moved;
-                if (moved < step) break;
-            }
-        }
-        return startCursor + 1;
-    }
-
-    private void pushReactorEnergy(IndustrialStructure.Formation formation, long maxOut) {
-        if (!machine.networkLive() || machine.hasUnsupportedData() || !machine.industrialStructureReady()) return;
-        // Charge slot always has strict priority over external port output.
-        chargeReactorSlot(maxOut);
-        if (!machine.networkLive() || machine.hasUnsupportedData() || !machine.industrialStructureReady()) return;
-        var liveFormation = IndustrialStructure.inspect(machine);
-        if (!liveFormation.formed()) return;
-        long liveMaxOut = liveFormation.performance().reactorMaxOutputRate();
-        long remainingBudget = Math.max(0L, liveMaxOut - reactorTickOut);
-        if (reactorEnergy <= 0L || remainingBudget <= 0L) return;
-        List<EnergyHandler> sinks = new ArrayList<>();
-        for (var port : liveFormation.ports()) {
-            if (!level().hasChunkAt(port.position())) continue;
-            if (!(level().getBlockEntity(port.position()) instanceof MachinePortBlockEntity portEntity)
-                    || (portEntity.controller(port.outward()) != machine && portEntity.controller(null) != machine)
-                    || (!portEntity.mode().allows(MachinePortMode.POWER_OUTPUT) && portEntity.mode() != MachinePortMode.POWER)) continue;
-            BlockPos target = port.position().relative(port.outward());
-            if (level().getChunkSource().getChunkNow(target.getX() >> 4, target.getZ() >> 4) == null) continue;
-            if (level().getBlockEntity(target) instanceof MachinePortBlockEntity otherPort
-                    && otherPort.controller(port.outward().getOpposite()) == machine) continue;
-            var sink = level().getCapability(Capabilities.Energy.BLOCK, target, port.outward().getOpposite());
-            if (sink == null || sink == reactorSource) continue;
-            MatterCablePower.energizeIfCable(sink);
-            sinks.add(sink);
-        }
-        distributeEnergyFairly(reactorSource, sinks, Math.min(reactorEnergy, remainingBudget));
-    }
-
-    private void chargeReactorSlot(long maxOut) {
-        if (chargingSlot || !machine.networkLive() || Transaction.getCurrentOpenedTransaction() != null) return;
-        if (reactorEnergy <= 0L || machine.stack(1).isEmpty() || machine.stack(1).getCount() != 1) return;
-        chargingSlot = true;
-        try {
-            long remainingBudget = Math.max(0L, maxOut - reactorTickOut);
-            int offer = (int) Math.min(Integer.MAX_VALUE, Math.min(reactorEnergy, remainingBudget));
-            if (offer <= 0) return;
-            var itemHandler = VanillaContainerWrapper.of(machine);
-            var sink = ItemAccess.forHandlerIndexStrict(itemHandler, 1).getCapability(Capabilities.Energy.ITEM);
-            if (sink == null || sink.getAmountAsLong() >= sink.getCapacityAsLong() || !machine.networkLive()) return;
-            try (var tx = Transaction.openRoot()) {
-                if (EnergyHandlerUtil.move(reactorSource, sink, offer, tx) > 0) tx.commit();
-            }
-        } finally {
-            chargingSlot = false;
-        }
-    }
-
-    private void decayReactorFlux(int step) {
-        if (reactorFlux > 0) {
-            reactorFlux = Math.max(0, reactorFlux - step);
-            machine.setChanged();
-        }
-    }
-
-    /** Recheck the complete debit against the freshly validated actor-scoped network, including overlapping fuel and coolant. */
-    private @Nullable List<MatterNetworkInventory.MemberActivity> commitReactorInputs(
-            MachineMatterNetwork network, Map<SubstanceKey, Long> inputs) {
-        var inventory = machine.activeNetworkInventory(network);
-        if (!network.ready() || inventory == null) return null;
-        for (var entry : inputs.entrySet()) {
-            if (inventory.amount(entry.getKey()) - entry.getValue() < machine.effectiveNetworkReserve(entry.getKey())) {
-                return null;
-            }
-        }
-        return machine.commitNetworkMatter(inventory, inputs, Map.of());
-    }
-
-    private void tickEnergyReactor() {
-        var work = machine.work();
-        long now = level().getGameTime();
-        advanceReactorRateWindow(now);
-        reactorLastGenRate = 0L;
-        reactorCooled = false;
-        reactorActiveFuel = "";
-        reactorActiveCoolant = "";
-        if (!machine.industrialStructureReady()) {
-            decayReactorFlux(EnergyReactorRecipes.FLUX_DECAY_PER_TICK);
-            work.status = IndustrialStructure.inspect(machine).diagnostic();
-            return;
-        }
-        var formation = IndustrialStructure.inspect(machine);
-        var perf = formation.performance();
-        int fuelCores = perf.fuelCores();
-        int coils = perf.inductionCoils();
-        long cap = perf.reactorCapacity();
-        long maxOut = perf.reactorMaxOutputRate();
-
-        // Always allow draining existing buffer (including any overhang after shrinking) through formed POWER ports.
-        pushReactorEnergy(formation, maxOut);
-        if (!machine.networkLive() || machine.hasUnsupportedData()) return;
-        if (!machine.industrialStructureReady()) {
-            decayReactorFlux(EnergyReactorRecipes.FLUX_DECAY_PER_TICK);
-            work.status = IndustrialStructure.inspect(machine).diagnostic();
-            return;
-        }
-        var postFormation = IndustrialStructure.inspect(machine);
-        if (!postFormation.formed() || !postFormation.performance().equals(perf)) {
-            if (!postFormation.formed()) {
-                decayReactorFlux(EnergyReactorRecipes.FLUX_DECAY_PER_TICK);
-                work.status = postFormation.diagnostic();
-            }
-            return;
-        }
-        formation = postFormation;
-        perf = postFormation.performance();
-        fuelCores = perf.fuelCores();
-        coils = perf.inductionCoils();
-        cap = perf.reactorCapacity();
-        maxOut = perf.reactorMaxOutputRate();
-
-        if (!machine.running()) {
-            decayReactorFlux(EnergyReactorRecipes.FLUX_DECAY_PER_TICK);
-            work.status = "paused";
-            return;
-        }
-        boolean burningCrystalRemainder = reactorFuelMode == EnergyReactorRecipes.FuelMode.CRYSTAL && burner.remaining() > 0L;
-        if (!machine.redstoneAllowsGenerator(burningCrystalRemainder)) {
-            decayReactorFlux(EnergyReactorRecipes.FLUX_DECAY_PER_TICK);
-            work.status = "redstone_paused";
-            return;
-        }
-
-        // Safe auto-throttle: zero fuel burned when the 64-bit internal buffer is full.
-        long room = Math.max(0L, cap - reactorEnergy);
-        if (room <= 0L) {
-            decayReactorFlux(EnergyReactorRecipes.FLUX_STANDBY_DECAY_PER_TICK);
-            work.status = "energy_full";
-            return;
-        }
-
-        // Optional coolant check (AUTO prefers stronger Nitrogen Cryo Overdrive first, falling back to Water).
-        var network = machine.matterNetwork(false);
-        var activeNetInv = network.ready() ? machine.activeNetworkInventory(network) : null;
-        SubstanceKey coolantKey = null;
-        long coolantNeeded = EnergyReactorRecipes.coolantCost(fuelCores, reactorFlux);
-        if (reactorCoolantMode != EnergyReactorRecipes.CoolantMode.OFF
-                && network.ready() && activeNetInv != null && coolantNeeded > 0L) {
-            if (reactorCoolantMode.allowsNitrogen()
-                    && activeNetInv.amount(EnergyReactorRecipes.NITROGEN_COOLANT) - coolantNeeded >= machine.effectiveNetworkReserve(EnergyReactorRecipes.NITROGEN_COOLANT)) {
-                coolantKey = EnergyReactorRecipes.NITROGEN_COOLANT;
-            } else if (reactorCoolantMode.allowsNitrogen()
-                    && activeNetInv.amount(EnergyReactorRecipes.LIQUID_NITROGEN_COOLANT) - coolantNeeded >= machine.effectiveNetworkReserve(EnergyReactorRecipes.LIQUID_NITROGEN_COOLANT)) {
-                coolantKey = EnergyReactorRecipes.LIQUID_NITROGEN_COOLANT;
-            } else if (reactorCoolantMode.allowsWater()
-                    && activeNetInv.amount(EnergyReactorRecipes.WATER_COOLANT) - coolantNeeded >= machine.effectiveNetworkReserve(EnergyReactorRecipes.WATER_COOLANT)) {
-                coolantKey = EnergyReactorRecipes.WATER_COOLANT;
-            }
-        }
-        var coolantTier = EnergyReactorRecipes.CoolantTier.fromKey(coolantKey);
-        boolean cooled = coolantTier.cooled();
-
-        long produced = 0L;
-        String failStatus = "generator_fuel";
-        switch (reactorFuelMode) {
-            case CRYSTAL -> {
-                long burnDemand = EnergyReactorRecipes.effectiveFuelCost(EnergyReactorRecipes.CRYSTAL_FE_PER_CORE, fuelCores, reactorFlux, coolantTier);
-                long expectedOut = EnergyReactorRecipes.effectiveOutputPerTick(EnergyReactorRecipes.CRYSTAL_FE_PER_CORE, fuelCores, coils, reactorFlux, coolantTier);
-                long scaledBurnDemand = room < expectedOut ? Math.max(1L, (Math.multiplyExact(burnDemand, room) + expectedOut - 1L) / Math.max(1L, expectedOut)) : burnDemand;
-                var fuel = CrystalFuelData.fuel(machine.stack(0)).orElse(null);
-                CrystalFuelData.Fuel usableFuel = null;
-                int usableItems = 0;
-                boolean allowNewBatch = machine.redstoneAllowsWork();
-                if (fuel != null && allowNewBatch) {
-                    long bonusPct = 100L + EnergyReactorRecipes.coilBonusPercent(coils) + coolantTier.outputBonusPercent();
-                    long discountPct = Math.max(1L, 100L - coolantTier.fuelDiscountPercent());
-                    long maxCrystalOut = (fuel.energy() * bonusPct + discountPct - 1L) / discountPct;
-                    long minRoom = Math.min(cap, Math.max(fuel.energy(), maxCrystalOut));
-                    long fittingBatches = minRoom > 0L ? room / minRoom : 0L;
-                    if (machine.redstoneMode() == RedstoneMode.PULSE) {
-                        fittingBatches = Math.min(fittingBatches, 1L);
-                    }
-                    if (fittingBatches > 0L) {
-                        long maxItems = Math.min(machine.stack(0).getCount() / fuel.count(), fittingBatches) * fuel.count();
-                        usableFuel = fuel;
-                        usableItems = (int) maxItems;
-                    }
-                }
-                var plan = burner.tickMulti(scaledBurnDemand, usableFuel, usableItems);
-                if (!burner.apply(plan)) {
-                    failStatus = "unsupported_data";
-                    break;
-                }
-                if (plan.changesState()) {
-                    if (plan.consumedItems() > 0) {
-                        machine.stack(0).shrink(plan.consumedItems());
-                        machine.consumeRedstonePulse();
-                        fuelBatchTotal = plan.nextRemaining() > 0L
-                                ? Math.max(plan.producedEnergy() + plan.nextRemaining(), fuel != null ? (long) (plan.consumedItems() / fuel.count()) * fuel.energy() : 0L)
-                                : 0L;
-                    } else if (plan.nextRemaining() == 0L) {
-                        fuelBatchTotal = 0L;
-                    }
-                    if (cooled && plan.producedEnergy() > 0L) {
-                        long actualCoolant = EnergyReactorRecipes.scaledCoolantCost(coolantNeeded, plan.producedEnergy(), burnDemand);
-                        var deepNet = machine.matterNetwork(true);
-                        if (actualCoolant > 0L && deepNet.ready() && machine.activeNetworkInventory(deepNet) != null) {
-                            var act = commitReactorInputs(deepNet, Map.of(coolantKey, actualCoolant));
-                            if (act != null) {
-                                deepNet.markChanged();
-                                machine.publishNetworkActivity(deepNet, act);
-                            } else {
-                                cooled = false;
-                                coolantKey = null;
-                                coolantTier = EnergyReactorRecipes.CoolantTier.NONE;
-                            }
-                        } else {
-                            cooled = false;
-                            coolantKey = null;
-                            coolantTier = EnergyReactorRecipes.CoolantTier.NONE;
-                        }
-                    }
-                    long fullOut = EnergyReactorRecipes.effectiveOutputPerTick(EnergyReactorRecipes.CRYSTAL_FE_PER_CORE, fuelCores, coils, reactorFlux, coolantTier);
-                    long effectiveDemand = EnergyReactorRecipes.effectiveFuelCost(EnergyReactorRecipes.CRYSTAL_FE_PER_CORE, fuelCores, reactorFlux, coolantTier);
-                    produced = EnergyReactorRecipes.crystalProducedEnergy(fullOut, effectiveDemand, plan.producedEnergy(), room);
-                    reactorActiveFuel = "crystal";
-                } else {
-                    failStatus = !burner.readable() ? "unsupported_data" : (fuel != null && usableFuel == null) ? "waiting_buffer_room" : "generator_fuel";
-                }
-            }
-            case MATTER -> {
-                if (!network.ready() || activeNetInv == null) {
-                    failStatus = network.ready() ? "no_storage" : network.status();
-                    break;
-                }
-                EnergyReactorRecipes.MatterFuel chosen = null;
-                Map<SubstanceKey, Long> inputs = null;
-                boolean blockedByReserve = false;
-                for (var candidate : EnergyReactorRecipes.activeMatterFuels()) {
-                    if (!reactorMatterFilter.accepts(candidate.id())) continue;
-                    var req = new LinkedHashMap<SubstanceKey, Long>();
-                    boolean enough = true;
-                    boolean reserveHit = false;
-                    for (var entry : candidate.inputsPerCorePerTick().entrySet()) {
-                        long need = EnergyReactorRecipes.effectiveFuelCost(entry.getValue(), fuelCores, reactorFlux, coolantTier);
-                        long have = activeNetInv.amount(entry.getKey());
-                        long reserve = machine.effectiveNetworkReserve(entry.getKey());
-                        if (have < need) {
-                            enough = false;
-                            break;
-                        }
-                        if (have - need < reserve) {
-                            enough = false;
-                            reserveHit = true;
-                            break;
-                        }
-                        req.put(entry.getKey(), need);
-                    }
-                    if (enough) {
-                        chosen = candidate;
-                        inputs = req;
-                        break;
-                    }
-                    if (reserveHit) blockedByReserve = true;
-                }
-                if (chosen == null) {
-                    failStatus = blockedByReserve ? "network_reserve" : "missing_matter";
-                    break;
-                }
-                long expectedOut = EnergyReactorRecipes.effectiveOutputPerTick(
-                        chosen.fePerCorePerTick(), fuelCores, coils, reactorFlux, coolantTier);
-                if (room < Math.min(cap, expectedOut)) {
-                    failStatus = "waiting_buffer_room";
-                    break;
-                }
-                if (cooled) {
-                    inputs.merge(coolantKey, coolantNeeded, Math::addExact);
-                }
-                var deepNet = machine.matterNetwork(true);
-                var deepInv = deepNet.ready() ? machine.activeNetworkInventory(deepNet) : null;
-                if (!deepNet.ready() || deepInv == null) {
-                    failStatus = deepNet.ready() ? "storage_changed" : deepNet.status();
-                    break;
-                }
-                var act = commitReactorInputs(deepNet, inputs);
-                if (act == null && cooled) {
-                    cooled = false;
-                    coolantKey = null;
-                    coolantTier = EnergyReactorRecipes.CoolantTier.NONE;
-                    inputs.clear();
-                    for (var entry : chosen.inputsPerCorePerTick().entrySet()) {
-                        inputs.put(entry.getKey(), EnergyReactorRecipes.effectiveFuelCost(entry.getValue(), fuelCores, reactorFlux, coolantTier));
-                    }
-                    act = commitReactorInputs(deepNet, inputs);
-                }
-                if (act == null) {
-                    failStatus = machine.violatesNetworkReserve(deepInv, inputs)
-                            ? "network_reserve" : "missing_matter";
-                    break;
-                }
-                deepNet.markChanged();
-                machine.publishNetworkActivity(deepNet, act);
-                machine.consumeRedstonePulse();
-                produced = Math.min(room, EnergyReactorRecipes.effectiveOutputPerTick(chosen.fePerCorePerTick(), fuelCores, coils, reactorFlux, coolantTier));
-                reactorActiveFuel = chosen.id();
-            }
-            case PRIMAL -> {
-                long neededPrimal = EnergyReactorRecipes.effectiveFuelCost(EnergyReactorRecipes.PRIMAL_UR_PER_CORE_PER_TICK, fuelCores, reactorFlux, coolantTier);
-                var localView = PrimalCells.view(primal.stack());
-                long localAmt = localView.readable() ? localView.amount() : 0L;
-                long localNeeded = Math.min(neededPrimal, localAmt);
-                long networkNeeded = neededPrimal - localNeeded;
-                long expectedOut = EnergyReactorRecipes.effectiveOutputPerTick(
-                        EnergyReactorRecipes.PRIMAL_FE_PER_CORE, fuelCores, coils, reactorFlux, coolantTier);
-                if (room < Math.min(cap, expectedOut)) {
-                    failStatus = "waiting_buffer_room";
-                    break;
-                }
-                if (networkNeeded > 0 && !reactorAllowNetworkPrimal) {
-                    failStatus = "missing_primal";
-                    break;
-                }
-                var storeFilter = machine.activeStoreFilter();
-                var deepNet = networkNeeded > 0 || cooled ? machine.matterNetwork(true) : null;
-                if (networkNeeded > 0) {
-                    long available = deepNet.primalStorageReadable() ? deepNet.primalAmount(storeFilter) : 0;
-                    if (available < networkNeeded || available - networkNeeded < machine.effectivePrimalNetworkReserve()) {
-                        failStatus = available < networkNeeded ? "missing_primal" : "network_reserve";
-                        break;
-                    }
-                }
-                List<MatterNetworkInventory.MemberActivity> coolantActivity = List.of();
-                try (var tx = Transaction.openRoot()) {
-                    if (PrimalCells.debit(primal, localNeeded, tx) != localNeeded
-                            || networkNeeded > 0 && deepNet.debitPrimal(machine, networkNeeded, tx, storeFilter) != networkNeeded) {
-                        failStatus = "missing_primal";
-                        break;
-                    }
-                    if (cooled) {
-                        var storage = machine.activeNetworkInventory(deepNet);
-                        boolean hasCoolant = deepNet.ready() && storage != null
-                                && storage.amount(coolantKey) - coolantNeeded >= machine.effectiveNetworkReserve(coolantKey);
-                        coolantActivity = hasCoolant ? storage.applyTracked(Map.of(coolantKey, coolantNeeded), Map.of()) : null;
-                        if (coolantActivity == null) {
-                            failStatus = "storage_changed";
-                            break;
-                        }
-                    }
-                    tx.commit();
-                }
-                if (!coolantActivity.isEmpty()) {
-                    deepNet.markChanged(coolantActivity);
-                    machine.publishNetworkActivity(deepNet, coolantActivity);
-                }
-                machine.consumeRedstonePulse();
-                produced = Math.min(room, EnergyReactorRecipes.effectiveOutputPerTick(EnergyReactorRecipes.PRIMAL_FE_PER_CORE, fuelCores, coils, reactorFlux, coolantTier));
-                reactorActiveFuel = "primal";
-            }
-        }
-
-        if (produced > 0L) {
-            reactorEnergy = Math.min(cap, reactorEnergy + produced);
-            machine.guidance(dev.latrox.rematter.guide.GuidanceEvent.ENERGY_REACTOR);
-            reactorLastGenRate = produced;
-            reactorCooled = cooled;
-            reactorActiveCoolant = coolantKey == null ? "" : coolantKey.id().toString();
-            reactorFlux = Math.min(EnergyReactorRecipes.MAX_FLUX, reactorFlux + EnergyReactorRecipes.FLUX_RAMP_PER_TICK);
-            work.processedThisTick = true;
-            work.energyRate = produced;
-            work.status = "generating";
-            machine.setChanged();
-            // Push newly produced energy on the same tick for crisp continuous flow.
-            pushReactorEnergy(formation, maxOut);
-        } else {
-            decayReactorFlux("waiting_buffer_room".equals(failStatus)
-                    ? EnergyReactorRecipes.FLUX_STANDBY_DECAY_PER_TICK
-                    : EnergyReactorRecipes.FLUX_DECAY_PER_TICK);
-            work.status = failStatus;
-        }
-    }
-
-    private void decayPrimalStability() {
-        if (primalStability > 0 && (level().getGameTime() & 1L) == 0L) {
-            primalStability--;
-            machine.setChanged();
-        }
-    }
-
-    private void rampPrimalStability(int maxStability) {
-        if ((level().getGameTime() & 1L) != 0L) return;
-        if (primalStability < maxStability) {
-            primalStability++;
-            machine.setChanged();
-        } else if (primalStability > maxStability) {
-            primalStability--;
-            machine.setChanged();
-        }
-    }
-
-    private void tickPrimalReactor() {
-        var work = machine.work();
-        var registry = ReMatter.chemistry();
-        if (!machine.syncSelectionCatalogue(registry)) {
-            decayPrimalStability();
-            work.status = "selection_unavailable";
-            return;
-        }
-        if (!machine.industrialStructureReady()) {
-            machine.resetProgress();
-            decayPrimalStability();
-            work.status = IndustrialStructure.inspect(machine).diagnostic();
-            return;
-        }
-        var choice = machine.selectedChoice();
-        if (choice == null) {
-            machine.resetProgress();
-            decayPrimalStability();
-            work.status = "choose_process";
-            return;
-        }
-        var runState = machine.runState();
-        if (!runState.running()) {
-            decayPrimalStability();
-            work.status = !runState.repeat() && runState.queuedBatches() == 0 ? "awaiting_request" : "paused";
-            return;
-        }
-        if (!machine.redstoneAllowsWork()) {
-            decayPrimalStability();
-            work.status = "redstone_paused";
-            return;
-        }
-        int maxStability = PrimalReactorRecipes.seedMaxStability(machine.stack(MachineCellAccess.DISCOVERY_SLOT));
-        if (maxStability <= 0) {
-            decayPrimalStability();
-            work.status = "requires_seed";
-            return;
-        }
-        var tier = PrimalReactorRecipes.condensation(choice.id(), registry).orElse(null);
-        if (tier != null) {
-            tickPrimalCondensation(tier, runState, maxStability);
-            return;
-        }
-        var manifest = PrimalReactorRecipes.manifestation(choice.id(), registry).orElse(null);
-        if (manifest != null) {
-            tickPrimalManifestation(manifest, runState, maxStability);
-            return;
-        }
-        decayPrimalStability();
-        work.status = "selection_unavailable";
-    }
-
-    private void tickPrimalCondensation(PrimalReactorRecipes.CondensationTier tier, MachineRunState runState, int maxStability) {
-        var work = machine.work();
-        var network = machine.matterNetwork(false);
-        var storeFilter = machine.activeStoreFilter();
-        var inv = network.ready() ? machine.activeNetworkInventory(network) : null;
-        if (!network.ready() || inv == null) {
-            decayPrimalStability();
-            work.status = network.ready() ? "no_storage" : network.status();
-            return;
-        }
-        var localView = PrimalCells.view(primal.stack());
-        long localCap = localView.readable() ? localView.capacity() : 0L;
-        long localFree = localView.readable() ? Math.max(0L, localView.capacity() - localView.amount()) : 0L;
-        long netCap = network.primalDepositCapacity(storeFilter);
-        long netFree = network.primalFreeSpace(storeFilter);
-        long totalCap = Math.addExact(localCap, netCap);
-        long totalFree = Math.addExact(localFree, netFree);
-        if (totalCap == 0L) {
-            decayPrimalStability();
-            work.status = "missing_cell";
-            return;
-        }
-        boolean compressed = machine.hasMassCompression();
-        Map<SubstanceKey, Long> perLaneInputs = tier.effectiveInputs(compressed);
-        long outPerLane = PrimalReactorRecipes.condensationOutput(tier.primalOutput(), primalStability);
-        long perLaneEnergy = machine.cost(tier.effectiveEnergy(compressed));
-        String jobFingerprint = "primal_cond:" + tier.id() + ":" + (compressed ? 1 : 0) + ":" + perLaneEnergy
-                + ":" + tier.ticks() + ":" + IndustrialStructure.inspect(machine).layoutFingerprint();
-        boolean inProgress = work.progress > 0 || work.energyPaid > 0L;
-        if (inProgress && (!jobFingerprint.equals(work.job) || work.restoredLanes < 1 || work.restoredLanes > 4)) {
-            machine.resetProgress();
-            inProgress = false;
-        }
-        int requestedLanes = machine.parallelCapacity();
-        if (!runState.repeat()) requestedLanes = Math.min(requestedLanes, runState.queuedBatches());
-        int spaceLanes = (int) Math.min(4L, totalFree / outPerLane);
-        int stockLanes = inProgress ? work.restoredLanes : requestedLanes;
-        boolean reserveHit = false;
-        for (var entry : perLaneInputs.entrySet()) {
-            long have = inv.amount(entry.getKey());
-            long reserve = machine.effectiveNetworkReserve(entry.getKey());
-            long usable = Math.max(0L, have - reserve);
-            if (have >= entry.getValue() && usable < entry.getValue()) reserveHit = true;
-            stockLanes = (int) Math.min(stockLanes, usable / entry.getValue());
-        }
-        int lanes;
-        if (inProgress) {
-            lanes = work.restoredLanes;
-            if (spaceLanes < lanes) {
-                decayPrimalStability();
-                work.status = "output_full";
-                return;
-            }
-            if (stockLanes < lanes) {
-                decayPrimalStability();
-                work.status = reserveHit ? "network_reserve" : "missing_matter";
-                return;
-            }
-        } else {
-            if (spaceLanes <= 0) {
-                decayPrimalStability();
-                work.status = "output_full";
-                return;
-            }
-            if (stockLanes <= 0) {
-                decayPrimalStability();
-                work.status = reserveHit ? "network_reserve" : "missing_matter";
-                return;
-            }
-            lanes = Math.min(requestedLanes, Math.min(spaceLanes, stockLanes));
-            if (lanes <= 0) {
-                decayPrimalStability();
-                work.status = "awaiting_request";
-                return;
-            }
-        }
-        long batchEnergy = Math.multiplyExact(perLaneEnergy, lanes);
-        int effSpeed = PrimalReactorRecipes.effectiveSpeed(machine.speed(), primalStability);
-        work.duration = tier.ticks();
-        long due = MachineEnergyPolicy.stepEnergy(batchEnergy, work.progress, effSpeed, work.duration, work.energyPaid);
-        if (machine.availableWorkEnergy() < due) {
-            decayPrimalStability();
-            work.status = "insufficient_energy";
-            return;
-        }
-        if (!inProgress) {
-            work.job = jobFingerprint;
-            work.restoredLanes = lanes;
-        }
-        if (due > 0) {
-            machine.consumeWorkEnergy(due);
-            work.energyPaid += due;
-            work.energyRate = due;
-        }
-        work.progress = (int) Math.min(work.duration, (long) work.progress + effSpeed);
-        work.processedThisTick = true;
-        work.status = "working";
-        rampPrimalStability(maxStability);
-        machine.setChanged();
-        if (work.progress < work.duration) return;
-
-        var deepNet = machine.matterNetwork(true);
-        var deepInv = deepNet.ready() ? machine.activeNetworkInventory(deepNet) : null;
-        if (!deepNet.ready() || deepInv == null) {
-            work.status = deepNet.ready() ? "storage_changed" : deepNet.status();
-            work.processedThisTick = false;
-            return;
-        }
-        var scaledInputs = new LinkedHashMap<SubstanceKey, Long>(perLaneInputs.size());
-        for (var entry : perLaneInputs.entrySet()) {
-            scaledInputs.put(entry.getKey(), Math.multiplyExact(entry.getValue(), lanes));
-        }
-        long outputUnits = Math.multiplyExact(outPerLane, lanes);
-        List<MatterNetworkInventory.MemberActivity> cableActivity = null;
-        boolean committed = false;
-        String failStatus = "output_full";
-        try (var tx = Transaction.openRoot()) {
-            long remainingToCredit = outputUnits;
-            if (localFree > 0 && remainingToCredit > 0) {
-                remainingToCredit -= PrimalCells.credit(primal, remainingToCredit, tx);
-            }
-            if (remainingToCredit > 0) {
-                remainingToCredit -= deepNet.creditPrimal(machine, remainingToCredit, tx, storeFilter);
-            }
-            if (remainingToCredit == 0) {
-                cableActivity = deepInv.applyTracked(scaledInputs, Map.of());
-                if (cableActivity != null) {
-                    tx.commit();
-                    committed = true;
-                } else {
-                    failStatus = "missing_matter";
-                }
-            }
-        }
-        if (!committed) {
-            work.status = failStatus;
-            work.processedThisTick = false;
-            return;
-        }
-        deepNet.markChanged(cableActivity);
-        machine.publishNetworkActivity(deepNet, cableActivity);
-        machine.completeRunLanes(lanes);
-        if (!machine.running() && !machine.targetActive()) machine.clearManualBatchRequester();
-        machine.consumeRedstonePulse();
-        work.progress = 0;
-        work.energyPaid = 0;
-        work.job = "";
-        work.restoredLanes = 0;
-        work.status = "ready";
-        machine.guidance(dev.latrox.rematter.guide.GuidanceEvent.PRIMAL_REACTOR);
-        machine.setChanged();
-    }
-
-    private void tickPrimalManifestation(PrimalReactorRecipes.ManifestationPlan plan, MachineRunState runState, int maxStability) {
-        var work = machine.work();
-        if (!owned() || ResearchService.knownSubstances(level(), owner()).stream()
-                .noneMatch(k -> k.id().equals(plan.target().id()))) {
-            decayPrimalStability();
-            work.status = "requires_research";
-            return;
-        }
-        var network = machine.matterNetwork(false);
-        var storeFilter = machine.activeStoreFilter();
-        var inv = network.ready() ? machine.activeNetworkInventory(network) : null;
-        if (!network.ready() || inv == null) {
-            decayPrimalStability();
-            work.status = network.ready() ? "no_storage" : network.status();
-            return;
-        }
-        var localView = PrimalCells.view(primal.stack());
-        long localAmount = localView.readable() ? localView.amount() : 0L;
-        long rawNetPrimal = network.primalAmount(storeFilter);
-        long usableNetPrimal = Math.max(0L, rawNetPrimal - machine.effectivePrimalNetworkReserve());
-        long totalPrimal = Math.addExact(localAmount, usableNetPrimal);
-        long perLaneEnergy = machine.cost(plan.energy());
-        String jobFingerprint = "primal_man:" + plan.id() + ":" + perLaneEnergy
-                + ":" + plan.ticks() + ":" + IndustrialStructure.inspect(machine).layoutFingerprint();
-        boolean inProgress = work.progress > 0 || work.energyPaid > 0L;
-        if (inProgress && (!jobFingerprint.equals(work.job) || work.restoredLanes < 1 || work.restoredLanes > 4)) {
-            machine.resetProgress();
-            inProgress = false;
-        }
-        int requestedLanes = machine.parallelCapacity();
-        if (!runState.repeat()) requestedLanes = Math.min(requestedLanes, runState.queuedBatches());
-        int targetLaneCap = inProgress ? work.restoredLanes : requestedLanes;
-        int primalLanes = (int) Math.min(4L, totalPrimal / plan.primalCost());
-        long roomUnits = MachineBlockEntity.insertable(inv, plan.target(), Math.multiplyExact(plan.outputAmount(), Math.max(1, targetLaneCap)));
-        int roomLanes = (int) Math.min(4L, roomUnits / plan.outputAmount());
-        int lanes;
-        if (inProgress) {
-            lanes = work.restoredLanes;
-            if (primalLanes < lanes) {
-                decayPrimalStability();
-                work.status = Math.addExact(localAmount, rawNetPrimal) >= Math.multiplyExact(plan.primalCost(), lanes)
-                        ? "network_reserve" : "research_payment";
-                return;
-            }
-            if (roomLanes < lanes) {
-                decayPrimalStability();
-                work.status = "output_full";
-                return;
-            }
-        } else {
-            if (primalLanes <= 0) {
-                decayPrimalStability();
-                work.status = Math.addExact(localAmount, rawNetPrimal) >= plan.primalCost() ? "network_reserve" : "research_payment";
-                return;
-            }
-            if (roomLanes <= 0) {
-                decayPrimalStability();
-                work.status = "output_full";
-                return;
-            }
-            lanes = Math.min(requestedLanes, Math.min(primalLanes, roomLanes));
-            if (lanes <= 0) {
-                decayPrimalStability();
-                work.status = "awaiting_request";
-                return;
-            }
-        }
-        long batchEnergy = Math.multiplyExact(perLaneEnergy, lanes);
-        int effSpeed = PrimalReactorRecipes.effectiveSpeed(machine.speed(), primalStability);
-        work.duration = plan.ticks();
-        long due = MachineEnergyPolicy.stepEnergy(batchEnergy, work.progress, effSpeed, work.duration, work.energyPaid);
-        if (machine.availableWorkEnergy() < due) {
-            decayPrimalStability();
-            work.status = "insufficient_energy";
-            return;
-        }
-        if (!inProgress) {
-            work.job = jobFingerprint;
-            work.restoredLanes = lanes;
-        }
-        if (due > 0) {
-            machine.consumeWorkEnergy(due);
-            work.energyPaid += due;
-            work.energyRate = due;
-        }
-        work.progress = (int) Math.min(work.duration, (long) work.progress + effSpeed);
-        work.processedThisTick = true;
-        work.status = "working";
-        rampPrimalStability(maxStability);
-        machine.setChanged();
-        if (work.progress < work.duration) return;
-
-        var deepNet = machine.matterNetwork(true);
-        var deepInv = deepNet.ready() ? machine.activeNetworkInventory(deepNet) : null;
-        if (!deepNet.ready() || deepInv == null) {
-            work.status = deepNet.ready() ? "storage_changed" : deepNet.status();
-            work.processedThisTick = false;
-            return;
-        }
-        long neededPrimal = Math.multiplyExact(plan.primalCost(), lanes);
-        long outAmount = Math.multiplyExact(plan.outputAmount(), lanes);
-        List<MatterNetworkInventory.MemberActivity> cableActivity = null;
-        boolean committed = false;
-        try (var tx = Transaction.openRoot()) {
-            long left = neededPrimal;
-            if (localAmount > 0 && left > 0) {
-                left -= PrimalCells.debit(primal, left, tx);
-            }
-            if (left > 0) {
-                left -= deepNet.debitPrimal(machine, left, tx, storeFilter);
-            }
-            if (left == 0) {
-                cableActivity = deepInv.applyTracked(Map.of(), Map.of(plan.target(), outAmount));
-                if (cableActivity != null) {
-                    tx.commit();
-                    committed = true;
-                }
-            }
-        }
-        if (!committed) {
-            work.status = "output_full";
-            work.processedThisTick = false;
-            return;
-        }
-        deepNet.markChanged(cableActivity);
-        machine.publishNetworkActivity(deepNet, cableActivity);
-        machine.completeRunLanes(lanes);
-        if (!machine.running() && !machine.targetActive()) machine.clearManualBatchRequester();
-        machine.consumeRedstonePulse();
-        work.progress = 0;
-        work.energyPaid = 0;
-        work.job = "";
-        work.restoredLanes = 0;
-        work.status = "ready";
-        machine.guidance(dev.latrox.rematter.guide.GuidanceEvent.PRIMAL_REACTOR);
-        machine.setChanged();
+        return MachineEnergyDistribution.distributeEnergyFairly(source, sinks, maxTotalOffer, startCursor);
     }
 
     private PrimalPricing.Quote quote(){
@@ -1606,43 +569,11 @@ final class MachineExtensions {
                 }
                 case TOGGLE_MATRIX_OUTPUT->{
                     if(!machine.kind().isEnergyMatrix())return false;
-                    matrixAutoOutput=!matrixAutoOutput;
-                    machine.setChanged();
+                    matrix.toggleOutput();
                     return true;
                 }
-                case SET_REACTOR_FUEL_MODE->{
-                    if(!machine.kind().isEnergyReactor())return false;
-                    var next=EnergyReactorRecipes.FuelMode.load(request.target());
-                    if(reactorFuelMode==next)return false;
-                    reactorFuelMode=next;
-                    machine.onActorConfigured(user);
-                    machine.setChanged();
-                    return true;
-                }
-                case SET_REACTOR_MATTER_FILTER->{
-                    if(!machine.kind().isEnergyReactor())return false;
-                    var next=request.target().isEmpty()?reactorMatterFilter.next():EnergyReactorRecipes.MatterFuelFilter.load(request.target());
-                    if(reactorMatterFilter==next)return false;
-                    reactorMatterFilter=next;
-                    machine.onActorConfigured(user);
-                    machine.setChanged();
-                    return true;
-                }
-                case SET_REACTOR_COOLANT_MODE->{
-                    if(!machine.kind().isEnergyReactor())return false;
-                    var next=request.target().isEmpty()?reactorCoolantMode.next():EnergyReactorRecipes.CoolantMode.load(request.target());
-                    if(reactorCoolantMode==next)return false;
-                    reactorCoolantMode=next;
-                    machine.onActorConfigured(user);
-                    machine.setChanged();
-                    return true;
-                }
-                case TOGGLE_REACTOR_NET_PRIMAL->{
-                    if(!machine.kind().isEnergyReactor())return false;
-                    reactorAllowNetworkPrimal=!reactorAllowNetworkPrimal;
-                    machine.onActorConfigured(user);
-                    machine.setChanged();
-                    return true;
+                case SET_REACTOR_FUEL_MODE, SET_REACTOR_MATTER_FILTER, SET_REACTOR_COOLANT_MODE, TOGGLE_REACTOR_NET_PRIMAL -> {
+                    return reactor.configure(user, request);
                 }
                 case SET_LEACHING_MODE->{
                     if(machine.kind()!=MachineKind.INDUSTRIAL_DECOMPOSER)return false;
@@ -1742,30 +673,14 @@ final class MachineExtensions {
     int researchMaterialsPages(net.minecraft.world.entity.player.@Nullable Player viewer,boolean showKnown){
         if(machine.kind()!=MachineKind.ANALYZER||!owned()||(viewer!=null&&!canActResearch(viewer)))return 1;
         long total=ResearchService.materials(level().getServer(),owner()).stream().filter(m->m.known()==showKnown).count();
-        return Math.max(1,(int)((total+RESEARCH_MATERIALS_PAGE_SIZE-1)/RESEARCH_MATERIALS_PAGE_SIZE));
+        return MachineResearchPages.pages(total, RESEARCH_MATERIALS_PAGE_SIZE);
     }
     int researchSessionsPages(net.minecraft.world.entity.player.@Nullable Player viewer){
         if(machine.kind()!=MachineKind.ANALYZER||!owned()||(viewer!=null&&!canActResearch(viewer)))return 1;
         int total=engine().sessions(context()).size();
-        return Math.max(1,(total+RESEARCH_SESSIONS_PAGE_SIZE-1)/RESEARCH_SESSIONS_PAGE_SIZE);
+        return MachineResearchPages.pages(total, RESEARCH_SESSIONS_PAGE_SIZE);
     }
-    private static String encodeKnownSubstanceMask(Set<SubstanceKey> familySubs, Set<SubstanceKey> ownerKnown) {
-        if (familySubs.isEmpty()) return "";
-        var sorted = new ArrayList<>(familySubs);
-        sorted.sort(Comparator.naturalOrder());
-        int n = sorted.size();
-        int hexLen = (n + 3) / 4;
-        char[] hex = new char[hexLen];
-        for (int g = 0; g < hexLen; g++) {
-            int nibble = 0;
-            for (int b = 0; b < 4; b++) {
-                int idx = g * 4 + b;
-                if (idx < n && ownerKnown.contains(sorted.get(idx))) nibble |= (1 << b);
-            }
-            hex[g] = Character.forDigit(nibble, 16);
-        }
-        return new String(hex);
-    }
+
     JsonObject view(){return view(null,0,0,false);}
     JsonObject view(net.minecraft.world.entity.player.@Nullable Player viewer){return view(viewer,0,0,false);}
     JsonObject view(net.minecraft.world.entity.player.@Nullable Player viewer,int materialsPage,int sessionsPage){return view(viewer,materialsPage,sessionsPage,false);}
@@ -1782,79 +697,20 @@ final class MachineExtensions {
         out.addProperty("matterRate",network()?machine.matterTransferRate():128);out.addProperty("assay",assayMode());out.addProperty("recoveryMask",machine.recoveryMask());
         var reserve=PrimalCells.view(primal.stack());out.addProperty("primal",reserve.amount());out.addProperty("primalCapacity",reserve.capacity());out.addProperty("primalReadable",reserve.readable());
         if(machine.kind()==MachineKind.DRIVE){out.addProperty("primal",machine.drivePrimalAmount());out.addProperty("primalCapacity",machine.drivePrimalCapacity());}
-        out.addProperty("fuelRemaining",burner.remaining());out.addProperty("fuelBatchTotal",burner.remaining()>0L?Math.max(fuelBatchTotal,burner.remaining()):0L);out.addProperty("generationRate",generationRate());out.addProperty("liveGenerationRate",machine.work().energyRate);out.addProperty("fuelEnabled",!CrystalFuelData.fuels().isEmpty());out.add("fuelIds",JSON.toJsonTree(CrystalFuelData.fuels().keySet()));
-        if(machine.kind().passiveGenerator()){
-            var eval=refreshPassiveEval(false);
-            out.addProperty("generationRate",eval.maxRate());
-            out.addProperty("passiveRate",eval.rate());
-            out.addProperty("passiveMaxRate",eval.maxRate());
-            out.addProperty("passiveStatus",eval.status());
-            out.addProperty("passivePrimaryKey",eval.primaryKey());
-            out.addProperty("passivePrimaryValue",eval.primaryValue());
-            out.addProperty("passiveSecondaryKey",eval.secondaryKey());
-            out.addProperty("passiveSecondaryPercent",eval.secondaryPercent());
-            if(machine.kind()==MachineKind.RESONANCE_GENERATOR){
-                int eff=machine.efficiencyUpgradeCount();
-                out.addProperty("passiveRange",PassiveGenerators.resonanceRange(eff));
-                out.addProperty("passiveMaxOres",PassiveGenerators.resonanceMaxOres(eff));
-                out.addProperty("passiveEndVoidRate",PassiveGenerators.resonanceEndVoidRate(eff));
-            }
-        }
+        fuelBatch.appendView(out);
+        out.addProperty("generationRate", generationRate());
+        out.addProperty("liveGenerationRate", machine.work().energyRate);
+        out.addProperty("fuelEnabled", !CrystalFuelData.fuels().isEmpty());
+        out.add("fuelIds", JSON.toJsonTree(CrystalFuelData.fuels().keySet()));
+        if (machine.kind().passiveGenerator()) generator.appendPassiveView(out);
         out.addProperty("conversionTarget",conversionTarget);out.addProperty("conversionAmount",conversionAmount);out.addProperty("converting",converting);out.addProperty("researchRunning",researchRunning);
         out.addProperty("researchEnabled",ResearchConfig.enabled());
         if(IndustrialStructure.isIndustrial(machine.kind())){
             for(var entry:industrialInitView().entrySet())out.add(entry.getKey(),entry.getValue());
         }
-        if(machine.kind()==MachineKind.PRIMAL_REACTOR){
-            out.addProperty("primalStability",primalStability);
-            out.addProperty("primalMaxStability",primalMaxStability());
-            out.addProperty("primalSpeedPct",PrimalReactorRecipes.speedMultiplierPercent(primalStability));
-            out.addProperty("primalYieldPct",PrimalReactorRecipes.yieldBonusPercent(primalStability));
-            var net=machine.matterNetwork(false);
-            long netPrimalAmt=viewer==null?net.primalAmount():net.primalAmount(machine.securityMode(),viewer);
-            long netPrimalCap=viewer==null?net.primalCapacity():net.primalCapacity(machine.securityMode(),viewer);
-            out.addProperty("primalTotal",Math.addExact(reserve.readable()?reserve.amount():0L,netPrimalAmt));
-            out.addProperty("primalTotalCap",Math.addExact(reserve.readable()?reserve.capacity():0L,netPrimalCap));
-        }
-        if(machine.kind().isEnergyMatrix()){
-            var perf=machine.industrialStructureReady()?IndustrialStructure.inspect(machine).performance():IndustrialPerformance.EMPTY;
-            out.addProperty("matrixEnergy",matrixEnergy);
-            out.addProperty("matrixCapacity",perf.matrixCapacity());
-            out.addProperty("matrixTransferRate",perf.matrixTransferRate());
-            out.addProperty("matrixInRate",matrixLastInRate);
-            out.addProperty("matrixOutRate",matrixLastOutRate);
-            out.addProperty("matrixAutoOutput",matrixAutoOutput);
-            out.addProperty("matrixCells",perf.matrixCells());
-            out.addProperty("matrixProviders",perf.matrixProviders());
-        }
-        if(machine.kind().isEnergyReactor()){
-            var perf=machine.industrialStructureReady()?IndustrialStructure.inspect(machine).performance():IndustrialPerformance.EMPTY;
-            out.addProperty("reactorEnergy",reactorEnergy);
-            out.addProperty("reactorCapacity",perf.reactorCapacity());
-            out.addProperty("reactorMaxOutRate",perf.reactorMaxOutputRate());
-            out.addProperty("reactorGenRate",reactorLastGenRate);
-            out.addProperty("reactorOutRate",reactorLastOutRate);
-            out.addProperty("reactorFlux",reactorFlux);
-            out.addProperty("reactorFuelMode",reactorFuelMode.id());
-            out.addProperty("reactorMatterFilter",reactorMatterFilter.id());
-            out.addProperty("reactorCoolantMode",reactorCoolantMode.id());
-            out.addProperty("reactorAllowNetPrimal",reactorAllowNetworkPrimal);
-            out.addProperty("reactorCooled",reactorCooled);
-            out.addProperty("reactorActiveFuel",reactorActiveFuel);
-            out.addProperty("reactorActiveCoolant",reactorActiveCoolant);
-            var activeCoolantTier = "rematter:nitrogen".equals(reactorActiveCoolant) ? EnergyReactorRecipes.CoolantTier.NITROGEN
-                    : "rematter:water".equals(reactorActiveCoolant) ? EnergyReactorRecipes.CoolantTier.WATER
-                    : EnergyReactorRecipes.CoolantTier.NONE;
-            out.addProperty("reactorCoolantBonusPct",activeCoolantTier.outputBonusPercent());
-            out.addProperty("reactorCoolantDiscountPct",activeCoolantTier.fuelDiscountPercent());
-            out.addProperty("reactorFuelCores",perf.fuelCores());
-            out.addProperty("reactorInductionCoils",perf.inductionCoils());
-            out.addProperty("reactorCoilBonusPct",EnergyReactorRecipes.coilBonusPercent(perf.inductionCoils()));
-            out.addProperty("reactorRunning",machine.running());
-            var net=machine.matterNetwork(false);
-            long netPrimalAmt=net.primalStorageReadable()?(viewer==null?net.primalAmount():net.primalAmount(machine.securityMode(),viewer)):0L;
-            out.addProperty("primalTotal",Math.addExact(reserve.readable()?reserve.amount():0L,netPrimalAmt));
-        }
+        if (machine.kind() == MachineKind.PRIMAL_REACTOR) primalReactor.appendView(out, viewer, reserve);
+        if (machine.kind().isEnergyMatrix()) matrix.appendView(out);
+        if (machine.kind().isEnergyReactor()) reactor.appendView(out, viewer, reserve);
         if(machine.kind().decomposition()){
             out.addProperty("leachingMode",leachingMode().id());
             out.addProperty("enrichmentInstalled",machine.hasEnrichmentUpgrade());
@@ -1927,69 +783,8 @@ final class MachineExtensions {
                     out.addProperty("boundSessionId",researchId.toString());
                     engine().session(context(),researchId).ifPresent(session->out.add("research",JSON.toJsonTree(session)));
                 }
-                var openSessions=new ArrayList<>(engine().sessions(context()));
-                openSessions.sort(Comparator.<ResearchSessions.View>comparingInt(s->s.id().equals(researchId)?0:1)
-                        .thenComparingInt(s->switch(s.state()){case ACTIVE->0;case DEFINITION_CHANGED->1;case INELIGIBLE->2;case PAUSED->3;default->4;})
-                        .thenComparing(ResearchSessions.View::id));
-                out.addProperty("openSessionCount",openSessions.size());
-                int totalSessPages=Math.max(1,(openSessions.size()+RESEARCH_SESSIONS_PAGE_SIZE-1)/RESEARCH_SESSIONS_PAGE_SIZE);
-                int clampedSessPage=Math.clamp(sessionsPage,0,totalSessPages-1);
-                out.addProperty("sessionsPage",clampedSessPage);
-                out.addProperty("sessionsPages",totalSessPages);
-                var allMaterials=ResearchService.materials(level().getServer(),owner());
-                int knownTotal=0;
-                var filteredMaterials=new ArrayList<ResearchService.MaterialView>(allMaterials.size());
-                for(var m:allMaterials){
-                    if(m.known())knownTotal++;
-                    if(m.known()==showKnown)filteredMaterials.add(m);
-                }
-                filteredMaterials.sort(Comparator.comparing(ResearchService.MaterialView::name,String.CASE_INSENSITIVE_ORDER).thenComparing(ResearchService.MaterialView::id));
-                int unknownTotal=allMaterials.size()-knownTotal;
-                int totalMatPages=Math.max(1,(filteredMaterials.size()+RESEARCH_MATERIALS_PAGE_SIZE-1)/RESEARCH_MATERIALS_PAGE_SIZE);
-                int clampedMatPage=Math.clamp(materialsPage,0,totalMatPages-1);
-                out.addProperty("materialsShowKnown",showKnown);
-                out.addProperty("knownMaterialsTotal",knownTotal);
-                out.addProperty("unknownMaterialsTotal",unknownTotal);
-                out.addProperty("materialsPage",clampedMatPage);
-                out.addProperty("materialsPages",totalMatPages);
-                out.addProperty("materialsTotal",filteredMaterials.size());
-                int baseLen=out.toString().length()+64;
-                int remainingBudget=Math.max(0,dev.latrox.rematter.network.MachineExtraPayload.MAX_CHARS-baseLen);
-                int sessionsBudget=Math.min(65536,remainingBudget/3);
-                var sessionsArr=new JsonArray();
-                int sessStart=clampedSessPage*RESEARCH_SESSIONS_PAGE_SIZE;
-                int sessEnd=Math.min(openSessions.size(),sessStart+RESEARCH_SESSIONS_PAGE_SIZE);
-                int sessionsUsed=2;
-                for(int i=sessStart;i<sessEnd;i++){
-                    var el=JSON.toJsonTree(openSessions.get(i));
-                    int len=el.toString().length()+1;
-                    if(sessionsUsed+len>sessionsBudget)break;
-                    sessionsArr.add(el);
-                    sessionsUsed+=len;
-                }
-                out.add("sessions",sessionsArr);
-                int matBudget=Math.max(0,dev.latrox.rematter.network.MachineExtraPayload.MAX_CHARS-out.toString().length()-512);
-                var materials=new JsonArray();
-                boolean truncated=false;
-                int used=2;
-                int matStart=clampedMatPage*RESEARCH_MATERIALS_PAGE_SIZE;
-                int matEnd=Math.min(filteredMaterials.size(),matStart+RESEARCH_MATERIALS_PAGE_SIZE);
-                for(int i=matStart;i<matEnd;i++){
-                    var material=filteredMaterials.get(i);
-                    var row=new JsonObject();
-                    row.addProperty("id",material.id());
-                    if(material.known())row.addProperty("k",true);
-                    if(material.canDerive())row.addProperty("d",true);
-                    if(!material.learningPath().isEmpty())row.addProperty("p",material.learningPath());
-                    String km=encodeKnownSubstanceMask(material.substances(),known);
-                    if(!km.isEmpty())row.addProperty("km",km);
-                    int rowLen=row.toString().length()+1;
-                    if(used+rowLen>matBudget){truncated=true;break;}
-                    materials.add(row);
-                    used+=rowLen;
-                }
-                out.add("materials",materials);
-                if(truncated)out.addProperty("materialsTruncated",true);
+                MachineResearchPages.append(out, engine().sessions(context()), researchId,
+                        ResearchService.materials(level().getServer(), owner()), known, sessionsPage, materialsPage, showKnown);
             }
         }
         return out;
@@ -2082,134 +877,11 @@ final class MachineExtensions {
         out.add("blueprintBom",bomArr);
         return out;
     }
-    int generationRate(){
-        if(machine.kind().passiveGenerator())return passiveEval.maxRate()>0?passiveEval.maxRate():PassiveGenerators.ratedMax(machine.kind());
-        return machine.kind()==MachineKind.INDUSTRIAL_CRYSTAL_GENERATOR?CrystalBurner.INDUSTRIAL_RATE:CrystalBurner.STANDARD_RATE;
+
+    boolean hasResources() {
+        return fuelBatch.hasResources() || conversionEnergyPaid > 0 || matrixEnergy() > 0 || reactorEnergy() > 0;
     }
-    int maxGeneratorPushRate(){
-        if(machine.kind().passiveGenerator())return PassiveGenerators.maxOutputRate(machine.kind());
-        return machine.kind()==MachineKind.INDUSTRIAL_CRYSTAL_GENERATOR?16384:2048;
-    }
-    void invalidatePassiveEval(){passiveEvalTick=Long.MIN_VALUE;}
-    PassiveGenerators.Evaluation passiveEvaluation(){return passiveEval;}
-    int passiveOutputPermille(){
-        if(!machine.kind().passiveGenerator()||!"generating".equals(machine.work().status))return 0;
-        return passiveEval.permille();
-    }
-    boolean passiveResonanceVoid(){
-        return machine.kind()==MachineKind.RESONANCE_GENERATOR
-                &&"generating".equals(machine.work().status)
-                &&"resonance_void".equals(passiveEval.primaryKey());
-    }
-    private PassiveGenerators.Evaluation refreshPassiveEval(boolean force){
-        long now=level().getGameTime();
-        int period=(machine.kind()==MachineKind.WIND_GENERATOR||machine.kind()==MachineKind.RESONANCE_GENERATOR)?10:4;
-        int offset=Math.floorMod((int)machine.getBlockPos().asLong(),period);
-        if(force||passiveEvalTick==Long.MIN_VALUE||now-passiveEvalTick>=period||((now+offset)%period==0&&now!=passiveEvalTick)){
-            var facing=machine.getBlockState().hasProperty(MachineBlock.FACING)?machine.getBlockState().getValue(MachineBlock.FACING):Direction.NORTH;
-            passiveEval=PassiveGenerators.evaluate(level(),machine.getBlockPos(),facing,machine.kind(),machine.efficiencyUpgradeCount());
-            passiveEvalTick=now;
-        }
-        return passiveEval;
-    }
-    private void tickPassiveGenerator(){
-        pushEnergy();
-        if(!machine.networkLive())return;
-        var work=machine.work();
-        if(!machine.running()){work.status="paused";return;}
-        if(!machine.redstoneAllowsWork()){work.status="redstone_paused";return;}
-        long cap=machine.energyCapacity();
-        long bufferSpace=cap-machine.energy().getAmountAsLong();
-        if(bufferSpace<=0){work.status="energy_full";return;}
-        var eval=refreshPassiveEval(false);
-        if(eval.rate()<=0){work.status=eval.status();return;}
-        long produced=Math.min(eval.rate(),bufferSpace);
-        machine.setEnergySilent((int)(machine.energy().getAmountAsLong()+produced));
-        if(produced>0)machine.consumeRedstonePulse();
-        work.energyRate=produced;
-        work.processedThisTick=produced>0;
-        work.status="generating";
-        machine.setChanged();
-        pushEnergy();
-    }
-    private void tickGenerator(){
-        pushEnergy();
-        if(!machine.networkLive())return;
-        var work=machine.work();
-        if(!machine.running()){work.status="paused";return;}
-        if(!machine.redstoneAllowsGenerator(burner.remaining()>0)){work.status="redstone_paused";return;}
-        var fuel=CrystalFuelData.fuel(machine.stack(0)).orElse(null);
-        long cap=machine.energyCapacity();
-        long bufferSpace=cap-machine.energy().getAmountAsLong();
-        var plan=burner.tick(bufferSpace,cap,generationRate(),fuel,machine.stack(0).getCount());
-        if(!burner.apply(plan)){work.status="unsupported_data";return;}
-        if(plan.changesState()){
-            if(plan.consumedItems()>0){
-                machine.consumeRedstonePulse();
-                fuelBatchTotal=plan.nextRemaining()>0L?(fuel!=null?fuel.energy():plan.producedEnergy()+plan.nextRemaining()):0L;
-            }else if(plan.nextRemaining()==0L){
-                fuelBatchTotal=0L;
-            }
-            machine.stack(0).shrink(plan.consumedItems());machine.setEnergySilent((int)(machine.energy().getAmountAsLong()+plan.producedEnergy()));work.energyRate=plan.producedEnergy();work.processedThisTick=plan.producedEnergy()>0;work.status="generating";machine.setChanged();
-            // Push newly produced energy on the same tick so draining to 0 never creates a 1-tick brownout.
-            pushEnergy();
-        }
-        else work.status=!burner.readable()?"unsupported_data":bufferSpace<=0?"energy_full":fuel!=null?"waiting_buffer_room":"generator_fuel";
-    }
-    private final EnergyHandler output=new EnergyHandler(){
-        public long getAmountAsLong(){return machine.energy().getAmountAsLong();}
-        public long getCapacityAsLong(){return machine.energyCapacity();}
-        public int insert(int amount,TransactionContext tx){return 0;}
-        public int extract(int amount,TransactionContext tx){
-            if(amount<0)throw new IllegalArgumentException("Negative energy");if(!machine.networkLive()||!machine.kind().generator())return 0;
-            int rate=maxGeneratorPushRate();
-            return outputBudget.insert(level().getGameTime(),Math.min(amount,(int)machine.energy().getAmountAsLong()),rate,tx,allowed->{energyJournal.updateSnapshots(tx);machine.setEnergySilent((int)machine.energy().getAmountAsLong()-allowed);return allowed;});
-        }
-    };
-    EnergyHandler output(){return output;}
-    private void pushEnergy(){
-        if(!machine.networkLive()||machine.hasUnsupportedData())return;
-        int maxPush=maxGeneratorPushRate();
-        // Charge slot always has strict priority over external cables/neighbors.
-        chargeGeneratorSlot(maxPush);
-        if(!machine.networkLive()||machine.hasUnsupportedData())return;
-        maxPush=maxGeneratorPushRate();
-        long available=machine.energy().getAmountAsLong();
-        if(available<=0L)return;
-        int remainingBudget=outputBudget.remaining(level().getGameTime(),maxPush);
-        if(remainingBudget<=0)return;
-        List<EnergyHandler> sinks=new ArrayList<>();
-        for(var side:Direction.values()){
-            if(!machine.allowsPowerOutput(side))continue;
-            var pos=machine.getBlockPos().relative(side);
-            if(level().getChunkSource().getChunkNow(pos.getX()>>4,pos.getZ()>>4)==null)continue;
-            var handler=level().getCapability(Capabilities.Energy.BLOCK,pos,side.getOpposite());
-            if(handler==null||handler==output)continue;
-            MatterCablePower.energizeIfCable(handler);
-            sinks.add(handler);
-        }
-        distributeEnergyFairly(output,sinks,Math.min(available,remainingBudget));
-    }
-    private void chargeGeneratorSlot(int maxPush){
-        if(chargingSlot||!machine.networkLive()||Transaction.getCurrentOpenedTransaction()!=null)return;
-        if(machine.stack(1).isEmpty()||machine.stack(1).getCount()!=1)return;
-        chargingSlot=true;
-        try{
-            long available=machine.energy().getAmountAsLong();
-            int remainingBudget=outputBudget.remaining(level().getGameTime(),maxPush);
-            int offer=(int)Math.min(available,remainingBudget);
-            if(offer<=0)return;
-            var itemHandler=VanillaContainerWrapper.of(machine);
-            var sink=ItemAccess.forHandlerIndexStrict(itemHandler,1).getCapability(Capabilities.Energy.ITEM);
-            if(sink==null||sink.getAmountAsLong()>=sink.getCapacityAsLong()||!machine.networkLive())return;
-            try(var tx=Transaction.openRoot()){
-                if(EnergyHandlerUtil.move(output,sink,offer,tx)>0)tx.commit();
-            }
-        }finally{
-            chargingSlot=false;
-        }
-    }
-    boolean hasResources(){return burner.remaining()>0||!burner.readable()||conversionEnergyPaid>0||matrixEnergy>0||reactorEnergy>0;}
+
     void save(ValueOutput out){
         if(machine.kind()==MachineKind.ANALYZER||machine.kind()==MachineKind.PRIMAL_CONVERTER||energyReceiptRevision>0||partialEnergyDebt>0||researchEnergyCredit>0||!localResearchEnergyPaid.isEmpty()||identityCheckpoint||!checkpointedCells.isEmpty()){
             out.putString("extension_id",machineId.toString());out.putBoolean("identity_checkpoint",identityCheckpoint);out.store("checkpointed_cells",com.mojang.serialization.Codec.STRING.listOf(),checkpointedCells.stream().map(UUID::toString).sorted().toList());out.putLong("energy_receipt_revision",energyReceiptRevision);out.putLong("partial_energy_debt",partialEnergyDebt);
@@ -2231,26 +903,12 @@ final class MachineExtensions {
             if(conversionEnergyPaid>0)out.putLong("conversion_energy_paid",conversionEnergyPaid);
             if(conversionId!=null)out.putString("conversion_id",conversionId.toString());
         }
-        if(machine.kind()==MachineKind.PRIMAL_REACTOR&&primalStability>0)out.putInt("primal_stability",primalStability);
-        if(machine.kind().isEnergyMatrix()){
-            if(matrixEnergy>0)out.putLong("matrix_energy",matrixEnergy);
-            if(!matrixAutoOutput)out.putBoolean("matrix_auto_output",false);
-        }
-        if(machine.kind().isEnergyReactor()){
-            if(reactorEnergy>0)out.putLong("reactor_energy",reactorEnergy);
-            if(reactorFlux>0)out.putInt("reactor_flux",reactorFlux);
-            if(reactorFuelMode!=EnergyReactorRecipes.FuelMode.CRYSTAL)out.putString("reactor_fuel_mode",reactorFuelMode.id());
-            if(reactorMatterFilter!=EnergyReactorRecipes.MatterFuelFilter.AUTO)out.putString("reactor_matter_filter",reactorMatterFilter.id());
-            if(reactorCoolantMode!=EnergyReactorRecipes.CoolantMode.AUTO)out.putString("reactor_coolant_mode",reactorCoolantMode.id());
-            if(!reactorAllowNetworkPrimal)out.putBoolean("reactor_network_primal",false);
-            out.store("crystal_burner",CompoundTag.CODEC,burner.save());
-        }
+        if (machine.kind() == MachineKind.PRIMAL_REACTOR) primalReactor.save(out);
+        if (machine.kind().isEnergyMatrix()) matrix.save(out);
+        if (machine.kind().isEnergyReactor()) reactor.save(out);
         if(assay)out.putBoolean("assay",true);
         if(machine.kind()==MachineKind.INDUSTRIAL_DECOMPOSER&&leachingMode()!=OreProcessing.LeachingMode.OFF)out.putString("leaching_mode",leachingMode().id());
-        if(machine.kind().crystalGenerator()){
-            out.store("crystal_burner",CompoundTag.CODEC,burner.save());
-            if(fuelBatchTotal>0L&&burner.remaining()>0L)out.putLong("fuel_batch_total",fuelBatchTotal);
-        }
+        if (machine.kind().crystalGenerator()) fuelBatch.save(out, true);
     }
     private static UUID storedIdentity(String raw){
         UUID id=UUID.fromString(raw);
@@ -2303,21 +961,10 @@ final class MachineExtensions {
             converting=true;
         }
         if(converting&&conversionId==null||conversionAmount<250||conversionAmount>8000||conversionAmount%250!=0||conversionProgress<0||conversionProgress>12000||conversionEnergyPaid<0||conversionEnergyPaid>1_200_000||(!converting&&conversionEnergyPaid!=0)||researchRunning&&researchId==null)throw new IllegalArgumentException("Invalid retained research or conversion job");
-        primalStability=Math.clamp(in.getIntOr("primal_stability",0),0,PrimalReactorRecipes.MAX_STABILITY);
-        matrixEnergy=in.getLongOr("matrix_energy",0L);
-        if(matrixEnergy<0L)throw new IllegalArgumentException("Invalid matrix energy");
-        matrixAutoOutput=in.getBooleanOr("matrix_auto_output",true);
-        reactorEnergy=in.getLongOr("reactor_energy",0L);
-        if(reactorEnergy<0L)throw new IllegalArgumentException("Invalid reactor energy");
-        reactorFlux=Math.clamp(in.getIntOr("reactor_flux",0),0,EnergyReactorRecipes.MAX_FLUX);
-        reactorFuelMode=EnergyReactorRecipes.FuelMode.load(in.getStringOr("reactor_fuel_mode","crystal"));
-        reactorMatterFilter=EnergyReactorRecipes.MatterFuelFilter.load(in.getStringOr("reactor_matter_filter","auto"));
-        reactorCoolantMode=EnergyReactorRecipes.CoolantMode.load(in.getStringOr("reactor_coolant_mode","auto"));
-        reactorAllowNetworkPrimal=in.getBooleanOr("reactor_network_primal",true);
+        primalReactor.load(in);
+        matrix.load(in);
+        reactor.load(in);
         leachingMode=OreProcessing.LeachingMode.load(in.getStringOr("leaching_mode","off")).clamp(machine.kind()==MachineKind.INDUSTRIAL_DECOMPOSER);
-        if(machine.kind().crystalGenerator()||machine.kind().isEnergyReactor()){
-            in.read("crystal_burner",CompoundTag.CODEC).ifPresent(burner::load);
-            fuelBatchTotal=burner.readable()&&burner.remaining()>0L?Math.max(in.getLongOr("fuel_batch_total",0L),burner.remaining()):0L;
-        }else fuelBatchTotal=0L;
+        fuelBatch.load(in, machine.kind().crystalGenerator() || machine.kind().isEnergyReactor());
     }
 }

@@ -123,7 +123,7 @@ final class MachineStructureLink {
                     var nextSet = new HashSet<>(nextGlass);
                     if (level instanceof ServerLevel server && server.getServer().isSameThread()) {
                         for (var oldPos : glassPositions) {
-                            if (!nextSet.contains(oldPos) && server.hasChunkAt(oldPos)) {
+                            if (!nextSet.contains(oldPos) && LoadedChunks.contains(server, oldPos)) {
                                 var st = server.getBlockState(oldPos);
                                 if (st.getBlock() instanceof ReactorGlassBlock && st.getValue(ReactorGlassBlock.FORMED)) {
                                     server.setBlock(oldPos, st.setValue(ReactorGlassBlock.FORMED, false), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
@@ -148,7 +148,7 @@ final class MachineStructureLink {
         glassPositions = collectGlassPositions();
         updateGlass(true);
         bindModules(false);
-        changed.stream().filter(level::hasChunkAt).forEach(level::invalidateCapabilities);
+        changed.stream().filter(pos -> LoadedChunks.contains(level, pos)).forEach(level::invalidateCapabilities);
         level.invalidateCapabilities(machine.getBlockPos());
         return true;
     }
@@ -183,7 +183,7 @@ final class MachineStructureLink {
         for (var cell : IndustrialStructure.layout(shape)) {
             if (cell.role() != IndustrialStructure.Role.WALL) continue;
             var pos = IndustrialStructure.worldPosition(machine.getBlockPos(), facing, cell);
-            if (server.hasChunkAt(pos) && server.getBlockState(pos).is(glassBlock)) out.add(pos.immutable());
+            if (LoadedChunks.contains(server, pos) && server.getBlockState(pos).is(glassBlock)) out.add(pos.immutable());
         }
         return List.copyOf(out);
     }
@@ -191,7 +191,7 @@ final class MachineStructureLink {
     private void updateGlass(boolean nextFormed) {
         if (!(machine.getLevel() instanceof ServerLevel server) || !server.getServer().isSameThread()) return;
         for (var pos : glassPositions) {
-            if (!server.hasChunkAt(pos)) continue;
+            if (!LoadedChunks.contains(server, pos)) continue;
             var state = server.getBlockState(pos);
             if (state.getBlock() instanceof ReactorGlassBlock && state.getValue(ReactorGlassBlock.FORMED) != nextFormed) {
                 server.setBlock(pos, state.setValue(ReactorGlassBlock.FORMED, nextFormed), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
@@ -201,12 +201,12 @@ final class MachineStructureLink {
 
     private void clearModules() {
         if (!(machine.getLevel() instanceof ServerLevel server) || !server.getServer().isSameThread()) return;
-        for (var module : modules) if (server.hasChunkAt(module.position())
+        for (var module : modules) if (LoadedChunks.contains(server, module.position())
                 && server.getBlockEntity(module.position()) instanceof IndustrialModuleBlockEntity entity) entity.clearBinding(machine);
     }
     private void bindModules(boolean active) {
         if (!(machine.getLevel() instanceof ServerLevel server) || !formed || shape == null) return;
-        for (var module : modules) if (server.hasChunkAt(module.position())
+        for (var module : modules) if (LoadedChunks.contains(server, module.position())
                 && server.getBlockEntity(module.position()) instanceof IndustrialModuleBlockEntity entity)
             entity.setWorking(machine, active, shape, module);
     }

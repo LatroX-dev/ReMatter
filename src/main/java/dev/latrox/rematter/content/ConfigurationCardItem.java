@@ -22,7 +22,7 @@ import net.minecraft.world.phys.BlockHitResult;
  * Pressurized Tank, Pipe Valve, Matter Monitor, and Cell Filter setups, and opens an interactive
  * card editor GUI on Right-Click in air.
  */
-public final class ConfigurationCardItem extends Item {
+public final class ConfigurationCardItem extends Item implements ItemDetails {
     public ConfigurationCardItem(Properties properties) {
         super(properties.stacksTo(1));
     }
@@ -91,7 +91,7 @@ public final class ConfigurationCardItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+    public void appendDetails(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
         var data = stack.get(ConfigurationCardData.TYPE.get());
         if (data == null) {
             tooltip.accept(Component.translatable("tooltip.rematter.config_card.empty").withStyle(ChatFormatting.GRAY));

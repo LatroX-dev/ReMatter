@@ -1,25 +1,13 @@
 package dev.latrox.rematter.content;
 
-import com.mojang.serialization.DataResult;
-import com.mojang.serialization.DynamicOps;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.MapLike;
-import com.mojang.serialization.RecordBuilder;
-import java.io.ByteArrayOutputStream;
-import java.io.DataOutputStream;
-import java.io.IOException;
 import java.util.Objects;
-import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.ByteTag;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntTag;
-import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
@@ -42,7 +30,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.TransferPreconditions;
@@ -65,26 +52,6 @@ public final class StorageBinBlockEntity extends BlockEntity implements MenuProv
     public static final int MAX_ITEM_TAG_BYTES = 4_096;
     public static final long LEFT_CLICK_EXTRACT_COOLDOWN_TICKS = 4L;
 
-    private static final Set<String> METADATA = Set.of("id", "x", "y", "z", "components", "keepPacked");
-    private static final Set<String> FIELDS_V1 = Set.of(
-            "schema", "owner", "security", "custom_name", "item", "count",
-            "locked_filter", "void_overflow", "side_modes", "redstone_mode", "automation");
-
-    private static final MapCodec<CompoundTag> RAW = new MapCodec<>() {
-        @Override public <T> Stream<T> keys(DynamicOps<T> ops) { return Stream.empty(); }
-        @Override public <T> DataResult<CompoundTag> decode(DynamicOps<T> ops, MapLike<T> input) {
-            var raw = new CompoundTag();
-            input.entries().forEach(entry -> ops.getStringValue(entry.getFirst()).result()
-                    .filter(key -> !METADATA.contains(key))
-                    .ifPresent(key -> raw.put(key, ops.convertTo(NbtOps.INSTANCE, entry.getSecond()))));
-            return DataResult.success(raw);
-        }
-        @Override public <T> RecordBuilder<T> encode(CompoundTag raw, DynamicOps<T> ops, RecordBuilder<T> prefix) {
-            for (String key : raw.keySet()) prefix.add(key, NbtOps.INSTANCE.convertTo(ops, raw.get(key)));
-            return prefix;
-        }
-    };
-
     private record BinSnapshot(ItemResource item, int count) {}
 
     private StorageBinTier tier;
@@ -102,13 +69,7 @@ public final class StorageBinBlockEntity extends BlockEntity implements MenuProv
     private int lastComparatorSignal = -1;
     private boolean comparatorDirty;
     private boolean pushing;
-    private boolean handTransferring;
-
-    // Client-side / double-right-click deposit & left-click extract debounce tracking (never persisted)
-    private @Nullable UUID lastInsertPlayer;
-    private ItemResource lastInsertResource = ItemResource.EMPTY;
-    private long lastInsertTick = Long.MIN_VALUE;
-    private final java.util.Map<UUID, Long> lastLeftClickExtractTick = new java.util.HashMap<>();
+    private final StorageBinPlayerTransfers playerTransfers = new StorageBinPlayerTransfers(this);
     private boolean clientPrivateHidden;
 
     private final SnapshotJournal<BinSnapshot> storageJournal = new SnapshotJournal<>() {
@@ -174,20 +135,7 @@ public final class StorageBinBlockEntity extends BlockEntity implements MenuProv
 
     /** Rejects empty stacks and nested container/BE/bundle items to prevent recursive NBT chunk bombs. */
     public static boolean isAllowedItem(ItemResource resource) {
-        if (resource == null || resource.isEmpty()) return false;
-        if (resource.has(DataComponents.BLOCK_ENTITY_DATA)
-                || resource.has(DataComponents.CONTAINER)
-                || resource.has(DataComponents.BUNDLE_CONTENTS)) {
-            return false;
-        }
-        if (resource.getItem() instanceof StorageBinItem
-                || resource.getItem() instanceof ChemicalTankItem
-                || resource.getItem() instanceof dev.latrox.rematter.energy.EnergyCubeItem
-                || resource.getItem() instanceof MatterCellItem
-                || resource.getItem() instanceof dev.latrox.rematter.primal.PrimalCellItem) {
-            return false;
-        }
-        return true;
+        return StorageBinItemData.isAllowedItem(resource);
     }
 
     public boolean fitsSerializedLimit(ItemResource resource) {
@@ -201,16 +149,7 @@ public final class StorageBinBlockEntity extends BlockEntity implements MenuProv
     }
 
     public static int nbtByteSize(Tag tag) {
-        if (tag == null) return 0;
-        var wrap = new CompoundTag();
-        wrap.put("t", tag);
-        var baos = new ByteArrayOutputStream(256);
-        try (var out = new DataOutputStream(baos)) {
-            NbtIo.write(wrap, out);
-            return baos.size();
-        } catch (IOException ignored) {
-            return Integer.MAX_VALUE;
-        }
+        return StorageBinItemData.nbtByteSize(tag);
     }
 
     private boolean hasConsistentOwnership() {
@@ -470,141 +409,37 @@ public final class StorageBinBlockEntity extends BlockEntity implements MenuProv
         return taken;
     }
 
-    private void clearDoubleClickWindow() {
-        lastInsertTick = Long.MIN_VALUE;
-        lastInsertPlayer = null;
-        lastInsertResource = ItemResource.EMPTY;
-    }
-
     /**
      * True when {@code player} is within the 10-tick double-right-click (or brief hold) window after a front-face
      * deposit AND the Bin still holds the exact same {@link ItemResource} (including components) that started the window.
      */
     public boolean hasActiveDoubleClickWindow(Player player) {
-        if (!(level instanceof ServerLevel server) || stored.isEmpty()
-                || lastInsertPlayer == null || lastInsertResource.isEmpty()) return false;
-        long delta = server.getGameTime() - lastInsertTick;
-        if (!player.getUUID().equals(lastInsertPlayer) || delta < 0L || delta > 10L) return false;
-        if (!stored.equals(lastInsertResource)) {
-            clearDoubleClickWindow();
-            return false;
-        }
-        return true;
+        return playerTransfers.hasActiveDoubleClickWindow(player);
     }
 
     /** Consumes an active double-right-click window on empty-hand front click, depositing all matching main-inventory stacks. */
     public boolean tryDoubleClickDeposit(Player player) {
-        if (!hasActiveDoubleClickWindow(player)) return false;
-        clearDoubleClickWindow();
-        depositAllMatching(player);
-        return true;
+        return playerTransfers.tryDoubleClickDeposit(player);
     }
 
     /** Atomically moves items from a single player inventory slot into this Bin in one shared transaction (B-P1-12). */
     public int depositFromPlayerSlot(Player player, int invSlot) {
-        if (handTransferring || !(level instanceof ServerLevel) || !networkLive() || player.isSpectator()) return 0;
-        if (Transaction.getLifecycle() != Transaction.Lifecycle.NONE) return 0;
-        if (!canAccess(player)) return 0;
-        var inv = player.getInventory();
-        if (invSlot < 0 || invSlot >= inv.getContainerSize()) return 0;
-        ItemStack st = inv.getItem(invSlot);
-        if (st.isEmpty()) return 0;
-        ItemResource res = ItemResource.of(st);
-        if (!acceptsItem(res)) return 0;
-
-        handTransferring = true;
-        try {
-            var invWrapper = net.neoforged.neoforge.transfer.item.VanillaContainerWrapper.of(inv);
-            int want = st.getCount();
-            int accepted;
-            try (var sim = Transaction.openRoot()) {
-                accepted = insertInternal(res, want, sim);
-            }
-            if (accepted <= 0 || !networkLive()) return 0;
-            try (var tx = Transaction.openRoot()) {
-                int taken = invWrapper.extract(invSlot, res, accepted, tx);
-                if (taken > 0) {
-                    int inserted = insertInternal(res, taken, tx);
-                    if (inserted == taken) {
-                        tx.commit();
-                        return inserted;
-                    }
-                }
-            }
-            return 0;
-        } finally {
-            handTransferring = false;
-        }
+        return playerTransfers.depositFromPlayerSlot(player, invSlot);
     }
 
     /** Right-click front face insertion with clean double-click deposit-all from player main inventory (slots 0..35). */
     public boolean insertFromPlayerHand(Player player, net.minecraft.world.InteractionHand hand) {
-        if (handTransferring || !(level instanceof ServerLevel server) || !networkLive() || player.isSpectator()) return false;
-        if (Transaction.getLifecycle() != Transaction.Lifecycle.NONE) return false;
-        if (!server.mayInteract(player, worldPosition) || !interact(player)) return false;
-
-        int slotIdx = hand == net.minecraft.world.InteractionHand.MAIN_HAND
-                ? player.getInventory().getSelectedSlot() : Inventory.SLOT_OFFHAND;
-        ItemStack handStack = player.getInventory().getItem(slotIdx);
-        if (handStack.isEmpty()) return false;
-
-        ItemResource heldRes = ItemResource.of(handStack);
-        boolean matchesStored = !stored.isEmpty() && stored.equals(heldRes);
-        boolean doubleClick = matchesStored && heldRes.equals(lastInsertResource) && hasActiveDoubleClickWindow(player);
-
-        int movedTotal = depositFromPlayerSlot(player, slotIdx);
-        if (doubleClick) {
-            clearDoubleClickWindow();
-            movedTotal += depositAllMatching(player);
-            return movedTotal > 0 || matchesStored;
-        }
-        if (movedTotal > 0) {
-            lastInsertPlayer = player.getUUID();
-            lastInsertResource = heldRes;
-            lastInsertTick = server.getGameTime();
-            return true;
-        }
-        if (!matchesStored && player.getUUID().equals(lastInsertPlayer)) {
-            clearDoubleClickWindow();
-        }
-        return false;
+        return playerTransfers.insertFromPlayerHand(player, hand);
     }
 
     /** Deposits all matching stacks from player main inventory (slots 0..35; offhand untouched) transactionally. */
     public int depositAllMatching(Player player) {
-        if (handTransferring || !(level instanceof ServerLevel) || !networkLive() || stored.isEmpty()
-                || player.isSpectator() || !canAccess(player)) return 0;
-        if (Transaction.getLifecycle() != Transaction.Lifecycle.NONE) return 0;
-        ItemResource target = stored;
-        var inv = player.getInventory();
-        int moved = 0;
-        for (int i = 0; i < 36; i++) {
-            if (!networkLive() || !stored.equals(target)) break;
-            if (count >= capacity() && !voidOverflow) break;
-            ItemStack st = inv.getItem(i);
-            if (st.isEmpty() || !ItemResource.of(st).equals(target)) continue;
-            moved += depositFromPlayerSlot(player, i);
-        }
-        return moved;
+        return playerTransfers.depositAllMatching(player);
     }
 
     /** Debounced front-display left-click extraction (4-tick per-player cooldown so one click never bursts). */
     public ItemStack tryLeftClickExtract(Player player, int maxItems) {
-        if (!(level instanceof ServerLevel server)) return ItemStack.EMPTY;
-        long now = server.getGameTime();
-        Long prev = lastLeftClickExtractTick.get(player.getUUID());
-        if (prev != null && now >= prev && now - prev < LEFT_CLICK_EXTRACT_COOLDOWN_TICKS) {
-            return ItemStack.EMPTY;
-        }
-        ItemStack extracted = extractToPlayer(player, maxItems);
-        if (!extracted.isEmpty()) {
-            if (lastLeftClickExtractTick.size() >= 64) {
-                lastLeftClickExtractTick.entrySet().removeIf(e -> now - e.getValue() >= LEFT_CLICK_EXTRACT_COOLDOWN_TICKS);
-                if (lastLeftClickExtractTick.size() >= 64) lastLeftClickExtractTick.clear();
-            }
-            lastLeftClickExtractTick.put(player.getUUID(), now);
-        }
-        return extracted;
+        return playerTransfers.tryLeftClickExtract(player, maxItems);
     }
 
     /**
@@ -613,36 +448,7 @@ public final class StorageBinBlockEntity extends BlockEntity implements MenuProv
      * full inventories or cancelled toss events can never lose items.
      */
     public ItemStack extractToPlayer(Player player, int maxItems) {
-        if (handTransferring || !(level instanceof ServerLevel) || !networkLive()
-                || count <= 0 || stored.isEmpty() || maxItems <= 0
-                || player.isSpectator() || !canAccess(player)) {
-            return ItemStack.EMPTY;
-        }
-        if (Transaction.getLifecycle() != Transaction.Lifecycle.NONE) return ItemStack.EMPTY;
-
-        handTransferring = true;
-        try {
-            ItemResource res = stored;
-            int limit = Math.min(maxItems, res.toStack(1).getMaxStackSize());
-            var invWrapper = net.neoforged.neoforge.transfer.item.VanillaContainerWrapper.of(player.getInventory());
-            int moved;
-            try (var tx = Transaction.openRoot()) {
-                int avail;
-                try (var sim = Transaction.open(tx)) {
-                    avail = extractInternal(res, limit, sim);
-                }
-                if (avail <= 0) return ItemStack.EMPTY;
-                int accepted = invWrapper.insert(res, avail, tx);
-                if (accepted <= 0) return ItemStack.EMPTY;
-                int taken = extractInternal(res, accepted, tx);
-                if (taken != accepted) return ItemStack.EMPTY;
-                tx.commit();
-                moved = taken;
-            }
-            return res.toStack(moved);
-        } finally {
-            handTransferring = false;
-        }
+        return playerTransfers.extractToPlayer(player, maxItems);
     }
 
     /** Public/external sided capability (only exposed on PUBLIC bins; Pipes use internalPipeBridge with AccessContext!). */
@@ -765,62 +571,7 @@ public final class StorageBinBlockEntity extends BlockEntity implements MenuProv
 
     public static boolean validatePortableTag(CompoundTag raw, StorageBinTier sourceTier, int targetCapacity,
                                               HolderLookup.@Nullable Provider registries) {
-        if (raw == null || !(raw.get("schema") instanceof IntTag)) return false;
-        if (raw.getIntOr("schema", -1) != SCHEMA || !FIELDS_V1.containsAll(raw.keySet())) return false;
-        if (nbtByteSize(raw) > MAX_PORTABLE_NBT_BYTES) return false;
-        if (raw.contains("owner")) {
-            if (!(raw.get("owner") instanceof StringTag s)) return false;
-            try { UUID.fromString(s.value()); } catch (IllegalArgumentException e) { return false; }
-        }
-        if (raw.contains("security")) {
-            if (!(raw.get("security") instanceof StringTag s) || !SecurityMode.validName(s.value())) return false;
-            if (!SecurityMode.PUBLIC.getSerializedName().equals(s.value()) && !raw.contains("owner")) return false;
-        }
-        if (raw.contains("custom_name") && !(raw.get("custom_name") instanceof StringTag)) return false;
-        if (raw.contains("locked_filter") && !(raw.get("locked_filter") instanceof ByteTag)) return false;
-        if (raw.contains("void_overflow") && !(raw.get("void_overflow") instanceof ByteTag)) return false;
-        if (raw.contains("automation") && !(raw.get("automation") instanceof ByteTag)) return false;
-        if (raw.contains("side_modes")) {
-            if (!(raw.get("side_modes") instanceof IntTag)) return false;
-            if (!StorageBinSideMode.validPacked(raw.getIntOr("side_modes", -1))) return false;
-        }
-        if (raw.contains("redstone_mode")) {
-            if (!(raw.get("redstone_mode") instanceof StringTag s) || !RedstoneMode.validSimpleName(s.value())) return false;
-        }
-        int cnt = 0;
-        if (raw.contains("count")) {
-            if (!(raw.get("count") instanceof IntTag)) return false;
-            cnt = raw.getIntOr("count", -1);
-            if (cnt < 0 || cnt > sourceTier.capacity() || cnt > targetCapacity) return false;
-        }
-        boolean hasItem = raw.contains("item");
-        if (cnt > 0 && !hasItem) return false;
-        if (hasItem) {
-            if (!(raw.get("item") instanceof CompoundTag itemTag) || itemTag.isEmpty()) return false;
-            if (nbtByteSize(itemTag) > MAX_ITEM_TAG_BYTES) return false;
-            if (!(itemTag.get("id") instanceof StringTag idTag)) return false;
-            net.minecraft.resources.Identifier parsedId = net.minecraft.resources.Identifier.tryParse(idTag.value());
-            if (parsedId == null || parsedId.equals(net.minecraft.resources.Identifier.withDefaultNamespace("air"))) return false;
-            if (registries != null) {
-                var ops = registries.createSerializationContext(NbtOps.INSTANCE);
-                ItemResource parsed = ItemResource.CODEC.parse(ops, itemTag).result().orElse(null);
-                if (parsed == null || parsed.isEmpty() || !isAllowedItem(parsed)) return false;
-            } else {
-                // Structural & nested-container rejection even when called without registry context.
-                if (itemTag.contains("components") && itemTag.get("components") instanceof CompoundTag comps) {
-                    if (comps.contains("minecraft:block_entity_data")
-                            || comps.contains("minecraft:container")
-                            || comps.contains("minecraft:bundle_contents")) {
-                        return false;
-                    }
-                }
-                if (net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(parsedId)) {
-                    var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(parsedId);
-                    if (!isAllowedItem(ItemResource.of(item))) return false;
-                }
-            }
-        }
-        return true;
+        return StorageBinItemData.validatePortableTag(raw, sourceTier, targetCapacity, registries);
     }
 
     public int comparatorSignal() {
@@ -933,7 +684,7 @@ public final class StorageBinBlockEntity extends BlockEntity implements MenuProv
     @Override protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         if (unsupportedData != null) {
-            output.store(RAW, unsupportedData);
+            output.store(unsupportedData.copy());
             return;
         }
         output.putInt("schema", SCHEMA);
@@ -964,15 +715,14 @@ public final class StorageBinBlockEntity extends BlockEntity implements MenuProv
         redstoneMode = RedstoneMode.IGNORED;
         automationAllowed = true;
 
-        var raw = input.read(RAW).orElseGet(CompoundTag::new);
+        var raw = BlockEntityRawData.read(input).tag();
         if (raw.isEmpty()) {
             unsupportedData = null;
             return;
         }
 
         unsupportedData = raw;
-        if (!(raw.get("schema") instanceof IntTag) || raw.getIntOr("schema", -1) != SCHEMA
-                || !FIELDS_V1.containsAll(raw.keySet())) {
+        if (!StorageBinItemData.hasSupportedSchema(raw)) {
             return;
         }
 

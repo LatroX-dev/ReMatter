@@ -643,7 +643,7 @@ public abstract class PassiveGeneratorPartBlock extends Block {
                         }
                         server.setBlock(base, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
                     } else {
-                        server.destroyBlock(base, player.hasCorrectToolForDrops(baseState), player);
+                        server.destroyBlock(base, player.hasCorrectToolForDrops(baseState, server, base), player);
                     }
                 }
             }

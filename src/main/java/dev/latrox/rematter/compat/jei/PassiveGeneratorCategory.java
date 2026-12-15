@@ -5,7 +5,6 @@ import dev.latrox.rematter.client.UiIcon;
 import dev.latrox.rematter.client.UiPalette;
 import dev.latrox.rematter.compat.PassiveGeneratorDisplay;
 import dev.latrox.rematter.content.MachineKind;
-import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
@@ -34,16 +33,16 @@ final class PassiveGeneratorCategory implements IRecipeCategory<PassiveGenerator
     @Override public IDrawable getIcon() { return icon; }
     @Override public int getWidth() { return WIDTH; }
     @Override public int getHeight() { return HEIGHT; }
-    @Override public Identifier getRegistryName(PassiveGeneratorDisplay recipe) { return recipe.recipeId(); }
+    @Override public Identifier getIdentifier(PassiveGeneratorDisplay recipe) { return recipe.recipeId(); }
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, PassiveGeneratorDisplay recipe, IFocusGroup focuses) {
         builder.addSlot(RecipeIngredientRole.RENDER_ONLY, 7, 17)
-                .addIngredient(VanillaTypes.ITEM_STACK, recipe.generatorStack());
+                .add(recipe.generatorStack());
         int x = 31;
         for (var ref : recipe.referenceBlocks()) {
             builder.addSlot(RecipeIngredientRole.INPUT, x, 17)
-                    .addIngredient(VanillaTypes.ITEM_STACK, ref);
+                    .add(ref);
             x += 20;
         }
     }

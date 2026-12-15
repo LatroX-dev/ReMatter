@@ -27,7 +27,7 @@ import net.neoforged.neoforge.transfer.fluid.FluidResource;
  * Portable Pressurized Tank BlockItem preserving stored fluids, ReMatter substances, external Mekanism chemicals,
  * typed TankFilter, Void Excess, Transfer Mode, and port configuration across break/place and tier upgrades.
  */
-public final class ChemicalTankItem extends BlockItem {
+public final class ChemicalTankItem extends BlockItem implements ItemDetails {
     private static final int BAR_COLOR = 0x57CDDB;
     private static final int PRIMAL_BAR_COLOR = 0x8A5CFF;
     private final PressurizedTankTier tier;
@@ -78,7 +78,7 @@ public final class ChemicalTankItem extends BlockItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
+    public void appendDetails(ItemStack stack, TooltipContext context, TooltipDisplay display,
                                 Consumer<Component> tooltip, TooltipFlag flag) {
         var data = stack.get(DataComponents.BLOCK_ENTITY_DATA);
         if (data == null) return;

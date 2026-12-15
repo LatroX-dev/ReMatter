@@ -10,7 +10,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.MenuProvider;
@@ -322,7 +321,7 @@ public final class WirelessAccessPointBlockEntity extends BlockEntity implements
     }
 
     public void serverTick() {
-        if (!networkLive() || Transaction.getCurrentOpenedTransaction() != null) return;
+        if (!networkLive() || TransferState.hasOpenTransaction()) return;
         if (!migrationOverflow.isEmpty() && level instanceof ServerLevel server) {
             for (ItemStack extra : migrationOverflow) {
                 if (!extra.isEmpty()) Block.popResource(server, worldPosition, extra.copy());
@@ -477,7 +476,7 @@ public final class WirelessAccessPointBlockEntity extends BlockEntity implements
     @Override public ItemStack getItem(int slot) { return items.get(slot); }
 
     @Override public ItemStack removeItem(int slot, int amount) {
-        if (Transaction.getCurrentOpenedTransaction() != null) return ItemStack.EMPTY;
+        if (TransferState.hasOpenTransaction()) return ItemStack.EMPTY;
         ItemStack removed = ContainerHelper.removeItem(items, slot, amount);
         if (!removed.isEmpty()) {
             if (slot == SLOT_ANCHOR) syncChunkAnchor();
@@ -487,14 +486,14 @@ public final class WirelessAccessPointBlockEntity extends BlockEntity implements
     }
 
     @Override public ItemStack removeItemNoUpdate(int slot) {
-        if (Transaction.getCurrentOpenedTransaction() != null) return ItemStack.EMPTY;
+        if (TransferState.hasOpenTransaction()) return ItemStack.EMPTY;
         ItemStack out = ContainerHelper.takeItem(items, slot);
         if (slot == SLOT_ANCHOR && !out.isEmpty()) syncChunkAnchor();
         return out;
     }
 
     @Override public void setItem(int slot, ItemStack stack) {
-        if (Transaction.getCurrentOpenedTransaction() != null) return;
+        if (TransferState.hasOpenTransaction()) return;
         if (!stack.isEmpty() && !validSlotItem(slot, stack)) return;
         int limit = slot == SLOT_RANGE && stack.is(ModContent.WIRELESS_BOOSTER.get()) ? MAX_BOOSTERS : 1;
         if (stack.getCount() > limit) stack = stack.copyWithCount(limit);
@@ -520,7 +519,7 @@ public final class WirelessAccessPointBlockEntity extends BlockEntity implements
     @Override public int getMaxStackSize() { return MAX_BOOSTERS; }
 
     @Override public void clearContent() {
-        if (Transaction.getCurrentOpenedTransaction() == null) {
+        if (!TransferState.hasOpenTransaction()) {
             items.replaceAll(stack -> ItemStack.EMPTY);
             syncChunkAnchor();
             setChanged();

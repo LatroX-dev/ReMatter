@@ -1,22 +1,15 @@
 package dev.latrox.rematter.content;
 
-import com.mojang.serialization.DataResult;
-import com.mojang.serialization.DynamicOps;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.MapLike;
-import com.mojang.serialization.RecordBuilder;
 import java.util.EnumMap;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -64,23 +57,7 @@ public final class TransportPipeBlockEntity extends BlockEntity {
     private static final int DISPLAY_HOLD_TICKS = 40;
     private static final int ARM_REFRESH_PERIOD_TICKS = 10;
 
-    private static final Set<String> METADATA = Set.of("id", "x", "y", "z", "components", "keepPacked");
     private static final Set<String> FIELDS_V1 = Set.of("schema", "owner", "security", "side_overrides", "connectors");
-
-    private static final MapCodec<CompoundTag> RAW = new MapCodec<>() {
-        @Override public <T> Stream<T> keys(DynamicOps<T> ops) { return Stream.empty(); }
-        @Override public <T> DataResult<CompoundTag> decode(DynamicOps<T> ops, MapLike<T> input) {
-            var raw = new CompoundTag();
-            input.entries().forEach(entry -> ops.getStringValue(entry.getFirst()).result()
-                    .filter(key -> !METADATA.contains(key))
-                    .ifPresent(key -> raw.put(key, ops.convertTo(NbtOps.INSTANCE, entry.getSecond()))));
-            return DataResult.success(raw);
-        }
-        @Override public <T> RecordBuilder<T> encode(CompoundTag raw, DynamicOps<T> ops, RecordBuilder<T> prefix) {
-            for (String key : raw.keySet()) prefix.add(key, NbtOps.INSTANCE.convertTo(ops, raw.get(key)));
-            return prefix;
-        }
-    };
 
     private record BudgetSnapshot(long tick, long spent) {}
 
@@ -850,7 +827,7 @@ public final class TransportPipeBlockEntity extends BlockEntity {
 
     @Override protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        if (locked()) { output.store(RAW, unsupportedData); return; }
+        if (locked()) { output.store(unsupportedData.copy()); return; }
         output.putInt("schema", SCHEMA);
         if (owner != null) output.putString("owner", owner.toString());
         if (securityMode != SecurityMode.PUBLIC) output.putString("security", securityMode.getSerializedName());
@@ -871,7 +848,7 @@ public final class TransportPipeBlockEntity extends BlockEntity {
 
     @Override protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        CompoundTag raw = input.read(RAW).orElseGet(CompoundTag::new);
+        CompoundTag raw = BlockEntityRawData.read(input).tag();
         unsupportedData = raw;
         owner = null;
         securityMode = SecurityMode.PUBLIC;

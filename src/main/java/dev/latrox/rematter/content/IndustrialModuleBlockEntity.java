@@ -41,11 +41,11 @@ public final class IndustrialModuleBlockEntity extends BlockEntity {
     public boolean preparationMixing() { return preparationMixing; }
     private boolean live() {
         return !isRemoved() && level instanceof ServerLevel server && server.getServer().isSameThread()
-                && level.hasChunkAt(worldPosition) && level.getBlockEntity(worldPosition) == this;
+                && LoadedChunks.contains(level, worldPosition) && level.getBlockEntity(worldPosition) == this;
     }
     private boolean liveController(MachineBlockEntity candidate) {
         return candidate != null && !candidate.isRemoved() && candidate.getLevel() == level
-                && level.hasChunkAt(candidate.getBlockPos()) && level.getBlockEntity(candidate.getBlockPos()) == candidate;
+                && LoadedChunks.contains(level, candidate.getBlockPos()) && level.getBlockEntity(candidate.getBlockPos()) == candidate;
     }
     /** Called only after the controller validates its complete formation. No per-module rescan here. */
     public void setWorking(MachineBlockEntity owner, boolean active, IndustrialStructure.Shape shape, IndustrialStructure.Module module) {

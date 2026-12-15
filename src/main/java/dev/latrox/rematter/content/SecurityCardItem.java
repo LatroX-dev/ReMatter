@@ -19,7 +19,7 @@ import org.jspecify.annotations.Nullable;
  * Dedicated Security Card for stamping {@link SecurityMode} onto individual devices (Right-Click) or
  * across an entire connected ReMatter network (Sneak + Right-Click). Mode cycles via Right-Click in air.
  */
-public final class SecurityCardItem extends Item {
+public final class SecurityCardItem extends Item implements ItemDetails {
     public SecurityCardItem(Properties properties) {
         super(properties.stacksTo(1));
     }
@@ -70,7 +70,7 @@ public final class SecurityCardItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+    public void appendDetails(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
         SecurityMode current = mode(stack);
         tooltip.accept(Component.translatable("tooltip.rematter.security_card.mode", current.coloredLabel()).withStyle(ChatFormatting.GRAY));
         tooltip.accept(current.meaning().copy().withStyle(ChatFormatting.GRAY));

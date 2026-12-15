@@ -118,8 +118,16 @@ class MatterCellTransfersTest {
     }
     @Test void reentryDuringResolutionCannotBorrowEitherPhysicalCell(){
         var source=new Cell(64000,data(64000,Map.of(SOLID,100L)));var target=new Cell(64000,null);var third=new Cell(64000,null);
-        MatterCellData.installAuthority((state,capacity)->{assertEquals(0,MatterCellTransfers.transfer(source,third,Transaction.getCurrentOpenedTransaction()));return Optional.of(state);});
-        assertEquals(100,move(source,target));assertNull(third.value);assertEquals(100,amount(target,SOLID));
+        try (var parent = Transaction.openRoot()) {
+            MatterCellData.installAuthority((state, capacity) -> {
+                assertEquals(0, MatterCellTransfers.transfer(source, third, parent));
+                return Optional.of(state);
+            });
+            assertEquals(100, MatterCellTransfers.transfer(source, target, parent));
+            parent.commit();
+        }
+        assertNull(third.value);
+        assertEquals(100, amount(target, SOLID));
     }
     @Test void aReferenceInvalidatedDuringTheWriteRollsBothComponentsBack(){
         var source=new Cell(64000,data(64000,Map.of(SOLID,100L)));var target=new Cell(64000,null);var original=source.value;

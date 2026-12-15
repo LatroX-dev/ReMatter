@@ -1,6 +1,6 @@
 package dev.latrox.rematter.client;
 
-import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.resources.model.sprite.SpriteGetter;
 import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.resources.Identifier;
@@ -25,7 +25,7 @@ public final class SpriteUv {
         float[] bounds = new float[blockSprites.length * 4];
         float[] density=new float[blockSprites.length];
         for (int index = 0; index < blockSprites.length; index++) {
-            var sprite = sprites.get(new SpriteId(TextureAtlas.LOCATION_BLOCKS,
+            var sprite = sprites.get(new SpriteId(Sheets.BLOCKS_MAPPER.sheet(),
                     Identifier.fromNamespaceAndPath("rematter", blockSprites[index].contains("/") ? blockSprites[index] : "block/" + blockSprites[index])));
             density[index]=32F/sprite.contents().width();
             bounds[index * 4] = sprite.getU0(); bounds[index * 4 + 1] = sprite.getV0();

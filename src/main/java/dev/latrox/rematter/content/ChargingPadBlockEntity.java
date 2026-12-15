@@ -1,16 +1,10 @@
 package dev.latrox.rematter.content;
 
-import com.mojang.serialization.DataResult;
-import com.mojang.serialization.DynamicOps;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.MapLike;
-import com.mojang.serialization.RecordBuilder;
 import dev.latrox.rematter.energy.EnergyCubeBlockEntity;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -18,8 +12,6 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.ByteTag;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -79,25 +71,9 @@ public final class ChargingPadBlockEntity extends BlockEntity implements MenuPro
     private static final int DEFAULT_PORT_MODES = PortSides.pack(
             side -> side == MachinePortMode.Side.BOTTOM ? MachinePortMode.AUTOMATIC : MachinePortMode.DISABLED);
 
-    private static final Set<String> METADATA = Set.of("id", "x", "y", "z", "components", "keepPacked");
     private static final Set<String> FIELDS_V1 = Set.of(
             "schema", "owner", "security", "custom_name", "port_modes",
             "redstone_mode", "automation", "energy", "Items");
-
-    private static final MapCodec<CompoundTag> RAW = new MapCodec<>() {
-        @Override public <T> Stream<T> keys(DynamicOps<T> ops) { return Stream.empty(); }
-        @Override public <T> DataResult<CompoundTag> decode(DynamicOps<T> ops, MapLike<T> input) {
-            var raw = new CompoundTag();
-            input.entries().forEach(entry -> ops.getStringValue(entry.getFirst()).result()
-                    .filter(key -> !METADATA.contains(key))
-                    .ifPresent(key -> raw.put(key, ops.convertTo(NbtOps.INSTANCE, entry.getSecond()))));
-            return DataResult.success(raw);
-        }
-        @Override public <T> RecordBuilder<T> encode(CompoundTag raw, DynamicOps<T> ops, RecordBuilder<T> prefix) {
-            for (String key : raw.keySet()) prefix.add(key, NbtOps.INSTANCE.convertTo(ops, raw.get(key)));
-            return prefix;
-        }
-    };
 
     public static int sanitizePortModes(int raw) {
         return PortSides.sanitizeChargingPadPorts(raw);
@@ -105,16 +81,19 @@ public final class ChargingPadBlockEntity extends BlockEntity implements MenuPro
 
     /** True only when {@code stack} is a single allowed FE item that actually has room and accepts positive FE input. */
     public static boolean needsCharging(ItemStack stack) {
+        return needsCharging(stack, TransferState.containerCallbackParent());
+    }
+
+    private static boolean needsCharging(ItemStack stack, @Nullable TransactionContext parent) {
         if (stack.isEmpty() || stack.getCount() != 1 || !EnergyCubeBlockEntity.chargeable(stack)) return false;
         var handler = ItemAccess.forStack(stack.copyWithCount(1)).getCapability(Capabilities.Energy.ITEM);
         if (handler == null) return false;
         long cap = handler.getCapacityAsLong();
         if (cap <= 0L || handler.getAmountAsLong() >= cap) return false;
-        var lc = Transaction.getLifecycle();
-        if (lc == Transaction.Lifecycle.CLOSING || lc == Transaction.Lifecycle.ROOT_CLOSING) {
-            return true;
-        }
-        try (var sim = Transaction.open(Transaction.getCurrentOpenedTransaction())) {
+        // During commit callbacks the capacity check is still safe, but no nested probe may start.
+        var lifecycle = Transaction.getLifecycle();
+        if (lifecycle == Transaction.Lifecycle.CLOSING || lifecycle == Transaction.Lifecycle.ROOT_CLOSING) return true;
+        try (var sim = Transaction.open(parent)) {
             return handler.insert(1, sim) > 0;
         }
     }
@@ -295,14 +274,18 @@ public final class ChargingPadBlockEntity extends BlockEntity implements MenuPro
         @Override public long getAmountAsLong(int i) { return live() ? itemWrapper.getAmountAsLong(i) : 0L; }
         @Override public long getCapacityAsLong(int i, ItemResource r) { return live() && isValid(i, r) ? 1L : 0L; }
         @Override public boolean isValid(int i, ItemResource r) {
+            return accepts(i, r, TransferState.containerCallbackParent());
+        }
+
+        private boolean accepts(int i, ItemResource r, @Nullable TransactionContext parent) {
             return live() && i >= 0 && i < SLOT_COUNT && !r.isEmpty()
                     && portMode(MachinePortMode.Side.BOTTOM).allows(MachinePortMode.ITEM_INPUT)
-                    && needsCharging(r.toStack(1));
+                    && needsCharging(r.toStack(1), parent);
         }
 
         @Override public int insert(int i, ItemResource r, int amount, TransactionContext tx) {
             TransferPreconditions.checkNonEmptyNonNegative(r, amount);
-            if (!isValid(i, r) || amount <= 0) return 0;
+            if (amount <= 0 || !accepts(i, r, tx)) return 0;
             return itemWrapper.insert(i, r, Math.min(1, amount), tx);
         }
 
@@ -690,7 +673,7 @@ public final class ChargingPadBlockEntity extends BlockEntity implements MenuPro
 
     @Override protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        if (locked()) { output.store(RAW, unsupportedData); return; }
+        if (locked()) { output.store(unsupportedData.copy()); return; }
         output.putInt("schema", SCHEMA);
         if (owner != null) output.putString("owner", owner.toString());
         if (securityMode != SecurityMode.PUBLIC) output.putString("security", securityMode.getSerializedName());
@@ -704,7 +687,8 @@ public final class ChargingPadBlockEntity extends BlockEntity implements MenuPro
 
     @Override protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        CompoundTag raw = input.read(RAW).orElseGet(CompoundTag::new);
+        var storedData = BlockEntityRawData.read(input);
+        var raw = storedData.tag();
         unsupportedData = raw;
         owner = null;
         securityMode = SecurityMode.PUBLIC;
@@ -763,8 +747,8 @@ public final class ChargingPadBlockEntity extends BlockEntity implements MenuPro
         if (raw.contains("custom_name") && !(raw.get("custom_name") instanceof StringTag)) return;
 
         // Strictly validate every charging slot entry BEFORE clearing unsupportedData (allows already-full chargeable items).
-        NonNullList<ItemStack> loadedItems = FluidPumpBlockEntity.parseStrictContainerItems(
-                raw, input.lookup(), SLOT_COUNT, 1, (slot, stack) -> EnergyCubeBlockEntity.chargeable(stack));
+        NonNullList<ItemStack> loadedItems = StoredItemStacks.parseStrictContainerItems(
+                raw, storedData.ops(), SLOT_COUNT, 1, (slot, stack) -> EnergyCubeBlockEntity.chargeable(stack));
         if (loadedItems == null) return;
 
         unsupportedData = null;

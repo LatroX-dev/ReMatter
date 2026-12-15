@@ -1,5 +1,6 @@
 package dev.latrox.rematter.primal;
 
+import dev.latrox.rematter.content.ItemDetails;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -15,7 +16,7 @@ import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Block;
 
-public final class EntangledLinkItem extends BlockItem {
+public final class EntangledLinkItem extends BlockItem implements ItemDetails {
     private static final String BINDING = "rematter_entangled_origin";
     public EntangledLinkItem(Block block, Properties properties) { super(block, properties); }
     @Override public InteractionResult useOn(UseOnContext context) {
@@ -38,7 +39,7 @@ public final class EntangledLinkItem extends BlockItem {
         if (player instanceof net.minecraft.server.level.ServerPlayer server) server.sendOverlayMessage(Component.translatable(paired ? "item.rematter.entangled_link.paired" : "item.rematter.entangled_link.selected", EntangledLinks.MAX_DISTANCE));
         return InteractionResult.SUCCESS;
     }
-    @Override public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+    @Override public void appendDetails(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
         tooltip.accept(Component.translatable("item.rematter.entangled_link.hint", EntangledLinks.MAX_DISTANCE));
         if (stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().contains(BINDING)) tooltip.accept(Component.translatable("item.rematter.entangled_link.binding"));
     }

@@ -1,19 +1,72 @@
 package dev.latrox.rematter.client;
 
-import static dev.latrox.rematter.client.UiPalette.*;
-import net.minecraft.client.renderer.RenderPipelines;
-import dev.latrox.rematter.client.ui.*;
-import dev.latrox.rematter.chemistry.*;
-import dev.latrox.rematter.content.*;
-import dev.latrox.rematter.network.*;
-import java.util.*;
+import static dev.latrox.rematter.client.MachineReadout.name;
+import static dev.latrox.rematter.client.MachineReadout.number;
+import static dev.latrox.rematter.client.MachineReadout.tr;
+import static dev.latrox.rematter.client.MachineReadout.ui;
+import static dev.latrox.rematter.client.UiPalette.ACCENT;
+import static dev.latrox.rematter.client.UiPalette.BORDER;
+import static dev.latrox.rematter.client.UiPalette.GAS;
+import static dev.latrox.rematter.client.UiPalette.GHOST;
+import static dev.latrox.rematter.client.UiPalette.HIGHLIGHT;
+import static dev.latrox.rematter.client.UiPalette.LIQUID;
+import static dev.latrox.rematter.client.UiPalette.MUTED;
+import static dev.latrox.rematter.client.UiPalette.PRESSURE_GHOST;
+import static dev.latrox.rematter.client.UiPalette.PRIMAL;
+import static dev.latrox.rematter.client.UiPalette.PRIMAL_GHOST;
+import static dev.latrox.rematter.client.UiPalette.PRIMAL_LIGHT;
+import static dev.latrox.rematter.client.UiPalette.SLOT_EDGE;
+import static dev.latrox.rematter.client.UiPalette.TEXT;
+import static dev.latrox.rematter.client.UiPalette.UPGRADE;
+import static dev.latrox.rematter.client.UiPalette.WARNING;
+import static dev.latrox.rematter.client.UiPalette.machineAccent;
+import static dev.latrox.rematter.client.UiPalette.tint;
+
+import dev.latrox.rematter.chemistry.ChemistryRegistry;
+import dev.latrox.rematter.chemistry.Phase;
+import dev.latrox.rematter.chemistry.SubstanceId;
+import dev.latrox.rematter.chemistry.SubstanceKey;
+import dev.latrox.rematter.client.ui.DarkButton;
+import dev.latrox.rematter.client.ui.ScrollBar;
+import dev.latrox.rematter.client.ui.ScrollModel;
+import dev.latrox.rematter.content.CustomNames;
+import dev.latrox.rematter.content.IndustrialStructure;
+import dev.latrox.rematter.content.MachineCellAccess;
+import dev.latrox.rematter.content.MachineKind;
+import dev.latrox.rematter.content.MachineMenu;
+import dev.latrox.rematter.content.MachineSnapshot;
+import dev.latrox.rematter.content.OreProcessing;
+import dev.latrox.rematter.content.PressurizedCanisterData;
+import dev.latrox.rematter.content.PressurizedCanisterItem;
+import dev.latrox.rematter.content.PrimalReactorRecipes;
+import dev.latrox.rematter.content.StockQuery;
+import dev.latrox.rematter.network.ChunkMapPayload;
+import dev.latrox.rematter.network.ClientChemistry;
+import dev.latrox.rematter.network.ClientChunkMaps;
+import dev.latrox.rematter.network.MachineActionPayload;
+import dev.latrox.rematter.network.StockFavoriteTogglePayload;
+import dev.latrox.rematter.network.StockQueryPayload;
+import dev.latrox.rematter.network.StructureHintPayload;
+import dev.latrox.rematter.network.TerminalCanisterActionPayload;
+import dev.latrox.rematter.network.TerminalDeviceActionPayload;
+import dev.latrox.rematter.network.TerminalDevicesPayload;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.*;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.Rect2i;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -56,10 +109,15 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
     private StockFilter shownFilter;
     private net.minecraft.locale.Language shownLanguage;
     private int layoutWidth=-1,layoutHeight=-1;
+    private final MachineReadout readout;
+    private MachineBlueprintPanel blueprintPanel;
+    private MachineUpgradesPanel upgradesPanel;
 
-    public MachineScreen(MachineMenu menu,Inventory inventory,Component title) {super(menu,inventory,title,W,H);}
-    private static Component tr(String key,Object...args){return Component.translatable("screen.rematter."+key,args);}
-    private static Component ui(String key,Object...args){return Component.translatable("screen.rematter.ui."+key,args);}
+    public MachineScreen(MachineMenu menu, Inventory inventory, Component title) {
+        super(menu, inventory, title, W, H);
+        readout = new MachineReadout(menu);
+    }
+
     private boolean main(){return menu.view()==MachineMenu.View.MAIN;}
     private boolean configuration(){return menu.view()==MachineMenu.View.CONFIGURATION;}
     private boolean machines(){return menu.view()==MachineMenu.View.MACHINES&&menu.kind()==MachineKind.TERMINAL;}
@@ -75,7 +133,6 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
     private boolean disk(){return menu.diskRole();}
     private boolean terminal(){return menu.kind()==MachineKind.TERMINAL;}
     private boolean handPreparator(){return menu.kind()==MachineKind.HAND_PREPARATOR;}
-    private boolean preparator(){return dev.latrox.rematter.content.preparation.PreparationTier.isPreparation(menu.kind());}
     private boolean industrial(){return IndustrialStructure.isIndustrial(menu.kind());}
     private boolean selecting(){return menu.kind().selectable();}
     private int accent(){return machineAccent(menu.kind());}
@@ -164,6 +221,8 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
         stockRows.clear();for(int i=0;i<8;i++){var row=new StockRow();stockRows.add(addRenderableWidget(row));}
         deviceRows.clear();for(int i=0;i<5;i++){var row=new DeviceRow();deviceRows.add(row);addRenderableWidget(row.open);addRenderableWidget(row.queue);addRenderableWidget(row.cancel);}
         settingsPanel=new MachineSettingsPanel(menu,minecraft,font,w->addRenderableWidget(w),this::rebuildWidgets,leftPos+8,topPos+20,200);
+        blueprintPanel = new MachineBlueprintPanel(readout, settingsPanel, font);
+        upgradesPanel = new MachineUpgradesPanel(readout, font);
         settingsPanel.initWidgets();
         researchPanel=new ResearchPanel(menu,minecraft,font,w->addRenderableWidget(w),leftPos+8,topPos+20,200,188);researchPanel.initWidgets();
         converterPanel=new PrimalConverterPanel(menu,minecraft,font,w->addRenderableWidget(w),leftPos+8,topPos+20,200,100);converterPanel.initWidgets();
@@ -230,7 +289,7 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
         researchTab.visible=!singleStructurePage&&menu.kind()==MachineKind.ANALYZER;researchTab.setSelected(researching());
         upgradesTab.visible=!singleStructurePage&&menu.supportsUpgradesTab();
         if(upgradesTab.visible){
-            upgradesTab.setTooltip(Tooltip.create(lines(List.of(ui("tab_upgrades"),ui("tab_upgrades_hint"),upgradeSummaryLine()))));
+            upgradesTab.setTooltip(Tooltip.create(lines(List.of(ui("tab_upgrades"),ui("tab_upgrades_hint"),readout.upgradeSummaryLine()))));
         }
         anchorTab.visible=!singleStructurePage&&!menu.wireless()&&menu.supportsAnchorTab();
         settingsTab.visible=!singleStructurePage&&!menu.wireless();
@@ -259,9 +318,9 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
         var decision=MachinePrimaryAction.forSnapshot(s);boolean process=ready&&main()&&!passive()&&!matrix()&&!reactor();
         choose.visible=process&&!converter()&&!menu.kind().generator();choose.active=process&&!s.networkJobs()&&(selecting()&&s.choiceCount()>0||menu.kind()==MachineKind.INDUSTRIAL_PREPARATOR);
         choose.setWidth(hasRightRailSlots()?162:184);
-        choose.setIcon(menu.kind()==MachineKind.INDUSTRIAL_PREPARATOR&&extraFlag("assay")?UiIcon.ANALYSE:UiIcon.RECIPE);
-        choose.setMessage(previewTitle(s));choose.setTooltip(Tooltip.create(lines(recipeDetails(s))));
-        if(menu.kind()==MachineKind.INDUSTRIAL_PREPARATOR)choose.setMessage(ui(extraFlag("assay")?"assay":"preparation"));
+        choose.setIcon(menu.kind()==MachineKind.INDUSTRIAL_PREPARATOR&&readout.extraFlag("assay")?UiIcon.ANALYSE:UiIcon.RECIPE);
+        choose.setMessage(readout.previewTitle(s));choose.setTooltip(Tooltip.create(lines(readout.recipeDetails(s))));
+        if(menu.kind()==MachineKind.INDUSTRIAL_PREPARATOR)choose.setMessage(ui(readout.extraFlag("assay")?"assay":"preparation"));
         primary.visible=process&&!converter()&&decision.visible();primary.active=decision.enabled();primary.setMessage(tr(decision.labelKey()));
         primary.setIcon(switch(decision.action()) {
             case CHOOSE_RECIPE -> UiIcon.RECIPE; case MAKE_ONCE -> UiIcon.MAKE_ONE;
@@ -278,7 +337,7 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
         pause.setMessage(tr(s.running()?"pause":"resume"));pause.setIcon(s.running()?UiIcon.PAUSE:UiIcon.RESUME);pause.setTooltip(Tooltip.create(pause.getMessage().copy().append("\n").append(tr("pause_hint"))));pause.setSelected(!s.running());
         boolean cancelSelectable=selectable&&(s.repeat()||s.queuedBatches()>0||menu.progress().progress()>0);
         boolean cancelDirect=process&&!selecting()&&!handPreparator()&&!converter()&&!menu.kind().generator()&&!s.networkJobs()
-                &&menu.progress().progress()>0&&!(menu.kind()==MachineKind.ANALYZER&&extraFlag("researchRunning"));
+                &&menu.progress().progress()>0&&!(menu.kind()==MachineKind.ANALYZER&&readout.extraFlag("researchRunning"));
         cancel.visible=cancel.active=cancelSelectable||cancelDirect;
         cancel.setX(leftPos+(cancelSelectable?130:86));
         if(selectable&&valid){primary.setMessage(ui(s.queuedBatches()>0?"add_one":"make_one"));primary.setIcon(s.queuedBatches()>0?UiIcon.QUEUE_ADD:UiIcon.MAKE_ONE);primary.active=!s.repeat()&&s.queuedBatches()<64;primary.setTooltip(Tooltip.create(primary.getMessage().copy().append("\n").append(tr(s.queuedBatches()>0?"add_batch_hint":"start_once_hint"))));}
@@ -304,15 +363,15 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
             int lx=cancel.visible?108:86;
             leachingBtn.setX(leftPos+lx);
             leachingBtn.setWidth(208-lx);
-            var mode=OreProcessing.LeachingMode.load(extraString("leachingMode")).clamp(industrial());
+            var mode=OreProcessing.LeachingMode.load(readout.extraString("leachingMode")).clamp(industrial());
             leachingBtn.setIcon(mode==OreProcessing.LeachingMode.OFF?UiIcon.SLOT_UPGRADE:UiIcon.GAS);
             leachingBtn.setMessage(Component.translatable("screen.rematter.leaching_mode."+mode.id()));
             leachingBtn.setSelected(mode!=OreProcessing.LeachingMode.OFF);
             var tip=new ArrayList<Component>();
             tip.add(tr("leaching_mode_detail",Component.translatable("screen.rematter.leaching_mode."+mode.id())));
-            String tierId=extraString("activeOreTier");
+            String tierId=readout.extraString("activeOreTier");
             if(!tierId.isEmpty())tip.add(tr("leaching_mode_active",tr("leaching_tier."+tierId)));
-            else if(extraFlag("enrichmentInstalled"))tip.add(ui("upgrade_enrichment_active"));
+            else if(readout.extraFlag("enrichmentInstalled"))tip.add(ui("upgrade_enrichment_active"));
             tip.add(tr("leaching_mode_hint"));
             tip.add(tr("leaching_mode_tiers"));
             leachingBtn.setTooltip(Tooltip.create(lines(tip)));
@@ -382,10 +441,10 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
         if(upgrades()){
             ScreenChrome.inset(g,leftPos+8,topPos+20,200,20);
             ScreenChrome.inset(g,leftPos+8,topPos+41,200,20);
-            if(hasFourthUpgradeSlot()){
+            if(upgradesPanel.hasFourthUpgradeSlot()){
                 ScreenChrome.inset(g,leftPos+8,topPos+62,200,20);
                 ScreenChrome.inset(g,leftPos+8,topPos+83,200,20);
-            }else if(hasThirdUpgradeSlot()){
+            }else if(upgradesPanel.hasThirdUpgradeSlot()){
                 ScreenChrome.inset(g,leftPos+8,topPos+62,200,20);
                 ScreenChrome.inset(g,leftPos+8,topPos+83,200,28);
             }else{
@@ -393,7 +452,7 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
             }
         }
         if(anchor()){
-            ChunkMapWidget.draw(g,leftPos+8,topPos+22,4,ClientChunkMaps.forContainer(menu.containerId),extraFlag("anchorActive"),accent());
+            ChunkMapWidget.draw(g,leftPos+8,topPos+22,4,ClientChunkMaps.forContainer(menu.containerId),readout.extraFlag("anchorActive"),accent());
             ScreenChrome.inset(g,leftPos+96,topPos+22,112,24);
             ScreenChrome.inset(g,leftPos+96,topPos+49,112,57);
             ScreenChrome.inset(g,leftPos+8,topPos+108,200,12);
@@ -434,17 +493,17 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
     }
     @Override protected void extractLabels(GuiGraphicsExtractor g,int mx,int my){
         int titleMax=returnBtn!=null&&returnBtn.visible?W-36:W-16;
-        DeviceGeneralPanel.drawTitle(g,font,extraString("customName"),title,titleMax);
+        DeviceGeneralPanel.drawTitle(g,font,readout.extraString("customName"),title,titleMax);
         if(monitoring()){monitorPanel.drawLabels(g,leftPos,topPos);return;}
         if(configuration()){
             if(driveRecovery()) {ScreenChrome.icon(g,UiIcon.WARNING,8,20,WARNING);g.text(font,ui("preserved_items"),24,24,WARNING,false);int line=0;for(var part:font.split(ui("preserved_items_hint"),190)){if(line==4)break;g.text(font,part,8,76+line++*10,MUTED,false);}return;}
             ScreenChrome.inset(g,8,130,200,78);
             if(industrial()&&settingsPanel.section()==MachineSettingsPanel.Section.STRUCTURE){
-                drawBlueprintOverview(g);
+                blueprintPanel.drawBlueprintOverview(g);
                 return;
             }
             ScreenChrome.icon(g,UiIcon.INFO,11,132,MUTED);g.text(font,ui("details"),29,136,MUTED,false);
-            var details=industrial()?structureDetails(menu.snapshot()):storageDetails(menu.snapshot());
+            var details=industrial()?readout.structureDetails(menu.snapshot()):readout.storageDetails(menu.snapshot());
             // This is an overview; the existing panel hover exposes every detail. Keep each shown entry whole
             // and at the normal font size instead of shrinking a long route explanation into a thin line.
             int row=0;
@@ -456,15 +515,15 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
         }
         if(researching())return;
         if(!terminal()||anchor())g.text(font,tr("inventory"),MachineMenu.PLAYER_SLOTS_X-1,123,MUTED,false);
-        if(upgrades()){drawUpgrades(g);return;}
-        if(anchor()){drawAnchor(g);return;}
+        if(upgrades()){upgradesPanel.drawUpgrades(g);return;}
+        if(anchor()){upgradesPanel.drawAnchor(g);return;}
         if(machines()){drawDevices(g);return;}
         if(!main())return;
         if(passive()){drawStorage(g);return;}
         if(converter()||matrix()||reactor())return;
         if(menu.kind().passiveGenerator()){
-            long liveRate=extraNumber("liveGenerationRate");
-            long maxRate=Math.max(1L,extraNumber("passiveMaxRate")>0?extraNumber("passiveMaxRate"):extraNumber("generationRate"));
+            long liveRate=readout.extraNumber("liveGenerationRate");
+            long maxRate=Math.max(1L,readout.extraNumber("passiveMaxRate")>0?readout.extraNumber("passiveMaxRate"):readout.extraNumber("generationRate"));
             int curEnergy=menu.progress().energy();
             int capEnergy=Math.max(1,menu.progress().energyCapacity());
             ScreenChrome.inset(g,24,19,184,21);
@@ -485,7 +544,7 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
             String envSummary=passiveEnvironmentSummary();
             text(g,envSummary,28,68,176,liveRate>0?TEXT:MUTED);
             var s=menu.snapshot();
-            String status=statusText().getString();
+            String status=readout.statusText().getString();
             int statusCol=s.status().equals("generating")?accent()
                     :s.status().equals("energy_full")?ACCENT
                     :List.of("paused","idle","requires_daylight").contains(s.status())?MUTED:WARNING;
@@ -494,10 +553,10 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
             return;
         }
         if(menu.kind().crystalGenerator()){
-            long liveRate=extraNumber("liveGenerationRate");
-            long maxRate=extraNumber("generationRate");
-            long remaining=extraNumber("fuelRemaining");
-            long batchTotal=Math.max(extraNumber("fuelBatchTotal"),remaining);
+            long liveRate=readout.extraNumber("liveGenerationRate");
+            long maxRate=readout.extraNumber("generationRate");
+            long remaining=readout.extraNumber("fuelRemaining");
+            long batchTotal=Math.max(readout.extraNumber("fuelBatchTotal"),remaining);
             int curEnergy=menu.progress().energy();
             int capEnergy=Math.max(1,menu.progress().energyCapacity());
             int pct=(int)Math.clamp(100L*curEnergy/capEnergy,0L,100L);
@@ -519,7 +578,7 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
             ScreenChrome.inset(g,24,63,184,18);
             text(g,Quantities.energy(Quantities.compact(curEnergy)+" / "+Quantities.compact(capEnergy)).getString()+" · "+pct+"%",28,68,176,TEXT);
             var s=menu.snapshot();
-            String status=statusText().getString();
+            String status=readout.statusText().getString();
             int statusCol=s.status().equals("generating")?accent()
                     :s.status().equals("energy_full")||s.status().equals("waiting_buffer_room")?ACCENT
                     :List.of("paused","idle").contains(s.status())?MUTED:WARNING;
@@ -533,8 +592,8 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
         if(!menu.slots.get(1).isActive())chips(g,p.outputs(),outputChipsX(),chipsY(p.outputs()));
         if(menu.kind()==MachineKind.ANALYZER)text(g,tr("sample_kept").getString(),24,64,90,MUTED);
         if(menu.kind()==MachineKind.PRIMAL_REACTOR){
-            int stab=(int)extraNumber("primalStability");
-            int maxStab=(int)extraNumber("primalMaxStability");
+            int stab=(int)readout.extraNumber("primalStability");
+            int maxStab=(int)readout.extraNumber("primalMaxStability");
             int ox=outputChipsX();
             ScreenChrome.inset(g,ox,61,54,13);
             int inner=50;
@@ -557,121 +616,10 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
             int rem=22+lineMaxW-xx-16;
             if(rem>=22){ScreenChrome.icon(g,UiIcon.TIME,xx,74,MUTED);text(g,Quantities.seconds(p.ticks()),xx+16,78,rem,MUTED);}
         }
-        String status=statusText().getString();
+        String status=readout.statusText().getString();
         if(s.queuedBatches()>0)status+=" · "+s.queuedBatches()+" "+ui("queued").getString();else if(s.repeat())status+=" · "+ui("repeating").getString();
         int color=working(s.status())?accent():List.of("ready","idle","analyzed","analysis_complete","awaiting_request","paused").contains(s.status())?MUTED:WARNING;
         ScreenChrome.icon(g,StatusText.icon(s.status(),menu.kind()),22,85,-1);text(g,status,38,89,lineMaxW-16,color);
-    }
-    private boolean hasThirdUpgradeSlot(){return menu.slots.get(MachineCellAccess.PARALLEL_SLOT).isActive();}
-    private boolean hasFourthUpgradeSlot(){return menu.slots.get(MachineCellAccess.MASS_COMPRESSION_SLOT).isActive();}
-    private void drawUpgrades(GuiGraphicsExtractor g){
-        int eff=installedUpgrades(MachineCellAccess.EFFICIENCY_SLOT,ModContent.EFFICIENCY_UPGRADE.get());
-        int bufMult=MachineEnergyPolicy.bufferMultiplier(eff);
-        int cap=Math.max(1,menu.progress().energyCapacity());
-        String capStr=Quantities.compact(cap);
-        if(menu.kind()==MachineKind.RESONANCE_GENERATOR){
-            int range=dev.latrox.rematter.content.generation.PassiveGenerators.resonanceRange(eff);
-            int maxOres=dev.latrox.rematter.content.generation.PassiveGenerators.resonanceMaxOres(eff);
-            int voidRate=dev.latrox.rematter.content.generation.PassiveGenerators.resonanceEndVoidRate(eff);
-            ScreenChrome.icon(g,UiIcon.ENERGY,10,22,accent());
-            text(g,ui("resonance_tuning_title").getString(),28,22,176,TEXT);
-            text(g,ui("resonance_tuning_stats",range,maxOres,number(voidRate)).getString(),28,31,176,accent());
-
-            text(g,ui("efficiency").getString()+" ("+eff+"/"+MachineEnergyPolicy.MAX_UPGRADES+")",35,42,168,TEXT);
-            text(g,ui("resonance_efficiency_row",range,maxOres,capStr+" FE",bufMult).getString(),35,52,168,eff>0?accent():MUTED);
-
-            int line=0;
-            for(var part:font.split(tr("passive.hint.resonance_upgrade"),190)){
-                if(line>=4)break;
-                g.text(font,part,12,67+line++*10,MUTED,false);
-            }
-            return;
-        }
-        int spd=installedUpgrades(MachineCellAccess.SPEED_SLOT,ModContent.SPEED_UPGRADE.get());
-        int spdMult=MachineEnergyPolicy.speedMultiplier(spd);
-        int surchargePct=Math.max(0,MachineEnergyPolicy.costPercent(spd,0)-100);
-        int costPct=MachineEnergyPolicy.costPercent(spd,eff);
-
-        text(g,ui("speed").getString()+" ("+spd+"/"+MachineEnergyPolicy.MAX_UPGRADES+")",35,21,168,TEXT);
-        text(g,ui("upgrade_speed_row",spdMult,surchargePct).getString(),35,31,168,spd>0?accent():MUTED);
-
-        text(g,ui("efficiency").getString()+" ("+eff+"/"+MachineEnergyPolicy.MAX_UPGRADES+")",35,42,168,TEXT);
-        text(g,ui("upgrade_efficiency_row",costPct,capStr+" FE",bufMult).getString(),35,52,168,eff>0?accent():MUTED);
-
-        boolean third=hasThirdUpgradeSlot();
-        boolean fourth=hasFourthUpgradeSlot();
-        if(third){
-            if(industrial()){
-                int par=installedUpgrades(MachineCellAccess.PARALLEL_SLOT,ModContent.PARALLEL_UPGRADE.get());
-                text(g,ui("parallel").getString()+" ("+par+"/3)",35,63,168,TEXT);
-                text(g,ui("upgrade_parallel_row",par).getString(),35,73,168,par>0?accent():MUTED);
-            }else if(menu.kind()==MachineKind.DEEP_EXTRACTOR){
-                int focus=menu.slots.get(MachineCellAccess.PARALLEL_SLOT).getItem().is(ModContent.EXTRACTION_FOCUS_UPGRADE.get())?1:0;
-                text(g,Component.translatable("item.rematter.extraction_focus_upgrade").getString()+" ("+focus+"/1)",35,63,168,TEXT);
-                text(g,ui(focus>0?"upgrade_focus_active":"upgrade_focus_inactive").getString(),35,73,168,focus>0?accent():MUTED);
-            }else if(menu.kind()==MachineKind.DECOMPOSER){
-                int rec=menu.slots.get(MachineCellAccess.PARALLEL_SLOT).getItem().is(ModContent.ENRICHMENT_UPGRADE.get())?1:0;
-                text(g,Component.translatable("item.rematter.enrichment_upgrade").getString()+" ("+rec+"/1)",35,63,168,TEXT);
-                text(g,ui(rec>0?"upgrade_enrichment_active":"upgrade_enrichment_inactive").getString(),35,73,168,rec>0?accent():MUTED);
-            }else{
-                int press=menu.slots.get(MachineCellAccess.PARALLEL_SLOT).getItem().is(ModContent.PRESSURE_MODULE.get())?1:0;
-                text(g,Component.translatable("item.rematter.pressure_module").getString()+" ("+press+"/1)",35,63,168,TEXT);
-                text(g,ui(press>0?"upgrade_pressure_active":"upgrade_pressure_inactive").getString(),35,73,168,press>0?accent():MUTED);
-            }
-        }
-        if(fourth){
-            if(menu.kind()==MachineKind.INDUSTRIAL_DECOMPOSER){
-                int rec=menu.slots.get(MachineCellAccess.MASS_COMPRESSION_SLOT).getItem().is(ModContent.ENRICHMENT_UPGRADE.get())?1:0;
-                text(g,Component.translatable("item.rematter.enrichment_upgrade").getString()+" ("+rec+"/1)",35,84,168,TEXT);
-                text(g,ui(rec>0?"upgrade_enrichment_active":"upgrade_enrichment_inactive").getString(),35,94,168,rec>0?accent():MUTED);
-            }else{
-                int comp=menu.slots.get(MachineCellAccess.MASS_COMPRESSION_SLOT).getItem().is(ModContent.MASS_COMPRESSION_UPGRADE.get())?1:0;
-                text(g,Component.translatable("item.rematter.mass_compression_upgrade").getString()+" ("+comp+"/1)",35,84,168,TEXT);
-                text(g,ui(comp>0?"upgrade_compression_active":"upgrade_compression_inactive").getString(),35,94,168,comp>0?accent():MUTED);
-            }
-        }else if(third){
-            ScreenChrome.icon(g,UiIcon.ENERGY,10,89,accent());
-            text(g,ui("upgrade_totals_line",spdMult,costPct,capStr).getString(),28,93,176,TEXT);
-        }else{
-            ScreenChrome.icon(g,UiIcon.ENERGY,10,66,accent());
-            text(g,ui("upgrade_totals_line",spdMult,costPct,capStr).getString(),28,70,176,TEXT);
-            g.fill(12,84,204,85,BORDER);
-            int line=0;
-            for(var part:font.split(ui("upgrade_synergy_note"),190)){
-                if(line>=2)break;
-                g.text(font,part,12,88+line++*10,MUTED,false);
-            }
-        }
-    }
-    private void drawAnchor(GuiGraphicsExtractor g){
-        boolean installed=menu.slots.get(MachineCellAccess.ANCHOR_SLOT).hasItem();
-        boolean active=extraFlag("anchorActive");
-        long total=extraNumber("anchorTotal");
-        long max=Math.max(1L,extraNumber("anchorMax"));
-        text(g,Component.translatable("item.rematter.anchor_upgrade").getString(),100,30,82,TEXT);
-
-        ScreenChrome.icon(g,installed&&active?UiIcon.STATUS_WORKING:installed?UiIcon.STATUS_BLOCKED:UiIcon.LOCATE,98,51,installed&&active?-1:installed?-1:MUTED);
-        String anchorLine=!installed
-                ?ui("upgrade_anchor_empty").getString()
-                :active?ui("upgrade_anchor_active",extraNumber("anchorForced"),total,max).getString()
-                :ui("upgrade_anchor_inactive",total,max).getString();
-        text(g,anchorLine,115,55,90,installed&&active?accent():installed?WARNING:MUTED);
-
-        text(g,Component.translatable("screen.rematter.spatial_anchor.quota",total,max).getString(),100,68,104,total>=max&&!active?WARNING:TEXT);
-        int line=0;
-        for(var part:font.split(ui(industrial()?"anchor_multiblock_note":"anchor_machine_note"),104)){
-            if(line>=3)break;
-            g.text(font,part,100,78+line++*9,MUTED,false);
-        }
-
-        g.fill(12,111,18,117,active?ACCENT_BRIGHT:accent());
-        text(g,Component.translatable("screen.rematter.chunk_map.legend_this").getString(),21,110,58,TEXT);
-        g.fill(82,111,88,117,WARNING);
-        text(g,Component.translatable("screen.rematter.chunk_map.legend_other").getString(),91,110,54,MUTED);
-        var map=ClientChunkMaps.forContainer(menu.containerId);
-        if(map!=null){
-            text(g,Component.translatable("screen.rematter.chunk_map.chunk_coords",map.centerChunkX(),map.centerChunkZ()).getString(),148,110,58,MUTED);
-        }
     }
     private static final int CHIP_STEP_X=20,CHIP_STEP_Y=19;
     private int inputChipsX(){return menu.kind().decomposition()?46:24;}
@@ -708,128 +656,11 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
         int footerMaxW=disk()?109:166-stockX();
         ScreenChrome.icon(g,menu.stock().truncated()?UiIcon.WARNING:UiIcon.STOCK,stockX()-2,footerY-4,menu.stock().truncated()?WARNING:MUTED);
         text(g,footer,stockX()+(disk()?15:14),footerY,footerMaxW,menu.stock().truncated()?WARNING:MUTED);
-        if(disk()&&extraNumber("primalCapacity")>0){
+        if(disk()&&readout.extraNumber("primalCapacity")>0){
             ScreenChrome.icon(g,UiIcon.PRIMAL,stockX()-2,115,PRIMAL);
-            text(g,Quantities.compact(extraNumber("primal"))+" / "+Quantities.compact(extraNumber("primalCapacity")),stockX()+15,119,109,PRIMAL_LIGHT);
+            text(g,Quantities.compact(readout.extraNumber("primal"))+" / "+Quantities.compact(readout.extraNumber("primalCapacity")),stockX()+15,119,109,PRIMAL_LIGHT);
         }
 
-    }
-    private void drawBlueprintOverview(GuiGraphicsExtractor g){
-        var bp=settingsPanel.currentBlueprint();
-        var bom=settingsPanel.blueprintBom();
-        var perf=bp.performance();
-        int totalMissing=bom.stream().mapToInt(IndustrialBlueprint.PartRequirement::missing).sum();
-        String primaryLine=menu.kind().isEnergyMatrix()
-                ?tr("blueprint.effects_matrix",Quantities.compact(perf.matrixCapacity()),Quantities.compact(perf.matrixTransferRate())).getString()
-                :menu.kind().isEnergyReactor()
-                ?tr("blueprint.effects_energy_reactor",Quantities.compact(perf.reactorCapacity()),Quantities.compact(perf.reactorMaxOutputRate())).getString()
-                :tr("blueprint.effects_primary",bp.workRate(),bp.laneRoom(),bp.totalModules(),bp.slotCapacity()).getString();
-        text(g,primaryLine,12,134,192,accent());
-        String secondary=menu.kind().isEnergyMatrix()||menu.kind().isEnergyReactor()
-                ?tr("blueprint.mounts",bp.totalModules(),bp.slotCapacity()).getString()
-                :IndustrialStructure.usesReactorModules(menu.kind())
-                ?tr("blueprint.effects_reactor",perf.field(),number(perf.processRoom())).getString()
-                :tr("blueprint.effects_preparator",bp.separation(),bp.grinding(),bp.mixing(),bp.separation()).getString();
-        text(g,secondary,12,145,192,TEXT);
-        boolean formed=menu.snapshot().structure().formed();
-        String partsHeader=tr("blueprint.required_parts").getString();
-        String statusLabel=(totalMissing>0
-                ?tr("blueprint.missing_total",totalMissing)
-                :formed?tr("blueprint.complete"):statusText()).getString();
-        int statusW=Math.min(106,font.width(statusLabel));
-        text(g,partsHeader,12,156,192-statusW-4,MUTED);
-        text(g,statusLabel,204-statusW,156,statusW,formed&&totalMissing==0?accent():WARNING);
-        g.fill(12,166,204,167,BORDER);
-        int shown=Math.min(7,bom.size());
-        int startX=12+(192-shown*24)/2;
-        for(int i=0;i<shown;i++){
-            var req=bom.get(i);
-            int cx=startX+i*24;
-            ScreenChrome.inset(g,cx,169,22,35);
-            ItemStack icon=bomItemStack(req.material());
-            if(!icon.isEmpty())g.fakeItem(icon,cx+3,171);
-            String countText=Integer.toString(req.required());
-            int tw=Math.min(18,font.width(countText));
-            text(g,countText,cx+(22-tw)/2,190,18,req.missing()>0?WARNING:TEXT);
-            g.fill(cx+2,201,cx+20,203,req.missing()>0?WARNING:accent());
-        }
-    }
-    private void blueprintHoverTooltip(GuiGraphicsExtractor g,int x,int y,int mx,int my){
-        var bp=settingsPanel.currentBlueprint();
-        var bom=settingsPanel.blueprintBom();
-        var perf=bp.performance();
-        int shown=Math.min(7,bom.size());
-        int startX=12+(192-shown*24)/2;
-        for(int i=0;i<shown;i++){
-            int cx=startX+i*24;
-            if(inside(x,y,cx,169,22,35)){
-                var req=bom.get(i);
-                tooltip(g,List.of(
-                        Component.translatable(req.blockKey()),
-                        tr("blueprint.part_required",number(req.required())),
-                        req.missing()>0?tr("blueprint.part_missing",number(req.missing())):tr("blueprint.part_placed")),mx,my);
-                return;
-            }
-        }
-        var lines=new ArrayList<Component>();
-        var sv=menu.snapshot().structure();
-        if(!sv.formed()){
-            lines.add(Component.translatable("status.rematter."+sv.diagnostic()));
-            lines.add(Component.translatable("screen.rematter.help_"+sv.diagnostic()));
-        }
-        lines.add(Component.translatable("screen.rematter.structure_size",bp.width(),bp.depth(),bp.height()));
-        if(menu.kind().isEnergyMatrix()){
-            lines.add(tr("blueprint.effects_matrix",Quantities.compact(perf.matrixCapacity()),Quantities.compact(perf.matrixTransferRate())));
-        }else if(menu.kind().isEnergyReactor()){
-            lines.add(tr("blueprint.effects_energy_reactor",Quantities.compact(perf.reactorCapacity()),Quantities.compact(perf.reactorMaxOutputRate())));
-            moduleDetail(lines,"reactor_fuel_core",bp.chambers(),"module_reactor_output");
-            moduleDetail(lines,"reactor_induction_coil",bp.coils(),"module_reactor_transfer");
-        }else{
-            lines.add(Component.translatable("screen.rematter.structure_speed",bp.workRate()));
-            lines.add(tr("blueprint.lanes",bp.laneRoom()));
-            if(IndustrialStructure.usesReactorModules(menu.kind())){
-                lines.add(tr("structure_field",perf.field()));
-                lines.add(tr("structure_room",number(perf.processRoom())));
-            }else{
-                lines.add(tr("structure_precision",bp.separation()));
-                moduleDetail(lines,"grinding_unit",bp.grinding(),"module_capacity");
-                moduleDetail(lines,"mixing_basin",bp.mixing(),"module_capacity");
-                moduleDetail(lines,"separation_unit",bp.separation(),"module_precision");
-            }
-        }
-        lines.add(tr("blueprint.required_parts"));
-        for(var req:bom){
-            lines.add(req.missing()>0
-                    ?tr("blueprint.bom_line_missing",number(req.required()),Component.translatable(req.blockKey()),number(req.missing()))
-                    :Component.translatable("screen.rematter.order_amount",number(req.required()),Component.translatable(req.blockKey())));
-        }
-        tooltip(g,lines,mx,my);
-    }
-    private ItemStack bomItemStack(IndustrialStructure.Material mat){
-        return switch(mat){
-            case CONTROLLER -> new ItemStack(ModContent.MACHINES.get(menu.kind()).get());
-            case CASING -> new ItemStack(ModContent.reactorCasing(menu.kind()));
-            case GLASS -> new ItemStack(ModContent.reactorGlass(menu.kind()));
-            case PORT -> new ItemStack(ModContent.machinePort(menu.kind()));
-            case REACTION_CHAMBER -> new ItemStack(ModContent.INDUSTRIAL_MODULES.get(IndustrialModuleKind.REACTION_CHAMBER).get());
-            case FIELD_COIL -> new ItemStack(ModContent.INDUSTRIAL_MODULES.get(IndustrialModuleKind.FIELD_COIL).get());
-            case PARTICLE_EMITTER -> new ItemStack(ModContent.INDUSTRIAL_MODULES.get(IndustrialModuleKind.PARTICLE_EMITTER).get());
-            case PRIMAL_CONDENSER_CORE -> new ItemStack(ModContent.INDUSTRIAL_MODULES.get(IndustrialModuleKind.PRIMAL_CONDENSER_CORE).get());
-            case REACTOR_FUEL_CORE -> new ItemStack(ModContent.INDUSTRIAL_MODULES.get(IndustrialModuleKind.REACTOR_FUEL_CORE).get());
-            case REACTOR_INDUCTION_COIL -> new ItemStack(ModContent.INDUSTRIAL_MODULES.get(IndustrialModuleKind.REACTOR_INDUCTION_COIL).get());
-            case ENERGY_MATRIX_CELL -> new ItemStack(ModContent.ENERGY_MATRIX_CELLS.get(dev.latrox.rematter.energy.EnergyMatrixCellTier.BASIC).get());
-            case REINFORCED_ENERGY_MATRIX_CELL -> new ItemStack(ModContent.ENERGY_MATRIX_CELLS.get(dev.latrox.rematter.energy.EnergyMatrixCellTier.REINFORCED).get());
-            case RESONANT_ENERGY_MATRIX_CELL -> new ItemStack(ModContent.ENERGY_MATRIX_CELLS.get(dev.latrox.rematter.energy.EnergyMatrixCellTier.RESONANT).get());
-            case PRIMAL_ENERGY_MATRIX_CELL -> new ItemStack(ModContent.ENERGY_MATRIX_CELLS.get(dev.latrox.rematter.energy.EnergyMatrixCellTier.PRIMAL).get());
-            case ENERGY_MATRIX_PROVIDER -> new ItemStack(ModContent.ENERGY_MATRIX_PROVIDERS.get(dev.latrox.rematter.energy.EnergyMatrixProviderTier.BASIC).get());
-            case REINFORCED_ENERGY_MATRIX_PROVIDER -> new ItemStack(ModContent.ENERGY_MATRIX_PROVIDERS.get(dev.latrox.rematter.energy.EnergyMatrixProviderTier.REINFORCED).get());
-            case RESONANT_ENERGY_MATRIX_PROVIDER -> new ItemStack(ModContent.ENERGY_MATRIX_PROVIDERS.get(dev.latrox.rematter.energy.EnergyMatrixProviderTier.RESONANT).get());
-            case PRIMAL_ENERGY_MATRIX_PROVIDER -> new ItemStack(ModContent.ENERGY_MATRIX_PROVIDERS.get(dev.latrox.rematter.energy.EnergyMatrixProviderTier.PRIMAL).get());
-            case GRINDING_UNIT -> new ItemStack(ModContent.INDUSTRIAL_MODULES.get(IndustrialModuleKind.GRINDING_UNIT).get());
-            case MIXING_BASIN -> new ItemStack(ModContent.INDUSTRIAL_MODULES.get(IndustrialModuleKind.MIXING_BASIN).get());
-            case SEPARATION_UNIT -> new ItemStack(ModContent.INDUSTRIAL_MODULES.get(IndustrialModuleKind.SEPARATION_UNIT).get());
-            default -> ItemStack.EMPTY;
-        };
     }
     private void drawDevices(GuiGraphicsExtractor g){
         if(shownDevices.isEmpty())text(g,ui("no_machines").getString(),8,48,175,MUTED);
@@ -847,9 +678,9 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
             settingsPanel.extractRenderState(g,mx,my);
             if(inside(x,y,8,130,200,78)){
                 if(industrial()&&settingsPanel.section()==MachineSettingsPanel.Section.STRUCTURE){
-                    blueprintHoverTooltip(g,x,y,mx,my);
+                    blueprintPanel.blueprintHoverTooltip(g,x,y,mx,my);
                 }else{
-                    tooltip(g,industrial()?structureDetails(menu.snapshot()):storageDetails(menu.snapshot()),mx,my);
+                    tooltip(g,industrial()?readout.structureDetails(menu.snapshot()):readout.storageDetails(menu.snapshot()),mx,my);
                 }
             }
             return;
@@ -859,19 +690,19 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
         if(main()&&!passive()&&!converter()&&!matrix()&&!reactor()){
             if(!handPreparator()&&inside(x,y,8,19,12,56)){
                 var lines=new ArrayList<Component>();
-                lines.add(energyLine());
-                if(menu.supportsUpgradesTab())lines.add(upgradeSummaryLine());
-                addRouteDetails(lines,menu.snapshot());
+                lines.add(readout.energyLine());
+                if(menu.supportsUpgradesTab())lines.add(readout.upgradeSummaryLine());
+                readout.addRouteDetails(lines,menu.snapshot());
                 tooltip(g,lines,mx,my);
             }
             if(menu.kind().passiveGenerator()){
                 if(inside(x,y,24,19,184,21)||inside(x,y,24,42,106,18)||inside(x,y,24,63,184,18)){
-                    long liveRate=extraNumber("liveGenerationRate");
-                    long maxRate=Math.max(1L,extraNumber("passiveMaxRate")>0?extraNumber("passiveMaxRate"):extraNumber("generationRate"));
+                    long liveRate=readout.extraNumber("liveGenerationRate");
+                    long maxRate=Math.max(1L,readout.extraNumber("passiveMaxRate")>0?readout.extraNumber("passiveMaxRate"):readout.extraNumber("generationRate"));
                     var lines=new ArrayList<Component>();
-                    lines.add(statusText());
+                    lines.add(readout.statusText());
                     lines.add(ui("generator_live_rate",number(liveRate),number(maxRate)));
-                    lines.add(energyLine());
+                    lines.add(readout.energyLine());
                     lines.add(Component.literal(passiveEnvironmentSummary()));
                     lines.add(tr("passive.hint." + menu.kind().id()));
                     tooltip(g,lines,mx,my);
@@ -879,20 +710,20 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
                     tooltip(g,List.of(tr("energy.charge_slot"),tr("generator.charge_slot_hint")),mx,my);
                 }else if(inside(x,y,22,84,186,14)){
                     var lines=new ArrayList<Component>();
-                    lines.add(statusText());
-                    lines.addAll(storageDetails(menu.snapshot()));
+                    lines.add(readout.statusText());
+                    lines.addAll(readout.storageDetails(menu.snapshot()));
                     tooltip(g,lines,mx,my);
                 }
             }else if(menu.kind().crystalGenerator()){
                 if(inside(x,y,24,19,184,21)||inside(x,y,46,42,84,18)||inside(x,y,24,63,184,18)){
-                    long liveRate=extraNumber("liveGenerationRate");
-                    long maxRate=extraNumber("generationRate");
-                    long remaining=extraNumber("fuelRemaining");
-                    long batchTotal=Math.max(extraNumber("fuelBatchTotal"),remaining);
+                    long liveRate=readout.extraNumber("liveGenerationRate");
+                    long maxRate=readout.extraNumber("generationRate");
+                    long remaining=readout.extraNumber("fuelRemaining");
+                    long batchTotal=Math.max(readout.extraNumber("fuelBatchTotal"),remaining);
                     var lines=new ArrayList<Component>();
-                    lines.add(statusText());
+                    lines.add(readout.statusText());
                     lines.add(ui("generator_live_rate",number(liveRate),number(maxRate)));
-                    lines.add(energyLine());
+                    lines.add(readout.energyLine());
                     if(remaining>0&&batchTotal>0){
                         lines.add(ui("generator_remaining_detail",number(remaining),number(batchTotal)));
                     }else{
@@ -903,19 +734,19 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
                     tooltip(g,List.of(tr("energy.charge_slot"),tr("generator.charge_slot_hint")),mx,my);
                 }else if(inside(x,y,22,84,186,14)){
                     var lines=new ArrayList<Component>();
-                    lines.add(statusText());
-                    lines.addAll(storageDetails(menu.snapshot()));
+                    lines.add(readout.statusText());
+                    lines.addAll(readout.storageDetails(menu.snapshot()));
                     tooltip(g,lines,mx,my);
                 }
             }else{
                 var pv=menu.snapshot().preview();
-                if(inside(x,y,arrowX(),arrowY(pv),24,16))tooltip(g,recipeDetails(menu.snapshot()),mx,my);
-                if(inside(x,y,24,85,hasRightRailSlots()?162:184,12)){var lines=new ArrayList<Component>();lines.add(statusText());lines.addAll(industrial()?structureDetails(menu.snapshot()):storageDetails(menu.snapshot()));tooltip(g,lines,mx,my);}
+                if(inside(x,y,arrowX(),arrowY(pv),24,16))tooltip(g,readout.recipeDetails(menu.snapshot()),mx,my);
+                if(inside(x,y,24,85,hasRightRailSlots()?162:184,12)){var lines=new ArrayList<Component>();lines.add(readout.statusText());lines.addAll(industrial()?readout.structureDetails(menu.snapshot()):readout.storageDetails(menu.snapshot()));tooltip(g,lines,mx,my);}
                 if(menu.kind()==MachineKind.PRIMAL_REACTOR&&inside(x,y,outputChipsX(),61,54,13)){
-                    int stab=(int)extraNumber("primalStability");
-                    int maxStab=(int)extraNumber("primalMaxStability");
-                    int spdPct=(int)extraNumber("primalSpeedPct");
-                    int yldPct=(int)extraNumber("primalYieldPct");
+                    int stab=(int)readout.extraNumber("primalStability");
+                    int maxStab=(int)readout.extraNumber("primalMaxStability");
+                    int spdPct=(int)readout.extraNumber("primalSpeedPct");
+                    int yldPct=(int)readout.extraNumber("primalYieldPct");
                     tooltip(g,List.of(
                             tr("primal.stability_detail",stab/10,maxStab/10),
                             tr("primal.stability_bonus",String.format(Locale.US,"%.2f",(spdPct>0?spdPct:100)/100.0),yldPct),
@@ -927,35 +758,10 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
                 if(!menu.slots.get(1).isActive())tooltipChips(g,pv.outputs(),outputChipsX(),chipsY(pv.outputs()),x,y,mx,my);
             }
         }
-        if(upgrades()){
-            if(menu.kind()==MachineKind.RESONANCE_GENERATOR){
-                if(inside(x,y,8,20,200,20)||inside(x,y,33,41,175,20)||inside(x,y,8,62,200,50)){
-                    tooltip(g,efficiencySlotDetails(),mx,my);
-                }
-            }else{
-                boolean third=hasThirdUpgradeSlot();
-                boolean fourth=hasFourthUpgradeSlot();
-                if(inside(x,y,33,20,175,20))tooltip(g,speedSlotDetails(),mx,my);
-                else if(inside(x,y,33,41,175,20))tooltip(g,efficiencySlotDetails(),mx,my);
-                else if(third&&inside(x,y,33,62,175,20))tooltip(g,industrial()
-                        ?List.of(ui("parallel"),tr("parallel_upgrade_hint"),tr("upgrade_install_hint"))
-                        :menu.kind()==MachineKind.DEEP_EXTRACTOR
-                        ?List.of(Component.translatable("item.rematter.extraction_focus_upgrade"),tr("focus_upgrade_hint"),tr("upgrade_install_hint"))
-                        :menu.kind()==MachineKind.DECOMPOSER
-                        ?List.of(Component.translatable("item.rematter.enrichment_upgrade"),tr("enrichment_upgrade_hint"),tr("upgrade_install_hint"))
-                        :List.of(Component.translatable("item.rematter.pressure_module"),tr("pressure_upgrade_hint"),tr("upgrade_install_hint")),mx,my);
-                else if(fourth&&inside(x,y,33,83,175,20))tooltip(g,menu.kind()==MachineKind.INDUSTRIAL_DECOMPOSER
-                        ?List.of(Component.translatable("item.rematter.enrichment_upgrade"),tr("enrichment_upgrade_hint"),tr("upgrade_install_hint"))
-                        :List.of(Component.translatable("item.rematter.mass_compression_upgrade"),tr("mass_compression_hint"),tr("upgrade_install_hint")),mx,my);
-                else if(!fourth&&inside(x,y,8,third?83:62,200,third?28:50))tooltip(g,List.of(upgradeSummaryLine(),ui("upgrade_synergy_note"),tr("upgrade_install_hint")),mx,my);
-            }
-        }
-        if(anchor()){
-            var mapTip=ChunkMapWidget.tooltip(x,y,8,22,4,ClientChunkMaps.forContainer(menu.containerId),extraFlag("anchorActive"));
-            if(mapTip!=null)tooltip(g,mapTip,mx,my);
-        }
+        if (upgrades()) upgradesPanel.upgradeTooltip(g, x, y, mx, my);
+        if (anchor()) upgradesPanel.anchorTooltip(g, x, y, mx, my);
         if(main()||upgrades()||anchor())for(int i=0;i<MachineMenu.FIRST_PLAYER_SLOT;i++){var slot=menu.slots.get(i);if(!slot.isActive()||slot.hasItem()||!inside(x,y,slot.x,slot.y,16,16))continue;
-            List<Component> lines=i==2?speedSlotDetails():i==10?efficiencySlotDetails()
+            List<Component> lines=i==2?upgradesPanel.speedSlotDetails():i==10?upgradesPanel.efficiencySlotDetails()
                     :i==11&&!industrial()&&menu.kind()==MachineKind.DEEP_EXTRACTOR?List.of(Component.translatable("item.rematter.extraction_focus_upgrade"),tr("focus_upgrade_hint"))
                     :i==11&&!industrial()&&menu.kind()==MachineKind.DECOMPOSER?List.of(Component.translatable("item.rematter.enrichment_upgrade"),tr("enrichment_upgrade_hint"))
                     :i==11&&!industrial()&&menu.kind().synthesis()?List.of(Component.translatable("item.rematter.pressure_module"),tr("pressure_upgrade_hint"))
@@ -971,18 +777,15 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
                     :i==1&&menu.kind().hasChargeSlot()?List.of(tr("energy.charge_slot"),tr("generator.charge_slot_hint"))
                     :List.of(tr(i==1?"output":i==3?"mix_slot":i==4?"additive_slot":disk()?"disk_slot":menu.kind()==MachineKind.ANALYZER?"sample":(menu.kind().crystalGenerator()||reactor())?"fuel_slot":converter()?"primal_source_slot":"input"));
             tooltip(g,lines,mx,my);}
-        if(main()&&disk()&&(inside(x,y,8,105,70,14)||extraNumber("primalCapacity")>0&&inside(x,y,80,115,128,16)))tooltip(g,storageDetails(menu.snapshot()),mx,my);
+        if(main()&&disk()&&(inside(x,y,8,105,70,14)||readout.extraNumber("primalCapacity")>0&&inside(x,y,80,115,128,16)))tooltip(g,readout.storageDetails(menu.snapshot()),mx,my);
     }
-    private boolean extraFlag(String key){return menu.extras().has(key)&&menu.extras().get(key).getAsBoolean();}
-    private long extraNumber(String key){return menu.extras().has(key)?menu.extras().get(key).getAsLong():0;}
-    private String extraString(String key){return menu.extras().has(key)&&menu.extras().get(key).isJsonPrimitive()?menu.extras().get(key).getAsString():"";}
     private void action(MachineActionPayload.Action action,String target,long amount){ClientPacketDistributor.sendToServer(new MachineActionPayload(menu.containerId,action,target,amount));}
     private void cycleLeachingMode(){
         if(menu.kind()!=MachineKind.INDUSTRIAL_DECOMPOSER)return;
-        var cur=OreProcessing.LeachingMode.load(extraString("leachingMode")).clamp(true);
+        var cur=OreProcessing.LeachingMode.load(readout.extraString("leachingMode")).clamp(true);
         action(MachineActionPayload.Action.SET_LEACHING_MODE,cur.next(true).id(),0);
     }
-    private void tooltipChips(GuiGraphicsExtractor g,List<MachineSnapshot.Amount> values,int xx,int yy,int x,int y,int mx,int my){for(int i=0;i<Math.min(6,values.size());i++)if(inside(x,y,xx+i%3*CHIP_STEP_X,yy+i/3*CHIP_STEP_Y,18,18)){var a=values.get(i);var key=key(a.id(),a.phase());var lines=key==null?new ArrayList<Component>():new ArrayList<>(SubstanceDetails.tooltip(new SubstanceDetails.Hover(key,a.required()),true));lines.add(tr("preview_input",name(a),SubstanceNames.phase(a.phase()),number(a.required()),number(a.available())));tooltip(g,lines,mx,my);}}
+    void tooltipChips(GuiGraphicsExtractor g,List<MachineSnapshot.Amount> values,int xx,int yy,int x,int y,int mx,int my){for(int i=0;i<Math.min(6,values.size());i++)if(inside(x,y,xx+i%3*CHIP_STEP_X,yy+i/3*CHIP_STEP_Y,18,18)){var a=values.get(i);var key=key(a.id(),a.phase());var lines=key==null?new ArrayList<Component>():new ArrayList<>(SubstanceDetails.tooltip(new SubstanceDetails.Hover(key,a.required()),true));lines.add(tr("preview_input",name(a),SubstanceNames.phase(a.phase()),number(a.required()),number(a.available())));tooltip(g,lines,mx,my);}}
     @Override public Optional<SubstanceDetails.Hover> substanceAt(double x,double y){
         if(monitoring())return monitorPanel.substanceAt(x,y);
         if(storageList())for(var row:stockRows)if(row.visible&&row.entry!=null&&inside(x,y,row.getX(),row.getY(),row.getWidth(),row.getHeight())){var key=key(row.entry.id(),row.entry.phase());if(key!=null)return Optional.of(new SubstanceDetails.Hover(key,row.entry.amount()));}
@@ -995,227 +798,16 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
         }
         return Optional.empty();
     }
-    private static Optional<SubstanceDetails.Hover> chipAt(List<MachineSnapshot.Amount> values,int left,int top,double x,double y){for(int i=0;i<Math.min(6,values.size());i++)if(inside(x,y,left+i%3*CHIP_STEP_X,top+i/3*CHIP_STEP_Y,18,18)){var a=values.get(i);var key=key(a.id(),a.phase());if(key!=null)return Optional.of(new SubstanceDetails.Hover(key,a.required()));}return Optional.empty();}
+    static Optional<SubstanceDetails.Hover> chipAt(List<MachineSnapshot.Amount> values,int left,int top,double x,double y){for(int i=0;i<Math.min(6,values.size());i++)if(inside(x,y,left+i%3*CHIP_STEP_X,top+i/3*CHIP_STEP_Y,18,18)){var a=values.get(i);var key=key(a.id(),a.phase());if(key!=null)return Optional.of(new SubstanceDetails.Hover(key,a.required()));}return Optional.empty();}
     @Override public Rect2i substancePanelBounds(){return new Rect2i(leftPos,topPos,imageWidth,imageHeight);}
     @Override public int substanceAccent(){return accent();}
-    private List<Component> speedSlotDetails(){return List.of(ui("speed"),tr("speed_upgrade_hint"),tr("upgrade_install_hint"));}
-    private List<Component> efficiencySlotDetails(){
-        if(menu.kind()==MachineKind.RESONANCE_GENERATOR){
-            return List.of(ui("efficiency"),tr("passive.hint.resonance_upgrade"),tr("upgrade_install_hint"));
-        }
-        return List.of(ui("efficiency"),tr("efficiency_upgrade_hint"),tr("upgrade_install_hint"));
-    }
-    private int installedUpgrades(int slot,net.minecraft.world.item.Item item){var stack=menu.slots.get(slot).getItem();return stack.is(item)?Math.clamp(stack.getCount(),0,MachineEnergyPolicy.MAX_UPGRADES):0;}
-    private Component upgradeSummaryLine(){
-        int eff=installedUpgrades(MachineCellAccess.EFFICIENCY_SLOT,ModContent.EFFICIENCY_UPGRADE.get());
-        if(menu.kind()==MachineKind.RESONANCE_GENERATOR){
-            int range=dev.latrox.rematter.content.generation.PassiveGenerators.resonanceRange(eff);
-            int maxOres=dev.latrox.rematter.content.generation.PassiveGenerators.resonanceMaxOres(eff);
-            int voidRate=dev.latrox.rematter.content.generation.PassiveGenerators.resonanceEndVoidRate(eff);
-            return ui("resonance_tuning_stats",range,maxOres,number(voidRate));
-        }
-        int spd=installedUpgrades(MachineCellAccess.SPEED_SLOT,ModContent.SPEED_UPGRADE.get());
-        return tr("upgrade_summary",spd,MachineEnergyPolicy.MAX_UPGRADES,MachineEnergyPolicy.speedMultiplier(spd),
-                eff,MachineEnergyPolicy.MAX_UPGRADES,MachineEnergyPolicy.costPercent(spd,eff),MachineEnergyPolicy.bufferMultiplier(eff));
-    }
-    private Component statusText(){
-        var s=menu.snapshot();
-        if(s.status().equals("structure")&&industrial())return Component.translatable("status.rematter."+s.structure().diagnostic());
-        if((menu.kind()==MachineKind.TRANSMUTATION_REACTOR||menu.kind()==MachineKind.REACTOR||menu.kind()==MachineKind.INDUSTRIAL_REACTOR)&&(s.status().equals("requires_catalyst")||s.status().equals("requires_field"))){
-            String recId=!s.preview().id().isEmpty()?s.preview().id():s.selectedId();
-            if(!recId.isEmpty()){
-                try{
-                    var rec=ClientChemistry.current().recipe(SubstanceId.parse(recId)).orElse(null);
-                    if(rec!=null){
-                        if(s.status().equals("requires_catalyst")&&!rec.catalyst().isEmpty()){
-                            return Component.translatable("status.rematter.requires_catalyst_item",SubstanceNames.catalystRequirement(rec.catalyst()));
-                        }
-                        if(s.status().equals("requires_field")&&rec.minField()>0){
-                            return Component.translatable("status.rematter.requires_field_amount",rec.minField(),s.structure().coils()+s.structure().chambers());
-                        }
-                    }
-                }catch(IllegalArgumentException ignored){}
-            }
-        }
-        if(menu.kind()==MachineKind.DEEP_EXTRACTOR&&s.status().equals("requires_probe_target")){
-            String srcId=!s.preview().id().isEmpty()?s.preview().id():s.selectedId();
-            if(!srcId.isEmpty()){
-                try{
-                    var src=ClientChemistry.current().environmentSource(SubstanceId.parse(srcId)).orElse(null);
-                    if(src!=null&&src.deepExtraction())return SubstanceNames.probeRequirement(src.probeBelow());
-                }catch(IllegalArgumentException ignored){}
-            }
-        }
-        if(menu.kind()==MachineKind.INDUSTRIAL_DECOMPOSER&&s.status().equals("requires_field")){
-            var mode=OreProcessing.LeachingMode.load(extraString("leachingMode"));
-            var tier=mode.explicitTier();
-            int req=tier!=null&&tier.requiredField()>0?tier.requiredField():4;
-            return Component.translatable("status.rematter.requires_field_amount",req,(int)extraNumber("leachingField"));
-        }
-        return StatusText.of(s.status(),s.orders().stale(),s.orders().quarantined());
-    }
-    private static Component name(MachineSnapshot.Entry e){return SubstanceNames.substance(e.id(),e.phase(),e.known());}
-    private static Component name(MachineSnapshot.Amount e){return SubstanceNames.substance(e.id(),e.phase(),e.known());}
-    private static String label(MachineSnapshot.Amount a){return a.known()?SubstanceLabels.shortLabel(a.id(),name(a).getString()):name(a).getString();}
-    private static boolean inside(double x,double y,int xx,int yy,int w,int h){return x>=xx&&x<xx+w&&y>=yy&&y<yy+h;}
+    static boolean inside(double x,double y,int xx,int yy,int w,int h){return x>=xx&&x<xx+w&&y>=yy&&y<yy+h;}
     private void tooltip(GuiGraphicsExtractor g,List<Component> lines,int x,int y){if(!lines.isEmpty())g.setComponentTooltipForNextFrame(font,lines,x,y);}
-    private List<Component> recipeDetails(MachineSnapshot s) {
-        var p=s.preview();var lines=new ArrayList<Component>();lines.add(previewTitle(s));
-        if(menu.inputRole()&&!preparator()&&s.sampleBatchSize()>1)lines.add(Component.translatable("screen.rematter.composition_batch",s.sampleBatchSize()));
-        lines.add(handPreparator()?Component.translatable("screen.rematter.crank_count",(p.ticks()+dev.latrox.rematter.content.preparation.PreparationWork.CRANK_WORK-1)/dev.latrox.rematter.content.preparation.PreparationWork.CRANK_WORK)
-                :Component.translatable("screen.rematter.preview_cost",number(p.energy()),number(p.ticks()>0?Math.ceilDiv(p.energy(),p.ticks()):p.energy()),Quantities.seconds(p.ticks())));
-        for(var a:p.inputs())lines.add(Component.translatable("screen.rematter.preview_input",label(a),SubstanceNames.phase(a.phase()),number(a.required()),number(a.available())));
-        for(var a:p.outputs())lines.add(Component.translatable("screen.rematter.preview_output",label(a),SubstanceNames.phase(a.phase()),number(a.required())));
-        if((menu.kind()==MachineKind.TRANSMUTATION_REACTOR||menu.kind()==MachineKind.REACTOR||menu.kind()==MachineKind.INDUSTRIAL_REACTOR)&&!p.id().isEmpty()){
-            try{
-                var rec=ClientChemistry.current().recipe(SubstanceId.parse(p.id())).orElse(null);
-                if(rec!=null){
-                    if(rec.minField()>0)lines.add(Component.translatable("gui.rematter.viewer.min_field_required",rec.minField()));
-                    if(!rec.catalyst().isEmpty())lines.add(Component.translatable("gui.rematter.viewer.catalyst_required",SubstanceNames.catalystRequirement(rec.catalyst())));
-                }
-            }catch(IllegalArgumentException ignored){}
-        }
-        if(menu.kind()==MachineKind.DEEP_EXTRACTOR&&!p.id().isEmpty()){
-            try{
-                var src=ClientChemistry.current().environmentSource(SubstanceId.parse(p.id())).orElse(null);
-                if(src!=null&&src.deepExtraction())lines.add(SubstanceNames.probeRequirement(src.probeBelow()));
-            }catch(IllegalArgumentException ignored){}
-        }
-        if(p.inputs().stream().anyMatch(a->!a.known())||p.outputs().stream().anyMatch(a->!a.known()))lines.add(tr("unknown_substance_hint"));
-        if(!p.complete())lines.add(tr("preview_partial"));return lines;
-    }
-    /** Every title is resolved from IDs in the player's own language. */
-    private Component previewTitle(MachineSnapshot s) {
-        var p = s.preview();
-        if (p.id().isEmpty()) return s.selectedId().isEmpty() ? tr(selecting() ? "choose_recipe" : "add_input") : SubstanceNames.choice(menu.kind(), s.selectedId());
-        if (s.networkJobs()) return orderTitle(p);
-        if (p.id().startsWith(MachineSnapshot.ITEM_SOURCE)) return SubstanceNames.item(p.id().substring(MachineSnapshot.ITEM_SOURCE.length()));
-        if (preparator()) return SubstanceNames.item(p.outputId());
-        if (!selecting() && p.id().startsWith(MachineChoices.FLUID_PREFIX)) return SubstanceNames.fluid(p.id().substring(MachineChoices.FLUID_PREFIX.length()));
-        if ("rematter:primal_condensation".equals(p.id())) return Component.translatable("screen.rematter.primal_condensation");
-        return SubstanceNames.choice(menu.kind(), p.id());
-    }
-    private Component orderTitle(MachineSnapshot.Preview p) {
-        var title = Component.empty();
-        for (var resource : p.resources()) {
-            if (!title.getSiblings().isEmpty()) title.append(" + ");
-            title.append(Component.translatable("screen.rematter.order_amount", number(resource.amount()),
-                    resource.kind().equals("fluid") ? SubstanceNames.fluid(resource.id()) : SubstanceNames.item(resource.id())));
-        }
-        if (!p.resources().isEmpty()) title.append(" \u2192 ");
-        Component output = switch (p.outputKind()) {
-            case "item" -> Component.translatable("screen.rematter.order_amount", number(p.outputCount()), SubstanceNames.item(p.outputId()));
-            case "fluid" -> Component.translatable("screen.rematter.order_amount", number(p.outputCount()), SubstanceNames.fluid(p.outputId()));
-            default -> p.outputs().isEmpty() ? Component.literal(p.outputId()) : name(p.outputs().getFirst());
-        };
-        return title.append(output);
-    }
-    private List<Component> structureDetails(MachineSnapshot s) {
-        var lines=new ArrayList<Component>();if(!industrial())return lines;var v=s.structure();
-        if(v.width()>0)lines.add(Component.translatable("screen.rematter.structure_size",v.width(),v.depth(),v.height()));
-        if(!v.formed()){lines.add(Component.translatable("status.rematter."+v.diagnostic()));lines.add(Component.translatable("screen.rematter.help_"+v.diagnostic()));lines.add(tr(menu.kind()==MachineKind.INDUSTRIAL_PREPARATOR?"preparation_stack":"reactor_stack"));}
-        else {
-            if(menu.kind().isEnergyMatrix()){
-                lines.add(Component.translatable("screen.rematter.energy_buffer",Quantities.compact(extraNumber("matrixEnergy")),Quantities.compact(extraNumber("matrixCapacity"))));
-                lines.add(tr("matrix.max_rate",Quantities.compact(extraNumber("matrixTransferRate"))));
-                moduleDetail(lines,"energy_matrix_cell",v.chambers(),"module_matrix_capacity");
-                moduleDetail(lines,"energy_matrix_provider",v.coils(),"module_matrix_transfer");
-                lines.add(tr("structure_scaling_hint"));
-                return lines;
-            }
-            if(menu.kind().isEnergyReactor()){
-                lines.add(Component.translatable("screen.rematter.energy_buffer",Quantities.compact(extraNumber("reactorEnergy")),Quantities.compact(extraNumber("reactorCapacity"))));
-                lines.add(tr("energy_reactor.max_out_rate",Quantities.compact(extraNumber("reactorMaxOutRate"))));
-                moduleDetail(lines,"reactor_fuel_core",v.chambers(),"module_reactor_output");
-                moduleDetail(lines,"reactor_induction_coil",v.coils(),"module_reactor_transfer");
-                lines.add(tr("structure_scaling_hint"));
-                return lines;
-            }
-            lines.add(Component.translatable("screen.rematter.structure_speed",v.workRate()));
-            lines.add(energyLine());
-            lines.add(upgradeSummaryLine());
-            if(menu.kind()==MachineKind.INDUSTRIAL_PREPARATOR)lines.add(tr("structure_precision",v.separation()));
-            else {
-                int field=menu.kind()==MachineKind.TRANSMUTATION_REACTOR?v.coils()+v.chambers():v.coils();
-                lines.add(tr("structure_field",field));
-                lines.add(tr("structure_room",number(16_000L*v.chambers())));
-            }
-            addRouteDetails(lines,s);
-            if(menu.kind()==MachineKind.INDUSTRIAL_PREPARATOR) {
-                moduleDetail(lines,"grinding_unit",v.grinding(),"module_capacity");
-                moduleDetail(lines,"mixing_basin",v.mixing(),"module_capacity");
-                moduleDetail(lines,"separation_unit",v.separation(),"module_precision");
-            } else if(menu.kind()==MachineKind.PRIMAL_REACTOR) {
-                moduleDetail(lines,"primal_condenser_core",v.chambers(),"module_room");
-                moduleDetail(lines,"particle_emitter",v.coils(),"module_field");
-            } else if(menu.kind()==MachineKind.TRANSMUTATION_REACTOR) {
-                moduleDetail(lines,"particle_emitter",v.chambers(),"module_room");
-                moduleDetail(lines,"field_coil",v.coils(),"module_field");
-            } else {
-                moduleDetail(lines,"reaction_chamber",v.chambers(),"module_room");
-                moduleDetail(lines,"field_coil",v.coils(),"module_field");
-            }
-            lines.add(tr("structure_scaling_hint"));
-        }return lines;
-    }
+
     static List<Component> structureHintDetails(StructureHintPayload hint, boolean previewEnabled) {
-        var lines=new ArrayList<Component>();
-        int total=Math.max(1,hint.entries().size());
-        lines.add(total>1?tr("missing_parts_count",total):ui("missing_part"));
-        lines.add(tr("blueprint.preview",tr(previewEnabled?"on":"off")));
-        var counts=new LinkedHashMap<String,Integer>();
-        for(var entry:hint.entries())counts.merge(entry.expected(),1,Integer::sum);
-        int shown=0;
-        for(var group:counts.entrySet()) {
-            if(shown++>=6)break;
-            lines.add("block.minecraft.air".equals(group.getKey())
-                    ?tr("locate_clear_blocks",number(group.getValue()))
-                    :Component.translatable("screen.rematter.order_amount",number(group.getValue()),Component.translatable(group.getKey())));
-        }
-        lines.add(tr("locate_part_hint"));
-        return lines;
+        return MachineReadout.structureHintDetails(hint, previewEnabled);
     }
-    private static void moduleDetail(List<Component> lines,String id,int count,String benefit) {
-        lines.add(Component.translatable("screen.rematter.module_detail",count,Component.translatable("block.rematter."+id),tr(benefit)));
-    }
-    private void addRouteDetails(List<Component> lines,MachineSnapshot s){
-        if(s.network().status().equals("ready")&&menu.extras().has("matterRate")){
-            long rate=extraNumber("matterRate");
-            String tier=rate>=8192?"Resonant":rate>=1024?"Reinforced":"Basic";
-            lines.add(tr("matter_route",tier,number(rate)));
-            lines.add(tr("matter_route_hint"));
-        }
-    }
-    private List<Component> storageDetails(MachineSnapshot s) {
-        var lines=new ArrayList<Component>();
-        if(handPreparator()){lines.add(tr("hand_powered"));lines.add(tr("crank_hint"));return lines;}
-        if(menu.kind()==MachineKind.NETWORK_INTERFACE)lines.add(statusText());
-        if(disk()&&extraNumber("primalCapacity")>0)lines.add(ui("primal_reserve",number(extraNumber("primal")),number(extraNumber("primalCapacity"))));
-        lines.add(tr("source_"+s.storageSource()));lines.add(capacity(number(s.used()),number(s.capacity())));
-        if(menu.kind().processes()||menu.kind().generator())lines.add(energyLine());
-        if(menu.supportsUpgradesTab())lines.add(upgradeSummaryLine());
-        if(disk()) {
-            lines.add(Component.translatable("screen.rematter.drive_cells",s.cells().stream().filter(MachineSnapshot.CellView::installed).count()));
-            if(s.cells().stream().anyMatch(c->c.installed()&&!c.readable()))lines.add(tr("drive_blocked"));
-            for(int bay=0;bay<s.cells().size();bay++) {
-                var cell=s.cells().get(bay);if(!cell.installed())continue;
-                lines.add(Component.translatable("screen.rematter.drive_bay_detail",Component.translatable("screen.rematter.drive_bay",bay+1),SubstanceNames.item(cell.itemId()),
-                        cell.readable()?Component.translatable("screen.rematter.cell_types",cell.types(),cell.maxTypes()):tr("cell_unreadable")));
-            }
-        }
-        addRouteDetails(lines,s);
-        var n=s.network();
-        if(!n.status().equals("none") && (configuration() || !disk())) {
-            lines.add(Component.translatable("screen.rematter.network_summary",n.nodes(),n.storages(),n.cells()));
-            if(n.status().equals("ready") && n.storages()>1 && !s.storageSource().equals("network"))lines.add(Component.translatable("screen.rematter.network_capacity",number(n.used()),number(n.capacity()),n.types()));
-            else if(!n.status().equals("ready"))lines.add(Component.translatable("status.rematter."+n.status()));
-        }
-        if(s.fluidAmount()>0)lines.add(Component.translatable("screen.rematter.fluid_amount",SubstanceNames.fluid(s.fluidId()),number(s.fluidAmount())));
-        var stock=menu.stock();
-        if(stock.truncated()){lines.add(Component.translatable("screen.rematter.partial_contents_hint",stock.entries().size(),stock.totalTypes()));lines.add(tr("truncated_hint"));}
-        else if(!stock.readable())lines.add(tr("contents_unavailable"));
-        return lines;
-    }
+
     private static Component stockTooltip(MachineSnapshot.Entry e, String label) {
         var key=key(e.id(),e.phase());
         return key==null?Component.literal(label+"\n"+e.id()):SubstanceDetails.joined(SubstanceDetails.tooltip(new SubstanceDetails.Hover(key,e.amount()),true));
@@ -1231,19 +823,17 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
     private static int phaseColor(String phase) {return switch(phase){case "liquid"->LIQUID;case "gas"->GAS;default->WARNING;};}
     private void text(GuiGraphicsExtractor g,String v,int x,int y,int width,int color){ScreenChrome.text(g,font,v,x,y,width,color);}
     private ItemStack outputIcon(MachineSnapshot.Preview p){try{Identifier id=Identifier.parse(p.outputId());if(p.outputKind().equals("item")&&BuiltInRegistries.ITEM.containsKey(id))return new ItemStack(BuiltInRegistries.ITEM.getValue(id));if(p.outputKind().equals("fluid")&&BuiltInRegistries.FLUID.containsKey(id))return new ItemStack(BuiltInRegistries.FLUID.getValue(id).getBucket());}catch(RuntimeException ignored){}return ItemStack.EMPTY;}
-    private static String number(long v){return Quantities.number(v);}
     private static String matter(long v){return Quantities.matter(Quantities.compact(v)).getString();}
-    private static Component capacity(String used,String capacity){return Component.translatable("screen.rematter.capacity",used,capacity);}
     private static MutableComponent joined(Component first,Component second){return Component.translatable("screen.rematter.joined",first,second);}
     private String formatMultiplier(int percent){
         Locale locale=minecraft!=null?minecraft.getLanguageManager().getJavaLocale():Locale.ROOT;
         return String.format(locale,"%.2f",(percent>0?percent:100)/100.0);
     }
     private String passiveEnvironmentSummary(){
-        String pKey=extraString("passivePrimaryKey");
-        int pVal=(int)extraNumber("passivePrimaryValue");
-        String sKey=extraString("passiveSecondaryKey");
-        int sPct=(int)extraNumber("passiveSecondaryPercent");
+        String pKey=readout.extraString("passivePrimaryKey");
+        int pVal=(int)readout.extraNumber("passivePrimaryValue");
+        String sKey=readout.extraString("passiveSecondaryKey");
+        int sPct=(int)readout.extraNumber("passiveSecondaryPercent");
         return switch(menu.kind()){
             case THERMAL_GRADIENT_GENERATOR -> {
                 String heat=Component.translatable("screen.rematter.passive.factor."+(pKey.isEmpty()?"heat_none":pKey)).getString();
@@ -1259,13 +849,13 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
                 yield Component.translatable("screen.rematter.passive.summary.wind",pVal,weather,formatMultiplier(sPct)).getString();
             }
             case RESONANCE_GENERATOR -> {
-                int maxOres=(int)extraNumber("passiveMaxOres");
-                int range=(int)extraNumber("passiveRange");
+                int maxOres=(int)readout.extraNumber("passiveMaxOres");
+                int range=(int)readout.extraNumber("passiveRange");
                 if(maxOres<=0)maxOres=dev.latrox.rematter.content.generation.PassiveGenerators.RESONANCE_BASE_MAX_ORES;
                 if(range<=0)range=dev.latrox.rematter.content.generation.PassiveGenerators.RESONANCE_RANGE;
                 if("resonance_ore".equals(pKey))yield Component.translatable("screen.rematter.passive.summary.resonance_ore",pVal,maxOres,range).getString();
                 if("resonance_void".equals(pKey)){
-                    int voidRate=(int)extraNumber("passiveEndVoidRate");
+                    int voidRate=(int)readout.extraNumber("passiveEndVoidRate");
                     if(voidRate<=0)voidRate=dev.latrox.rematter.content.generation.PassiveGenerators.RESONANCE_END_VOID_RATE;
                     yield Component.translatable("screen.rematter.passive.summary.resonance_void",number(voidRate)).getString();
                 }
@@ -1274,7 +864,6 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
             default -> "";
         };
     }
-    private Component energyLine(){return Component.translatable("screen.rematter.energy_buffer",number(menu.progress().energy()),number(menu.progress().energyCapacity()));}
 
     private final class StockRow extends Button {
         private MachineSnapshot.Entry entry;

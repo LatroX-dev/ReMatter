@@ -4,7 +4,6 @@ import com.mojang.serialization.*;
 import dev.latrox.rematter.chemistry.*;
 import dev.latrox.rematter.content.*;
 import java.util.*;
-import java.util.stream.Stream;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.*;
 import net.minecraft.world.item.ItemStack;
@@ -15,32 +14,21 @@ public final class CellTransferData {
     static final int SCHEMA = 2;
     private static final int EMPTY_SLOTS = 2;
     static final Codec<Tag> TAG = Codec.PASSTHROUGH.xmap(d -> d.convert(NbtOps.INSTANCE).getValue(), tag -> new Dynamic<>(NbtOps.INSTANCE, tag));
-    // LevelChunk adds keepPacked when persisting a block entity; it is not device payload.
-    private static final Set<String> METADATA = Set.of("id", "x", "y", "z", "components", "keepPacked");
     private static final Set<String> KEYS = Set.of("schema", "items", "owner", "security", "all", "primal_selected", "selection");
-    static final MapCodec<CompoundTag> RAW = new MapCodec<>() {
-        public <T> Stream<T> keys(DynamicOps<T> ops) { return Stream.empty(); }
-        public <T> DataResult<CompoundTag> decode(DynamicOps<T> ops, MapLike<T> input) {
-            var raw = new CompoundTag();
-            input.entries().forEach(e -> ops.getStringValue(e.getFirst()).result()
-                    .filter(k -> !METADATA.contains(k))
-                    .ifPresent(k -> raw.put(k, ops.convertTo(NbtOps.INSTANCE, e.getSecond()))));
-            return DataResult.success(raw);
-        }
-        public <T> RecordBuilder<T> encode(CompoundTag raw, DynamicOps<T> ops, RecordBuilder<T> prefix) {
-            for (String key : raw.keySet()) prefix.add(key, NbtOps.INSTANCE.convertTo(ops, raw.get(key)));
-            return prefix;
-        }
-    };
     record Loaded(List<ItemStack> items, CellTransferSelection selection, @Nullable UUID owner, SecurityMode securityMode) {}
     static boolean isCell(ItemStack stack) { return MachineCellAccess.isMountableBayCell(stack); }
     static Optional<Loaded> read(CompoundTag raw, HolderLookup.Provider registries) {
+        return read(raw, registries.createSerializationContext(NbtOps.INSTANCE));
+    }
+
+    static Optional<Loaded> read(CompoundTag raw, DynamicOps<Tag> ops) {
         try {
             if (!KEYS.containsAll(raw.keySet()) || !(raw.get("schema") instanceof IntTag)
                     || !(raw.get("all") instanceof ByteTag) || !(raw.get("primal_selected") instanceof ByteTag)) return Optional.empty();
             int schema = raw.getIntOr("schema", -1);
             if (schema != SCHEMA && schema != 1) return Optional.empty();
-            var parsed = ItemStack.OPTIONAL_CODEC.listOf().parse(registries.createSerializationContext(NbtOps.INSTANCE), Objects.requireNonNull(raw.get("items"))).result();
+            if (!(raw.get("items") instanceof ListTag items)) return Optional.empty();
+            var parsed = StoredItemStacks.parseSlotList(new Dynamic<>(ops, items), 1);
             if (parsed.isEmpty() || parsed.get().stream().anyMatch(s -> !s.isEmpty() && (s.getCount() != 1 || !isCell(s)))) return Optional.empty();
             List<ItemStack> twoSlots;
             if (schema == SCHEMA) {

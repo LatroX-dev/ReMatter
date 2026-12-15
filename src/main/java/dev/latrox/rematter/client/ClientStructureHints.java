@@ -3,6 +3,7 @@ package dev.latrox.rematter.client;
 import dev.latrox.rematter.ReMatter;
 import dev.latrox.rematter.content.IndustrialModuleBlock;
 import dev.latrox.rematter.content.IndustrialModuleKind;
+import dev.latrox.rematter.content.LoadedChunks;
 import dev.latrox.rematter.content.MachineBlock;
 import dev.latrox.rematter.content.MachineMenu;
 import dev.latrox.rematter.content.ModContent;
@@ -189,7 +190,7 @@ public final class ClientStructureHints {
                 var cam = event.getCamera().position();
                 boolean primaryAssigned = false;
                 for (var entry : hint.entries()) {
-                    if (cl.hasChunkAt(entry.position()) && satisfied(cl.getBlockState(entry.position()), entry.expected())) {
+                    if (LoadedChunks.contains(cl, entry.position()) && satisfied(cl.getBlockState(entry.position()), entry.expected())) {
                         continue;
                     }
                     boolean primary = !primaryAssigned;

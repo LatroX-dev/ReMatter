@@ -219,7 +219,7 @@ public final class ReMatterJeiPlugin implements IModPlugin {
                                 return clickableResource(builder, fluidHelper, res.get(), mouseX, mouseY);
                             }
                         }
-                        var slot = screen.getSlotUnderMouse();
+                        var slot = screen.getHoveredSlot();
                         if (slot != null && slot.hasItem()
                                 && dev.latrox.rematter.content.PressurizedCanisterData.read(slot.getItem())
                                         instanceof dev.latrox.rematter.content.PressurizedCanisterData.State.Matter matter) {

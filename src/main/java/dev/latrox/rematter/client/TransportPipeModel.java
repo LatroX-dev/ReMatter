@@ -21,7 +21,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.DynamicBlockStateModel;
 import net.neoforged.neoforge.client.model.block.CustomUnbakedBlockStateModel;
 
 /**
@@ -30,7 +29,7 @@ import net.neoforged.neoforge.client.model.block.CustomUnbakedBlockStateModel;
  * (falling back to the 6 boolean blockstate arms when rendered without a block entity) and derives
  * straight-run vs junction geometry deterministically — cutting pipe blockstates from 375,000 down to 384.
  */
-public final class TransportPipeModel implements DynamicBlockStateModel {
+public final class TransportPipeModel implements FixedMaterialModel {
     public static final Identifier ID = Identifier.fromNamespaceAndPath("rematter", "transport_pipe");
     private static final Direction[] DIRS = Direction.values();
 
@@ -116,8 +115,8 @@ public final class TransportPipeModel implements DynamicBlockStateModel {
 
     private record GeometryKey(TransportPipeModel model, int packedSides) {}
 
-    @Override public Material.Baked particleMaterial() { return particle; }
-    @Override @BakedQuad.MaterialFlags public int materialFlags() { return flags; }
+    @Override public Material.Baked bakedParticle() { return particle; }
+    @Override @BakedQuad.MaterialFlags public int bakedFlags() { return flags; }
 
     public record ModelRef(Identifier model) {
         public static final Codec<ModelRef> CODEC = RecordCodecBuilder.create(instance -> instance.group(

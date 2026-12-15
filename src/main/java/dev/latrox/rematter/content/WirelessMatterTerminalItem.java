@@ -18,7 +18,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /** Handheld FE-powered terminal opening full Matter Terminal stock and remote machine access via a linked Access Point. */
-public final class WirelessMatterTerminalItem extends Item {
+public final class WirelessMatterTerminalItem extends Item implements ItemDetails {
     public static final int CAPACITY = 100_000;
     public static final int MAX_CHARGE_RATE = 4_000;
     public static final int OPEN_COST = 40;
@@ -186,7 +186,7 @@ public final class WirelessMatterTerminalItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+    public void appendDetails(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
         tooltip.accept(Component.translatable("tooltip.rematter.wireless_terminal.energy", energy(stack), CAPACITY).withStyle(ChatFormatting.AQUA));
         var data = stack.get(WirelessTerminalData.LINK.get());
         var target = data == null ? null : data.target().orElse(null);

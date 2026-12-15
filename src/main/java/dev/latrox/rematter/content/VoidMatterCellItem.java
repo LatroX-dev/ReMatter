@@ -14,7 +14,7 @@ import net.minecraft.world.item.component.TooltipDisplay;
  * Mounted overflow sink cartridge for the Matter Drive.
  * Finite Matter Cells always fill to capacity first; only remaining excess of accepted substances is discarded.
  */
-public final class VoidMatterCellItem extends Item {
+public final class VoidMatterCellItem extends Item implements ItemDetails {
     public VoidMatterCellItem(Properties properties) {
         super(properties.stacksTo(1));
     }
@@ -34,7 +34,7 @@ public final class VoidMatterCellItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
+    public void appendDetails(ItemStack stack, TooltipContext context, TooltipDisplay display,
                                 Consumer<Component> tooltip, TooltipFlag flags) {
         var partition = CellPartitionData.read(stack);
         if (partition.isEmpty()) {

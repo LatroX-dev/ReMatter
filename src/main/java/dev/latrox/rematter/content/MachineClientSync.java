@@ -10,7 +10,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jspecify.annotations.Nullable;
 
 /** Client-visible bay, preparation and hand-crank presentation state extracted from MachineBlockEntity. */
@@ -89,7 +88,7 @@ final class MachineClientSync {
             tag.putInt("cell_tiers", bays.visibleTiers());
         }
         if (kind == MachineKind.DRIVE) {
-            tag.putInt("cell_statuses", Transaction.getCurrentOpenedTransaction() == null
+            tag.putInt("cell_statuses", !TransferState.hasOpenTransaction()
                     ? bays.visibleStatuses() : Math.max(0, publishedCellStatuses));
         }
         if (PreparationTier.isPreparation(kind)) {

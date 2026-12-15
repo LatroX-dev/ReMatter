@@ -6,6 +6,7 @@ import dev.latrox.rematter.client.ui.DarkButton;
 import dev.latrox.rematter.content.FluidPumpBlock;
 import dev.latrox.rematter.content.FluidPumpBlockEntity;
 import dev.latrox.rematter.content.FluidPumpMenu;
+import dev.latrox.rematter.content.LoadedChunks;
 import dev.latrox.rematter.content.MachineEnergyPolicy;
 import dev.latrox.rematter.content.MachinePortMode;
 import dev.latrox.rematter.network.FluidPumpPayload;
@@ -160,7 +161,7 @@ public final class FluidPumpScreen extends AbstractContainerScreen<FluidPumpMenu
     }
 
     private SideDiagram.@Nullable Neighbor inspectNeighbor(MachinePortMode.Side side) {
-        if (minecraft == null || minecraft.level == null || !minecraft.level.hasChunkAt(menu.position())) return null;
+        if (minecraft == null || minecraft.level == null || !LoadedChunks.contains(minecraft.level, menu.position())) return null;
         var state = minecraft.level.getBlockState(menu.position());
         if (!state.hasProperty(FluidPumpBlock.FACING)) return null;
         return SideDiagram.inspectNeighbor(minecraft.level, menu.position(), state.getValue(FluidPumpBlock.FACING), side);

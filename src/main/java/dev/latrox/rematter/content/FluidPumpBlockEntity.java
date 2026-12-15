@@ -1,16 +1,9 @@
 package dev.latrox.rematter.content;
 
-import com.mojang.authlib.GameProfile;
-import com.mojang.serialization.DataResult;
-import com.mojang.serialization.DynamicOps;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.MapLike;
-import com.mojang.serialization.RecordBuilder;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -20,7 +13,6 @@ import net.minecraft.nbt.ByteTag;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -30,7 +22,6 @@ import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.MenuProvider;
@@ -41,20 +32,14 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.common.util.BlockSnapshot;
 import net.neoforged.neoforge.common.util.FakePlayer;
-import net.neoforged.neoforge.common.util.FakePlayerFactory;
-import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import net.neoforged.neoforge.model.data.ModelData;
 import net.neoforged.neoforge.transfer.ResourceHandler;
@@ -95,10 +80,6 @@ public final class FluidPumpBlockEntity extends BlockEntity implements MenuProvi
     public static final int SCAN_BUDGET_PER_TICK = 512;
     static final int TARGET_BUDGET_PER_TICK = 16;
     static final int PATH_SEGMENT_LENGTH = 512;
-    private static final Direction[] SCAN_DIRECTIONS = Direction.values();
-    private static final int SCAN_SPAN_XZ = MAX_SCAN_RADIUS * 2 + 1; // 65 (-32..+32)
-    private static final int SCAN_SPAN_Y = MAX_INTAKE_DEPTH + MAX_SCAN_DEPTH; // 128 (pumpY-1 down to anchorY-64)
-    private static final int SCAN_CELL_VOLUME = SCAN_SPAN_Y * SCAN_SPAN_XZ * SCAN_SPAN_XZ; // 540,800 (~67.6 KB BitSet)
     public static final int SLOT_SPEED = 0;
     public static final int SLOT_EFFICIENCY = 1;
     public static final int SLOT_COUNT = 2;
@@ -110,27 +91,9 @@ public final class FluidPumpBlockEntity extends BlockEntity implements MenuProvi
             side -> (side == MachinePortMode.Side.BOTTOM || side == MachinePortMode.Side.FRONT || side == MachinePortMode.Side.TOP)
                     ? MachinePortMode.DISABLED : MachinePortMode.AUTOMATIC);
 
-    private static final Set<String> METADATA = Set.of("id", "x", "y", "z", "components", "keepPacked");
     private static final Set<String> FIELDS_V1 = Set.of(
             "schema", "owner", "security", "custom_name", "port_modes",
             "redstone_mode", "automation", "replace_drained", "paused", "energy", "tank", "Items");
-
-    private static final MapCodec<CompoundTag> RAW = new MapCodec<>() {
-        @Override public <T> Stream<T> keys(DynamicOps<T> ops) { return Stream.empty(); }
-        @Override public <T> DataResult<CompoundTag> decode(DynamicOps<T> ops, MapLike<T> input) {
-            var raw = new CompoundTag();
-            input.entries().forEach(entry -> ops.getStringValue(entry.getFirst()).result()
-                    .filter(key -> !METADATA.contains(key))
-                    .ifPresent(key -> raw.put(key, ops.convertTo(NbtOps.INSTANCE, entry.getSecond()))));
-            return DataResult.success(raw);
-        }
-        @Override public <T> RecordBuilder<T> encode(CompoundTag raw, DynamicOps<T> ops, RecordBuilder<T> prefix) {
-            for (String key : raw.keySet()) prefix.add(key, NbtOps.INSTANCE.convertTo(ops, raw.get(key)));
-            return prefix;
-        }
-    };
-
-    private enum InfiniteWaterCheck { CONFIRMED, NOT_INFINITE, UNLOADED_WAIT }
 
     public static int sanitizePortModes(int raw) {
         return PortSides.sanitizeFluidPumpPorts(raw);
@@ -158,38 +121,24 @@ public final class FluidPumpBlockEntity extends BlockEntity implements MenuProvi
     private boolean replaceDrainedWithCobble = true;
     private boolean paused;
     private int intakeDepth;
-    private int intakeProbeCooldown;
-    private int cooldown;
     private String statusKey = "idle";
     private int lastComparatorSignal = -1;
     private boolean comparatorDirty;
-    private enum ScanPhase { IDLE, LOWER_REACHABLE, MAIN_SPANNING, COMPLETE }
 
     private boolean ticking;
     private boolean pushing;
-    private @Nullable BlockPos cachedAnchor;
-    private @Nullable Fluid cachedFluid;
-    private int scanMinY;
-    private int scanMaxY;
-    private int scanLowerMaxY;
-    private ScanPhase scanPhase = ScanPhase.IDLE;
-    private java.util.@Nullable BitSet scanLowerProtected;
-    private @Nullable DrainPlan drainPlan;
-    private int @Nullable [] scanQueueCells;
-    private int @Nullable [] scanQueueDists;
-    private int scanQueueHead;
-    private int scanQueueTail;
-    private int lastTickPathSteps;
-    private int lastTickTargetPolls;
-    private int lastTickScanExpansions;
+    private final PumpPoolScan scan;
+    private final PumpDrainCycle drain;
 
     public FluidPumpBlockEntity(BlockPos pos, BlockState state) {
         super(ModContent.FLUID_PUMP_ENTITY.get(), pos, state);
+        scan = new PumpPoolScan(pos);
+        drain = new PumpDrainCycle(this, energy, tank, scan);
     }
 
-    int lastTickPathSteps() { return lastTickPathSteps; }
-    int lastTickTargetPolls() { return lastTickTargetPolls; }
-    int lastTickScanExpansions() { return lastTickScanExpansions; }
+    int lastTickPathSteps() { return scan.pathSteps(); }
+    int lastTickTargetPolls() { return scan.polls(); }
+    int lastTickScanExpansions() { return scan.expansions(); }
 
     public boolean locked() { return unsupportedData != null; }
     public @Nullable UUID owner() { return owner; }
@@ -234,7 +183,7 @@ public final class FluidPumpBlockEntity extends BlockEntity implements MenuProvi
         return Math.max(80, (int) Math.round(BASE_ENERGY_PER_BUCKET * mult));
     }
 
-    private @Nullable BlockState installedState() {
+    @Nullable BlockState installedState() {
         if (!(level instanceof ServerLevel server) || !server.getServer().isSameThread() || isRemoved() || locked()) return null;
         var chunk = server.getChunkSource().getChunkNow(worldPosition.getX() >> 4, worldPosition.getZ() >> 4);
         if (chunk == null || chunk.getBlockEntity(worldPosition) != this) return null;
@@ -246,7 +195,7 @@ public final class FluidPumpBlockEntity extends BlockEntity implements MenuProvi
         return installedState() != null;
     }
 
-    private boolean hasConsistentOwnership() {
+    boolean hasConsistentOwnership() {
         return owner != null || securityMode == SecurityMode.PUBLIC;
     }
 
@@ -565,7 +514,7 @@ public final class FluidPumpBlockEntity extends BlockEntity implements MenuProvi
         paused = next;
         markChunkDirtyOnly();
         if (paused && level instanceof ServerLevel server) {
-            cooldown = 0;
+            drain.resetCooldown();
             setStatusAndActive(server, "paused", false);
         }
         return true;
@@ -580,26 +529,14 @@ public final class FluidPumpBlockEntity extends BlockEntity implements MenuProvi
             int taken = tank.extract(0, res, (int) Math.min(Integer.MAX_VALUE, amt), tx);
             if (taken > 0) {
                 tx.commit();
-                invalidateScanCache();
+                scan.invalidate();
                 return true;
             }
         }
         return false;
     }
 
-    private void invalidateScanCache() {
-        cachedAnchor = null;
-        cachedFluid = null;
-        scanPhase = ScanPhase.IDLE;
-        scanLowerProtected = null;
-        drainPlan = null;
-        scanQueueCells = null;
-        scanQueueDists = null;
-        scanQueueHead = 0;
-        scanQueueTail = 0;
-    }
-
-    private void setIntakeDepth(ServerLevel server, int nextDepth) {
+    void setIntakeDepth(ServerLevel server, int nextDepth) {
         int clamped = Math.clamp(nextDepth, 0, MAX_INTAKE_DEPTH);
         if (intakeDepth == clamped) return;
         intakeDepth = clamped;
@@ -609,17 +546,10 @@ public final class FluidPumpBlockEntity extends BlockEntity implements MenuProvi
         }
     }
 
-    private boolean redstoneAllows(ServerLevel server) {
+    boolean redstoneAllows(ServerLevel server) {
         if (redstoneMode == RedstoneMode.IGNORED) return true;
         if (!PipeValveBlockEntity.isRedstoneRegionLoaded(server, worldPosition)) return false;
         return redstoneMode.permits(server.hasNeighborSignal(worldPosition), false);
-    }
-
-    private @Nullable Player resolveActor(ServerLevel server) {
-        if (owner == null) return null;
-        ServerPlayer online = server.getServer().getPlayerList().getPlayer(owner);
-        if (online != null) return online;
-        return FakePlayerFactory.get(server, new GameProfile(owner, "[ReMatterPump]"));
     }
 
     /** Full 3x3 chunk halo check so neighbor and 2-block comparator updates never synchronously load adjacent chunks. */
@@ -639,714 +569,19 @@ public final class FluidPumpBlockEntity extends BlockEntity implements MenuProvi
         if (!(level instanceof ServerLevel server) || installedState() == null) return;
         if (Transaction.getLifecycle() != Transaction.Lifecycle.NONE) return;
         ticking = true;
-        lastTickScanExpansions = 0;
-        lastTickTargetPolls = 0;
-        lastTickPathSteps = 0;
+        scan.beginTick();
         try {
             if (comparatorDirty) updateComparator();
 
-            // 1. Push buffered fluid into adjacent pipes/valves/tanks when allowed.
+            // Push buffered fluid into adjacent pipes/valves/tanks when allowed.
             if (tank.getAmountAsLong(0) > 0 && automationAllowed && hasConsistentOwnership() && redstoneAllows(server)) {
                 pushFluidOutputs(server);
             }
-            if (installedState() == null) return;
-
-            // 2. Check security consistency / pause / redstone / tank space / energy before pumping.
-            if (!hasConsistentOwnership()) {
-                setIntakeDepth(server, 0);
-                setStatusAndActive(server, "idle", false);
-                return;
-            }
-            if (paused) {
-                cooldown = 0;
-                probeIntakeForVisuals(server);
-                setStatusAndActive(server, "paused", false);
-                return;
-            }
-            if (!redstoneAllows(server)) {
-                probeIntakeForVisuals(server);
-                setStatusAndActive(server, "redstone_off", false);
-                return;
-            }
-            if (tank.getAmountAsLong(0) > TANK_CAPACITY - BUCKET_AMOUNT) {
-                probeIntakeForVisuals(server);
-                setStatusAndActive(server, "tank_full", false);
-                return;
-            }
-            int cost = energyPerBucket();
-            if (energy.getAmountAsLong() < cost) {
-                probeIntakeForVisuals(server);
-                setStatusAndActive(server, "low_energy", false);
-                return;
-            }
-
-            // 3. Auto-extend vertical intake column up to 64 blocks down through air/flowing fluid in the same chunk.
-            BlockPos intakeAnchor = resolveIntakeAnchor(server);
-            if (intakeAnchor == null) {
-                invalidateScanCache();
-                setStatusAndActive(server, "no_fluid", false);
-                return;
-            }
-            var anchorChunk = server.getChunkSource().getChunkNow(intakeAnchor.getX() >> 4, intakeAnchor.getZ() >> 4);
-            if (anchorChunk == null) {
-                setStatusAndActive(server, "no_fluid", false);
-                return;
-            }
-            BlockState anchorState = anchorChunk.getBlockState(intakeAnchor);
-            FluidState anchorFluid = anchorState.getFluidState();
-            if (!(anchorState.getBlock() instanceof LiquidBlock) || anchorFluid.isEmpty() || !anchorFluid.isSource()) {
-                invalidateScanCache();
-                setStatusAndActive(server, "no_fluid", false);
-                return;
-            }
-            Fluid fluidType = anchorFluid.getType();
-            FluidResource res = FluidResource.of(fluidType);
-            if (!tank.getResource(0).isEmpty() && !tank.getResource(0).equals(res)) {
-                setStatusAndActive(server, "tank_mismatch", false);
-                return;
-            }
-            // Require clear owner authorization for pumping fluid sources.
-            Player actor = resolveActor(server);
-            if (actor == null) {
-                setStatusAndActive(server, "no_fluid", false);
-                return;
-            }
-
-            if (++cooldown < cycleTicks()) {
-                setStatusAndActive(server, "pumping", true);
-                return;
-            }
-            cooldown = 0;
-
-            InfiniteWaterCheck waterCheck = checkInfiniteWater(server, intakeAnchor, fluidType);
-            if (waterCheck == InfiniteWaterCheck.UNLOADED_WAIT) {
-                setStatusAndActive(server, "no_fluid", false);
-                return;
-            }
-
-            if (waterCheck == InfiniteWaterCheck.CONFIRMED) {
-                invalidateScanCache();
-                if (!server.mayInteract(actor, intakeAnchor) || installedState() == null) {
-                    setStatusAndActive(server, "no_fluid", false);
-                    return;
-                }
-                try (var tx = Transaction.openRoot()) {
-                    int takenFe = energy.extract(cost, tx);
-                    int insertedFluid = tank.insert(0, res, BUCKET_AMOUNT, tx);
-                    if (takenFe == cost && insertedFluid == BUCKET_AMOUNT) {
-                        tx.commit();
-                        setStatusAndActive(server, "pumping", true);
-                        return;
-                    }
-                }
-                setStatusAndActive(server, "tank_full", false);
-                return;
-            }
-
-            // Finite pool (e.g. Lava Lake): incrementally discover the full bounded connected pool within <= 512 expansions/tick.
-            if (!intakeAnchor.equals(cachedAnchor) || cachedFluid == null || !cachedFluid.isSame(fluidType)
-                    || (scanPhase == ScanPhase.COMPLETE && (drainPlan == null || drainPlan.empty()))) {
-                startIncrementalScan(server, intakeAnchor, fluidType);
-            }
-            if (scanPhase != ScanPhase.COMPLETE) {
-                advanceIncrementalScan(server);
-            }
-            if (scanPhase != ScanPhase.COMPLETE) {
-                continueScanNextTick(server);
-                return;
-            }
-
-            DrainPlan plan = drainPlan;
-            // Each attempt, even a stale entry or a veto, counts against the same per-tick limit.
-            // Reserve capacity for one full path segment plus both post-hook rechecks.
-            while (plan != null && plan == drainPlan && !plan.empty()
-                    && lastTickTargetPolls < TARGET_BUDGET_PER_TICK && lastTickPathSteps < PATH_SEGMENT_LENGTH) {
-                lastTickTargetPolls++;
-                BlockPos drainPos = posFromTargetKey(plan.peek());
-                BlockPos cursor = plan.cursor == null ? drainPos : plan.cursor;
-                plan.cursor = null;
-                BlockState drainState = liquidSource(server, drainPos, fluidType);
-                if (drainState == null) {
-                    plan.remove();
-                    continue;
-                }
-                BlockPos checked = checkPathSegment(server, plan, cursor, intakeAnchor, fluidType);
-                if (checked == null) {
-                    // A broken branch may have a different live path. Rebuild before draining any ancestor.
-                    invalidateScanCache();
-                    continueScanNextTick(server);
-                    return;
-                }
-                if (!checked.equals(intakeAnchor)) {
-                    plan.cursor = checked;
-                    continueScanNextTick(server);
-                    return;
-                }
-                plan.remove();
-                if (!isUpdateRegionLoaded(server, drainPos) || !server.mayInteract(actor, drainPos)) continue;
-                // Consult claim/protection listeners via BreakBlockEvent BEFORE modifying the world.
-                BreakBlockEvent breakEvt = new BreakBlockEvent(server, drainPos, drainState, actor);
-                NeoForge.EVENT_BUS.post(breakEvt);
-                if (breakEvt.isCanceled()) {
-                    continue;
-                }
-                // Re-verify pump identity, energy/tank capacity, and exact source identity after hook callbacks!
-                if (installedState() == null || energy.getAmountAsLong() < cost
-                        || tank.getAmountAsLong(0) > TANK_CAPACITY - BUCKET_AMOUNT
-                        || (!tank.getResource(0).isEmpty() && !tank.getResource(0).equals(res))) {
-                    return;
-                }
-                if (!isUpdateRegionLoaded(server, drainPos)) {
-                    continue;
-                }
-                BlockState currentDrainState = server.getBlockState(drainPos);
-                if (!currentDrainState.equals(drainState) || !server.mayInteract(actor, drainPos)) {
-                    continue;
-                }
-                if (!intakeAnchor.equals(resolveIntakeAnchor(server))
-                        || !pathStillLive(server, plan, drainPos, intakeAnchor, fluidType)) {
-                    invalidateScanCache();
-                    continueScanNextTick(server);
-                    return;
-                }
-                // Dry-run energy & tank capacity before modifying the world block.
-                try (var sim = Transaction.openRoot()) {
-                    if (energy.extract(cost, sim) != cost || tank.insert(0, res, BUCKET_AMOUNT, sim) != BUCKET_AMOUNT) {
-                        setStatusAndActive(server, "tank_full", false);
-                        return;
-                    }
-                }
-                // Keep the 1x1 vertical bore open while matching fluid or a reachable vertical follow-up source remains beneath it.
-                boolean keepBoreOpen = replaceDrainedWithCobble
-                        && drainPos.getX() == worldPosition.getX()
-                        && drainPos.getZ() == worldPosition.getZ()
-                        && (isMatchingFluidBelow(server, drainPos, fluidType)
-                        || resolveNextVerticalAnchor(server, drainPos, fluidType) != null);
-                BlockState replacement = (replaceDrainedWithCobble && !keepBoreOpen)
-                        ? Blocks.COBBLESTONE.defaultBlockState()
-                        : Blocks.AIR.defaultBlockState();
-                BlockSnapshot snap = replacement.is(Blocks.COBBLESTONE)
-                        ? BlockSnapshot.create(server.dimension(), server, drainPos) : null;
-                // Stage replacement silently (zero neighbor/shape/plant updates until BOTH EntityPlaceEvent and FE+fluid commit succeed!).
-                int silentFlags = Block.UPDATE_SKIP_ALL_SIDEEFFECTS;
-                boolean staged = server.setBlock(drainPos, replacement, silentFlags);
-                if (!staged || !server.getFluidState(drainPos).isEmpty()) {
-                    return;
-                }
-                if (snap != null) {
-                    BlockEvent.EntityPlaceEvent placeEvt = new BlockEvent.EntityPlaceEvent(snap, drainState, actor);
-                    NeoForge.EVENT_BUS.post(placeEvt);
-                    if (placeEvt.isCanceled()) {
-                        if (isUpdateRegionLoaded(server, drainPos) && server.getBlockState(drainPos).equals(replacement)) {
-                            server.setBlock(drainPos, drainState, silentFlags);
-                        }
-                        continue;
-                    }
-                    if (!isUpdateRegionLoaded(server, drainPos) || !server.getFluidState(drainPos).isEmpty()) {
-                        return;
-                    }
-                }
-                // A placement callback can also sever the path. Only our own staged block may be restored.
-                if (snap != null && !pathStillLive(server, plan, drainPos, intakeAnchor, fluidType)) {
-                    if (server.getBlockState(drainPos).equals(replacement)) {
-                        server.setBlock(drainPos, drainState, silentFlags);
-                    }
-                    invalidateScanCache();
-                    if (installedState() != null) continueScanNextTick(server);
-                    return;
-                }
-                boolean booked = false;
-                if (installedState() != null) {
-                    try (var tx = Transaction.openRoot()) {
-                        int takenFe = energy.extract(cost, tx);
-                        int insertedFluid = tank.insert(0, res, BUCKET_AMOUNT, tx);
-                        if (takenFe == cost && insertedFluid == BUCKET_AMOUNT) {
-                            tx.commit();
-                            booked = true;
-                        }
-                    }
-                }
-                if (booked) {
-                    // Emit the single vanilla notification & physics wave ONLY after commit (respecting any listener block swap).
-                    if (isUpdateRegionLoaded(server, drainPos) && server.getBlockState(drainPos).equals(replacement)) {
-                        var commitChunk = server.getChunkSource().getChunkNow(drainPos.getX() >> 4, drainPos.getZ() >> 4);
-                        if (commitChunk != null) {
-                            drainState.affectNeighborsAfterRemoval(server, drainPos, false);
-                            replacement.onPlace(server, drainPos, drainState, false);
-                            server.markAndNotifyBlock(drainPos, commitChunk, drainState, replacement,
-                                    Block.UPDATE_ALL, Block.UPDATE_LIMIT);
-                        }
-                    }
-                    if (installedState() != null) {
-                        setStatusAndActive(server, "pumping", true);
-                    }
-                    return;
-                }
-                // Explicit side-effect-free compensation: restore source ONLY if drainPos still equals our staged replacement.
-                if (isUpdateRegionLoaded(server, drainPos) && server.getBlockState(drainPos).equals(replacement)) {
-                    server.setBlock(drainPos, drainState, silentFlags);
-                }
-                if (installedState() != null) {
-                    setStatusAndActive(server, "tank_full", false);
-                }
-                return;
-            }
-            if (plan != null && plan == drainPlan && !plan.empty()) {
-                continueScanNextTick(server);
-            } else {
-                setStatusAndActive(server, "no_fluid", false);
-            }
+            if (installedState() != null) drain.tick(server);
         } finally {
-            // A partial proof is only useful on consecutive pump ticks. Start it again after a
-            // pause, a full tank, a loss of power or a Redstone stop, retaining the ordered targets.
-            if (lastTickTargetPolls == 0 && drainPlan != null) drainPlan.cursor = null;
+            scan.endTick();
             ticking = false;
         }
-    }
-
-    private static boolean isMatchingFluidBelow(ServerLevel server, BlockPos pos, Fluid fluidType) {
-        if (pos.getY() <= server.getMinY()) return false;
-        BlockPos under = pos.below();
-        var underChunk = server.getChunkSource().getChunkNow(under.getX() >> 4, under.getZ() >> 4);
-        if (underChunk == null) return false;
-        BlockState underSt = underChunk.getBlockState(under);
-        FluidState underFs = underSt.getFluidState();
-        return underSt.getBlock() instanceof LiquidBlock && !underFs.isEmpty() && underFs.getType().isSame(fluidType);
-    }
-
-    private void probeIntakeForVisuals(ServerLevel server) {
-        if (++intakeProbeCooldown < 10) return;
-        intakeProbeCooldown = 0;
-        resolveIntakeAnchor(server);
-    }
-
-    /**
-     * Scans straight down from directly below the pump up to {@link #MAX_INTAKE_DEPTH} blocks inside the pump's own
-     * loaded chunk, passing through air and flowing fluid until it reaches the first genuine {@link LiquidBlock} source.
-     */
-    private @Nullable BlockPos resolveIntakeAnchor(ServerLevel server) {
-        int x = worldPosition.getX();
-        int z = worldPosition.getZ();
-        var chunk = server.getChunkSource().getChunkNow(x >> 4, z >> 4);
-        if (chunk == null) {
-            setIntakeDepth(server, 0);
-            return null;
-        }
-        int minY = server.getMinY();
-        for (int depth = 1; depth <= MAX_INTAKE_DEPTH; depth++) {
-            int y = worldPosition.getY() - depth;
-            if (y < minY) break;
-            BlockPos pos = new BlockPos(x, y, z);
-            if (!server.getWorldBorder().isWithinBounds(pos)) break;
-            BlockState st = chunk.getBlockState(pos);
-            FluidState fs = st.getFluidState();
-            if (st.getBlock() instanceof LiquidBlock && !fs.isEmpty() && fs.isSource()) {
-                setIntakeDepth(server, depth - 1);
-                return pos;
-            }
-            if (st.isAir() || (st.getBlock() instanceof LiquidBlock && !fs.isSource())) {
-                continue;
-            }
-            break;
-        }
-        setIntakeDepth(server, 0);
-        return null;
-    }
-
-    private int cellIndex(int x, int y, int z) {
-        int ix = x - worldPosition.getX() + MAX_SCAN_RADIUS;
-        int iz = z - worldPosition.getZ() + MAX_SCAN_RADIUS;
-        int iy = (worldPosition.getY() - 1) - y;
-        if (ix < 0 || ix >= SCAN_SPAN_XZ || iz < 0 || iz >= SCAN_SPAN_XZ || iy < 0 || iy >= SCAN_SPAN_Y) {
-            return -1;
-        }
-        return (iy * SCAN_SPAN_XZ + ix) * SCAN_SPAN_XZ + iz;
-    }
-
-    private BlockPos posFromCell(int cell) {
-        int iz = cell % SCAN_SPAN_XZ;
-        int rem = cell / SCAN_SPAN_XZ;
-        int ix = rem % SCAN_SPAN_XZ;
-        int iy = rem / SCAN_SPAN_XZ;
-        return new BlockPos(
-                worldPosition.getX() + ix - MAX_SCAN_RADIUS,
-                (worldPosition.getY() - 1) - iy,
-                worldPosition.getZ() + iz - MAX_SCAN_RADIUS);
-    }
-
-    private long packTargetKey(int dist, int cell) {
-        int iz = cell % SCAN_SPAN_XZ;
-        int rem = cell / SCAN_SPAN_XZ;
-        int ix = rem % SCAN_SPAN_XZ;
-        int iy = rem / SCAN_SPAN_XZ;
-        int dx = ix - MAX_SCAN_RADIUS;
-        int dz = iz - MAX_SCAN_RADIUS;
-        int distSq = dx * dx + dz * dz;
-        int yRank = (SCAN_SPAN_Y - 1) - iy; // higher Y sorts first on equal BFS distance
-        return (((long) dist) << 42)
-                | (((long) yRank) << 35)
-                | (((long) distSq) << 24)
-                | (((long) ix) << 17)
-                | (((long) iz) << 10);
-    }
-
-    private BlockPos posFromTargetKey(long key) {
-        int yRank = (int) ((key >>> 35) & 0x7FL);
-        int iy = (SCAN_SPAN_Y - 1) - yRank;
-        int ix = (int) ((key >>> 17) & 0x7FL);
-        int iz = (int) ((key >>> 10) & 0x7FL);
-        return new BlockPos(
-                worldPosition.getX() + ix - MAX_SCAN_RADIUS,
-                (worldPosition.getY() - 1) - iy,
-                worldPosition.getZ() + iz - MAX_SCAN_RADIUS);
-    }
-
-    private void enqueueScanNode(int cell, int dist) {
-        if (scanQueueCells == null || scanQueueDists == null) {
-            scanQueueCells = new int[256];
-            scanQueueDists = new int[256];
-            scanQueueHead = 0;
-            scanQueueTail = 0;
-        }
-        int size = scanQueueTail - scanQueueHead;
-        if (scanQueueTail >= scanQueueCells.length) {
-            if (scanQueueHead > 0 && size <= scanQueueCells.length / 2) {
-                System.arraycopy(scanQueueCells, scanQueueHead, scanQueueCells, 0, size);
-                System.arraycopy(scanQueueDists, scanQueueHead, scanQueueDists, 0, size);
-                scanQueueHead = 0;
-                scanQueueTail = size;
-            } else {
-                int newCap = Math.max(256, scanQueueCells.length * 2);
-                int[] nextC = new int[newCap];
-                int[] nextD = new int[newCap];
-                System.arraycopy(scanQueueCells, scanQueueHead, nextC, 0, size);
-                System.arraycopy(scanQueueDists, scanQueueHead, nextD, 0, size);
-                scanQueueCells = nextC;
-                scanQueueDists = nextD;
-                scanQueueHead = 0;
-                scanQueueTail = size;
-            }
-        }
-        scanQueueCells[scanQueueTail] = cell;
-        scanQueueDists[scanQueueTail] = dist;
-        scanQueueTail++;
-    }
-
-    private void continueScanNextTick(ServerLevel server) {
-        cooldown = cycleTicks() - 1;
-        setStatusAndActive(server, "pumping", true);
-    }
-
-    private static @Nullable BlockState liquidSource(ServerLevel server, BlockPos pos, Fluid fluid) {
-        if (!server.getWorldBorder().isWithinBounds(pos)) return null;
-        var chunk = server.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
-        if (chunk == null) return null;
-        BlockState state = chunk.getBlockState(pos);
-        FluidState fs = state.getFluidState();
-        return state.getBlock() instanceof LiquidBlock && fs.isSource() && fs.getType().isSame(fluid) ? state : null;
-    }
-
-    /**
-     * Walk backwards along the actual discovery tree, checking flowing bridges as well as sources.
-     * The caller checks the target itself, which may already be staged for replacement after a place hook.
-     * A winding channel longer than a segment retains its cursor for the next tick.
-     */
-    private @Nullable BlockPos checkPathSegment(ServerLevel server, DrainPlan plan, BlockPos from,
-                                                BlockPos anchor, Fluid fluid) {
-        var pos = from.mutable();
-        for (int step = 0; step < PATH_SEGMENT_LENGTH && !pos.equals(anchor); step++) {
-            lastTickPathSteps++;
-            int cell = cellIndex(pos.getX(), pos.getY(), pos.getZ());
-            Direction parent = plan.parent(cell);
-            if (parent == null) return null;
-            pos.move(parent);
-            if (!server.getWorldBorder().isWithinBounds(pos)) return null;
-            var chunk = server.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
-            if (chunk == null) return null;
-            BlockState state = chunk.getBlockState(pos);
-            if (!(state.getBlock() instanceof LiquidBlock) || !state.getFluidState().getType().isSame(fluid)) {
-                return null;
-            }
-        }
-        return pos.immutable();
-    }
-
-    /** Recheck both ends after event callbacks, including the whole route for normal lake geometries. */
-    private boolean pathStillLive(ServerLevel server, DrainPlan plan, BlockPos target, BlockPos anchor, Fluid fluid) {
-        return plan == drainPlan && (target.equals(anchor)
-                || (liquidSource(server, anchor, fluid) != null && checkPathSegment(server, plan, target, anchor, fluid) != null));
-    }
-
-    /**
-     * A paged max-heap orders sources as the bounded BFS finds them. No whole-lake sort, array growth
-     * or copy is needed at scan completion. One byte per visited cell records the direction back to
-     * the intake, with zero meaning unseen and -1 marking the root. Both stores allocate pages lazily.
-     */
-    private static final class DrainPlan {
-        private static final int PAGE_SIZE = 1024;
-        private static final int PAGE_COUNT = (SCAN_CELL_VOLUME + PAGE_SIZE - 1) / PAGE_SIZE;
-        private final long[][] keys = new long[PAGE_COUNT][];
-        private final byte[][] back = new byte[PAGE_COUNT][];
-        private int size;
-        private @Nullable BlockPos cursor;
-
-        boolean visited(int cell) {
-            byte[] page = back[cell / PAGE_SIZE];
-            return page != null && page[cell % PAGE_SIZE] != 0;
-        }
-
-        void visit(int cell, @Nullable Direction parent) {
-            int page = cell / PAGE_SIZE;
-            if (back[page] == null) back[page] = new byte[PAGE_SIZE];
-            back[page][cell % PAGE_SIZE] = (byte) (parent == null ? -1 : parent.ordinal() + 1);
-        }
-
-        @Nullable Direction parent(int cell) {
-            if (cell < 0 || !visited(cell)) return null;
-            int value = back[cell / PAGE_SIZE][cell % PAGE_SIZE];
-            return value > 0 ? SCAN_DIRECTIONS[value - 1] : null;
-        }
-
-        boolean empty() { return size == 0; }
-        long peek() { return get(0); }
-        private long get(int i) { return keys[i / PAGE_SIZE][i % PAGE_SIZE]; }
-        private void set(int i, long key) { keys[i / PAGE_SIZE][i % PAGE_SIZE] = key; }
-
-        void add(long key) {
-            int i = size++;
-            if (i % PAGE_SIZE == 0) keys[i / PAGE_SIZE] = new long[PAGE_SIZE];
-            while (i > 0) {
-                int parent = (i - 1) / 2;
-                if (get(parent) >= key) break;
-                set(i, get(parent));
-                i = parent;
-            }
-            set(i, key);
-        }
-
-        void remove() {
-            long last = get(--size);
-            int i = 0;
-            while (i < size / 2) {
-                int child = 2 * i + 1;
-                if (child + 1 < size && get(child + 1) > get(child)) child++;
-                if (get(child) <= last) break;
-                set(i, get(child));
-                i = child;
-            }
-            if (size > 0) set(i, last);
-            if (size % PAGE_SIZE == 0) keys[size / PAGE_SIZE] = null;
-        }
-    }
-
-    /**
-     * Finds the next genuine matching {@link LiquidBlock} source strictly beneath {@code currentAnchor} along the
-     * pump's vertical intake shaft within {@link #MAX_INTAKE_DEPTH}, passing only through air and non-source flowing
-     * fluid (matching {@link #resolveIntakeAnchor}). Returns {@code null} when no valid follow-up vertical anchor
-     * exists (e.g. flowing fluid over stone or at depth 64/65).
-     */
-    private @Nullable BlockPos resolveNextVerticalAnchor(ServerLevel server, BlockPos currentAnchor, Fluid fluidType) {
-        int x = worldPosition.getX();
-        int z = worldPosition.getZ();
-        if (currentAnchor.getX() != x || currentAnchor.getZ() != z) return null;
-        var chunk = server.getChunkSource().getChunkNow(x >> 4, z >> 4);
-        if (chunk == null) return null;
-        int minIntakeY = Math.max(server.getMinY(), worldPosition.getY() - MAX_INTAKE_DEPTH);
-        for (int y = currentAnchor.getY() - 1; y >= minIntakeY; y--) {
-            BlockPos pos = new BlockPos(x, y, z);
-            if (!server.getWorldBorder().isWithinBounds(pos)) break;
-            BlockState st = chunk.getBlockState(pos);
-            FluidState fs = st.getFluidState();
-            if (st.getBlock() instanceof LiquidBlock && !fs.isEmpty() && fs.isSource()) {
-                return fs.getType().isSame(fluidType) ? pos : null;
-            }
-            if (st.isAir() || (st.getBlock() instanceof LiquidBlock && !fs.isEmpty() && !fs.isSource())) {
-                continue;
-            }
-            break;
-        }
-        return null;
-    }
-
-    private void startIncrementalScan(ServerLevel server, BlockPos start, Fluid fluidType) {
-        invalidateScanCache();
-        cachedAnchor = start.immutable();
-        cachedFluid = fluidType;
-        scanMinY = Math.max(server.getMinY(), start.getY() - MAX_SCAN_DEPTH);
-        scanMaxY = worldPosition.getY() - 1;
-        var startChunk = server.getChunkSource().getChunkNow(start.getX() >> 4, start.getZ() >> 4);
-        if (startChunk == null) {
-            scanPhase = ScanPhase.COMPLETE;
-            return;
-        }
-        BlockState startState = startChunk.getBlockState(start);
-        FluidState startFs = startState.getFluidState();
-        if (!(startState.getBlock() instanceof LiquidBlock)
-                || startFs.isEmpty()
-                || !startFs.getType().isSame(fluidType)
-                || !startFs.isSource()) {
-            scanPhase = ScanPhase.COMPLETE;
-            return;
-        }
-        // Phase 1 (ONLY when a genuine matching follow-up source exists along the vertical intake line within MAX_INTAKE_DEPTH):
-        // mark the lower region at y <= nextAnchor.y reachable from nextAnchor so upper layers drain top-down without
-        // ever deferring pools that lack a valid future vertical anchor (e.g. flowing fluid over stone or depth 64/65).
-        BlockPos nextAnchor = resolveNextVerticalAnchor(server, start, fluidType);
-        if (nextAnchor != null) {
-            int nextCell = cellIndex(nextAnchor.getX(), nextAnchor.getY(), nextAnchor.getZ());
-            if (nextCell >= 0) {
-                scanLowerMaxY = nextAnchor.getY();
-                scanLowerProtected = new java.util.BitSet(SCAN_CELL_VOLUME);
-                scanLowerProtected.set(nextCell);
-                enqueueScanNode(nextCell, 0);
-                scanPhase = ScanPhase.LOWER_REACHABLE;
-                return;
-            }
-        }
-        beginMainSpanningPhase(start);
-    }
-
-    private void beginMainSpanningPhase(BlockPos start) {
-        scanQueueHead = 0;
-        scanQueueTail = 0;
-        int startCell = cellIndex(start.getX(), start.getY(), start.getZ());
-        if (startCell < 0) {
-            scanPhase = ScanPhase.COMPLETE;
-            return;
-        }
-        drainPlan = new DrainPlan();
-        drainPlan.visit(startCell, null);
-        enqueueScanNode(startCell, 0);
-        drainPlan.add(packTargetKey(0, startCell));
-        scanPhase = ScanPhase.MAIN_SPANNING;
-    }
-
-    private void advanceIncrementalScan(ServerLevel server) {
-        if (scanPhase == ScanPhase.COMPLETE || scanPhase == ScanPhase.IDLE
-                || cachedAnchor == null || cachedFluid == null) {
-            return;
-        }
-        BlockPos start = cachedAnchor;
-        Fluid fluidType = cachedFluid;
-        int maxRadiusSq = MAX_SCAN_RADIUS * MAX_SCAN_RADIUS;
-        int px = worldPosition.getX();
-        int pz = worldPosition.getZ();
-
-        // Phase 1: discover fluid at y <= scanLowerMaxY reachable from nextAnchor (counted against the single tick budget).
-        if (scanPhase == ScanPhase.LOWER_REACHABLE) {
-            int lowerMaxY = scanLowerMaxY;
-            while (lastTickScanExpansions < SCAN_BUDGET_PER_TICK && scanQueueCells != null && scanQueueHead < scanQueueTail) {
-                int curCell = scanQueueCells[scanQueueHead++];
-                lastTickScanExpansions++;
-                BlockPos cur = posFromCell(curCell);
-                for (Direction d : SCAN_DIRECTIONS) {
-                    int nx = cur.getX() + d.getStepX();
-                    int ny = cur.getY() + d.getStepY();
-                    int nz = cur.getZ() + d.getStepZ();
-                    if (ny < scanMinY || ny > lowerMaxY) continue;
-                    int dx = nx - px;
-                    int dz = nz - pz;
-                    if (dx * dx + dz * dz > maxRadiusSq) continue;
-                    int nxtCell = cellIndex(nx, ny, nz);
-                    if (nxtCell < 0 || scanLowerProtected == null || scanLowerProtected.get(nxtCell)) continue;
-                    var nxtChunk = server.getChunkSource().getChunkNow(nx >> 4, nz >> 4);
-                    if (nxtChunk == null) continue;
-                    BlockState ns = nxtChunk.getBlockState(new BlockPos(nx, ny, nz));
-                    FluidState nfs = ns.getFluidState();
-                    if (ns.getBlock() instanceof LiquidBlock && !nfs.isEmpty() && nfs.getType().isSame(fluidType)) {
-                        scanLowerProtected.set(nxtCell);
-                        enqueueScanNode(nxtCell, 0);
-                    }
-                }
-            }
-            if (scanQueueCells == null || scanQueueHead >= scanQueueTail) {
-                beginMainSpanningPhase(start);
-            } else {
-                return;
-            }
-        }
-
-        // Phase 2: BFS spanning tree from anchor avoiding lowerProtected (all remaining budget this tick).
-        if (scanPhase == ScanPhase.MAIN_SPANNING) {
-            while (lastTickScanExpansions < SCAN_BUDGET_PER_TICK && scanQueueCells != null && scanQueueDists != null && scanQueueHead < scanQueueTail) {
-                int curCell = scanQueueCells[scanQueueHead];
-                int curDist = scanQueueDists[scanQueueHead];
-                scanQueueHead++;
-                lastTickScanExpansions++;
-                BlockPos cur = posFromCell(curCell);
-                int nextDist = curDist + 1;
-                for (Direction d : SCAN_DIRECTIONS) {
-                    int nx = cur.getX() + d.getStepX();
-                    int ny = cur.getY() + d.getStepY();
-                    int nz = cur.getZ() + d.getStepZ();
-                    if (ny < scanMinY || ny > scanMaxY) continue;
-                    int dx = nx - px;
-                    int dz = nz - pz;
-                    if (dx * dx + dz * dz > maxRadiusSq) continue;
-                    int nxtCell = cellIndex(nx, ny, nz);
-                    if (nxtCell < 0 || drainPlan == null || drainPlan.visited(nxtCell)) continue;
-                    if (scanLowerProtected != null && scanLowerProtected.get(nxtCell)) continue;
-                    var nxtChunk = server.getChunkSource().getChunkNow(nx >> 4, nz >> 4);
-                    if (nxtChunk == null) continue;
-                    BlockState ns = nxtChunk.getBlockState(new BlockPos(nx, ny, nz));
-                    FluidState nfs = ns.getFluidState();
-                    if (ns.getBlock() instanceof LiquidBlock && !nfs.isEmpty() && nfs.getType().isSame(fluidType)) {
-                        drainPlan.visit(nxtCell, d.getOpposite());
-                        enqueueScanNode(nxtCell, nextDist);
-                        if (nfs.isSource()) {
-                            drainPlan.add(packTargetKey(nextDist, nxtCell));
-                        }
-                    }
-                }
-            }
-            if (scanQueueCells == null || scanQueueHead >= scanQueueTail) {
-                // Retain only the ordered targets and the parent directions for live path checks.
-                scanLowerProtected = null;
-                scanQueueCells = null;
-                scanQueueDists = null;
-                scanQueueHead = 0;
-                scanQueueTail = 0;
-                scanPhase = ScanPhase.COMPLETE;
-            }
-        }
-    }
-
-    /**
-     * Strictly verifies whether {@code below} belongs to a full 2x2 square of genuine water {@link LiquidBlock} sources.
-     * Returns {@link InfiniteWaterCheck#UNLOADED_WAIT} if no complete loaded 2x2 is found but at least one candidate
-     * square crosses into an unloaded chunk (so edge water pools are never wrongly drained).
-     */
-    private static InfiniteWaterCheck checkInfiniteWater(ServerLevel server, BlockPos below, Fluid fluidType) {
-        if (fluidType != Fluids.WATER) return InfiniteWaterCheck.NOT_INFINITE;
-        boolean sawUnloaded = false;
-        int bx = below.getX(), by = below.getY(), bz = below.getZ();
-        for (int ox = -1; ox <= 0; ox++) {
-            for (int oz = -1; oz <= 0; oz++) {
-                boolean squareComplete = true;
-                boolean squareUnloaded = false;
-                for (int dx = 0; dx <= 1 && squareComplete; dx++) {
-                    for (int dz = 0; dz <= 1; dz++) {
-                        int x = bx + ox + dx;
-                        int z = bz + oz + dz;
-                        var chunk = server.getChunkSource().getChunkNow(x >> 4, z >> 4);
-                        if (chunk == null) {
-                            squareUnloaded = true;
-                            squareComplete = false;
-                            break;
-                        }
-                        BlockState st = chunk.getBlockState(new BlockPos(x, by, z));
-                        FluidState fs = st.getFluidState();
-                        if (!(st.getBlock() instanceof LiquidBlock) || fs.getType() != Fluids.WATER || !fs.isSource()) {
-                            squareComplete = false;
-                            break;
-                        }
-                    }
-                }
-                if (squareComplete) return InfiniteWaterCheck.CONFIRMED;
-                if (squareUnloaded) sawUnloaded = true;
-            }
-        }
-        return sawUnloaded ? InfiniteWaterCheck.UNLOADED_WAIT : InfiniteWaterCheck.NOT_INFINITE;
     }
 
     private void pushFluidOutputs(ServerLevel server) {
@@ -1381,7 +616,7 @@ public final class FluidPumpBlockEntity extends BlockEntity implements MenuProvi
         }
     }
 
-    private void setStatusAndActive(ServerLevel server, String key, boolean active) {
+    void setStatusAndActive(ServerLevel server, String key, boolean active) {
         statusKey = key;
         BlockState state = installedState();
         if (state != null && state.hasProperty(FluidPumpBlock.ACTIVE) && state.getValue(FluidPumpBlock.ACTIVE) != active) {
@@ -1483,7 +718,7 @@ public final class FluidPumpBlockEntity extends BlockEntity implements MenuProvi
 
     @Override protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        if (locked()) { output.store(RAW, unsupportedData); return; }
+        if (locked()) { output.store(unsupportedData.copy()); return; }
         output.putInt("schema", SCHEMA);
         if (owner != null) output.putString("owner", owner.toString());
         if (securityMode != SecurityMode.PUBLIC) output.putString("security", securityMode.getSerializedName());
@@ -1498,82 +733,12 @@ public final class FluidPumpBlockEntity extends BlockEntity implements MenuProvi
         ContainerHelper.saveAllItems(output, upgrades);
     }
 
-    private static final Set<String> ITEM_ENTRY_KEYS = Set.of("Slot", "id", "count", "components");
-    private static final Set<String> STANDALONE_ITEM_KEYS = Set.of("id", "count", "components");
     private static final Set<String> FLUID_ENTRY_KEYS = Set.of("id", "amount", "components");
-
-    private static boolean isStrictIntTag(net.minecraft.nbt.@Nullable Tag tag) {
-        return tag instanceof ByteTag || tag instanceof net.minecraft.nbt.ShortTag || tag instanceof IntTag;
-    }
-
-    /**
-     * Strictly decodes a standalone serialized {@link ItemStack} compound without letting {@code ItemStack.CODEC}'s
-     * {@code intRange(1,99).orElse(1)} silently turn invalid raw counts ({@code -1}, {@code 0}, {@code 100}) into {@code 1},
-     * and without dropping unknown fields or accepting unregistered/air IDs.
-     */
-    static @Nullable ItemStack parseStrictItemStack(CompoundTag itemTag, HolderLookup.Provider registries, int maxPerSlot) {
-        if (itemTag.isEmpty()) return null;
-        for (String key : itemTag.keySet()) {
-            if (!STANDALONE_ITEM_KEYS.contains(key)) return null;
-        }
-        int expectedCount = 1;
-        if (itemTag.contains("count")) {
-            if (!isStrictIntTag(itemTag.get("count"))) return null;
-            expectedCount = ((net.minecraft.nbt.NumericTag) itemTag.get("count")).intValue();
-            if (expectedCount < 1 || expectedCount > Math.min(99, maxPerSlot)) return null;
-        }
-        if (!(itemTag.get("id") instanceof StringTag idTag)) return null;
-        Identifier itemId = Identifier.tryParse(idTag.value());
-        if (itemId == null || !BuiltInRegistries.ITEM.containsKey(itemId)
-                || BuiltInRegistries.ITEM.getValue(itemId) == net.minecraft.world.item.Items.AIR) {
-            return null;
-        }
-        var ops = registries.createSerializationContext(NbtOps.INSTANCE);
-        var parsed = ItemStack.CODEC.parse(ops, itemTag);
-        if (parsed.isError()) return null;
-        ItemStack stack = parsed.getOrThrow();
-        if (stack.isEmpty() || stack.getCount() != expectedCount
-                || stack.getCount() > Math.min(maxPerSlot, stack.getMaxStackSize())) {
-            return null;
-        }
-        return stack;
-    }
-
-    /**
-     * Strictly decodes a ContainerHelper {@code "Items"} list into a fresh slot list without silently dropping
-     * unknown items, unknown entry fields, ignoring out-of-range slots, or overwriting duplicate slot numbers.
-     * Returns {@code null} on any malformed, duplicate, unregistered, oversized, or disallowed entry so the caller keeps raw NBT locked.
-     */
-    static @Nullable NonNullList<ItemStack> parseStrictContainerItems(
-            CompoundTag raw, HolderLookup.Provider registries, int slotCount, int maxPerSlot,
-            java.util.function.BiPredicate<Integer, ItemStack> validator) {
-        NonNullList<ItemStack> out = NonNullList.withSize(slotCount, ItemStack.EMPTY);
-        if (!raw.contains("Items")) return out;
-        if (!(raw.get("Items") instanceof ListTag listTag)) return null;
-        boolean[] seen = new boolean[slotCount];
-        for (var tag : listTag) {
-            if (!(tag instanceof CompoundTag entry)) return null;
-            for (String key : entry.keySet()) {
-                if (!ITEM_ENTRY_KEYS.contains(key)) return null;
-            }
-            if (!isStrictIntTag(entry.get("Slot"))) return null;
-            int slot = ((net.minecraft.nbt.NumericTag) entry.get("Slot")).intValue();
-            if (slot < 0 || slot >= slotCount || seen[slot]) return null;
-            seen[slot] = true;
-            CompoundTag itemTag = entry.copy();
-            itemTag.remove("Slot");
-            ItemStack stack = parseStrictItemStack(itemTag, registries, maxPerSlot);
-            if (stack == null || !validator.test(slot, stack)) {
-                return null;
-            }
-            out.set(slot, stack);
-        }
-        return out;
-    }
 
     @Override protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        CompoundTag raw = input.read(RAW).orElseGet(CompoundTag::new);
+        var storedData = BlockEntityRawData.read(input);
+        var raw = storedData.tag();
         unsupportedData = raw;
         owner = null;
         securityMode = SecurityMode.PUBLIC;
@@ -1584,7 +749,7 @@ public final class FluidPumpBlockEntity extends BlockEntity implements MenuProvi
         replaceDrainedWithCobble = true;
         paused = false;
         intakeDepth = 0;
-        invalidateScanCache();
+        scan.invalidate();
         energy.set(0);
         tank.set(0, FluidResource.EMPTY, 0);
         upgrades.clear();
@@ -1660,14 +825,14 @@ public final class FluidPumpBlockEntity extends BlockEntity implements MenuProvi
                 for (String key : entry.keySet()) {
                     if (!FLUID_ENTRY_KEYS.contains(key)) return;
                 }
-                if (!isStrictIntTag(entry.get("amount"))) return;
+                if (!StoredItemStacks.isStrictIntTag(entry.get("amount"))) return;
                 if (!(entry.get("id") instanceof StringTag idTag)) return;
                 Identifier fid = Identifier.tryParse(idTag.value());
                 if (fid == null || !BuiltInRegistries.FLUID.containsKey(fid)
                         || BuiltInRegistries.FLUID.getValue(fid) == Fluids.EMPTY) {
                     return;
                 }
-                var ops = input.lookup().createSerializationContext(NbtOps.INSTANCE);
+                var ops = storedData.ops();
                 var parsed = net.neoforged.neoforge.fluids.FluidStack.OPTIONAL_CODEC.parse(ops, entry);
                 if (parsed.isError()) return;
                 var fs = parsed.getOrThrow();
@@ -1678,8 +843,8 @@ public final class FluidPumpBlockEntity extends BlockEntity implements MenuProvi
         }
 
         // Strictly validate upgrade slots BEFORE clearing unsupportedData (never silently drops unknown/corrupt/duplicate entries).
-        NonNullList<ItemStack> loadedUpgrades = parseStrictContainerItems(
-                raw, input.lookup(), SLOT_COUNT, MachineEnergyPolicy.MAX_UPGRADES,
+        NonNullList<ItemStack> loadedUpgrades = StoredItemStacks.parseStrictContainerItems(
+                raw, storedData.ops(), SLOT_COUNT, MachineEnergyPolicy.MAX_UPGRADES,
                 (slot, stack) -> (slot == SLOT_SPEED && stack.is(ModContent.SPEED_UPGRADE.get()))
                         || (slot == SLOT_EFFICIENCY && stack.is(ModContent.EFFICIENCY_UPGRADE.get())));
         if (loadedUpgrades == null) return;

@@ -1,6 +1,7 @@
 package dev.latrox.rematter.client;
 
 import dev.latrox.rematter.client.ui.DarkButton;
+import dev.latrox.rematter.content.LoadedChunks;
 import dev.latrox.rematter.content.MachinePortMode;
 import dev.latrox.rematter.energy.EnergyCubeBlock;
 import dev.latrox.rematter.energy.EnergyCubeMenu;
@@ -119,7 +120,7 @@ public final class EnergyCubeScreen extends AbstractContainerScreen<EnergyCubeMe
     @Override protected void setInitialFocus() {}
 
     private SideDiagram.@Nullable Neighbor inspectNeighbor(MachinePortMode.Side side) {
-        if (minecraft == null || minecraft.level == null || !minecraft.level.hasChunkAt(menu.position())) return null;
+        if (minecraft == null || minecraft.level == null || !LoadedChunks.contains(minecraft.level, menu.position())) return null;
         var state = minecraft.level.getBlockState(menu.position());
         if (!state.hasProperty(EnergyCubeBlock.FACING)) return null;
         return SideDiagram.inspectNeighbor(minecraft.level, menu.position(), state.getValue(EnergyCubeBlock.FACING), side);

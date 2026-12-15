@@ -11,7 +11,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 
 /** One portable, exact substance inventory. A cell contains resources, not recipe permissions. */
-public final class MatterCellItem extends Item {
+public final class MatterCellItem extends Item implements ItemDetails {
     private final long capacity;
     public MatterCellItem(Properties properties, long capacity) {
         super(properties.stacksTo(1));
@@ -26,7 +26,7 @@ public final class MatterCellItem extends Item {
         return data==null?Optional.of(new MatterInventory(capacity,MatterCellData.MAX_TYPES,partition.get())):
                 data.resolve(capacity).map(state->MatterInventory.restore(new MatterInventory.Snapshot(capacity,state.contents()),MatterCellData.MAX_TYPES,partition.get()));
     }
-    @Override public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
+    @Override public void appendDetails(ItemStack stack, TooltipContext context, TooltipDisplay display,
                                           Consumer<Component> tooltip, TooltipFlag flags) {
         var inventory = open(stack);
         if (inventory.isEmpty()) {

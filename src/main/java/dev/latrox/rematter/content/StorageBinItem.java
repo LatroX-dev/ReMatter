@@ -17,7 +17,7 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 
 /** Portable Storage Bin BlockItem preserving stored items, lock/void flags, and port modes across break/place & upgrades. */
-public final class StorageBinItem extends BlockItem {
+public final class StorageBinItem extends BlockItem implements ItemDetails {
     private static final int BAR_COLOR = 0x57CDDB;
     private static final int PRIMAL_BAR_COLOR = 0x8A5CFF;
     private final StorageBinTier tier;
@@ -62,7 +62,7 @@ public final class StorageBinItem extends BlockItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
+    public void appendDetails(ItemStack stack, TooltipContext context, TooltipDisplay display,
                                 Consumer<Component> tooltip, TooltipFlag flag) {
         var data = stack.get(DataComponents.BLOCK_ENTITY_DATA);
         if (data == null) return;

@@ -7,6 +7,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
+import net.neoforged.neoforge.network.connection.ConnectionType;
 import org.junit.jupiter.api.Test;
 import java.util.Collections;
 import java.util.List;
@@ -17,7 +18,7 @@ class MachineSnapshotTest {
     private static final List<MachineSnapshot.CellView> EMPTY_BAYS = Collections.nCopies(MachineCellAccess.DRIVE_BAYS, MachineSnapshot.CellView.EMPTY);
 
     private static <T> T roundTrip(StreamCodec<RegistryFriendlyByteBuf, T> codec, T value) {
-        var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
+        var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY, ConnectionType.OTHER);
         try {
             codec.encode(buffer, value);
             T decoded = codec.decode(buffer);
@@ -228,7 +229,7 @@ class MachineSnapshotTest {
         assertThrows(IllegalArgumentException.class, () -> new MachineStockPayload(2, true, true, 0,
                 Collections.nCopies(MachineSnapshot.MAX_ENTRIES + 1, entry), List.of()));
         assertThrows(IllegalArgumentException.class, () -> new MachineStockPayload(2, true, true, -1, List.of(), List.of()));
-        var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
+        var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY, ConnectionType.OTHER);
         try {
             buffer.writeVarInt(2); buffer.writeBoolean(true); buffer.writeBoolean(true); buffer.writeVarInt(0);
             buffer.writeVarInt(MachineSnapshot.MAX_ENTRIES + 1);
@@ -266,7 +267,7 @@ class MachineSnapshotTest {
         assertFitsOneMegabyte(MachineStockPayload.CODEC, stock);
     }
     private static <T> void assertFitsOneMegabyte(StreamCodec<RegistryFriendlyByteBuf, T> codec, T value) {
-        var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
+        var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY, ConnectionType.OTHER);
         try {
             codec.encode(buffer, value);
             assertTrue(buffer.readableBytes() < 1_048_576);

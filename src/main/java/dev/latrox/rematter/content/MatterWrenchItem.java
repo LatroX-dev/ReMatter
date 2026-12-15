@@ -14,7 +14,7 @@ import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
 /** Precision wrench with explicit Ports, Rotate and Dismantle modes switched via Sneak + Right-Click. */
-public final class MatterWrenchItem extends Item {
+public final class MatterWrenchItem extends Item implements ItemDetails {
     public MatterWrenchItem(Properties properties) {
         super(properties.stacksTo(1));
     }
@@ -65,7 +65,7 @@ public final class MatterWrenchItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+    public void appendDetails(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
         WrenchMode current = mode(stack);
         tooltip.accept(Component.translatable("tooltip.rematter.matter_wrench.mode", current.coloredLabel()).withStyle(ChatFormatting.GRAY));
         tooltip.accept(current.hint().copy().withStyle(ChatFormatting.GRAY));

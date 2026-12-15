@@ -8,6 +8,7 @@ import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.neoforged.neoforge.network.connection.ConnectionType;
 import org.junit.jupiter.api.Test;
 
 import static dev.latrox.rematter.content.IndustrialStructure.Material.*;
@@ -90,7 +91,7 @@ class StructureDiagnosticsTest {
                 true,
                 new BlockPos(10, 69, -10),
                 new BlockPos(14, 73, -6));
-        var buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
+        var buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY, ConnectionType.OTHER);
         try {
             StructureHintPayload.CODEC.encode(buf, payload);
             StructureHintPayload decoded = StructureHintPayload.CODEC.decode(buf);

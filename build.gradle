@@ -32,6 +32,8 @@ repositories {
 }
 
 dependencies {
+    // Optional integrations expose API Guardian status annotations in their signatures.
+    compileOnly 'org.apiguardian:apiguardian-api:1.1.2'
     compileOnly('mezz.jei:jei-26.1.2-common-api:29.53.0.115') { transitive = false }
     compileOnly('maven.modrinth:jade:26.1.12+neoforge') { transitive = false }
     compileOnly('curse.maven:semi-seasonal-emi-1706958:8945319') { transitive = false }
@@ -134,6 +136,7 @@ tasks.named('processResources', ProcessResources) {
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.release = 25
+    options.compilerArgs.addAll(['-Xlint:deprecation', '-Werror'])
 }
 
 tasks.withType(AbstractArchiveTask).configureEach {

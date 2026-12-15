@@ -1,15 +1,10 @@
 package dev.latrox.rematter.energy;
 
-import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.MapLike;
-import com.mojang.serialization.RecordBuilder;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Stream;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -28,26 +23,9 @@ import org.jspecify.annotations.Nullable;
 /** Structural validation precedes reading any stored energy or items. Rejected data is carried unchanged. */
 public final class EnergyCubeData {
     static final int SCHEMA = 1;
-    // LevelChunk adds keepPacked when persisting a block entity; it is not device payload.
-    private static final Set<String> METADATA = Set.of("id", "x", "y", "z", "components", "keepPacked");
     private static final Set<String> KEYS = Set.of(
             "schema", "energy", "items", "discharge_items", "side_modes",
             "owner", "security", "custom_name", "redstone_mode", "automation");
-
-    static final MapCodec<CompoundTag> RAW = new MapCodec<>() {
-        @Override public <T> Stream<T> keys(DynamicOps<T> ops) { return Stream.empty(); }
-        @Override public <T> DataResult<CompoundTag> decode(DynamicOps<T> ops, MapLike<T> input) {
-            var raw = new CompoundTag();
-            input.entries().forEach(entry -> ops.getStringValue(entry.getFirst()).result()
-                    .filter(key -> !METADATA.contains(key))
-                    .ifPresent(key -> raw.put(key, ops.convertTo(NbtOps.INSTANCE, entry.getSecond()))));
-            return DataResult.success(raw);
-        }
-        @Override public <T> RecordBuilder<T> encode(CompoundTag raw, DynamicOps<T> ops, RecordBuilder<T> prefix) {
-            for (String key : raw.keySet()) prefix.add(key, NbtOps.INSTANCE.convertTo(ops, raw.get(key)));
-            return prefix;
-        }
-    };
 
     private EnergyCubeData() {}
 
@@ -297,18 +275,26 @@ public final class EnergyCubeData {
     }
 
     static Optional<List<ItemStack>> items(CompoundTag raw, HolderLookup.Provider registries) {
-        return stackList(raw, "items", registries);
+        return items(raw, registries.createSerializationContext(NbtOps.INSTANCE));
     }
 
     static Optional<List<ItemStack>> dischargeItems(CompoundTag raw, HolderLookup.Provider registries) {
-        if (!raw.contains("discharge_items")) return Optional.of(List.of());
-        return stackList(raw, "discharge_items", registries);
+        return dischargeItems(raw, registries.createSerializationContext(NbtOps.INSTANCE));
     }
 
-    private static Optional<List<ItemStack>> stackList(CompoundTag raw, String key, HolderLookup.Provider registries) {
+    static Optional<List<ItemStack>> items(CompoundTag raw, DynamicOps<Tag> ops) {
+        return stackList(raw, "items", ops);
+    }
+
+    static Optional<List<ItemStack>> dischargeItems(CompoundTag raw, DynamicOps<Tag> ops) {
+        if (!raw.contains("discharge_items")) return Optional.of(List.of());
+        return stackList(raw, "discharge_items", ops);
+    }
+
+    private static Optional<List<ItemStack>> stackList(CompoundTag raw, String key, DynamicOps<Tag> ops) {
         if (!(raw.get(key) instanceof ListTag list) || !validRawStackList(list)) return Optional.empty();
         return ItemStack.OPTIONAL_CODEC.listOf()
-                .parse(registries.createSerializationContext(NbtOps.INSTANCE), list).result()
+                .parse(ops, list).result()
                 .filter(stacks -> stacks.stream().noneMatch(stack -> stack.getCount() > 1));
     }
 

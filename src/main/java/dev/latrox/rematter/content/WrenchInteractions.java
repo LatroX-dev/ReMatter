@@ -822,7 +822,7 @@ public final class WrenchInteractions {
         for (var cell : IndustrialStructure.layout(shape)) {
             if (cell.role() == IndustrialStructure.Role.CONTROLLER) continue;
             BlockPos cellPos = IndustrialStructure.worldPosition(controllerPos, facing, cell).immutable();
-            if (!server.hasChunkAt(cellPos)) return InteractionResult.FAIL;
+            if (!LoadedChunks.contains(server, cellPos)) return InteractionResult.FAIL;
             BlockState cellState = server.getBlockState(cellPos);
             if (cellState.isAir()) continue;
             if (!wrenchable(cellState)) return InteractionResult.FAIL;
@@ -860,19 +860,19 @@ public final class WrenchInteractions {
         }
 
         // Re-validate live world states, world border, and per-cell mayInteract after BreakBlockEvent hooks before mutating any block or awarding drops.
-        if (!server.hasChunkAt(controllerPos) || !server.getWorldBorder().isWithinBounds(controllerPos)
+        if (!LoadedChunks.contains(server, controllerPos) || !server.getWorldBorder().isWithinBounds(controllerPos)
                 || !server.mayInteract(player, controllerPos)
                 || !server.getBlockState(controllerPos).equals(controllerState) || server.getBlockEntity(controllerPos) != controller) {
             return InteractionResult.FAIL;
         }
         for (var entry : interiorEntries) {
-            if (!server.hasChunkAt(entry.pos) || !server.getWorldBorder().isWithinBounds(entry.pos)
+            if (!LoadedChunks.contains(server, entry.pos) || !server.getWorldBorder().isWithinBounds(entry.pos)
                     || !server.mayInteract(player, entry.pos)
                     || !server.getBlockState(entry.pos).equals(entry.state)
                     || server.getBlockEntity(entry.pos) != entry.be) return InteractionResult.FAIL;
         }
         for (var entry : shellEntries) {
-            if (!server.hasChunkAt(entry.pos) || !server.getWorldBorder().isWithinBounds(entry.pos)
+            if (!LoadedChunks.contains(server, entry.pos) || !server.getWorldBorder().isWithinBounds(entry.pos)
                     || !server.mayInteract(player, entry.pos)
                     || !server.getBlockState(entry.pos).equals(entry.state)
                     || server.getBlockEntity(entry.pos) != entry.be) return InteractionResult.FAIL;

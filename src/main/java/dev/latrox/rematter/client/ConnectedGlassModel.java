@@ -19,14 +19,13 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.DynamicBlockStateModel;
 import net.neoforged.neoforge.client.model.block.CustomUnbakedBlockStateModel;
 
 /**
  * Connected chunk-mesh glass for formed reactors: merges adjacent formed same-tier glass panes into one continuous
  * window while retaining perimeter frames, tier accents and concave inner corners around inset controllers/ports.
  */
-public final class ConnectedGlassModel implements DynamicBlockStateModel {
+public final class ConnectedGlassModel implements FixedMaterialModel {
     public static final Identifier ID = Identifier.fromNamespaceAndPath("rematter", "connected_glass");
     private static final Direction[] FACES = Direction.values();
     /**
@@ -121,8 +120,8 @@ public final class ConnectedGlassModel implements DynamicBlockStateModel {
 
     private record GeometryKey(ConnectedGlassModel model, long key) {}
 
-    @Override public Material.Baked particleMaterial() { return particle; }
-    @Override @BakedQuad.MaterialFlags public int materialFlags() { return flags; }
+    @Override public Material.Baked bakedParticle() { return particle; }
+    @Override @BakedQuad.MaterialFlags public int bakedFlags() { return flags; }
 
     public record ModelRef(Identifier model) {
         public static final Codec<ModelRef> CODEC = RecordCodecBuilder.create(instance -> instance.group(

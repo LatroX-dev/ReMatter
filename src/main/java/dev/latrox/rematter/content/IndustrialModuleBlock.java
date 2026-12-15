@@ -49,7 +49,7 @@ public final class IndustrialModuleBlock extends Block implements EntityBlock {
         if (face.getAxis() != Direction.Axis.Y) return null;
         BlockPos anchor = context.getClickedPos().relative(face.getOpposite());
         var level = context.getLevel();
-        if (!level.hasChunkAt(anchor)) return null;
+        if (!LoadedChunks.contains(level, anchor)) return null;
         var support = level.getBlockState(anchor);
         boolean supported = ModContent.isAnyReactorCasing(support)
                 || (!ModContent.isAnyReactorGlass(support) && support.isFaceSturdy(level, anchor, face, SupportType.FULL));

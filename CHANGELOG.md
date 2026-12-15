@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.59.1
+
+- Machines and Cell Transfer Stations keep damaged inventory data intact when an invalid saved item count would otherwise load as one.
+- Energy Cubes and Charging Pads now use the inserting mod’s transaction when available to check whether an item can actually transfer energy.
+- Updated item tooltips, fluid canister interactions, block models, hovered-slot lookup and optional recipe viewer integrations to current APIs.
+- Split machine controls, monitors, storage, cable and pipe routing, blueprints, configuration cards and screens into smaller components. Existing save formats, machine IDs and network messages are unchanged.
+
 ## 0.59.0
 
 - Machines can split a withdrawal between filtered Matter Cells to make room for several products. The planner tries to store all products before using a Void Matter Cell and keeps materials untouched if planning runs out of time.

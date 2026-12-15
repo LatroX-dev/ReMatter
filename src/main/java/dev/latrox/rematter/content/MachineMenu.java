@@ -1,18 +1,17 @@
 package dev.latrox.rematter.content;
 
 import dev.latrox.rematter.ReMatter;
-import dev.latrox.rematter.primal.EntangledLinks.DimPos;
 import dev.latrox.rematter.content.preparation.PreparationTier;
 import dev.latrox.rematter.network.MachineProgressPayload;
 import dev.latrox.rematter.network.MachineStockPayload;
 import dev.latrox.rematter.network.NetworkReservesPayload;
+import dev.latrox.rematter.network.TerminalBatchRequestPayload;
 import dev.latrox.rematter.network.TerminalDeviceActionPayload;
 import dev.latrox.rematter.network.TerminalDevicesPayload;
 import dev.latrox.rematter.network.TerminalMonitorPayload;
+import dev.latrox.rematter.primal.EntangledLinks.DimPos;
 import java.util.List;
 import java.util.UUID;
-import net.minecraft.core.BlockPos;
-
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -396,58 +395,7 @@ public final class MachineMenu extends AbstractContainerMenu {
     public boolean canManageSecurity() { return canManageSecurity.get() != 0; }
     private boolean acceptsPlacement(int slot, ItemStack stack) {
         if (machine != null) return inventory.canPlaceItem(slot, stack);
-        if (snapshot.containerId() != containerId || snapshot.networkJobs() && !MachineBlockEntity.isNetworkWorkEquipmentSlot(kind(), slot)) return false;
-        if (diskRole() && slot == 0) return MachineCellAccess.isMountableBayCell(stack) && stack.getCount() == 1;
-        if(slot==MachineCellAccess.EFFICIENCY_SLOT)return MachineInputPolicy.acceptsEfficiency(kind(),stack);
-        if(slot==MachineCellAccess.PARALLEL_SLOT)return IndustrialStructure.isIndustrial(kind())&&kind().processes()&&stack.is(ModContent.PARALLEL_UPGRADE.get())
-                || !IndustrialStructure.isIndustrial(kind())&&kind().synthesis()&&stack.is(ModContent.PRESSURE_MODULE.get())
-                || kind()==MachineKind.DEEP_EXTRACTOR&&stack.is(ModContent.EXTRACTION_FOCUS_UPGRADE.get())
-                || kind()==MachineKind.DECOMPOSER&&stack.is(ModContent.ENRICHMENT_UPGRADE.get());
-        if(slot==MachineCellAccess.PRIMAL_SLOT)return MachineCellAccess.hasPrimalSlot(kind())&&stack.getItem() instanceof dev.latrox.rematter.primal.PrimalCellItem;
-        if(slot==MachineCellAccess.DISCOVERY_SLOT)return kind()==MachineKind.ANALYZER&&stack.is(dev.latrox.rematter.primal.PrimalContent.DISCOVERY_LENS.get())
-                || (kind()==MachineKind.REACTOR||kind()==MachineKind.INDUSTRIAL_REACTOR)&&MachineBlockEntity.isChemistryCatalyst(stack, dev.latrox.rematter.network.ClientChemistry.current())
-                || kind()==MachineKind.TRANSMUTATION_REACTOR&&(stack.is(ModContent.PARTICLE_RESONATOR.get())||stack.is(dev.latrox.rematter.primal.PrimalContent.PRIMAL_MATRIX_CORE.get()))
-                || kind()==MachineKind.PRIMAL_REACTOR&&PrimalReactorRecipes.isSeed(stack);
-        if(slot==MachineCellAccess.MASS_COMPRESSION_SLOT)return kind()==MachineKind.PRIMAL_REACTOR&&stack.is(ModContent.MASS_COMPRESSION_UPGRADE.get())
-                || kind()==MachineKind.INDUSTRIAL_DECOMPOSER&&stack.is(ModContent.ENRICHMENT_UPGRADE.get());
-        if(slot==MachineCellAccess.ANCHOR_SLOT)return supportsAnchorUpgrade()&&stack.is(ModContent.ANCHOR_UPGRADE.get());
-        if(kind().isEnergyMatrix()){
-            if(slot==0)return stack.getCount()==1&&dev.latrox.rematter.energy.EnergyCubeBlockEntity.dischargeable(stack);
-            if(slot==1)return stack.getCount()==1&&dev.latrox.rematter.energy.EnergyCubeBlockEntity.chargeable(stack);
-            return false;
-        }
-        if(slot==1&&kind().hasChargeSlot())return stack.getCount()==1&&dev.latrox.rematter.energy.EnergyCubeBlockEntity.chargeable(stack);
-        if(slot==0&&(kind()==MachineKind.ANALYZER||kind()==MachineKind.PRIMAL_CONVERTER)&&(stack.getItem() instanceof dev.latrox.rematter.primal.PrimalCellItem||dev.latrox.rematter.primal.PrimalCells.sourceUnits(stack)>0))return true;
-        if(slot==0&&(kind().crystalGenerator()||kind().isEnergyReactor()))return stack.getComponentsPatch().isEmpty()&&extras.has("fuelIds")&&extras.getAsJsonArray("fuelIds").asList().stream().anyMatch(value->value.getAsString().equals(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString()));
-        if (slot == 2) return MachineInputPolicy.acceptsUpgrade(kind(), stack);
-        if (PreparationTier.isPreparation(kind()) && (slot == 0 || slot == 3 || slot == 4)) {
-            int recoveryMask = extras.has("recoveryMask") ? extras.get("recoveryMask").getAsInt() : 0;
-            if ((recoveryMask & ((1 << 3) | (1 << 4))) != 0 || (recoveryMask & (1 << slot)) != 0) return false;
-            boolean assay = kind() == MachineKind.INDUSTRIAL_PREPARATOR && extras.has("assay") && extras.get("assay").getAsBoolean();
-            if (assay) {
-                var clientChem = dev.latrox.rematter.network.ClientChemistry.current();
-                return slot == 0
-                        && PassiveItemComponents.hasOnlyPassiveComponents(stack, clientChem)
-                        && MachineOperations.profile(clientChem, stack) != null;
-            }
-            if (MachineInputPolicy.accepts(kind(), slot, stack,
-                    new dev.latrox.rematter.content.preparation.PreparationInput(inventory.getItem(0), inventory.getItem(3), inventory.getItem(4)),
-                    dev.latrox.rematter.network.ClientChemistry.current(),
-                    dev.latrox.rematter.content.preparation.PreparationRecipes.clientRecipes().stream().filter(entry->kind()!=MachineKind.INDUSTRIAL_PREPARATOR||snapshot.structure().formed()&&entry.minPrecision()<=snapshot.structure().separation()).toList())) {
-                return true;
-            }
-            if (kind() == MachineKind.SINTER_FURNACE && slot == 0 && !stack.isEmpty()
-                    && PassiveItemComponents.hasOnlyPassiveComponents(stack, dev.latrox.rematter.network.ClientChemistry.current())) {
-                return player.level().recipeAccess()
-                        .propertySet(net.minecraft.world.item.crafting.RecipePropertySet.FURNACE_INPUT)
-                        .test(stack);
-            }
-            return false;
-        }
-        return MachineInputPolicy.accepts(kind(), slot, stack,
-                new dev.latrox.rematter.content.preparation.PreparationInput(inventory.getItem(0), inventory.getItem(3), inventory.getItem(4)),
-                dev.latrox.rematter.network.ClientChemistry.current(),
-                dev.latrox.rematter.content.preparation.PreparationRecipes.clientRecipes().stream().filter(entry->kind()!=MachineKind.INDUSTRIAL_PREPARATOR||snapshot.structure().formed()&&entry.minPrecision()<=snapshot.structure().separation()).toList());
+        return MachinePlacementPreview.accepts(this, inventory, player, slot, stack);
     }
     public MachinePortMode portMode(MachinePortMode.Side side) {
         return MachinePortMode.byIndex(portModes[side.ordinal()].get());
@@ -544,33 +492,7 @@ public final class MachineMenu extends AbstractContainerMenu {
         terminalMonitor = dev.latrox.rematter.network.TerminalMonitorPayload.EMPTY;
     }
     public boolean useTerminalCanister(ServerPlayer user, String substanceId, String phase, boolean drainToNetwork) {
-        var anchor = activeTerminalAnchor();
-        if (anchor == null || kind() != MachineKind.TERMINAL || user.containerMenu != this
-                || !TerminalNetwork.isValidAnchor(anchor, user)) {
-            return false;
-        }
-        dev.latrox.rematter.chemistry.SubstanceKey selected = null;
-        if (!substanceId.isEmpty() && !phase.isEmpty()) {
-            try {
-                selected = dev.latrox.rematter.chemistry.SubstanceKey.of(
-                        substanceId,
-                        dev.latrox.rematter.chemistry.Phase.valueOf(phase.toUpperCase(java.util.Locale.ROOT)));
-            } catch (IllegalArgumentException invalid) {
-                return false;
-            }
-        }
-        var pulseOrigin = anchor instanceof TerminalAnchor.Wired wired ? wired.terminal() : null;
-        SecurityMode anchorMode = anchor instanceof TerminalAnchor.Wired wired ? wired.terminal().securityMode()
-                : anchor instanceof TerminalAnchor.Wireless wireless ? wireless.accessPoint().securityMode() : SecurityMode.PUBLIC;
-        dev.latrox.rematter.primal.EntangledLinks.DimPos originKey = anchor instanceof TerminalAnchor.Wired wired && wired.terminal().getLevel() != null
-                ? new dev.latrox.rematter.primal.EntangledLinks.DimPos(wired.terminal().getLevel().dimension(), wired.terminal().getBlockPos())
-                : anchor instanceof TerminalAnchor.Wireless wireless && wireless.accessPoint().getLevel() != null
-                        ? new dev.latrox.rematter.primal.EntangledLinks.DimPos(wireless.accessPoint().getLevel().dimension(), wireless.accessPoint().getBlockPos())
-                        : null;
-        int moved = PressurizedCanisterItem.transferInInventory(
-                user, anchorMode, anchor.matterNetwork(true), pulseOrigin, originKey, selected, drainToNetwork);
-        if (moved <= 0) return false;
-        ModSounds.play(user.level(), user.blockPosition(), drainToNetwork ? ModSounds.CANISTER_EMPTY : ModSounds.CANISTER_FILL);
+        if (!TerminalMenuActions.useCanister(this, user, substanceId, phase, drainToNetwork)) return false;
         nextSnapshot = 0;
         broadcastChanges();
         return true;
@@ -607,103 +529,10 @@ public final class MachineMenu extends AbstractContainerMenu {
     }
 
     public boolean handleTerminalBatchRequest(
-            ServerPlayer user, dev.latrox.rematter.network.TerminalBatchRequestPayload request) {
-        if (user.containerMenu != this || request.containerId() != containerId || user.isSpectator() || !stillValid(user)) return false;
-        var anchor = activeTerminalAnchor();
-        boolean pin = request.action() == dev.latrox.rematter.network.TerminalBatchRequestPayload.Action.PIN_PREVIEW;
-        UUID owner;
-        net.minecraft.world.level.block.entity.BlockEntity requestAnchor;
-        if (pin) {
-            if (machine == null || (kind() != MachineKind.DRIVE && kind() != MachineKind.REACTOR)
-                    || !machine.canAccess(user)) return false;
-            owner = machine.networkOwner();
-            requestAnchor = machine;
-        } else {
-            if (anchor == null || kind() != MachineKind.TERMINAL || !TerminalNetwork.isValidAnchor(anchor, user)) return false;
-            owner = anchor.owner();
-            requestAnchor = switch (anchor) {
-                case TerminalAnchor.Wired wired -> wired.terminal();
-                case TerminalAnchor.Wireless wireless -> wireless.accessPoint();
-            };
-        }
-        if (owner == null || !(requestAnchor.getLevel() instanceof net.minecraft.server.level.ServerLevel serverLevel)) return false;
-        var chemistry = ReMatter.chemistry();
-        if (request.action() == dev.latrox.rematter.network.TerminalBatchRequestPayload.Action.CANCEL) {
-            TerminalJobCoordinator.cancel(anchor, user, request.jobId());
-        }
-
-        TerminalBatchPlanner.PlanResult result;
-        boolean targetResearchMissing = false;
-        String sample = "";
-        List<LabGoalMaterials.Row> materials = List.of();
-        if (request.action() == dev.latrox.rematter.network.TerminalBatchRequestPayload.Action.POLL
-                || request.targetId().isEmpty() || request.batches() <= 0) {
-            result = new TerminalBatchPlanner.PlanResult(
-                    TerminalBatchPlanner.Status.FORBIDDEN_TARGET, List.of(), List.of(), List.of(), 0L, 0);
-        } else {
-            var network = pin ? machine.matterNetwork(false) : anchor.matterNetwork(true);
-            SecurityMode mode = pin ? machine.securityMode()
-                    : (anchor instanceof TerminalAnchor.Wired w ? w.terminal().securityMode()
-                    : ((TerminalAnchor.Wireless) anchor).accessPoint().securityMode());
-            var ctx = TerminalJobCoordinator.buildNetworkContext(serverLevel, owner, user, network, mode);
-            result = TerminalBatchPlanner.plan(
-                    chemistry, request.targetKind(), request.targetId(), request.phase(), request.batches(), ctx);
-            if (result.status() == TerminalBatchPlanner.Status.REQUIRES_RESEARCH) {
-                targetResearchMissing = switch (request.targetKind()) {
-                    case SYNTHESIS_ITEM, SYNTHESIS_FLUID -> !ctx.allowsSynthesis().test(request.targetId());
-                    case SUBSTANCE -> !ctx.knowsSubstance().test(dev.latrox.rematter.chemistry.SubstanceKey.of(request.targetId(),
-                            dev.latrox.rematter.chemistry.Phase.valueOf(request.phase().toUpperCase(java.util.Locale.ROOT))));
-                };
-            }
-            if (targetResearchMissing) {
-                sample = LabGoalMaterials.researchSample(chemistry, dev.latrox.rematter.research.ResearchData.current(),
-                        request.targetKind(), request.targetId(), request.phase(), ctx.knowsSubstance(),
-                        id -> net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(net.minecraft.resources.Identifier.parse(id)));
-            }
-            if (pin) {
-                materials = LabGoalMaterials.summarize(chemistry, result.steps(), request.targetKind(), request.targetId(),
-                        request.phase(), request.batches(), ctx.stock());
-            }
-            if (request.action() == dev.latrox.rematter.network.TerminalBatchRequestPayload.Action.SUBMIT
-                    && result.executable()) {
-                int jobId = TerminalJobCoordinator.submit(
-                        serverLevel, requestAnchor.getBlockPos(), owner, user.getUUID(),
-                        request.targetKind(), request.targetId(), request.phase(), request.batches(), result);
-                if (jobId > 0) {
-                    ModSounds.play(user.level(), user.blockPosition(), ModSounds.TERMINAL_ORDER);
-                    var refreshedCtx = TerminalJobCoordinator.buildNetworkContext(serverLevel, owner, user, anchor.matterNetwork(false), mode);
-                    result = TerminalBatchPlanner.plan(
-                            chemistry, request.targetKind(), request.targetId(), request.phase(), request.batches(), refreshedCtx);
-                }
-            }
-        }
-
-        var missingRows = result.missingInputs().stream()
-                .limit(dev.latrox.rematter.network.TerminalBatchPlanPayload.MAX_MISSING_ROWS)
-                .map(m -> new dev.latrox.rematter.network.TerminalBatchPlanPayload.MissingRow(
-                        m.key().id().toString(),
-                        m.key().phase().name().toLowerCase(java.util.Locale.ROOT),
-                        m.missing(),
-                        m.available()))
-                .toList();
-        List<TerminalJobCoordinator.JobSummary> activeJobs = pin ? List.of() : TerminalJobCoordinator.jobsFor(anchor, user);
-        PacketDistributor.sendToPlayer(user, new dev.latrox.rematter.network.TerminalBatchPlanPayload(
-                containerId,
-                request.targetKind(),
-                request.targetId(),
-                request.phase(),
-                request.batches(),
-                result.status(),
-                result.steps(),
-                missingRows,
-                result.missingMachines(),
-                result.totalEnergy(),
-                activeJobs,
-                targetResearchMissing, sample,
-                materials.subList(0, Math.min(materials.size(), dev.latrox.rematter.network.TerminalBatchPlanPayload.MAX_MATERIAL_ROWS)),
-                materials.size()));
-        if (request.action() == dev.latrox.rematter.network.TerminalBatchRequestPayload.Action.SUBMIT
-                || request.action() == dev.latrox.rematter.network.TerminalBatchRequestPayload.Action.CANCEL) {
+            ServerPlayer user, TerminalBatchRequestPayload request) {
+        if (!TerminalMenuActions.handleBatch(this, user, request)) return false;
+        if (request.action() == TerminalBatchRequestPayload.Action.SUBMIT
+                || request.action() == TerminalBatchRequestPayload.Action.CANCEL) {
             nextSnapshot = 0;
             broadcastChanges();
         }
@@ -743,58 +572,25 @@ public final class MachineMenu extends AbstractContainerMenu {
     }
 
     public void updateGlobalReserve(ServerPlayer user, MachineSnapshot.StockKey key, long amount) {
-        if (kind() != MachineKind.TERMINAL || user.containerMenu != this || !stillValid(user) || user.isSpectator()) return;
-        UUID owner = null;
-        if (machine != null) {
-            if (!machine.canAccess(user)) return;
-            owner = machine.networkOwner();
-        } else if (wirelessRoot && terminal instanceof TerminalAnchor.Wireless wireless) {
-            var net = wireless.matterNetwork(false);
-            if (!net.managementAvailable()) return;
-            owner = wireless.owner();
-        }
-        if (owner == null || !MachineAccess.canManage(owner, user) || user.level().getServer() == null) return;
-        NetworkReservesSavedData.get(user.level().getServer()).set(owner, key, amount);
-        dev.latrox.rematter.network.NetworkReservesPayload.syncToPlayer(user, owner);
+        TerminalMenuActions.updateGlobalReserve(this, user, key, amount);
     }
-    private @Nullable UUID resolveEditableTerminalOwner(ServerPlayer user) {
-        if (kind() != MachineKind.TERMINAL || user.containerMenu != this || !stillValid(user) || user.isSpectator()) return null;
-        UUID owner = null;
-        if (machine != null) {
-            if (!machine.canAccess(user)) return null;
-            owner = machine.networkOwner();
-        } else if (wirelessRoot && terminal instanceof TerminalAnchor.Wireless wireless) {
-            var net = wireless.matterNetwork(false);
-            if (!net.managementAvailable()) return null;
-            owner = wireless.owner();
-        }
-        if (owner == null || !MachineAccess.canManage(owner, user) || user.level().getServer() == null) return null;
-        return owner;
-    }
+
     public void upsertStockRule(ServerPlayer user, NetworkStockRulesSavedData.StandingRule rule) {
-        UUID owner = resolveEditableTerminalOwner(user);
-        if (owner == null) return;
-        NetworkStockRulesSavedData.get(user.level().getServer()).upsertRule(owner, rule);
-        dev.latrox.rematter.network.NetworkStockRulesPayload.syncToPlayer(user, owner);
+        TerminalMenuActions.upsertStockRule(this, user, rule);
     }
+
     public void removeStockRule(ServerPlayer user, String ruleId) {
-        UUID owner = resolveEditableTerminalOwner(user);
-        if (owner == null) return;
-        NetworkStockRulesSavedData.get(user.level().getServer()).removeRule(owner, ruleId);
-        dev.latrox.rematter.network.NetworkStockRulesPayload.syncToPlayer(user, owner);
+        TerminalMenuActions.removeStockRule(this, user, ruleId);
     }
+
     public void saveBatchPreset(ServerPlayer user, NetworkStockRulesSavedData.BatchPreset preset) {
-        UUID owner = resolveEditableTerminalOwner(user);
-        if (owner == null) return;
-        NetworkStockRulesSavedData.get(user.level().getServer()).savePreset(owner, preset);
-        dev.latrox.rematter.network.NetworkStockRulesPayload.syncToPlayer(user, owner);
+        TerminalMenuActions.saveBatchPreset(this, user, preset);
     }
+
     public void deleteBatchPreset(ServerPlayer user, String presetName) {
-        UUID owner = resolveEditableTerminalOwner(user);
-        if (owner == null) return;
-        NetworkStockRulesSavedData.get(user.level().getServer()).deletePreset(owner, presetName);
-        dev.latrox.rematter.network.NetworkStockRulesPayload.syncToPlayer(user, owner);
+        TerminalMenuActions.deleteBatchPreset(this, user, presetName);
     }
+
     public boolean selectRecipe(Player player, String id) {
         if (machine == null || player.isSpectator() || player.containerMenu != this || !stillValid(player)
                 || id.length() > MachineSnapshot.MAX_CHOICE_ID_LENGTH || !machine.selectRecipe(id, player)) return false;

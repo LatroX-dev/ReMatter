@@ -16,7 +16,7 @@ import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 
 /** Emergency transport of already-owned quantities. It is neither a craftable cell nor a matter source. */
-public final class MatterRecoveryItem extends Item {
+public final class MatterRecoveryItem extends Item implements ItemDetails {
     public MatterRecoveryItem(Properties properties) { super(properties.stacksTo(1)); }
     public static ItemStack create(SubstanceKey key,long amount) {
         if(amount<=0)throw new IllegalArgumentException("Invalid recovered quantity");
@@ -45,7 +45,7 @@ public final class MatterRecoveryItem extends Item {
         if(remaining==0)stack.shrink(1);else write(stack,value.get().key(),remaining);
         return InteractionResult.SUCCESS;
     }
-    @Override public void appendHoverText(ItemStack stack,TooltipContext context,TooltipDisplay display,Consumer<Component> tooltip,TooltipFlag flags) {
+    @Override public void appendDetails(ItemStack stack,TooltipContext context,TooltipDisplay display,Consumer<Component> tooltip,TooltipFlag flags) {
         var value=read(stack);
         if(value.isEmpty()){tooltip.accept(Component.translatable("item.rematter.recovered_matter.locked"));return;}
         var substance=value.get();

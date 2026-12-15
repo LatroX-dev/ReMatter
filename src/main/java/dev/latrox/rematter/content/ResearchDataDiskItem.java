@@ -24,7 +24,7 @@ import net.minecraft.world.level.Level;
  * Sneak + Right-Click writes the player's researched material families to the disk.
  * Right-Click studies a written disk to import unknown families into the player's ledger.
  */
-public final class ResearchDataDiskItem extends Item {
+public final class ResearchDataDiskItem extends Item implements ItemDetails {
     public ResearchDataDiskItem(Properties properties) {
         super(properties.stacksTo(1));
     }
@@ -79,7 +79,7 @@ public final class ResearchDataDiskItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+    public void appendDetails(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
         var data = stack.get(ResearchDiskData.TYPE.get());
         if (data == null || !data.valid() || data.families().isEmpty()) {
             tooltip.accept(Component.translatable("tooltip.rematter.research_disk.empty").withStyle(ChatFormatting.GRAY));

@@ -6,6 +6,7 @@ import io.netty.buffer.Unpooled;
 import java.util.*;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.neoforged.neoforge.network.connection.ConnectionType;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -28,7 +29,7 @@ class CellTransferPayloadTest {
         var payload = new CellTransferPayload(9, 123, "ready", true, false, false,
                 new CellTransferSelection(true, false, selected),
                 List.of(source, target), rows, 1536, 0, 0, 0);
-        var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
+        var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY, ConnectionType.OTHER);
         try {
             CellTransferPayload.CODEC.encode(buffer, payload);
             assertTrue(buffer.readableBytes() < 1_048_576);
@@ -41,7 +42,7 @@ class CellTransferPayloadTest {
 
     @Test void aConfigurationDeltaStaysSmallEvenForTheLongestAllowedId() {
         var payload = new CellTransferConfigPayload(4, Long.MAX_VALUE, CellTransferConfigPayload.Action.CELL_TOGGLE, 1, key(9), false);
-        var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
+        var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY, ConnectionType.OTHER);
         try {
             CellTransferConfigPayload.CODEC.encode(buffer, payload);
             assertTrue(buffer.readableBytes() < 1024);

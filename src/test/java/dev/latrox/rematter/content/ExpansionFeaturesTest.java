@@ -7,7 +7,6 @@ import com.google.gson.JsonParser;
 import dev.latrox.rematter.api.ExternalChemicalAdapter;
 import dev.latrox.rematter.api.ReMatterApi;
 import dev.latrox.rematter.chemistry.BuiltinChemistry;
-import dev.latrox.rematter.chemistry.ChemistryFixtures;
 import dev.latrox.rematter.chemistry.ChemistryRegistry;
 import dev.latrox.rematter.chemistry.EnvironmentSource;
 import dev.latrox.rematter.chemistry.MatterAtlasData;
@@ -26,6 +25,7 @@ import java.util.Set;
 import java.util.UUID;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
+import net.neoforged.neoforge.network.connection.ConnectionType;
 import org.junit.jupiter.api.Test;
 
 /** Unit tests covering the expanded telemetry, automation, chemistry, Atlas, datapack reactor, and API systems. */
@@ -118,7 +118,7 @@ class ExpansionFeaturesTest {
         // RemoveRule codec must round-trip full long canonical keys (313 & 316 chars) and reject overlong IDs
         for (String key : List.of(longGas.id(), longLiquid.id())) {
             var buf = new net.minecraft.network.RegistryFriendlyByteBuf(
-                    io.netty.buffer.Unpooled.buffer(), net.minecraft.core.RegistryAccess.EMPTY);
+                    io.netty.buffer.Unpooled.buffer(), net.minecraft.core.RegistryAccess.EMPTY, ConnectionType.OTHER);
             var original = new dev.latrox.rematter.network.NetworkStockRulesPayload.RemoveRule(7, key);
             dev.latrox.rematter.network.NetworkStockRulesPayload.RemoveRule.CODEC.encode(buf, original);
             var decodedRemove = dev.latrox.rematter.network.NetworkStockRulesPayload.RemoveRule.CODEC.decode(buf);

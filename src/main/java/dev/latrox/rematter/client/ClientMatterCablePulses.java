@@ -1,6 +1,7 @@
 package dev.latrox.rematter.client;
 
 import dev.latrox.rematter.ReMatter;
+import dev.latrox.rematter.content.LoadedChunks;
 import dev.latrox.rematter.content.MatterCableBlock;
 import dev.latrox.rematter.network.MatterCablePulsePayload;
 import java.util.ArrayList;
@@ -231,7 +232,7 @@ public final class ClientMatterCablePulses {
             for (int seg = firstSeg; seg <= lastSeg; seg++) {
                 BlockPos from = path.get(seg);
                 BlockPos to = path.get(seg + 1);
-                if (!level.hasChunkAt(from) || !level.hasChunkAt(to)) continue;
+                if (!LoadedChunks.contains(level, from) || !LoadedChunks.contains(level, to)) continue;
                 Vec3 fromCenter = Vec3.atCenterOf(from);
                 if (cam.distanceToSqr(fromCenter) > MAX_VIEW_DISTANCE_SQ) continue;
 

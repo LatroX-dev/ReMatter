@@ -163,7 +163,7 @@ public final class PreparationRecipe implements Recipe<PreparationInput> {
     public static net.minecraft.world.item.crafting.display.SlotDisplay slotDisplay(Ingredient ingredient, int count) {
         if (count <= 1) return ingredient.display();
         try {
-            var stacks = ingredient.items()
+            var stacks = IngredientItems.candidates(ingredient)
                     .map(holder -> (net.minecraft.world.item.crafting.display.SlotDisplay)
                             new net.minecraft.world.item.crafting.display.SlotDisplay.ItemStackSlotDisplay(new ItemStackTemplate(holder.value(), count)))
                     .toList();

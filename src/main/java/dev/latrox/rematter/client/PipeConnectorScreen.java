@@ -8,15 +8,14 @@ import dev.latrox.rematter.client.ui.DarkButton;
 import dev.latrox.rematter.client.ui.ScrollBar;
 import dev.latrox.rematter.client.ui.ScrollModel;
 import dev.latrox.rematter.content.CellPartitionData;
+import dev.latrox.rematter.content.LoadedChunks;
 import dev.latrox.rematter.content.PipeConnectionMode;
 import dev.latrox.rematter.content.PipeConnectorConfig;
 import dev.latrox.rematter.content.PipeConnectorMenu;
-import dev.latrox.rematter.content.PipeDistributionMode;
 import dev.latrox.rematter.content.PipeMedium;
 import dev.latrox.rematter.content.PipeSideOverride;
 import dev.latrox.rematter.content.RedstoneMode;
 import dev.latrox.rematter.network.ClientChemistry;
-import dev.latrox.rematter.network.PipeConnectorPayload;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -249,7 +248,7 @@ public final class PipeConnectorScreen extends AbstractContainerScreen<PipeConne
             return new EndpointInfo(d, ItemStack.EMPTY, dirLabel, dirLabel, false);
         }
         BlockPos neighborPos = menu.position().relative(d);
-        if (!minecraft.level.hasChunkAt(neighborPos)) {
+        if (!LoadedChunks.contains(minecraft.level, neighborPos)) {
             return new EndpointInfo(d, ItemStack.EMPTY, dirLabel, dirLabel, false);
         }
         BlockState st = minecraft.level.getBlockState(neighborPos);

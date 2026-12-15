@@ -7,12 +7,12 @@ import dev.latrox.rematter.chemistry.SubstanceKey;
 import dev.latrox.rematter.client.ui.DarkButton;
 import dev.latrox.rematter.client.ui.ScrollBar;
 import dev.latrox.rematter.client.ui.ScrollModel;
-import dev.latrox.rematter.content.CellPartitionData;
 import dev.latrox.rematter.content.ChemicalTankBlock;
 import dev.latrox.rematter.content.ChemicalTankBlockEntity;
 import dev.latrox.rematter.content.ChemicalTankBlockEntity.TransferMode;
 import dev.latrox.rematter.content.ChemicalTankMenu;
 import dev.latrox.rematter.content.GasExternalBridge;
+import dev.latrox.rematter.content.LoadedChunks;
 import dev.latrox.rematter.content.MachineKind;
 import dev.latrox.rematter.content.MachinePortMode;
 import dev.latrox.rematter.content.PressurizedCanisterData;
@@ -223,7 +223,7 @@ public final class ChemicalTankScreen extends AbstractContainerScreen<ChemicalTa
     }
 
     private SideDiagram.@Nullable Neighbor inspectNeighbor(MachinePortMode.Side side) {
-        if (minecraft == null || minecraft.level == null || !minecraft.level.hasChunkAt(menu.position())) return null;
+        if (minecraft == null || minecraft.level == null || !LoadedChunks.contains(minecraft.level, menu.position())) return null;
         var state = minecraft.level.getBlockState(menu.position());
         if (!state.hasProperty(ChemicalTankBlock.FACING)) return null;
         return SideDiagram.inspectNeighbor(minecraft.level, menu.position(), state.getValue(ChemicalTankBlock.FACING), side);

@@ -3,11 +3,11 @@ package dev.latrox.rematter.client;
 import static dev.latrox.rematter.client.UiPalette.*;
 
 import dev.latrox.rematter.client.ui.DarkButton;
+import dev.latrox.rematter.content.LoadedChunks;
 import dev.latrox.rematter.content.MachinePortMode;
 import dev.latrox.rematter.content.StorageBinBlock;
 import dev.latrox.rematter.content.StorageBinMenu;
 import dev.latrox.rematter.content.StorageBinSideMode;
-import dev.latrox.rematter.content.StorageBinTier;
 import dev.latrox.rematter.network.StorageBinPayload;
 import java.util.ArrayList;
 import java.util.List;
@@ -151,7 +151,7 @@ public final class StorageBinScreen extends AbstractContainerScreen<StorageBinMe
     }
 
     private SideDiagram.@Nullable Neighbor inspectNeighbor(MachinePortMode.Side side) {
-        if (minecraft == null || minecraft.level == null || !minecraft.level.hasChunkAt(menu.position())) return null;
+        if (minecraft == null || minecraft.level == null || !LoadedChunks.contains(minecraft.level, menu.position())) return null;
         var state = minecraft.level.getBlockState(menu.position());
         if (!state.hasProperty(StorageBinBlock.FACING)) return null;
         return SideDiagram.inspectNeighbor(minecraft.level, menu.position(), state.getValue(StorageBinBlock.FACING), side);

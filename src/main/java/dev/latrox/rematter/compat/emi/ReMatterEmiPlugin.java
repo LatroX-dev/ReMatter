@@ -129,7 +129,7 @@ public final class ReMatterEmiPlugin implements EmiPlugin {
                 }
             }
             if (screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> container) {
-                var slot = container.getSlotUnderMouse();
+                var slot = container.getHoveredSlot();
                 if (slot != null && slot.hasItem()
                         && dev.latrox.rematter.content.PressurizedCanisterData.read(slot.getItem())
                                 instanceof dev.latrox.rematter.content.PressurizedCanisterData.State.Matter matter) {

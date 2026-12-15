@@ -1,6 +1,9 @@
 package dev.latrox.rematter.content;
 
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -12,13 +15,126 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 /** Live routing regressions registered with PipesAndTanksGameTests. */
 final class PipeRoutingGameTests {
     private PipeRoutingGameTests() {}
+
+    private record Storage(ItemStacksResourceHandler items, FluidStacksResourceHandler fluids) {
+        Storage(int slots) {
+            this(new ItemStacksResourceHandler(slots), new FluidStacksResourceHandler(slots, 1_000));
+        }
+    }
+
+    private record PipePair(Storage source, Storage sink, TransportPipeBlockEntity itemPipe,
+                            TransportPipeBlockEntity fluidPipe) {}
+
+    private static final Map<BlockPos, Storage> STORAGE = new ConcurrentHashMap<>();
+
+    static void registerTestStorage(RegisterCapabilitiesEvent event) {
+        event.registerBlock(Capabilities.Item.BLOCK, (level, pos, state, be, side) -> {
+            var storage = STORAGE.get(pos);
+            return storage == null ? null : storage.items();
+        }, Blocks.POLISHED_ANDESITE);
+        event.registerBlock(Capabilities.Fluid.BLOCK, (level, pos, state, be, side) -> {
+            var storage = STORAGE.get(pos);
+            return storage == null ? null : storage.fluids();
+        }, Blocks.POLISHED_ANDESITE);
+    }
+
+    // Both pipes connect the same two external stores, each with a separate inventory and tank bank.
+    private static void withPipePair(GameTestHelper h, int sourceSlots, Consumer<PipePair> check) {
+        var owner = h.makeMockPlayer(GameType.SURVIVAL);
+        var from = new BlockPos(3, 2, 3);
+        var to = from.east().south();
+        var source = new Storage(sourceSlots);
+        var sink = new Storage(2);
+        STORAGE.put(h.absolutePos(from).immutable(), source);
+        STORAGE.put(h.absolutePos(to).immutable(), sink);
+        try {
+            h.setBlock(from, Blocks.POLISHED_ANDESITE);
+            h.setBlock(to, Blocks.POLISHED_ANDESITE);
+            var items = pipe(h, owner, from.east(), PipeMedium.ITEM);
+            var fluids = pipe(h, owner, from.south(), PipeMedium.FLUID);
+            items.setSideOverride(Direction.WEST, PipeSideOverride.EXTRACT);
+            fluids.setSideOverride(Direction.NORTH, PipeSideOverride.EXTRACT);
+            check.accept(new PipePair(source, sink, items, fluids));
+        } finally {
+            for (var pos : List.of(from, to)) {
+                var absolute = h.absolutePos(pos);
+                STORAGE.remove(absolute);
+                h.getLevel().invalidateCapabilities(absolute);
+            }
+        }
+        h.succeed();
+    }
+
+    static void twoAcceptedTypes(GameTestHelper h) {
+        withPipePair(h, 2, pair -> {
+            var level = h.getLevel();
+            var iron = ItemResource.of(Items.IRON_INGOT);
+            var gold = ItemResource.of(Items.GOLD_INGOT);
+            var water = FluidResource.of(Fluids.WATER);
+            var lava = FluidResource.of(Fluids.LAVA);
+            var source = pair.source();
+            var sink = pair.sink();
+            source.items().set(0, iron, 1);
+            source.items().set(1, gold, 2);
+            source.fluids().set(0, water, 200);
+            source.fluids().set(1, lava, 300);
+
+            h.assertTrue(PipeNetwork.tickItemExtract(level, pair.itemPipe()), "Expected item extraction");
+            h.assertTrue(source.items().getAmountAsLong(0) == 0 && source.items().getAmountAsLong(1) == 0
+                    && sink.items().getResource(0).equals(iron) && sink.items().getAmountAsLong(0) == 1
+                    && sink.items().getResource(1).equals(gold) && sink.items().getAmountAsLong(1) == 2
+                    && pair.itemPipe().remainingBudget(level.getGameTime()) == 1,
+                    "Both item types must move in one pass and share the four-item budget");
+            h.assertTrue(PipeNetwork.tickFluidExtract(level, pair.fluidPipe()), "Expected fluid extraction");
+            h.assertTrue(source.fluids().getAmountAsLong(0) == 0 && source.fluids().getAmountAsLong(1) == 300
+                    && sink.fluids().getResource(0).equals(water) && sink.fluids().getAmountAsLong(0) == 200
+                    && sink.fluids().getAmountAsLong(1) == 0 && pair.fluidPipe().remainingBudget(level.getGameTime()) == 800,
+                    "Only water may move from this face even with room and budget for lava");
+            try (var sim = Transaction.openRoot()) {
+                h.assertTrue(sink.fluids().insert(lava, 300, sim) == 300, "The second tank must accept lava");
+            }
+        });
+    }
+
+    static void slotWindow(GameTestHelper h) {
+        withPipePair(h, 65, pair -> {
+            var level = h.getLevel();
+            var iron = ItemResource.of(Items.IRON_INGOT);
+            var gold = ItemResource.of(Items.GOLD_INGOT);
+            var water = FluidResource.of(Fluids.WATER);
+            var source = pair.source();
+            var sink = pair.sink();
+            source.items().set(63, iron, 1);
+            source.items().set(64, gold, 1);
+            source.fluids().set(64, water, 200);
+
+            h.assertTrue(PipeNetwork.tickItemExtract(level, pair.itemPipe())
+                    && sink.items().getResource(0).equals(iron) && sink.items().getAmountAsLong(0) == 1
+                    && source.items().getAmountAsLong(64) == 1 && sink.items().getAmountAsLong(1) == 0,
+                    "The first item scan must include slot 64 and stop before slot 65");
+            h.assertFalse(PipeNetwork.tickFluidExtract(level, pair.fluidPipe()), "Slot 65 is outside the first scan");
+            h.assertTrue(pair.fluidPipe().extractCandidateOffset(Direction.NORTH) == 64
+                    && pair.fluidPipe().remainingBudget(level.getGameTime()) == 1_000,
+                    "An empty window must advance by 64 slots without spending throughput");
+            h.assertTrue(PipeNetwork.tickItemExtract(level, pair.itemPipe())
+                    && source.items().getAmountAsLong(64) == 0 && sink.items().getResource(1).equals(gold)
+                    && sink.items().getAmountAsLong(1) == 1, "The next item scan must reach slot 65");
+            h.assertTrue(PipeNetwork.tickFluidExtract(level, pair.fluidPipe())
+                    && source.fluids().getAmountAsLong(64) == 0 && sink.fluids().getResource(0).equals(water)
+                    && sink.fluids().getAmountAsLong(0) == 200, "The next fluid scan must reach slot 65");
+        });
+    }
 
     private static TransportPipeBlockEntity pipe(GameTestHelper h, Player owner, BlockPos pos, PipeMedium medium) {
         var pipes = medium == PipeMedium.FLUID ? ModContent.FLUID_PIPES : ModContent.ITEM_PIPES;

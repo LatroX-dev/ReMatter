@@ -1,5 +1,6 @@
 package dev.latrox.rematter.energy;
 
+import dev.latrox.rematter.content.ItemDetails;
 import dev.latrox.rematter.content.ModContent;
 import java.util.List;
 import java.util.Optional;
@@ -22,7 +23,7 @@ import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jspecify.annotations.Nullable;
 
 /** A cube's energy and item bays travel as one portable block-entity state, never as a second FE store. */
-public final class EnergyCubeItem extends BlockItem {
+public final class EnergyCubeItem extends BlockItem implements ItemDetails {
     private static final int BAR_COLOR = 0xEA4848;
     private static final int PRIMAL_BAR_COLOR = 0x8A5CFF;
     private final EnergyCubeTier tier;
@@ -140,7 +141,7 @@ public final class EnergyCubeItem extends BlockItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+    public void appendDetails(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
         var data = stack.get(DataComponents.BLOCK_ENTITY_DATA);
         long energy = 0L;
         if (data != null) {

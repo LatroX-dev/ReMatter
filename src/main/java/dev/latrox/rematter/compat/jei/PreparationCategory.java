@@ -6,6 +6,7 @@ import dev.latrox.rematter.client.ScreenChrome;
 import dev.latrox.rematter.client.UiIcon;
 import dev.latrox.rematter.content.MachineKind;
 import dev.latrox.rematter.content.ModContent;
+import dev.latrox.rematter.content.preparation.IngredientItems;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
@@ -43,7 +44,7 @@ final class PreparationCategory implements IRecipeCategory<PreparationDisplay> {
         }
     }
     private static java.util.List<ItemStack> stacks(net.minecraft.world.item.crafting.Ingredient ingredient,int count) {
-        return ingredient.items().map(holder->new ItemStack(holder,count)).filter(ingredient::test).toList();
+        return IngredientItems.candidates(ingredient).map(holder->new ItemStack(holder,count)).filter(ingredient::test).toList();
     }
     @Override public void draw(PreparationDisplay recipe, IRecipeSlotsView slots, GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
         ScreenChrome.panel(graphics,0,0,getWidth(),getHeight());

@@ -20,7 +20,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.DynamicBlockStateModel;
 import net.neoforged.neoforge.client.model.block.CustomUnbakedBlockStateModel;
 import org.jspecify.annotations.Nullable;
 
@@ -29,7 +28,7 @@ import org.jspecify.annotations.Nullable;
  * block entity publishes: a plain casing face for a side without a connection, the seat and ring of a port plate
  * otherwise. Being chunk geometry, a plate neither pops in with distance nor depends on a block entity renderer.
  */
-public final class PortPlatesModel implements DynamicBlockStateModel {
+public final class PortPlatesModel implements FixedMaterialModel {
     public static final Identifier ID = Identifier.fromNamespaceAndPath("rematter", "port_plates");
     private static final Side[] SIDES = Side.values();
     private static final int ROLES = PortAppearance.values().length;
@@ -68,8 +67,8 @@ public final class PortPlatesModel implements DynamicBlockStateModel {
         return new GeometryKey(this, roles(level, pos));
     }
     private record GeometryKey(PortPlatesModel model, int roles) {}
-    @Override public Material.Baked particleMaterial() { return particle; }
-    @Override @BakedQuad.MaterialFlags public int materialFlags() { return flags; }
+    @Override public Material.Baked bakedParticle() { return particle; }
+    @Override @BakedQuad.MaterialFlags public int bakedFlags() { return flags; }
 
     /**
      * {@code sides} maps a side to its models by role; a role without a model of its own shows the model of

@@ -134,7 +134,7 @@ public final class TransportPipeBlock extends Block implements EntityBlock {
         if (level instanceof ServerLevel server) {
             return server.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) != null;
         }
-        return level.hasChunkAt(pos);
+        return LoadedChunks.contains(level, pos);
     }
 
     @Override protected MapCodec<? extends Block> codec() { return CODEC; }

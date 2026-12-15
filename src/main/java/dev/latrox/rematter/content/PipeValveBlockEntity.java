@@ -1,10 +1,5 @@
 package dev.latrox.rematter.content;
 
-import com.mojang.serialization.DataResult;
-import com.mojang.serialization.DynamicOps;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.MapLike;
-import com.mojang.serialization.RecordBuilder;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -12,13 +7,11 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.ByteTag;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -53,26 +46,10 @@ public final class PipeValveBlockEntity extends BlockEntity implements MenuProvi
     public static final int MAX_RATE_LIMIT = 1_000_000;
     public static final int MAX_FILTER_ENTRIES = 8;
 
-    private static final Set<String> METADATA = Set.of("id", "x", "y", "z", "components", "keepPacked");
     private static final Set<String> FIELDS_V1 = Set.of(
             "schema", "owner", "security", "custom_name", "gate_mode", "direction_mode",
             "rate_limit", "filter_whitelist", "filter_count",
             "filter_0", "filter_1", "filter_2", "filter_3", "filter_4", "filter_5", "filter_6", "filter_7");
-
-    private static final MapCodec<CompoundTag> RAW = new MapCodec<>() {
-        @Override public <T> Stream<T> keys(DynamicOps<T> ops) { return Stream.empty(); }
-        @Override public <T> DataResult<CompoundTag> decode(DynamicOps<T> ops, MapLike<T> input) {
-            var raw = new CompoundTag();
-            input.entries().forEach(entry -> ops.getStringValue(entry.getFirst()).result()
-                    .filter(key -> !METADATA.contains(key))
-                    .ifPresent(key -> raw.put(key, ops.convertTo(NbtOps.INSTANCE, entry.getSecond()))));
-            return DataResult.success(raw);
-        }
-        @Override public <T> RecordBuilder<T> encode(CompoundTag raw, DynamicOps<T> ops, RecordBuilder<T> prefix) {
-            for (String key : raw.keySet()) prefix.add(key, NbtOps.INSTANCE.convertTo(ops, raw.get(key)));
-            return prefix;
-        }
-    };
 
     private record BudgetSnapshot(long tick, long spent) {}
 
@@ -517,7 +494,7 @@ public final class PipeValveBlockEntity extends BlockEntity implements MenuProvi
     @Override protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         if (unsupportedData != null) {
-            output.store(RAW, unsupportedData);
+            output.store(unsupportedData.copy());
             return;
         }
         output.putInt("schema", 1);
@@ -550,7 +527,7 @@ public final class PipeValveBlockEntity extends BlockEntity implements MenuProvi
         gateOpen = false;
         gateEvaluated = false;
 
-        var raw = input.read(RAW).orElseGet(CompoundTag::new);
+        var raw = BlockEntityRawData.read(input).tag();
         if (raw.isEmpty()) {
             // Fresh block entity without persisted tag defaults cleanly.
             unsupportedData = null;
