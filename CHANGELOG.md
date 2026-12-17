@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.60.0 — Unreleased
+## 0.60.0
 
 Install the same build on clients and servers. The material catalogue and research data now use smaller network packets.
 
