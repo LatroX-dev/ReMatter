@@ -3,6 +3,7 @@ package dev.latrox.rematter.content;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -86,6 +87,29 @@ final class MonitorWallMembers {
         return box.distanceToSqr(player.position()) <= 64.0;
     }
 
+    /** Resolve membership before changing any owner or security mode. Both participate
+     * in master resolution, and a saved rectangle may still include detached panels. */
+    static List<MatterMonitorBlockEntity> loadedMembers(MatterMonitorBlockEntity monitor) {
+        if (!(monitor.getLevel() instanceof ServerLevel server) || !monitor.isWallMaster()
+                || !monitor.isMultiPanelWall()) return List.of(monitor);
+        var members = new ArrayList<MatterMonitorBlockEntity>(monitor.wallWidth() * monitor.wallHeight());
+        for (BlockPos pos : monitor.wallPositions()) {
+            var chunk = server.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+            if (chunk != null && chunk.getBlockEntity(pos) instanceof MatterMonitorBlockEntity member
+                    && !member.locked() && member.findLoadedWallMaster() == monitor) {
+                members.add(member);
+            }
+        }
+        return members;
+    }
+
+    static void claimUnowned(MatterMonitorBlockEntity monitor, UUID claimed,
+                             BiConsumer<MatterMonitorBlockEntity, UUID> assignOwner) {
+        for (var member : loadedMembers(monitor)) {
+            if (member.owner() == null) assignOwner.accept(member, claimed);
+        }
+    }
+
     static boolean setSecurityMode(MatterMonitorBlockEntity monitor, Player player, SecurityMode next,
                                    BiConsumer<MatterMonitorBlockEntity, SecurityMode> apply) {
         if (monitor.locked() || !monitor.networkLive() || player.isSpectator() || !monitor.canManageSecurity(player) || next == null) return false;
@@ -93,31 +117,8 @@ final class MonitorWallMembers {
         if (monitor.getLevel() instanceof ServerLevel server && monitor.getBlockState().getBlock() instanceof MatterMonitorBlock) {
             Direction facing = monitor.getBlockState().getValue(MatterMonitorBlock.FACING);
             Block block = monitor.getBlockState().getBlock();
-            List<BlockPos> affectedPositions = new ArrayList<>();
-            if (monitor.isWallMaster() && (monitor.wallWidth() > 1 || monitor.wallHeight() > 1)) {
-                Direction right = MatterMonitorWall.wallRight(facing);
-                var members = new ArrayList<MatterMonitorBlockEntity>(monitor.wallWidth() * monitor.wallHeight());
-                for (int dx = 0; dx < monitor.wallWidth(); dx++) {
-                    for (int dy = 0; dy < monitor.wallHeight(); dy++) {
-                        BlockPos p = monitor.getBlockPos().relative(right, dx).above(dy);
-                        affectedPositions.add(p);
-                        var chunk = server.getChunkSource().getChunkNow(p.getX() >> 4, p.getZ() >> 4);
-                        if (chunk != null && chunk.getBlockEntity(p) instanceof MatterMonitorBlockEntity member
-                                && !member.isRemoved() && !member.locked() && Objects.equals(member.owner(), monitor.owner())
-                                && member.wallWidth() == monitor.wallWidth() && member.wallHeight() == monitor.wallHeight()
-                                && member.masterOffsetX() == dx && member.masterOffsetY() == dy) {
-                            members.add(member);
-                        }
-                    }
-                }
-                // Apply security mode to ALL tiles FIRST so slaves and master agree before telemetry & alarm updates (P2-01).
-                for (var member : members) {
-                    apply.accept(member, next);
-                }
-            } else {
-                affectedPositions.add(monitor.getBlockPos());
-                apply.accept(monitor, next);
-            }
+            var members = loadedMembers(monitor);
+            for (var member : members) apply.accept(member, next);
             // Only linked panels participate in multi-panel wall topology; Solo panels never recompute neighbor walls (P2-02).
             if (monitor.wallLinked()) {
                 MatterMonitorWall.recomputeAround(server, monitor.getBlockPos(), facing);
@@ -126,8 +127,8 @@ final class MonitorWallMembers {
             if (resolvedMaster != null) {
                 resolvedMaster.refreshTelemetryNow();
             }
-            for (BlockPos p : affectedPositions) {
-                MatterMonitorBlock.notifyLoadedAlarmNeighbors(server, p, facing, block);
+            for (var member : members) {
+                MatterMonitorBlock.notifyLoadedAlarmNeighbors(server, member.getBlockPos(), facing, block);
             }
             return true;
         }

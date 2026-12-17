@@ -300,7 +300,8 @@ public final class MatterMonitorWall {
         Direction facing = state.getValue(MatterMonitorBlock.FACING);
         Direction right = wallRight(facing);
         Direction left = wallLeft(facing);
-        Set<BlockPos> sameWallTiles = currentMaster != null ? Set.copyOf(currentMaster.wallPositions()) : Set.of(basePos);
+        Set<MatterMonitorBlockEntity> sameWallTiles = currentMaster != null
+                ? Set.copyOf(MonitorWallMembers.loadedMembers(currentMaster)) : Set.of(clicked);
         MatterMonitorBlockEntity gridTarget = (!plannedLinked || !clicked.wallLinked() || currentMaster == null)
                 ? clicked : currentMaster;
         boolean claimingUnowned = currentMaster != null && currentMaster.owner() == null && plannedOwner != null;
@@ -314,9 +315,9 @@ public final class MatterMonitorWall {
         java.util.function.Function<MatterMonitorBlockEntity, Boolean> effLinkedFn = m ->
                 m == clicked ? plannedLinked : m.wallLinked();
         java.util.function.Function<MatterMonitorBlockEntity, @Nullable UUID> effOwnerFn = m ->
-                (claimingUnowned && sameWallTiles.contains(m.getBlockPos()) && m.owner() == null) ? plannedOwner : m.owner();
+                (claimingUnowned && sameWallTiles.contains(m) && m.owner() == null) ? plannedOwner : m.owner();
         java.util.function.Function<MatterMonitorBlockEntity, SecurityMode> effSecFn = m ->
-                (m == clicked || (wallScopeSecurityChange && sameWallTiles.contains(m.getBlockPos())))
+                (m == clicked || (wallScopeSecurityChange && sameWallTiles.contains(m)))
                         ? plannedSecurity : m.securityMode();
         java.util.function.Function<MatterMonitorBlockEntity, @Nullable GridSize> effGridFn = m -> {
             if (changeGrid && m == gridTarget) {

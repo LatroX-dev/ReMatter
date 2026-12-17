@@ -24,7 +24,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -191,14 +190,8 @@ public final class MatterMonitorBlockEntity extends BlockEntity implements MenuP
     private @Nullable UUID owner;
     private SecurityMode securityMode = SecurityMode.PUBLIC;
     private MonitorPanelSettings panel = new MonitorPanelSettings();
-    private boolean wallLinked = true;
+    private final MonitorWallState wall = new MonitorWallState();
     private @Nullable CompoundTag unsupportedData;
-
-    // Multi-panel wall geometry (master is always masterOffsetX==0 && masterOffsetY==0)
-    private int wallWidth = 1;
-    private int wallHeight = 1;
-    private int masterOffsetX = 0;
-    private int masterOffsetY = 0;
 
     private final MonitorTelemetry telemetry = new MonitorTelemetry(this);
 
@@ -207,7 +200,6 @@ public final class MatterMonitorBlockEntity extends BlockEntity implements MenuP
     private boolean clientHasRemote;
     private boolean clientWatchlistActive;
     private @Nullable MachineMatterNetwork cachedNetwork;
-    private long wallGeneration = 1L;
 
     public record Reading(long primary, long secondary, long trend, boolean ready,
                           String detailLabel, int detailColor, String detailUnit, String detailSub,
@@ -250,7 +242,7 @@ public final class MatterMonitorBlockEntity extends BlockEntity implements MenuP
     public ThresholdMode thresholdMode() { return panel.thresholdMode; }
     public int warnThreshold() { return panel.warnThreshold; }
     public int critThreshold() { return panel.critThreshold; }
-    public boolean wallLinked() { return wallLinked; }
+    public boolean wallLinked() { return wall.linked(); }
     public boolean showBar() { return panel.showBar; }
     public boolean redstoneAlarm() { return panel.redstoneAlarm; }
     public MatterMonitorOptions options() { return panel.options; }
@@ -273,12 +265,12 @@ public final class MatterMonitorBlockEntity extends BlockEntity implements MenuP
     public @Nullable SubstanceKey effectiveSubstanceTarget() {
         return (isMultiPanelWall() && !panel.watchlist.isEmpty()) ? panel.watchlist.get(0) : panel.target;
     }
-    public int wallWidth() { return wallWidth; }
-    public int wallHeight() { return wallHeight; }
-    public int masterOffsetX() { return masterOffsetX; }
-    public int masterOffsetY() { return masterOffsetY; }
-    public boolean isWallMaster() { return masterOffsetX == 0 && masterOffsetY == 0; }
-    public long wallGeneration() { return wallGeneration; }
+    public int wallWidth() { return wall.width(); }
+    public int wallHeight() { return wall.height(); }
+    public int masterOffsetX() { return wall.offsetX(); }
+    public int masterOffsetY() { return wall.offsetY(); }
+    public boolean isWallMaster() { return wall.isMaster(); }
+    public long wallGeneration() { return wall.generation(); }
     public int alarmSignal() {
         if (telemetry.alarmSignal != 0 && displayMode() == DisplayMode.QUANTUM_ENERGY
                 && MonitorQuantumEnergy.resolve(this, null) == null) return 0;
@@ -367,21 +359,7 @@ public final class MatterMonitorBlockEntity extends BlockEntity implements MenuP
     }
 
     void applyWallGeometry(int width, int height, int offX, int offY) {
-        int cw = Math.clamp(width, 1, MatterMonitorWall.MAX_WIDTH);
-        int ch = Math.clamp(height, 1, MatterMonitorWall.MAX_HEIGHT);
-        int cx = Math.clamp(offX, 0, cw - 1);
-        int cy = Math.clamp(offY, 0, ch - 1);
-        boolean changed = wallWidth != cw || wallHeight != ch || masterOffsetX != cx || masterOffsetY != cy;
-        wallWidth = cw;
-        wallHeight = ch;
-        masterOffsetX = cx;
-        masterOffsetY = cy;
-        if (changed) {
-            wallGeneration++;
-            markChunkDirtyOnly();
-            syncClient();
-            notifySelfAlarmNeighbors();
-        }
+        wall.apply(this, width, height, offX, offY);
     }
 
     /**
@@ -403,27 +381,7 @@ public final class MatterMonitorBlockEntity extends BlockEntity implements MenuP
         return MonitorWallMembers.positions(this);
     }
 
-    public void setWallLinked(boolean next) {
-        if (locked() || wallLinked == next) return;
-        List<BlockPos> priorPositions = List.of(worldPosition);
-        if (level instanceof ServerLevel server) {
-            var priorMaster = findLoadedWallMaster();
-            if (priorMaster != null) priorPositions = priorMaster.wallPositions();
-        }
-        wallLinked = next;
-        markChunkDirtyOnly();
-        syncClient();
-        if (level instanceof ServerLevel server && getBlockState().getBlock() instanceof MatterMonitorBlock) {
-            Direction facing = getBlockState().getValue(MatterMonitorBlock.FACING);
-            Block block = getBlockState().getBlock();
-            MatterMonitorWall.recomputeAround(server, worldPosition, facing);
-            var master = findLoadedWallMaster();
-            if (master != null) master.refreshTelemetryNow();
-            for (BlockPos p : priorPositions) {
-                MatterMonitorBlock.notifyLoadedAlarmNeighbors(server, p, facing, block);
-            }
-        }
-    }
+    public void setWallLinked(boolean next) { wall.setLinked(this, next); }
 
     public void setCustomName(String next) {
         if (locked()) return;
@@ -508,7 +466,7 @@ public final class MatterMonitorBlockEntity extends BlockEntity implements MenuP
         }
         // Option 2A: Normal placement links into multi-panel walls; Sneak + Place starts as an independent 1x1 Solo panel.
         if (placer instanceof Player player && !(player instanceof FakePlayer) && player.isShiftKeyDown()) {
-            wallLinked = false;
+            wall.placeSolo();
             setChanged();
         }
         String fromItem = CustomNames.fromStack(stack);
@@ -517,12 +475,7 @@ public final class MatterMonitorBlockEntity extends BlockEntity implements MenuP
             setChanged();
         }
         UUID next = placer instanceof Player player && !(player instanceof FakePlayer) ? player.getUUID() : null;
-        if (!Objects.equals(owner, next)) {
-            owner = next;
-            cacheNetwork(null);
-            setChanged();
-            touchTopology();
-        }
+        assignOwner(next);
     }
 
     /**
@@ -536,22 +489,12 @@ public final class MatterMonitorBlockEntity extends BlockEntity implements MenuP
     }
 
     private void claimUnownedPanels(UUID claimed) {
-        if (level instanceof ServerLevel server && getBlockState().getBlock() instanceof MatterMonitorBlock) {
-            if (isWallMaster() && (wallWidth > 1 || wallHeight > 1)) {
-                for (BlockPos p : wallPositions()) {
-                    var chunk = server.getChunkSource().getChunkNow(p.getX() >> 4, p.getZ() >> 4);
-                    if (chunk != null && chunk.getBlockEntity(p) instanceof MatterMonitorBlockEntity member
-                            && !member.isRemoved() && !member.locked() && member.owner == null) {
-                        member.owner = claimed;
-                        member.cacheNetwork(null);
-                        member.markChunkDirtyOnly();
-                        member.touchTopology();
-                    }
-                }
-                return;
-            }
-        }
-        owner = claimed;
+        MonitorWallMembers.claimUnowned(this, claimed, MatterMonitorBlockEntity::assignOwner);
+    }
+
+    private void assignOwner(@Nullable UUID next) {
+        if (Objects.equals(owner, next)) return;
+        owner = next;
         cacheNetwork(null);
         markChunkDirtyOnly();
         touchTopology();
@@ -570,16 +513,13 @@ public final class MatterMonitorBlockEntity extends BlockEntity implements MenuP
                 Direction facing = getBlockState().getValue(MatterMonitorBlock.FACING);
                 claimUnownedPanels(claimed);
                 // Only linked panels participate in multi-panel wall topology; claiming a Solo panel never touches neighbor walls (P2-02).
-                if (wallLinked) {
+                if (wallLinked()) {
                     MatterMonitorWall.recomputeAround(server, worldPosition, facing);
                 } else {
                     refreshTelemetryNow();
                 }
             } else {
-                owner = claimed;
-                cacheNetwork(null);
-                setChanged();
-                touchTopology();
+                assignOwner(claimed);
             }
         }
         boolean allowed = canAccess(player);
@@ -626,20 +566,7 @@ public final class MatterMonitorBlockEntity extends BlockEntity implements MenuP
         telemetry.primalRates.reset();
         if (seriesChanged) telemetry.history.reset();
         markChunkDirtyOnly();
-        if (gridChanged && wallLinked && level instanceof ServerLevel server
-                && getBlockState().getBlock() instanceof MatterMonitorBlock block) {
-            Direction facing = getBlockState().getValue(MatterMonitorBlock.FACING);
-            MatterMonitorWall.recomputeAround(server, worldPosition, facing);
-            var resolvedMaster = findLoadedWallMaster();
-            if (resolvedMaster != null) resolvedMaster.refreshTelemetryNow();
-            syncClient();
-            for (BlockPos p : priorPositions) {
-                MatterMonitorBlock.notifyLoadedAlarmNeighbors(server, p, facing, block);
-            }
-        } else {
-            refreshTelemetryNow();
-            syncClient();
-        }
+        wall.refreshDisplay(this, gridChanged, priorPositions);
         awardLogisticsGuidance();
     }
 
@@ -804,7 +731,7 @@ public final class MatterMonitorBlockEntity extends BlockEntity implements MenuP
     }
 
     boolean isMultiPanelWall() {
-        return wallWidth >= 2 || wallHeight >= 2;
+        return wall.multiPanel();
     }
 
     public void refreshTelemetryNow() {
@@ -819,11 +746,11 @@ public final class MatterMonitorBlockEntity extends BlockEntity implements MenuP
         MonitorWallMembers.notifyWall(this);
     }
 
-    private void syncClient() {
+    void syncClient() {
         telemetry.syncClient();
     }
 
-    private void touchTopology() {
+    void touchTopology() {
         if (level instanceof ServerLevel server) {
             ChunkRevisions.touchLoaded(server, worldPosition);
             MatterCableBlock.refreshLoadedAround(server, worldPosition);
@@ -835,29 +762,11 @@ public final class MatterMonitorBlockEntity extends BlockEntity implements MenuP
     }
 
     public void afterRotation(ServerLevel server, Direction previousFacing) {
-        if (locked()) return;
-        wallGeneration++;
-        cacheNetwork(null);
-        applyWallGeometry(1, 1, 0, 0);
-        markChunkDirtyOnly();
-        touchTopology();
-        MatterMonitorWall.recomputeAround(server, worldPosition, previousFacing);
-        Direction currentFacing = getBlockState().getValue(MatterMonitorBlock.FACING);
-        if (currentFacing != previousFacing) {
-            MatterMonitorWall.recomputeAround(server, worldPosition, currentFacing);
-        }
-        var master = findLoadedWallMaster();
-        if (master != null) master.refreshTelemetryNow();
-        // Notify BOTH old and new backing-block receivers unconditionally even if numeric alarmSignal is unchanged (P2-01).
-        Block block = getBlockState().getBlock();
-        MatterMonitorBlock.notifyLoadedAlarmNeighbors(server, worldPosition, previousFacing, block);
-        if (currentFacing != previousFacing) {
-            MatterMonitorBlock.notifyLoadedAlarmNeighbors(server, worldPosition, currentFacing, block);
-        }
+        wall.afterRotation(this, server, previousFacing);
     }
 
     public void writeMenuInit(RegistryFriendlyByteBuf buf) {
-        writeMenuInit(buf, wallLinked);
+        writeMenuInit(buf, wallLinked());
     }
 
     public void writeMenuInit(RegistryFriendlyByteBuf buf, boolean clickedWallLinked) {
@@ -890,11 +799,7 @@ public final class MatterMonitorBlockEntity extends BlockEntity implements MenuP
 
     @Override public void handleUpdateTag(ValueInput input) {
         clientLocked = input.getBooleanOr("locked", false);
-        wallWidth = Math.clamp(input.getIntOr("ww", 1), 1, MatterMonitorWall.MAX_WIDTH);
-        wallHeight = Math.clamp(input.getIntOr("wh", 1), 1, MatterMonitorWall.MAX_HEIGHT);
-        masterOffsetX = Math.clamp(input.getIntOr("ox", 0), 0, wallWidth - 1);
-        masterOffsetY = Math.clamp(input.getIntOr("oy", 0), 0, wallHeight - 1);
-        wallLinked = input.getBooleanOr("wl", true);
+        wall.readUpdate(input);
         panel.readUpdate(input, clientLocked);
         clientHasRemote = false;
         clientWatchlistActive = false;
@@ -932,11 +837,7 @@ public final class MatterMonitorBlockEntity extends BlockEntity implements MenuP
     private void lockUnsupported(CompoundTag raw, String reason) {
         unsupportedData = raw.copy();
         securityMode = SecurityMode.PRIVATE;
-        wallLinked = false;
-        wallWidth = 1;
-        wallHeight = 1;
-        masterOffsetX = 0;
-        masterOffsetY = 0;
+        wall.reset(false);
         telemetry.alarmSignal = 0;
         telemetry.currentReading = new Reading(telemetry.currentReading.primary(), telemetry.currentReading.secondary(), telemetry.currentReading.trend(), false,
                 telemetry.currentReading.detailLabel(), telemetry.currentReading.detailColor(), telemetry.currentReading.detailUnit(), telemetry.currentReading.detailSub(),
@@ -951,11 +852,7 @@ public final class MatterMonitorBlockEntity extends BlockEntity implements MenuP
         owner = null;
         securityMode = SecurityMode.PUBLIC;
         panel = new MonitorPanelSettings();
-        wallLinked = true;
-        wallWidth = 1;
-        wallHeight = 1;
-        masterOffsetX = 0;
-        masterOffsetY = 0;
+        wall.reset(true);
         telemetry.history.reset();
         telemetry.alarmSignal = 0;
         telemetry.needsInitialSample = true;
@@ -970,11 +867,7 @@ public final class MatterMonitorBlockEntity extends BlockEntity implements MenuP
         }
         securityMode = header.mode();
         panel.load(raw, worldPosition);
-        wallLinked = raw.getBooleanOr("wall_linked", true);
-        wallWidth = Math.clamp(raw.getIntOr("wall_w", 1), 1, MatterMonitorWall.MAX_WIDTH);
-        wallHeight = Math.clamp(raw.getIntOr("wall_h", 1), 1, MatterMonitorWall.MAX_HEIGHT);
-        masterOffsetX = Math.clamp(raw.getIntOr("wall_ox", 0), 0, wallWidth - 1);
-        masterOffsetY = Math.clamp(raw.getIntOr("wall_oy", 0), 0, wallHeight - 1);
+        wall.load(raw);
         if (level instanceof ServerLevel) touchTopology();
     }
 

@@ -1,5 +1,7 @@
 package dev.latrox.rematter.content;
 
+import static dev.latrox.rematter.content.MachineSchema.RAW_TAG_CODEC;
+
 import dev.latrox.rematter.guide.GuidanceEvent;
 import java.util.HashSet;
 import java.util.Objects;
@@ -16,12 +18,17 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import org.jspecify.annotations.Nullable;
 
-/** Placement, ownership, chunk tickets and neighbour updates after changing machine connections. */
+/** Placement, ownership, local preferences, chunk tickets and connection changes for one machine. */
 final class MachineInstallation {
     private @Nullable UUID owner;
     private SecurityMode securityMode = SecurityMode.PUBLIC;
     private String customName = "";
     private ChunkAnchorManager.Status anchorStatus = ChunkAnchorManager.Status.IDLE;
+
+    private boolean automation = true;
+    private boolean autoEject;
+    private @Nullable MachineAutomationHost automationHost;
+    private MachineSoundLevel soundLevel = MachineSoundLevel.HIGH;
 
     private final MachineBlockEntity machine;
     private final MachineSideConfig sides;
@@ -52,6 +59,88 @@ final class MachineInstallation {
         securityMode = SecurityMode.PUBLIC;
         customName = CustomNames.sanitize(input.getStringOr("custom_name", ""));
         securityMode = input.getString("security").map(SecurityMode::load).orElse(SecurityMode.PUBLIC);
+    }
+
+    void savePorts(ValueOutput output) {
+        output.putBoolean("automation", automation);
+        if (autoEject()) output.putBoolean("auto_eject", true);
+        sides.save(output);
+    }
+
+    void loadPorts(ValueInput input) {
+        // Old saves lacking an explicit access setting stay closed. Fresh placements opt in.
+        automation = input.getBooleanOr("automation", false);
+        autoEject = MachineBlockEntity.supportsAutoEject(machine.kind()) && input.getBooleanOr("auto_eject", false);
+        sides.load(input, machine.kind());
+    }
+
+    void saveHost(ValueOutput output) {
+        if (automationHost != null) output.store("automation_host", RAW_TAG_CODEC, automationHost.save());
+    }
+
+    void loadHost(ValueInput input) {
+        if (machine.kind() == MachineKind.NETWORK_INTERFACE) {
+            input.read("automation_host", RAW_TAG_CODEC).ifPresent(raw -> automationHost().load(raw));
+        }
+    }
+
+    @Nullable MachineAutomationHost automationHost() {
+        if (machine.kind() != MachineKind.NETWORK_INTERFACE) return null;
+        if (automationHost == null) automationHost = new MachineAutomationHost(machine);
+        return automationHost;
+    }
+
+    boolean hasHostContents() { return automationHost != null && automationHost.hasContents(); }
+
+    void closeHost() {
+        if (automationHost != null) automationHost.close();
+    }
+
+    boolean automation() { return automation; }
+
+    void toggleAutomation() {
+        automation = !automation;
+        if (machine.getLevel() instanceof ServerLevel server) {
+            MachinePortAccess.refreshConnections(server, machine.getBlockPos());
+            for (var port : structure.ports()) {
+                MachinePortAccess.refreshConnections(server, port.position());
+            }
+        }
+        machine.setChanged();
+    }
+
+    boolean autoEject() { return autoEject && MachineBlockEntity.supportsAutoEject(machine.kind()); }
+
+    boolean toggleAutoEject() {
+        if (!machine.networkLive() || !MachineBlockEntity.supportsAutoEject(machine.kind())) return false;
+        autoEject = !autoEject;
+        machine.setChanged();
+        return true;
+    }
+
+    void saveSound(ValueOutput output) {
+        if (soundLevel == MachineSoundLevel.HIGH) return;
+        output.putInt("sound_volume", soundLevel.level());
+        if (soundLevel.muted()) output.putBoolean("sound_muted", true);
+    }
+
+    void loadSound(ValueInput input) {
+        if (ModSounds.workingSound(machine.kind()) == null) {
+            soundLevel = MachineSoundLevel.HIGH;
+        } else {
+            int fallbackLevel = input.getBooleanOr("sound_muted", false) ? 0 : MachineSoundLevel.HIGH.level();
+            soundLevel = MachineSoundLevel.byLevel(input.getIntOr("sound_volume", fallbackLevel));
+        }
+    }
+
+    MachineSoundLevel soundLevel() { return soundLevel; }
+
+    void setSoundLevel(MachineSoundLevel next) {
+        Objects.requireNonNull(next);
+        if (ModSounds.workingSound(machine.kind()) == null || soundLevel == next) return;
+        soundLevel = next;
+        machine.sendClientUpdateNow();
+        machine.setChanged();
     }
 
     void setCustomName(String next) {

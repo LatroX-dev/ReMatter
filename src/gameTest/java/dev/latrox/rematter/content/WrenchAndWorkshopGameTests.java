@@ -50,6 +50,9 @@ public final class WrenchAndWorkshopGameTests {
     private static final Map<String, Consumer<GameTestHelper>> TESTS = new LinkedHashMap<>();
     static {
         TESTS.put("matter_wrench_rotates_cycles_ports_dismantles_and_enforces_owner", WrenchAndWorkshopGameTests::wrenchOperations);
+        TESTS.put("wrench_machine_controls_persist", WrenchPersistenceGameTests::machine);
+        TESTS.put("monitor_claim_skips_stale_solo_panel", WrenchPersistenceGameTests::staleMonitorClaim);
+        TESTS.put("wrench_monitor_rotation_respects_wall_claim", WrenchPersistenceGameTests::monitor);
         TESTS.put("energy_cube_empty_hand_face_cycle_and_break_never_duplicates_slots", WrenchAndWorkshopGameTests::energyCubeConsistency);
         TESTS.put("matter_drive_front_bays_insert_and_extract_cells_in_world", WrenchAndWorkshopGameTests::driveFrontBays);
         TESTS.put("redstone_modes_and_comparators_reflect_and_gate_machine_work", WrenchAndWorkshopGameTests::redstoneAndComparators);

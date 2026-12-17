@@ -1,6 +1,5 @@
 package dev.latrox.rematter.content;
 
-import static dev.latrox.rematter.content.MachineSchema.RAW_TAG_CODEC;
 import dev.latrox.rematter.ReMatter;
 import dev.latrox.rematter.chemistry.ChemistryRegistry;
 import dev.latrox.rematter.chemistry.EnvironmentSource;
@@ -23,7 +22,6 @@ import dev.latrox.rematter.network.TerminalDevicesPayload;
 import dev.latrox.rematter.research.LearningPath;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -89,9 +87,6 @@ public class MachineBlockEntity extends BlockEntity implements WorldlyContainer,
     private final MachineStructureLink structure = new MachineStructureLink(this);
     private @Nullable CompoundTag unsupportedData;
     private final MachineInstallation installation = new MachineInstallation(this, sides, structure);
-    private boolean automation = true;
-    private boolean autoEject;
-    private MachineAutomationHost automationHost;
     private final MachineNetworkTransfers transfers = new MachineNetworkTransfers(this);
     /** Transient: suppresses drops while IndustrialAutoBuilder moves a temporary lifted controller. */
     private boolean suppressTemporaryDrops;
@@ -99,7 +94,6 @@ public class MachineBlockEntity extends BlockEntity implements WorldlyContainer,
     boolean suppressTemporaryDrops() { return suppressTemporaryDrops; }
     private final MachineClientSync clientSync = new MachineClientSync();
     private final MachineRedstone redstone = new MachineRedstone(this);
-    private MachineSoundLevel soundLevel = MachineSoundLevel.HIGH;
 
     private boolean ticking;
     private final MachineEnergyBuffer energy;
@@ -333,19 +327,14 @@ public class MachineBlockEntity extends BlockEntity implements WorldlyContainer,
     public ResourceHandler<ItemResource> automatedItems(Direction side) { return ports.automatedItems(side); }
     @Nullable ResourceHandler<ItemResource> sidedItems(@Nullable Direction side) { return ports.sidedItems(side); }
     ResourceHandler<ItemResource> industrialItems() { return ports.industrialItems(); }
-    public boolean automation() { return automation; }
+    public boolean automation() { return installation.automation(); }
     public static boolean supportsAutoEject(MachineKind kind) {
         return !IndustrialStructure.isIndustrial(kind)
                 && (PreparationTier.isPreparation(kind) && !PreparationTier.manual(kind)
                 || kind.synthesis() || kind == MachineKind.DECOMPOSER);
     }
-    public boolean autoEject() { return autoEject && supportsAutoEject(kind()); }
-    public boolean toggleAutoEject() {
-        if (!isLiveServerMachine() || !supportsAutoEject(kind())) return false;
-        autoEject = !autoEject;
-        setChanged();
-        return true;
-    }
+    public boolean autoEject() { return installation.autoEject(); }
+    public boolean toggleAutoEject() { return installation.toggleAutoEject(); }
     boolean industrialStructureReady() { return !IndustrialStructure.isIndustrial(kind()) || IndustrialStructure.inspect(this).formed(); }
     public boolean industrialFormed() { return structure.formed(); }
     public int industrialWidth() { var shape = structure.visibleShape(); return shape == null ? 0 : shape.width(); }
@@ -385,7 +374,7 @@ public class MachineBlockEntity extends BlockEntity implements WorldlyContainer,
         interruptTerminalStep();
         resetProgress();
         worker.release();
-        if (automationHost != null) automationHost.close();
+        installation.closeHost();
         work.processedThisTick = false;
         structure.removed();
         if (level instanceof ServerLevel server) {
@@ -402,22 +391,17 @@ public class MachineBlockEntity extends BlockEntity implements WorldlyContainer,
     boolean hasUnsupportedData() { return unsupportedData != null; }
     public RedstoneMode redstoneMode() { return redstone.mode(); }
     public MachineSoundLevel soundLevel() {
-        return ModSounds.workingSound(kind()) == null ? MachineSoundLevel.MUTED : clientSync.soundLevel(level, soundLevel);
+        return ModSounds.workingSound(kind()) == null ? MachineSoundLevel.MUTED : clientSync.soundLevel(level, installation.soundLevel());
     }
     public float soundGain() { return soundLevel().gain(); }
     public boolean soundMuted() { return ModSounds.workingSound(kind()) != null && soundLevel().muted(); }
     public boolean cycleSoundLevel(boolean forward) {
         if (!isLiveServerMachine() || ModSounds.workingSound(kind()) == null) return false;
-        setSoundLevel(forward ? soundLevel.next() : soundLevel.previous());
+        var current = installation.soundLevel();
+        setSoundLevel(forward ? current.next() : current.previous());
         return true;
     }
-    public void setSoundLevel(MachineSoundLevel next) {
-        Objects.requireNonNull(next);
-        if (ModSounds.workingSound(kind()) == null || this.soundLevel == next) return;
-        this.soundLevel = next;
-        sendClientUpdate();
-        setChanged();
-    }
+    public void setSoundLevel(MachineSoundLevel next) { installation.setSoundLevel(next); }
     public boolean toggleSoundMuted() {
         if (!isLiveServerMachine() || ModSounds.workingSound(kind()) == null) return false;
         setSoundMuted(!soundMuted());
@@ -611,15 +595,11 @@ public class MachineBlockEntity extends BlockEntity implements WorldlyContainer,
     @Override public void onDataPacket(Connection connection, ValueInput input) { handleUpdateTag(input); }
     public boolean canUse(Player player) { return installation.canUse(player); }
     public boolean hasStoredResources() {
-        return extensions.hasResources() || unsupportedData != null || automationHost != null && automationHost.hasContents()
+        return extensions.hasResources() || unsupportedData != null || installation.hasHostContents()
                 || !isEmpty() || fluids.getAmountAsLong(0) > 0 || energy.getAmountAsLong() > 0
                 || work.energyPaid > 0 || energy.refunded() > 0L;
     }
-    public @Nullable MachineAutomationHost automationHost() {
-        if (kind() != MachineKind.NETWORK_INTERFACE) return null;
-        if (automationHost == null) automationHost = new MachineAutomationHost(this);
-        return automationHost;
-    }
+    public @Nullable MachineAutomationHost automationHost() { return installation.automationHost(); }
     public boolean cycleAutomationBackend() {
         var host = automationHost();
         return host != null && host.cycleBackend();
@@ -646,16 +626,7 @@ public class MachineBlockEntity extends BlockEntity implements WorldlyContainer,
     boolean networkOrderFree() { return worker.free(); }
     boolean shouldYieldNetworkWork(String backend, boolean otherBackendReady) { return worker.shouldYield(backend, otherBackendReady); }
     void releaseNetworkOrder(MachineAutomationHost host, UUID order) { worker.release(host, order); }
-    public void toggleAutomation() {
-        automation = !automation;
-        if (level instanceof ServerLevel server) {
-            MachinePortAccess.refreshConnections(server, worldPosition);
-            for (var port : structure.ports()) {
-                MachinePortAccess.refreshConnections(server, port.position());
-            }
-        }
-        setChanged();
-    }
+    public void toggleAutomation() { installation.toggleAutomation(); }
     public void toggleRunning() { toggleRunning(null); }
     public void toggleRunning(@Nullable Player actor) { orders.toggleRunning(actor); }
     public boolean requestBatch() { return requestBatch(null); }
@@ -705,7 +676,7 @@ public class MachineBlockEntity extends BlockEntity implements WorldlyContainer,
                 energy.drainCredit();
                 execution.tickMachine();
                 if (!isLiveServerMachine()) return;
-                if (autoEject && ports.automationAllowed() && supportsAutoEject(kind())
+                if (autoEject() && ports.automationAllowed()
                         && !TransferState.hasOpenTransaction() && level instanceof ServerLevel server) {
                     ports.pushConfiguredOutputs(server, itemVisualCommit);
                 }
@@ -841,34 +812,17 @@ public class MachineBlockEntity extends BlockEntity implements WorldlyContainer,
         public Summary { entries = List.copyOf(entries); cells = List.copyOf(cells); }
     }
 
+    private MachinePersistence persistence() {
+        return new MachinePersistence(this, slots, installation, orders, redstone, structure, execution, energy);
+    }
+
     @Override protected void saveAdditional(ValueOutput output) {
         bays.flush();
         super.saveAdditional(output);
-        if (unsupportedData != null) {
-            output.store(unsupportedData.copy());
-            return;
-        }
-        output.putInt("schema", MachineSchema.VERSION);
-        if (slots.preparationRecoveryMask != 0) output.putInt("preparation_recovery_mask", slots.preparationRecoveryMask);
-        installation.saveIdentity(output);
-        output.putBoolean("automation", automation);
-        if (autoEject && supportsAutoEject(kind())) output.putBoolean("auto_eject", true);
-        sides.save(output);
-        output.putBoolean("network_jobs", orders.networkJobs());
-        if (automationHost != null) output.store("automation_host", RAW_TAG_CODEC, automationHost.save());
-        orders.save(output);
-        redstone.save(output);
-        if (soundLevel != MachineSoundLevel.HIGH) {
-            output.putInt("sound_volume", soundLevel.level());
-            if (soundLevel.muted()) output.putBoolean("sound_muted", true);
-        }
-        structure.save(output);
-        extensions.save(output);
-        MachineWorkPersistence.saveAnalysis(output, execution.analysis);
-        output.store("items", ItemStack.OPTIONAL_CODEC.listOf(), slots.snapshot());
-        MachineWorkPersistence.saveProgress(output, work, networkControlled(), energy);
-        fluids.serialize(output.child("tank"));
+        if (unsupportedData != null) output.store(unsupportedData.copy());
+        else persistence().save(output);
     }
+
     @Override protected void loadAdditional(ValueInput input) {
         clientSync.setLoadingItemVisuals(true);
         try {
@@ -895,61 +849,16 @@ public class MachineBlockEntity extends BlockEntity implements WorldlyContainer,
         transfers.clearNetwork();
         slots.resetItems();
         var preview = MachineSchema.preview(input, kind(), getContainerSize(), fluids.size());
-        String rejection = preview.rejection();
         unsupportedData = null;
-        if (rejection != null) {
-            // Keep everything exactly as stored; the machine stays inert and its item carries the data unchanged.
+        if (preview.rejection() != null) {
+            // Recover only ownership. The machine stays inert and its item retains the original data.
             unsupportedData = BlockEntityRawData.readMachine(input);
             installation.loadOwner(input);
-            ReMatter.LOGGER.warn("Machine data at {} is kept unchanged and inactive: {}", worldPosition, rejection);
-            work.status = "unsupported_data";
-            bays.mountAll();
-            return;
+            ReMatter.LOGGER.warn("Machine data at {} is kept unchanged and inactive: {}", worldPosition, preview.rejection());
+        } else if (!persistence().load(input, preview)) {
+            unsupportedData = BlockEntityRawData.readMachine(input);
         }
-        installation.loadOwner(input);
-        try {
-            installation.loadPreferences(input);
-            orders.loadSettings(input);
-            energy.loadCredit(input);
-            redstone.load(input);
-            if (ModSounds.workingSound(kind()) == null) {
-                soundLevel = MachineSoundLevel.HIGH;
-            } else {
-                int fallbackLevel = input.getBooleanOr("sound_muted", false) ? 0 : MachineSoundLevel.HIGH.level();
-                soundLevel = MachineSoundLevel.byLevel(input.getIntOr("sound_volume", fallbackLevel));
-            }
-        } catch (RuntimeException invalidSettings) {
-            retainUnsupportedData(input);
-            return;
-        }
-        automation = input.getBooleanOr("automation", false);
-        autoEject = supportsAutoEject(kind()) && input.getBooleanOr("auto_eject", false);
-        sides.load(input, kind());
-        orders.loadNetworkMode(input);
-        if (kind() == MachineKind.NETWORK_INTERFACE) input.read("automation_host", RAW_TAG_CODEC).ifPresent(raw -> automationHost().load(raw));
-        if (!orders.loadControl(input)) {
-            retainUnsupportedData(input);
-            return;
-        }
-        slots.preparationRecoveryMask = input.getIntOr("preparation_recovery_mask", 0) & 24;
-        structure.load(input);
-        try {
-            extensions.load(input);
-        } catch (RuntimeException invalidExtensions) {
-            retainUnsupportedData(input);
-            return;
-        }
-        execution.analysis = MachineWorkPersistence.loadAnalysis(input);
-        slots.restore(preview.items().orElseThrow());
-        energy.loadPower(input);
-        MachineWorkPersistence.loadProgress(input, work, networkControlled());
-        fluids.deserialize(input.childOrEmpty("tank"));
-        bays.mountAll();
-    }
-
-    private void retainUnsupportedData(ValueInput input) {
-        unsupportedData = BlockEntityRawData.readMachine(input);
-        work.status = "unsupported_data";
+        if (unsupportedData != null) work.status = "unsupported_data";
         bays.mountAll();
     }
 
