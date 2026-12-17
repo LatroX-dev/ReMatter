@@ -197,7 +197,10 @@ public final class Ae2Bridge implements AutomationAdapter, IStorageProvider, ICr
     @Override public boolean pushPattern(IPatternDetails pattern, KeyCounter[] transferred) {
         if (isBusy() || !(pattern instanceof RecipePatterns.Pattern encoded)) return false;
         var current = definitions.get(pattern.getDefinition());
-        if (current == null || !current.recipe().equals(encoded.recipe())) return false;
+        // The exact AE key already binds all pattern fields, including the recipe revision.
+        // Tier and advancement live on the server and are included in that revision, but
+        // are absent from restored v1 CPU patterns. Always submit the live recipe below.
+        if (current == null || !RecipePatterns.matchesRevision(current.recipe(), encoded.recipe())) return false;
         var expected = current.getInputs();
         if (transferred.length != expected.length) return false;
         var vector = new TreeMap<AutomationPort.Resource, Long>();

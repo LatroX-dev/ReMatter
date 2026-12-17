@@ -70,6 +70,43 @@ class RsBridgeNodeTest {
         assertEquals(ExternalPatternSink.Result.LOCKED,node.insertAll(pattern,inputs,Action.EXECUTE));
         assertEquals(1,port.ledger.snapshot().orders().size());
     }
+    @Test void maximumTransferSurvivesPartialDeliveryAndRestartsWithoutDuplication() {
+        int batches = OrderLedger.MAX_BATCHES;
+        long water = batches * 1_000L;
+        var port = new Port(water);
+        var node = node(port);
+        node.refreshCatalogue();
+        var pattern = node.patterns().getFirst();
+        var key = new RsMatterKey(WATER);
+        var inputs = List.of(new ResourceAmount(key, water));
+        assertEquals(ExternalPatternSink.Result.ACCEPTED, node.insertAll(pattern, inputs, Action.SIMULATE));
+        assertEquals(water, node.getStorage().extract(key, water, Action.EXECUTE, Actor.EMPTY));
+        assertEquals(ExternalPatternSink.Result.ACCEPTED, node.insertAll(pattern, inputs, Action.EXECUTE));
+        var worker = UUID.randomUUID();
+        var order = port.ledger.next().orElseThrow();
+        var revision = order.recipe().revision();
+        var accepted = new HashMap<ResourceKey, Long>();
+        assertTrue(port.ledger.claim(order.id(), worker, revision));
+        for (int i = 1; i <= batches; i++) {
+            assertTrue(port.ledger.advance(order.id(), worker, revision, order.recipe().ticks()));
+            assertTrue(port.ledger.complete(order.id(), worker, revision));
+            if (i % 256 == 0) {
+                node.flushOutputs((resource, amount, action, actor) -> {
+                    long part = Math.min(7_997L, amount);
+                    accepted.merge(resource, part, Math::addExact);
+                    return part;
+                });
+                port.ledger = OrderLedgerCodec.readBytes(OrderLedgerCodec.writeBytes(port.ledger)).ledger().orElseThrow();
+            }
+        }
+        node.flushOutputs((resource, amount, action, actor) -> {
+            accepted.merge(resource, amount, Math::addExact);
+            return amount;
+        });
+        assertTrue(port.ledger.isEmpty());
+        assertEquals(0, port.store.amount(WATER));
+        assertEquals(Map.of(new RsMatterKey(HYDROGEN), water * 2, new RsMatterKey(OXYGEN), water), accepted);
+    }
     @Test void nativeTaskWaitsForAnOrderSlotAndResumesWithoutLosingAnIteration() {
         var port=new Port(65_000);var node=node(port);node.refreshCatalogue();
         var storage=new RootStorageImpl();storage.addSource(node.getStorage());
@@ -168,7 +205,7 @@ class RsBridgeNodeTest {
             key->key instanceof RsMatterKey matter?DataResult.success(matter):DataResult.error(()->"Not matter")));
     private static final class Port implements AutomationPort {
         final UUID owner=UUID.randomUUID(),bridge=UUID.randomUUID();final MatterInventory store;
-        final OrderLedger ledger=new OrderLedger();boolean active=true;
+        OrderLedger ledger=new OrderLedger();boolean active=true;
         final Recipe recipe=AutomationRecipeCatalogue.recipe("test:electrolysis","chemical_processor",Map.of(AutomationPort.Resource.matter(WATER),1000L),
                 Map.of(Resource.matter(HYDROGEN),2000L,Resource.matter(OXYGEN),1000L),4000,20);
         Port(){this(16000);}

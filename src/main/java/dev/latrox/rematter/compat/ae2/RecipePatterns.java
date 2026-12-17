@@ -48,6 +48,11 @@ public final class RecipePatterns implements IPatternDetailsDecoder {
         catch (IllegalArgumentException | IllegalStateException | java.util.NoSuchElementException invalid) { return null; }
     }
 
+    /** Additional identity check after looking up the exact definition in the live provider. */
+    static boolean matchesRevision(AutomationPort.Recipe live, AutomationPort.Recipe cached) {
+        return live.id().equals(cached.id()) && live.revision().equals(cached.revision());
+    }
+
     static CompoundTag encode(AutomationPort.Recipe recipe) {
         var data = new CompoundTag();
         data.putInt("schema", 1);
