@@ -10,5 +10,15 @@
   ],
   "decomposition_energy": 1500,
   "synthesis_energy": 3000,
-  "ticks": 40
+  "ticks": 40,
+  "synthesis_matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 1200
+    }
+  ],
+  "synthesis_matter_requires_mods": [
+    "enderio"
+  ]
 }

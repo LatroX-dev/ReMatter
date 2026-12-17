@@ -7,7 +7,7 @@
     {
       "substance": "rematter:cellulose",
       "phase": "solid",
-      "amount": 10
+      "amount": 4
     },
     {
       "substance": "rematter:pigment",
@@ -20,7 +20,7 @@
       "amount": 450
     }
   ],
-  "decomposition_energy": 10080,
-  "synthesis_energy": 20160,
-  "ticks": 252
+  "decomposition_energy": 10032,
+  "synthesis_energy": 20064,
+  "ticks": 251
 }

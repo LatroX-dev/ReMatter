@@ -22,5 +22,11 @@
   ],
   "decomposition_energy": 24800,
   "synthesis_energy": 49600,
-  "ticks": 620
+  "ticks": 620,
+  "recovery_cap_with_mod": {
+    "mod": "mekanism",
+    "substance": "rematter:pigment",
+    "phase": "solid",
+    "amount": 32
+  }
 }

@@ -7,7 +7,7 @@
     {
       "substance": "rematter:cellulose",
       "phase": "solid",
-      "amount": 410
+      "amount": 404
     },
     {
       "substance": "rematter:protein",
@@ -15,9 +15,9 @@
       "amount": 1000
     }
   ],
-  "decomposition_energy": 11280,
-  "synthesis_energy": 22560,
-  "ticks": 282,
+  "decomposition_energy": 11232,
+  "synthesis_energy": 22464,
+  "ticks": 281,
   "recovery_divisor_with_mod": {
     "mod": "mekanism",
     "divisor": 5,

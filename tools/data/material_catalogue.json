@@ -1698,7 +1698,7 @@
     "blaze": {
       "category": "natural_material",
       "synthesis": true,
-      "basis": "Nether ember sulfur: 1 blaze powder = 250 Cdr + 250 S (synthesizable); 1 blaze rod = 4x powder (recovery-only; FTBIC Compressor converts 4 powder back to 1 rod).",
+      "basis": "A rod recovers four powder shares. Synthesizing one costs five to cover mechanical extraction.",
       "batch": {
         "items": 1,
         "matter": [
@@ -3106,7 +3106,7 @@
     "dyed_wool": {
       "category": "natural_material",
       "synthesis": true,
-      "basis": "Dyed wool carries 1,000 protein plus a uniform 100 organic pigment (<= minimum dye) so repainting across colors in Mekanism Painting Machine can never create pigment.",
+      "basis": "A dyed wool contains 1,000 protein and 100 pigment before reductions for ways to dye several pieces at once.",
       "batch": {
         "items": 1,
         "matter": [
@@ -49863,11 +49863,21 @@
       "synthesis": true,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (mekanism).",
-        "quantity": "2x2 crafting from 4 Mekanism salt items (4,000 salt).",
+        "quantity": "Recovery uses the four-salt recipe. Synthesis pays for up to nine unpacked dusts.",
         "tags": [],
-        "synthesis": "Recovery only. Crafted, processed, or ore-chain forms stay outside synthesis.",
+        "synthesis": "Charge nine salt dust shares for nine-way storage unpacking with ReSource Unified.",
         "recipe_basis": "mekanism:block_salt"
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:salt",
+          "phase": "solid",
+          "amount": 9000
+        }
+      ],
+      "synthesis_matter_requires_mods": [
+        "resourceunified"
+      ]
     },
     {
       "item": "mekanism:block_steel",
@@ -54199,10 +54209,27 @@
       "synthesis": false,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
-        "quantity": "2 dyed wool craft 3 dyed carpets; exact 2:3 ratio.",
+        "quantity": "Two wool make three carpets. Limit pigment from sawn beds and from dyeing eight carpets with one dye.",
         "tags": [],
         "synthesis": "Recovery only. Crafted, processed, or ore-chain forms stay outside synthesis.",
         "recipe_basis": "minecraft:black_carpet"
+      },
+      "recovery_divisor_with_mod": {
+        "mod": "mekanism",
+        "divisor": 4,
+        "portion": [
+          {
+            "substance": "rematter:pigment",
+            "phase": "solid",
+            "amount": 200
+          }
+        ]
+      },
+      "recovery_cap_with_mod": {
+        "mod": "wooltweaks",
+        "substance": "rematter:pigment",
+        "phase": "solid",
+        "amount": 36
       }
     },
     {
@@ -54434,10 +54461,16 @@
       "synthesis": true,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
-        "quantity": "Dyed wool carries 1,000 protein plus a uniform 100 organic pigment (<= minimum dye) so repainting across colors in Mekanism Painting Machine can never create pigment.",
+        "quantity": "One dye can recolor a bed before sawing it back to three pieces of wool. Limit pigment recovery to 32 per piece with Mekanism.",
         "tags": [],
         "synthesis": "Explicitly permitted natural or raw material output.",
         "recipe_basis": "minecraft:black_wool"
+      },
+      "recovery_cap_with_mod": {
+        "mod": "mekanism",
+        "substance": "rematter:pigment",
+        "phase": "solid",
+        "amount": 32
       }
     },
     {
@@ -54498,7 +54531,7 @@
       "synthesis": true,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
-        "quantity": "Nether ember sulfur: 1 blaze powder = 250 Cdr + 250 S (synthesizable); 1 blaze rod = 4x powder (recovery-only; FTBIC Compressor converts 4 powder back to 1 rod).",
+        "quantity": "Each powder contains 250 Cinderium and 250 sulfur.",
         "tags": [],
         "synthesis": "Explicitly permitted natural or raw material output.",
         "recipe_basis": "minecraft:blaze_powder"
@@ -54528,11 +54561,23 @@
       "synthesis": true,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
-        "quantity": "4 blaze powder compress to 1 blaze rod in FTBIC; recovery-only prevents 1->5 squeezer gain.",
+        "quantity": "Recovery uses the four-powder compression ratio.",
         "tags": [],
-        "synthesis": "Recovery only. Crafted, processed, or ore-chain forms stay outside synthesis.",
+        "synthesis": "Cover five powders from mechanical squeezing or maceration.",
         "recipe_basis": "minecraft:blaze_rod"
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:cinderium",
+          "phase": "solid",
+          "amount": 1250
+        },
+        {
+          "substance": "rematter:sulfur",
+          "phase": "solid",
+          "amount": 1250
+        }
+      ]
     },
     {
       "item": "minecraft:blue_candle",
@@ -54593,10 +54638,27 @@
       "synthesis": false,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
-        "quantity": "2 dyed wool craft 3 dyed carpets; exact 2:3 ratio.",
+        "quantity": "Two wool make three carpets. Limit pigment from sawn beds and from dyeing eight carpets with one dye.",
         "tags": [],
         "synthesis": "Recovery only. Crafted, processed, or ore-chain forms stay outside synthesis.",
         "recipe_basis": "minecraft:blue_carpet"
+      },
+      "recovery_divisor_with_mod": {
+        "mod": "mekanism",
+        "divisor": 4,
+        "portion": [
+          {
+            "substance": "rematter:pigment",
+            "phase": "solid",
+            "amount": 200
+          }
+        ]
+      },
+      "recovery_cap_with_mod": {
+        "mod": "wooltweaks",
+        "substance": "rematter:pigment",
+        "phase": "solid",
+        "amount": 36
       }
     },
     {
@@ -54928,10 +54990,16 @@
       "synthesis": true,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
-        "quantity": "Dyed wool carries 1,000 protein plus a uniform 100 organic pigment (<= minimum dye) so repainting across colors in Mekanism Painting Machine can never create pigment.",
+        "quantity": "One dye can recolor a bed before sawing it back to three pieces of wool. Limit pigment recovery to 32 per piece with Mekanism.",
         "tags": [],
         "synthesis": "Explicitly permitted natural or raw material output.",
         "recipe_basis": "minecraft:blue_wool"
+      },
+      "recovery_cap_with_mod": {
+        "mod": "mekanism",
+        "substance": "rematter:pigment",
+        "phase": "solid",
+        "amount": 32
       }
     },
     {
@@ -55263,10 +55331,27 @@
       "synthesis": false,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
-        "quantity": "2 dyed wool craft 3 dyed carpets; exact 2:3 ratio.",
+        "quantity": "Two wool make three carpets. Limit pigment from sawn beds and from dyeing eight carpets with one dye.",
         "tags": [],
         "synthesis": "Recovery only. Crafted, processed, or ore-chain forms stay outside synthesis.",
         "recipe_basis": "minecraft:brown_carpet"
+      },
+      "recovery_divisor_with_mod": {
+        "mod": "mekanism",
+        "divisor": 4,
+        "portion": [
+          {
+            "substance": "rematter:pigment",
+            "phase": "solid",
+            "amount": 200
+          }
+        ]
+      },
+      "recovery_cap_with_mod": {
+        "mod": "wooltweaks",
+        "substance": "rematter:pigment",
+        "phase": "solid",
+        "amount": 36
       }
     },
     {
@@ -55578,10 +55663,16 @@
       "synthesis": true,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
-        "quantity": "Dyed wool carries 1,000 protein plus a uniform 100 organic pigment (<= minimum dye) so repainting across colors in Mekanism Painting Machine can never create pigment.",
+        "quantity": "One dye can recolor a bed before sawing it back to three pieces of wool. Limit pigment recovery to 32 per piece with Mekanism.",
         "tags": [],
         "synthesis": "Explicitly permitted natural or raw material output.",
         "recipe_basis": "minecraft:brown_wool"
+      },
+      "recovery_cap_with_mod": {
+        "mod": "mekanism",
+        "substance": "rematter:pigment",
+        "phase": "solid",
+        "amount": 32
       }
     },
     {
@@ -55720,8 +55811,19 @@
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging 0.11.1 (minecraft).",
         "quantity": "One natural cactus block = 200 u cellulose.",
-        "tags": []
-      }
+        "tags": [],
+        "synthesis": "Cover all twelve potential plant matter outputs of the SAG mill."
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:cellulose",
+          "phase": "solid",
+          "amount": 1200
+        }
+      ],
+      "synthesis_matter_requires_mods": [
+        "enderio"
+      ]
     },
     {
       "item": "minecraft:cactus_flower",
@@ -57787,10 +57889,27 @@
       "synthesis": false,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
-        "quantity": "2 dyed wool craft 3 dyed carpets; exact 2:3 ratio.",
+        "quantity": "Two wool make three carpets. Limit pigment from sawn beds and from dyeing eight carpets with one dye.",
         "tags": [],
         "synthesis": "Recovery only. Crafted, processed, or ore-chain forms stay outside synthesis.",
         "recipe_basis": "minecraft:cyan_carpet"
+      },
+      "recovery_divisor_with_mod": {
+        "mod": "mekanism",
+        "divisor": 4,
+        "portion": [
+          {
+            "substance": "rematter:pigment",
+            "phase": "solid",
+            "amount": 200
+          }
+        ]
+      },
+      "recovery_cap_with_mod": {
+        "mod": "wooltweaks",
+        "substance": "rematter:pigment",
+        "phase": "solid",
+        "amount": 36
       }
     },
     {
@@ -58022,10 +58141,16 @@
       "synthesis": true,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
-        "quantity": "Dyed wool carries 1,000 protein plus a uniform 100 organic pigment (<= minimum dye) so repainting across colors in Mekanism Painting Machine can never create pigment.",
+        "quantity": "One dye can recolor a bed before sawing it back to three pieces of wool. Limit pigment recovery to 32 per piece with Mekanism.",
         "tags": [],
         "synthesis": "Explicitly permitted natural or raw material output.",
         "recipe_basis": "minecraft:cyan_wool"
+      },
+      "recovery_cap_with_mod": {
+        "mod": "mekanism",
+        "substance": "rematter:pigment",
+        "phase": "solid",
+        "amount": 32
       }
     },
     {
@@ -59473,8 +59598,25 @@
         "registry": "Exact ID, material form and default components checked for Minecraft 26.1.2 / NeoForge 26.1.2.124.",
         "quantity": "One base material unit; nuggets use an exact nine-item batch; ore recovery is conservative and one-way",
         "tags": [],
-        "synthesis": "Synthesis stays permitted: pearls are a renewable mob drop, and the ReForging integration pins the Enderion supplied by ten End Stone blocks to one pearl."
-      }
+        "synthesis": "Nine ground fragments can enter storage packing recipes and unpack as nine whole dusts with these providers."
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:enderion",
+          "phase": "solid",
+          "amount": 9000
+        },
+        {
+          "substance": "rematter:silica",
+          "phase": "solid",
+          "amount": 9000
+        }
+      ],
+      "synthesis_matter_requires_mods": [
+        "enderio",
+        "resourceunified",
+        "ae2"
+      ]
     },
     {
       "item": "minecraft:feather",
@@ -60575,10 +60717,27 @@
       "synthesis": false,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
-        "quantity": "2 dyed wool craft 3 dyed carpets; exact 2:3 ratio.",
+        "quantity": "Two wool make three carpets. Limit pigment from sawn beds and from dyeing eight carpets with one dye.",
         "tags": [],
         "synthesis": "Recovery only. Crafted, processed, or ore-chain forms stay outside synthesis.",
         "recipe_basis": "minecraft:gray_carpet"
+      },
+      "recovery_divisor_with_mod": {
+        "mod": "mekanism",
+        "divisor": 4,
+        "portion": [
+          {
+            "substance": "rematter:pigment",
+            "phase": "solid",
+            "amount": 200
+          }
+        ]
+      },
+      "recovery_cap_with_mod": {
+        "mod": "wooltweaks",
+        "substance": "rematter:pigment",
+        "phase": "solid",
+        "amount": 36
       }
     },
     {
@@ -60810,10 +60969,16 @@
       "synthesis": true,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
-        "quantity": "Dyed wool carries 1,000 protein plus a uniform 100 organic pigment (<= minimum dye) so repainting across colors in Mekanism Painting Machine can never create pigment.",
+        "quantity": "One dye can recolor a bed before sawing it back to three pieces of wool. Limit pigment recovery to 32 per piece with Mekanism.",
         "tags": [],
         "synthesis": "Explicitly permitted natural or raw material output.",
         "recipe_basis": "minecraft:gray_wool"
+      },
+      "recovery_cap_with_mod": {
+        "mod": "mekanism",
+        "substance": "rematter:pigment",
+        "phase": "solid",
+        "amount": 32
       }
     },
     {
@@ -60875,10 +61040,27 @@
       "synthesis": false,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
-        "quantity": "2 dyed wool craft 3 dyed carpets; exact 2:3 ratio.",
+        "quantity": "Two wool make three carpets. Limit pigment from sawn beds and from dyeing eight carpets with one dye.",
         "tags": [],
         "synthesis": "Recovery only. Crafted, processed, or ore-chain forms stay outside synthesis.",
         "recipe_basis": "minecraft:green_carpet"
+      },
+      "recovery_divisor_with_mod": {
+        "mod": "mekanism",
+        "divisor": 4,
+        "portion": [
+          {
+            "substance": "rematter:pigment",
+            "phase": "solid",
+            "amount": 200
+          }
+        ]
+      },
+      "recovery_cap_with_mod": {
+        "mod": "wooltweaks",
+        "substance": "rematter:pigment",
+        "phase": "solid",
+        "amount": 36
       }
     },
     {
@@ -61110,10 +61292,16 @@
       "synthesis": true,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
-        "quantity": "Dyed wool carries 1,000 protein plus a uniform 100 organic pigment (<= minimum dye) so repainting across colors in Mekanism Painting Machine can never create pigment.",
+        "quantity": "One dye can recolor a bed before sawing it back to three pieces of wool. Limit pigment recovery to 32 per piece with Mekanism.",
         "tags": [],
         "synthesis": "Explicitly permitted natural or raw material output.",
         "recipe_basis": "minecraft:green_wool"
+      },
+      "recovery_cap_with_mod": {
+        "mod": "mekanism",
+        "substance": "rematter:pigment",
+        "phase": "solid",
+        "amount": 32
       }
     },
     {
@@ -62241,10 +62429,27 @@
       "synthesis": false,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
-        "quantity": "2 dyed wool craft 3 dyed carpets; exact 2:3 ratio.",
+        "quantity": "Two wool make three carpets. Limit pigment from sawn beds and from dyeing eight carpets with one dye.",
         "tags": [],
         "synthesis": "Recovery only. Crafted, processed, or ore-chain forms stay outside synthesis.",
         "recipe_basis": "minecraft:light_blue_carpet"
+      },
+      "recovery_divisor_with_mod": {
+        "mod": "mekanism",
+        "divisor": 4,
+        "portion": [
+          {
+            "substance": "rematter:pigment",
+            "phase": "solid",
+            "amount": 200
+          }
+        ]
+      },
+      "recovery_cap_with_mod": {
+        "mod": "wooltweaks",
+        "substance": "rematter:pigment",
+        "phase": "solid",
+        "amount": 36
       }
     },
     {
@@ -62476,10 +62681,16 @@
       "synthesis": true,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
-        "quantity": "Dyed wool carries 1,000 protein plus a uniform 100 organic pigment (<= minimum dye) so repainting across colors in Mekanism Painting Machine can never create pigment.",
+        "quantity": "One dye can recolor a bed before sawing it back to three pieces of wool. Limit pigment recovery to 32 per piece with Mekanism.",
         "tags": [],
         "synthesis": "Explicitly permitted natural or raw material output.",
         "recipe_basis": "minecraft:light_blue_wool"
+      },
+      "recovery_cap_with_mod": {
+        "mod": "mekanism",
+        "substance": "rematter:pigment",
+        "phase": "solid",
+        "amount": 32
       }
     },
     {
@@ -62541,10 +62752,27 @@
       "synthesis": false,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
-        "quantity": "2 dyed wool craft 3 dyed carpets; exact 2:3 ratio.",
+        "quantity": "Two wool make three carpets. Limit pigment from sawn beds and from dyeing eight carpets with one dye.",
         "tags": [],
         "synthesis": "Recovery only. Crafted, processed, or ore-chain forms stay outside synthesis.",
         "recipe_basis": "minecraft:light_gray_carpet"
+      },
+      "recovery_divisor_with_mod": {
+        "mod": "mekanism",
+        "divisor": 4,
+        "portion": [
+          {
+            "substance": "rematter:pigment",
+            "phase": "solid",
+            "amount": 200
+          }
+        ]
+      },
+      "recovery_cap_with_mod": {
+        "mod": "wooltweaks",
+        "substance": "rematter:pigment",
+        "phase": "solid",
+        "amount": 36
       }
     },
     {
@@ -62776,10 +63004,16 @@
       "synthesis": true,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
-        "quantity": "Dyed wool carries 1,000 protein plus a uniform 100 organic pigment (<= minimum dye) so repainting across colors in Mekanism Painting Machine can never create pigment.",
+        "quantity": "One dye can recolor a bed before sawing it back to three pieces of wool. Limit pigment recovery to 32 per piece with Mekanism.",
         "tags": [],
         "synthesis": "Explicitly permitted natural or raw material output.",
         "recipe_basis": "minecraft:light_gray_wool"
+      },
+      "recovery_cap_with_mod": {
+        "mod": "mekanism",
+        "substance": "rematter:pigment",
+        "phase": "solid",
+        "amount": 32
       }
     },
     {
@@ -62926,10 +63160,27 @@
       "synthesis": false,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
-        "quantity": "2 dyed wool craft 3 dyed carpets; exact 2:3 ratio.",
+        "quantity": "Two wool make three carpets. Limit pigment from sawn beds and from dyeing eight carpets with one dye.",
         "tags": [],
         "synthesis": "Recovery only. Crafted, processed, or ore-chain forms stay outside synthesis.",
         "recipe_basis": "minecraft:lime_carpet"
+      },
+      "recovery_divisor_with_mod": {
+        "mod": "mekanism",
+        "divisor": 4,
+        "portion": [
+          {
+            "substance": "rematter:pigment",
+            "phase": "solid",
+            "amount": 200
+          }
+        ]
+      },
+      "recovery_cap_with_mod": {
+        "mod": "wooltweaks",
+        "substance": "rematter:pigment",
+        "phase": "solid",
+        "amount": 36
       }
     },
     {
@@ -63161,10 +63412,16 @@
       "synthesis": true,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
-        "quantity": "Dyed wool carries 1,000 protein plus a uniform 100 organic pigment (<= minimum dye) so repainting across colors in Mekanism Painting Machine can never create pigment.",
+        "quantity": "One dye can recolor a bed before sawing it back to three pieces of wool. Limit pigment recovery to 32 per piece with Mekanism.",
         "tags": [],
         "synthesis": "Explicitly permitted natural or raw material output.",
         "recipe_basis": "minecraft:lime_wool"
+      },
+      "recovery_cap_with_mod": {
+        "mod": "mekanism",
+        "substance": "rematter:pigment",
+        "phase": "solid",
+        "amount": 32
       }
     },
     {
@@ -63226,10 +63483,27 @@
       "synthesis": false,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
-        "quantity": "2 dyed wool craft 3 dyed carpets; exact 2:3 ratio.",
+        "quantity": "Two wool make three carpets. Limit pigment from sawn beds and from dyeing eight carpets with one dye.",
         "tags": [],
         "synthesis": "Recovery only. Crafted, processed, or ore-chain forms stay outside synthesis.",
         "recipe_basis": "minecraft:magenta_carpet"
+      },
+      "recovery_divisor_with_mod": {
+        "mod": "mekanism",
+        "divisor": 4,
+        "portion": [
+          {
+            "substance": "rematter:pigment",
+            "phase": "solid",
+            "amount": 200
+          }
+        ]
+      },
+      "recovery_cap_with_mod": {
+        "mod": "wooltweaks",
+        "substance": "rematter:pigment",
+        "phase": "solid",
+        "amount": 36
       }
     },
     {
@@ -63461,10 +63735,16 @@
       "synthesis": true,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
-        "quantity": "Dyed wool carries 1,000 protein plus a uniform 100 organic pigment (<= minimum dye) so repainting across colors in Mekanism Painting Machine can never create pigment.",
+        "quantity": "One dye can recolor a bed before sawing it back to three pieces of wool. Limit pigment recovery to 32 per piece with Mekanism.",
         "tags": [],
         "synthesis": "Explicitly permitted natural or raw material output.",
         "recipe_basis": "minecraft:magenta_wool"
+      },
+      "recovery_cap_with_mod": {
+        "mod": "mekanism",
+        "substance": "rematter:pigment",
+        "phase": "solid",
+        "amount": 32
       }
     },
     {
@@ -63957,10 +64237,16 @@
       "synthesis": false,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
-        "quantity": "1 mud + 1 wheat craft 1 packed mud; 4 packed mud craft 4 mud bricks.",
+        "quantity": "Use the wheat recipe unless straw can bind two mud blocks. Then cap starch to cover recycling through biofuel.",
         "tags": [],
         "synthesis": "Recovery only. Crafted, processed, or ore-chain forms stay outside synthesis.",
         "recipe_basis": "minecraft:mud_bricks"
+      },
+      "recovery_cap_with_mod": {
+        "mod": "farmersdelight",
+        "substance": "rematter:starch",
+        "phase": "solid",
+        "amount": 100
       }
     },
     {
@@ -64765,10 +65051,27 @@
       "synthesis": false,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
-        "quantity": "2 dyed wool craft 3 dyed carpets; exact 2:3 ratio.",
+        "quantity": "Two wool make three carpets. Limit pigment from sawn beds and from dyeing eight carpets with one dye.",
         "tags": [],
         "synthesis": "Recovery only. Crafted, processed, or ore-chain forms stay outside synthesis.",
         "recipe_basis": "minecraft:orange_carpet"
+      },
+      "recovery_divisor_with_mod": {
+        "mod": "mekanism",
+        "divisor": 4,
+        "portion": [
+          {
+            "substance": "rematter:pigment",
+            "phase": "solid",
+            "amount": 200
+          }
+        ]
+      },
+      "recovery_cap_with_mod": {
+        "mod": "wooltweaks",
+        "substance": "rematter:pigment",
+        "phase": "solid",
+        "amount": 36
       }
     },
     {
@@ -65030,10 +65333,16 @@
       "synthesis": true,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
-        "quantity": "Dyed wool carries 1,000 protein plus a uniform 100 organic pigment (<= minimum dye) so repainting across colors in Mekanism Painting Machine can never create pigment.",
+        "quantity": "One dye can recolor a bed before sawing it back to three pieces of wool. Limit pigment recovery to 32 per piece with Mekanism.",
         "tags": [],
         "synthesis": "Explicitly permitted natural or raw material output.",
         "recipe_basis": "minecraft:orange_wool"
+      },
+      "recovery_cap_with_mod": {
+        "mod": "mekanism",
+        "substance": "rematter:pigment",
+        "phase": "solid",
+        "amount": 32
       }
     },
     {
@@ -65135,10 +65444,16 @@
       "synthesis": true,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
-        "quantity": "1 mud + 1 wheat craft 1 packed mud; 4 packed mud craft 4 mud bricks.",
+        "quantity": "Use the wheat recipe unless straw can bind two mud blocks. Then cap starch to cover recycling through biofuel.",
         "tags": [],
         "synthesis": "Recovery only. Crafted, processed, or ore-chain forms stay outside synthesis.",
         "recipe_basis": "minecraft:packed_mud"
+      },
+      "recovery_cap_with_mod": {
+        "mod": "farmersdelight",
+        "substance": "rematter:starch",
+        "phase": "solid",
+        "amount": 100
       }
     },
     {
@@ -65374,12 +65689,12 @@
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging 0.11.1 (minecraft).",
         "quantity": "Use the full batch for ordinary recovery. Cap return with Mekanism to cover repeated sawing into sticks and pulping sawdust into paper.",
         "tags": [],
-        "synthesis": "Recovery only. Native production retains its progression and recipes.",
+        "synthesis": "Full sheet cost. Pulp recovery includes milling signs that return all of their planks.",
         "recipe_basis": "minecraft:paper"
       },
       "recovery_divisor_with_mod": {
         "mod": "mekanism",
-        "divisor": 20
+        "divisor": 50
       }
     },
     {
@@ -65535,10 +65850,27 @@
       "synthesis": false,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
-        "quantity": "2 dyed wool craft 3 dyed carpets; exact 2:3 ratio.",
+        "quantity": "Two wool make three carpets. Limit pigment from sawn beds and from dyeing eight carpets with one dye.",
         "tags": [],
         "synthesis": "Recovery only. Crafted, processed, or ore-chain forms stay outside synthesis.",
         "recipe_basis": "minecraft:pink_carpet"
+      },
+      "recovery_divisor_with_mod": {
+        "mod": "mekanism",
+        "divisor": 4,
+        "portion": [
+          {
+            "substance": "rematter:pigment",
+            "phase": "solid",
+            "amount": 200
+          }
+        ]
+      },
+      "recovery_cap_with_mod": {
+        "mod": "wooltweaks",
+        "substance": "rematter:pigment",
+        "phase": "solid",
+        "amount": 36
       }
     },
     {
@@ -65830,10 +66162,16 @@
       "synthesis": true,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
-        "quantity": "Dyed wool carries 1,000 protein plus a uniform 100 organic pigment (<= minimum dye) so repainting across colors in Mekanism Painting Machine can never create pigment.",
+        "quantity": "One dye can recolor a bed before sawing it back to three pieces of wool. Limit pigment recovery to 32 per piece with Mekanism.",
         "tags": [],
         "synthesis": "Explicitly permitted natural or raw material output.",
         "recipe_basis": "minecraft:pink_wool"
+      },
+      "recovery_cap_with_mod": {
+        "mod": "mekanism",
+        "substance": "rematter:pigment",
+        "phase": "solid",
+        "amount": 32
       }
     },
     {
@@ -66559,9 +66897,21 @@
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
         "quantity": "Pumpkins: 400 starch bounds 4 crafted pumpkin seeds (4 x 100).",
         "tags": [],
-        "synthesis": "Explicitly permitted natural or raw material output.",
+        "synthesis": "The carved fruit retains its full material. Synthesis also covers four separate seeds.",
         "recipe_basis": "minecraft:pumpkin"
-      }
+      },
+      "synthesis_matter": [
+        {
+          "substance": "rematter:starch",
+          "phase": "solid",
+          "amount": 800
+        },
+        {
+          "substance": "rematter:water",
+          "phase": "liquid",
+          "amount": 400
+        }
+      ]
     },
     {
       "item": "minecraft:pumpkin_pie",
@@ -66687,10 +67037,27 @@
       "synthesis": false,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
-        "quantity": "2 dyed wool craft 3 dyed carpets; exact 2:3 ratio.",
+        "quantity": "Two wool make three carpets. Limit pigment from sawn beds and from dyeing eight carpets with one dye.",
         "tags": [],
         "synthesis": "Recovery only. Crafted, processed, or ore-chain forms stay outside synthesis.",
         "recipe_basis": "minecraft:purple_carpet"
+      },
+      "recovery_divisor_with_mod": {
+        "mod": "mekanism",
+        "divisor": 4,
+        "portion": [
+          {
+            "substance": "rematter:pigment",
+            "phase": "solid",
+            "amount": 200
+          }
+        ]
+      },
+      "recovery_cap_with_mod": {
+        "mod": "wooltweaks",
+        "substance": "rematter:pigment",
+        "phase": "solid",
+        "amount": 36
       }
     },
     {
@@ -66922,10 +67289,16 @@
       "synthesis": true,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
-        "quantity": "Dyed wool carries 1,000 protein plus a uniform 100 organic pigment (<= minimum dye) so repainting across colors in Mekanism Painting Machine can never create pigment.",
+        "quantity": "One dye can recolor a bed before sawing it back to three pieces of wool. Limit pigment recovery to 32 per piece with Mekanism.",
         "tags": [],
         "synthesis": "Explicitly permitted natural or raw material output.",
         "recipe_basis": "minecraft:purple_wool"
+      },
+      "recovery_cap_with_mod": {
+        "mod": "mekanism",
+        "substance": "rematter:pigment",
+        "phase": "solid",
+        "amount": 32
       }
     },
     {
@@ -67360,10 +67733,27 @@
       "synthesis": false,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
-        "quantity": "2 dyed wool craft 3 dyed carpets; exact 2:3 ratio.",
+        "quantity": "Two wool make three carpets. Limit pigment from sawn beds and from dyeing eight carpets with one dye.",
         "tags": [],
         "synthesis": "Recovery only. Crafted, processed, or ore-chain forms stay outside synthesis.",
         "recipe_basis": "minecraft:red_carpet"
+      },
+      "recovery_divisor_with_mod": {
+        "mod": "mekanism",
+        "divisor": 4,
+        "portion": [
+          {
+            "substance": "rematter:pigment",
+            "phase": "solid",
+            "amount": 200
+          }
+        ]
+      },
+      "recovery_cap_with_mod": {
+        "mod": "wooltweaks",
+        "substance": "rematter:pigment",
+        "phase": "solid",
+        "amount": 36
       }
     },
     {
@@ -67775,10 +68165,16 @@
       "synthesis": true,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
-        "quantity": "Dyed wool carries 1,000 protein plus a uniform 100 organic pigment (<= minimum dye) so repainting across colors in Mekanism Painting Machine can never create pigment.",
+        "quantity": "One dye can recolor a bed before sawing it back to three pieces of wool. Limit pigment recovery to 32 per piece with Mekanism.",
         "tags": [],
         "synthesis": "Explicitly permitted natural or raw material output.",
         "recipe_basis": "minecraft:red_wool"
+      },
+      "recovery_cap_with_mod": {
+        "mod": "mekanism",
+        "substance": "rematter:pigment",
+        "phase": "solid",
+        "amount": 32
       }
     },
     {
@@ -71083,10 +71479,27 @@
       "synthesis": false,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
-        "quantity": "2 dyed wool craft 3 dyed carpets; exact 2:3 ratio.",
+        "quantity": "Two wool make three carpets. Limit pigment from sawn beds and from dyeing eight carpets with one dye.",
         "tags": [],
         "synthesis": "Recovery only. Crafted, processed, or ore-chain forms stay outside synthesis.",
         "recipe_basis": "minecraft:yellow_carpet"
+      },
+      "recovery_divisor_with_mod": {
+        "mod": "mekanism",
+        "divisor": 4,
+        "portion": [
+          {
+            "substance": "rematter:pigment",
+            "phase": "solid",
+            "amount": 200
+          }
+        ]
+      },
+      "recovery_cap_with_mod": {
+        "mod": "wooltweaks",
+        "substance": "rematter:pigment",
+        "phase": "solid",
+        "amount": 36
       }
     },
     {
@@ -71318,10 +71731,16 @@
       "synthesis": true,
       "evidence": {
         "registry": "Exact ID verified for Minecraft 26.1.2 / ReForging (minecraft).",
-        "quantity": "Dyed wool carries 1,000 protein plus a uniform 100 organic pigment (<= minimum dye) so repainting across colors in Mekanism Painting Machine can never create pigment.",
+        "quantity": "One dye can recolor a bed before sawing it back to three pieces of wool. Limit pigment recovery to 32 per piece with Mekanism.",
         "tags": [],
         "synthesis": "Explicitly permitted natural or raw material output.",
         "recipe_basis": "minecraft:yellow_wool"
+      },
+      "recovery_cap_with_mod": {
+        "mod": "mekanism",
+        "substance": "rematter:pigment",
+        "phase": "solid",
+        "amount": 32
       }
     },
     {
@@ -229385,9 +229804,15 @@
       "synthesis": false,
       "evidence": {
         "registry": "Exact registered item ID and default stack checked.",
-        "quantity": "2 item(s) per minecraft:mud_bricks equivalent.",
+        "quantity": "Use the wheat recipe unless straw can bind two mud blocks. Then cap starch to cover recycling through biofuel.",
         "synthesis": "Recovery only.",
         "recipe": "minecraft:mud_brick_slab_from_mud_bricks_stonecutting"
+      },
+      "recovery_cap_with_mod": {
+        "mod": "farmersdelight",
+        "substance": "rematter:starch",
+        "phase": "solid",
+        "amount": 100
       }
     },
     {
@@ -229420,9 +229845,15 @@
       "synthesis": false,
       "evidence": {
         "registry": "Exact registered item ID and default stack checked.",
-        "quantity": "1 item(s) per minecraft:mud_bricks equivalent.",
+        "quantity": "Use the wheat recipe unless straw can bind two mud blocks. Then cap starch to cover recycling through biofuel.",
         "synthesis": "Recovery only.",
         "recipe": "minecraft:mud_brick_stairs_from_mud_bricks_stonecutting"
+      },
+      "recovery_cap_with_mod": {
+        "mod": "farmersdelight",
+        "substance": "rematter:starch",
+        "phase": "solid",
+        "amount": 100
       }
     },
     {
@@ -229455,9 +229886,15 @@
       "synthesis": false,
       "evidence": {
         "registry": "Exact registered item ID and default stack checked.",
-        "quantity": "1 item(s) per minecraft:mud_bricks equivalent.",
+        "quantity": "Use the wheat recipe unless straw can bind two mud blocks. Then cap starch to cover recycling through biofuel.",
         "synthesis": "Recovery only.",
         "recipe": "minecraft:mud_brick_wall_from_mud_bricks_stonecutting"
+      },
+      "recovery_cap_with_mod": {
+        "mod": "farmersdelight",
+        "substance": "rematter:starch",
+        "phase": "solid",
+        "amount": 100
       }
     },
     {

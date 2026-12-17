@@ -13,7 +13,7 @@
     {
       "substance": "rematter:cellulose",
       "phase": "solid",
-      "amount": 90
+      "amount": 36
     },
     {
       "substance": "rematter:emerald",
@@ -31,7 +31,7 @@
       "amount": 9000
     }
   ],
-  "decomposition_energy": 220720,
-  "synthesis_energy": 441440,
-  "ticks": 5518
+  "decomposition_energy": 220288,
+  "synthesis_energy": 440576,
+  "ticks": 5508
 }

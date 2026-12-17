@@ -67,6 +67,8 @@ For a cut block, use the highest direct yield when choosing the recovery batch. 
 
 An optional `synthesis_matter` array lets a profile charge worst-case inputs for synthesis while preserving conservative recovery in `matter` (used for mixed-origin alloys, compressed blocks, and Netherite). Every substance and phase in `matter` must also appear in `synthesis_matter` at greater than or equal quantity, ensuring decomposition can never yield more of any substance than synthesis spent. Reload validation also bounds `ticks <= Integer.MAX_VALUE / 4` and energy and matter totals `<= Long.MAX_VALUE / 16`.
 
+To cover a higher yield available only with certain processing mods, add `"synthesis_matter_requires_mods": ["example_mill", "example_storage"]` alongside `synthesis_matter`. The higher cost applies when **all** listed mods are present. Otherwise synthesis charges the original `matter` batch, before any recovery reductions. Use 1 to 32 distinct, valid mod IDs. Reload checks the alternative cost even when a mod is absent. This condition never grants permission to synthesize an item.
+
 The Analyzer retains a single sample, displays composition for the profile's stated batch, and learns that item's explicitly defined research family after successful analysis. Analysis does not consume or manufacture the rest of the batch. The Industrial Preparator's Assay mode likewise returns one unchanged sample after successful research; it is separate from multi-output reclaim recipes.
 
 A profile alone permits decomposition. Synthesis requires an explicit permission and, with the default research setting, the owner's knowledge of the exact material family. Add the permission in a separate file in `rematter/synthesis/`:

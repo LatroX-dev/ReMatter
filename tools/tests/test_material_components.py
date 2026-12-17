@@ -5,6 +5,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import material_components as parts
+from generate_material_data import recovery_rules
 
 
 class Components(unittest.TestCase):
@@ -30,6 +31,40 @@ class Components(unittest.TestCase):
         self.assertEqual(parts.entries({parts.WOOD: 400}), outer["recovery_divisor_with_mod"]["portion"])
         self.assertFalse(outer["synthesis"])
         self.assertEqual("test:outer", outer["required_item"])
+
+    def test_nested_caps_preserve_uncapped_material_and_scale_with_the_lot(self):
+        self.catalogue["items"].append(dict(
+            item="test:cloth", item_count=2, matter=parts.entries(parts.solids({"pigment": 200})),
+            recovery_cap_with_mod=dict(mod="test", substance="rematter:pigment", phase="solid", amount=64)))
+        self.catalogue["component_shares"]["@dye"] = {"pigment": 50}
+        rows = self.assemble({"test:inner": {"test:cloth": 1, "@dye": 1},
+                              "test:outer": {"test:inner": 3, "minecraft:stick": 1}})
+        self.assertEqual(82, rows["test:inner"]["recovery_cap_with_mod"]["amount"])
+        outer = rows["test:outer"]
+        self.assertEqual(246, outer["recovery_cap_with_mod"]["amount"])
+        self.assertEqual(parts.solids({"pigment": 450, "cellulose": 100}), parts.amounts(outer["matter"]))
+        self.assertEqual(2, len(recovery_rules(outer)))
+
+    def test_incompatible_caps_or_fractional_recovery_require_review(self):
+        for mod in ("first", "second"):
+            self.catalogue["items"].append(dict(
+                item="test:" + mod, item_count=2, matter=parts.entries(parts.solids({"pigment": 200})),
+                recovery_cap_with_mod=dict(mod=mod, substance="rematter:pigment", phase="solid", amount=65)))
+        with self.assertRaises(ValueError):
+            self.assemble({"test:mix": {"test:first": 2, "test:second": 2}})
+        with self.assertRaises(ValueError):
+            self.assemble({"test:half": {"test:first": 1}})
+
+    def test_cap_must_fit_even_after_the_optional_division(self):
+        row = dict(item="test:carpet", matter=parts.entries(parts.solids({"pigment": 200, "protein": 2000})),
+                   recovery_divisor_with_mod=dict(mod="first", divisor=4,
+                                                  portion=parts.entries(parts.solids({"pigment": 200}))),
+                   recovery_cap_with_mod=dict(mod="second", substance="rematter:pigment", phase="solid", amount=36))
+        self.assertEqual(2, len(recovery_rules(row)))
+        for invalid in (51, 0, True):
+            row["recovery_cap_with_mod"]["amount"] = invalid
+            with self.assertRaises(ValueError):
+                recovery_rules(row)
 
     def test_unknowns_cycles_repeated_keys_and_empty_recipes_are_rejected(self):
         for graph in ({"test:a": {"test:b": 1}}, {"test:a": {}},

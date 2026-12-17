@@ -18,7 +18,7 @@ import json
 from pathlib import Path
 import re
 
-from material_components import load_catalogue
+from material_components import amounts, load_catalogue
 
 ROOT = Path(__file__).resolve().parents[1]
 ID = re.compile(r"[a-z0-9_.-]+:[a-z0-9_./-]+")
@@ -125,6 +125,31 @@ def batches(row, family_name, family):
     return count
 
 
+def recovery_rules(row):
+    """Validate the lowest possible return, including when both optional mods are present."""
+    remaining = amounts(row["matter"])
+    rules = {}
+    if "recovery_divisor_with_mod" in row:
+        rule = row["recovery_divisor_with_mod"]
+        divisor = rule["divisor"]
+        portion = amounts(rule.get("portion", row["matter"]))
+        if (not re.fullmatch(r"[a-z][a-z0-9_]{1,63}", rule["mod"])
+                or type(divisor) is not int or divisor < 2 or not portion
+                or not portion <= remaining or any(n % divisor for n in portion.values())):
+            raise ValueError(f"Invalid recovery portion or divisor for {row['item']}")
+        for key, n in portion.items():
+            remaining[key] -= n - n // divisor
+        rules["recovery_divisor_with_mod"] = rule
+    if "recovery_cap_with_mod" in row:
+        cap = row["recovery_cap_with_mod"]
+        if (not re.fullmatch(r"[a-z][a-z0-9_]{1,63}", cap["mod"])
+                or type(cap["amount"]) is not int
+                or not 0 < cap["amount"] <= remaining[cap["substance"], cap["phase"]]):
+            raise ValueError(f"Invalid recovery cap for {row['item']}")
+        rules["recovery_cap_with_mod"] = cap
+    return rules
+
+
 def items(catalogue, check, written, limit):
     families = catalogue["families"]
     seen = set()
@@ -171,16 +196,7 @@ def items(catalogue, check, written, limit):
         profile.update({"matter": row["matter"],
                         "decomposition_energy": row["decomposition_energy"],
                         "synthesis_energy": row["synthesis_energy"], "ticks": row["ticks"]})
-        if "recovery_divisor_with_mod" in row:
-            rule = row["recovery_divisor_with_mod"]
-            divisor = rule["divisor"]
-            if (not re.fullmatch(r"[a-z][a-z0-9_]{1,63}", rule["mod"])
-                    or type(divisor) is not int or divisor < 2
-                    or any(entry["amount"] % divisor for entry in rule.get("portion", row["matter"]))):
-                raise ValueError(f"Recovery must divide the entire batch exactly: {item}")
-            profile["recovery_divisor_with_mod"] = rule
-        if "recovery_cap_with_mod" in row:
-            profile["recovery_cap_with_mod"] = row["recovery_cap_with_mod"]
+        profile.update(recovery_rules(row))
         if "synthesis_matter" in row:
             if not row["synthesis"]:
                 raise ValueError(f"synthesis_matter requires synthesis=True: {item}")
@@ -192,6 +208,13 @@ def items(catalogue, check, written, limit):
                 if synth_map.get(key, 0) < amount:
                     raise ValueError(f"synthesis_matter must cover decomposition recovery for {item}: {key}")
             profile["synthesis_matter"] = row["synthesis_matter"]
+        if "synthesis_matter_requires_mods" in row:
+            mods = row["synthesis_matter_requires_mods"]
+            if ("synthesis_matter" not in profile or not isinstance(mods, list) or not 1 <= len(mods) <= 32
+                    or not all(isinstance(m, str) and re.fullmatch(r"[a-z][a-z0-9_]{1,63}", m) for m in mods)
+                    or len(mods) != len(set(mods))):
+                raise ValueError(f"Invalid conditional synthesis cost for {item}")
+            profile["synthesis_matter_requires_mods"] = mods
         output(DATA / "material_profile" / relative, profile, check, written)
         allowance = guarded(item, row)
         allowance["item"] = item
@@ -273,7 +296,7 @@ def coverage_list(catalogue):
     writer.writerow(["id", "type", "family", "form", "batch", "matter", "synthesis",
                      "decomposition_energy_fe", "synthesis_energy_fe", "ticks", "required_mod", "unavailable_with_mods",
                      "synthesis_machine", "crystallization_tier", "requires_advancement", "synthesis_matter",
-                     "recovery_mod", "recovery_divisor", "recovery_portion", "recovery_cap"])
+                     "recovery_mod", "recovery_divisor", "recovery_portion", "recovery_cap", "synthesis_matter_requires_mods"])
     for row in catalogue["items"]:
         writer.writerow([row["item"], "item", row["family"], row["form"], row.get("item_count", 1), matter_text(row["matter"]),
                          str(row["synthesis"]).lower(), row["decomposition_energy"], row["synthesis_energy"], row["ticks"],
@@ -285,14 +308,15 @@ def coverage_list(catalogue):
                          row.get("recovery_divisor_with_mod", {}).get("mod", ""),
                          row.get("recovery_divisor_with_mod", {}).get("divisor", ""),
                          matter_text(row.get("recovery_divisor_with_mod", {}).get("portion", [])),
-                         json.dumps(row["recovery_cap_with_mod"], sort_keys=True) if "recovery_cap_with_mod" in row else ""])
+                         json.dumps(row["recovery_cap_with_mod"], sort_keys=True) if "recovery_cap_with_mod" in row else "",
+                         " ".join(row.get("synthesis_matter_requires_mods", []))])
     for row in catalogue["fluids"]:
         writer.writerow([row["fluid"], "fluid", "", "fluid", row["amount"], matter_text(row["matter"]),
                          str(row["synthesis"]).lower(), row["decomposition_energy"], row["synthesis_energy"], row["ticks"],
                          guarded(row["fluid"], row).get("required_mod", ""), "", "material_synthesizer" if row["synthesis"] else "", 1, "",
-                         matter_text(row["matter"]) if row["synthesis"] else "", "", "", "", ""])
+                         matter_text(row["matter"]) if row["synthesis"] else "", "", "", "", "", ""])
     for row in catalogue["gases"]:
-        writer.writerow([row["substance"], "gas", "", "gas", "", "", "true", "", "", "", row.get("required_mod", ""), "", "drive export", "", "", "", "", "", "", ""])
+        writer.writerow([row["substance"], "gas", "", "gas", "", "", "true", "", "", "", row.get("required_mod", ""), "", "drive export", "", "", "", "", "", "", "", ""])
     return buffer.getvalue()
 
 

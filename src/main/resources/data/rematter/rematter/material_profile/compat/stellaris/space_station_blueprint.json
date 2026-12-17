@@ -7,7 +7,7 @@
     {
       "substance": "rematter:cellulose",
       "phase": "solid",
-      "amount": 40
+      "amount": 16
     },
     {
       "substance": "rematter:titanium",
@@ -15,7 +15,7 @@
       "amount": 1000
     }
   ],
-  "decomposition_energy": 8320,
-  "synthesis_energy": 16640,
-  "ticks": 208
+  "decomposition_energy": 8128,
+  "synthesis_energy": 16256,
+  "ticks": 204
 }

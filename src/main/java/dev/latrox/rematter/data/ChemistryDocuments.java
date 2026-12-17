@@ -66,10 +66,35 @@ public final class ChemistryDocuments {
         return materialProfile(json, mod -> false);
     }
 
+    private static Map<SubstanceKey, Long> synthesisCost(JsonObject json, Predicate<String> loaded,
+                                                         Map<SubstanceKey, Long> base) {
+        String field = "synthesis_matter_requires_mods";
+        if (!json.has(field)) return json.has("synthesis_matter") ? boundedAmounts(json, "synthesis_matter") : base;
+        // Validate the alternative even on a server that currently lacks the other machines.
+        var cost = boundedAmounts(json, "synthesis_matter");
+        for (var entry : base.entrySet()) {
+            if (cost.getOrDefault(entry.getKey(), 0L) < entry.getValue()) {
+                throw new IllegalArgumentException("Conditional synthesis cost below base amount for " + string(json, "item"));
+            }
+        }
+        var ids = array(json, field);
+        if (ids.isEmpty() || ids.size() > 32) throw new IllegalArgumentException("Expected 1 to 32 synthesis mod IDs");
+        var seen = new java.util.HashSet<String>();
+        boolean active = true;
+        for (var id : ids) {
+            if (!id.isJsonPrimitive() || !id.getAsJsonPrimitive().isString()
+                    || !id.getAsString().matches("[a-z][a-z0-9_]{1,63}") || !seen.add(id.getAsString())) {
+                throw new IllegalArgumentException("Invalid or repeated synthesis mod ID");
+            }
+            active &= loaded.test(id.getAsString());
+        }
+        return active ? cost : base;
+    }
+
     /** Apply exact whole-batch reductions before synchronization. They cannot lower the synthesis cost. */
     public static MaterialProfile materialProfile(JsonObject json, Predicate<String> loaded) {
         Map<SubstanceKey, Long> matter = boundedAmounts(json, "matter");
-        Map<SubstanceKey, Long> synthesisMatter = json.has("synthesis_matter") ? boundedAmounts(json, "synthesis_matter") : matter;
+        Map<SubstanceKey, Long> synthesisMatter = synthesisCost(json, loaded, matter);
         if (json.has("recovery_divisor_with_mod")) {
             JsonObject rule = object(json, "recovery_divisor_with_mod");
             Map<SubstanceKey, Long> portion = rule.has("portion") ? boundedAmounts(rule, "portion") : matter;

@@ -15,5 +15,17 @@
   ],
   "decomposition_energy": 32000,
   "synthesis_energy": 64000,
-  "ticks": 480
+  "ticks": 480,
+  "synthesis_matter": [
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 1250
+    },
+    {
+      "substance": "rematter:sulfur",
+      "phase": "solid",
+      "amount": 1250
+    }
+  ]
 }

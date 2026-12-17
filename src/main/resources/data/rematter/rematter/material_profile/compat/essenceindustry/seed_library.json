@@ -17,7 +17,7 @@
     {
       "substance": "rematter:cellulose",
       "phase": "solid",
-      "amount": 1445
+      "amount": 918
     },
     {
       "substance": "rematter:inferium_essence",
@@ -35,7 +35,7 @@
       "amount": 2000
     }
   ],
-  "decomposition_energy": 83560,
-  "synthesis_energy": 167120,
-  "ticks": 2089
+  "decomposition_energy": 79344,
+  "synthesis_energy": 158688,
+  "ticks": 1984
 }

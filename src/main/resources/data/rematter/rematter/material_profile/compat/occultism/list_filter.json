@@ -7,12 +7,12 @@
     {
       "substance": "rematter:cellulose",
       "phase": "solid",
-      "amount": 510
+      "amount": 504
     }
   ],
-  "decomposition_energy": 4080,
-  "synthesis_energy": 8160,
-  "ticks": 102,
+  "decomposition_energy": 4032,
+  "synthesis_energy": 8064,
+  "ticks": 101,
   "recovery_divisor_with_mod": {
     "mod": "mekanism",
     "divisor": 5,

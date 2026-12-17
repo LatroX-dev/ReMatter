@@ -6,7 +6,7 @@
     {
       "substance": "rematter:cellulose",
       "phase": "solid",
-      "amount": 30
+      "amount": 12
     }
   ],
   "decomposition_energy": 4000,

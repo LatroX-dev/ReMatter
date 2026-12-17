@@ -13,7 +13,7 @@
     {
       "substance": "rematter:cellulose",
       "phase": "solid",
-      "amount": 180
+      "amount": 72
     },
     {
       "substance": "rematter:enderion",
@@ -31,7 +31,7 @@
       "amount": 12750
     }
   ],
-  "decomposition_energy": 221440,
-  "synthesis_energy": 442880,
-  "ticks": 5536
+  "decomposition_energy": 220576,
+  "synthesis_energy": 441152,
+  "ticks": 5515
 }

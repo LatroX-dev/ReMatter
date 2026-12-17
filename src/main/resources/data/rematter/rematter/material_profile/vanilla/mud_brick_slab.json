@@ -21,5 +21,11 @@
   ],
   "decomposition_energy": 8000,
   "synthesis_energy": 16000,
-  "ticks": 140
+  "ticks": 140,
+  "recovery_cap_with_mod": {
+    "mod": "farmersdelight",
+    "substance": "rematter:starch",
+    "phase": "solid",
+    "amount": 100
+  }
 }

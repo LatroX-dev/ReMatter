@@ -7,7 +7,7 @@
     {
       "substance": "rematter:cellulose",
       "phase": "solid",
-      "amount": 20
+      "amount": 8
     },
     {
       "substance": "rematter:certus_quartz",
@@ -30,7 +30,7 @@
       "amount": 400
     }
   ],
-  "decomposition_energy": 18560,
-  "synthesis_energy": 37120,
-  "ticks": 464
+  "decomposition_energy": 18464,
+  "synthesis_energy": 36928,
+  "ticks": 462
 }

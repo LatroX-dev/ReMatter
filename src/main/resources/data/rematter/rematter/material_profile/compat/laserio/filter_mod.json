@@ -12,7 +12,7 @@
     {
       "substance": "rematter:cellulose",
       "phase": "solid",
-      "amount": 15
+      "amount": 6
     },
     {
       "substance": "rematter:clay",
@@ -35,7 +35,7 @@
       "amount": 250
     }
   ],
-  "decomposition_energy": 10120,
-  "synthesis_energy": 20240,
-  "ticks": 253
+  "decomposition_energy": 10048,
+  "synthesis_energy": 20096,
+  "ticks": 252
 }

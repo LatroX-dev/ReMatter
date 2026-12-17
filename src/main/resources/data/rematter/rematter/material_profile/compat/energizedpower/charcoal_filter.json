@@ -7,7 +7,7 @@
     {
       "substance": "rematter:cellulose",
       "phase": "solid",
-      "amount": 40
+      "amount": 16
     },
     {
       "substance": "rematter:charcoal",
@@ -20,7 +20,7 @@
       "amount": 1000
     }
   ],
-  "decomposition_energy": 40320,
-  "synthesis_energy": 80640,
-  "ticks": 1008
+  "decomposition_energy": 40128,
+  "synthesis_energy": 80256,
+  "ticks": 1004
 }

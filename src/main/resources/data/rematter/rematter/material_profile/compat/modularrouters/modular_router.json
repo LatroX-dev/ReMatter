@@ -13,7 +13,7 @@
     {
       "substance": "rematter:cellulose",
       "phase": "solid",
-      "amount": 45
+      "amount": 18
     },
     {
       "substance": "rematter:gold",
@@ -31,7 +31,7 @@
       "amount": 1500
     }
   ],
-  "decomposition_energy": 424360,
-  "synthesis_energy": 848720,
-  "ticks": 10609
+  "decomposition_energy": 424144,
+  "synthesis_energy": 848288,
+  "ticks": 10604
 }

@@ -12,10 +12,10 @@
     {
       "substance": "rematter:pigment",
       "phase": "solid",
-      "amount": 1600
+      "amount": 400
     }
   ],
-  "decomposition_energy": 14800,
-  "synthesis_energy": 29600,
-  "ticks": 370
+  "decomposition_energy": 5200,
+  "synthesis_energy": 10400,
+  "ticks": 130
 }

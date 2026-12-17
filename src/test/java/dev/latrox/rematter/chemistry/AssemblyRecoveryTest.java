@@ -137,7 +137,8 @@ class AssemblyRecoveryTest {
         }
         assertEquals(Map.of(solid("crystalline_silica"), 4_000L, solid("amethyst"), 4_000L),
                 REGISTRY.profile("enderio:fused_quartz_da_purple").orElseThrow().matter());
-        assertEquals(Map.of(WOOD, 1_245L),
+        // Six planks and three books. A pair of books recovers three page shares.
+        assertEquals(Map.of(WOOD, 1_200L + 3 * 6L),
                 REGISTRY.profile("productivetrees:wenge_bookshelf").orElseThrow().matter());
         assertEquals(Map.of(WOOD, 1_200L),
                 REGISTRY.profile("refurbished_furniture:oak_table").orElseThrow().matter());

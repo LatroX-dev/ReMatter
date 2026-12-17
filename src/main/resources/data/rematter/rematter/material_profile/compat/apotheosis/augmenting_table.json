@@ -22,7 +22,7 @@
     {
       "substance": "rematter:cellulose",
       "phase": "solid",
-      "amount": 15
+      "amount": 6
     },
     {
       "substance": "rematter:cinderium",
@@ -50,7 +50,7 @@
       "amount": 6250
     }
   ],
-  "decomposition_energy": 256312,
-  "synthesis_energy": 512624,
-  "ticks": 6408
+  "decomposition_energy": 256240,
+  "synthesis_energy": 512480,
+  "ticks": 6406
 }

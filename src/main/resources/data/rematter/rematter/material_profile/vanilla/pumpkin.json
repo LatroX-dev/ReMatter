@@ -15,5 +15,17 @@
   ],
   "decomposition_energy": 4000,
   "synthesis_energy": 8000,
-  "ticks": 80
+  "ticks": 80,
+  "synthesis_matter": [
+    {
+      "substance": "rematter:starch",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 400
+    }
+  ]
 }

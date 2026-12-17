@@ -11,5 +11,15 @@
   ],
   "decomposition_energy": 128000,
   "synthesis_energy": 256000,
-  "ticks": 800
+  "ticks": 800,
+  "synthesis_matter": [
+    {
+      "substance": "rematter:salt",
+      "phase": "solid",
+      "amount": 9000
+    }
+  ],
+  "synthesis_matter_requires_mods": [
+    "resourceunified"
+  ]
 }

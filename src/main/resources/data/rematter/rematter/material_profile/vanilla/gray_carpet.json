@@ -16,5 +16,22 @@
   ],
   "decomposition_energy": 16000,
   "synthesis_energy": 32000,
-  "ticks": 320
+  "ticks": 320,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 4,
+    "portion": [
+      {
+        "substance": "rematter:pigment",
+        "phase": "solid",
+        "amount": 200
+      }
+    ]
+  },
+  "recovery_cap_with_mod": {
+    "mod": "wooltweaks",
+    "substance": "rematter:pigment",
+    "phase": "solid",
+    "amount": 36
+  }
 }

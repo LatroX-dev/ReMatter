@@ -7,7 +7,7 @@
     {
       "substance": "rematter:cellulose",
       "phase": "solid",
-      "amount": 15
+      "amount": 6
     },
     {
       "substance": "rematter:osmium",
@@ -15,7 +15,7 @@
       "amount": 1000
     }
   ],
-  "decomposition_energy": 8120,
-  "synthesis_energy": 16240,
-  "ticks": 203
+  "decomposition_energy": 8048,
+  "synthesis_energy": 16096,
+  "ticks": 202
 }

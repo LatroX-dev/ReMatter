@@ -22,7 +22,7 @@
     {
       "substance": "rematter:cellulose",
       "phase": "solid",
-      "amount": 340
+      "amount": 316
     },
     {
       "substance": "rematter:crystalline_silica",
@@ -40,9 +40,9 @@
       "amount": 11000
     }
   ],
-  "decomposition_energy": 218720,
-  "synthesis_energy": 437440,
-  "ticks": 5468,
+  "decomposition_energy": 218528,
+  "synthesis_energy": 437056,
+  "ticks": 5464,
   "recovery_divisor_with_mod": {
     "mod": "mekanism",
     "divisor": 5,

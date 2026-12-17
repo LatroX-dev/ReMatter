@@ -7,7 +7,7 @@
     {
       "substance": "rematter:cellulose",
       "phase": "solid",
-      "amount": 15
+      "amount": 6
     },
     {
       "substance": "rematter:hextech",
@@ -20,7 +20,7 @@
       "amount": 2000
     }
   ],
-  "decomposition_energy": 24120,
-  "synthesis_energy": 48240,
-  "ticks": 603
+  "decomposition_energy": 24048,
+  "synthesis_energy": 48096,
+  "ticks": 602
 }

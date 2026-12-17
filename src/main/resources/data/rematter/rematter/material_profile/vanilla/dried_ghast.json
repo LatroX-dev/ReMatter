@@ -10,7 +10,7 @@
     {
       "substance": "rematter:cinderium",
       "phase": "solid",
-      "amount": 4020
+      "amount": 1520
     },
     {
       "substance": "rematter:silica",
@@ -20,10 +20,10 @@
     {
       "substance": "rematter:water",
       "phase": "liquid",
-      "amount": 4000
+      "amount": 1500
     }
   ],
-  "decomposition_energy": 73760,
-  "synthesis_energy": 147520,
-  "ticks": 1844
+  "decomposition_energy": 33760,
+  "synthesis_energy": 67520,
+  "ticks": 844
 }

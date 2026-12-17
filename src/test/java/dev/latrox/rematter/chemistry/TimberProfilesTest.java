@@ -44,12 +44,16 @@ class TimberProfilesTest {
     void repeatedSawingAndPulpingStayWithinTheTrunkBudget() {
         long paper = recovered(registry, "minecraft:paper");
         long stick = recovered(registry, "minecraft:stick");
-        assertEquals(10, paper);
+        assertEquals(4, paper);
         assertEquals(20, stick);
-        // One barrel returns seven boards. Each can yield one stair, nine sticks and one bonus dust.
-        long worstCase = 7 * (9 * Math.max(stick, 2 * paper) + 2 * paper);
-        assertEquals(1_400, worstCase);
+        // Signs can return their boards plus three dusts per stick. Each dust makes two sheets.
+        long perStair = 9 * Math.max(stick, 6 * paper) + 2 * paper;
+        long worstCase = 7 * perStair;
+        assertEquals(1_568, worstCase);
         assertTrue(worstCase <= registry.profile("minecraft:oak_log").orElseThrow().synthesisMatter().get(CELLULOSE));
+        assertTrue(10 * perStair <= registry.profile("minecraft:bamboo_block").orElseThrow().synthesisMatter().get(CELLULOSE));
+        assertEquals(3 * paper, registry.profile("minecraft:book").orElseThrow().matter().get(CELLULOSE));
+        assertEquals(4 * paper, registry.profile("stellaris:space_station_blueprint").orElseThrow().matter().get(CELLULOSE));
         assertEquals(200L, registry.profile("minecraft:paper").orElseThrow().synthesisMatter().get(CELLULOSE));
         assertFalse(registry.synthesisPolicy().allowsItem("minecraft:stick"));
     }

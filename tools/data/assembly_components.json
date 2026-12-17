@@ -8746,8 +8746,8 @@
       "count": 1,
       "family": "organic_dye",
       "inputs": {
-        "botania:floral_bifrost_powder": 4,
-        "minecraft:bone_meal": 1
+        "minecraft:bone_meal": 1,
+        "minecraft:magenta_dye": 4
       }
     },
     "botania:fire_rod": {
@@ -17066,7 +17066,7 @@
       "count": 6,
       "family": "timber_parts",
       "inputs": {
-        "minecraft:acacia_log": 2
+        "minecraft:acacia_planks": 6
       }
     },
     "decorative_blocks:acacia_seat": {
@@ -17088,7 +17088,7 @@
       "count": 6,
       "family": "bamboo",
       "inputs": {
-        "minecraft:stripped_bamboo_block": 2
+        "minecraft:bamboo_planks": 3
       }
     },
     "decorative_blocks:bamboo_seat": {
@@ -17124,7 +17124,7 @@
       "count": 6,
       "family": "timber_parts",
       "inputs": {
-        "minecraft:birch_log": 2
+        "minecraft:birch_planks": 6
       }
     },
     "decorative_blocks:birch_seat": {
@@ -17168,7 +17168,7 @@
       "count": 6,
       "family": "timber_parts",
       "inputs": {
-        "minecraft:cherry_log": 2
+        "minecraft:cherry_planks": 6
       }
     },
     "decorative_blocks:cherry_seat": {
@@ -17197,7 +17197,7 @@
       "count": 6,
       "family": "timber_parts",
       "inputs": {
-        "minecraft:crimson_stem": 2
+        "minecraft:crimson_planks": 6
       }
     },
     "decorative_blocks:crimson_seat": {
@@ -17226,7 +17226,7 @@
       "count": 6,
       "family": "timber_parts",
       "inputs": {
-        "minecraft:dark_oak_log": 2
+        "minecraft:dark_oak_planks": 6
       }
     },
     "decorative_blocks:dark_oak_seat": {
@@ -17255,7 +17255,7 @@
       "count": 6,
       "family": "timber_parts",
       "inputs": {
-        "minecraft:jungle_log": 2
+        "minecraft:jungle_planks": 6
       }
     },
     "decorative_blocks:jungle_seat": {
@@ -17291,7 +17291,7 @@
       "count": 6,
       "family": "timber_parts",
       "inputs": {
-        "minecraft:mangrove_log": 2
+        "minecraft:mangrove_planks": 6
       }
     },
     "decorative_blocks:mangrove_seat": {
@@ -17320,7 +17320,7 @@
       "count": 6,
       "family": "timber_parts",
       "inputs": {
-        "minecraft:oak_log": 2
+        "minecraft:oak_planks": 6
       }
     },
     "decorative_blocks:oak_seat": {
@@ -17363,7 +17363,7 @@
       "count": 6,
       "family": "timber_parts",
       "inputs": {
-        "minecraft:spruce_log": 2
+        "minecraft:spruce_planks": 6
       }
     },
     "decorative_blocks:spruce_seat": {
@@ -17392,7 +17392,7 @@
       "count": 6,
       "family": "timber_parts",
       "inputs": {
-        "minecraft:warped_stem": 2
+        "minecraft:warped_planks": 6
       }
     },
     "decorative_blocks:warped_seat": {
@@ -56660,7 +56660,7 @@
       "count": 1,
       "family": "cellulose",
       "inputs": {
-        "@plank": 6,
+        "@plank": 1,
         "minecraft:book": 3
       }
     },
@@ -57087,7 +57087,7 @@
       "count": 1,
       "family": "ghast_tear",
       "inputs": {
-        "minecraft:ghast_tear": 8,
+        "minecraft:ghast_tear": 3,
         "minecraft:soul_sand": 1
       }
     },
@@ -93257,7 +93257,7 @@
       "cellulose": 600
     },
     "@page": {
-      "cellulose": 10
+      "cellulose": 4
     },
     "@petal": {
       "cellulose": 100

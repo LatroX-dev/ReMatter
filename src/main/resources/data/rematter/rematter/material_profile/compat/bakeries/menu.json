@@ -33,5 +33,11 @@
         "amount": 700
       }
     ]
+  },
+  "recovery_cap_with_mod": {
+    "mod": "mekanism",
+    "substance": "rematter:pigment",
+    "phase": "solid",
+    "amount": 432
   }
 }

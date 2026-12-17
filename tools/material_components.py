@@ -101,6 +101,7 @@ def assemble(catalogue, equipment, assemblies):
             if row or spec.keys() - {"inputs", "family", "count"} or not spec["inputs"]:
                 raise ValueError(f"Invalid assembly definition for {item}")
             total = Counter()
+            reductions = Counter()
             for component, pieces in spec["inputs"].items():
                 if type(pieces) is not int or pieces < 1:
                     raise ValueError(f"Invalid component count in {item}")
@@ -111,18 +112,32 @@ def assemble(catalogue, equipment, assemblies):
                 else:
                     part = resolve(component)
                     value, batch = amounts(part["matter"]), part.get("item_count", 1)
-                    if "recovery_cap_with_mod" in part:
-                        raise ValueError(f"Conditional ingredient {component} requires explicit review in {item}")
+                    if limit := part.get("recovery_cap_with_mod"):
+                        # Pass on the loss from the capped ingredient, not a cap on unrelated
+                        # contributions of the same substance. Keep fractions until the lot closes.
+                        key = limit["substance"], limit["phase"]
+                        loss = value[key] - limit["amount"]
+                        if loss < 0:
+                            raise ValueError(f"Excessive recovery cap on {component}")
+                        if loss:
+                            reductions[limit["mod"], key] += Fraction(loss * pieces, batch)
                     rule = part.get("recovery_divisor_with_mod")
                     if rule:
-                        if rule["mod"] != "mekanism" or rule["divisor"] != 5:
+                        portion = amounts(rule.get("portion", part["matter"]))
+                        if rule["mod"] != "mekanism" or rule["divisor"] != 5 or portion.keys() != {WOOD}:
                             raise ValueError(f"Unresolved ingredient modifier in {item}")
-                        sticks += Fraction(amounts(rule.get("portion", part["matter"]))[WOOD] * pieces, batch)
+                        sticks += Fraction(portion[WOOD] * pieces, batch)
                 for key, amount in value.items():
                     total[key] += Fraction(amount * pieces, batch)
             if sticks % 5 or any(v.denominator != 1 for v in total.values()):
                 raise ValueError(f"Non-integral component in {item}")
             total = Counter({k: int(v) for k, v in total.items()})
+            if reductions:
+                # The profile format supports one cap, independent of the stick reduction.
+                (mod, key), loss = next(iter(reductions.items()))
+                if len(reductions) != 1 or loss.denominator != 1 or (sticks and key == WOOD):
+                    raise ValueError(f"Incompatible conditional ingredients in {item}")
+                cap = dict(mod=mod, substance=key[0], phase=key[1], amount=total[key] - int(loss))
         if not total or sticks > total[WOOD] or type(count) is not int or not 1 <= count <= 64:
             raise ValueError(f"Invalid assembly lot for {item}")
         if cap and not (re.fullmatch(r"[a-z][a-z0-9_]{1,63}", cap["mod"])

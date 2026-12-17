@@ -8,7 +8,7 @@
     {
       "substance": "rematter:cellulose",
       "phase": "solid",
-      "amount": 45
+      "amount": 18
     },
     {
       "substance": "rematter:copper",
@@ -21,7 +21,7 @@
       "amount": 3000
     }
   ],
-  "decomposition_energy": 32360,
-  "synthesis_energy": 64720,
-  "ticks": 809
+  "decomposition_energy": 32144,
+  "synthesis_energy": 64288,
+  "ticks": 804
 }

@@ -13,6 +13,6 @@
   "ticks": 40,
   "recovery_divisor_with_mod": {
     "mod": "mekanism",
-    "divisor": 20
+    "divisor": 50
   }
 }

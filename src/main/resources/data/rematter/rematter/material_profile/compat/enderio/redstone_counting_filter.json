@@ -12,7 +12,7 @@
     {
       "substance": "rematter:cellulose",
       "phase": "solid",
-      "amount": 40
+      "amount": 16
     },
     {
       "substance": "rematter:iron",
@@ -25,7 +25,7 @@
       "amount": 8000
     }
   ],
-  "decomposition_energy": 136320,
-  "synthesis_energy": 272640,
-  "ticks": 3408
+  "decomposition_energy": 136128,
+  "synthesis_energy": 272256,
+  "ticks": 3404
 }

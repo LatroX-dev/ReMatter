@@ -308,8 +308,9 @@ class ToolSalvageTest {
         assertEquals(200L, registry.profile("minecraft:orange_dye").orElseThrow().matter().get(PIGMENT));
         assertEquals(150L, registry.profile("minecraft:light_gray_dye").orElseThrow().matter().get(PIGMENT));
         assertEquals(100L, registry.profile("minecraft:magenta_dye").orElseThrow().matter().get(PIGMENT));
-        assertEquals(100L, registry.profile("minecraft:red_wool").orElseThrow().matter().get(PIGMENT));
-        assertEquals(100L, registry.profile("minecraft:magenta_wool").orElseThrow().matter().get(PIGMENT));
+        // A single dye can recolor a bed that the precision sawmill returns as three wool.
+        assertEquals(32L, registry.profile("minecraft:red_wool").orElseThrow().matter().get(PIGMENT));
+        assertEquals(32L, registry.profile("minecraft:magenta_wool").orElseThrow().matter().get(PIGMENT));
         assertEquals(12L, registry.profile("minecraft:white_terracotta").orElseThrow().matter().get(PIGMENT));
         assertEquals(12L, registry.profile("minecraft:magenta_terracotta").orElseThrow().matter().get(PIGMENT));
         assertEquals(12L, registry.profile("minecraft:blue_concrete_powder").orElseThrow().matter().get(PIGMENT));
