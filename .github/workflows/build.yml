@@ -58,34 +58,34 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $settings = Get-Content gradle.properties -Raw | ConvertFrom-StringData
           $jar = Get-Item "build/libs/$($settings.mod_id)-$($settings.mod_version).jar"
-          $work = New-Item -ItemType Directory "$env:RUNNER_TEMP/rematter-client"
-          Set-Location $work
-          New-Item -ItemType Directory -Path HeadlessMC, game/mods -Force | Out-Null
-          Copy-Item $jar game/mods
+          $work = New-Item -ItemType Directory "build/packaged-client"
+          New-Item -ItemType Directory "$work/mods" | Out-Null
+          Copy-Item $jar "$work/mods"
           Write-Host "Packaged mod SHA-256 $((Get-FileHash $jar).Hash)"
           function Get-Verified($url, $file, $sha) {
             Invoke-WebRequest -Uri $url -OutFile $file
             if ((Get-FileHash $file).Hash -ne $sha) { throw "Checksum mismatch for $file" }
           }
           $releases = 'https://github.com'
-          Get-Verified "$releases/headlesshq/headlessmc/releases/download/3.0.0-RC9/headlessmc.jar" 'hmc.jar' 'a343a7c51e48c566a5cd408bd0012ddf091ea105ecc31daff00af600d3a7218a'
           $probe = "mc-runtime-test-$($settings.minecraft_version)-neoforge-5.1.0.jar"
-          Get-Verified "$releases/headlesshq/mc-runtime-test-mod/releases/download/$($settings.minecraft_version)-5.1.0/$probe" "game/mods/$probe" '9e73c9ab7e1231ce2b77a6d7d61d543d9ec745db28d5fa1e0e43c44cc215f1f5'
+          Get-Verified "$releases/headlesshq/mc-runtime-test-mod/releases/download/$($settings.minecraft_version)-5.1.0/$probe" "$work/mods/$probe" '9e73c9ab7e1231ce2b77a6d7d61d543d9ec745db28d5fa1e0e43c44cc215f1f5'
           Get-Verified "$releases/pal1000/mesa-dist-win/releases/download/26.2.7/mesa3d-26.2.7-release-msvc.7z" 'mesa.7z' 'e61153fb1a8e58b9d80b403030cda619eaffbddd9ff99b34163b996ead03d596'
           7z x mesa.7z -omesa 'x64/*.dll' | Out-Null
           if ($LASTEXITCODE -ne 0) { throw 'Could not extract the software OpenGL driver' }
           Copy-Item mesa/x64/*.dll "$env:JAVA_HOME/bin"
           $env:GALLIUM_DRIVER = 'llvmpipe'
           $env:ALSOFT_DRIVERS = 'null'
-          $env:HMC_FILES_LOCATION = "$work/HeadlessMC"
-          @("hmc.java.versions=$($env:JAVA_HOME.Replace('\','/'))", "hmc.files.game=$($work.FullName.Replace('\','/'))/game", 'hmc.files.game-for-each-version=false', 'hmc.jline.enabled=false') | Set-Content HeadlessMC/config.properties
-          @('onboardAccessibility:false','pauseOnLostFocus:false','renderDistance:3','simulationDistance:5') | Set-Content game/options.txt
-          # HeadlessMC accepts the NeoForge build suffix separately from the Minecraft version.
-          $loaderBuild = $settings.neo_version.Substring($settings.minecraft_version.Length + 1)
-          java -jar hmc.jar launch --offline --jvm '-DMcRuntimeGameTest=false -Xmx3G' neoforge $settings.minecraft_version $loaderBuild
+          @('onboardAccessibility:false','pauseOnLostFocus:false','renderDistance:3','simulationDistance:5') | Set-Content "$work/options.txt"
+          .\gradlew.bat runPackagedClient --no-daemon
           if ($LASTEXITCODE -ne 0) { throw "Client exited with $LASTEXITCODE" }
-          if (!(Select-String -Quiet -Path game/logs/latest.log -Pattern 'joined the game')) { throw 'Missing world join' }
-          if (!(Get-ChildItem game/saves -Recurse -Filter level.dat)) { throw 'Missing saved world' }
+          $log = Get-Content "$work/logs/latest.log" -Raw
+          if ($log -match '/(ERROR|FATAL)\]') { throw 'Client logged an error' }
+          foreach ($marker in @("rematter (jar(mods/$($jar.Name)))", 'GL info:', 'OpenAL initialized on device',
+                                 'Sound engine started', 'material profiles, and', 'joined the game',
+                                 'Successfully finished.', 'All dimensions are saved')) {
+            if (!$log.Replace('\','/').Contains($marker)) { throw "Missing client milestone: $marker" }
+          }
+          if (!(Get-ChildItem "$work/saves" -Recurse -Filter level.dat -File | Where-Object Length -gt 0)) { throw 'Missing saved world' }
           Write-Host 'Packaged Windows client joined and saved a fresh world.'
   research-io-windows:
     name: Research authority I/O on Windows

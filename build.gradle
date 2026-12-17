@@ -78,6 +78,10 @@ sourceSets {
         compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
         runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
     }
+    // The smoke test must discover ReMatter only from the distribution JAR in mods/.
+    packaged {
+        runtimeClasspath = sourceSets.main.runtimeClasspath - sourceSets.main.output
+    }
 }
 
 neoForge {
@@ -100,6 +104,15 @@ neoForge {
             gameDirectory = file("build/visual-test-run")
             loadedMods = [neoForge.mods.rematter]
             jvmArgument "-Xmx3G"
+        }
+        packagedClient {
+            type = "client"
+            gameDirectory = file("build/packaged-client")
+            sourceSet = sourceSets.packaged
+            loadedMods = []
+            jvmArgument "-Xmx3G"
+            jvmArgument "-DMcRuntimeGameTest=false"
+            programArgument "--offlineDeveloperMode"
         }
         gameTestServer {
             type = "gameTestServer"
