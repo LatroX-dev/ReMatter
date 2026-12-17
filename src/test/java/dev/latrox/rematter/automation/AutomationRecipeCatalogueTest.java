@@ -11,17 +11,33 @@ class AutomationRecipeCatalogueTest {
         var registry=ShippedChemistry.standalone();
         assertFalse(registry.profiles().isEmpty());assertFalse(registry.fluidProfiles().isEmpty());
         var recipes=AutomationRecipeCatalogue.chemistry(registry,id->true,id->true);
-        for(var profile:registry.profiles()) {
-            var outputs=Map.of(Resource.item(profile.itemId()),(long)profile.itemCount());
-            assertEquals(registry.synthesisPolicy().allowsItem(profile.itemId()),recipes.stream().anyMatch(r->r.workerKind().equals(registry.synthesisPolicy().requirement(profile.itemId()).machine())&&r.outputs().equals(outputs)),profile.itemId());
-            assertTrue(recipes.stream().anyMatch(r->r.workerKind().equals("decomposer")&&r.inputs().equals(outputs)&&r.outputs().equals(AutomationRecipeCatalogue.matter(profile.matter()))),profile.itemId());
+        // A single index avoids searching the entire catalogue for each profile.
+        var generated = new HashMap<String, Recipe>();
+        var products = new HashMap<String, Set<Map<Resource, Long>>>();
+        for (var recipe : recipes) {
+            assertNull(generated.put(recipe.id(), recipe), recipe.id());
+            products.computeIfAbsent(recipe.workerKind(), ignored -> new HashSet<>()).add(recipe.outputs());
         }
-        for(var profile:registry.fluidProfiles()) {
-            var outputs=Map.of(Resource.fluid(profile.fluidId()),(long)profile.amount());
-            assertEquals(registry.synthesisPolicy().allowsFluid(profile.fluidId()),recipes.stream().anyMatch(r->r.workerKind().equals("material_synthesizer")&&r.outputs().equals(outputs)),profile.fluidId());
+        var policy = registry.synthesisPolicy();
+        for (var profile : registry.profiles()) {
+            var item = Map.of(Resource.item(profile.itemId()), (long) profile.itemCount());
+            var worker = policy.requirement(profile.itemId()).machine();
+            assertEquals(policy.allowsItem(profile.itemId()),
+                    products.getOrDefault(worker, Set.of()).contains(item), profile.itemId());
+            var recipe = generated.get(AutomationRecipeCatalogue.id("decompose_item", profile.itemId()));
+            assertNotNull(recipe, profile.itemId());
+            assertEquals("decomposer", recipe.workerKind());
+            assertEquals(item, recipe.inputs());
+            assertEquals(AutomationRecipeCatalogue.matter(profile.matter()), recipe.outputs(), profile.itemId());
         }
-        for(var process:registry.processes()) {
-            var recipe=recipes.stream().filter(r->r.id().equals(AutomationRecipeCatalogue.id("process",process.id().toString()))).findFirst().orElseThrow();
+        for (var profile : registry.fluidProfiles()) {
+            var fluid = Map.of(Resource.fluid(profile.fluidId()), (long) profile.amount());
+            assertEquals(policy.allowsFluid(profile.fluidId()),
+                    products.getOrDefault("material_synthesizer", Set.of()).contains(fluid), profile.fluidId());
+        }
+        for (var process : registry.processes()) {
+            var recipe = generated.get(AutomationRecipeCatalogue.id("process", process.id().toString()));
+            assertNotNull(recipe, process.id()::toString);
             assertEquals(AutomationRecipeCatalogue.matter(process.inputs()),recipe.inputs());
             assertEquals(AutomationRecipeCatalogue.matter(process.outputs()),recipe.outputs());
             assertEquals(process.energy(),recipe.energy());assertEquals(process.ticks(),recipe.ticks());

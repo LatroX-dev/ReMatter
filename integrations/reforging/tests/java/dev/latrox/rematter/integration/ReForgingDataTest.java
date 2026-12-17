@@ -277,7 +277,7 @@ class ReForgingDataTest {
     @Test
     void standaloneCatalogueRemainsUnmodified() throws Exception {
         ChemistryRegistry before = ShippedChemistry.load(ShippedChemistry.MAIN_RESOURCES);
-        ChemistryRegistry pack = integration();
+        ChemistryRegistry pack = ShippedChemistry.load(ShippedChemistry.MAIN_RESOURCES, DATAPACK);
         ChemistryRegistry after = ShippedChemistry.load(ShippedChemistry.MAIN_RESOURCES);
         assertEquals(java.util.List.copyOf(before.profiles()), java.util.List.copyOf(after.profiles()));
         assertEquals(java.util.List.copyOf(before.substances()), java.util.List.copyOf(pack.substances()),
@@ -609,8 +609,13 @@ class ReForgingDataTest {
         return best;
     }
 
+    // Share only the immutable fixture. The isolation test above still loads all three snapshots afresh.
+    private static final class Fixture {
+        static final ChemistryRegistry REGISTRY = ShippedChemistry.load(ShippedChemistry.MAIN_RESOURCES, DATAPACK);
+    }
+
     private static ChemistryRegistry integration() {
-        return ShippedChemistry.load(ShippedChemistry.MAIN_RESOURCES, DATAPACK);
+        return Fixture.REGISTRY;
     }
 
     private static JsonObject readFile(Path path) throws Exception {
