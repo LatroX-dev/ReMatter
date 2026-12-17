@@ -2,6 +2,7 @@ package dev.latrox.rematter.content;
 
 import dev.latrox.rematter.content.QuantumConnectorBlock.Mode;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -15,8 +16,8 @@ import org.jspecify.annotations.Nullable;
 final class QuantumRouter {
     static final int MAX_ATTEMPTS = 8192;
     private final QuantumNetwork network;
-    private final List<Endpoint> inputs = new ArrayList<>();
-    private final List<Endpoint> storage = new ArrayList<>();
+    private final Sources inputs = new Sources();
+    private final Sources storage = new Sources();
     private final List<Endpoint> outputs = new ArrayList<>();
     private final java.util.Map<java.util.UUID, Integer> charged = new java.util.HashMap<>();
     long input, output, charging, tick;
@@ -25,6 +26,50 @@ final class QuantumRouter {
 
     private record Endpoint(@Nullable QuantumConnectorBlockEntity device, EnergyHandler energy,
                             ServerLevel level, BlockPos pos) {}
+
+    private final class Sources {
+        private final List<Endpoint> links = new ArrayList<>();
+        // A separate extraction order leaves every bidirectional link available as a sink.
+        // Reuse the indices across ticks, unlinking spent sources in constant time.
+        private int[] next = new int[0];
+        private int first;
+
+        void add(Endpoint endpoint) {
+            int index = links.size();
+            if (index == next.length) next = Arrays.copyOf(next, Math.max(8, index * 2));
+            next[index] = index + 1;
+            links.add(endpoint);
+        }
+
+        int send(Endpoint sink, int amount) {
+            if (sink.device != null) amount = Math.min(amount, sink.device.allowance(tick, false));
+            int left = amount;
+            int previous = -1;
+            for (int i = first; i < links.size() && left > 0 && attempts < budget; i = next[i]) {
+                var source = links.get(i);
+                // Refusals and reported FE on arbitrary handlers cannot establish
+                // exhaustion (e.g. conduits with no local buffer).
+                if (exhausted(source)) {
+                    if (previous < 0) first = next[i];
+                    else next[previous] = next[i];
+                    continue;
+                }
+                left -= move(source, sink, left);
+                previous = i;
+            }
+            return amount - left;
+        }
+
+        private boolean exhausted(Endpoint source) {
+            return source.device != null && source.device.allowance(tick, true) == 0
+                    || source.energy instanceof PortEnergyHandler port && port.exhaustedOutput();
+        }
+
+        void clear() {
+            links.clear();
+            first = 0;
+        }
+    }
 
     QuantumRouter(QuantumNetwork network) {
         this.network = network;
@@ -77,11 +122,11 @@ final class QuantumRouter {
             // Only surplus production goes to a battery. Never shuffle stored FE between batteries.
             var buffer = new Endpoint(null, network.buffer, server, BlockPos.ZERO);
             int surplus = (int) Math.clamp(received - delivered, 0L, network.buffer.getAmountAsLong());
-            for (var sink : storage) {
-                send(inputs, sink, Integer.MAX_VALUE);
+            for (var sink : storage.links) {
+                inputs.send(sink, Integer.MAX_VALUE);
                 if (surplus > 0) surplus -= move(buffer, sink, surplus);
             }
-            send(inputs, buffer, Integer.MAX_VALUE);
+            inputs.send(buffer, Integer.MAX_VALUE);
             return attempts;
         } finally {
             charged.clear();
@@ -121,21 +166,12 @@ final class QuantumRouter {
 
     private int supply(Endpoint sink, int wanted) {
         int initial = sink.device == null ? wanted : Math.min(wanted, sink.device.allowance(tick, false));
-        int left = initial - send(inputs, sink, initial);
+        int left = initial - inputs.send(sink, initial);
         if (left > 0 && network.buffer.getAmountAsLong() > 0) {
             left -= move(new Endpoint(null, network.buffer, network.registry.level(), BlockPos.ZERO), sink, left);
         }
-        if (left > 0) left -= send(storage, sink, left);
+        if (left > 0) left -= storage.send(sink, left);
         return initial - left;
-    }
-
-    private int send(List<Endpoint> sources, Endpoint sink, int amount) {
-        int left = amount;
-        for (var source : sources) {
-            if (left <= 0 || attempts >= budget) break;
-            left -= move(source, sink, left);
-        }
-        return amount - left;
     }
 
     private boolean valid(Endpoint endpoint) {

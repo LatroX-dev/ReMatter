@@ -135,7 +135,12 @@ final class MachineGenerator {
         pushEnergy();
     }
 
-    private final EnergyHandler output = new EnergyHandler() {
+    private final EnergyHandler output = new PortEnergyHandler.Output() {
+        @Override public boolean exhausted() {
+            return machine.energy().getAmountAsLong() == 0
+                    || machine.networkLive() && outputBudget.remaining(level().getGameTime(), maxGeneratorPushRate()) == 0;
+        }
+
         @Override public long getAmountAsLong() { return machine.energy().getAmountAsLong(); }
         @Override public long getCapacityAsLong() { return machine.energyCapacity(); }
         @Override public int insert(int amount, TransactionContext tx) { return 0; }
