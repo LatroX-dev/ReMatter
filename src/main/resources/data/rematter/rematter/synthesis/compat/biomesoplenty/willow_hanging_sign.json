@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "biomesoplenty",
+  "required_item": "biomesoplenty:willow_hanging_sign",
+  "item": "biomesoplenty:willow_hanging_sign",
+  "disabled": true
+}

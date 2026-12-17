@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:corporea_index",
+  "item": "botania:corporea_index",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 9216
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 450
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 1125
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 18000
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 2250
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 38250
+    },
+    {
+      "substance": "rematter:sulfur",
+      "phase": "solid",
+      "amount": 1125
+    }
+  ],
+  "decomposition_energy": 565328,
+  "synthesis_energy": 1130656,
+  "ticks": 14134
+}

@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "required_mod": "modularrouters",
+  "required_item": "modularrouters:extruder_module_2",
+  "item": "modularrouters:extruder_module_2",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 1500
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 7245
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1500
+    }
+  ],
+  "decomposition_energy": 85960,
+  "synthesis_energy": 171920,
+  "ticks": 2149
+}

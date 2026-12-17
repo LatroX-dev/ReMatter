@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "hextale",
+  "type": "separation",
+  "inputs": [
+    {
+      "substance": "rematter:hextech",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "outputs": [
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "energy": 96000,
+  "ticks": 1200,
+  "industrial": {
+    "min_field": 4,
+    "requires_known_outputs": true,
+    "product": "rematter:silica"
+  }
+}

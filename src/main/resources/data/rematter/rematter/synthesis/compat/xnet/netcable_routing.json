@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "xnet",
+  "required_item": "xnet:netcable_routing",
+  "item": "xnet:netcable_routing",
+  "disabled": true
+}

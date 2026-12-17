@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:chiseled_elf_quartz",
+  "item": "botania:chiseled_elf_quartz",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:tea_leaves",
+  "item": "croptopia:tea_leaves",
+  "disabled": true
+}

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "jamd",
+  "required_item": "jamd:end_portal",
+  "item": "jamd:end_portal",
+  "matter": [
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 1600
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 5600
+    }
+  ],
+  "decomposition_energy": 64000,
+  "synthesis_energy": 128000,
+  "ticks": 1600
+}

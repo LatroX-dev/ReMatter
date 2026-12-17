@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanismadditions",
+  "required_item": "mekanismadditions:red_plastic_glow",
+  "item": "mekanismadditions:red_plastic_glow",
+  "disabled": true
+}

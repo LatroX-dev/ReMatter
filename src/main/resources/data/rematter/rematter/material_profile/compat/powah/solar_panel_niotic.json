@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "powah",
+  "required_item": "powah:solar_panel_niotic",
+  "item": "powah:solar_panel_niotic",
+  "matter": [
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 13500
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 65500
+    }
+  ],
+  "decomposition_energy": 656000,
+  "synthesis_energy": 1312000,
+  "ticks": 16400
+}

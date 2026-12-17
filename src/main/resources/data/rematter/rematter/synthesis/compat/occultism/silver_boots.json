@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "occultism",
+  "required_item": "occultism:silver_boots",
+  "item": "occultism:silver_boots",
+  "disabled": true
+}

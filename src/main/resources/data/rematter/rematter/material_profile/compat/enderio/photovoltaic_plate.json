@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "enderio",
+  "required_item": "enderio:photovoltaic_plate",
+  "item": "enderio:photovoltaic_plate",
+  "matter": [
+    {
+      "substance": "rematter:coal",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:lapis",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 500
+    }
+  ],
+  "decomposition_energy": 36000,
+  "synthesis_energy": 72000,
+  "ticks": 900
+}

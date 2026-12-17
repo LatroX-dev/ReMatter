@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "cookingforblockheads",
+  "required_item": "cookingforblockheads:orange_cooking_table",
+  "item": "cookingforblockheads:orange_cooking_table",
+  "disabled": true
+}

@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwfurnitures",
+  "required_item": "mcwfurnitures:stripped_pale_oak_glass_table",
+  "item": "mcwfurnitures:stripped_pale_oak_glass_table",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 2800
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 30400,
+  "synthesis_energy": 60800,
+  "ticks": 760
+}

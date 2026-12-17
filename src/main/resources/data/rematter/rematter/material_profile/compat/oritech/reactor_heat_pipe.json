@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "oritech",
+  "required_item": "oritech:reactor_heat_pipe",
+  "item": "oritech:reactor_heat_pipe",
+  "matter": [
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 4500
+    }
+  ],
+  "decomposition_energy": 36000,
+  "synthesis_energy": 72000,
+  "ticks": 900
+}

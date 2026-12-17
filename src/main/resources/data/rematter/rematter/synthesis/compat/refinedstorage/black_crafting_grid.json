@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "refinedstorage",
+  "required_item": "refinedstorage:black_crafting_grid",
+  "item": "refinedstorage:black_crafting_grid",
+  "disabled": true
+}

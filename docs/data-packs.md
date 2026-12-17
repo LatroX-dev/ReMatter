@@ -53,6 +53,18 @@ For example, `data/example/rematter/material_profile/copper_dust.json` could add
 
 The optional `item_count` defaults to 1. It specifies the number of items consumed or produced by one complete operation; all listed matter and energy values belong to that batch. The count must be between 1 and 64 and fit the item's actual stack limit. For example, a profile for nine copper nuggets uses `"item_count": 9` and 1000 copper units. Eight nuggets cannot start that operation, and synthesis requires room for all nine outputs. Never round a ninth of an ingot to 111 or 112 units. Changing a profile never rescales quantities that are already stored.
 
+Use `"recovery_divisor_with_mod": {"mod": "mekanism", "divisor": 5}` on an item profile to reduce recovery when a mod adds extra processing steps. The divisor must be a whole number of at least two that divides each base amount exactly. The example turns 200 units per batch into 40 with Mekanism present. Synthesis still uses the original cost. The rule cannot grant synthesis permission.
+
+An optional `portion` array inside `recovery_divisor_with_mod` limits the reduction to named ingredient amounts. Each entry has the same substance, phase and amount fields as `matter`. For example, a wooden pickaxe contains 500 cellulose. Applying a divisor of five to its 200-unit handle gives 340 total. The loader rejects empty, excessive, duplicate or fractional portions. A separate `recovery_cap_with_mod` object accepts `mod`, `substance`, `phase` and `amount`. It can only lower one constituent after the portion adjustment. Neither setting reduces the synthesis cost.
+
+A research family can explicitly list recovery-only members in `component_samples` as well as `items`. They must contain all family constituents. Additional materials in those samples grant no extra family membership. Other profiles still require an exact constituent match.
+
+For a supported one-item tool profile, the Decomposer scales each substance by remaining durability divided by maximum durability and rounds down. It skips zero contributions and rejects an empty result. A damaged item cannot teach research or satisfy an automated full-value input. Profiles should cover the minimum material common to all recipes, including cheaper variants, repair paths and upgrades. Enchantments, unknown state and stored contents are protected.
+
+The recovery preview selects a permitted base item using whole input batches, the effective server catalogue and the full synthesis cost. If direct recovery is unavailable, the preview also checks the loaded `rematter:graphite_synthesis` and `rematter:recover_*` processes for a single intermediate step. This is a display convention. Research, field strength, catalysts, energy and machine requirements still apply.
+
+For a cut block, use the highest direct yield when choosing the recovery batch. For example, the stonecutter makes eight Cut Copper Slabs from one Copper Block. Set `item_count` to 8, use the full block composition and keep the slab output disabled in `synthesis`. Optional variants may declare both `required_mod` and an exact `required_item` so missing variants are skipped individually.
+
 An optional `synthesis_matter` array lets a profile charge worst-case inputs for synthesis while preserving conservative recovery in `matter` (used for mixed-origin alloys, compressed blocks, and Netherite). Every substance and phase in `matter` must also appear in `synthesis_matter` at greater than or equal quantity, ensuring decomposition can never yield more of any substance than synthesis spent. Reload validation also bounds `ticks <= Integer.MAX_VALUE / 4` and energy and matter totals `<= Long.MAX_VALUE / 16`.
 
 The Analyzer retains a single sample, displays composition for the profile's stated batch, and learns that item's explicitly defined research family after successful analysis. Analysis does not consume or manufacture the rest of the batch. The Industrial Preparator's Assay mode likewise returns one unchanged sample after successful research; it is separate from multi-output reclaim recipes.
@@ -182,7 +194,7 @@ An `allotrope` has its own stable substance ID and exactly one underlying elemen
 
 Override a substance or process file with `{"schema_version": 1, "disabled": true}`. Material profiles and synthesis entries also need their `item` field to identify the target. When disabling a shipped material or fluid profile, disable its separate synthesis entry at its original path as well. An active synthesis entry still requires an active profile. When removing a substance, update or disable every profile and process that uses it.
 
-Fluid profile disabling uses its `fluid` field. Catalogues are bounded to 32768 item profiles, 4096 fluid profiles, 8192 substances, and 8192 processes. The complete encoded catalogue must also fit the validated network size limits. Oversized data is rejected before it replaces the active registry.
+Fluid profile disabling uses its `fluid` field. Catalogues are bounded to 32768 item profiles, 4096 fluid profiles, 8192 substances, and 8192 processes. Each research family can list up to 8192 item IDs and 4096 substance keys within a 262144-character document. The complete encoded catalogue must also fit the validated network size limits. Oversized data is rejected before it replaces the active registry.
 
 Disabling a definition does not delete stored quantities; they stay marked as unknown until the definition returns. Keep substance IDs stable when updating a pack.
 

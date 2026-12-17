@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "required_mod": "thaumaturge",
+  "required_item": "thaumaturge:void_siphon",
+  "item": "thaumaturge:void_siphon",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:astrion",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 7000
+    },
+    {
+      "substance": "rematter:netherium",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 5000
+    }
+  ],
+  "decomposition_energy": 316000,
+  "synthesis_energy": 632000,
+  "ticks": 7900,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 200
+      }
+    ]
+  }
+}

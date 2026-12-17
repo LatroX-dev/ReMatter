@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekmm",
+  "required_item": "mekmm:large_rotary_condensentrator",
+  "item": "mekmm:large_rotary_condensentrator",
+  "matter": [
+    {
+      "substance": "rematter:carbon",
+      "phase": "solid",
+      "amount": 360
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 36000
+    },
+    {
+      "substance": "rematter:osmium",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 306880,
+  "synthesis_energy": 613760,
+  "ticks": 7672
+}

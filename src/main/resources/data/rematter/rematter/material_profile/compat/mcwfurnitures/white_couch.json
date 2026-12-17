@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwfurnitures",
+  "required_item": "mcwfurnitures:white_couch",
+  "item": "mcwfurnitures:white_couch",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 100
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 1750
+    }
+  ],
+  "decomposition_energy": 14800,
+  "synthesis_energy": 29600,
+  "ticks": 370
+}

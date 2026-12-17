@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:shimmerrock_stairs",
+  "item": "botania:shimmerrock_stairs",
+  "disabled": true
+}

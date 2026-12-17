@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:red_grape_crate",
+  "item": "productivefarming:red_grape_crate",
+  "matter": [
+    {
+      "substance": "rematter:sucrose",
+      "phase": "solid",
+      "amount": 900
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 900
+    }
+  ],
+  "decomposition_energy": 14400,
+  "synthesis_energy": 28800,
+  "ticks": 360
+}

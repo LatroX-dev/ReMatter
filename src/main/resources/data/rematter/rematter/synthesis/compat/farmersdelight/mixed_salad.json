@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "farmersdelight",
+  "required_item": "farmersdelight:mixed_salad",
+  "item": "farmersdelight:mixed_salad",
+  "disabled": true
+}

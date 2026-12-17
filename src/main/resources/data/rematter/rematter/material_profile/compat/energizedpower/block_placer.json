@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:block_placer",
+  "item": "energizedpower:block_placer",
+  "matter": [
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 13000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 13000
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 6750
+    }
+  ],
+  "decomposition_energy": 262000,
+  "synthesis_energy": 524000,
+  "ticks": 6550
+}

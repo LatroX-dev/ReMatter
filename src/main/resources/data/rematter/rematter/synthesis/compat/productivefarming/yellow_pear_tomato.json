@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:yellow_pear_tomato",
+  "item": "productivefarming:yellow_pear_tomato",
+  "disabled": true
+}

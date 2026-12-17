@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "powah",
+  "required_item": "powah:magmator_nitro",
+  "item": "powah:magmator_nitro",
+  "disabled": true
+}

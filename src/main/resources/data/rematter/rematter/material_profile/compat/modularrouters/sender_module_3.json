@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "required_mod": "modularrouters",
+  "required_item": "modularrouters:sender_module_3",
+  "item": "modularrouters:sender_module_3",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 1500
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 1800
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 45
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 3150
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 10050
+    }
+  ],
+  "decomposition_energy": 136360,
+  "synthesis_energy": 272720,
+  "ticks": 3409
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:metamorphic_forest_stone_stairs",
+  "item": "botania:metamorphic_forest_stone_stairs",
+  "disabled": true
+}

@@ -1,8 +1,11 @@
 package dev.latrox.rematter.content;
 
+import java.util.Optional;
+
 /** Finite requests are consumed only after a complete authoritative resource commit. */
 public record MachineRunState(boolean repeat, boolean running, int queuedBatches) {
-    public static final int MAX_QUEUED_BATCHES = 64;
+    /** A scalar count of recipe executions. Every commit still has to fit the real output slots. */
+    public static final int MAX_QUEUED_BATCHES = 4_096;
 
     public MachineRunState {
         if (queuedBatches < 0 || queuedBatches > MAX_QUEUED_BATCHES || (repeat && queuedBatches != 0)
@@ -22,6 +25,11 @@ public record MachineRunState(boolean repeat, boolean running, int queuedBatches
 
     public MachineRunState requestBatch() {
         return new MachineRunState(false, true, repeat ? 1 : Math.min(MAX_QUEUED_BATCHES, queuedBatches + 1));
+    }
+    /** Adding to a finite queue preserves its pause state. Reject the entire request if it does not fit. */
+    public Optional<MachineRunState> appendBatches(long count) {
+        if (repeat || count < 1 || count > MAX_QUEUED_BATCHES - queuedBatches) return Optional.empty();
+        return Optional.of(new MachineRunState(false, running || queuedBatches == 0, queuedBatches + (int) count));
     }
     public MachineRunState toggleRepeat() { return repeat ? manual() : automatic(); }
     public MachineRunState pause() { return new MachineRunState(repeat, false, queuedBatches); }

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "refinedstorage",
+  "required_item": "refinedstorage:raw_advanced_processor",
+  "item": "refinedstorage:raw_advanced_processor",
+  "disabled": true
+}

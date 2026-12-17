@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "hextale",
+  "required_item": "hextale:cutting_disc",
+  "item": "hextale:cutting_disc",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ftbic",
+  "required_item": "ftbic:ejector_upgrade",
+  "item": "ftbic:ejector_upgrade",
+  "disabled": true
+}

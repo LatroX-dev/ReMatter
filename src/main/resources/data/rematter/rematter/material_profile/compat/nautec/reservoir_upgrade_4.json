@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "nautec",
+  "required_item": "nautec:reservoir_upgrade_4",
+  "item": "nautec:reservoir_upgrade_4",
+  "matter": [
+    {
+      "substance": "rematter:astrion",
+      "phase": "solid",
+      "amount": 16000
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 16000
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 16000
+    },
+    {
+      "substance": "rematter:netherium",
+      "phase": "solid",
+      "amount": 16000
+    }
+  ],
+  "decomposition_energy": 512000,
+  "synthesis_energy": 1024000,
+  "ticks": 12800
+}

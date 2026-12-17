@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "required_mod": "apotheosis",
+  "required_item": "apotheosis:sigil_of_socketing",
+  "item": "apotheosis:sigil_of_socketing",
+  "item_count": 3,
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 3750
+    },
+    {
+      "substance": "rematter:amethyst",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 2100
+    },
+    {
+      "substance": "rematter:carbon",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:nitrogen",
+      "phase": "gas",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 3150
+    },
+    {
+      "substance": "rematter:sulfur",
+      "phase": "solid",
+      "amount": 500
+    }
+  ],
+  "decomposition_energy": 92000,
+  "synthesis_energy": 184000,
+  "ticks": 2300
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "farmersdelight",
+  "required_item": "farmersdelight:fried_egg",
+  "item": "farmersdelight:fried_egg",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:floating_dandelifeon",
+  "item": "botania:floating_dandelifeon",
+  "disabled": true
+}

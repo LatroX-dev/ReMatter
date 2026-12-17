@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "rogues",
+  "required_item": "rogues:assassin_armor_feet",
+  "item": "rogues:assassin_armor_feet",
+  "matter": [
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:pigment",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 700
+    }
+  ],
+  "decomposition_energy": 28000,
+  "synthesis_energy": 56000,
+  "ticks": 700
+}

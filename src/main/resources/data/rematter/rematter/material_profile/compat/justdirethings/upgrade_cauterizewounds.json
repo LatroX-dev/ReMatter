@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "required_mod": "justdirethings",
+  "required_item": "justdirethings:upgrade_cauterizewounds",
+  "item": "justdirethings:upgrade_cauterizewounds",
+  "matter": [
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 16000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1800
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 400
+    },
+    {
+      "substance": "rematter:sucrose",
+      "phase": "solid",
+      "amount": 400
+    },
+    {
+      "substance": "rematter:sulfur",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 800
+    }
+  ],
+  "decomposition_energy": 163200,
+  "synthesis_energy": 326400,
+  "ticks": 4080
+}

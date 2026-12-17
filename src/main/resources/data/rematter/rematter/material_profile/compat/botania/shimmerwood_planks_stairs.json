@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:shimmerwood_planks_stairs",
+  "item": "botania:shimmerwood_planks_stairs",
+  "item_count": 4,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 1200
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 6000
+    }
+  ],
+  "decomposition_energy": 57600,
+  "synthesis_energy": 115200,
+  "ticks": 1440
+}

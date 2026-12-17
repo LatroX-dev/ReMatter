@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:cinnamon_roll",
+  "item": "croptopia:cinnamon_roll",
+  "disabled": true
+}

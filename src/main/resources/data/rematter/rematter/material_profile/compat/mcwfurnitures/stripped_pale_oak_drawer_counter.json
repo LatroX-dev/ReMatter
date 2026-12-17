@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwfurnitures",
+  "required_item": "mcwfurnitures:stripped_pale_oak_drawer_counter",
+  "item": "mcwfurnitures:stripped_pale_oak_drawer_counter",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 25200
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 250
+    }
+  ],
+  "decomposition_energy": 203600,
+  "synthesis_energy": 407200,
+  "ticks": 5090,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 900
+      }
+    ]
+  }
+}

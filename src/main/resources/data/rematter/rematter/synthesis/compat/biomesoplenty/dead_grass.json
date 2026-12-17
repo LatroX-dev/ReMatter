@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "biomesoplenty",
+  "required_item": "biomesoplenty:dead_grass",
+  "item": "biomesoplenty:dead_grass",
+  "category": "natural_material"
+}

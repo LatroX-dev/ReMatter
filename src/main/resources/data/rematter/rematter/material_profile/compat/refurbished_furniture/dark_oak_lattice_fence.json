@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "refurbished_furniture",
+  "required_item": "refurbished_furniture:dark_oak_lattice_fence",
+  "item": "refurbished_furniture:dark_oak_lattice_fence",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 1200
+    }
+  ],
+  "decomposition_energy": 9600,
+  "synthesis_energy": 19200,
+  "ticks": 240,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 400
+      }
+    ]
+  }
+}

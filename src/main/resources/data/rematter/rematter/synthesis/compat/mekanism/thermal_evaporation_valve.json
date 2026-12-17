@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism",
+  "required_item": "mekanism:thermal_evaporation_valve",
+  "item": "mekanism:thermal_evaporation_valve",
+  "disabled": true
+}

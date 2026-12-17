@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "sophisticatedbackpacks",
+  "required_item": "sophisticatedbackpacks:xp_pump_upgrade",
+  "item": "sophisticatedbackpacks:xp_pump_upgrade",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:sulfur",
+      "phase": "solid",
+      "amount": 500
+    }
+  ],
+  "decomposition_energy": 104000,
+  "synthesis_energy": 208000,
+  "ticks": 2600
+}

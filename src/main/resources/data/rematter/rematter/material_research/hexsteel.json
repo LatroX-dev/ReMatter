@@ -2,8 +2,20 @@
   "schema": 1,
   "name": "Hexsteel",
   "items": [
+    "hextale:arc_spire",
+    "hextale:hexcore",
+    "hextale:hexsteel_axe",
     "hextale:hexsteel_block",
+    "hextale:hexsteel_boots",
+    "hextale:hexsteel_chestplate",
+    "hextale:hexsteel_helmet",
+    "hextale:hexsteel_hoe",
     "hextale:hexsteel_ingot",
+    "hextale:hexsteel_leggings",
+    "hextale:hexsteel_pickaxe",
+    "hextale:hexsteel_shovel",
+    "hextale:hexsteel_sword",
+    "hextale:hextech_purifier",
     "resourceunified:hexsteel_block",
     "resourceunified:hexsteel_ingot"
   ],
@@ -20,5 +32,19 @@
   "derive": false,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "hextale:arc_spire",
+    "hextale:hexcore",
+    "hextale:hexsteel_axe",
+    "hextale:hexsteel_boots",
+    "hextale:hexsteel_chestplate",
+    "hextale:hexsteel_helmet",
+    "hextale:hexsteel_hoe",
+    "hextale:hexsteel_leggings",
+    "hextale:hexsteel_pickaxe",
+    "hextale:hexsteel_shovel",
+    "hextale:hexsteel_sword",
+    "hextale:hextech_purifier"
+  ]
 }

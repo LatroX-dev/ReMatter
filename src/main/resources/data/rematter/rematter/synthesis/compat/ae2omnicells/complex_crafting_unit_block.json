@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ae2omnicells",
+  "required_item": "ae2omnicells:complex_crafting_unit_block",
+  "item": "ae2omnicells:complex_crafting_unit_block",
+  "disabled": true
+}

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:red_crepe_myrtle_hanging_sign",
+  "item": "productivetrees:red_crepe_myrtle_hanging_sign",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 200
+    }
+  ],
+  "decomposition_energy": 4000,
+  "synthesis_energy": 8000,
+  "ticks": 100
+}

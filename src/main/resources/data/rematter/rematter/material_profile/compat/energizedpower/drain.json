@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:drain",
+  "item": "energizedpower:drain",
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 39375
+    }
+  ],
+  "decomposition_energy": 315000,
+  "synthesis_energy": 630000,
+  "ticks": 7875
+}

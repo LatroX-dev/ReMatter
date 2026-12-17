@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "biomesoplenty",
+  "required_item": "biomesoplenty:origin_dandelion",
+  "item": "biomesoplenty:origin_dandelion",
+  "category": "natural_material"
+}

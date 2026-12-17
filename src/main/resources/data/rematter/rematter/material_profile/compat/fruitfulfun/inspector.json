@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "required_mod": "fruitfulfun",
+  "required_item": "fruitfulfun:inspector",
+  "item": "fruitfulfun:inspector",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 100
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 375
+    }
+  ],
+  "decomposition_energy": 11800,
+  "synthesis_energy": 23600,
+  "ticks": 295,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 100
+      }
+    ]
+  }
+}

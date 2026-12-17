@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "required_mod": "framedblocks",
+  "required_item": "framedblocks:paint_roller",
+  "item": "framedblocks:paint_roller",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 200
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 25600,
+  "synthesis_energy": 51200,
+  "ticks": 640,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 100
+      }
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "required_mod": "storagedrawers",
+  "required_item": "storagedrawers:suspend_key",
+  "item": "storagedrawers:suspend_key",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 900
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 19000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 9000
+    }
+  ],
+  "decomposition_energy": 375200,
+  "synthesis_energy": 750400,
+  "ticks": 9380,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 900
+      }
+    ]
+  }
+}

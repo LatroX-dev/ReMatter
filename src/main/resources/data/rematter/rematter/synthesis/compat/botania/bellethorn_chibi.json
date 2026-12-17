@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:bellethorn_chibi",
+  "item": "botania:bellethorn_chibi",
+  "disabled": true
+}

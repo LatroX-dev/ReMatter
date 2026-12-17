@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekmm",
+  "required_item": "mekmm:chemical_replicator",
+  "item": "mekmm:chemical_replicator",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 128
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 4500
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 1248
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:osmium",
+      "phase": "solid",
+      "amount": 7000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 9000
+    }
+  ],
+  "decomposition_energy": 239008,
+  "synthesis_energy": 478016,
+  "ticks": 5976
+}

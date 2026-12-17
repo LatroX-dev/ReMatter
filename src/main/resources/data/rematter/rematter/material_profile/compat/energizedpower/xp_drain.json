@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:xp_drain",
+  "item": "energizedpower:xp_drain",
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 4375
+    },
+    {
+      "substance": "rematter:lapis",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 43000,
+  "synthesis_energy": 86000,
+  "ticks": 1075
+}

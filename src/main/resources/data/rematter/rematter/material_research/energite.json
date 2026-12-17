@@ -5,6 +5,10 @@
     "oritech:energite",
     "oritech:energite_dust",
     "oritech:energite_ingot",
+    "oritechthings:addon_block_acceptor_tier_2",
+    "oritechthings:addon_block_acceptor_tier_3",
+    "oritechthings:addon_block_acceptor_tier_4",
+    "oritechthings:addon_block_acceptor_tier_5",
     "resourceunified:energite_block",
     "resourceunified:energite_dust",
     "resourceunified:energite_ingot"
@@ -22,5 +26,11 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "oritechthings:addon_block_acceptor_tier_2",
+    "oritechthings:addon_block_acceptor_tier_3",
+    "oritechthings:addon_block_acceptor_tier_4",
+    "oritechthings:addon_block_acceptor_tier_5"
+  ]
 }

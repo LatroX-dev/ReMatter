@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "hybrid_birds",
+  "required_item": "hybrid_birds:cooked_turducken",
+  "item": "hybrid_birds:cooked_turducken",
+  "disabled": true
+}

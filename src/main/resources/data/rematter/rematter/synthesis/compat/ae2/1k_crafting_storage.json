@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ae2",
+  "required_item": "ae2:1k_crafting_storage",
+  "item": "ae2:1k_crafting_storage",
+  "disabled": true
+}

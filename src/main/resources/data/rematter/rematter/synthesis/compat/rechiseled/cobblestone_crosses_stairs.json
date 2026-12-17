@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:cobblestone_crosses_stairs",
+  "item": "rechiseled:cobblestone_crosses_stairs",
+  "disabled": true
+}

@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "apothic_enchanting",
+  "required_item": "apothic_enchanting:hellshelf",
+  "item": "apothic_enchanting:hellshelf",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 4320
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 1480
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 19200
+    },
+    {
+      "substance": "rematter:sulfur",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 208000,
+  "synthesis_energy": 416000,
+  "ticks": 5200
+}

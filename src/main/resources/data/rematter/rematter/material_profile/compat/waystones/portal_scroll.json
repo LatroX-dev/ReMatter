@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "required_mod": "waystones",
+  "required_item": "waystones:portal_scroll",
+  "item": "waystones:portal_scroll",
+  "item_count": 3,
+  "matter": [
+    {
+      "substance": "rematter:amethyst",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 30
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:pigment",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 200
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 56240,
+  "synthesis_energy": 112480,
+  "ticks": 1406
+}

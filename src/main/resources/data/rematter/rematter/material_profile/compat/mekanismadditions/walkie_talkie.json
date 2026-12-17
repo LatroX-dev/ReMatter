@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanismadditions",
+  "required_item": "mekanismadditions:walkie_talkie",
+  "item": "mekanismadditions:walkie_talkie",
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:osmium",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 40000,
+  "synthesis_energy": 80000,
+  "ticks": 1000
+}

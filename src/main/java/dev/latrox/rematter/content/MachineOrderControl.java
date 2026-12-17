@@ -18,6 +18,8 @@ import org.jspecify.annotations.Nullable;
 
 /** Owns manual and terminal orders, including the actor whose storage permissions govern a batch. */
 final class MachineOrderControl {
+    /** Recheck worker availability between chunks of a planned terminal job. */
+    private static final int TERMINAL_DISPATCH_LIMIT = 64;
     private MachineSettings settings = MachineSettings.DEFAULT;
     private long ventedTotal;
     private boolean networkJobs;
@@ -33,6 +35,7 @@ final class MachineOrderControl {
         this.machine = machine;
         this.control = control;
         this.work = work;
+        networkJobs = machine.supportsNetworkJobs();
     }
 
     MachineSettings settings() { return settings; }
@@ -67,7 +70,7 @@ final class MachineOrderControl {
     boolean targetActive() { return settings.target() > 0 && control.runState().repeat(); }
 
     boolean hasManualWork() {
-        if (networkJobs) return machine.networkWorker().readyClaim();
+        if (machine.networkControlled()) return machine.networkWorker().readyClaim();
         if (!control.runState().running() || control.runState().queuedBatches() == 0 || !machine.industrialStructureReady()) return false;
         var operation = machine.operations().operation(ReMatter.chemistry());
         if (operation == null) return false;
@@ -79,6 +82,7 @@ final class MachineOrderControl {
     }
 
     boolean configure(Player player, MachineSettings next) {
+        if (machine.networkControlled()) return false;
         boolean reserveOnly = machine.kind().isEnergyReactor() || machine.kind() == MachineKind.PRIMAL_CONVERTER;
         if (!machine.networkLive() || player.isSpectator() || !machine.canAccess(player)) return false;
         if (!reserveOnly && (!machine.kind().processes() || machine.kind() == MachineKind.ANALYZER
@@ -149,28 +153,51 @@ final class MachineOrderControl {
     boolean toggleNetworkJobs(@Nullable Player actor) {
         if (!machine.networkLive() || !machine.supportsNetworkJobs()) return false;
         if (actor != null && (!machine.canManageSecurity(actor) || (terminalStep != null && !terminalStep.mayCancel(actor)))) return false;
-        interruptTerminalStep();
-        machine.networkWorker().release();
+        if (machine.networkControlled()) machine.networkWorker().release();
         networkJobs = !networkJobs;
-        control.runState(control.runState().pause());
-        machine.resetProgress();
-        work.processedThisTick = false;
-        machine.getLevel().invalidateCapabilities(machine.getBlockPos());
         machine.setChanged();
         return true;
     }
 
     void toggleRunning(@Nullable Player actor) {
         if (terminalStep != null && actor != null && !terminalStep.mayCancel(actor)) return;
-        if (networkJobs) { toggleNetworkJobs(actor); return; }
-        updateManualBatchRequester(actor, !control.runState().running());
+        if (machine.networkControlled()) return;
+        if (control.runState().queuedBatches() == 0) updateManualBatchRequester(actor, !control.runState().running());
+        else if (terminalStep == null && actor != null && !ownsQueue(actor)) return;
         control.toggleRunning();
-        if (!control.runState().running() && work.progress == 0 && work.energyPaid == 0 && !targetActive()) manualBatchRequester = null;
+        if (!control.runState().running() && work.progress == 0 && work.energyPaid == 0 && !targetActive()) clearManualBatchRequester();
+    }
+
+    /** A typed amount adds recipe executions to this exact selection without interrupting other work. */
+    boolean queueBatches(Player actor, String expectedRecipe, long count) {
+        if (!machine.networkLive() || actor.isSpectator() || !machine.canAccess(actor) || !machine.supportsBatchControl()
+                || machine.networkControlled() || terminalStep != null || !machine.industrialStructureReady()) return false;
+        var current = control.runState();
+        var next = current.appendBatches(count);
+        if (next.isEmpty() || !control.selectedId().equals(expectedRecipe)) return false;
+        var selected = control.selectedChoice();
+        if (selected == null || !selected.id().equals(expectedRecipe)) return false;
+        boolean fresh = current.queuedBatches() == 0;
+        if (fresh) {
+            if (work.ticket != null || work.progress > 0 || work.energyPaid > 0 || work.restoredLanes > 0) return false;
+            updateManualBatchRequester(actor, true);
+        } else if (!ownsQueue(actor)) {
+            return false;
+        }
+        control.runState(next.orElseThrow());
+        machine.setChanged();
+        return true;
+    }
+
+    private boolean ownsQueue(Player actor) {
+        UUID id = actor.getUUID();
+        return manualBatchRequester == null ? machine.ownedBy(id) : manualBatchRequester.equals(id);
     }
 
     boolean requestBatch(@Nullable Player actor) {
-        if (networkJobs) return false;
+        if (machine.networkControlled()) return false;
         if (terminalStep != null && actor != null && !terminalStep.mayCancel(actor)) return false;
+        if (terminalStep == null && actor != null && control.runState().queuedBatches() > 0 && !ownsQueue(actor)) return false;
         interruptTerminalStep();
         boolean starting = !control.runState().running() && work.progress == 0 && work.energyPaid == 0;
         if (!control.requestBatch()) return false;
@@ -179,7 +206,7 @@ final class MachineOrderControl {
     }
 
     boolean toggleRepeat(@Nullable Player actor) {
-        if (networkJobs) return false;
+        if (machine.networkControlled()) return false;
         if (terminalStep != null && actor != null && !terminalStep.mayCancel(actor)) return false;
         interruptTerminalStep();
         boolean starting = !control.runState().running() && work.progress == 0 && work.energyPaid == 0;
@@ -199,7 +226,7 @@ final class MachineOrderControl {
     }
 
     void clearManualBatchRequester() {
-        manualBatchRequester = null;
+        if (control.runState().queuedBatches() == 0) manualBatchRequester = null;
     }
 
     boolean hasActiveTerminalStep() {
@@ -224,7 +251,7 @@ final class MachineOrderControl {
     }
 
     boolean cancelJob() {
-        if (!machine.networkLive() || networkJobs) return false;
+        if (!machine.networkLive() || machine.networkControlled()) return false;
         if (terminalStep != null) {
             var step = terminalStep;
             if (step.cancelParentJob()) return true;
@@ -253,7 +280,7 @@ final class MachineOrderControl {
     }
 
     void select(int offset, @Nullable Player actor) {
-        if (networkJobs || (terminalStep != null && actor != null && !terminalStep.mayCancel(actor))) return;
+        if (machine.networkControlled() || (terminalStep != null && actor != null && !terminalStep.mayCancel(actor))) return;
         String before = control.selectedId();
         control.select(offset);
         if (actor != null && !before.equals(control.selectedId())) {
@@ -262,7 +289,7 @@ final class MachineOrderControl {
     }
 
     boolean selectRecipe(String exactId, @Nullable Player actor) {
-        if (networkJobs || (terminalStep != null && actor != null && !terminalStep.mayCancel(actor))) return false;
+        if (machine.networkControlled() || (terminalStep != null && actor != null && !terminalStep.mayCancel(actor))) return false;
         String before = control.selectedId();
         if (!control.select(exactId)) return false;
         if (actor != null && !before.equals(control.selectedId())) {
@@ -368,7 +395,7 @@ final class MachineOrderControl {
     }
 
     private MachineChoices.@Nullable Choice terminalChoice() {
-        if (!machine.supportsBatchControl() || networkJobs) return null;
+        if (!machine.supportsBatchControl() || machine.networkControlled()) return null;
         var choice = control.selectedChoice();
         return choice != null && choice.id().equals(control.selectedId()) ? choice : null;
     }
@@ -379,10 +406,10 @@ final class MachineOrderControl {
 
     boolean dispatchTerminalBatches(TerminalJobCoordinator.StepRuntime step, int maxBatches) {
         if (terminalStep != null || step.worker != null || maxBatches <= 0 || !machine.supportsBatchControl()
-                || networkJobs || !machine.industrialStructureReady() || !machine.redstoneAllowsWork()) return false;
+                || machine.networkControlled() || !machine.industrialStructureReady() || !machine.redstoneAllowsWork()) return false;
         var run = control.runState();
         if (run.repeat() || run.queuedBatches() != 0 || !control.select(step.step.choiceId())) return false;
-        int count = Math.min(maxBatches, MachineRunState.MAX_QUEUED_BATCHES);
+        int count = Math.min(maxBatches, TERMINAL_DISPATCH_LIMIT);
         control.runState(new MachineRunState(false, true, count));
         manualBatchRequester = null;
         terminalStep = step;

@@ -2,10 +2,13 @@
   "schema": 1,
   "name": "Vibrant Alloy",
   "items": [
+    "enderio:experience_rod",
     "enderio:vibrant_alloy_block",
+    "enderio:vibrant_alloy_grinding_ball",
     "enderio:vibrant_alloy_ingot",
     "enderio:vibrant_alloy_nugget",
     "enderio:vibrant_gear",
+    "enderio:wireless_charger_antenna_advanced",
     "resourceunified:vibrant_alloy_block",
     "resourceunified:vibrant_alloy_ingot",
     "resourceunified:vibrant_alloy_nugget",

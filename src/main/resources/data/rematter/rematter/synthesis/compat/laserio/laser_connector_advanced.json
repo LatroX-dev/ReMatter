@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "laserio",
+  "required_item": "laserio:laser_connector_advanced",
+  "item": "laserio:laser_connector_advanced",
+  "disabled": true
+}

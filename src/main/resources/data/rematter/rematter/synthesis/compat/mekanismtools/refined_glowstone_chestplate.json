@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanismtools",
+  "required_item": "mekanismtools:refined_glowstone_chestplate",
+  "item": "mekanismtools:refined_glowstone_chestplate",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "refinedstorage",
+  "required_item": "refinedstorage:1024b_fluid_storage_part",
+  "item": "refinedstorage:1024b_fluid_storage_part",
+  "disabled": true
+}

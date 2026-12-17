@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:jackfruit_sign",
+  "item": "productivetrees:jackfruit_sign",
+  "disabled": true
+}

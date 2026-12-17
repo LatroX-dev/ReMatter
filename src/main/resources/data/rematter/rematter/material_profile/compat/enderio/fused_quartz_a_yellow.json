@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "enderio",
+  "required_item": "enderio:fused_quartz_a_yellow",
+  "item": "enderio:fused_quartz_a_yellow",
+  "matter": [
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 4000
+    }
+  ],
+  "decomposition_energy": 32000,
+  "synthesis_energy": 64000,
+  "ticks": 800
+}

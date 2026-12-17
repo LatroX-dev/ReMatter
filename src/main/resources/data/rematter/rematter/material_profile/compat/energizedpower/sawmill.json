@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:sawmill",
+  "item": "energizedpower:sawmill",
+  "matter": [
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 5000
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 3250
+    }
+  ],
+  "decomposition_energy": 114000,
+  "synthesis_energy": 228000,
+  "ticks": 2850
+}

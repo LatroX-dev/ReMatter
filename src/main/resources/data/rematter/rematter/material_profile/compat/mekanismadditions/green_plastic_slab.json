@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanismadditions",
+  "required_item": "mekanismadditions:green_plastic_slab",
+  "item": "mekanismadditions:green_plastic_slab",
+  "item_count": 6,
+  "matter": [
+    {
+      "substance": "rematter:carbon",
+      "phase": "solid",
+      "amount": 900
+    },
+    {
+      "substance": "rematter:hydrogen",
+      "phase": "gas",
+      "amount": 900
+    }
+  ],
+  "decomposition_energy": 14400,
+  "synthesis_energy": 28800,
+  "ticks": 360
+}

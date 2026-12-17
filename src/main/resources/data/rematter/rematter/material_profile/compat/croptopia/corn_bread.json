@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:corn_bread",
+  "item": "croptopia:corn_bread",
+  "matter": [
+    {
+      "substance": "rematter:starch",
+      "phase": "solid",
+      "amount": 300
+    }
+  ],
+  "decomposition_energy": 4000,
+  "synthesis_energy": 8000,
+  "ticks": 100
+}

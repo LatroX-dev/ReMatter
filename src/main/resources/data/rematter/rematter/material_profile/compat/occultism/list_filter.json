@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "occultism",
+  "required_item": "occultism:list_filter",
+  "item": "occultism:list_filter",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 510
+    }
+  ],
+  "decomposition_energy": 4080,
+  "synthesis_energy": 8160,
+  "ticks": 102,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 300
+      }
+    ]
+  }
+}

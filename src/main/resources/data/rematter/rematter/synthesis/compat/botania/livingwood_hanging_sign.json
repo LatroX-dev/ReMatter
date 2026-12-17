@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:livingwood_hanging_sign",
+  "item": "botania:livingwood_hanging_sign",
+  "disabled": true
+}

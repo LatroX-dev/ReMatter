@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "item": "minecraft:detector_rail",
+  "item_count": 6,
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 3000
+    }
+  ],
+  "decomposition_energy": 112000,
+  "synthesis_energy": 224000,
+  "ticks": 2800
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "refinedstorage",
+  "required_item": "refinedstorage:gray_autocrafting_monitor",
+  "item": "refinedstorage:gray_autocrafting_monitor",
+  "disabled": true
+}

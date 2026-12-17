@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "required_mod": "essenceindustry",
+  "required_item": "essenceindustry:reactor_fuel_assembly",
+  "item": "essenceindustry:reactor_fuel_assembly",
+  "item_count": 2,
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 4250
+    }
+  ],
+  "decomposition_energy": 34000,
+  "synthesis_energy": 68000,
+  "ticks": 850
+}

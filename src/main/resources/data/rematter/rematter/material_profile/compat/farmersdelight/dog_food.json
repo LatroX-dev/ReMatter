@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "farmersdelight",
+  "required_item": "farmersdelight:dog_food",
+  "item": "farmersdelight:dog_food",
+  "matter": [
+    {
+      "substance": "rematter:starch",
+      "phase": "solid",
+      "amount": 100
+    }
+  ],
+  "decomposition_energy": 4000,
+  "synthesis_energy": 8000,
+  "ticks": 100
+}

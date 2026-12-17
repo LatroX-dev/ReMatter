@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism",
+  "required_item": "mekanism:module_laser_dissipation_unit",
+  "item": "mekanism:module_laser_dissipation_unit",
+  "disabled": true
+}

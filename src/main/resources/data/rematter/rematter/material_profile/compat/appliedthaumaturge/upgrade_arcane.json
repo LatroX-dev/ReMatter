@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "required_mod": "appliedthaumaturge",
+  "required_item": "appliedthaumaturge:upgrade_arcane",
+  "item": "appliedthaumaturge:upgrade_arcane",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 400
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 4500
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 500
+    }
+  ],
+  "decomposition_energy": 63200,
+  "synthesis_energy": 126400,
+  "ticks": 1580
+}

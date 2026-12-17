@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism_extras",
+  "required_item": "mekanism_extras:absolute_smelting_factory",
+  "item": "mekanism_extras:absolute_smelting_factory",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 256
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 10000
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 16000
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 5496
+    },
+    {
+      "substance": "rematter:emerald",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:osmium",
+      "phase": "solid",
+      "amount": 15000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 17000
+    }
+  ],
+  "decomposition_energy": 590016,
+  "synthesis_energy": 1180032,
+  "ticks": 14751
+}

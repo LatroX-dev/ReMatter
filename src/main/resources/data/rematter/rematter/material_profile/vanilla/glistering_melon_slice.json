@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "item": "minecraft:glistering_melon_slice",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:sucrose",
+      "phase": "solid",
+      "amount": 900
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 900
+    }
+  ],
+  "decomposition_energy": 78400,
+  "synthesis_energy": 156800,
+  "ticks": 1960
+}

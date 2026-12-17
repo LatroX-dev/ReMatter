@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "required_mod": "apotheosis",
+  "required_item": "apotheosis:simple_reforging_table",
+  "item": "apotheosis:simple_reforging_table",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 4024
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 15
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 7000
+    }
+  ],
+  "decomposition_energy": 136312,
+  "synthesis_energy": 272624,
+  "ticks": 3408
+}

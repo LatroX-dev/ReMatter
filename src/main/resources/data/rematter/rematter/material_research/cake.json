@@ -2,6 +2,7 @@
   "schema": 1,
   "name": "Cake",
   "items": [
+    "farmersdelight:cake_slice",
     "minecraft:cake"
   ],
   "substances": [

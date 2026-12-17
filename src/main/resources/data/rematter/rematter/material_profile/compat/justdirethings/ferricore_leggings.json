@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "justdirethings",
+  "required_item": "justdirethings:ferricore_leggings",
+  "item": "justdirethings:ferricore_leggings",
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 3150
+    }
+  ],
+  "decomposition_energy": 25200,
+  "synthesis_energy": 50400,
+  "ticks": 630
+}

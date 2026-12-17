@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "required_mod": "sophisticatedstorage",
+  "required_item": "sophisticatedstorage:basic_to_copper_tier_upgrade",
+  "item": "sophisticatedstorage:basic_to_copper_tier_upgrade",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 100
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 88800,
+  "synthesis_energy": 177600,
+  "ticks": 2220,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 100
+      }
+    ]
+  }
+}

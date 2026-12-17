@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "connectedglass",
+  "required_item": "connectedglass:clear_glass_magenta",
+  "item": "connectedglass:clear_glass_magenta",
+  "disabled": true
+}

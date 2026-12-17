@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "regions_unexplored",
+  "required_item": "regions_unexplored:small_oak_sapling",
+  "item": "regions_unexplored:small_oak_sapling",
+  "disabled": true
+}

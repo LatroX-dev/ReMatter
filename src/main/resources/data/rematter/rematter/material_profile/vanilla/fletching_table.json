@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "item": "minecraft:fletching_table",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 400
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 11200,
+  "synthesis_energy": 22400,
+  "ticks": 280
+}

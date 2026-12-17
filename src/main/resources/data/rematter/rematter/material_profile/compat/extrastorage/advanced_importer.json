@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "required_mod": "extrastorage",
+  "required_item": "extrastorage:advanced_importer",
+  "item": "extrastorage:advanced_importer",
+  "item_count": 3,
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 18250
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 600
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 1125
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 3375
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 18250
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 3000
+    }
+  ],
+  "decomposition_energy": 452800,
+  "synthesis_energy": 905600,
+  "ticks": 11320,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 600
+      }
+    ]
+  }
+}

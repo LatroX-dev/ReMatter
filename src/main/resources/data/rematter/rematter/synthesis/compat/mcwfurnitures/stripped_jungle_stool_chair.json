@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwfurnitures",
+  "required_item": "mcwfurnitures:stripped_jungle_stool_chair",
+  "item": "mcwfurnitures:stripped_jungle_stool_chair",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "sophisticatedbackpacks",
+  "required_item": "sophisticatedbackpacks:restock_upgrade",
+  "item": "sophisticatedbackpacks:restock_upgrade",
+  "disabled": true
+}

@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "required_mod": "justdirethings",
+  "required_item": "justdirethings:generatorfluidt1",
+  "item": "justdirethings:generatorfluidt1",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 7000
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 7000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 1800
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 5000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 9000
+    }
+  ],
+  "decomposition_energy": 254400,
+  "synthesis_energy": 508800,
+  "ticks": 6360
+}

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "occultism",
+  "required_item": "occultism:divination_rod",
+  "item": "occultism:divination_rod",
+  "matter": [
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 16000,
+  "synthesis_energy": 32000,
+  "ticks": 400
+}

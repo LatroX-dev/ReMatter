@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "functionalstorage",
+  "required_item": "functionalstorage:linking_tool",
+  "item": "functionalstorage:linking_tool",
+  "matter": [
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 24000,
+  "synthesis_energy": 48000,
+  "ticks": 600
+}

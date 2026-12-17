@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "regions_unexplored",
+  "required_item": "regions_unexplored:green_bioshroom_fence_gate",
+  "item": "regions_unexplored:green_bioshroom_fence_gate",
+  "disabled": true
+}

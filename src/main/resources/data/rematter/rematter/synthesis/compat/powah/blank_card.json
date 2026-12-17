@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "powah",
+  "required_item": "powah:blank_card",
+  "item": "powah:blank_card",
+  "disabled": true
+}

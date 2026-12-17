@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "modularrouters",
+  "required_item": "modularrouters:camouflage_upgrade",
+  "item": "modularrouters:camouflage_upgrade",
+  "item_count": 3,
+  "matter": [
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:lapis",
+      "phase": "solid",
+      "amount": 750
+    },
+    {
+      "substance": "rematter:pigment",
+      "phase": "solid",
+      "amount": 2400
+    }
+  ],
+  "decomposition_energy": 27200,
+  "synthesis_energy": 54400,
+  "ticks": 680
+}

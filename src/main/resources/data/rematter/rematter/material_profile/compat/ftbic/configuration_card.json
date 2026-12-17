@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "ftbic",
+  "required_item": "ftbic:configuration_card",
+  "item": "ftbic:configuration_card",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 1500
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 3000
+    }
+  ],
+  "decomposition_energy": 60000,
+  "synthesis_energy": 120000,
+  "ticks": 1500
+}

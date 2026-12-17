@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "glassential",
+  "required_item": "glassential:redstone_door",
+  "item": "glassential:redstone_door",
+  "disabled": true
+}

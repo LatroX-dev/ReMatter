@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "powah",
+  "required_item": "powah:energizing_rod_basic",
+  "item": "powah:energizing_rod_basic",
+  "disabled": true
+}

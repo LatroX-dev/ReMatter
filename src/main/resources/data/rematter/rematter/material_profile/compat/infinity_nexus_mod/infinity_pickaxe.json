@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "required_mod": "infinity_nexus_mod",
+  "required_item": "infinity_nexus_mod:infinity_pickaxe",
+  "item": "infinity_nexus_mod:infinity_pickaxe",
+  "matter": [
+    {
+      "substance": "rematter:astrion",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 200
+    },
+    {
+      "substance": "rematter:iridium",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:quantium",
+      "phase": "solid",
+      "amount": 500
+    }
+  ],
+  "decomposition_energy": 17600,
+  "synthesis_energy": 35200,
+  "ticks": 440,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 200
+      }
+    ]
+  }
+}

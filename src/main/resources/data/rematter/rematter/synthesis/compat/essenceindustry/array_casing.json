@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "essenceindustry",
+  "required_item": "essenceindustry:array_casing",
+  "item": "essenceindustry:array_casing",
+  "disabled": true
+}

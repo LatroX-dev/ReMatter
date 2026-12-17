@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:iroko_leaves",
+  "item": "productivetrees:iroko_leaves",
+  "disabled": true
+}

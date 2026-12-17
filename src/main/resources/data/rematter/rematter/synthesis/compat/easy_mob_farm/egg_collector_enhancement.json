@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "easy_mob_farm",
+  "required_item": "easy_mob_farm:egg_collector_enhancement",
+  "item": "easy_mob_farm:egg_collector_enhancement",
+  "disabled": true
+}

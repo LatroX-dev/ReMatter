@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:livingwood_funnel",
+  "item": "botania:livingwood_funnel",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 6800
+    }
+  ],
+  "decomposition_energy": 54400,
+  "synthesis_energy": 108800,
+  "ticks": 1360
+}

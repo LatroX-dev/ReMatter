@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "required_mod": "refinedstorage",
+  "required_item": "refinedstorage:configuration_card",
+  "item": "refinedstorage:configuration_card",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 1500
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 4500
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 250
+    }
+  ],
+  "decomposition_energy": 74000,
+  "synthesis_energy": 148000,
+  "ticks": 1850
+}

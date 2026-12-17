@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_item": "stellaris:pumpjack",
+  "item": "stellaris:pumpjack",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 300
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 5000
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 750
+    },
+    {
+      "substance": "rematter:titanium",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 168400,
+  "synthesis_energy": 336800,
+  "ticks": 4210
+}

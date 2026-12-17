@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "required_mod": "rsinsertexportupgrade",
+  "required_item": "rsinsertexportupgrade:insert_upgrade",
+  "item": "rsinsertexportupgrade:insert_upgrade",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 22000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 66000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:sucrose",
+      "phase": "solid",
+      "amount": 5800
+    }
+  ],
+  "decomposition_energy": 958400,
+  "synthesis_energy": 1916800,
+  "ticks": 23960
+}

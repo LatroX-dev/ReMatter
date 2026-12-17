@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "required_mod": "infinity_nexus_mod",
+  "required_item": "infinity_nexus_mod:voxel_e_advanced",
+  "item": "infinity_nexus_mod:voxel_e_advanced",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:astrion",
+      "phase": "solid",
+      "amount": 27000
+    },
+    {
+      "substance": "rematter:carbon",
+      "phase": "solid",
+      "amount": 30
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:iridium",
+      "phase": "solid",
+      "amount": 54000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 7000
+    },
+    {
+      "substance": "rematter:quantium",
+      "phase": "solid",
+      "amount": 27000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:sulfur",
+      "phase": "solid",
+      "amount": 250
+    }
+  ],
+  "decomposition_energy": 956240,
+  "synthesis_energy": 1912480,
+  "ticks": 23906
+}

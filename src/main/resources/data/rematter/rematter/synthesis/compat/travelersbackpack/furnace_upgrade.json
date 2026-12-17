@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "travelersbackpack",
+  "required_item": "travelersbackpack:furnace_upgrade",
+  "item": "travelersbackpack:furnace_upgrade",
+  "disabled": true
+}

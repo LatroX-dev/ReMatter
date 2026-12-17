@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "required_mod": "farmersdelight",
+  "required_item": "farmersdelight:hanging_canvas_sign",
+  "item": "farmersdelight:hanging_canvas_sign",
+  "item_count": 6,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 3200
+    }
+  ],
+  "decomposition_energy": 25600,
+  "synthesis_energy": 51200,
+  "ticks": 640
+}

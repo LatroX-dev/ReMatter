@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "ae2",
+  "required_item": "ae2:wireless_access_point",
+  "item": "ae2:wireless_access_point",
+  "matter": [
+    {
+      "substance": "rematter:certus_quartz",
+      "phase": "solid",
+      "amount": 2125
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 2250
+    }
+  ],
+  "decomposition_energy": 67000,
+  "synthesis_energy": 134000,
+  "ticks": 1675
+}

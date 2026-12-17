@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "required_mod": "extendedae",
+  "required_item": "extendedae:assembler_matrix_crafter",
+  "item": "extendedae:assembler_matrix_crafter",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 8500
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 1600
+    },
+    {
+      "substance": "rematter:certus_quartz",
+      "phase": "solid",
+      "amount": 2500
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:entro",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 18250
+    },
+    {
+      "substance": "rematter:lapis",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 16500
+    }
+  ],
+  "decomposition_energy": 414800,
+  "synthesis_energy": 829600,
+  "ticks": 10370
+}

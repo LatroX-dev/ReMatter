@@ -2,10 +2,13 @@
   "schema": 1,
   "name": "Quicksilver",
   "items": [
+    "appliedthaumaturge:coalescence_core",
+    "appliedthaumaturge:infusion_provider",
     "jaopca:storage_blocks.quicksilver",
     "resourceunified:quicksilver_block",
     "resourceunified:quicksilver_gem",
     "resourceunified:quicksilver_nugget",
+    "thaumaturge:focus_2",
     "thaumaturge:nugget_quicksilver",
     "thaumaturge:quicksilver"
   ],
@@ -18,5 +21,10 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 2,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "appliedthaumaturge:coalescence_core",
+    "appliedthaumaturge:infusion_provider",
+    "thaumaturge:focus_2"
+  ]
 }

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "yungscavebiomes",
+  "required_item": "yungscavebiomes:brittle_sandstone",
+  "item": "yungscavebiomes:brittle_sandstone",
+  "disabled": true
+}

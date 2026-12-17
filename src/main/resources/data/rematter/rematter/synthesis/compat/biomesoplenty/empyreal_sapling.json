@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "biomesoplenty",
+  "required_item": "biomesoplenty:empyreal_sapling",
+  "item": "biomesoplenty:empyreal_sapling",
+  "disabled": true
+}

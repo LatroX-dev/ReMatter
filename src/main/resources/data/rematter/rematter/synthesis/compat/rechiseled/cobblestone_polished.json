@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:cobblestone_polished",
+  "item": "rechiseled:cobblestone_polished",
+  "disabled": true
+}

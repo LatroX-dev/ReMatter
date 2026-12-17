@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism",
+  "required_item": "mekanism:electrolytic_separator",
+  "item": "mekanism:electrolytic_separator",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 2875
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 7000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 5000
+    },
+    {
+      "substance": "rematter:osmium",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 2875
+    }
+  ],
+  "decomposition_energy": 166000,
+  "synthesis_energy": 332000,
+  "ticks": 4150
+}

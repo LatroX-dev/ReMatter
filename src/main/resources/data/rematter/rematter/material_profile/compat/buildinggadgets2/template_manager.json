@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "buildinggadgets2",
+  "required_item": "buildinggadgets2:template_manager",
+  "item": "buildinggadgets2:template_manager",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 20
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:lapis",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 72160,
+  "synthesis_energy": 144320,
+  "ticks": 1804
+}

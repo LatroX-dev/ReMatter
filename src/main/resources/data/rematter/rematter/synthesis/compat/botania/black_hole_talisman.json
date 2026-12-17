@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:black_hole_talisman",
+  "item": "botania:black_hole_talisman",
+  "disabled": true
+}

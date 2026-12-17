@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "required_mod": "wizards",
+  "required_item": "wizards:staff_wizard",
+  "item": "wizards:staff_wizard",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 200
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 9600,
+  "synthesis_energy": 19200,
+  "ticks": 240,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 200
+      }
+    ]
+  }
+}

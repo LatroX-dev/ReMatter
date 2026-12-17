@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "mysticalagriculture",
+  "required_item": "mysticalagriculture:speed_iii_augment",
+  "item": "mysticalagriculture:speed_iii_augment",
+  "matter": [
+    {
+      "substance": "rematter:imperium_essence",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:sucrose",
+      "phase": "solid",
+      "amount": 800
+    }
+  ],
+  "decomposition_energy": 38400,
+  "synthesis_energy": 76800,
+  "ticks": 960
+}

@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism",
+  "required_item": "mekanism:advanced_induction_cell",
+  "item": "mekanism:advanced_induction_cell",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 30000
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 16000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 18000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:osmium",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 34000
+    }
+  ],
+  "decomposition_energy": 856000,
+  "synthesis_energy": 1712000,
+  "ticks": 21400
+}

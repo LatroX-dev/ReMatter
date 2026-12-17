@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "enderio",
+  "required_item": "enderio:glider_wing",
+  "item": "enderio:glider_wing",
+  "disabled": true
+}

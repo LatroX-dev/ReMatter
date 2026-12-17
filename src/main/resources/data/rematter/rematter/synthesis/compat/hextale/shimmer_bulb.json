@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "hextale",
+  "required_item": "hextale:shimmer_bulb",
+  "item": "hextale:shimmer_bulb",
+  "disabled": true
+}

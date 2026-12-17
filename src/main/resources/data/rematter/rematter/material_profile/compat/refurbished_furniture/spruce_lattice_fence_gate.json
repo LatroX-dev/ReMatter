@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "refurbished_furniture",
+  "required_item": "refurbished_furniture:spruce_lattice_fence_gate",
+  "item": "refurbished_furniture:spruce_lattice_fence_gate",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 800
+    }
+  ],
+  "decomposition_energy": 6400,
+  "synthesis_energy": 12800,
+  "ticks": 160,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 400
+      }
+    ]
+  }
+}

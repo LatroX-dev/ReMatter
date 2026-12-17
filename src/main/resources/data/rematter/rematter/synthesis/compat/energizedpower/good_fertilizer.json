@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:good_fertilizer",
+  "item": "energizedpower:good_fertilizer",
+  "disabled": true
+}

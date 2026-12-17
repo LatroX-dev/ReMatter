@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "wizards",
+  "required_item": "wizards:fire_robe_legs",
+  "item": "wizards:fire_robe_legs",
+  "matter": [
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 750
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:sulfur",
+      "phase": "solid",
+      "amount": 750
+    }
+  ],
+  "decomposition_energy": 44000,
+  "synthesis_energy": 88000,
+  "ticks": 1100
+}

@@ -2,7 +2,8 @@
   "schema": 1,
   "name": "Heavy Core",
   "items": [
-    "minecraft:heavy_core"
+    "minecraft:heavy_core",
+    "oritech:electric_mace"
   ],
   "substances": [
     {
@@ -21,5 +22,8 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "oritech:electric_mace"
+  ]
 }

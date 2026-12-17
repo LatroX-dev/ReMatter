@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "nautec",
+  "required_item": "nautec:resonance_node",
+  "item": "nautec:resonance_node",
+  "item_count": 2,
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 400
+    },
+    {
+      "substance": "rematter:prismarine_crystal",
+      "phase": "solid",
+      "amount": 700
+    }
+  ],
+  "decomposition_energy": 8800,
+  "synthesis_energy": 17600,
+  "ticks": 220
+}

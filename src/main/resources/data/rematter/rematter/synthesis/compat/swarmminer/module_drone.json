@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "swarmminer",
+  "required_item": "swarmminer:module_drone",
+  "item": "swarmminer:module_drone",
+  "disabled": true
+}

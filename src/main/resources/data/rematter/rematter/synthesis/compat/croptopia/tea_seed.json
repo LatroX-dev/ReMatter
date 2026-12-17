@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:tea_seed",
+  "item": "croptopia:tea_seed",
+  "category": "natural_material"
+}

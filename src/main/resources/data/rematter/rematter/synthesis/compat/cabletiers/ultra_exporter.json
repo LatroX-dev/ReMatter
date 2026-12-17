@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "cabletiers",
+  "required_item": "cabletiers:ultra_exporter",
+  "item": "cabletiers:ultra_exporter",
+  "disabled": true
+}

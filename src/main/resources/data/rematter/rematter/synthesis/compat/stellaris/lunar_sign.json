@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_item": "stellaris:lunar_sign",
+  "item": "stellaris:lunar_sign",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwlights",
+  "required_item": "mcwlights:soul_cherry_tiki_torch",
+  "item": "mcwlights:soul_cherry_tiki_torch",
+  "disabled": true
+}

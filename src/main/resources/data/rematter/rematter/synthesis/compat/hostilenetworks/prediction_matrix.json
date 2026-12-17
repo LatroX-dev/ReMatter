@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "hostilenetworks",
+  "required_item": "hostilenetworks:prediction_matrix",
+  "item": "hostilenetworks:prediction_matrix",
+  "disabled": true
+}

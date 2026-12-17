@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "xnet",
+  "required_item": "xnet:facade",
+  "item": "xnet:facade",
+  "item_count": 16,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 40
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 500
+    }
+  ],
+  "decomposition_energy": 36320,
+  "synthesis_energy": 72640,
+  "ticks": 908
+}

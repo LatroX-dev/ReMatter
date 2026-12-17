@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:super_lava_pendant",
+  "item": "botania:super_lava_pendant",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 360
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 5040
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1600
+    },
+    {
+      "substance": "rematter:sulfur",
+      "phase": "solid",
+      "amount": 5000
+    },
+    {
+      "substance": "rematter:vitalium",
+      "phase": "solid",
+      "amount": 500
+    }
+  ],
+  "decomposition_energy": 104000,
+  "synthesis_energy": 208000,
+  "ticks": 2600
+}

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "justdirethings",
+  "required_item": "justdirethings:portal_fluid_catalyst",
+  "item": "justdirethings:portal_fluid_catalyst",
+  "matter": [
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 400
+    },
+    {
+      "substance": "rematter:lapis",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:sucrose",
+      "phase": "solid",
+      "amount": 800
+    }
+  ],
+  "decomposition_energy": 17600,
+  "synthesis_energy": 35200,
+  "ticks": 440
+}

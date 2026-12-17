@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "archers",
+  "required_item": "archers:archer_armor_chest",
+  "item": "archers:archer_armor_chest",
+  "matter": [
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 6000
+    }
+  ],
+  "decomposition_energy": 48000,
+  "synthesis_energy": 96000,
+  "ticks": 1200
+}

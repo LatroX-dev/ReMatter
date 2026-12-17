@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:hv_transformer_1_to_n",
+  "item": "energizedpower:hv_transformer_1_to_n",
+  "disabled": true
+}

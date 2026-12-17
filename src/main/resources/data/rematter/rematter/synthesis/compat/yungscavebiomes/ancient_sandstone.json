@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "yungscavebiomes",
+  "required_item": "yungscavebiomes:ancient_sandstone",
+  "item": "yungscavebiomes:ancient_sandstone",
+  "category": "natural_material"
+}

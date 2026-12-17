@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "required_mod": "integrateddynamics",
+  "required_item": "integrateddynamics:part_audio_writer",
+  "item": "integrateddynamics:part_audio_writer",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 4250
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 3275
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 5250
+    }
+  ],
+  "decomposition_energy": 120200,
+  "synthesis_energy": 240400,
+  "ticks": 3005
+}

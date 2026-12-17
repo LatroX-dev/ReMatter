@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "powah",
+  "required_item": "powah:wrench",
+  "item": "powah:wrench",
+  "matter": [
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 125
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 17000,
+  "synthesis_energy": 34000,
+  "ticks": 425
+}

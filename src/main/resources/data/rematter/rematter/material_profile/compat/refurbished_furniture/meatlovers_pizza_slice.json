@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "required_mod": "refurbished_furniture",
+  "required_item": "refurbished_furniture:meatlovers_pizza_slice",
+  "item": "refurbished_furniture:meatlovers_pizza_slice",
+  "item_count": 6,
+  "matter": [
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 1200
+    }
+  ],
+  "decomposition_energy": 9600,
+  "synthesis_energy": 19200,
+  "ticks": 240
+}

@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "swarmminer",
+  "required_item": "swarmminer:module_drone",
+  "item": "swarmminer:module_drone",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 5000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 104000,
+  "synthesis_energy": 208000,
+  "ticks": 2600
+}

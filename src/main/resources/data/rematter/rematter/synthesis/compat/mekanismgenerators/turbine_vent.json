@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanismgenerators",
+  "required_item": "mekanismgenerators:turbine_vent",
+  "item": "mekanismgenerators:turbine_vent",
+  "disabled": true
+}

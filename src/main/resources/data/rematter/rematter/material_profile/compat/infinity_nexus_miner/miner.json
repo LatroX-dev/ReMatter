@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "required_mod": "infinity_nexus_miner",
+  "required_item": "infinity_nexus_miner:miner",
+  "item": "infinity_nexus_miner:miner",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 5000
+    },
+    {
+      "substance": "rematter:amethyst",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 2800
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 1100
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 27000
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 6200
+    }
+  ],
+  "decomposition_energy": 360800,
+  "synthesis_energy": 721600,
+  "ticks": 9020
+}

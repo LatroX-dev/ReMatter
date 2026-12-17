@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "buildinggadgets2",
+  "required_item": "buildinggadgets2:gadget_cut_paste",
+  "item": "buildinggadgets2:gadget_cut_paste",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "paladins",
+  "required_item": "paladins:diamond_holy_staff",
+  "item": "paladins:diamond_holy_staff",
+  "disabled": true
+}

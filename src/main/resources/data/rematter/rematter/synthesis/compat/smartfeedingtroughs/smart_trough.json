@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "smartfeedingtroughs",
+  "required_item": "smartfeedingtroughs:smart_trough",
+  "item": "smartfeedingtroughs:smart_trough",
+  "disabled": true
+}

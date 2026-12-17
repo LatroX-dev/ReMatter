@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:stripped_dreamwood_wall",
+  "item": "botania:stripped_dreamwood_wall",
+  "disabled": true
+}

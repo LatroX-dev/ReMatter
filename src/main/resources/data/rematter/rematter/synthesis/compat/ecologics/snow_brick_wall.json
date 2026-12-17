@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ecologics",
+  "required_item": "ecologics:snow_brick_wall",
+  "item": "ecologics:snow_brick_wall",
+  "disabled": true
+}

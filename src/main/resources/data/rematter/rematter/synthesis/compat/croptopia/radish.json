@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:radish",
+  "item": "croptopia:radish",
+  "category": "natural_material"
+}

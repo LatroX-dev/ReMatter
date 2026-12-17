@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "refurbished_furniture",
+  "required_item": "refurbished_furniture:yellow_sofa",
+  "item": "refurbished_furniture:yellow_sofa",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 600
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:starch",
+      "phase": "solid",
+      "amount": 6400
+    }
+  ],
+  "decomposition_energy": 72000,
+  "synthesis_energy": 144000,
+  "ticks": 1800
+}

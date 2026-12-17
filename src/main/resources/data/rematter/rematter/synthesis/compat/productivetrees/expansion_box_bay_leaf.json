@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:expansion_box_bay_leaf",
+  "item": "productivetrees:expansion_box_bay_leaf",
+  "disabled": true
+}

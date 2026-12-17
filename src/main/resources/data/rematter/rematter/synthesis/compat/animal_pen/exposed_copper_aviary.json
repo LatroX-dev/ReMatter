@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "animal_pen",
+  "required_item": "animal_pen:exposed_copper_aviary",
+  "item": "animal_pen:exposed_copper_aviary",
+  "disabled": true
+}

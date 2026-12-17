@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "apotheosis",
+  "required_item": "apotheosis:augmenting_table",
+  "item": "apotheosis:augmenting_table",
+  "disabled": true
+}

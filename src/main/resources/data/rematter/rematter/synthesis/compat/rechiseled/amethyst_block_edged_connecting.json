@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:amethyst_block_edged_connecting",
+  "item": "rechiseled:amethyst_block_edged_connecting",
+  "disabled": true
+}

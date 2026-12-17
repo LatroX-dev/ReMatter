@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:water_ring",
+  "item": "botania:water_ring",
+  "matter": [
+    {
+      "substance": "rematter:astrion",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:prismarine_crystal",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:prismarine_shard",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 400
+    }
+  ],
+  "decomposition_energy": 121600,
+  "synthesis_energy": 243200,
+  "ticks": 3040
+}

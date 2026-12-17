@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "refurbished_furniture",
+  "required_item": "refurbished_furniture:crimson_light_ceiling_fan",
+  "item": "refurbished_furniture:crimson_light_ceiling_fan",
+  "disabled": true
+}

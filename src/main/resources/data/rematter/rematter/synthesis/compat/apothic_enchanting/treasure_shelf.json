@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "apothic_enchanting",
+  "required_item": "apothic_enchanting:treasure_shelf",
+  "item": "apothic_enchanting:treasure_shelf",
+  "disabled": true
+}

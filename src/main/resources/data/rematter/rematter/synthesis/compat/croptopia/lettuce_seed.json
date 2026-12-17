@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:lettuce_seed",
+  "item": "croptopia:lettuce_seed",
+  "category": "natural_material"
+}

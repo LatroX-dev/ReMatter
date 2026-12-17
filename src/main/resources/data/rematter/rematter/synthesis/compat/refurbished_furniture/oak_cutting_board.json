@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "refurbished_furniture",
+  "required_item": "refurbished_furniture:oak_cutting_board",
+  "item": "refurbished_furniture:oak_cutting_board",
+  "disabled": true
+}

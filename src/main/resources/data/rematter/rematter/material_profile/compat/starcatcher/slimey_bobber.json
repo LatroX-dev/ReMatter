@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "required_mod": "starcatcher",
+  "required_item": "starcatcher:slimey_bobber",
+  "item": "starcatcher:slimey_bobber",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 1800
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 800
+    }
+  ],
+  "decomposition_energy": 27200,
+  "synthesis_energy": 54400,
+  "ticks": 680,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 400
+      }
+    ]
+  }
+}

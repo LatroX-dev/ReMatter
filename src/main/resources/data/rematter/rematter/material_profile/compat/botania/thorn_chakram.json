@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:thorn_chakram",
+  "item": "botania:thorn_chakram",
+  "item_count": 2,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 1600
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 44800,
+  "synthesis_energy": 89600,
+  "ticks": 1120
+}

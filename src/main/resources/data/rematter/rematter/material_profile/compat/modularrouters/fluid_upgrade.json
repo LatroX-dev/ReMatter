@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "modularrouters",
+  "required_item": "modularrouters:fluid_upgrade",
+  "item": "modularrouters:fluid_upgrade",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:lapis",
+      "phase": "solid",
+      "amount": 750
+    }
+  ],
+  "decomposition_energy": 8000,
+  "synthesis_energy": 16000,
+  "ticks": 200
+}

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:gold_block_pattern_stairs_connecting",
+  "item": "rechiseled:gold_block_pattern_stairs_connecting",
+  "matter": [
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 9000
+    }
+  ],
+  "decomposition_energy": 72000,
+  "synthesis_energy": 144000,
+  "ticks": 1800
+}

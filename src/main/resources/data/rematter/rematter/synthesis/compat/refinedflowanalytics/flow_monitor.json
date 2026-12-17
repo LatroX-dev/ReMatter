@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "refinedflowanalytics",
+  "required_item": "refinedflowanalytics:flow_monitor",
+  "item": "refinedflowanalytics:flow_monitor",
+  "disabled": true
+}

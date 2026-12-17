@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "appliedthaumaturge",
+  "required_item": "appliedthaumaturge:essentia_component_16k",
+  "item": "appliedthaumaturge:essentia_component_16k",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 13000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 17000
+    }
+  ],
+  "decomposition_energy": 240000,
+  "synthesis_energy": 480000,
+  "ticks": 6000
+}

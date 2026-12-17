@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:green_bell_pepper",
+  "item": "productivefarming:green_bell_pepper",
+  "disabled": true
+}

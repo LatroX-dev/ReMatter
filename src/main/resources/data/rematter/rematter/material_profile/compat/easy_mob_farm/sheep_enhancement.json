@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "easy_mob_farm",
+  "required_item": "easy_mob_farm:sheep_enhancement",
+  "item": "easy_mob_farm:sheep_enhancement",
+  "matter": [
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 48000,
+  "synthesis_energy": 96000,
+  "ticks": 1200
+}

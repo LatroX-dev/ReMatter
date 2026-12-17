@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "cookingforblockheads",
+  "required_item": "cookingforblockheads:toaster",
+  "item": "cookingforblockheads:toaster",
+  "disabled": true
+}

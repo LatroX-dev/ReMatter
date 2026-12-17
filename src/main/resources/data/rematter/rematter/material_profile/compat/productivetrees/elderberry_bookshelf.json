@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:elderberry_bookshelf",
+  "item": "productivetrees:elderberry_bookshelf",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 1245
+    }
+  ],
+  "decomposition_energy": 9960,
+  "synthesis_energy": 19920,
+  "ticks": 249
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "bakeries",
+  "required_item": "bakeries:raw_coffee_bean",
+  "item": "bakeries:raw_coffee_bean",
+  "disabled": true
+}

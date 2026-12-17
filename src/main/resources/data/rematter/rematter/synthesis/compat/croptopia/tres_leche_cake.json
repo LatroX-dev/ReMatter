@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:tres_leche_cake",
+  "item": "croptopia:tres_leche_cake",
+  "disabled": true
+}

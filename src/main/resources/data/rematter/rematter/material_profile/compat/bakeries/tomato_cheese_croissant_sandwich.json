@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "bakeries",
+  "required_item": "bakeries:tomato_cheese_croissant_sandwich",
+  "item": "bakeries:tomato_cheese_croissant_sandwich",
+  "item_count": 8,
+  "matter": [
+    {
+      "substance": "rematter:salt",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:sucrose",
+      "phase": "solid",
+      "amount": 200
+    }
+  ],
+  "decomposition_energy": 9600,
+  "synthesis_energy": 19200,
+  "ticks": 240
+}

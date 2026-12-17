@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "sophisticatedbackpacks",
+  "required_item": "sophisticatedbackpacks:stack_upgrade_starter_tier_to_tier_3_conversion",
+  "item": "sophisticatedbackpacks:stack_upgrade_starter_tier_to_tier_3_conversion",
+  "matter": [
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 72000
+    }
+  ],
+  "decomposition_energy": 576000,
+  "synthesis_energy": 1152000,
+  "ticks": 14400
+}

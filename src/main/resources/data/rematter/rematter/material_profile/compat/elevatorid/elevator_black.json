@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "elevatorid",
+  "required_item": "elevatorid:elevator_black",
+  "item": "elevatorid:elevator_black",
+  "matter": [
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 80000,
+  "synthesis_energy": 160000,
+  "ticks": 2000
+}

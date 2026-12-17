@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanismgenerators",
+  "required_item": "mekanismgenerators:laser_focus_matrix",
+  "item": "mekanismgenerators:laser_focus_matrix",
+  "disabled": true
+}

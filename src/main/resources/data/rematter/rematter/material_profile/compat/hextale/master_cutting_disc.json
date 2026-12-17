@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "hextale",
+  "required_item": "hextale:master_cutting_disc",
+  "item": "hextale:master_cutting_disc",
+  "matter": [
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:hextech",
+      "phase": "solid",
+      "amount": 3000
+    }
+  ],
+  "decomposition_energy": 40000,
+  "synthesis_energy": 80000,
+  "ticks": 1000
+}

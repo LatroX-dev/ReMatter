@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism",
+  "required_item": "mekanism:advanced_smelting_factory",
+  "item": "mekanism:advanced_smelting_factory",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 8500
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:osmium",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 14500
+    }
+  ],
+  "decomposition_energy": 336000,
+  "synthesis_energy": 672000,
+  "ticks": 8400
+}

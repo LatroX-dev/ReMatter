@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "enderio",
+  "required_item": "enderio:aversion_obelisk",
+  "item": "enderio:aversion_obelisk",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 56000,
+  "synthesis_energy": 112000,
+  "ticks": 1400
+}

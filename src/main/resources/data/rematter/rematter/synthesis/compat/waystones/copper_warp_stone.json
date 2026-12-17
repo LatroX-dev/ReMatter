@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "waystones",
+  "required_item": "waystones:copper_warp_stone",
+  "item": "waystones:copper_warp_stone",
+  "disabled": true
+}

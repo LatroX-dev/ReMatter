@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "powah",
+  "required_item": "powah:energizing_rod_basic",
+  "item": "powah:energizing_rod_basic",
+  "matter": [
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 5000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 8000
+    }
+  ],
+  "decomposition_energy": 104000,
+  "synthesis_energy": 208000,
+  "ticks": 2600
+}

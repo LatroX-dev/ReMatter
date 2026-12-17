@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "ftbic",
+  "required_item": "ftbic:reactor_heat_exchanger",
+  "item": "ftbic:reactor_heat_exchanger",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 9500
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:lead",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 148000,
+  "synthesis_energy": 296000,
+  "ticks": 3700
+}

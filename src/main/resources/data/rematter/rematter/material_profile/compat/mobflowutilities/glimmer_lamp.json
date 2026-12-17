@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "mobflowutilities",
+  "required_item": "mobflowutilities:glimmer_lamp",
+  "item": "mobflowutilities:glimmer_lamp",
+  "item_count": 8,
+  "matter": [
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 6000
+    }
+  ],
+  "decomposition_energy": 112000,
+  "synthesis_energy": 224000,
+  "ticks": 2800
+}

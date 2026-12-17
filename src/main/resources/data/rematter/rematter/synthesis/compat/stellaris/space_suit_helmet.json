@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_item": "stellaris:space_suit_helmet",
+  "item": "stellaris:space_suit_helmet",
+  "disabled": true
+}

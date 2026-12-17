@@ -2,10 +2,29 @@
   "schema": 1,
   "name": "Beeswax",
   "items": [
+    "friendsandfoes:acacia_beehive",
+    "friendsandfoes:bamboo_beehive",
+    "friendsandfoes:birch_beehive",
+    "friendsandfoes:cherry_beehive",
+    "friendsandfoes:crimson_beehive",
+    "friendsandfoes:dark_oak_beehive",
+    "friendsandfoes:jungle_beehive",
+    "friendsandfoes:mangrove_beehive",
+    "friendsandfoes:pale_oak_beehive",
+    "friendsandfoes:spruce_beehive",
+    "friendsandfoes:warped_beehive",
+    "mcwlights:copper_triple_candle_holder",
+    "mcwlights:golden_triple_candle_holder",
+    "mcwlights:iron_double_candle_holder",
+    "mcwlights:iron_low_candle_holder",
+    "mcwlights:iron_small_chandelier",
+    "mcwlights:iron_triple_candle_holder",
     "minecraft:honeycomb",
     "minecraft:honeycomb_block",
+    "modularbees:modular_centrifuge_core",
     "productivebees:wax",
-    "productivebees:wax_block"
+    "productivebees:wax_block",
+    "productivelib:upgrade_stability"
   ],
   "substances": [
     {
@@ -16,5 +35,26 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 1,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "friendsandfoes:acacia_beehive",
+    "friendsandfoes:bamboo_beehive",
+    "friendsandfoes:birch_beehive",
+    "friendsandfoes:cherry_beehive",
+    "friendsandfoes:crimson_beehive",
+    "friendsandfoes:dark_oak_beehive",
+    "friendsandfoes:jungle_beehive",
+    "friendsandfoes:mangrove_beehive",
+    "friendsandfoes:pale_oak_beehive",
+    "friendsandfoes:spruce_beehive",
+    "friendsandfoes:warped_beehive",
+    "mcwlights:copper_triple_candle_holder",
+    "mcwlights:golden_triple_candle_holder",
+    "mcwlights:iron_double_candle_holder",
+    "mcwlights:iron_low_candle_holder",
+    "mcwlights:iron_small_chandelier",
+    "mcwlights:iron_triple_candle_holder",
+    "modularbees:modular_centrifuge_core",
+    "productivelib:upgrade_stability"
+  ]
 }

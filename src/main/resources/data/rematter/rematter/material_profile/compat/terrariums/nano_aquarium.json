@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "terrariums",
+  "required_item": "terrariums:nano_aquarium",
+  "item": "terrariums:nano_aquarium",
+  "item_count": 4,
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 6500
+    }
+  ],
+  "decomposition_energy": 76000,
+  "synthesis_energy": 152000,
+  "ticks": 1900
+}

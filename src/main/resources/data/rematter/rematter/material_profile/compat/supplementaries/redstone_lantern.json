@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "required_mod": "supplementaries",
+  "required_item": "supplementaries:redstone_lantern",
+  "item": "supplementaries:redstone_lantern",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 900
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 9000
+    }
+  ],
+  "decomposition_energy": 215200,
+  "synthesis_energy": 430400,
+  "ticks": 5380,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 900
+      }
+    ]
+  }
+}

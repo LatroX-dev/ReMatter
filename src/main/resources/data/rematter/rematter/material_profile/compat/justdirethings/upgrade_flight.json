@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "justdirethings",
+  "required_item": "justdirethings:upgrade_flight",
+  "item": "justdirethings:upgrade_flight",
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1800
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 2500
+    }
+  ],
+  "decomposition_energy": 34400,
+  "synthesis_energy": 68800,
+  "ticks": 860
+}

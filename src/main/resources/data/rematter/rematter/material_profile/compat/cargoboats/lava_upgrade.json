@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "required_mod": "cargoboats",
+  "required_item": "cargoboats:lava_upgrade",
+  "item": "cargoboats:lava_upgrade",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 1024
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 2500
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 400
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:sulfur",
+      "phase": "solid",
+      "amount": 2500
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 400
+    }
+  ],
+  "decomposition_energy": 86592,
+  "synthesis_energy": 173184,
+  "ticks": 2165
+}

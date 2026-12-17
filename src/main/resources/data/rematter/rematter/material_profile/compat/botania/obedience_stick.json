@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:obedience_stick",
+  "item": "botania:obedience_stick",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 4800
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 46400,
+  "synthesis_energy": 92800,
+  "ticks": 1160
+}

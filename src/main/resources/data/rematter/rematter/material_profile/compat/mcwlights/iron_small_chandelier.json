@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwlights",
+  "required_item": "mcwlights:iron_small_chandelier",
+  "item": "mcwlights:iron_small_chandelier",
+  "matter": [
+    {
+      "substance": "rematter:beeswax",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 500
+    }
+  ],
+  "decomposition_energy": 36000,
+  "synthesis_energy": 72000,
+  "ticks": 900
+}

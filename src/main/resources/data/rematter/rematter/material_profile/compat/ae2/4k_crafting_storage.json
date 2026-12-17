@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "ae2",
+  "required_item": "ae2:4k_crafting_storage",
+  "item": "ae2:4k_crafting_storage",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 16000
+    },
+    {
+      "substance": "rematter:certus_quartz",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 17500
+    }
+  ],
+  "decomposition_energy": 302000,
+  "synthesis_energy": 604000,
+  "ticks": 7550
+}

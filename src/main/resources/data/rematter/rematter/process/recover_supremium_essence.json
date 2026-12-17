@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "mysticalagriculture",
+  "type": "separation",
+  "inputs": [
+    {
+      "substance": "rematter:supremium_essence",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "outputs": [
+    {
+      "substance": "rematter:imperium_essence",
+      "phase": "solid",
+      "amount": 4000
+    }
+  ],
+  "energy": 96000,
+  "ticks": 1200,
+  "industrial": {
+    "min_field": 4,
+    "requires_known_outputs": true,
+    "product": "rematter:imperium_essence"
+  }
+}

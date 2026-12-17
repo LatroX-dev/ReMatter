@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "required_mod": "storagedrawers",
+  "required_item": "storagedrawers:hopper_upgrade",
+  "item": "storagedrawers:hopper_upgrade",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 1300
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 5000
+    }
+  ],
+  "decomposition_energy": 50400,
+  "synthesis_energy": 100800,
+  "ticks": 1260,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 500
+      }
+    ]
+  }
+}

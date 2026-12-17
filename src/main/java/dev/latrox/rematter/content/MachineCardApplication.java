@@ -43,7 +43,7 @@ record MachineCardApplication(boolean sides, boolean redstone, boolean mode, boo
             if (machine.supportsNetworkJobs() && machine.networkJobs() != setup.networkJobs()
                     && machine.canManageSecurity(player)) machine.toggleNetworkJobs(player);
         }
-        if (machine.networkJobs()) return false;
+        if (machine.networkControlled()) return false;
         if (filter) applyFilter(machine, player, setup);
         if (mode) {
             if (machine.supportsBatchControl() && machine.runState().repeat() != setup.repeat()) machine.toggleRepeat(player);

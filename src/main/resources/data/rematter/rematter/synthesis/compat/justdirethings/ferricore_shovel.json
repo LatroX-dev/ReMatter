@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "justdirethings",
+  "required_item": "justdirethings:ferricore_shovel",
+  "item": "justdirethings:ferricore_shovel",
+  "disabled": true
+}

@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "sophisticatedstorage",
+  "required_item": "sophisticatedstorage:storage_link",
+  "item": "sophisticatedstorage:storage_link",
+  "item_count": 3,
+  "matter": [
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 16000,
+  "synthesis_energy": 32000,
+  "ticks": 400
+}

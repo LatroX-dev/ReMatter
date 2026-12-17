@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_item": "stellaris:tiny_rocket_model",
+  "item": "stellaris:tiny_rocket_model",
+  "disabled": true
+}

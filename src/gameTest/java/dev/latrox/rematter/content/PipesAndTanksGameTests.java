@@ -533,7 +533,9 @@ public final class PipesAndTanksGameTests {
         drive.placedBy(alice, ItemStack.EMPTY);
         drive.setItem(drive.cellSlotForBay(0), new ItemStack(ModContent.MATTER_CELL_4M.get()));
         h.assertTrue(drive.setSecurityMode(alice, SecurityMode.PRIVATE), "Alice sets Drive PRIVATE");
-        h.assertTrue(!drive.automation(), "Drive automation starts OFF");
+        h.assertTrue(drive.automation(), "A new drive allows pipes");
+        drive.toggleAutomation();
+        h.assertFalse(drive.automation(), "The owner can disable drive automation");
         drive.matterStore().apply(Map.of(), Map.of(BuiltinChemistry.HYDROGEN, 5_000L));
 
         var bobPipe = placePipe(h, bobPipePos, PipeMedium.GAS, PipeTier.BASIC, bob);
@@ -593,7 +595,6 @@ public final class PipesAndTanksGameTests {
         h.setBlock(voidDrivePos, ModContent.MACHINES.get(MachineKind.DRIVE).get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
         var voidDrive = h.getBlockEntity(voidDrivePos, MachineBlockEntity.class);
         voidDrive.placedBy(alice, ItemStack.EMPTY);
-        voidDrive.toggleAutomation();
         ItemStack normalCell = new ItemStack(ModContent.MATTER_CELL_4M.get());
         ItemStack voidCell = new ItemStack(ModContent.VOID_MATTER_CELL.get());
         voidCell.set(CellPartitionData.TYPE.get(), CellPartitionData.allowOnly(List.of(BuiltinChemistry.HYDROGEN)));
@@ -931,7 +932,6 @@ public final class PipesAndTanksGameTests {
         h.setBlock(multiDrivePos, ModContent.MACHINES.get(MachineKind.DRIVE).get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
         var multiDrive = h.getBlockEntity(multiDrivePos, MachineBlockEntity.class);
         multiDrive.placedBy(alice, ItemStack.EMPTY);
-        multiDrive.toggleAutomation();
         multiDrive.setItem(multiDrive.cellSlotForBay(0), new ItemStack(ModContent.MATTER_CELL_4M.get()));
         multiDrive.matterStore().apply(Map.of(), Map.of(BuiltinChemistry.HYDROGEN, 5_000L, BuiltinChemistry.OXYGEN, 5_000L));
         var multiPipe1 = placePipe(h, multiPipe1Pos, PipeMedium.GAS, PipeTier.BASIC, alice);
@@ -1108,7 +1108,6 @@ public final class PipesAndTanksGameTests {
         h.setBlock(ctrlPos, ModContent.MACHINES.get(MachineKind.INDUSTRIAL_DECOMPOSER).get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
         var indCtrl = h.getBlockEntity(ctrlPos, MachineBlockEntity.class);
         indCtrl.placedBy(alice, ItemStack.EMPTY);
-        indCtrl.toggleAutomation();
         h.setBlock(origin.offset(1, 1, 1), ModContent.INDUSTRIAL_MODULES.get(IndustrialModuleKind.FIELD_COIL).get()
                 .defaultBlockState().setValue(IndustrialModuleBlock.SUSPENDED, false));
         h.setBlock(origin.offset(1, 2, 1), ModContent.INDUSTRIAL_MODULES.get(IndustrialModuleKind.REACTION_CHAMBER).get()
@@ -1206,7 +1205,6 @@ public final class PipesAndTanksGameTests {
         h.setBlock(voidOnlyDrivePos, ModContent.MACHINES.get(MachineKind.DRIVE).get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
         var voidOnlyDrive = h.getBlockEntity(voidOnlyDrivePos, MachineBlockEntity.class);
         voidOnlyDrive.placedBy(alice, ItemStack.EMPTY);
-        voidOnlyDrive.toggleAutomation();
         ItemStack voidOnlyCell = new ItemStack(ModContent.VOID_MATTER_CELL.get());
         voidOnlyCell.set(CellPartitionData.TYPE.get(), CellPartitionData.allowOnly(List.of(BuiltinChemistry.HYDROGEN)));
         voidOnlyDrive.setItem(voidOnlyDrive.cellSlotForBay(0), voidOnlyCell);
@@ -1490,7 +1488,6 @@ public final class PipesAndTanksGameTests {
         h.setBlock(starvDrivePos, ModContent.MACHINES.get(MachineKind.DRIVE).get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
         var starvDrive = h.getBlockEntity(starvDrivePos, MachineBlockEntity.class);
         starvDrive.placedBy(alice, ItemStack.EMPTY);
-        starvDrive.toggleAutomation();
         starvDrive.setItem(starvDrive.cellSlotForBay(0), new ItemStack(ModContent.MATTER_CELL_4M.get()));
         var gas17 = new java.util.LinkedHashMap<SubstanceKey, Long>();
         for (int i = 1; i <= 16; i++) {

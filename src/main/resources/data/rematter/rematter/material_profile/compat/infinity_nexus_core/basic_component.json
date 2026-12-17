@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "infinity_nexus_core",
+  "required_item": "infinity_nexus_core:basic_component",
+  "item": "infinity_nexus_core:basic_component",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 96000,
+  "synthesis_energy": 192000,
+  "ticks": 2400
+}

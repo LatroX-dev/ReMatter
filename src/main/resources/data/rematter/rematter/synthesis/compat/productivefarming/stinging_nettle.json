@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:stinging_nettle",
+  "item": "productivefarming:stinging_nettle",
+  "disabled": true
+}

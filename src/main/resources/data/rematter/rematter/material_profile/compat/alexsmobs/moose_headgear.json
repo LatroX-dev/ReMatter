@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "alexsmobs",
+  "required_item": "alexsmobs:moose_headgear",
+  "item": "alexsmobs:moose_headgear",
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 500
+    }
+  ],
+  "decomposition_energy": 12000,
+  "synthesis_energy": 24000,
+  "ticks": 300
+}

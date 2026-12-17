@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "mysticalagriculture",
+  "required_item": "mysticalagriculture:experience_capsule",
+  "item": "mysticalagriculture:experience_capsule",
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:prosperity_essence",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:soulium_essence",
+      "phase": "solid",
+      "amount": 4000
+    }
+  ],
+  "decomposition_energy": 112000,
+  "synthesis_energy": 224000,
+  "ticks": 2800
+}

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:fluid_drainer",
+  "item": "energizedpower:fluid_drainer",
+  "matter": [
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 7000
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 2750
+    }
+  ],
+  "decomposition_energy": 126000,
+  "synthesis_energy": 252000,
+  "ticks": 3150
+}

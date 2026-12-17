@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ftbic",
+  "required_item": "ftbic:mv_cable",
+  "item": "ftbic:mv_cable",
+  "disabled": true
+}

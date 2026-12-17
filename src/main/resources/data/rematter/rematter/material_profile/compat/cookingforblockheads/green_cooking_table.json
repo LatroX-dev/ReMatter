@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "cookingforblockheads",
+  "required_item": "cookingforblockheads:green_cooking_table",
+  "item": "cookingforblockheads:green_cooking_table",
+  "matter": [
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 20000
+    }
+  ],
+  "decomposition_energy": 160000,
+  "synthesis_energy": 320000,
+  "ticks": 4000
+}

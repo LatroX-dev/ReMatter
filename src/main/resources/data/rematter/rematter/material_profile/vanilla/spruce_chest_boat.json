@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "item": "minecraft:spruce_chest_boat",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 1800
+    }
+  ],
+  "decomposition_energy": 14400,
+  "synthesis_energy": 28800,
+  "ticks": 360
+}

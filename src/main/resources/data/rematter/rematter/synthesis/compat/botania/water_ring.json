@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:water_ring",
+  "item": "botania:water_ring",
+  "disabled": true
+}

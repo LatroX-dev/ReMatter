@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "hextale",
+  "required_item": "hextale:hextech_sword",
+  "item": "hextale:hextech_sword",
+  "disabled": true
+}

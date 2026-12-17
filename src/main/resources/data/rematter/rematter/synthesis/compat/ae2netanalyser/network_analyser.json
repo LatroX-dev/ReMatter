@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ae2netanalyser",
+  "required_item": "ae2netanalyser:network_analyser",
+  "item": "ae2netanalyser:network_analyser",
+  "disabled": true
+}

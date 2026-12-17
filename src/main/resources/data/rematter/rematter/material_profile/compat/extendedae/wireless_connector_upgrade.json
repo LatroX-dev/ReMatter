@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "extendedae",
+  "required_item": "extendedae:wireless_connector_upgrade",
+  "item": "extendedae:wireless_connector_upgrade",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:certus_quartz",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 14000
+    }
+  ],
+  "decomposition_energy": 248000,
+  "synthesis_energy": 496000,
+  "ticks": 6200
+}

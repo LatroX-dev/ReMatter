@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:thundering_peaks_rod",
+  "item": "botania:thundering_peaks_rod",
+  "disabled": true
+}

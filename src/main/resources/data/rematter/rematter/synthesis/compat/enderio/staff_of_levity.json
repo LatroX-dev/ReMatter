@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "enderio",
+  "required_item": "enderio:staff_of_levity",
+  "item": "enderio:staff_of_levity",
+  "disabled": true
+}

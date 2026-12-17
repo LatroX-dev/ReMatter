@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekmm",
+  "required_item": "mekmm:basic_oxidizing_factory",
+  "item": "mekmm:basic_oxidizing_factory",
+  "disabled": true
+}

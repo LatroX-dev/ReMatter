@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "jamd",
+  "required_item": "jamd:portal_block",
+  "item": "jamd:portal_block",
+  "disabled": true
+}

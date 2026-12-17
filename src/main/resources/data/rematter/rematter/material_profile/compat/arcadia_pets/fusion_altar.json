@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "required_mod": "arcadia_pets",
+  "required_item": "arcadia_pets:fusion_altar",
+  "item": "arcadia_pets:fusion_altar",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 1536
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 15
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 27000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 6000
+    }
+  ],
+  "decomposition_energy": 380408,
+  "synthesis_energy": 760816,
+  "ticks": 9511
+}

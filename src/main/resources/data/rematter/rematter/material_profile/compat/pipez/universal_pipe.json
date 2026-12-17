@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "required_mod": "pipez",
+  "required_item": "pipez:universal_pipe",
+  "item": "pipez:universal_pipe",
+  "item_count": 6,
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 1750
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 11875
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 1750
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 4250
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 13625
+    }
+  ],
+  "decomposition_energy": 266000,
+  "synthesis_energy": 532000,
+  "ticks": 6650
+}

@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_item": "stellaris:small_rocket_model",
+  "item": "stellaris:small_rocket_model",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:titanium",
+      "phase": "solid",
+      "amount": 12000
+    }
+  ],
+  "decomposition_energy": 176000,
+  "synthesis_energy": 352000,
+  "ticks": 4400
+}

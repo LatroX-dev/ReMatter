@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "required_mod": "framedblocks",
+  "required_item": "framedblocks:framed_threeway_corner",
+  "item": "framedblocks:framed_threeway_corner",
+  "item_count": 4,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 200
+    }
+  ],
+  "decomposition_energy": 4000,
+  "synthesis_energy": 8000,
+  "ticks": 100,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 100
+      }
+    ]
+  }
+}

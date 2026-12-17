@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "apothic_enchanting",
+  "required_item": "apothic_enchanting:sightshelf",
+  "item": "apothic_enchanting:sightshelf",
+  "matter": [
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 36000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:sulfur",
+      "phase": "solid",
+      "amount": 250
+    }
+  ],
+  "decomposition_energy": 308000,
+  "synthesis_energy": 616000,
+  "ticks": 7700
+}

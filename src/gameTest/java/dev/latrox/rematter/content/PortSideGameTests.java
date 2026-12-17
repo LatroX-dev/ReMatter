@@ -99,8 +99,7 @@ public final class PortSideGameTests {
             boolean items = false, fluids = false, energy = false;
             for (var front : Direction.Plane.HORIZONTAL) {
                 var machine = place(h, relative, kind, front, owner);
-                machine.toggleAutomation();
-                h.assertTrue(machine.automation(), "Automation fixture is off for " + kind);
+                h.assertTrue(machine.automation(), "Pipes must be allowed by default for " + kind);
                 for (var world : Direction.values()) {
                     var side = Side.local(front, world);
                     var itemHandler = level.getCapability(Capabilities.Item.BLOCK, pos, world);
@@ -154,8 +153,8 @@ public final class PortSideGameTests {
     private static void hoppers(GameTestHelper h) {
         var owner = owner(h);
         var benchPos = new BlockPos(3, 3, 4); var generatorPos = new BlockPos(7, 3, 4);
-        var bench = place(h, benchPos, MachineKind.DECOMPOSER, Direction.NORTH, owner); bench.toggleAutomation();
-        var generator = place(h, generatorPos, MachineKind.CRYSTAL_GENERATOR, Direction.NORTH, owner); generator.toggleAutomation();
+        var bench = place(h, benchPos, MachineKind.DECOMPOSER, Direction.NORTH, owner);
+        var generator = place(h, generatorPos, MachineKind.CRYSTAL_GENERATOR, Direction.NORTH, owner);
         // A full buffer keeps the generator from burning what a hopper might deliver.
         generator.energy().set(generator.energyCapacity());
         var intoBenchFront = hopper(h, benchPos.north(), Direction.SOUTH, new ItemStack(Items.SAND, 8));

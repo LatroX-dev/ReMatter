@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekmm",
+  "required_item": "mekmm:advanced_painting_factory",
+  "item": "mekmm:advanced_painting_factory",
+  "disabled": true
+}

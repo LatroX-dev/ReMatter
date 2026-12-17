@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "ftbic",
+  "required_item": "ftbic:advanced_macerator",
+  "item": "ftbic:advanced_macerator",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 13500
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 3500
+    }
+  ],
+  "decomposition_energy": 176000,
+  "synthesis_energy": 352000,
+  "ticks": 4400
+}

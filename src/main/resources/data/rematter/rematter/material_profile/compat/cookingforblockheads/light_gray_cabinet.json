@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "cookingforblockheads",
+  "required_item": "cookingforblockheads:light_gray_cabinet",
+  "item": "cookingforblockheads:light_gray_cabinet",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 20000
+    }
+  ],
+  "decomposition_energy": 166400,
+  "synthesis_energy": 332800,
+  "ticks": 4160
+}

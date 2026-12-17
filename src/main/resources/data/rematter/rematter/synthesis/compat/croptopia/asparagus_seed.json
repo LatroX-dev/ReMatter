@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:asparagus_seed",
+  "item": "croptopia:asparagus_seed",
+  "category": "natural_material"
+}

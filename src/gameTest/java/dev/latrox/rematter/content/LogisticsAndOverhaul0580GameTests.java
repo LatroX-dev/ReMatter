@@ -579,7 +579,6 @@ public final class LogisticsAndOverhaul0580GameTests {
         alicePipe.setSecurityMode(alice, SecurityMode.PRIVATE);
         aliceDstBin.placedBy(alice, ItemStack.EMPTY);
         aliceDstBin.setSecurityMode(alice, SecurityMode.PRIVATE);
-        aliceSinter.toggleAutomation();
         aliceSinter.toggleAutoEject();
         for (int tries = 0; tries < 16 && aliceSinter.portMode(MachinePortMode.Side.LEFT) != MachinePortMode.ITEM_OUTPUT; tries++) {
             aliceSinter.cyclePort(MachinePortMode.Side.LEFT); // EAST when facing NORTH

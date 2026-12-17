@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:sequoia_leaves",
+  "item": "productivetrees:sequoia_leaves",
+  "disabled": true
+}

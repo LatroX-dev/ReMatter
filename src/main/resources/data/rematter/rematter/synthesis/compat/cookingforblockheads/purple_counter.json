@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "cookingforblockheads",
+  "required_item": "cookingforblockheads:purple_counter",
+  "item": "cookingforblockheads:purple_counter",
+  "disabled": true
+}

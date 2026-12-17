@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:ender_hand",
+  "item": "botania:ender_hand",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 512
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 3000
+    }
+  ],
+  "decomposition_energy": 68096,
+  "synthesis_energy": 136192,
+  "ticks": 1703
+}

@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "regions_unexplored",
+  "required_item": "regions_unexplored:peat_coarse_dirt",
+  "item": "regions_unexplored:peat_coarse_dirt",
+  "matter": [
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:soil",
+      "phase": "solid",
+      "amount": 500
+    }
+  ],
+  "decomposition_energy": 6000,
+  "synthesis_energy": 12000,
+  "ticks": 140
+}

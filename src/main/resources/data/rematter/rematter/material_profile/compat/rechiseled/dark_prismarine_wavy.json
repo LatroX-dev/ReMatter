@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:dark_prismarine_wavy",
+  "item": "rechiseled:dark_prismarine_wavy",
+  "matter": [
+    {
+      "substance": "rematter:prismarine_shard",
+      "phase": "solid",
+      "amount": 8000
+    }
+  ],
+  "decomposition_energy": 128000,
+  "synthesis_energy": 256000,
+  "ticks": 1600
+}

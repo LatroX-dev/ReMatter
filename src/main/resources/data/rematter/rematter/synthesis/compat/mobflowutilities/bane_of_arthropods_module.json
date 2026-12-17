@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mobflowutilities",
+  "required_item": "mobflowutilities:bane_of_arthropods_module",
+  "item": "mobflowutilities:bane_of_arthropods_module",
+  "disabled": true
+}

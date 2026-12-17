@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "enderio",
+  "required_item": "enderio:coordinate_selector",
+  "item": "enderio:coordinate_selector",
+  "disabled": true
+}

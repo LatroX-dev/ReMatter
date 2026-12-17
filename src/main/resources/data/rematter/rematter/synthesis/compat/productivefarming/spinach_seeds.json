@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:spinach_seeds",
+  "item": "productivefarming:spinach_seeds",
+  "disabled": true
+}

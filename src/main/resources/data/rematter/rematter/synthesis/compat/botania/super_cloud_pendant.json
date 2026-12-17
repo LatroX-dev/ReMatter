@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:super_cloud_pendant",
+  "item": "botania:super_cloud_pendant",
+  "disabled": true
+}

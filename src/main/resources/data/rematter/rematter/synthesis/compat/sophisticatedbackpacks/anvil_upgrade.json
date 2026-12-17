@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "sophisticatedbackpacks",
+  "required_item": "sophisticatedbackpacks:anvil_upgrade",
+  "item": "sophisticatedbackpacks:anvil_upgrade",
+  "disabled": true
+}

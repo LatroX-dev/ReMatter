@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:scorched_leaves",
+  "item": "botania:scorched_leaves",
+  "disabled": true
+}

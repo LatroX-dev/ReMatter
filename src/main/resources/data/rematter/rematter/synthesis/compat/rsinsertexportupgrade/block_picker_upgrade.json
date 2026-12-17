@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rsinsertexportupgrade",
+  "required_item": "rsinsertexportupgrade:block_picker_upgrade",
+  "item": "rsinsertexportupgrade:block_picker_upgrade",
+  "disabled": true
+}

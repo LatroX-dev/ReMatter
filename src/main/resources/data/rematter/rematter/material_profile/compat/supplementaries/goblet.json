@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "required_mod": "supplementaries",
+  "required_item": "supplementaries:goblet",
+  "item": "supplementaries:goblet",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 14000
+    }
+  ],
+  "decomposition_energy": 112000,
+  "synthesis_energy": 224000,
+  "ticks": 2800
+}

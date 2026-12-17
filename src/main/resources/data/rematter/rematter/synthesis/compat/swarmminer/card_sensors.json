@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "swarmminer",
+  "required_item": "swarmminer:card_sensors",
+  "item": "swarmminer:card_sensors",
+  "disabled": true
+}

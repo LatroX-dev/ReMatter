@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "oritech",
+  "required_item": "oritech:machine_speed_addon",
+  "item": "oritech:machine_speed_addon",
+  "matter": [
+    {
+      "substance": "rematter:carbon",
+      "phase": "solid",
+      "amount": 2500
+    },
+    {
+      "substance": "rematter:hydrogen",
+      "phase": "gas",
+      "amount": 2500
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 48000,
+  "synthesis_energy": 96000,
+  "ticks": 1200
+}

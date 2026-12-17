@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "oritech",
+  "required_item": "oritech:machine_silk_touch_addon",
+  "item": "oritech:machine_silk_touch_addon",
+  "matter": [
+    {
+      "substance": "rematter:carbon",
+      "phase": "solid",
+      "amount": 2500
+    },
+    {
+      "substance": "rematter:hydrogen",
+      "phase": "gas",
+      "amount": 2500
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 56000,
+  "synthesis_energy": 112000,
+  "ticks": 1400
+}

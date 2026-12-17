@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "refurbished_furniture",
+  "required_item": "refurbished_furniture:magenta_toilet",
+  "item": "refurbished_furniture:magenta_toilet",
+  "disabled": true
+}

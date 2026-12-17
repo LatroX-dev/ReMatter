@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "exdeorum",
+  "required_item": "exdeorum:palm_sieve",
+  "item": "exdeorum:palm_sieve",
+  "disabled": true
+}

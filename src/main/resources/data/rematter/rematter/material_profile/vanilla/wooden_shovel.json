@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "item": "minecraft:wooden_shovel",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 300
+    }
+  ],
+  "decomposition_energy": 750,
+  "synthesis_energy": 1500,
+  "ticks": 20,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 200
+      }
+    ]
+  }
+}

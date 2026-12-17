@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "travelersbackpack",
+  "required_item": "travelersbackpack:iron_tier_upgrade",
+  "item": "travelersbackpack:iron_tier_upgrade",
+  "disabled": true
+}

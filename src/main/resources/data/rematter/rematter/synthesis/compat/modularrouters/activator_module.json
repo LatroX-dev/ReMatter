@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "modularrouters",
+  "required_item": "modularrouters:activator_module",
+  "item": "modularrouters:activator_module",
+  "disabled": true
+}

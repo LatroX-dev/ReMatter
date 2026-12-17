@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "infinity_nexus_mod",
+  "required_item": "infinity_nexus_mod:solar_pane",
+  "item": "infinity_nexus_mod:solar_pane",
+  "matter": [
+    {
+      "substance": "rematter:amethyst",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 8250
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 8000
+    }
+  ],
+  "decomposition_energy": 250000,
+  "synthesis_energy": 500000,
+  "ticks": 6250
+}

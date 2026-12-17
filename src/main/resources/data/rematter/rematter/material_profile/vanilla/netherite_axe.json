@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "item": "minecraft:netherite_axe",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 200
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:netherium",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 37600,
+  "synthesis_energy": 75200,
+  "ticks": 940,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 200
+      }
+    ]
+  }
+}

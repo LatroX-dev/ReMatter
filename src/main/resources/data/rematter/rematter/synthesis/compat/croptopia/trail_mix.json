@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:trail_mix",
+  "item": "croptopia:trail_mix",
+  "disabled": true
+}

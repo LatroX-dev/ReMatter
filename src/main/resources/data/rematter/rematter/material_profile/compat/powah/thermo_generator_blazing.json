@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "required_mod": "powah",
+  "required_item": "powah:thermo_generator_blazing",
+  "item": "powah:thermo_generator_blazing",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 40500
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 19500
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 40500
+    },
+    {
+      "substance": "rematter:sulfur",
+      "phase": "solid",
+      "amount": 9000
+    }
+  ],
+  "decomposition_energy": 954000,
+  "synthesis_energy": 1908000,
+  "ticks": 23850
+}

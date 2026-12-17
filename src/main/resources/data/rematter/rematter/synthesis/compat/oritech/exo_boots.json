@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "oritech",
+  "required_item": "oritech:exo_boots",
+  "item": "oritech:exo_boots",
+  "disabled": true
+}

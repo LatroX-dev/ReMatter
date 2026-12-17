@@ -7,6 +7,7 @@
     "jaopca:tiny_dusts.prosperity",
     "mysticalagradditions:end_prosperity_ore",
     "mysticalagradditions:nether_prosperity_ore",
+    "mysticalagriculture:blank_augment",
     "mysticalagriculture:deepslate_prosperity_ore",
     "mysticalagriculture:prosperity_block",
     "mysticalagriculture:prosperity_ore",
@@ -21,5 +22,8 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "mysticalagriculture:blank_augment"
+  ]
 }

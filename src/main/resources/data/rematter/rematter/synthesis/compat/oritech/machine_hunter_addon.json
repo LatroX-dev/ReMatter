@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "oritech",
+  "required_item": "oritech:machine_hunter_addon",
+  "item": "oritech:machine_hunter_addon",
+  "disabled": true
+}

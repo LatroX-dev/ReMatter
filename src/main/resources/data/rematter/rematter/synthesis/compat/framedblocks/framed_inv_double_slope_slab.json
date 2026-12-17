@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "framedblocks",
+  "required_item": "framedblocks:framed_inv_double_slope_slab",
+  "item": "framedblocks:framed_inv_double_slope_slab",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:tiny_planet",
+  "item": "botania:tiny_planet",
+  "disabled": true
+}

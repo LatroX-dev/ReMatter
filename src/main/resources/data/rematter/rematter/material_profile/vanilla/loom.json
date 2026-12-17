@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "item": "minecraft:loom",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 200
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 500
+    }
+  ],
+  "decomposition_energy": 5600,
+  "synthesis_energy": 11200,
+  "ticks": 140
+}

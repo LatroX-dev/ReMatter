@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "integrateddynamics",
+  "required_item": "integrateddynamics:drying_basin",
+  "item": "integrateddynamics:drying_basin",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 2400
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:pigment",
+      "phase": "solid",
+      "amount": 800
+    }
+  ],
+  "decomposition_energy": 41600,
+  "synthesis_energy": 83200,
+  "ticks": 1040
+}

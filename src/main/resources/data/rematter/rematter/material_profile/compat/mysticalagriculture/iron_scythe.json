@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "required_mod": "mysticalagriculture",
+  "required_item": "mysticalagriculture:iron_scythe",
+  "item": "mysticalagriculture:iron_scythe",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 300
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 18400,
+  "synthesis_energy": 36800,
+  "ticks": 460,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 300
+      }
+    ]
+  }
+}

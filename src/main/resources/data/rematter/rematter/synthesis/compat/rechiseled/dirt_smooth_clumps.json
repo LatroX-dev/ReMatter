@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:dirt_smooth_clumps",
+  "item": "rechiseled:dirt_smooth_clumps",
+  "disabled": true
+}

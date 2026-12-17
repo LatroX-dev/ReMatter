@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:apricot_jam",
+  "item": "croptopia:apricot_jam",
+  "disabled": true
+}

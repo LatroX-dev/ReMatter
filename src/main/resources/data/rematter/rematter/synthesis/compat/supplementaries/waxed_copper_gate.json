@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "supplementaries",
+  "required_item": "supplementaries:waxed_copper_gate",
+  "item": "supplementaries:waxed_copper_gate",
+  "disabled": true
+}

@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "required_mod": "fluxnetworks",
+  "required_item": "fluxnetworks:flux_block",
+  "item": "fluxnetworks:flux_block",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 1024
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 14000
+    },
+    {
+      "substance": "rematter:sulfur",
+      "phase": "solid",
+      "amount": 250
+    }
+  ],
+  "decomposition_energy": 204192,
+  "synthesis_energy": 408384,
+  "ticks": 5105
+}

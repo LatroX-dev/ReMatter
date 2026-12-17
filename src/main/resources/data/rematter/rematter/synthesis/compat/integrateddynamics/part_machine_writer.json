@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "integrateddynamics",
+  "required_item": "integrateddynamics:part_machine_writer",
+  "item": "integrateddynamics:part_machine_writer",
+  "disabled": true
+}

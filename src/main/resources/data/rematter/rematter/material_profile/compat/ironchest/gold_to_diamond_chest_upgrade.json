@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "ironchest",
+  "required_item": "ironchest:gold_to_diamond_chest_upgrade",
+  "item": "ironchest:gold_to_diamond_chest_upgrade",
+  "matter": [
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 24000,
+  "synthesis_energy": 48000,
+  "ticks": 600
+}

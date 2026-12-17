@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "required_mod": "cargoboats",
+  "required_item": "cargoboats:motorboat_detector",
+  "item": "cargoboats:motorboat_detector",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 200
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 3000
+    }
+  ],
+  "decomposition_energy": 49600,
+  "synthesis_energy": 99200,
+  "ticks": 1240,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 200
+      }
+    ]
+  }
+}

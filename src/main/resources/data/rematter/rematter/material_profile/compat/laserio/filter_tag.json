@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "laserio",
+  "required_item": "laserio:filter_tag",
+  "item": "laserio:filter_tag",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 125
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 375
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 250
+    }
+  ],
+  "decomposition_energy": 10000,
+  "synthesis_energy": 20000,
+  "ticks": 250
+}

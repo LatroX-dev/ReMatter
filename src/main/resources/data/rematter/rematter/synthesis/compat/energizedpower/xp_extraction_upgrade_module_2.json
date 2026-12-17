@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:xp_extraction_upgrade_module_2",
+  "item": "energizedpower:xp_extraction_upgrade_module_2",
+  "disabled": true
+}

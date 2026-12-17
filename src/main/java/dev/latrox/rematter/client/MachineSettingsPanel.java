@@ -506,7 +506,7 @@ final class MachineSettingsPanel {
         }
         boolean prodVisible = visible && section == Section.PRODUCTION;
         boolean stockVisible = prodVisible && hasStockTarget();
-        boolean productionEdit = stockVisible && canEdit() && settingsReady() && !menu.snapshot().networkJobs();
+        boolean productionEdit = stockVisible && canEdit() && settingsReady() && !menu.snapshot().networkControlled();
         target.visible = apply.visible = product.visible = stockVisible;
         target.active = productionEdit; apply.active = productionEdit;
         product.active = productionEdit && !physical() && products.size() > 1;
@@ -529,7 +529,7 @@ final class MachineSettingsPanel {
         }
         int reserveRowY = top + (hasStockTarget() ? (gases.isEmpty() ? 76 : 88) : 33);
         boolean reserveVisible = prodVisible && hasNetworkReserve();
-        boolean reserveEdit = reserveVisible && canEdit() && settingsReady();
+        boolean reserveEdit = reserveVisible && canEdit() && settingsReady() && !menu.snapshot().networkControlled();
         reserveField.visible = reservePreset.visible = reserveApply.visible = reserveVisible;
         reserveField.active = reservePreset.active = reserveApply.active = reserveEdit;
         reserveField.setY(reserveRowY);
@@ -620,7 +620,7 @@ final class MachineSettingsPanel {
         return tr("target_network", SubstanceNames.substance(value.id(), value.phase(), value.known()));
     }
     private void saveTarget() {
-        if (!canEdit() || !settingsReady() || !hasStockTarget() || menu.snapshot().networkJobs()) return;
+        if (!canEdit() || !settingsReady() || !hasStockTarget() || menu.snapshot().networkControlled()) return;
         try {
             long amount = Long.parseLong(target.getValue());
             if (amount > targetLimit()) throw new IllegalArgumentException("Target outside output scope");
@@ -642,7 +642,7 @@ final class MachineSettingsPanel {
         catch (NumberFormatException ignored) { return 0L; }
     }
     private void cycleReservePreset() {
-        if (!canEdit() || !settingsReady() || !hasNetworkReserve()) return;
+        if (!canEdit() || !settingsReady() || !hasNetworkReserve() || menu.snapshot().networkControlled()) return;
         long cur = parseReserve();
         long next = RESERVE_PRESETS[0];
         for (long p : RESERVE_PRESETS) {
@@ -654,7 +654,7 @@ final class MachineSettingsPanel {
         saveReserve();
     }
     private void saveReserve() {
-        if (!canEdit() || !settingsReady() || !hasNetworkReserve()) return;
+        if (!canEdit() || !settingsReady() || !hasNetworkReserve() || menu.snapshot().networkControlled()) return;
         String raw = reserveField.getValue().strip();
         try {
             long amount = raw.isEmpty() ? 0L : Long.parseLong(raw);

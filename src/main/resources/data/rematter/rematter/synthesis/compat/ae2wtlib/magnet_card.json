@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ae2wtlib",
+  "required_item": "ae2wtlib:magnet_card",
+  "item": "ae2wtlib:magnet_card",
+  "disabled": true
+}

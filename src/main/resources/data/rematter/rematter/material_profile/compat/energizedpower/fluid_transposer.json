@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:fluid_transposer",
+  "item": "energizedpower:fluid_transposer",
+  "matter": [
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 18000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 44000
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 8250
+    }
+  ],
+  "decomposition_energy": 562000,
+  "synthesis_energy": 1124000,
+  "ticks": 14050
+}

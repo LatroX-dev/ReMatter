@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_item": "stellaris:vacuumator",
+  "item": "stellaris:vacuumator",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:titanium",
+      "phase": "solid",
+      "amount": 4000
+    }
+  ],
+  "decomposition_energy": 66000,
+  "synthesis_energy": 132000,
+  "ticks": 1650
+}

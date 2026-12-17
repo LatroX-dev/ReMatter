@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "biomesoplenty",
+  "required_item": "biomesoplenty:cut_orange_sandstone",
+  "item": "biomesoplenty:cut_orange_sandstone",
+  "disabled": true
+}

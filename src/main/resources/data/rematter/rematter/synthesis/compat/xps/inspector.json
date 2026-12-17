@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "xps",
+  "required_item": "xps:inspector",
+  "item": "xps:inspector",
+  "disabled": true
+}

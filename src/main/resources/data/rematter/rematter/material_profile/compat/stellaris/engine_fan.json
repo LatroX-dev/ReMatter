@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_item": "stellaris:engine_fan",
+  "item": "stellaris:engine_fan",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:titanium",
+      "phase": "solid",
+      "amount": 13000
+    }
+  ],
+  "decomposition_energy": 104000,
+  "synthesis_energy": 208000,
+  "ticks": 2600
+}

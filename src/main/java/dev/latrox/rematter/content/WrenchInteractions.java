@@ -143,6 +143,7 @@ public final class WrenchInteractions {
                 || block instanceof ChemicalTankBlock
                 || block instanceof StorageBinBlock
                 || block instanceof FluidPumpBlock
+                || block instanceof QuantumDeviceBlock
                 || block instanceof ChargingPadBlock
                 || block instanceof MatterVoidBlock
                 || block instanceof MatterCableRelayBlock
@@ -526,6 +527,16 @@ public final class WrenchInteractions {
             ModSounds.play(server, pos, ModSounds.WRENCH_ROTATE, 1.0F, 0.96F + server.getRandom().nextFloat() * 0.08F);
             return InteractionResult.SUCCESS;
         }
+        if (block instanceof QuantumControllerBlock) {
+            if (!(level instanceof ServerLevel server)) return InteractionResult.SUCCESS;
+            if (!(server.getBlockEntity(pos) instanceof QuantumControllerBlockEntity hub) || !server.mayInteract(player, pos)
+                    || !hub.interact(player) || !hub.canManageSecurity(player)) return InteractionResult.FAIL;
+            Direction next = state.getValue(QuantumControllerBlock.FACING).getClockWise();
+            server.setBlock(pos, state.setValue(QuantumControllerBlock.FACING, next), Block.UPDATE_ALL);
+            hub.refresh();
+            ModSounds.play(server, pos, ModSounds.WRENCH_ROTATE);
+            return InteractionResult.SUCCESS;
+        }
         if (block instanceof ChargingPadBlock) {
             if (!(level instanceof ServerLevel server)) return InteractionResult.SUCCESS;
             if (!(server.getBlockEntity(pos) instanceof ChargingPadBlockEntity pad) || !pad.interact(player)) {
@@ -751,6 +762,10 @@ public final class WrenchInteractions {
             var side = MachinePortMode.Side.local(state.getValue(FluidPumpBlock.FACING), hit.getDirection());
             return (side != MachinePortMode.Side.FRONT && side != MachinePortMode.Side.BOTTOM)
                     ? configurePortsOnly(player, level, pos, state, hit) : rotateOnly(player, level, pos, state);
+        }
+        if (block instanceof QuantumControllerBlock) {
+            return sneakConfigurable(state, hit.getDirection()) ? configurePortsOnly(player, level, pos, state, hit)
+                    : rotateOnly(player, level, pos, state);
         }
         if (block instanceof ChargingPadBlock) {
             return hit.getDirection() == Direction.DOWN
@@ -986,6 +1001,7 @@ public final class WrenchInteractions {
                 || be instanceof ChemicalTankBlockEntity t && t.hasPortableState()
                 || be instanceof StorageBinBlockEntity b && b.hasPortableState()
                 || be instanceof FluidPumpBlockEntity fp && !fp.isEmpty()
+                || be instanceof QuantumDeviceBlockEntity
                 || be instanceof ChargingPadBlockEntity cp && !cp.isEmpty()
                 || be instanceof CellTransferStationBlockEntity s && s.hasStoredContents()
                 || be instanceof WirelessAccessPointBlockEntity ap && !ap.isEmpty()

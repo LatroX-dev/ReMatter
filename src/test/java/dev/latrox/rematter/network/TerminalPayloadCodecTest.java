@@ -110,6 +110,13 @@ class TerminalPayloadCodecTest {
         assertFalse(new TerminalDevicesPayload.Listing(9, 1, decoded.changed()).truncated());
     }
 
+    @Test void deviceListRetainsMultiStackQueues() {
+        var row = new TerminalDevicesPayload.Device(POSITION, MachineKind.SYNTHESIZER, "working", RECIPE,
+                30, 40, 4_096, false);
+        var packet = new TerminalDevicesPayload(9, true, 1, List.of(row), List.of());
+        assertEquals(packet, roundTrip(TerminalDevicesPayload.CODEC, packet));
+    }
+
     @Test void sameCoordinatesInTwoDimensionsStayDistinctAcrossChangesAndRemoval() {
         var local = device(POSITION);
         var other = TerminalDevicesPayload.locationOf("minecraft:the_nether", POSITION);

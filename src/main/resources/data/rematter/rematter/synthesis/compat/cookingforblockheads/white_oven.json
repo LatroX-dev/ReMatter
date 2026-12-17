@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "cookingforblockheads",
+  "required_item": "cookingforblockheads:white_oven",
+  "item": "cookingforblockheads:white_oven",
+  "disabled": true
+}

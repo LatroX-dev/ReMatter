@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:butternut_squash_crate",
+  "item": "productivefarming:butternut_squash_crate",
+  "disabled": true
+}

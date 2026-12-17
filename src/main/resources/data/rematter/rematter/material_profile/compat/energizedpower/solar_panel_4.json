@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:solar_panel_4",
+  "item": "energizedpower:solar_panel_4",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 15000
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 16000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 16000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 15000
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 1250
+    }
+  ],
+  "decomposition_energy": 506000,
+  "synthesis_energy": 1012000,
+  "ticks": 12650
+}

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:teru_teru_bozu",
+  "item": "botania:teru_teru_bozu",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 400
+    },
+    {
+      "substance": "rematter:pigment",
+      "phase": "solid",
+      "amount": 4800
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 57600,
+  "synthesis_energy": 115200,
+  "ticks": 1440
+}

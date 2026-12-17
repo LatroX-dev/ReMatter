@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "functionalstorage",
+  "required_item": "functionalstorage:gold_upgrade",
+  "item": "functionalstorage:gold_upgrade",
+  "disabled": true
+}

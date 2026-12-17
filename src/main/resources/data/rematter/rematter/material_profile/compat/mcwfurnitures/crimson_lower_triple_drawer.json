@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwfurnitures",
+  "required_item": "mcwfurnitures:crimson_lower_triple_drawer",
+  "item": "mcwfurnitures:crimson_lower_triple_drawer",
+  "item_count": 12,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 32400
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 267200,
+  "synthesis_energy": 534400,
+  "ticks": 6680,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 3600
+      }
+    ]
+  }
+}

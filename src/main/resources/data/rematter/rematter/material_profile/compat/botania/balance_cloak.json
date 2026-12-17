@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:balance_cloak",
+  "item": "botania:balance_cloak",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:emerald",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:pigment",
+      "phase": "solid",
+      "amount": 400
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:vitalium",
+      "phase": "solid",
+      "amount": 500
+    }
+  ],
+  "decomposition_energy": 75200,
+  "synthesis_energy": 150400,
+  "ticks": 1880
+}

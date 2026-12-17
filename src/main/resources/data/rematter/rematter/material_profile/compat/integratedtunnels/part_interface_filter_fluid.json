@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "integratedtunnels",
+  "required_item": "integratedtunnels:part_interface_filter_fluid",
+  "item": "integratedtunnels:part_interface_filter_fluid",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 8200
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 45000
+    }
+  ],
+  "decomposition_energy": 425600,
+  "synthesis_energy": 851200,
+  "ticks": 10640
+}

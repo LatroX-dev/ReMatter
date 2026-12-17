@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "nautec",
+  "required_item": "nautec:oxygen_diffuser",
+  "item": "nautec:oxygen_diffuser",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 1800
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 30400,
+  "synthesis_energy": 60800,
+  "ticks": 760
+}

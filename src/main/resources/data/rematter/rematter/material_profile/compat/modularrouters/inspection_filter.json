@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "required_mod": "modularrouters",
+  "required_item": "modularrouters:inspection_filter",
+  "item": "modularrouters:inspection_filter",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 180
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 36000
+    },
+    {
+      "substance": "rematter:pigment",
+      "phase": "solid",
+      "amount": 1800
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 3600
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 12000
+    }
+  ],
+  "decomposition_energy": 532640,
+  "synthesis_energy": 1065280,
+  "ticks": 13316
+}

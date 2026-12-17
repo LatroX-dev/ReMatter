@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "sophisticatedcore",
+  "required_item": "sophisticatedcore:ender_linker",
+  "item": "sophisticatedcore:ender_linker",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 1280
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 7000
+    },
+    {
+      "substance": "rematter:sulfur",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 114240,
+  "synthesis_energy": 228480,
+  "ticks": 2856
+}

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanismtools",
+  "required_item": "mekanismtools:osmium_shield",
+  "item": "mekanismtools:osmium_shield",
+  "matter": [
+    {
+      "substance": "rematter:osmium",
+      "phase": "solid",
+      "amount": 6000
+    }
+  ],
+  "decomposition_energy": 48000,
+  "synthesis_energy": 96000,
+  "ticks": 1200
+}

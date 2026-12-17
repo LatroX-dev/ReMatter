@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "regions_unexplored",
+  "required_item": "regions_unexplored:salmon_poppy_bush",
+  "item": "regions_unexplored:salmon_poppy_bush",
+  "category": "natural_material"
+}

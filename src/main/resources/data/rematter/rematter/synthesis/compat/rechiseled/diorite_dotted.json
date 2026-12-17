@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:diorite_dotted",
+  "item": "rechiseled:diorite_dotted",
+  "disabled": true
+}

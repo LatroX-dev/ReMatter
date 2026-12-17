@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "regions_unexplored",
+  "required_item": "regions_unexplored:yellow_bioshroom_sign",
+  "item": "regions_unexplored:yellow_bioshroom_sign",
+  "disabled": true
+}

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "oritechthings",
+  "required_item": "oritechthings:addon_block_cross_dimensional",
+  "item": "oritechthings:addon_block_cross_dimensional",
+  "matter": [
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 20000,
+  "synthesis_energy": 40000,
+  "ticks": 500
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism",
+  "required_item": "mekanism:free_runners_armored",
+  "item": "mekanism:free_runners_armored",
+  "disabled": true
+}

@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "required_mod": "ironchest",
+  "required_item": "ironchest:trapped_copper_chest",
+  "item": "ironchest:trapped_copper_chest",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 900
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 500
+    }
+  ],
+  "decomposition_energy": 75200,
+  "synthesis_energy": 150400,
+  "ticks": 1880,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 50
+      }
+    ]
+  }
+}

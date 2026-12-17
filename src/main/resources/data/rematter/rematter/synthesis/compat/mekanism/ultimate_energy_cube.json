@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism",
+  "required_item": "mekanism:ultimate_energy_cube",
+  "item": "mekanism:ultimate_energy_cube",
+  "disabled": true
+}

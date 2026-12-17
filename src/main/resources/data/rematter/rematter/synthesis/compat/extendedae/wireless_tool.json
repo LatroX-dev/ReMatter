@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "extendedae",
+  "required_item": "extendedae:wireless_tool",
+  "item": "extendedae:wireless_tool",
+  "disabled": true
+}

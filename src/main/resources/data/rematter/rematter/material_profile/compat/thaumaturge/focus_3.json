@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "thaumaturge",
+  "required_item": "thaumaturge:focus_3",
+  "item": "thaumaturge:focus_3",
+  "matter": [
+    {
+      "substance": "rematter:astrion",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:mercury",
+      "phase": "liquid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:netherium",
+      "phase": "solid",
+      "amount": 4000
+    }
+  ],
+  "decomposition_energy": 144000,
+  "synthesis_energy": 288000,
+  "ticks": 3600
+}

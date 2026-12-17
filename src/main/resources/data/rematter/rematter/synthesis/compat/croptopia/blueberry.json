@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:blueberry",
+  "item": "croptopia:blueberry",
+  "category": "natural_material"
+}

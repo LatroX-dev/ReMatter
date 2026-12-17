@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwfurnitures",
+  "required_item": "mcwfurnitures:stripped_warped_kitchen_sink",
+  "item": "mcwfurnitures:stripped_warped_kitchen_sink",
+  "disabled": true
+}

@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "required_mod": "supplementaries",
+  "required_item": "supplementaries:flag_white",
+  "item": "supplementaries:flag_white",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 100
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 6000
+    }
+  ],
+  "decomposition_energy": 48800,
+  "synthesis_energy": 97600,
+  "ticks": 1220,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 100
+      }
+    ]
+  }
+}

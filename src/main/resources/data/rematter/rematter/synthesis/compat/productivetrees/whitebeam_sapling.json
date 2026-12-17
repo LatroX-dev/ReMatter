@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:whitebeam_sapling",
+  "item": "productivetrees:whitebeam_sapling",
+  "disabled": true
+}

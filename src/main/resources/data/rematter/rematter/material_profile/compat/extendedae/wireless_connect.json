@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "required_mod": "extendedae",
+  "required_item": "extendedae:wireless_connect",
+  "item": "extendedae:wireless_connect",
+  "item_count": 6,
+  "matter": [
+    {
+      "substance": "rematter:certus_quartz",
+      "phase": "solid",
+      "amount": 16125
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 6500
+    },
+    {
+      "substance": "rematter:entro",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 37500
+    },
+    {
+      "substance": "rematter:lapis",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 21500
+    }
+  ],
+  "decomposition_energy": 845000,
+  "synthesis_energy": 1690000,
+  "ticks": 21125
+}

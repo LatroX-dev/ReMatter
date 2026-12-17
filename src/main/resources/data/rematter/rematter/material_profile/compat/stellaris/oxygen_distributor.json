@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_item": "stellaris:oxygen_distributor",
+  "item": "stellaris:oxygen_distributor",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 6750
+    },
+    {
+      "substance": "rematter:titanium",
+      "phase": "solid",
+      "amount": 58000
+    }
+  ],
+  "decomposition_energy": 518000,
+  "synthesis_energy": 1036000,
+  "ticks": 12950
+}

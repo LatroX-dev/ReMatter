@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "justdirethings",
+  "required_item": "justdirethings:celestigem_pickaxe",
+  "item": "justdirethings:celestigem_pickaxe",
+  "disabled": true
+}

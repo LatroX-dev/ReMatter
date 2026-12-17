@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwdoors",
+  "required_item": "mcwdoors:warped_tropical_door",
+  "item": "mcwdoors:warped_tropical_door",
+  "disabled": true
+}

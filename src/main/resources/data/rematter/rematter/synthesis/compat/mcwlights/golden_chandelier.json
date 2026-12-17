@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwlights",
+  "required_item": "mcwlights:golden_chandelier",
+  "item": "mcwlights:golden_chandelier",
+  "disabled": true
+}

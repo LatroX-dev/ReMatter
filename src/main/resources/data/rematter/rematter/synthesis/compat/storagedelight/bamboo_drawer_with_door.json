@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "storagedelight",
+  "required_item": "storagedelight:bamboo_drawer_with_door",
+  "item": "storagedelight:bamboo_drawer_with_door",
+  "disabled": true
+}

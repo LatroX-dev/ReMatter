@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:bibimbap",
+  "item": "croptopia:bibimbap",
+  "matter": [
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 400
+    },
+    {
+      "substance": "rematter:starch",
+      "phase": "solid",
+      "amount": 100
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 200
+    }
+  ],
+  "decomposition_energy": 5600,
+  "synthesis_energy": 11200,
+  "ticks": 140
+}

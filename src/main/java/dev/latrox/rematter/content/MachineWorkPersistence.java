@@ -21,7 +21,7 @@ final class MachineWorkPersistence {
         output.putInt("queued_batches", run.queuedBatches());
         var work = machine.work();
         if (!terminal && manualRequester != null
-                && (run.running() || work.progress > 0 || work.energyPaid > 0 || machine.targetActive()
+                && (run.running() || run.queuedBatches() > 0 || work.progress > 0 || work.energyPaid > 0 || machine.targetActive()
                     || machine.kind().isEnergyReactor() || machine.kind() == MachineKind.PRIMAL_REACTOR)) {
             output.putString("batch_requester", manualRequester.toString());
         }
@@ -66,9 +66,9 @@ final class MachineWorkPersistence {
     }
 
     /** Preserve paid FE either in the resumable lane record or as a refund, never in both. */
-    static void saveProgress(ValueOutput output, MachineWork work, boolean networkJobs, MachineEnergyBuffer energy) {
+    static void saveProgress(ValueOutput output, MachineWork work, boolean networkControlled, MachineEnergyBuffer energy) {
         int activeLanes = work.activeLanes();
-        boolean resumable = work.progress > 0 && work.duration > 0 && !work.job.isEmpty() && !networkJobs && activeLanes > 0;
+        boolean resumable = work.progress > 0 && work.duration > 0 && !work.job.isEmpty() && !networkControlled && activeLanes > 0;
         if (resumable) {
             ValueOutput savedWork = output.child("work");
             savedWork.putString("job", work.job);
@@ -80,7 +80,7 @@ final class MachineWorkPersistence {
         energy.savePower(output, resumable ? 0L : work.energyPaid);
     }
 
-    static void loadProgress(ValueInput input, MachineWork work, boolean networkJobs) {
+    static void loadProgress(ValueInput input, MachineWork work, boolean networkControlled) {
         ValueInput savedWork = input.childOrEmpty("work");
         String savedJob = savedWork.getStringOr("job", "");
         int savedProgress = savedWork.getIntOr("progress", 0);
@@ -88,7 +88,7 @@ final class MachineWorkPersistence {
         long savedEnergyPaid = savedWork.getLongOr("energy_paid", 0L);
         int savedLanes = savedWork.getIntOr("lanes", 0);
         if (!savedJob.isEmpty() && savedProgress > 0 && savedDuration > 0 && savedProgress <= savedDuration
-                && savedEnergyPaid >= 0L && savedLanes >= 1 && savedLanes <= 4 && !networkJobs) {
+                && savedEnergyPaid >= 0L && savedLanes >= 1 && savedLanes <= 4 && !networkControlled) {
             work.job = savedJob;
             work.progress = savedProgress;
             work.duration = savedDuration;

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "wizards",
+  "required_item": "wizards:wand_fire",
+  "item": "wizards:wand_fire",
+  "disabled": true
+}

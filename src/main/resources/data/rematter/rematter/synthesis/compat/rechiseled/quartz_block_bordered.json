@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:quartz_block_bordered",
+  "item": "rechiseled:quartz_block_bordered",
+  "disabled": true
+}

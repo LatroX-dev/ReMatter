@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "sophisticated_wolves",
+  "required_item": "sophisticated_wolves:pet_carrier",
+  "item": "sophisticated_wolves:pet_carrier",
+  "disabled": true
+}

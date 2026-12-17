@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "refinedstorage",
+  "required_item": "refinedstorage:brown_relay",
+  "item": "refinedstorage:brown_relay",
+  "disabled": true
+}

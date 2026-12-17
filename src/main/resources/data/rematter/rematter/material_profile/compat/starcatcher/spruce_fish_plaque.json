@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "starcatcher",
+  "required_item": "starcatcher:spruce_fish_plaque",
+  "item": "starcatcher:spruce_fish_plaque",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 16000,
+  "synthesis_energy": 32000,
+  "ticks": 400,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 800
+      }
+    ]
+  }
+}

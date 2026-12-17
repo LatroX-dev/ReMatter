@@ -1,5 +1,57 @@
 # Changelog
 
+## 0.60.0 — Unreleased
+
+- The catalogue uses smaller packets for item IDs, energy costs and processing times. Install the same build on clients and servers.
+
+- Recover materials from 629 more items, including AE2 crafting accelerators, Oritech motors, Ender IO grinding balls, hedges, flower petal blocks and fish.
+- Correct the recovery amounts for bacon, macarons, olive oil, peanut butter, sliced apples and a Botania pattern. Reusable knives, presses and placeholders no longer add materials to these recipes.
+
+- Recover materials from 616 more items, including AE2 processors, Powah ender gates, Botania flowers and Terrariums glass arches. The Route Finder now matches Supplementaries way signs to their original wood when available.
+
+- Recover materials from 1,165 more items, including Supplementaries way signs, crop crates, Powah rods, Botania armor and Mystical Agriculture gear.
+
+- Recycle 1,808 more items including titanium tools, XNet cables, wooden doors, beehives and prepared foods. Larger research families now fit more wood variants. The smaller catalogue packets require matching builds on the client and server.
+
+- Recover materials from 1,314 more items, including Mekanism machines and transporters, AE2 cards, backpack upgrades, kitchen blocks, Botania paving and fungal woodwork. The Decomposer accounts for alternate upgrade paths and excludes returned buckets.
+
+- Recycle 1,272 more items, including network cables, empty storage network devices, wooden frames, glass doors, furniture and crop crates. The Decomposer uses whole batches for fractional parts. Manufactured items remain crafting outputs only.
+
+- Recover materials from more copper parts, empty storage containers, Ender IO glass, plastics, shelves and furniture. Recoloring a block gives no extra dye credit. Install the same build on clients and servers for the smaller research sync packets.
+
+- Recover handles, bindings and nested components from supported equipment and assemblies. Diamond gear and Netherite upgrades now return materials in proportion to remaining durability. The Shift preview shows all recovered amounts. Cheaper armor upgrades and alternate wood processing reduce only the affected shares.
+
+- Recycle 56 more weapons and tools. Shift shows remaining durability and the exact recovery for worn equipment. Small traces that round down to zero no longer prevent recovery of the other materials.
+- The Route Finder now includes intermediate steps for carbon, charged crystals and special materials. Thirteen one-way processes recover simpler materials while preserving research and equipment requirements.
+
+- Hold Shift over a recyclable part to see an example of the basic material you can make. The Synthesis Route Finder shows the input count, recovered substances and a link to the output. Analyzing or decomposing 1,337 wooden parts now teaches the corresponding wood or bamboo family. Twelve oak fences supply enough cellulose for one oak log.
+
+- Recover materials from 4,650 more items, including Rechiseled blocks, Connected Glass panes, cut copper, stonework and six small fish. The Material Synthesizer supports 28 additional natural materials. Five nylium variants are recovery only when Ex Deorum is installed.
+
+- Recover cellulose from 2,843 additional logs, wood blocks, planks and wooden parts. Make 123 more natural trunks in the Material Synthesizer. Trunk and bamboo recipes include an allowance for milling byproducts. With Mekanism installed, sticks and paper return less cellulose to account for repeated sawing.
+
+- Decompose 1,239 additional flowers, leaves, saplings, mushrooms, seeds and crops. The Material Synthesizer can produce 308 of these plants, including 82 blossoms. Some recipes cost more than the Decomposer returns to account for dye extraction, seed cutting and other processing.
+- Type a batch count on the Synthesizer and other recipe-driven machines. Preview the total output and queue up to 4,096 batches. A full output waits for space, so pipes and hoppers can collect multiple stacks. The Primal Converter also accepts typed amounts in steps of 250 u.
+- Network Interfaces now accept up to 4,096 unfinished batches across 64 orders, including multi-batch Refined Storage transfers.
+- New machines allow pipes and hoppers by default. Supported machines also accept AE2/RS orders while idle. Existing settings are preserved.
+- Item pipes reconnect when you change a machine's ports or automation settings. Manual work and pipes remain available until a network order takes the machine.
+
+- Send FE between loaded chunks and dimensions with Quantum Energy Connectors. Switch each between Input, Output and Bidirectional, set priorities and choose Unlimited or a custom FE/t limit.
+- Create up to 32 networks per player from connectors or controllers. Networks survive controller removal. Pick one of eight presets or a custom RGB color for the connector inlays.
+- Select Quantum Energy on a Matter Monitor to watch a network without a controller or cable. The panel shows its color, FE reserve and power balance. Outgoing power includes wireless charging. A public panel can only display public networks.
+- Install an Anchor Upgrade on a Quantum Energy Connector or Controller to keep it loaded. At a chunk boundary, the connector also keeps its attached block's chunk loaded. Only the device owner can manage the upgrade. Coverage counts toward the shared server limit.
+- Each Quantum Energy Controller remembers the last network you viewed there, separately for each player. The **Wireless Charging** tab follows that selection. Choose **Use for charging** to move your enabled groups to the selected network.
+- Manage networks from any accessible Quantum Energy Controller. The controller has no cable ports. Enable individual equipment groups to charge from a chosen network while the controller is loaded.
+- Existing development worlds import each former controller network and its buffer when the original controller loads. Move wired energy connections to connectors on the machines.
+- Click a device in Overview to edit its connector remotely, including its network, label, mode, FE/t limit, priority and Redstone response.
+- Compare incoming power, machine use and wireless charging in Statistics. Each network keeps a rolling minute of activity while loaded.
+- Find devices across pages by name, label, block ID or dimension. Filter by mode or connection status and check the last known locations of your offline connectors.
+- Select up to 64 loaded connectors to edit or paste settings. Choose which fields to change and keep the original labels, network assignments and access rules.
+- Toggle wireless charging separately for the main hand, offhand, hotbar, inventory, armor and accessories. All six start off. Existing controllers keep charging the same slots as before.
+- Four inlays on each linked connector show the network color. The controller lists connected devices by name and shows each connector's optional label below the device name.
+- Move the controller and connectors with a Matter Wrench. Placing them again as the same owner restores device settings. Giving away a controller leaves network ownership and stored power with the original owner.
+- Added the nine missing ReMatter read aspect icons for Integrated Dynamics.
+
 ## 0.59.1
 
 - Machines and Cell Transfer Stations keep damaged inventory data intact when an invalid saved item count would otherwise load as one.

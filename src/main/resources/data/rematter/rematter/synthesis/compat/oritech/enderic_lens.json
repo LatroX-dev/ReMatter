@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "oritech",
+  "required_item": "oritech:enderic_lens",
+  "item": "oritech:enderic_lens",
+  "disabled": true
+}

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "justdirethings",
+  "required_item": "justdirethings:upgrade_time_protection",
+  "item": "justdirethings:upgrade_time_protection",
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1800
+    }
+  ],
+  "decomposition_energy": 14400,
+  "synthesis_energy": 28800,
+  "ticks": 360
+}

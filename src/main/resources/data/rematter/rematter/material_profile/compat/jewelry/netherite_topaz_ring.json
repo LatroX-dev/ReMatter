@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "jewelry",
+  "required_item": "jewelry:netherite_topaz_ring",
+  "item": "jewelry:netherite_topaz_ring",
+  "matter": [
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 2500
+    },
+    {
+      "substance": "rematter:netherium",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 28000,
+  "synthesis_energy": 56000,
+  "ticks": 700
+}

@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "required_mod": "supplementaries",
+  "required_item": "supplementaries:way_sign_oak",
+  "item": "supplementaries:way_sign_oak",
+  "item_count": 6,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 700
+    }
+  ],
+  "decomposition_energy": 5600,
+  "synthesis_energy": 11200,
+  "ticks": 140,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 100
+      }
+    ]
+  }
+}

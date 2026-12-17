@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ae2",
+  "required_item": "ae2:fluid_cell_housing",
+  "item": "ae2:fluid_cell_housing",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwfurnitures",
+  "required_item": "mcwfurnitures:stripped_dark_oak_cupboard_counter",
+  "item": "mcwfurnitures:stripped_dark_oak_cupboard_counter",
+  "disabled": true
+}

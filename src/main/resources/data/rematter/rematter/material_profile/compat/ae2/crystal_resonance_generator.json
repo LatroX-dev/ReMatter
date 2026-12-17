@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "ae2",
+  "required_item": "ae2:crystal_resonance_generator",
+  "item": "ae2:crystal_resonance_generator",
+  "matter": [
+    {
+      "substance": "rematter:certus_quartz",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:charged_certus_quartz",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 3000
+    }
+  ],
+  "decomposition_energy": 72000,
+  "synthesis_energy": 144000,
+  "ticks": 1800
+}

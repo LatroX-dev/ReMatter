@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:sweetgum_leaves",
+  "item": "productivetrees:sweetgum_leaves",
+  "disabled": true
+}

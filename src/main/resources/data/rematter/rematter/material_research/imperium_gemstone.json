@@ -2,8 +2,25 @@
   "schema": 1,
   "name": "Imperium Gemstone",
   "items": [
+    "mysticalagriculture:imperium_axe",
+    "mysticalagriculture:imperium_boots",
+    "mysticalagriculture:imperium_bow",
+    "mysticalagriculture:imperium_chestplate",
+    "mysticalagriculture:imperium_crossbow",
+    "mysticalagriculture:imperium_fishing_rod",
     "mysticalagriculture:imperium_gemstone",
-    "mysticalagriculture:imperium_gemstone_block"
+    "mysticalagriculture:imperium_gemstone_block",
+    "mysticalagriculture:imperium_growth_accelerator",
+    "mysticalagriculture:imperium_helmet",
+    "mysticalagriculture:imperium_hoe",
+    "mysticalagriculture:imperium_leggings",
+    "mysticalagriculture:imperium_pickaxe",
+    "mysticalagriculture:imperium_scythe",
+    "mysticalagriculture:imperium_shears",
+    "mysticalagriculture:imperium_shovel",
+    "mysticalagriculture:imperium_sickle",
+    "mysticalagriculture:imperium_spear",
+    "mysticalagriculture:imperium_sword"
   ],
   "substances": [
     {
@@ -22,5 +39,23 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "mysticalagriculture:imperium_axe",
+    "mysticalagriculture:imperium_boots",
+    "mysticalagriculture:imperium_bow",
+    "mysticalagriculture:imperium_chestplate",
+    "mysticalagriculture:imperium_crossbow",
+    "mysticalagriculture:imperium_fishing_rod",
+    "mysticalagriculture:imperium_helmet",
+    "mysticalagriculture:imperium_hoe",
+    "mysticalagriculture:imperium_leggings",
+    "mysticalagriculture:imperium_pickaxe",
+    "mysticalagriculture:imperium_scythe",
+    "mysticalagriculture:imperium_shears",
+    "mysticalagriculture:imperium_shovel",
+    "mysticalagriculture:imperium_sickle",
+    "mysticalagriculture:imperium_spear",
+    "mysticalagriculture:imperium_sword"
+  ]
 }

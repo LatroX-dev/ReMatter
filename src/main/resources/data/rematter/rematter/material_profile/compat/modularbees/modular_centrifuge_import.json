@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "modularbees",
+  "required_item": "modularbees:modular_centrifuge_import",
+  "item": "modularbees:modular_centrifuge_import",
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 8500
+    }
+  ],
+  "decomposition_energy": 68000,
+  "synthesis_energy": 136000,
+  "ticks": 1700
+}

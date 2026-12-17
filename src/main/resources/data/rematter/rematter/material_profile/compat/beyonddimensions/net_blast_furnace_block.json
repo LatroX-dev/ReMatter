@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "required_mod": "beyonddimensions",
+  "required_item": "beyonddimensions:net_blast_furnace_block",
+  "item": "beyonddimensions:net_blast_furnace_block",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 20000
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 20000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 600
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 11000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 27000
+    },
+    {
+      "substance": "rematter:sulfur",
+      "phase": "solid",
+      "amount": 250
+    }
+  ],
+  "decomposition_energy": 688800,
+  "synthesis_energy": 1377600,
+  "ticks": 17220
+}

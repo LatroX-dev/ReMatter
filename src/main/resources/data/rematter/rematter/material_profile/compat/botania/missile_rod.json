@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:missile_rod",
+  "item": "botania:missile_rod",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 4800
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:vitalium",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 78400,
+  "synthesis_energy": 156800,
+  "ticks": 1960
+}

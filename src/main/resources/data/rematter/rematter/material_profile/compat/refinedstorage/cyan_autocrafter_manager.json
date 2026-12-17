@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "required_mod": "refinedstorage",
+  "required_item": "refinedstorage:cyan_autocrafter_manager",
+  "item": "refinedstorage:cyan_autocrafter_manager",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 10000
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 10250
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 28750
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 12000
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 2500
+    }
+  ],
+  "decomposition_energy": 572000,
+  "synthesis_energy": 1144000,
+  "ticks": 14300
+}

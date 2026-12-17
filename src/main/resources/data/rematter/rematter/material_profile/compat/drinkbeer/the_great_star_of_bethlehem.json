@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "drinkbeer",
+  "required_item": "drinkbeer:the_great_star_of_bethlehem",
+  "item": "drinkbeer:the_great_star_of_bethlehem",
+  "matter": [
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:sulfur",
+      "phase": "solid",
+      "amount": 8000
+    }
+  ],
+  "decomposition_energy": 200000,
+  "synthesis_energy": 400000,
+  "ticks": 5000
+}

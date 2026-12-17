@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:time_traveller_leaves",
+  "item": "productivetrees:time_traveller_leaves",
+  "disabled": true
+}

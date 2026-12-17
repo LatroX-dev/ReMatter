@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "regions_unexplored",
+  "required_item": "regions_unexplored:blue_magnolia_leaves",
+  "item": "regions_unexplored:blue_magnolia_leaves",
+  "disabled": true
+}

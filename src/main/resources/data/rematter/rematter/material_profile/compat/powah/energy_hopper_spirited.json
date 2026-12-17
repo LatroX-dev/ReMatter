@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "required_mod": "powah",
+  "required_item": "powah:energy_hopper_spirited",
+  "item": "powah:energy_hopper_spirited",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 22500
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 1500
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:emerald",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 39000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 22500
+    }
+  ],
+  "decomposition_energy": 818400,
+  "synthesis_energy": 1636800,
+  "ticks": 20460
+}

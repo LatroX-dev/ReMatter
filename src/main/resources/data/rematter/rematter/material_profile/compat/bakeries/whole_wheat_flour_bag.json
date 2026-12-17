@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "bakeries",
+  "required_item": "bakeries:whole_wheat_flour_bag",
+  "item": "bakeries:whole_wheat_flour_bag",
+  "matter": [
+    {
+      "substance": "rematter:starch",
+      "phase": "solid",
+      "amount": 7200
+    }
+  ],
+  "decomposition_energy": 57600,
+  "synthesis_energy": 115200,
+  "ticks": 1440
+}

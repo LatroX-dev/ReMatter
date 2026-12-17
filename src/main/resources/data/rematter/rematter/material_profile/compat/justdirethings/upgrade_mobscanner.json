@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "justdirethings",
+  "required_item": "justdirethings:upgrade_mobscanner",
+  "item": "justdirethings:upgrade_mobscanner",
+  "matter": [
+    {
+      "substance": "rematter:amethyst",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1800
+    },
+    {
+      "substance": "rematter:pigment",
+      "phase": "solid",
+      "amount": 200
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 400
+    }
+  ],
+  "decomposition_energy": 35200,
+  "synthesis_energy": 70400,
+  "ticks": 880
+}

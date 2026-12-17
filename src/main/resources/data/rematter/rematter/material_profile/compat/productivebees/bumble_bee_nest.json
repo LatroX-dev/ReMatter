@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivebees",
+  "required_item": "productivebees:bumble_bee_nest",
+  "item": "productivebees:bumble_bee_nest",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 100
+    },
+    {
+      "substance": "rematter:soil",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 8800,
+  "synthesis_energy": 17600,
+  "ticks": 220
+}

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "supplementaries",
+  "required_item": "supplementaries:lunch_basket",
+  "item": "supplementaries:lunch_basket",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 600
+    }
+  ],
+  "decomposition_energy": 4800,
+  "synthesis_energy": 9600,
+  "ticks": 120
+}

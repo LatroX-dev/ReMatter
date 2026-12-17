@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:oregano_seeds",
+  "item": "productivefarming:oregano_seeds",
+  "disabled": true
+}

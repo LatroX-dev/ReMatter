@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "essenceindustry",
+  "required_item": "essenceindustry:turbine_light",
+  "item": "essenceindustry:turbine_light",
+  "disabled": true
+}

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "pipez",
+  "required_item": "pipez:improved_upgrade",
+  "item": "pipez:improved_upgrade",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 4000
+    }
+  ],
+  "decomposition_energy": 96000,
+  "synthesis_energy": 192000,
+  "ticks": 2400
+}

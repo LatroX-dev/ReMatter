@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "modularbees",
+  "required_item": "modularbees:modular_treater",
+  "item": "modularbees:modular_treater",
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2250
+    }
+  ],
+  "decomposition_energy": 18000,
+  "synthesis_energy": 36000,
+  "ticks": 450
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanismgenerators",
+  "required_item": "mekanismgenerators:wind_generator",
+  "item": "mekanismgenerators:wind_generator",
+  "disabled": true
+}

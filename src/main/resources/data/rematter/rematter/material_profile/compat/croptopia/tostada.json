@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:tostada",
+  "item": "croptopia:tostada",
+  "matter": [
+    {
+      "substance": "rematter:starch",
+      "phase": "solid",
+      "amount": 400
+    },
+    {
+      "substance": "rematter:sucrose",
+      "phase": "solid",
+      "amount": 100
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 100
+    }
+  ],
+  "decomposition_energy": 4800,
+  "synthesis_energy": 9600,
+  "ticks": 120
+}

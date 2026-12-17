@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "glassential",
+  "required_item": "glassential:oak_glass_door",
+  "item": "glassential:oak_glass_door",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 200
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 375
+    }
+  ],
+  "decomposition_energy": 4600,
+  "synthesis_energy": 9200,
+  "ticks": 115
+}

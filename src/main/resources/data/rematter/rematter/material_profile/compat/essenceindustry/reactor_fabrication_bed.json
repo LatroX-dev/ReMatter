@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "required_mod": "essenceindustry",
+  "required_item": "essenceindustry:reactor_fabrication_bed",
+  "item": "essenceindustry:reactor_fabrication_bed",
+  "item_count": 2,
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 3125
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 57000,
+  "synthesis_energy": 114000,
+  "ticks": 1425
+}

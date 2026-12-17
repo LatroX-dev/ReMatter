@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "required_mod": "appliedbotanicalmachinery",
+  "required_item": "appliedbotanicalmachinery:base_mana_pool",
+  "item": "appliedbotanicalmachinery:base_mana_pool",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 7000
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 7000
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:sulfur",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 296000,
+  "synthesis_energy": 592000,
+  "ticks": 7400
+}

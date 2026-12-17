@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "required_mod": "hextale",
+  "required_item": "hextale:riftforged_shovel",
+  "item": "hextale:riftforged_shovel",
+  "matter": [
+    {
+      "substance": "rematter:calcium_phosphate",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:echo",
+      "phase": "solid",
+      "amount": 1500
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 1500
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:soil",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:sulfur",
+      "phase": "solid",
+      "amount": 250
+    }
+  ],
+  "decomposition_energy": 66000,
+  "synthesis_energy": 132000,
+  "ticks": 1650
+}

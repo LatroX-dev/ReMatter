@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "required_mod": "essenceindustry",
+  "required_item": "essenceindustry:seed_crafter",
+  "item": "essenceindustry:seed_crafter",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 12000
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 12000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 10000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:pigment",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 5000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 14000
+    }
+  ],
+  "decomposition_energy": 460000,
+  "synthesis_energy": 920000,
+  "ticks": 11500
+}

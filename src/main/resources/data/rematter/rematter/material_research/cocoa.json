@@ -2,6 +2,7 @@
   "schema": 1,
   "name": "Cocoa",
   "items": [
+    "croptopia:chocolate",
     "minecraft:cocoa_beans"
   ],
   "substances": [

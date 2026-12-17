@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:thunderous_twig",
+  "item": "botania:thunderous_twig",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 2400
+    }
+  ],
+  "decomposition_energy": 19200,
+  "synthesis_energy": 38400,
+  "ticks": 480
+}

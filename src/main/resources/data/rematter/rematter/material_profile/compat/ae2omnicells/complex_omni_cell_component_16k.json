@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "ae2omnicells",
+  "required_item": "ae2omnicells:complex_omni_cell_component_16k",
+  "item": "ae2omnicells:complex_omni_cell_component_16k",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 5000
+    }
+  ],
+  "decomposition_energy": 72000,
+  "synthesis_energy": 144000,
+  "ticks": 1800
+}

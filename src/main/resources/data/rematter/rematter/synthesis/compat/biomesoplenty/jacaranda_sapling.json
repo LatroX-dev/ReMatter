@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "biomesoplenty",
+  "required_item": "biomesoplenty:jacaranda_sapling",
+  "item": "biomesoplenty:jacaranda_sapling",
+  "category": "natural_material"
+}

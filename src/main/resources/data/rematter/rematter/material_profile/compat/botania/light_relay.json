@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:light_relay",
+  "item": "botania:light_relay",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 12000
+    }
+  ],
+  "decomposition_energy": 202000,
+  "synthesis_energy": 404000,
+  "ticks": 5050
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:mossy_cobblestone_worn_stripes",
+  "item": "rechiseled:mossy_cobblestone_worn_stripes",
+  "disabled": true
+}

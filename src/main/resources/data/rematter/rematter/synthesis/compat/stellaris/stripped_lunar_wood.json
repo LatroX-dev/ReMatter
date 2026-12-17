@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "item": "stellaris:stripped_lunar_wood",
+  "disabled": true
+}

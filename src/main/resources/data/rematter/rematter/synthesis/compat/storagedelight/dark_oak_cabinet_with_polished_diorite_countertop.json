@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "storagedelight",
+  "required_item": "storagedelight:dark_oak_cabinet_with_polished_diorite_countertop",
+  "item": "storagedelight:dark_oak_cabinet_with_polished_diorite_countertop",
+  "disabled": true
+}

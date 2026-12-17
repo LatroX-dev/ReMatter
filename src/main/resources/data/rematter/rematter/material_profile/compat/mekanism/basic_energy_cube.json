@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism",
+  "required_item": "mekanism:basic_energy_cube",
+  "item": "mekanism:basic_energy_cube",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 12500
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:osmium",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 16500
+    }
+  ],
+  "decomposition_energy": 368000,
+  "synthesis_energy": 736000,
+  "ticks": 9200
+}

@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:diorite_diagonal_bricks_slab",
+  "item": "rechiseled:diorite_diagonal_bricks_slab",
+  "item_count": 2,
+  "matter": [
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1400
+    },
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 900
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 700
+    }
+  ],
+  "decomposition_energy": 8000,
+  "synthesis_energy": 16000,
+  "ticks": 200
+}

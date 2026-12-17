@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "cp_lib",
+  "required_item": "cp_lib:autosmelting_reactor_module",
+  "item": "cp_lib:autosmelting_reactor_module",
+  "matter": [
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 9000
+    }
+  ],
+  "decomposition_energy": 136000,
+  "synthesis_energy": 272000,
+  "ticks": 3400
+}

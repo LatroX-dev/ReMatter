@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "storagedrawers",
+  "required_item": "storagedrawers:min_redstone_upgrade",
+  "item": "storagedrawers:min_redstone_upgrade",
+  "disabled": true
+}

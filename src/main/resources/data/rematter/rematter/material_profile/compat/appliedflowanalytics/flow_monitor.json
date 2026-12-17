@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "required_mod": "appliedflowanalytics",
+  "required_item": "appliedflowanalytics:flow_monitor",
+  "item": "appliedflowanalytics:flow_monitor",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 400
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 7000
+    }
+  ],
+  "decomposition_energy": 147200,
+  "synthesis_energy": 294400,
+  "ticks": 3680,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 400
+      }
+    ]
+  }
+}

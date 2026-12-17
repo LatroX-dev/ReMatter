@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "paladins",
+  "required_item": "paladins:netherite_prior_robe_feet",
+  "item": "paladins:netherite_prior_robe_feet",
+  "matter": [
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 2500
+    },
+    {
+      "substance": "rematter:netherium",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 44000,
+  "synthesis_energy": 88000,
+  "ticks": 1100
+}

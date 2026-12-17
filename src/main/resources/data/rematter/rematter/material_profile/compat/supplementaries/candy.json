@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "supplementaries",
+  "required_item": "supplementaries:candy",
+  "item": "supplementaries:candy",
+  "item_count": 8,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 10
+    },
+    {
+      "substance": "rematter:sucrose",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 250
+    }
+  ],
+  "decomposition_energy": 8480,
+  "synthesis_energy": 16960,
+  "ticks": 212
+}

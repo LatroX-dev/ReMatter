@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwlights",
+  "required_item": "mcwlights:iron_framed_torch",
+  "item": "mcwlights:iron_framed_torch",
+  "disabled": true
+}

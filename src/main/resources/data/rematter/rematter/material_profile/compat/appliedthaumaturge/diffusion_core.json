@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "appliedthaumaturge",
+  "required_item": "appliedthaumaturge:diffusion_core",
+  "item": "appliedthaumaturge:diffusion_core",
+  "item_count": 6,
+  "matter": [
+    {
+      "substance": "rematter:certus_quartz",
+      "phase": "solid",
+      "amount": 750
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:mercury",
+      "phase": "liquid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 46000,
+  "synthesis_energy": 92000,
+  "ticks": 1150
+}

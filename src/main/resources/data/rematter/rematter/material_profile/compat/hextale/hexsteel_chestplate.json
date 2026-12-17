@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "hextale",
+  "required_item": "hextale:hexsteel_chestplate",
+  "item": "hextale:hexsteel_chestplate",
+  "matter": [
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:hextech",
+      "phase": "solid",
+      "amount": 14000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 7000
+    }
+  ],
+  "decomposition_energy": 176000,
+  "synthesis_energy": 352000,
+  "ticks": 4400
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:obsidian_spots_connecting",
+  "item": "rechiseled:obsidian_spots_connecting",
+  "disabled": true
+}

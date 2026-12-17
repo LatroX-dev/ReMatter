@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "apothic_enchanting",
+  "required_item": "apothic_enchanting:chestplate_tome",
+  "item": "apothic_enchanting:chestplate_tome",
+  "item_count": 8,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 120
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:sulfur",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 16960,
+  "synthesis_energy": 33920,
+  "ticks": 424
+}

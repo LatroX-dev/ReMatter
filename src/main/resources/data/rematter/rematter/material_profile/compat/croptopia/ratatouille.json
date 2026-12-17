@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:ratatouille",
+  "item": "croptopia:ratatouille",
+  "item_count": 2,
+  "matter": [
+    {
+      "substance": "rematter:starch",
+      "phase": "solid",
+      "amount": 400
+    },
+    {
+      "substance": "rematter:sucrose",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 500
+    }
+  ],
+  "decomposition_energy": 11200,
+  "synthesis_energy": 22400,
+  "ticks": 280
+}

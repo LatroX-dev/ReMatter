@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:pickled_ginger",
+  "item": "croptopia:pickled_ginger",
+  "item_count": 2,
+  "matter": [
+    {
+      "substance": "rematter:salt",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:starch",
+      "phase": "solid",
+      "amount": 400
+    },
+    {
+      "substance": "rematter:sucrose",
+      "phase": "solid",
+      "amount": 200
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 200
+    }
+  ],
+  "decomposition_energy": 14400,
+  "synthesis_energy": 28800,
+  "ticks": 360
+}

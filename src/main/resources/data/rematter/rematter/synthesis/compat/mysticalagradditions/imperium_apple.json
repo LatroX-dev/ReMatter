@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mysticalagradditions",
+  "required_item": "mysticalagradditions:imperium_apple",
+  "item": "mysticalagradditions:imperium_apple",
+  "disabled": true
+}

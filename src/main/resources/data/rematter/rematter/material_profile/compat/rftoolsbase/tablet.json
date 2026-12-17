@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "rftoolsbase",
+  "required_item": "rftoolsbase:tablet",
+  "item": "rftoolsbase:tablet",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 27000
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:emerald",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 27000
+    }
+  ],
+  "decomposition_energy": 472000,
+  "synthesis_energy": 944000,
+  "ticks": 11800
+}

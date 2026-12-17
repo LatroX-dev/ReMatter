@@ -2,6 +2,7 @@
   "schema": 1,
   "name": "Arcane Crystal",
   "items": [
+    "forbidden_arcanus:arcane_bone_meal",
     "forbidden_arcanus:arcane_crystal",
     "forbidden_arcanus:arcane_crystal_block",
     "forbidden_arcanus:arcane_crystal_dust",
@@ -19,5 +20,8 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 3,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "forbidden_arcanus:arcane_bone_meal"
+  ]
 }

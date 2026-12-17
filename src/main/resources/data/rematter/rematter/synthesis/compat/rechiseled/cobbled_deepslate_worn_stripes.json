@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:cobbled_deepslate_worn_stripes",
+  "item": "rechiseled:cobbled_deepslate_worn_stripes",
+  "disabled": true
+}

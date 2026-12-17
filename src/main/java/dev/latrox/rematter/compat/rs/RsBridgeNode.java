@@ -10,6 +10,7 @@ import com.refinedmods.refinedstorage.api.storage.*;
 import com.refinedmods.refinedstorage.common.api.storage.PlayerActor;
 import dev.latrox.rematter.automation.AutomationPort;
 import dev.latrox.rematter.automation.AutomationRecipeCatalogue;
+import dev.latrox.rematter.automation.OrderLedger;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 
@@ -80,7 +81,7 @@ public final class RsBridgeNode extends PatternProviderNetworkNode implements St
             long amount=transferred.get(entry.getKey());
             if(amount<=0||amount%entry.getValue()!=0)return 0;
             long count=amount/entry.getValue();
-            if(count>64||batches!=0&&batches!=count)return 0;batches=count;
+            if(count>OrderLedger.MAX_BATCHES||batches!=0&&batches!=count)return 0;batches=count;
         }
         return Math.toIntExact(batches);
     }

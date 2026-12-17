@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "pipez",
+  "required_item": "pipez:filter_destination_tool",
+  "item": "pipez:filter_destination_tool",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 5000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 72000,
+  "synthesis_energy": 144000,
+  "ticks": 1800
+}

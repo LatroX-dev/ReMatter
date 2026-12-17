@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "cp_lib",
+  "required_item": "cp_lib:reactor_core",
+  "item": "cp_lib:reactor_core",
+  "disabled": true
+}

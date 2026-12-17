@@ -74,7 +74,7 @@ public final class ShippedChemistry {
                 case "material_profile" -> {
                     String item = unique(targets, directory, ChemistryDocuments.string(json, "item"), document.getKey());
                     if (disabled) profiles.remove(item);
-                    else profiles.put(item, ChemistryDocuments.materialProfile(json));
+                    else profiles.put(item, ChemistryDocuments.materialProfile(json, mods));
                 }
                 case "fluid_profile" -> {
                     String fluid = unique(targets, directory, ChemistryDocuments.string(json, "fluid"), document.getKey());

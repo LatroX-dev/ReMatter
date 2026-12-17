@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:reach_ring",
+  "item": "botania:reach_ring",
+  "disabled": true
+}

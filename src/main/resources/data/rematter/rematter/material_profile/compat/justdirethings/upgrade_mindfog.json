@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "required_mod": "justdirethings",
+  "required_item": "justdirethings:upgrade_mindfog",
+  "item": "justdirethings:upgrade_mindfog",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 200
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1800
+    },
+    {
+      "substance": "rematter:lapis",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:pigment",
+      "phase": "solid",
+      "amount": 200
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 400
+    },
+    {
+      "substance": "rematter:sucrose",
+      "phase": "solid",
+      "amount": 400
+    }
+  ],
+  "decomposition_energy": 40000,
+  "synthesis_energy": 80000,
+  "ticks": 1000
+}

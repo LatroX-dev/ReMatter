@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:kale_chips",
+  "item": "croptopia:kale_chips",
+  "matter": [
+    {
+      "substance": "rematter:salt",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 8000,
+  "synthesis_energy": 16000,
+  "ticks": 200
+}

@@ -63,7 +63,7 @@ A Matrix Crystal takes its hue from the material it is coloured with. Whatever i
 | Leaf | `#7dd27f` | emerald dust | synthesis | `material_synthesizer`, `synthesizer_reactor_controller` |
 | Ice | `#d7d1bc` | Silith | analysis | `analyzer`, `spectrometer_lens`, `research_disk`, `thermal_gradient_generator` |
 | Ember | `#ea4848` | redstone | heat | `sinter_furnace`, `crystal_generator`, `industrial_crystal_generator`, `thermal_gradient_generator`, `photovoltaic_generator`, `wind_generator`, `resonance_generator`, `charging_pad`, `matter_void`, `void_matter_cell`, `energy_core`, `particle_resonator`, `particle_emitter`, `transmutation_reactor_controller`, `transmutation_reactor_casing`, `transmutation_reactor_glass`, `transmutation_machine_port`, `energy_matrix_controller`, `energy_matrix_casing`, `energy_matrix_glass`, `energy_matrix_port`, `energy_matrix_cell`, `reinforced_energy_matrix_cell`, `resonant_energy_matrix_cell`, `primal_energy_matrix_cell`, `energy_reactor_controller`, `energy_reactor_casing`, `energy_reactor_glass`, `energy_reactor_port`, `reactor_fuel_core` |
-| Blue | `#6794f1` | lapis dust | network link | `network_interface`, `wireless_access_point`, `wireless_matter_terminal`, `wireless_booster`, `dimensional_card`, `anchor_upgrade`, `spatial_anchor`, `dimensional_entangled_link`, `matter_cable_relay`, `energy_matrix_controller`, `energy_matrix_port`, `energy_matrix_provider`, `reinforced_energy_matrix_provider`, `resonant_energy_matrix_provider`, `primal_energy_matrix_provider`, `reactor_induction_coil` |
+| Blue | `#6794f1` | lapis dust | network link | `network_interface`, `quantum_energy_controller`, `quantum_energy_connector`, `wireless_access_point`, `wireless_matter_terminal`, `wireless_booster`, `dimensional_card`, `anchor_upgrade`, `spatial_anchor`, `dimensional_entangled_link`, `matter_cable_relay`, `energy_matrix_controller`, `energy_matrix_port`, `energy_matrix_provider`, `reinforced_energy_matrix_provider`, `resonant_energy_matrix_provider`, `primal_energy_matrix_provider`, `reactor_induction_coil` |
 | Violet | `#b381e8` | amethyst dust | reaction | `chemical_processor`, `chemical_reactor_controller`, `field_coil`, `reaction_chamber`, `primal_converter`, `primal_cell_16k`, `primal_cell_64k`, `primal_energy_cube`, `primal_energy_matrix_cell`, `primal_energy_matrix_provider`, `primal_pressurized_tank`, `primal_storage_bin`, `primal_pressurized_canister`, `primal_portable_energy_cell`, `particle_resonator`, `transmutation_reactor_controller`, `transmutation_reactor_casing`, `transmutation_reactor_glass`, `transmutation_machine_port`, `primal_condenser_core`, `primal_reactor_controller`, `primal_reactor_casing`, `primal_reactor_glass`, `primal_machine_port`, `platinum_catalyst`, `nickel_catalyst`, `resonance_generator` |
 
 "Carried by" lists the result of every recipe that holds the crystal. The check reads the recipes and reports a row that is out of date.
@@ -86,7 +86,7 @@ A Matrix Crystal takes its hue from the material it is coloured with. Whatever i
 - *Multi-block structural segments.* Automatic upper segments placed by a multi-height device (`wind_generator_part` for `wind_generator`, `resonance_generator_part` for `resonance_generator`) have no standalone crafting recipe of their own and inherit the exact recipe crystal hues of their owning base block.
 - *A material's own colour.* An illustrated icon shows the material as it is: copper dust is copper-coloured without a crystal. In pixel art the copper of contacts and badges is `COPPER`, not the Copper crystal hue.
 - *Thermal gradient readout.* The `thermal_gradient_generator` uses Cryo Blue (`LED['blue']`, `#54b8f1`) on its upper cold condenser manifold and radiator channels opposite Ember Red (`#ea4848`) on its lower heat absorber so the physical cold-to-hot Seebeck temperature gradient reads unambiguously alongside its Silith Ice (`#d7d1bc`) crystal emblem.
-- *Containment glass.* Translucent borosilicate glass panes on Pressurized Tanks (`pressurized_tank_glass.png`), Fluid Pipes (`*fluid_pipe*.png`), Item Pipes (`*item_pipe*.png`, separated by periodic machined steel guide ribs and riveted corner brackets so pneumatic item tubes remain immediately distinct from smooth liquid glass pipes), Reactor Glass (`*reactor_glass_pane*.png`), and the Resonance Generator's upper containment chamber (`resonance_generator_glass.png`) use translucent steel tint and crisp diagonal specular glints (with subtle Violet edge sealing on Resonance Generator matching its Violet crystal recipe) so live fluids, gases, gliding items, cores, and tether beams stay clearly legible inside.
+- *Containment glass.* Translucent borosilicate glass panes on the Quantum Energy Controller (`quantum_energy_controller_glass.png`), Pressurized Tanks (`pressurized_tank_glass.png`), Fluid Pipes (`*fluid_pipe*.png`), Item Pipes (`*item_pipe*.png`, separated by periodic machined steel guide ribs and riveted corner brackets so pneumatic item tubes remain immediately distinct from smooth liquid glass pipes), Reactor Glass (`*reactor_glass_pane*.png`), and the Resonance Generator's upper containment chamber (`resonance_generator_glass.png`) use translucent steel tint and crisp diagonal specular glints (with subtle Violet edge sealing on Resonance Generator matching its Violet crystal recipe) so live fluids, gases, gliding items, cores, and tether beams stay clearly legible inside.
 
 ### Status colours
 
@@ -145,6 +145,34 @@ The cable-tier band stays on the casing frame and never intrudes on the port soc
 `PORT_AUTOMATIC_STYLE` selects the recommended `solid_bevel` or `notched_bevel` neutral light-graphite ring. It changes no port permission.
 
 `RELAY_LOOK` in `tools/generate_device_assets.py` selects the Matter Cable Relay silhouette (`inline_gate` [active: slim 8×8 inline body with 4 steel corner rails and recessed 4-sided emissive display window], `valve_drum`, or `micro_switch`). Bidirectional relays (`directional=false`) wear neutral Blue collars and an animated 16-frame double-arrow conduit (`frametime: 2`, `interpolate: true`); one-way relays (`directional=true`) wear Green Input (`PORT_ENERGY_INPUT`) → Red Output (`PORT_ENERGY_OUTPUT`) collars and an animated directional flow arrow; closed relays (`open=false`) replace the animated glow with a static red barrier.
+
+The Quantum Energy Controller suspends a Blue Matrix Crystal between two copper coils. The crystal turns once every six seconds and floats half a model pixel above and below the centre of the block. Three lightly tinted windows keep it visible from the front and both sides. The Energy Core supplies the Ember accent on the front sill. A wireless symbol on the lid identifies the controller from above. The controller manages networks and has no physical ports. In `tools/quantum_devices.py`, `COIL_LOOK` selects the recommended `stepped` profile or the compact `square` coils.
+
+The Quantum Energy Connector is a 10 × 10 × 3 model-pixel dock. Four Blue brackets at the corners of its dial identify the Matrix Crystal in every mounting position. The arrows and side bands use the same direction colours as the Energy Cube. Input arrows point inward and output arrows outward. In Bidirectional mode the green arrow on the left points up and the red arrow on the right points down. Wall mounts rotate the dial to keep this pair upright. The Wireless and Bidirectional buttons use the same 16 × 16 white-ink icons as the rest of the interface.
+
+The controller item turns 15° from the front to keep the nearest corner post clear of the crystal. The connector item shows the bidirectional dial upright in inventory and recipe viewer slots. `CONNECTOR_LOOK` selects the recommended `tilted` view with a narrow strip of the side band visible or the head-on `flat` view. Both use the mounted model and change only its GUI transform.
+
+Each 16 × 2 texel rail has a flush 8 × 2 network inlay between graphite stops. The lens uses the same white tint mask as the renderer lights, shaded from a bright centre to a dark lower edge. Tint index 0 covers the middle 4 × 2 texels and index 1 covers both 2 × 2 ends. The item and unlinked dock use steel grey (`PORT_AUTOMATIC`) for both. The linked dock uses the network colour from its menu. Only the outward surface of each rail carries these tints. The four rails keep their original volume and side texture coordinates, leaving the copper keys and the red and green direction bands exposed.
+
+### Quantum controls
+
+Keep the 320 × 236 frame across tabs, editors and pickers. Use the gear for device settings, the bin for removing a network and the bar chart for Statistics. Show a chevron only on rows that open a connector editor. The controller has no cable ports. Its settings use General and Access. Connectors handle energy transfer.
+
+Use the network strip to open the network list. Show the controller's list in pages of eight. Mark the viewed network with a tick and the charging source with a bolt. Keep the viewed network in the strip across tabs. When it differs from the charging source, **Wireless Charging** shows the current source alongside **Use for charging**. Show group switches only when viewing the source. Offer **New network** on an empty console and in the connector's Network tab. Keep the eight quick swatches next to the RGB button. The colour editor previews the player's selection as they move the sliders or enter a six-digit HEX value. **Use color** returns to the network editor. Saving the network applies the new colour to connected devices.
+
+### Quantum network colours
+
+The network picker, linked connector inlays and console headers share eight preset colours in saved order. A player can also choose a custom 24-bit RGB tint. This user input is encoded with bit 24 set, rendered fully opaque by the same palette function on the console and both inlay layers, and never changes fixed artwork or direction indicators. A network name uses a lighter tint for readability. Blue (0) uses the Blue crystal hue and Red (3) uses Ember. The other six have their own values so Violet and Lilac, Orange and Amber, and Green and Turquoise remain distinct even on a narrow inlay. The selection tick uses the dark recess colour. The crystal brackets and direction arrows retain their own colours.
+
+<!-- check:network-colours -->
+| Saved index | Name | Constant | Hex |
+| --- | --- | --- | --- |
+| 1 | Violet | `NETWORK_VIOLET` | `#aa45ff` |
+| 2 | Lilac | `NETWORK_LILAC` | `#eaa6f9` |
+| 4 | Orange | `NETWORK_ORANGE` | `#ff9015` |
+| 5 | Amber | `NETWORK_AMBER` | `#ffdc2c` |
+| 6 | Green | `NETWORK_GREEN` | `#49c669` |
+| 7 | Turquoise | `NETWORK_TURQUOISE` | `#2ff4dc` |
 
 ### The Primal signature
 
@@ -226,6 +254,7 @@ Where a cable, a pipe, a hopper or a neighbouring device can attach is one table
 | --- | --- | --- |
 | `analyzer`, `decomposer`, `material_synthesizer`, `chemical_processor`, `material_preparator`, `hand_preparator`, `sinter_furnace`, `atmospheric_collector`, `deep_extractor` | left, right, back, bottom | front; top (open working area) |
 | `matter_drive`, `network_interface`, `primal_converter`, `crystal_generator`, `industrial_crystal_generator` | left, right, back, bottom, top (starts Disabled) | front |
+| `quantum_energy_controller` | none | all six sides |
 | `entangled_link`, `dimensional_entangled_link`, `spatial_anchor` | left, right, back, bottom | front; top (showcase orb/dome) |
 | `photovoltaic_generator` | bottom | front; top (solar deck); left, right, back (sleek 6 px rooftop slab bezel) |
 | `wind_generator`, `resonance_generator` | left, right, back, bottom | front; top (turbine mast / harmonic cage) |
@@ -266,6 +295,7 @@ The item of a cell or a module is built from the same boxes and sprites as the p
 
 - **Surfaces.** Panels, buttons, insets and slots are nine-slice sprites in the casing colours of the table below. Device colour appears in the title strip and in accents.
 - **Icons.** 16 x 16 sprites in `textures/gui/sprites/icon/`, drawn in white ink with one lighter tone and tinted when drawn, so one sprite serves every state. Status lamps are the only icons with baked colours, and those are the status colours.
+- **Integrated Dynamics.** The Machine Reader resolves a read aspect by result type and key. Each model under `models/aspect/read/<type>/<key>.json` uses `minecraft:item/generated` with `layer0` set to `rematter:aspect/read/<type>/<key>`. The matching texture reuses a white 16 x 16 GUI glyph from the same generator. Integrated Dynamics supplies the atlas entry for this path.
 - **Buttons.** A primary action may pair an icon with a full label. Compact controls, tabs and secondary actions use the icon alone with a complete tooltip naming the action and explaining it. Accessible names remain complete.
 - **Slots.** An empty slot shows a ghost icon of what belongs in it.
 - **Text.** Show every name, formula and hint without truncation. Quantities may use standard compact units such as k and M; their exact values remain available on hover. Reflow or wrap text, scroll an overflowing list, or scale a bounded single-line readout without dropping characters. Never append an ellipsis or clip displayed information. The same rule covers JEI and EMI views.
@@ -324,11 +354,12 @@ The illustrated logo study pairs a terrain block and blue crystal with custom ou
 | `generate_cell_models.py` | Cell Housing, Matter Cells and Primal Cells |
 | `generate_cell_transfer_assets.py` | unpowered benchtop Cell Transfer Station, one empty source and one target bay, independent recipe, loot and recipe-book advancement |
 | `generate_primal_assets.py` | Primal Ores, Primal Shard, Primal Crystal, Discovery Lens, Entangled Link |
-| `generate_gui_assets.py` | GUI frames and icons |
+| `generate_gui_assets.py` | GUI frames, icons and Integrated Dynamics read aspects |
 | `generate_technical_sprites.py`, `generate_storage_sprites.py` | component, circuit, upgrade and guide icons from `artwork/components/` (`STRUCTURAL_BARS_LOOK` selects `bar_bundle` [recommended], `stepped_bars`, `hex_bars`, `truss_lattice`, or `twin_ibeam`; `NETHERITE_SHEATH_LOOK` selects `clamped_jacket` [recommended], `plate_shroud`, or `hex_collar`; `ENDER_CONDUCTOR_LOOK` selects `caged_resonator` [recommended], `tuning_fork`, or `bus_relay`; `UPGRADE_CHASSIS_LOOK` unifies all upgrades/modules on `cartridge_case` [recommended], `bevel_module`, or `dock_pack`; `CIRCUIT_LOOK` selects `ic_microchip` [recommended], `edge_pcb`, or `wafer_die`) |
 | `generate_illustrated_icons.py` | Ice Matrix Crystal, Matrix Cluster, Matter Wrench (`WRENCH_LOOK`), Configuration Card (`CONFIGURATION_CARD_LOOK`), Security Card (`SECURITY_CARD_LOOK`: `shield_key` [recommended], `lock_badge`, `access_token`), Wireless Booster, Wireless Matter Terminal (`WIRELESS_TERMINAL_LOOK`), Energy Core (`ENERGY_CORE_LOOK`: `coil_core` [recommended], `capacitor_block`, `ring_core`), Portable Energy Cell (`PORTABLE_ENERGY_CELL_LOOK`: `upright_battery` [recommended], `twin_cell_pack`, `hex_capacitor`), Pressurized Canister (`CANISTER_LOOK`), Spectrometer Lens, Pressure Module and Parallel Upgrade icons (sharing `UPGRADE_CHASSIS_LOOK`), plus animated 16-frame late/endgame icons, hardened for cutout-safe 3D edges via `item_alpha.py`, with their checksums in `artwork/components/illustrated-rendered.json` |
 | `generate_painted_icons.py` | deterministic cutout-safe 3D edge alpha normalization (`item_alpha.py`) of the immutable original painted item masters in `artwork/painted-icons/`, locked by SHA-256 in `artwork/painted-icon-sources.json` |
 | `generate_component_assets.py`, `generate_advanced_material_icons.py`, `generate_metallurgy_assets.py`, `generate_device_assets.py` | item models, tags, recipes and definitions of the illustrated icons, tiered Pressurized Tanks, Pressurized Canisters, Portable Energy Cells and auxiliary devices |
+| `quantum_devices.py` (via `generate_device_assets.py`) | Quantum Energy Controller, crystal and glass, Quantum Energy Connector and its six mounting directions |
 | `generate_pipe_assets.py` | sprites (translucent steel-glass Fluid Pipes, opaque brushed-steel Gas Pipes, Mint/Steel inline Pipe Valve), 6-way modular blockstates, models, loot, recipes and advancements |
 
 Run a generator without arguments to write its files and with `--check` to compare them. `tools/README.md` lists every command. After any visual change run:

@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwfurnitures",
+  "required_item": "mcwfurnitures:stripped_crimson_kitchen_cabinet",
+  "item": "mcwfurnitures:stripped_crimson_kitchen_cabinet",
+  "item_count": 36,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 67500
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 548000,
+  "synthesis_energy": 1096000,
+  "ticks": 13700,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 6300
+      }
+    ]
+  }
+}

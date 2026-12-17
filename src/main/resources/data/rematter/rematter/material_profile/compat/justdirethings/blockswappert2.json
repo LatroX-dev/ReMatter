@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "required_mod": "justdirethings",
+  "required_item": "justdirethings:blockswappert2",
+  "item": "justdirethings:blockswappert2",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 2700
+    },
+    {
+      "substance": "rematter:lapis",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:netherium",
+      "phase": "solid",
+      "amount": 1800
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 14000
+    },
+    {
+      "substance": "rematter:sulfur",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 348000,
+  "synthesis_energy": 696000,
+  "ticks": 8700
+}

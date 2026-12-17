@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:time_controller",
+  "item": "energizedpower:time_controller",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 20000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 5000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 11000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 12250
+    },
+    {
+      "substance": "rematter:tin",
+      "phase": "solid",
+      "amount": 12000
+    }
+  ],
+  "decomposition_energy": 498000,
+  "synthesis_energy": 996000,
+  "ticks": 12450
+}

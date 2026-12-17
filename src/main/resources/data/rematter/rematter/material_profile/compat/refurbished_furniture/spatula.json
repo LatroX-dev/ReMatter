@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "refurbished_furniture",
+  "required_item": "refurbished_furniture:spatula",
+  "item": "refurbished_furniture:spatula",
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 1500
+    }
+  ],
+  "decomposition_energy": 28000,
+  "synthesis_energy": 56000,
+  "ticks": 700
+}

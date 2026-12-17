@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "waystones",
+  "required_item": "waystones:blank_scroll",
+  "item": "waystones:blank_scroll",
+  "item_count": 27,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 270
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 2250
+    }
+  ],
+  "decomposition_energy": 36160,
+  "synthesis_energy": 72320,
+  "ticks": 904
+}

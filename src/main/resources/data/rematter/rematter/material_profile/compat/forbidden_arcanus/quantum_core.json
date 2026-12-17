@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "forbidden_arcanus",
+  "required_item": "forbidden_arcanus:quantum_core",
+  "item": "forbidden_arcanus:quantum_core",
+  "matter": [
+    {
+      "substance": "rematter:arcane_crystal",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 750
+    }
+  ],
+  "decomposition_energy": 10000,
+  "synthesis_energy": 20000,
+  "ticks": 250
+}

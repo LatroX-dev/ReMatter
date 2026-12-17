@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "mysticalagriculture",
+  "required_item": "mysticalagriculture:supremium_upgrade",
+  "item": "mysticalagriculture:supremium_upgrade",
+  "matter": [
+    {
+      "substance": "rematter:imperium_essence",
+      "phase": "solid",
+      "amount": 12000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 12000
+    },
+    {
+      "substance": "rematter:prosperity_essence",
+      "phase": "solid",
+      "amount": 48000
+    },
+    {
+      "substance": "rematter:supremium_essence",
+      "phase": "solid",
+      "amount": 12000
+    },
+    {
+      "substance": "rematter:tertium_essence",
+      "phase": "solid",
+      "amount": 12000
+    }
+  ],
+  "decomposition_energy": 768000,
+  "synthesis_energy": 1536000,
+  "ticks": 19200
+}

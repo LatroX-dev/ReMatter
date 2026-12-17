@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "extendedae",
+  "required_item": "extendedae:precise_storage_bus",
+  "item": "extendedae:precise_storage_bus",
+  "disabled": true
+}

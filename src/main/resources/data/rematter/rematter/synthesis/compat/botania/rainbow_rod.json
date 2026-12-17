@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:rainbow_rod",
+  "item": "botania:rainbow_rod",
+  "disabled": true
+}

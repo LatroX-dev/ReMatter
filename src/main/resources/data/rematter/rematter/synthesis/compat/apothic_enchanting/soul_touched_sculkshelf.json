@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "apothic_enchanting",
+  "required_item": "apothic_enchanting:soul_touched_sculkshelf",
+  "item": "apothic_enchanting:soul_touched_sculkshelf",
+  "disabled": true
+}

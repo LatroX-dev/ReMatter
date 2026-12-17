@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "required_mod": "nautec",
+  "required_item": "nautec:ender_coil_arm",
+  "item": "nautec:ender_coil_arm",
+  "matter": [
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 3200
+    },
+    {
+      "substance": "rematter:prismarine_crystal",
+      "phase": "solid",
+      "amount": 100
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:sulfur",
+      "phase": "solid",
+      "amount": 500
+    }
+  ],
+  "decomposition_energy": 98400,
+  "synthesis_energy": 196800,
+  "ticks": 2460
+}

@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:charging_station",
+  "item": "energizedpower:charging_station",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 29000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 29000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 3250
+    },
+    {
+      "substance": "rematter:tin",
+      "phase": "solid",
+      "amount": 12000
+    }
+  ],
+  "decomposition_energy": 746000,
+  "synthesis_energy": 1492000,
+  "ticks": 18650
+}

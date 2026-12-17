@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "required_mod": "regions_unexplored",
+  "required_item": "regions_unexplored:willow_leaves",
+  "item": "regions_unexplored:willow_leaves",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 200
+    }
+  ],
+  "decomposition_energy": 1500,
+  "synthesis_energy": 3000,
+  "ticks": 40,
+  "synthesis_matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 800
+    }
+  ]
+}

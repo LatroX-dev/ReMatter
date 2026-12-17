@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "mobflowutilities",
+  "required_item": "mobflowutilities:fan_distance_increase_module",
+  "item": "mobflowutilities:fan_distance_increase_module",
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 40000,
+  "synthesis_energy": 80000,
+  "ticks": 1000
+}

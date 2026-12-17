@@ -670,8 +670,6 @@ public final class OverhaulExpansionGameTests {
         BlockPos synthRel = new BlockPos(4, 2, 2);
         var decomp = placeMachine(h, decompRel, MachineKind.DECOMPOSER, Direction.NORTH, owner);
         var synth = placeMachine(h, synthRel, MachineKind.SYNTHESIZER, Direction.NORTH, owner);
-        decomp.toggleAutomation();
-        synth.toggleAutomation();
 
         var decompFluid = Objects.requireNonNull(Capabilities.Fluid.BLOCK.getCapability(
                 h.getLevel(), h.absolutePos(decompRel), decomp.getBlockState(), decomp, Direction.SOUTH));

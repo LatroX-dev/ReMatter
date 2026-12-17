@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "required_mod": "advanced_ae",
+  "required_item": "advanced_ae:luck_card",
+  "item": "advanced_ae:luck_card",
+  "matter": [
+    {
+      "substance": "rematter:amethyst",
+      "phase": "solid",
+      "amount": 16000
+    },
+    {
+      "substance": "rematter:astrion",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:calcium_phosphate",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 32000
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:netherium",
+      "phase": "solid",
+      "amount": 10000
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 500
+    }
+  ],
+  "decomposition_energy": 672000,
+  "synthesis_energy": 1344000,
+  "ticks": 16800
+}

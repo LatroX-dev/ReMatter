@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwdoors",
+  "required_item": "mcwdoors:store_door",
+  "item": "mcwdoors:store_door",
+  "item_count": 2,
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 750
+    }
+  ],
+  "decomposition_energy": 38000,
+  "synthesis_energy": 76000,
+  "ticks": 950
+}

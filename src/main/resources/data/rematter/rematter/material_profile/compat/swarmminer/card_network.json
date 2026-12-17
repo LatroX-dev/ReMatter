@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "required_mod": "swarmminer",
+  "required_item": "swarmminer:card_network",
+  "item": "swarmminer:card_network",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:sulfur",
+      "phase": "solid",
+      "amount": 250
+    }
+  ],
+  "decomposition_energy": 68000,
+  "synthesis_energy": 136000,
+  "ticks": 1700
+}

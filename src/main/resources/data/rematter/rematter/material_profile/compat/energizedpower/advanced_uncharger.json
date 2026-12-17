@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:advanced_uncharger",
+  "item": "energizedpower:advanced_uncharger",
+  "matter": [
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 27000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 17000
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 8750
+    },
+    {
+      "substance": "rematter:tin",
+      "phase": "solid",
+      "amount": 12000
+    }
+  ],
+  "decomposition_energy": 542000,
+  "synthesis_energy": 1084000,
+  "ticks": 13550
+}

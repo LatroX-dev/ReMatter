@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:jungle_planks_crate",
+  "item": "rechiseled:jungle_planks_crate",
+  "disabled": true
+}

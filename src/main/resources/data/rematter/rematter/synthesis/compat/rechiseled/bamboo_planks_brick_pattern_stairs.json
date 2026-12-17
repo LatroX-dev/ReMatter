@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:bamboo_planks_brick_pattern_stairs",
+  "item": "rechiseled:bamboo_planks_brick_pattern_stairs",
+  "disabled": true
+}

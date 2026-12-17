@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "storagedrawers",
+  "required_item": "storagedrawers:jungle_trim",
+  "item": "storagedrawers:jungle_trim",
+  "disabled": true
+}

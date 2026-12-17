@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "required_mod": "hextale",
+  "required_item": "hextale:disintegrator",
+  "item": "hextale:disintegrator",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 5000
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 2800
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:hextech",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 5000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 4200
+    }
+  ],
+  "decomposition_energy": 166400,
+  "synthesis_energy": 332800,
+  "ticks": 4160
+}

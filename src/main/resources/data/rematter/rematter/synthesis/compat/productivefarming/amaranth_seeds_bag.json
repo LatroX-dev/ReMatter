@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:amaranth_seeds_bag",
+  "item": "productivefarming:amaranth_seeds_bag",
+  "disabled": true
+}

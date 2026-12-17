@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivebees",
+  "required_item": "productivebees:nest_locator",
+  "item": "productivebees:nest_locator",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 7200
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 7000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 3375
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 9000
+    }
+  ],
+  "decomposition_energy": 284600,
+  "synthesis_energy": 569200,
+  "ticks": 7115
+}

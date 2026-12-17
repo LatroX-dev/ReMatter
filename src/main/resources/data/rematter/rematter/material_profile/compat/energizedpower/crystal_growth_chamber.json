@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:crystal_growth_chamber",
+  "item": "energizedpower:crystal_growth_chamber",
+  "matter": [
+    {
+      "substance": "rematter:amethyst",
+      "phase": "solid",
+      "amount": 16000
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 22000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 11000
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 3250
+    },
+    {
+      "substance": "rematter:tin",
+      "phase": "solid",
+      "amount": 12000
+    }
+  ],
+  "decomposition_energy": 514000,
+  "synthesis_energy": 1028000,
+  "ticks": 12850
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "storagedelight",
+  "required_item": "storagedelight:glass_birch_cabinet",
+  "item": "storagedelight:glass_birch_cabinet",
+  "disabled": true
+}

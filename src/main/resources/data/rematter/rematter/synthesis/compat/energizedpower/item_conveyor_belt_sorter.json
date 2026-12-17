@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:item_conveyor_belt_sorter",
+  "item": "energizedpower:item_conveyor_belt_sorter",
+  "disabled": true
+}

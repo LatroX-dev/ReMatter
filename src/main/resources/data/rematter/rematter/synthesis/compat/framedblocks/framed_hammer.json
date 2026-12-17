@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "framedblocks",
+  "required_item": "framedblocks:framed_hammer",
+  "item": "framedblocks:framed_hammer",
+  "disabled": true
+}

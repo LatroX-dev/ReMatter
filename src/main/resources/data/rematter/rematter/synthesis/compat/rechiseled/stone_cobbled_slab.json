@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:stone_cobbled_slab",
+  "item": "rechiseled:stone_cobbled_slab",
+  "disabled": true
+}

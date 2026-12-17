@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "item": "minecraft:wolf_armor",
+  "matter": [
+    {
+      "substance": "rematter:calcium_phosphate",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 3000
+    }
+  ],
+  "decomposition_energy": 48000,
+  "synthesis_energy": 96000,
+  "ticks": 1200
+}

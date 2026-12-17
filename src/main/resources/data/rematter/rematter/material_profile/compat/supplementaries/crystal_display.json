@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "required_mod": "supplementaries",
+  "required_item": "supplementaries:crystal_display",
+  "item": "supplementaries:crystal_display",
+  "item_count": 2,
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 3750
+    },
+    {
+      "substance": "rematter:amethyst",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 2100
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 3150
+    }
+  ],
+  "decomposition_energy": 96000,
+  "synthesis_energy": 192000,
+  "ticks": 2400
+}

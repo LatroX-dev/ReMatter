@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:inventory_teleporter",
+  "item": "energizedpower:inventory_teleporter",
+  "disabled": true
+}

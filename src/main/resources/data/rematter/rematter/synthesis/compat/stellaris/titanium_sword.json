@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_item": "stellaris:titanium_sword",
+  "item": "stellaris:titanium_sword",
+  "disabled": true
+}

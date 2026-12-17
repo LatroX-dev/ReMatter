@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:obsidian_chiseled_circles_slab",
+  "item": "rechiseled:obsidian_chiseled_circles_slab",
+  "disabled": true
+}

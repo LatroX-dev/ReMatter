@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "appliedbotanicalmachinery",
+  "required_item": "appliedbotanicalmachinery:upgraded_daisy",
+  "item": "appliedbotanicalmachinery:upgraded_daisy",
+  "matter": [
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 18000
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 18000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 54000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 18000
+    }
+  ],
+  "decomposition_energy": 864000,
+  "synthesis_energy": 1728000,
+  "ticks": 21600
+}

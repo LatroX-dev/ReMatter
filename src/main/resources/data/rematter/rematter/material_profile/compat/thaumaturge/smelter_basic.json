@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "required_mod": "thaumaturge",
+  "required_item": "thaumaturge:smelter_basic",
+  "item": "thaumaturge:smelter_basic",
+  "item_count": 3,
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 12000
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 12000
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 12000
+    }
+  ],
+  "decomposition_energy": 304000,
+  "synthesis_energy": 608000,
+  "ticks": 7600
+}

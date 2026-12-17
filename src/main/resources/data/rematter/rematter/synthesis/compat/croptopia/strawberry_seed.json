@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:strawberry_seed",
+  "item": "croptopia:strawberry_seed",
+  "category": "natural_material"
+}

@@ -4,6 +4,8 @@
   "items": [
     "colossal_reactors:stainless_steel_block",
     "colossal_reactors:stainless_steel_ingot",
+    "colossal_reactors:turbine_glass",
+    "colossal_reactors:turbine_rod",
     "resourceunified:stainless_steel_block",
     "resourceunified:stainless_steel_ingot"
   ],
@@ -16,5 +18,8 @@
   "derive": false,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "colossal_reactors:turbine_rod"
+  ]
 }

@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "storagedelight",
+  "required_item": "storagedelight:spruce_cabinet_with_polished_blackstone_countertop",
+  "item": "storagedelight:spruce_cabinet_with_polished_blackstone_countertop",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 1725
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 1650
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 700
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1125
+    }
+  ],
+  "decomposition_energy": 41600,
+  "synthesis_energy": 83200,
+  "ticks": 1040
+}

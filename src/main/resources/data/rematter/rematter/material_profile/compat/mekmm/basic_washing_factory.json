@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekmm",
+  "required_item": "mekmm:basic_washing_factory",
+  "item": "mekmm:basic_washing_factory",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 256
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:osmium",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 13000
+    }
+  ],
+  "decomposition_energy": 294048,
+  "synthesis_energy": 588096,
+  "ticks": 7352
+}

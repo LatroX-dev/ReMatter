@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "justdirethings",
+  "required_item": "justdirethings:totem_of_death_recall",
+  "item": "justdirethings:totem_of_death_recall",
+  "disabled": true
+}

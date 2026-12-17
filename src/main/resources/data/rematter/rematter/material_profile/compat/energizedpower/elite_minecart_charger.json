@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:elite_minecart_charger",
+  "item": "energizedpower:elite_minecart_charger",
+  "matter": [
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 41000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 28000
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 22500
+    },
+    {
+      "substance": "rematter:tin",
+      "phase": "solid",
+      "amount": 18000
+    }
+  ],
+  "decomposition_energy": 900000,
+  "synthesis_energy": 1800000,
+  "ticks": 22500
+}

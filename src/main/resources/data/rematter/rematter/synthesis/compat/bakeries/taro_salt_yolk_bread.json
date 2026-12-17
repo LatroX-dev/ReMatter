@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "bakeries",
+  "required_item": "bakeries:taro_salt_yolk_bread",
+  "item": "bakeries:taro_salt_yolk_bread",
+  "disabled": true
+}

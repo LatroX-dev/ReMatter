@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "required_mod": "infinity_nexus_mod",
+  "required_item": "infinity_nexus_mod:placer",
+  "item": "infinity_nexus_mod:placer",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 14000
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 14000
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2375
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 20000
+    }
+  ],
+  "decomposition_energy": 499000,
+  "synthesis_energy": 998000,
+  "ticks": 12475
+}

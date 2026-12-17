@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "aquaculture",
+  "required_item": "aquaculture:red_grouper",
+  "item": "aquaculture:red_grouper",
+  "disabled": true
+}

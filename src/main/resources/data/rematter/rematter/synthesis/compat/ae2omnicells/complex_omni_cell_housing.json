@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ae2omnicells",
+  "required_item": "ae2omnicells:complex_omni_cell_housing",
+  "item": "ae2omnicells:complex_omni_cell_housing",
+  "disabled": true
+}

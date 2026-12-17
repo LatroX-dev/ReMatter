@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "required_mod": "starcatcher",
+  "required_item": "starcatcher:glowing_bobber",
+  "item": "starcatcher:glowing_bobber",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 1150
+    },
+    {
+      "substance": "rematter:pigment",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 1200
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:sucrose",
+      "phase": "solid",
+      "amount": 300
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 300
+    }
+  ],
+  "decomposition_energy": 44400,
+  "synthesis_energy": 88800,
+  "ticks": 1110,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 400
+      }
+    ]
+  }
+}

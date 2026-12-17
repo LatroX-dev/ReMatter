@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "wizards",
+  "required_item": "wizards:arcane_robe_head",
+  "item": "wizards:arcane_robe_head",
+  "disabled": true
+}

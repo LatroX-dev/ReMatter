@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mobflowutilities",
+  "required_item": "mobflowutilities:flow_pad_fast",
+  "item": "mobflowutilities:flow_pad_fast",
+  "disabled": true
+}

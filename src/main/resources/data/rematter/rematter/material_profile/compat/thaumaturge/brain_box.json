@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "required_mod": "thaumaturge",
+  "required_item": "thaumaturge:brain_box",
+  "item": "thaumaturge:brain_box",
+  "item_count": 3,
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:amber",
+      "phase": "solid",
+      "amount": 12000
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 1200
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 18000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 18000
+    }
+  ],
+  "decomposition_energy": 665600,
+  "synthesis_energy": 1331200,
+  "ticks": 16640,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 1200
+      }
+    ]
+  }
+}

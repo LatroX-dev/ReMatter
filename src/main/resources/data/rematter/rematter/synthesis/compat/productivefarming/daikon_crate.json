@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:daikon_crate",
+  "item": "productivefarming:daikon_crate",
+  "disabled": true
+}

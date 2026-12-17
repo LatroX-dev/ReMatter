@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:item_pulling_upgrade_module_4",
+  "item": "energizedpower:item_pulling_upgrade_module_4",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 10000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 1500
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:tin",
+      "phase": "solid",
+      "amount": 4000
+    }
+  ],
+  "decomposition_energy": 274400,
+  "synthesis_energy": 548800,
+  "ticks": 6860
+}

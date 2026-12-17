@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "ftbic",
+  "required_item": "ftbic:canning_machine",
+  "item": "ftbic:canning_machine",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 1500
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:tin",
+      "phase": "solid",
+      "amount": 7000
+    }
+  ],
+  "decomposition_energy": 100000,
+  "synthesis_energy": 200000,
+  "ticks": 2500
+}

@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:inventory_teleporter",
+  "item": "energizedpower:inventory_teleporter",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 43000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 11000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 16750
+    },
+    {
+      "substance": "rematter:tin",
+      "phase": "solid",
+      "amount": 33000
+    }
+  ],
+  "decomposition_energy": 886000,
+  "synthesis_energy": 1772000,
+  "ticks": 22150
+}

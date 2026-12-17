@@ -4,7 +4,8 @@
   "items": [
     "mysticalagriculture:prosperity_ingot",
     "mysticalagriculture:prosperity_ingot_block",
-    "mysticalagriculture:prosperity_nugget"
+    "mysticalagriculture:prosperity_nugget",
+    "mysticalagriculture:upgrade_base"
   ],
   "substances": [
     {
@@ -19,5 +20,8 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "mysticalagriculture:upgrade_base"
+  ]
 }

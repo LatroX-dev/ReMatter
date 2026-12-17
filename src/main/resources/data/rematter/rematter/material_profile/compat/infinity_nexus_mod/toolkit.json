@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "infinity_nexus_mod",
+  "required_item": "infinity_nexus_mod:toolkit",
+  "item": "infinity_nexus_mod:toolkit",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 1700
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 200
+    }
+  ],
+  "decomposition_energy": 47200,
+  "synthesis_energy": 94400,
+  "ticks": 1180
+}

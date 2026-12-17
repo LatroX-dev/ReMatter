@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mysticalagriculture",
+  "required_item": "mysticalagriculture:tertium_axe",
+  "item": "mysticalagriculture:tertium_axe",
+  "disabled": true
+}

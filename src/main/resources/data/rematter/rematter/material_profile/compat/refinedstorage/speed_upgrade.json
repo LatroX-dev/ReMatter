@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "required_mod": "refinedstorage",
+  "required_item": "refinedstorage:speed_upgrade",
+  "item": "refinedstorage:speed_upgrade",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 2750
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 8250
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:sucrose",
+      "phase": "solid",
+      "amount": 600
+    }
+  ],
+  "decomposition_energy": 118800,
+  "synthesis_energy": 237600,
+  "ticks": 2970
+}

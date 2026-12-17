@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:expansion_box_red_banana",
+  "item": "productivetrees:expansion_box_red_banana",
+  "disabled": true
+}

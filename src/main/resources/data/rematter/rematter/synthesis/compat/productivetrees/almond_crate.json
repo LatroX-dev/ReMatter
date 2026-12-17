@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:almond_crate",
+  "item": "productivetrees:almond_crate",
+  "disabled": true
+}

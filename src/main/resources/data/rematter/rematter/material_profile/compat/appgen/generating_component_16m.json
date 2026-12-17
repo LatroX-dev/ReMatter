@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "appgen",
+  "required_item": "appgen:generating_component_16m",
+  "item": "appgen:generating_component_16m",
+  "matter": [
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 16000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 4000
+    }
+  ],
+  "decomposition_energy": 160000,
+  "synthesis_energy": 320000,
+  "ticks": 4000
+}

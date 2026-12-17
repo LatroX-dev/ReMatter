@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwlights",
+  "required_item": "mcwlights:lime_lamp",
+  "item": "mcwlights:lime_lamp",
+  "disabled": true
+}

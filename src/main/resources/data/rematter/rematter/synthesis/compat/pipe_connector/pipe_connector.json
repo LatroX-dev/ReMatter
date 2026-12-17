@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "pipe_connector",
+  "required_item": "pipe_connector:pipe_connector",
+  "item": "pipe_connector:pipe_connector",
+  "disabled": true
+}

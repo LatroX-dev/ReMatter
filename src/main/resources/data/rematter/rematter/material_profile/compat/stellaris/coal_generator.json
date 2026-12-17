@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_item": "stellaris:coal_generator",
+  "item": "stellaris:coal_generator",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 7000
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 7000
+    },
+    {
+      "substance": "rematter:coal",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 5000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 7000
+    },
+    {
+      "substance": "rematter:titanium",
+      "phase": "solid",
+      "amount": 7000
+    }
+  ],
+  "decomposition_energy": 336000,
+  "synthesis_energy": 672000,
+  "ticks": 8400
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:end_stone_small_tiles_slab",
+  "item": "rechiseled:end_stone_small_tiles_slab",
+  "disabled": true
+}

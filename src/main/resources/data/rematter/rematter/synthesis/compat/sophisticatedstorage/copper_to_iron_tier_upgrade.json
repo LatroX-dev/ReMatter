@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "sophisticatedstorage",
+  "required_item": "sophisticatedstorage:copper_to_iron_tier_upgrade",
+  "item": "sophisticatedstorage:copper_to_iron_tier_upgrade",
+  "disabled": true
+}

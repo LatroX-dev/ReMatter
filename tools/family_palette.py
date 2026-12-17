@@ -58,6 +58,14 @@ LED = {
 # The dark phase of the blinking red light stays red, so an unreadable cell never reads as an empty bay.
 LED_RED_DIM = rgb('#a33a42')
 
+# Live Quantum network identifiers. Blue and Red reuse RGB['blue'] and RGB['ember'].
+NETWORK_VIOLET = rgb('#aa45ff')
+NETWORK_LILAC = rgb('#eaa6f9')
+NETWORK_ORANGE = rgb('#ff9015')
+NETWORK_AMBER = rgb('#ffdc2c')
+NETWORK_GREEN = rgb('#49c669')
+NETWORK_TURQUOISE = rgb('#2ff4dc')
+
 # Primal Matter has a signature apart from the Matrix Crystal recipe hues.
 PRIMAL_CORE = rgb('#ffffff')
 PRIMAL_CORE_SOFT = rgb('#efe6ff')

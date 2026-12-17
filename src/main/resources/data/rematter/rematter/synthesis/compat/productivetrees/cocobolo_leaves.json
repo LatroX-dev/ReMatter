@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:cocobolo_leaves",
+  "item": "productivetrees:cocobolo_leaves",
+  "disabled": true
+}

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:terra_sword",
+  "item": "botania:terra_sword",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 2400
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 83200,
+  "synthesis_energy": 166400,
+  "ticks": 2080
+}

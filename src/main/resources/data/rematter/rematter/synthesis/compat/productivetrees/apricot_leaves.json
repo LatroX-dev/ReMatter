@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:apricot_leaves",
+  "item": "productivetrees:apricot_leaves",
+  "disabled": true
+}

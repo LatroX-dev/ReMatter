@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ironchest",
+  "required_item": "ironchest:wood_to_iron_chest_upgrade",
+  "item": "ironchest:wood_to_iron_chest_upgrade",
+  "disabled": true
+}

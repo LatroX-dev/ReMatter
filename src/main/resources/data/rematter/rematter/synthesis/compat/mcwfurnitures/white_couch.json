@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwfurnitures",
+  "required_item": "mcwfurnitures:white_couch",
+  "item": "mcwfurnitures:white_couch",
+  "disabled": true
+}

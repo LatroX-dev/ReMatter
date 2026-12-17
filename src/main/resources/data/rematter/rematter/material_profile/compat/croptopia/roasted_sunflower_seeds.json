@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:roasted_sunflower_seeds",
+  "item": "croptopia:roasted_sunflower_seeds",
+  "matter": [
+    {
+      "substance": "rematter:salt",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:sucrose",
+      "phase": "solid",
+      "amount": 100
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 100
+    }
+  ],
+  "decomposition_energy": 9600,
+  "synthesis_energy": 19200,
+  "ticks": 240
+}

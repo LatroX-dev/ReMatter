@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "enderio",
+  "required_item": "enderio:photovoltaic_plate",
+  "item": "enderio:photovoltaic_plate",
+  "disabled": true
+}

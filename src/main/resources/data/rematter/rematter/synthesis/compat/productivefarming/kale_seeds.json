@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:kale_seeds",
+  "item": "productivefarming:kale_seeds",
+  "disabled": true
+}

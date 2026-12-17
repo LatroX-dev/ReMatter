@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "nautec",
+  "required_item": "nautec:bubble_anchor",
+  "item": "nautec:bubble_anchor",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 1800
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:prismarine_shard",
+      "phase": "solid",
+      "amount": 4000
+    }
+  ],
+  "decomposition_energy": 54400,
+  "synthesis_energy": 108800,
+  "ticks": 1360
+}

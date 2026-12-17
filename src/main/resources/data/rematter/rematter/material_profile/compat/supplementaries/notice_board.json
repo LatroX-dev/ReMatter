@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "supplementaries",
+  "required_item": "supplementaries:notice_board",
+  "item": "supplementaries:notice_board",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 810
+    }
+  ],
+  "decomposition_energy": 6480,
+  "synthesis_energy": 12960,
+  "ticks": 162
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:netherrack_rotated_bricks_stairs",
+  "item": "rechiseled:netherrack_rotated_bricks_stairs",
+  "disabled": true
+}

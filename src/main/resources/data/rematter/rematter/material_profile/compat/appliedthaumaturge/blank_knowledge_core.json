@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "appliedthaumaturge",
+  "required_item": "appliedthaumaturge:blank_knowledge_core",
+  "item": "appliedthaumaturge:blank_knowledge_core",
+  "matter": [
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 12000
+    }
+  ],
+  "decomposition_energy": 160000,
+  "synthesis_energy": 320000,
+  "ticks": 4000
+}

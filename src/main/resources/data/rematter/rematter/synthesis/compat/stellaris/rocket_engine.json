@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_item": "stellaris:rocket_engine",
+  "item": "stellaris:rocket_engine",
+  "disabled": true
+}

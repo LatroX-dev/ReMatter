@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanismtools",
+  "required_item": "mekanismtools:steel_shield",
+  "item": "mekanismtools:steel_shield",
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 6000
+    }
+  ],
+  "decomposition_energy": 48000,
+  "synthesis_energy": 96000,
+  "ticks": 1200
+}

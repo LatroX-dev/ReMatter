@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "modularrouters",
+  "required_item": "modularrouters:fluid_module_2",
+  "item": "modularrouters:fluid_module_2",
+  "disabled": true
+}

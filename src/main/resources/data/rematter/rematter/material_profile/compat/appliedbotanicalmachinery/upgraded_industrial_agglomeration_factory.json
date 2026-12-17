@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "appliedbotanicalmachinery",
+  "required_item": "appliedbotanicalmachinery:upgraded_industrial_agglomeration_factory",
+  "item": "appliedbotanicalmachinery:upgraded_industrial_agglomeration_factory",
+  "matter": [
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 19000
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 19000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 27000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 19000
+    }
+  ],
+  "decomposition_energy": 672000,
+  "synthesis_energy": 1344000,
+  "ticks": 16800
+}

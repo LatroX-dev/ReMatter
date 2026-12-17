@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "sophisticatedbackpacks",
+  "required_item": "sophisticatedbackpacks:stack_downgrade_tier_2",
+  "item": "sophisticatedbackpacks:stack_downgrade_tier_2",
+  "matter": [
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 16000,
+  "synthesis_energy": 32000,
+  "ticks": 400
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:tomatillo_crate",
+  "item": "productivefarming:tomatillo_crate",
+  "disabled": true
+}

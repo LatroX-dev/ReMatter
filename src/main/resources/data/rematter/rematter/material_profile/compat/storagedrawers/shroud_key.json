@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "required_mod": "storagedrawers",
+  "required_item": "storagedrawers:shroud_key",
+  "item": "storagedrawers:shroud_key",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 2250
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 19000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:sulfur",
+      "phase": "solid",
+      "amount": 2250
+    }
+  ],
+  "decomposition_energy": 332000,
+  "synthesis_energy": 664000,
+  "ticks": 8300
+}

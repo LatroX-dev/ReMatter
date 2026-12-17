@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "required_mod": "biomesoplenty",
+  "required_item": "biomesoplenty:blackstone_bulb",
+  "item": "biomesoplenty:blackstone_bulb",
+  "item_count": 2,
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 1406
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 1100
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1750
+    }
+  ],
+  "decomposition_energy": 36048,
+  "synthesis_energy": 72096,
+  "ticks": 902
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "nep",
+  "required_item": "nep:import_card",
+  "item": "nep:import_card",
+  "disabled": true
+}

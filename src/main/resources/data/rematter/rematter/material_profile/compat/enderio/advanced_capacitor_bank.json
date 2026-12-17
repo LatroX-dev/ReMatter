@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "enderio",
+  "required_item": "enderio:advanced_capacitor_bank",
+  "item": "enderio:advanced_capacitor_bank",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 1500
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1500
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 3000
+    }
+  ],
+  "decomposition_energy": 96000,
+  "synthesis_energy": 192000,
+  "ticks": 2400
+}

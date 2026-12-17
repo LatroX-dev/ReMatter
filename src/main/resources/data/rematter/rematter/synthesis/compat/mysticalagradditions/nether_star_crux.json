@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mysticalagradditions",
+  "required_item": "mysticalagradditions:nether_star_crux",
+  "item": "mysticalagradditions:nether_star_crux",
+  "disabled": true
+}

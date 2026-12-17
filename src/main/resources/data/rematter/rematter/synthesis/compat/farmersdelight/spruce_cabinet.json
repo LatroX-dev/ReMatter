@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "farmersdelight",
+  "required_item": "farmersdelight:spruce_cabinet",
+  "item": "farmersdelight:spruce_cabinet",
+  "disabled": true
+}

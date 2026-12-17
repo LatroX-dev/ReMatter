@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_item": "stellaris:space_suit_chestplate",
+  "item": "stellaris:space_suit_chestplate",
+  "disabled": true
+}

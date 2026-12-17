@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "appliedbotanicalmachinery",
+  "required_item": "appliedbotanicalmachinery:upgrade_slot_add",
+  "item": "appliedbotanicalmachinery:upgrade_slot_add",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 3300
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:netherium",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 66400,
+  "synthesis_energy": 132800,
+  "ticks": 1660
+}

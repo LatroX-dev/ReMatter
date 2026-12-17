@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "sophisticatedstorage",
+  "required_item": "sophisticatedstorage:crafting_upgrade",
+  "item": "sophisticatedstorage:crafting_upgrade",
+  "disabled": true
+}

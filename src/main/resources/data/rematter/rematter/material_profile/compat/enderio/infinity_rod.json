@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "required_mod": "enderio",
+  "required_item": "enderio:infinity_rod",
+  "item": "enderio:infinity_rod",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 512
+    },
+    {
+      "substance": "rematter:carbon",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 900
+    },
+    {
+      "substance": "rematter:coal",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 11000
+    }
+  ],
+  "decomposition_energy": 203296,
+  "synthesis_energy": 406592,
+  "ticks": 5083,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 900
+      }
+    ]
+  }
+}

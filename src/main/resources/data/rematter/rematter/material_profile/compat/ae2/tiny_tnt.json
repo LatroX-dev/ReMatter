@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "ae2",
+  "required_item": "ae2:tiny_tnt",
+  "item": "ae2:tiny_tnt",
+  "matter": [
+    {
+      "substance": "rematter:carbon",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:certus_quartz",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:nitrogen",
+      "phase": "gas",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:sulfur",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 40000,
+  "synthesis_energy": 80000,
+  "ticks": 1000
+}

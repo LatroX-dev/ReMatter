@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "essenceindustry",
+  "required_item": "essenceindustry:array_capacity_upgrade_1",
+  "item": "essenceindustry:array_capacity_upgrade_1",
+  "matter": [
+    {
+      "substance": "rematter:certus_quartz",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 24000,
+  "synthesis_energy": 48000,
+  "ticks": 600
+}

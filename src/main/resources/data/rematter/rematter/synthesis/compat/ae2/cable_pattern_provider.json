@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ae2",
+  "required_item": "ae2:cable_pattern_provider",
+  "item": "ae2:cable_pattern_provider",
+  "disabled": true
+}

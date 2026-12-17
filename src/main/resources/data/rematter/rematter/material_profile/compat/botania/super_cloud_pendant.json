@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:super_cloud_pendant",
+  "item": "botania:super_cloud_pendant",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:vitalium",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 72000,
+  "synthesis_energy": 144000,
+  "ticks": 1800
+}

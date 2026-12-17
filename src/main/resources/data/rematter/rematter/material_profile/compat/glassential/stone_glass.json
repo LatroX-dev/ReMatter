@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "glassential",
+  "required_item": "glassential:stone_glass",
+  "item": "glassential:stone_glass",
+  "item_count": 4,
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 8000
+    }
+  ],
+  "decomposition_energy": 128000,
+  "synthesis_energy": 256000,
+  "ticks": 3200
+}

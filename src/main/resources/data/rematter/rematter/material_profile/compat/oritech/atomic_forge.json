@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "oritech",
+  "required_item": "oritech:atomic_forge",
+  "item": "oritech:atomic_forge",
+  "matter": [
+    {
+      "substance": "rematter:carbon",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:hydrogen",
+      "phase": "gas",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:platinum",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 24000,
+  "synthesis_energy": 48000,
+  "ticks": 600
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "regions_unexplored",
+  "required_item": "regions_unexplored:stripped_blue_bioshroom_stem",
+  "item": "regions_unexplored:stripped_blue_bioshroom_stem",
+  "disabled": true
+}

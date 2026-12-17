@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "required_mod": "paladins",
+  "required_item": "paladins:acolyte_wand",
+  "item": "paladins:acolyte_wand",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 400
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 250
+    }
+  ],
+  "decomposition_energy": 5200,
+  "synthesis_energy": 10400,
+  "ticks": 130,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 400
+      }
+    ]
+  }
+}

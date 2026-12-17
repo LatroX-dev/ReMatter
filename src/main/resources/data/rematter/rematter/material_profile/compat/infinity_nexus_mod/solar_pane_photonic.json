@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "infinity_nexus_mod",
+  "required_item": "infinity_nexus_mod:solar_pane_photonic",
+  "item": "infinity_nexus_mod:solar_pane_photonic",
+  "matter": [
+    {
+      "substance": "rematter:astrion",
+      "phase": "solid",
+      "amount": 2500
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 44000
+    },
+    {
+      "substance": "rematter:iridium",
+      "phase": "solid",
+      "amount": 5000
+    },
+    {
+      "substance": "rematter:quantium",
+      "phase": "solid",
+      "amount": 2500
+    }
+  ],
+  "decomposition_energy": 432000,
+  "synthesis_energy": 864000,
+  "ticks": 10800
+}

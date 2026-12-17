@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "extradisks",
+  "required_item": "extradisks:advanced_storage_housing",
+  "item": "extradisks:advanced_storage_housing",
+  "disabled": true
+}

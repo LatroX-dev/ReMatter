@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "supplementaries",
+  "required_item": "supplementaries:fire_pit",
+  "item": "supplementaries:fire_pit",
+  "disabled": true
+}

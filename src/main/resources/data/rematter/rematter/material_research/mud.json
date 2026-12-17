@@ -2,7 +2,9 @@
   "schema": 1,
   "name": "Mud",
   "items": [
-    "minecraft:mud"
+    "minecraft:mud",
+    "regions_unexplored:peat_mud",
+    "regions_unexplored:silt_mud"
   ],
   "substances": [
     {

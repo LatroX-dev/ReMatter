@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "required_mod": "integrateddynamics",
+  "required_item": "integrateddynamics:cable",
+  "item": "integrateddynamics:cable",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 1400
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 3000
+    }
+  ],
+  "decomposition_energy": 59200,
+  "synthesis_energy": 118400,
+  "ticks": 1480,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 600
+      }
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "fishofthieves",
+  "required_item": "fishofthieves:pineapple_seeds",
+  "item": "fishofthieves:pineapple_seeds",
+  "disabled": true
+}

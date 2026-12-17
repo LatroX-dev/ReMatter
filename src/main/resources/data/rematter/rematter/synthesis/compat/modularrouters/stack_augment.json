@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "modularrouters",
+  "required_item": "modularrouters:stack_augment",
+  "item": "modularrouters:stack_augment",
+  "disabled": true
+}

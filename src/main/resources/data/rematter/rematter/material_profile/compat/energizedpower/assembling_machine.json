@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:assembling_machine",
+  "item": "energizedpower:assembling_machine",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 5000
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 18000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 5000
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 8250
+    }
+  ],
+  "decomposition_energy": 338000,
+  "synthesis_energy": 676000,
+  "ticks": 8450
+}

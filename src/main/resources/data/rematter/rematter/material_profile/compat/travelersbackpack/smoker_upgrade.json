@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "travelersbackpack",
+  "required_item": "travelersbackpack:smoker_upgrade",
+  "item": "travelersbackpack:smoker_upgrade",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 3200
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 4000
+    }
+  ],
+  "decomposition_energy": 125600,
+  "synthesis_energy": 251200,
+  "ticks": 3140
+}

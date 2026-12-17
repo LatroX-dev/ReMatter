@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:prismarine_bricks_beams_stairs",
+  "item": "rechiseled:prismarine_bricks_beams_stairs",
+  "matter": [
+    {
+      "substance": "rematter:prismarine_shard",
+      "phase": "solid",
+      "amount": 9000
+    }
+  ],
+  "decomposition_energy": 144000,
+  "synthesis_energy": 288000,
+  "ticks": 1800
+}

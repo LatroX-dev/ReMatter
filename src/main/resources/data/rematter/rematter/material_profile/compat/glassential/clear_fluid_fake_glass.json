@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "required_mod": "glassential",
+  "required_item": "glassential:clear_fluid_fake_glass",
+  "item": "glassential:clear_fluid_fake_glass",
+  "item_count": 8,
+  "matter": [
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:prismarine_crystal",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:sulfur",
+      "phase": "solid",
+      "amount": 250
+    }
+  ],
+  "decomposition_energy": 92000,
+  "synthesis_energy": 184000,
+  "ticks": 2300
+}

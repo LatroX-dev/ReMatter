@@ -3,6 +3,7 @@
   "name": "Energized Steel",
   "items": [
     "powah:energized_steel_block",
+    "powah:energy_cable_hardened",
     "powah:steel_energized"
   ],
   "substances": [

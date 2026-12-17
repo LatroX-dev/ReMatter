@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "agritechevolved",
+  "required_item": "agritechevolved:capacitor_tier1",
+  "item": "agritechevolved:capacitor_tier1",
+  "disabled": true
+}

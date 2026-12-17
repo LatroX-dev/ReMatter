@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "required_mod": "essenceindustry",
+  "required_item": "essenceindustry:reactor_actuator",
+  "item": "essenceindustry:reactor_actuator",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 600
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 7000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 11000
+    }
+  ],
+  "decomposition_energy": 326800,
+  "synthesis_energy": 653600,
+  "ticks": 8170
+}

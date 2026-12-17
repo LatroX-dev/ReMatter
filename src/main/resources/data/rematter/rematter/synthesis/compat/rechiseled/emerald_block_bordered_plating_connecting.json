@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:emerald_block_bordered_plating_connecting",
+  "item": "rechiseled:emerald_block_bordered_plating_connecting",
+  "disabled": true
+}

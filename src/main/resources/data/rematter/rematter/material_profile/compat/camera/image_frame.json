@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "required_mod": "camera",
+  "required_item": "camera:image_frame",
+  "item": "camera:image_frame",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 700
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 1250
+    }
+  ],
+  "decomposition_energy": 15600,
+  "synthesis_energy": 31200,
+  "ticks": 390,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 700
+      }
+    ]
+  }
+}

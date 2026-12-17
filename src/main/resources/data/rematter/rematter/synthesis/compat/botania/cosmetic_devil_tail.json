@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:cosmetic_devil_tail",
+  "item": "botania:cosmetic_devil_tail",
+  "disabled": true
+}

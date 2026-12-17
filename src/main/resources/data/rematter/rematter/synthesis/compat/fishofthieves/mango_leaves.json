@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "fishofthieves",
+  "required_item": "fishofthieves:mango_leaves",
+  "item": "fishofthieves:mango_leaves",
+  "disabled": true
+}

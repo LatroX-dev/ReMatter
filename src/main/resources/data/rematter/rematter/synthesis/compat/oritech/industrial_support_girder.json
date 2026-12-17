@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "oritech",
+  "required_item": "oritech:industrial_support_girder",
+  "item": "oritech:industrial_support_girder",
+  "disabled": true
+}

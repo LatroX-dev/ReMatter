@@ -4,7 +4,9 @@
   "items": [
     "minecraft:armadillo_scute",
     "minecraft:rabbit_foot",
-    "minecraft:turtle_scute"
+    "minecraft:turtle_helmet",
+    "minecraft:turtle_scute",
+    "minecraft:wolf_armor"
   ],
   "substances": [
     {

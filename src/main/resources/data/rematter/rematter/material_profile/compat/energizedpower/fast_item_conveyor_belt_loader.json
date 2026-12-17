@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:fast_item_conveyor_belt_loader",
+  "item": "energizedpower:fast_item_conveyor_belt_loader",
+  "item_count": 3,
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 2400
+    },
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 60000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 16000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 6500
+    }
+  ],
+  "decomposition_energy": 779200,
+  "synthesis_energy": 1558400,
+  "ticks": 19480
+}

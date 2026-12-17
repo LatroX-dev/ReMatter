@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanismtools",
+  "required_item": "mekanismtools:bronze_boots",
+  "item": "mekanismtools:bronze_boots",
+  "matter": [
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:tin",
+      "phase": "solid",
+      "amount": 125
+    }
+  ],
+  "decomposition_energy": 25000,
+  "synthesis_energy": 50000,
+  "ticks": 625
+}

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "easy_mob_farm",
+  "required_item": "easy_mob_farm:enduring_capture_net",
+  "item": "easy_mob_farm:enduring_capture_net",
+  "matter": [
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 500
+    }
+  ],
+  "decomposition_energy": 4000,
+  "synthesis_energy": 8000,
+  "ticks": 100
+}

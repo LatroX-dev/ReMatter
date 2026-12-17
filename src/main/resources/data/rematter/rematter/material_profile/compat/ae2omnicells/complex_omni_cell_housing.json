@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "ae2omnicells",
+  "required_item": "ae2omnicells:complex_omni_cell_housing",
+  "item": "ae2omnicells:complex_omni_cell_housing",
+  "item_count": 3,
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 10000
+    }
+  ],
+  "decomposition_energy": 112000,
+  "synthesis_energy": 224000,
+  "ticks": 2800
+}

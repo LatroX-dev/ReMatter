@@ -16,11 +16,13 @@
     "alltheores:other_iridium_ore",
     "alltheores:raw_iridium",
     "alltheores:raw_iridium_block",
+    "ftbic:iridium_alloy",
     "ftbic:iridium_block",
     "ftbic:iridium_deepslate_ore",
     "ftbic:iridium_dust",
     "ftbic:iridium_gear",
     "ftbic:iridium_ingot",
+    "ftbic:iridium_neutron_reflector",
     "ftbic:iridium_plate",
     "ftbic:iridium_raw_block",
     "ftbic:iridium_raw_ore",
@@ -57,5 +59,9 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 3,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "ftbic:iridium_alloy",
+    "ftbic:iridium_neutron_reflector"
+  ]
 }

@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "enderio",
+  "required_item": "enderio:pulsating_alloy_grinding_ball",
+  "item": "enderio:pulsating_alloy_grinding_ball",
+  "item_count": 24,
+  "matter": [
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 2500
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2500
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 2500
+    }
+  ],
+  "decomposition_energy": 60000,
+  "synthesis_energy": 120000,
+  "ticks": 1500
+}

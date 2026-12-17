@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "paladins",
+  "required_item": "paladins:priest_robe_legs",
+  "item": "paladins:priest_robe_legs",
+  "disabled": true
+}

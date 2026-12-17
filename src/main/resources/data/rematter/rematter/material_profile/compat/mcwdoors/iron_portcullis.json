@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwdoors",
+  "required_item": "mcwdoors:iron_portcullis",
+  "item": "mcwdoors:iron_portcullis",
+  "item_count": 3,
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 4125
+    }
+  ],
+  "decomposition_energy": 33000,
+  "synthesis_energy": 66000,
+  "ticks": 825
+}

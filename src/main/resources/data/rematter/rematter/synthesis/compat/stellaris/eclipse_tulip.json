@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_item": "stellaris:eclipse_tulip",
+  "item": "stellaris:eclipse_tulip",
+  "disabled": true
+}

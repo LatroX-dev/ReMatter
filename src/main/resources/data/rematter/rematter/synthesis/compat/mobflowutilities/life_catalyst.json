@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mobflowutilities",
+  "required_item": "mobflowutilities:life_catalyst",
+  "item": "mobflowutilities:life_catalyst",
+  "disabled": true
+}

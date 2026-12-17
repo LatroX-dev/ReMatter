@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "nep",
+  "required_item": "nep:spirit_provider",
+  "item": "nep:spirit_provider",
+  "disabled": true
+}

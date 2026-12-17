@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism",
+  "required_item": "mekanism:module_fortune_unit",
+  "item": "mekanism:module_fortune_unit",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 18500
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 9250
+    }
+  ],
+  "decomposition_energy": 312000,
+  "synthesis_energy": 624000,
+  "ticks": 7800
+}

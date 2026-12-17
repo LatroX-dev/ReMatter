@@ -2,7 +2,25 @@
   "schema": 1,
   "name": "Gunpowder",
   "items": [
-    "minecraft:gunpowder"
+    "ae2:tiny_tnt",
+    "appgen:flux_generator_16k",
+    "appgen:flux_generator_1k",
+    "appgen:flux_generator_4k",
+    "appgen:generating_component_16k",
+    "appgen:generating_component_1k",
+    "appgen:generating_component_4k",
+    "appgen:singularity_generator_16k",
+    "appgen:singularity_generator_1k",
+    "appgen:singularity_generator_4k",
+    "botania:mana_gun",
+    "forbidden_arcanus:boom_arrow",
+    "justdirethings:upgrade_splash",
+    "mekanism:module_blasting_unit",
+    "minecraft:gunpowder",
+    "minecraft:tnt",
+    "oritech:manhattan_module",
+    "starcatcher:gunpowder_bait",
+    "wizards:wand_fire"
   ],
   "substances": [
     {
@@ -21,5 +39,22 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 2,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "ae2:tiny_tnt",
+    "appgen:flux_generator_16k",
+    "appgen:flux_generator_1k",
+    "appgen:flux_generator_4k",
+    "appgen:generating_component_16k",
+    "appgen:generating_component_1k",
+    "appgen:generating_component_4k",
+    "appgen:singularity_generator_16k",
+    "appgen:singularity_generator_1k",
+    "appgen:singularity_generator_4k",
+    "botania:mana_gun",
+    "justdirethings:upgrade_splash",
+    "mekanism:module_blasting_unit",
+    "starcatcher:gunpowder_bait",
+    "wizards:wand_fire"
+  ]
 }

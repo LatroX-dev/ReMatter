@@ -2,6 +2,7 @@
   "schema": 1,
   "name": "Kelp",
   "items": [
+    "alexsmobs:shark_tooth_arrow",
     "minecraft:kelp"
   ],
   "substances": [

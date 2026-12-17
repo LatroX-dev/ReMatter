@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "biomesoplenty",
+  "required_item": "biomesoplenty:spanish_moss",
+  "item": "biomesoplenty:spanish_moss",
+  "disabled": true
+}

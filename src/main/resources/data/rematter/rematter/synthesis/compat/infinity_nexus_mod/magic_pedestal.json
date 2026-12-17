@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "infinity_nexus_mod",
+  "required_item": "infinity_nexus_mod:magic_pedestal",
+  "item": "infinity_nexus_mod:magic_pedestal",
+  "disabled": true
+}

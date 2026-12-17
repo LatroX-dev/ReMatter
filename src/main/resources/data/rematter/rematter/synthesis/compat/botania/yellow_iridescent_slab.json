@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:yellow_iridescent_slab",
+  "item": "botania:yellow_iridescent_slab",
+  "disabled": true
+}

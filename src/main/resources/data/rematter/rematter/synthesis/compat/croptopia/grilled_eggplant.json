@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:grilled_eggplant",
+  "item": "croptopia:grilled_eggplant",
+  "disabled": true
+}

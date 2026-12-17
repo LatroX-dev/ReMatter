@@ -2,7 +2,19 @@
   "schema": 1,
   "name": "Enderio Grains Of Infinity",
   "items": [
+    "enderio:basic_capacitor",
+    "enderio:crafter",
+    "enderio:double_layer_capacitor",
+    "enderio:drain",
     "enderio:grains_of_infinity",
+    "enderio:impulse_hopper",
+    "enderio:infinity_rod",
+    "enderio:painting_machine",
+    "enderio:reinforced_obsidian_block",
+    "enderio:vat",
+    "enderio:void_chassis",
+    "enderio:weather_obelisk",
+    "enderio:wireless_charger",
     "resourceunified:grains_of_infinity_dust"
   ],
   "substances": [
@@ -18,5 +30,19 @@
   "derive": false,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "enderio:basic_capacitor",
+    "enderio:crafter",
+    "enderio:double_layer_capacitor",
+    "enderio:drain",
+    "enderio:impulse_hopper",
+    "enderio:infinity_rod",
+    "enderio:painting_machine",
+    "enderio:reinforced_obsidian_block",
+    "enderio:vat",
+    "enderio:void_chassis",
+    "enderio:weather_obelisk",
+    "enderio:wireless_charger"
+  ]
 }

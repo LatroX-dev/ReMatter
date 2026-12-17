@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:blue_ice_cracked_slab",
+  "item": "rechiseled:blue_ice_cracked_slab",
+  "item_count": 2,
+  "matter": [
+    {
+      "substance": "rematter:water",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 16000,
+  "synthesis_energy": 32000,
+  "ticks": 200
+}

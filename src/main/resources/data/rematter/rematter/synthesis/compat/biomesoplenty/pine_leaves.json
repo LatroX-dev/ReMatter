@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "biomesoplenty",
+  "required_item": "biomesoplenty:pine_leaves",
+  "item": "biomesoplenty:pine_leaves",
+  "category": "natural_material"
+}

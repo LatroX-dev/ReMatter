@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "thaumaturge",
+  "required_item": "thaumaturge:mirror_essentia",
+  "item": "thaumaturge:mirror_essentia",
+  "matter": [
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 40000,
+  "synthesis_energy": 80000,
+  "ticks": 1000
+}

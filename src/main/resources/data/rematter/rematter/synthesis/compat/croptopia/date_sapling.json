@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:date_sapling",
+  "item": "croptopia:date_sapling",
+  "disabled": true
+}

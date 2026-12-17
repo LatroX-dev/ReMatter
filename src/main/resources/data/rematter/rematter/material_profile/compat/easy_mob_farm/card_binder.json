@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "easy_mob_farm",
+  "required_item": "easy_mob_farm:card_binder",
+  "item": "easy_mob_farm:card_binder",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 15
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 6500
+    }
+  ],
+  "decomposition_energy": 52120,
+  "synthesis_energy": 104240,
+  "ticks": 1303
+}

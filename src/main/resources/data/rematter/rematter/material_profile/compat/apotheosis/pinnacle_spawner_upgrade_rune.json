@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "apotheosis",
+  "required_item": "apotheosis:pinnacle_spawner_upgrade_rune",
+  "item": "apotheosis:pinnacle_spawner_upgrade_rune",
+  "matter": [
+    {
+      "substance": "rematter:astrion",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:netherium",
+      "phase": "solid",
+      "amount": 4000
+    }
+  ],
+  "decomposition_energy": 128000,
+  "synthesis_energy": 256000,
+  "ticks": 3200
+}

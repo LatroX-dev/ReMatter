@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism",
+  "required_item": "mekanism:module_color_modulation_unit",
+  "item": "mekanism:module_color_modulation_unit",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 10875
+    },
+    {
+      "substance": "rematter:carbon",
+      "phase": "solid",
+      "amount": 2500
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 23000
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 3750
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:hydrogen",
+      "phase": "gas",
+      "amount": 2500
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 20000
+    },
+    {
+      "substance": "rematter:osmium",
+      "phase": "solid",
+      "amount": 13000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 30875
+    }
+  ],
+  "decomposition_energy": 900000,
+  "synthesis_energy": 1800000,
+  "ticks": 22500
+}

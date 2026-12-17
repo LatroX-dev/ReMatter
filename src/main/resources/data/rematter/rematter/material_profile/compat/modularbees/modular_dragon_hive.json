@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "modularbees",
+  "required_item": "modularbees:modular_dragon_hive",
+  "item": "modularbees:modular_dragon_hive",
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 375
+    }
+  ],
+  "decomposition_energy": 4000,
+  "synthesis_energy": 8000,
+  "ticks": 100
+}

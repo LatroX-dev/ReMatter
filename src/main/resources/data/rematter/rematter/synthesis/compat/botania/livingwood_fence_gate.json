@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:livingwood_fence_gate",
+  "item": "botania:livingwood_fence_gate",
+  "disabled": true
+}

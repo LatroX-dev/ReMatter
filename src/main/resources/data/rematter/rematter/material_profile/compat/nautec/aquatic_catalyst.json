@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "nautec",
+  "required_item": "nautec:aquatic_catalyst",
+  "item": "nautec:aquatic_catalyst",
+  "matter": [
+    {
+      "substance": "rematter:prismarine_crystal",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:prismarine_shard",
+      "phase": "solid",
+      "amount": 24000
+    }
+  ],
+  "decomposition_energy": 208000,
+  "synthesis_energy": 416000,
+  "ticks": 5200
+}

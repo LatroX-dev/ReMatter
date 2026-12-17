@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "required_mod": "easy_mob_farm",
+  "required_item": "easy_mob_farm:honey_harvester_frame_enhancement",
+  "item": "easy_mob_farm:honey_harvester_frame_enhancement",
+  "matter": [
+    {
+      "substance": "rematter:beeswax",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 1400
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 5000
+    }
+  ],
+  "decomposition_energy": 67200,
+  "synthesis_energy": 134400,
+  "ticks": 1680,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 600
+      }
+    ]
+  }
+}

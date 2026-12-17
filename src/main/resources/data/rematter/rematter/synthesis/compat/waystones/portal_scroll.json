@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "waystones",
+  "required_item": "waystones:portal_scroll",
+  "item": "waystones:portal_scroll",
+  "disabled": true
+}

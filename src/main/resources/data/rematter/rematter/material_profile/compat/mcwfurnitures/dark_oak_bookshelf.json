@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwfurnitures",
+  "required_item": "mcwfurnitures:dark_oak_bookshelf",
+  "item": "mcwfurnitures:dark_oak_bookshelf",
+  "item_count": 8,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 14490
+    }
+  ],
+  "decomposition_energy": 115920,
+  "synthesis_energy": 231840,
+  "ticks": 2898
+}

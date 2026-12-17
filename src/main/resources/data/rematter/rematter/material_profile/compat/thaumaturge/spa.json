@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "required_mod": "thaumaturge",
+  "required_item": "thaumaturge:spa",
+  "item": "thaumaturge:spa",
+  "item_count": 3,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 300
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 24000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 7125
+    }
+  ],
+  "decomposition_energy": 267400,
+  "synthesis_energy": 534800,
+  "ticks": 6685,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 300
+      }
+    ]
+  }
+}

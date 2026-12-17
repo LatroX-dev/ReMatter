@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "aquaculture",
+  "required_item": "aquaculture:note_hook",
+  "item": "aquaculture:note_hook",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 22400,
+  "synthesis_energy": 44800,
+  "ticks": 560
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rsrreforged",
+  "required_item": "rsrreforged:crafting_emitter",
+  "item": "rsrreforged:crafting_emitter",
+  "disabled": true
+}

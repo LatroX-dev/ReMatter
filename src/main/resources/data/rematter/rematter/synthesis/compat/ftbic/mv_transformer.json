@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ftbic",
+  "required_item": "ftbic:mv_transformer",
+  "item": "ftbic:mv_transformer",
+  "disabled": true
+}

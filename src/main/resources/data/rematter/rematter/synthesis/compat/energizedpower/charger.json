@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:charger",
+  "item": "energizedpower:charger",
+  "disabled": true
+}

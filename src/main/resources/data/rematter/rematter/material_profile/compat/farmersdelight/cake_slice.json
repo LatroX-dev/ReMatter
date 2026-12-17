@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "required_mod": "farmersdelight",
+  "required_item": "farmersdelight:cake_slice",
+  "item": "farmersdelight:cake_slice",
+  "item_count": 7,
+  "matter": [
+    {
+      "substance": "rematter:calcium_phosphate",
+      "phase": "solid",
+      "amount": 100
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:starch",
+      "phase": "solid",
+      "amount": 1200
+    },
+    {
+      "substance": "rematter:sucrose",
+      "phase": "solid",
+      "amount": 400
+    }
+  ],
+  "decomposition_energy": 15600,
+  "synthesis_energy": 31200,
+  "ticks": 390
+}

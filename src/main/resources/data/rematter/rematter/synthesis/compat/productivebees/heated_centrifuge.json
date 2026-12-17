@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivebees",
+  "required_item": "productivebees:heated_centrifuge",
+  "item": "productivebees:heated_centrifuge",
+  "disabled": true
+}

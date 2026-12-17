@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:stir_fry",
+  "item": "croptopia:stir_fry",
+  "disabled": true
+}

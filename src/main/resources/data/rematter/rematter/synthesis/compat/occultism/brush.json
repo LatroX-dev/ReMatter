@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "occultism",
+  "required_item": "occultism:brush",
+  "item": "occultism:brush",
+  "disabled": true
+}

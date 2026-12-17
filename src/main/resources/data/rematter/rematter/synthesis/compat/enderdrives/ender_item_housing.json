@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "enderdrives",
+  "required_item": "enderdrives:ender_item_housing",
+  "item": "enderdrives:ender_item_housing",
+  "disabled": true
+}

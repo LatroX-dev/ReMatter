@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "appgen",
+  "required_item": "appgen:generating_component_256m",
+  "item": "appgen:generating_component_256m",
+  "matter": [
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:netherium",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 56000,
+  "synthesis_energy": 112000,
+  "ticks": 1400
+}

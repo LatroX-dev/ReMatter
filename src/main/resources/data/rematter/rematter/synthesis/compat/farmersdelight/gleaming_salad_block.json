@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "farmersdelight",
+  "required_item": "farmersdelight:gleaming_salad_block",
+  "item": "farmersdelight:gleaming_salad_block",
+  "disabled": true
+}

@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "starcatcher",
+  "required_item": "starcatcher:cherry_bait",
+  "item": "starcatcher:cherry_bait",
+  "item_count": 4,
+  "matter": [
+    {
+      "substance": "rematter:calcium_phosphate",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 200
+    },
+    {
+      "substance": "rematter:pigment",
+      "phase": "solid",
+      "amount": 2400
+    }
+  ],
+  "decomposition_energy": 22800,
+  "synthesis_energy": 45600,
+  "ticks": 570
+}

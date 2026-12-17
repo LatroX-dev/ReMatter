@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "required_mod": "justdirethings",
+  "required_item": "justdirethings:ferricore_axe",
+  "item": "justdirethings:ferricore_axe",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 200
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1350
+    }
+  ],
+  "decomposition_energy": 12400,
+  "synthesis_energy": 24800,
+  "ticks": 310,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 200
+      }
+    ]
+  }
+}

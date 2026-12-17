@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:apothecary_red_nether_brick",
+  "item": "botania:apothecary_red_nether_brick",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 2160
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 2500
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 1440
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 9600
+    }
+  ],
+  "decomposition_energy": 125600,
+  "synthesis_energy": 251200,
+  "ticks": 3140
+}

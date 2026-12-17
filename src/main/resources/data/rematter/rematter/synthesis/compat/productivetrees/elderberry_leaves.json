@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:elderberry_leaves",
+  "item": "productivetrees:elderberry_leaves",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:sweet_potato_fries",
+  "item": "croptopia:sweet_potato_fries",
+  "disabled": true
+}

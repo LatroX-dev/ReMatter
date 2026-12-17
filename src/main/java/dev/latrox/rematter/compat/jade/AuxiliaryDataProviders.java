@@ -134,6 +134,9 @@ final class AuxiliaryDataProviders {
                 view.putLong("p", reading.primary());
                 view.putLong("s", reading.secondary());
                 view.putLong("t", reading.trend());
+                if (master.displayMode() == MatterMonitorBlockEntity.DisplayMode.QUANTUM_ENERGY && reading.ready()) {
+                    view.putString("networkName", reading.detailLabel());
+                }
                 var target = master.effectiveSubstanceTarget();
                 if (target != null) {
                     view.putString("targetId", target.id().toString());

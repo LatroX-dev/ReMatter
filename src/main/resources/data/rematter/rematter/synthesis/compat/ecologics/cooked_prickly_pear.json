@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ecologics",
+  "required_item": "ecologics:cooked_prickly_pear",
+  "item": "ecologics:cooked_prickly_pear",
+  "disabled": true
+}

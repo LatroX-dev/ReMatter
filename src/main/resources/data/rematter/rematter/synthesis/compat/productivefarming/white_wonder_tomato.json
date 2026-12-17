@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:white_wonder_tomato",
+  "item": "productivefarming:white_wonder_tomato",
+  "disabled": true
+}

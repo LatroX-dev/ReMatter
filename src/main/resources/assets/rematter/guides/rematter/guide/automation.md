@@ -84,26 +84,28 @@ The Drive needs no FE. Both processors still need their own FE connections.
 
 ## 2. Add hoppers and chests
 
-Put a downward hopper above the Decomposer and a chest above that hopper. Put another downward hopper below the Synthesizer and an output chest below it.
+Sneak while placing a hopper against the free side of the Decomposer so its spout points into the machine. The open top has no connection. Place an input chest above this hopper. Under the Synthesizer, place a downward hopper with an output chest below it.
 
 <GameScene zoom="3" interactive={true}>
-  <Block x="0" y="2" id="rematter:decomposer" />
-  <Block x="1" y="2" id="rematter:matter_drive" />
-  <Block x="2" y="2" id="rematter:material_synthesizer" />
-  <Block x="0" y="3" id="minecraft:hopper" p:facing="down" />
-  <Block x="0" y="4" id="minecraft:chest" />
-  <Block x="2" y="1" id="minecraft:hopper" p:facing="down" />
-  <Block x="2" y="0" id="minecraft:chest" />
-  <BlockAnnotation x="0" y="4" color="#63d8bf">Put sand in the input chest.</BlockAnnotation>
-  <BlockAnnotation x="1" y="2" color="#e6b676">The Cell stays in the Drive.</BlockAnnotation>
-  <BlockAnnotation x="2" y="0" color="#8dcfff">Collect glass here.</BlockAnnotation>
+  <Block x="1" y="2" id="rematter:decomposer" />
+  <Block x="2" y="2" id="rematter:matter_drive" />
+  <Block x="3" y="2" id="rematter:material_synthesizer" />
+  <Block x="0" y="2" id="minecraft:hopper" p:facing="east" />
+  <Block x="0" y="3" id="minecraft:chest" />
+  <Block x="3" y="1" id="minecraft:hopper" p:facing="down" />
+  <Block x="3" y="0" id="minecraft:chest" />
+  <BlockAnnotation x="0" y="3" color="#63d8bf">Put sand in the input chest.</BlockAnnotation>
+  <BlockAnnotation x="2" y="2" color="#e6b676">The Cell stays in the Drive.</BlockAnnotation>
+  <BlockAnnotation x="3" y="0" color="#8dcfff">Collect glass here.</BlockAnnotation>
 </GameScene>
 
-You can dig space below the Synthesizer for its hopper and chest.
+In **Settings → Sides**, set the Decomposer face touching the hopper to **Item Input** and the bottom of the Synthesizer to **Item Output**.
 
 ## 3. Start continuous production
 
-Enable **Automation** in both processors' **Settings** tabs. Hover its symbol to read the explanation; the small On/Off label shows the setting. Compact processors with physical outputs also offer an optional **Auto-Eject** toggle in **Settings → Access** (off by default): when enabled together with Automation, finished items and fluids push automatically into adjacent inventories or tanks on faces explicitly set to **Item Output** or **Fluid Output** — and the Configuration Card copies this toggle alongside side modes. Press **Start** on the Decomposer if it is paused.
+New processors and Matter Drives start with **Pipes & hoppers** set to **Allowed**. Existing machines keep their saved settings. If a hopper or ReMatter pipe cannot transfer resources, check **Settings → Access** and the connected face. Press **Start** on the Decomposer if it is paused.
+
+Hoppers can pull results with **Auto-eject** off, its default setting. On compact processors, turn it on to push results into adjacent inventories or tanks. This requires pipe access and an explicit **Item Output** or **Fluid Output** face. The Configuration Card copies this setting along with the side modes.
 
 On the Synthesizer, open **Choose recipe** or **Recipe**, select **Glass** and confirm with **Use recipe**. Then enable **Loop** beside **Make 1** on the main view. Put sand in the input chest. The line now produces glass while input, power and space remain available.
 
@@ -190,11 +192,13 @@ Minecraft loads the world in `16×16` chunks. ReMatter provides two native chunk
 
 You can assign a **Custom Name** to machines (in **Settings → Access**), **Matter Cable Relays**, **Dimensional Entangled Links**, **Wireless Access Points**, and **Spatial Anchors** (or via a vanilla Anvil). Custom names appear and are searchable in the **Matter Terminal → Devices** list alongside remote dimension tags, and are preserved when relocating blocks with a **Matter Wrench**.
 
-Item and fluid automation cannot move Cells or upgrades. Owners can use buckets manually. Enable Automation only for trusted external connections; it does not share private menu access.
+Item and fluid automation cannot move Cells or upgrades. Owners can use buckets manually. Set **Pipes & hoppers** to **Blocked** to prevent external transfers. Allowing transfers keeps private menus protected.
 
 ## AE2 and Refined Storage requests
 
-Connect a **ReMatter Network Interface** to the material network and to the chosen external system. In its **Settings**, select the backend and turn **Automation** on. Then enable **Network jobs** on the powered workers that should accept requests. Hover each network symbol for its full label. Use a separate Interface for AE2 and Refined Storage when both share the same ReMatter installation.
+Connect a **ReMatter Network Interface** to the material network and the storage grid. New interfaces start enabled. Open **Settings → Access** and check **Bridge**. It selects AE2 first if both systems are installed. To use both systems, place a separate interface for each.
+
+New compatible machines accept **AE2/RS orders** by default. Turn this setting off under **Settings → Access** to reserve a machine for local work. Existing machines keep their saved choice. You can keep using the machine and its pipes until an order starts. Orders wait for an idle worker and leave ongoing local work alone.
 
 The connected systems can request supported recipes from available workers. They still need the complete ingredients, power and output space. Substance transfers through it are limited to its owner. Every player who can use the connected AE2 or Refined Storage network can request its recipes, so keep that network private. AE2 and Refined Storage cables connect only to its **Automatic** and **Matter Network** faces, and AE2 cables placed against it by another player do not connect. The automatic alloy catalogue offers powder manufacture and ingot production; it omits reverse alloy grinding so that a request for powder does not depend on first making its own ingot. Reverse grinding remains usable in physical machines and manually encoded processing patterns.
 

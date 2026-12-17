@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "oritech",
+  "required_item": "oritech:reactor_energy_port",
+  "item": "oritech:reactor_energy_port",
+  "matter": [
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 1500
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 28000,
+  "synthesis_energy": 56000,
+  "ticks": 700
+}

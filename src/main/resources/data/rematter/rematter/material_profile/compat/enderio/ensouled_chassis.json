@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "enderio",
+  "required_item": "enderio:ensouled_chassis",
+  "item": "enderio:ensouled_chassis",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 45000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 58000
+    }
+  ],
+  "decomposition_energy": 824000,
+  "synthesis_energy": 1648000,
+  "ticks": 20600
+}

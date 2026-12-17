@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "functionalstorage",
+  "required_item": "functionalstorage:controller_extension",
+  "item": "functionalstorage:controller_extension",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "cp_lib",
+  "required_item": "cp_lib:mournwing_scythe",
+  "item": "cp_lib:mournwing_scythe",
+  "disabled": true
+}

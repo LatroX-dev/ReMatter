@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanismtools",
+  "required_item": "mekanismtools:refined_obsidian_helmet",
+  "item": "mekanismtools:refined_obsidian_helmet",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 320
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 625
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1250
+    }
+  ],
+  "decomposition_energy": 17560,
+  "synthesis_energy": 35120,
+  "ticks": 439
+}

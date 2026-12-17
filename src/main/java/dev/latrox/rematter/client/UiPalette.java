@@ -41,6 +41,13 @@ public final class UiPalette {
     public static final int VIOLET = 0xffb381e8;
     public static final int EMBER = 0xffea4848;
     public static final int BLUE = 0xff6794f1;
+    /** Player-selected Quantum network colours, shared by console swatches and connector inlays. */
+    public static final int NETWORK_VIOLET = 0xffaa45ff;
+    public static final int NETWORK_LILAC = 0xffeaa6f9;
+    public static final int NETWORK_ORANGE = 0xffff9015;
+    public static final int NETWORK_AMBER = 0xffffdc2c;
+    public static final int NETWORK_GREEN = 0xff49c669;
+    public static final int NETWORK_TURQUOISE = 0xff2ff4dc;
     /** Functional port legends, independent of a device's recipe identity and cable tier. */
     public static final int PORT_AUTOMATIC = 0xff64727e;
     public static final int PORT_ENERGY_INPUT = 0xff4fe18e;

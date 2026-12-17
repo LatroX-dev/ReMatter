@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "infinity_nexus_miner",
+  "required_item": "infinity_nexus_miner:wood_structure",
+  "item": "infinity_nexus_miner:wood_structure",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 5000
+    },
+    {
+      "substance": "rematter:amethyst",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 2800
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 400
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 4200
+    }
+  ],
+  "decomposition_energy": 107200,
+  "synthesis_energy": 214400,
+  "ticks": 2680
+}

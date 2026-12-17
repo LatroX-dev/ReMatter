@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "extrastorage",
+  "required_item": "extrastorage:advanced_exporter",
+  "item": "extrastorage:advanced_exporter",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwfurnitures",
+  "required_item": "mcwfurnitures:stripped_pale_oak_lower_triple_drawer",
+  "item": "mcwfurnitures:stripped_pale_oak_lower_triple_drawer",
+  "disabled": true
+}

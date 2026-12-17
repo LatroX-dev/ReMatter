@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "apotheosis",
+  "required_item": "apotheosis:youthful_spawner_rune",
+  "item": "apotheosis:youthful_spawner_rune",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 1250
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 700
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:pigment",
+      "phase": "solid",
+      "amount": 1600
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1050
+    }
+  ],
+  "decomposition_energy": 43200,
+  "synthesis_energy": 86400,
+  "ticks": 1080
+}

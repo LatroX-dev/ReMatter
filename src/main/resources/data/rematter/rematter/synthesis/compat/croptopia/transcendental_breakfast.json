@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:transcendental_breakfast",
+  "item": "croptopia:transcendental_breakfast",
+  "disabled": true
+}

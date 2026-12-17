@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "apotheosis",
+  "required_item": "apotheosis:frontier_spawner_upgrade_rune",
+  "item": "apotheosis:frontier_spawner_upgrade_rune",
+  "disabled": true
+}

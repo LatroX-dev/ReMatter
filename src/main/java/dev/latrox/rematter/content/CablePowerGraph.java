@@ -392,6 +392,7 @@ final class CablePowerGraph {
                                         && !pump.allowsPower(direction.getOpposite())) {
                                     continue;
                                 }
+                                if (block instanceof QuantumControllerBlock) continue;
                                 if (block instanceof ChargingPadBlock
                                         && nextLevel.getBlockEntity(next.pos()) instanceof ChargingPadBlockEntity pad
                                         && !pad.allowsPower(direction.getOpposite())) {

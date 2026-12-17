@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "archers",
+  "required_item": "archers:small_quiver",
+  "item": "archers:small_quiver",
+  "disabled": true
+}

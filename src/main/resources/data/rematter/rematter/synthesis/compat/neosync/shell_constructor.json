@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "neosync",
+  "required_item": "neosync:shell_constructor",
+  "item": "neosync:shell_constructor",
+  "disabled": true
+}

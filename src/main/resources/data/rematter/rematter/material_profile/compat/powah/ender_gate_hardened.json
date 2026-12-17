@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "required_mod": "powah",
+  "required_item": "powah:ender_gate_hardened",
+  "item": "powah:ender_gate_hardened",
+  "item_count": 12,
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 3072
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 12000
+    }
+  ],
+  "decomposition_energy": 136576,
+  "synthesis_energy": 273152,
+  "ticks": 3415
+}

@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:manasteel_sword",
+  "item": "botania:manasteel_sword",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 2400
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 35200,
+  "synthesis_energy": 70400,
+  "ticks": 880
+}

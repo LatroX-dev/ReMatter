@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "ae2",
+  "required_item": "ae2:64k_crafting_storage",
+  "item": "ae2:64k_crafting_storage",
+  "matter": [
+    {
+      "substance": "rematter:certus_quartz",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 5500
+    }
+  ],
+  "decomposition_energy": 110000,
+  "synthesis_energy": 220000,
+  "ticks": 2750
+}

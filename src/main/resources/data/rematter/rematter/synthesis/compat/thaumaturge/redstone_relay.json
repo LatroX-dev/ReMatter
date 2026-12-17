@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "thaumaturge",
+  "required_item": "thaumaturge:redstone_relay",
+  "item": "thaumaturge:redstone_relay",
+  "disabled": true
+}

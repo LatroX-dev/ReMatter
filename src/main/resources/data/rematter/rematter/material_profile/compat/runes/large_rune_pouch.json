@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "runes",
+  "required_item": "runes:large_rune_pouch",
+  "item": "runes:large_rune_pouch",
+  "matter": [
+    {
+      "substance": "rematter:astrion",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:netherium",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 3250
+    }
+  ],
+  "decomposition_energy": 154000,
+  "synthesis_energy": 308000,
+  "ticks": 3850
+}

@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:duration_upgrade_module_1",
+  "item": "energizedpower:duration_upgrade_module_1",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 10000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 10250
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 282000,
+  "synthesis_energy": 564000,
+  "ticks": 7050
+}

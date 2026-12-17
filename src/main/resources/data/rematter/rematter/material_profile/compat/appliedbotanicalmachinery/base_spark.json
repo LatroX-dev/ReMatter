@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "required_mod": "appliedbotanicalmachinery",
+  "required_item": "appliedbotanicalmachinery:base_spark",
+  "item": "appliedbotanicalmachinery:base_spark",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 1800
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 4500
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:sulfur",
+      "phase": "solid",
+      "amount": 4500
+    }
+  ],
+  "decomposition_energy": 94400,
+  "synthesis_energy": 188800,
+  "ticks": 2360
+}

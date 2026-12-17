@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "biomesoplenty",
+  "required_item": "biomesoplenty:burning_blossom",
+  "item": "biomesoplenty:burning_blossom",
+  "category": "natural_material"
+}

@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "glassential",
+  "required_item": "glassential:clear_fluid_glass",
+  "item": "glassential:clear_fluid_glass",
+  "item_count": 8,
+  "matter": [
+    {
+      "substance": "rematter:prismarine_crystal",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 8000
+    }
+  ],
+  "decomposition_energy": 72000,
+  "synthesis_energy": 144000,
+  "ticks": 1800
+}

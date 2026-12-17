@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:lime",
+  "item": "croptopia:lime",
+  "category": "natural_material"
+}

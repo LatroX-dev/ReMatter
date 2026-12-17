@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "integratedcrafting",
+  "required_item": "integratedcrafting:part_interface_crafting_attuned",
+  "item": "integratedcrafting:part_interface_crafting_attuned",
+  "matter": [
+    {
+      "substance": "rematter:emerald",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 16000,
+  "synthesis_energy": 32000,
+  "ticks": 400
+}

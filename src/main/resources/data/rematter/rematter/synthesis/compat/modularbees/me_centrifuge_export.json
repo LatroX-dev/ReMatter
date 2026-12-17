@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "modularbees",
+  "required_item": "modularbees:me_centrifuge_export",
+  "item": "modularbees:me_centrifuge_export",
+  "disabled": true
+}

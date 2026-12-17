@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:olive_oil",
+  "item": "croptopia:olive_oil",
+  "matter": [
+    {
+      "substance": "rematter:sucrose",
+      "phase": "solid",
+      "amount": 200
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 200
+    }
+  ],
+  "decomposition_energy": 4000,
+  "synthesis_energy": 8000,
+  "ticks": 100
+}

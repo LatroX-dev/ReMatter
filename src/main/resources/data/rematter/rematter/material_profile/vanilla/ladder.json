@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "item": "minecraft:ladder",
+  "item_count": 3,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 700
+    }
+  ],
+  "decomposition_energy": 5600,
+  "synthesis_energy": 11200,
+  "ticks": 140,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 700
+      }
+    ]
+  }
+}

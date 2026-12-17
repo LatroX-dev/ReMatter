@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:birch_planks_squares_slab_connecting",
+  "item": "rechiseled:birch_planks_squares_slab_connecting",
+  "disabled": true
+}

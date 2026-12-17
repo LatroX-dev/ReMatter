@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism_extras",
+  "required_item": "mekanism_extras:reinforced_induction_casing",
+  "item": "mekanism_extras:reinforced_induction_casing",
+  "item_count": 4,
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 8500
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 20000
+    },
+    {
+      "substance": "rematter:osmium",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 24500
+    }
+  ],
+  "decomposition_energy": 536000,
+  "synthesis_energy": 1072000,
+  "ticks": 13400
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "modularbees",
+  "required_item": "modularbees:modular_beehive_stacker",
+  "item": "modularbees:modular_beehive_stacker",
+  "disabled": true
+}

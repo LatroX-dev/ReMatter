@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:cauliflower",
+  "item": "productivefarming:cauliflower",
+  "disabled": true
+}

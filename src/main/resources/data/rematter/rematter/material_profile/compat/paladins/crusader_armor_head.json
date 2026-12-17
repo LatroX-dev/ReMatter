@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "paladins",
+  "required_item": "paladins:crusader_armor_head",
+  "item": "paladins:crusader_armor_head",
+  "matter": [
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 5000
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 500
+    }
+  ],
+  "decomposition_energy": 64000,
+  "synthesis_energy": 128000,
+  "ticks": 1600
+}

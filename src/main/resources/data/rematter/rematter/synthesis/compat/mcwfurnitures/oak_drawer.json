@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwfurnitures",
+  "required_item": "mcwfurnitures:oak_drawer",
+  "item": "mcwfurnitures:oak_drawer",
+  "disabled": true
+}

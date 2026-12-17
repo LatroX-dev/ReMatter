@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "thaumaturge",
+  "required_item": "thaumaturge:smelter_thaumium",
+  "item": "thaumaturge:smelter_thaumium",
+  "disabled": true
+}

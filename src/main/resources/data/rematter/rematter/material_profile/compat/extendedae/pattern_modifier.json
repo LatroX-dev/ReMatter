@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "extendedae",
+  "required_item": "extendedae:pattern_modifier",
+  "item": "extendedae:pattern_modifier",
+  "matter": [
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 1500
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 2500
+    }
+  ],
+  "decomposition_energy": 44000,
+  "synthesis_energy": 88000,
+  "ticks": 1100
+}

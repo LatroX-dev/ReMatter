@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "infinity_nexus_miner",
+  "required_item": "infinity_nexus_miner:wood_structure",
+  "item": "infinity_nexus_miner:wood_structure",
+  "disabled": true
+}

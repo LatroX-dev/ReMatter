@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "essenceindustry",
+  "required_item": "essenceindustry:array_rack",
+  "item": "essenceindustry:array_rack",
+  "item_count": 2,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 15000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 500
+    }
+  ],
+  "decomposition_energy": 130400,
+  "synthesis_energy": 260800,
+  "ticks": 3260
+}

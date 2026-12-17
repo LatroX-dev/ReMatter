@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism",
+  "required_item": "mekanism:module_fortune_unit",
+  "item": "mekanism:module_fortune_unit",
+  "disabled": true
+}

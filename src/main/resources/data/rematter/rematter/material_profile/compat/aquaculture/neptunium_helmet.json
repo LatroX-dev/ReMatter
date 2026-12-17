@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "aquaculture",
+  "required_item": "aquaculture:neptunium_helmet",
+  "item": "aquaculture:neptunium_helmet",
+  "matter": [
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 750
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 3250
+    },
+    {
+      "substance": "rematter:vitalium",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 40000,
+  "synthesis_energy": 80000,
+  "ticks": 1000
+}

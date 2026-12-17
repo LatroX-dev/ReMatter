@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "ae2omnicells",
+  "required_item": "ae2omnicells:complex_crafting_storage_16k_block",
+  "item": "ae2omnicells:complex_crafting_storage_16k_block",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:certus_quartz",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 5500
+    }
+  ],
+  "decomposition_energy": 78000,
+  "synthesis_energy": 156000,
+  "ticks": 1950
+}

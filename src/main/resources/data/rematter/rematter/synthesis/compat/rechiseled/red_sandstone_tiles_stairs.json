@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:red_sandstone_tiles_stairs",
+  "item": "rechiseled:red_sandstone_tiles_stairs",
+  "disabled": true
+}

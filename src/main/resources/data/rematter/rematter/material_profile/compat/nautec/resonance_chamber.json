@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "nautec",
+  "required_item": "nautec:resonance_chamber",
+  "item": "nautec:resonance_chamber",
+  "matter": [
+    {
+      "substance": "rematter:prismarine_crystal",
+      "phase": "solid",
+      "amount": 1500
+    }
+  ],
+  "decomposition_energy": 12000,
+  "synthesis_energy": 24000,
+  "ticks": 300
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "forbidden_arcanus",
+  "required_item": "forbidden_arcanus:growing_edelwood",
+  "item": "forbidden_arcanus:growing_edelwood",
+  "disabled": true
+}

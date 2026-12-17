@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:elementium_boots",
+  "item": "botania:elementium_boots",
+  "disabled": true
+}

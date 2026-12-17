@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "infinity_nexus_miner",
+  "required_item": "infinity_nexus_miner:stone_structure",
+  "item": "infinity_nexus_miner:stone_structure",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 3000
+    }
+  ],
+  "decomposition_energy": 72000,
+  "synthesis_energy": 144000,
+  "ticks": 1800
+}

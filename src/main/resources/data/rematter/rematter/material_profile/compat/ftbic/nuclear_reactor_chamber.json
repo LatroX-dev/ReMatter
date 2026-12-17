@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "ftbic",
+  "required_item": "ftbic:nuclear_reactor_chamber",
+  "item": "ftbic:nuclear_reactor_chamber",
+  "item_count": 3,
+  "matter": [
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 40000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 336000,
+  "synthesis_energy": 672000,
+  "ticks": 8400
+}

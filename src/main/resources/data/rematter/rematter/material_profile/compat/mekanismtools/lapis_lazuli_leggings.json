@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanismtools",
+  "required_item": "mekanismtools:lapis_lazuli_leggings",
+  "item": "mekanismtools:lapis_lazuli_leggings",
+  "matter": [
+    {
+      "substance": "rematter:lapis",
+      "phase": "solid",
+      "amount": 7000
+    }
+  ],
+  "decomposition_energy": 56000,
+  "synthesis_energy": 112000,
+  "ticks": 1400
+}

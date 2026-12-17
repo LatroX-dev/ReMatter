@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:onion_rings",
+  "item": "croptopia:onion_rings",
+  "matter": [
+    {
+      "substance": "rematter:salt",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:starch",
+      "phase": "solid",
+      "amount": 200
+    },
+    {
+      "substance": "rematter:sucrose",
+      "phase": "solid",
+      "amount": 100
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 100
+    }
+  ],
+  "decomposition_energy": 11200,
+  "synthesis_energy": 22400,
+  "ticks": 280
+}

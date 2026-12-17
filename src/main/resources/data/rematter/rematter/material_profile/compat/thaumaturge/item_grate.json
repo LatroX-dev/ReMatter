@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "thaumaturge",
+  "required_item": "thaumaturge:item_grate",
+  "item": "thaumaturge:item_grate",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 5375
+    }
+  ],
+  "decomposition_energy": 49400,
+  "synthesis_energy": 98800,
+  "ticks": 1235
+}

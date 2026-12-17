@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "beyonddimensions",
+  "required_item": "beyonddimensions:space_time_stable_frame",
+  "item": "beyonddimensions:space_time_stable_frame",
+  "disabled": true
+}

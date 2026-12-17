@@ -22,6 +22,7 @@ import dev.latrox.rematter.client.SubstanceHoverProvider;
 import dev.latrox.rematter.client.SubstanceScreenLayer;
 import dev.latrox.rematter.client.UiPalette;
 import dev.latrox.rematter.client.WirelessAccessPointScreen;
+import dev.latrox.rematter.client.QuantumScreen;
 import dev.latrox.rematter.compat.ChemistryViewer;
 import dev.latrox.rematter.compat.EnergyReactorDisplay;
 import dev.latrox.rematter.content.MachineKind;
@@ -116,6 +117,9 @@ public final class ReMatterJeiPlugin implements IModPlugin {
         });
         registration.addGuiContainerHandler(WirelessAccessPointScreen.class, new IGuiContainerHandler<WirelessAccessPointScreen>() {
             @Override public List<Rect2i> getGuiExtraAreas(WirelessAccessPointScreen screen) { return screen.viewerExclusionAreas(); }
+        });
+        registration.addGuiContainerHandler(QuantumScreen.class, new IGuiContainerHandler<QuantumScreen>() {
+            @Override public List<Rect2i> getGuiExtraAreas(QuantumScreen screen) { return screen.viewerExclusionAreas(); }
         });
         registration.addGuiContainerHandler(MatterLevelEmitterScreen.class, new IGuiContainerHandler<MatterLevelEmitterScreen>() {
             @Override public List<Rect2i> getGuiExtraAreas(MatterLevelEmitterScreen screen) { return screen.viewerExclusionAreas(); }

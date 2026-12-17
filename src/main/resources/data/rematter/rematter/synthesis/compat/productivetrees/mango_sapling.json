@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:mango_sapling",
+  "item": "productivetrees:mango_sapling",
+  "disabled": true
+}

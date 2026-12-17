@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "integrateddynamics",
+  "required_item": "integrateddynamics:mechanical_drying_basin",
+  "item": "integrateddynamics:mechanical_drying_basin",
+  "disabled": true
+}

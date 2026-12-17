@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "thaumaturge",
+  "required_item": "thaumaturge:grapple_gun",
+  "item": "thaumaturge:grapple_gun",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 100
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 16800,
+  "synthesis_energy": 33600,
+  "ticks": 420
+}

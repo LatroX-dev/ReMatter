@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "oritech",
+  "required_item": "oritech:enderic_railgun",
+  "item": "oritech:enderic_railgun",
+  "matter": [
+    {
+      "substance": "rematter:carbon",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:nickel",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:platinum",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 88000,
+  "synthesis_energy": 176000,
+  "ticks": 2200
+}

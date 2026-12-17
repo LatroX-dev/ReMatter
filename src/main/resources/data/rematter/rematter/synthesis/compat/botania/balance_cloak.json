@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:balance_cloak",
+  "item": "botania:balance_cloak",
+  "disabled": true
+}

@@ -9,6 +9,7 @@ import static dev.latrox.rematter.client.RouteTargets.parseSubstanceKey;
 import static dev.latrox.rematter.client.RouteTargets.targetDisplayName;
 
 import dev.latrox.rematter.chemistry.ChemistryRegistry;
+import dev.latrox.rematter.chemistry.RecoveryGuide;
 import dev.latrox.rematter.chemistry.SubstanceKey;
 import dev.latrox.rematter.client.RouteDetails.DetailRow;
 import dev.latrox.rematter.client.RouteDetails.RouteTab;
@@ -384,7 +385,27 @@ public final class SynthesisRouteScreen extends SubstanceScreenLayer {
                 && ClientRouteContext.canStartRemoteJobs(menu, minecraft != null ? minecraft.player : null);
     }
 
+    private Optional<RecoveryGuide.Example> recovery() {
+        return nonSynthItemId == null ? Optional.empty() : RecoveryGuide.forItem(shownCatalogue, nonSynthItemId);
+    }
+
+    private void openBaseMaterial(RecoveryGuide.Example example) {
+        // Navigate only. A production job always requires a second, explicit action.
+        int batch = shownCatalogue.profile(example.targetId()).orElseThrow().itemCount();
+        long perExample = example.outputs() / batch;
+        int quantity = (int) (Math.min(perExample, SynthesisRoutePlanner.MAX_QUANTITY) * requestedQty());
+        selectTargetById(TargetKind.SYNTHESIS_ITEM, example.targetId(), "");
+        quantityBox.setValue(Integer.toString(Math.min(quantity, SynthesisRoutePlanner.MAX_QUANTITY)));
+        detailScroll.reset();
+        applyFilter();
+    }
+
     private void triggerPrimaryAction() {
+        var base = recovery();
+        if (base.isPresent()) {
+            openBaseMaterial(base.get());
+            return;
+        }
         if (currentPlan == null || currentPlan.status() != SynthesisRoutePlanner.Status.OK) return;
         if (canDeriveHere()) {
             ClientPacketDistributor.sendToServer(new MachineActionPayload(
@@ -465,7 +486,8 @@ public final class SynthesisRouteScreen extends SubstanceScreenLayer {
             filterButtons.get(i).setSelected(FilterMode.values()[i] == activeFilter);
         }
         for (int i = 0; i < tabButtons.size(); i++) {
-            tabButtons.get(i).setSelected(RouteTab.values()[i] == activeTab);
+            tabButtons.get(i).active = nonSynthItemId == null;
+            tabButtons.get(i).setSelected(nonSynthItemId == null && RouteTab.values()[i] == activeTab);
         }
         for (int i = 0; i < targetRows.size(); i++) {
             TargetRowButton btn = targetRows.get(i);
@@ -490,7 +512,12 @@ public final class SynthesisRouteScreen extends SubstanceScreenLayer {
 
         secondaryActionButton.visible = secondaryActionButton.active = false;
         secondarySelectsLocal = false;
-        if (!ok) {
+        if (recovery().isPresent()) {
+            primaryActionButton.active = true;
+            primaryActionButton.setIcon(UiIcon.LOCATE);
+            primaryActionButton.setMessage(tr("recovery.open"));
+            primaryActionButton.setTooltip(Tooltip.create(tr("recovery.open_hint")));
+        } else if (!ok) {
             primaryActionButton.active = false;
             primaryActionButton.setIcon(UiIcon.START);
             primaryActionButton.setMessage(tr("action.start_job"));
@@ -638,6 +665,9 @@ public final class SynthesisRouteScreen extends SubstanceScreenLayer {
                 badgeHits.add(new BadgeHit(bx, by, chipW, 16, key, entry.getValue()));
                 bx += chipW + 2;
             }
+        } else if (nonSynthItemId != null && shownCatalogue.profile(nonSynthItemId).isPresent()) {
+            ScreenChrome.text(g, font, tr("recovery.title").getString(),
+                    rightColX + 5, top + 66, rightColWidth - 10, UiPalette.TEXT);
         } else if (currentPlan != null && currentPlan.status() == SynthesisRoutePlanner.Status.NOT_SYNTHESIZABLE) {
             ScreenChrome.text(g, font, tr("allowlist_only").getString(), rightColX + 5, top + 66, rightColWidth - 10, UiPalette.WARNING);
         } else if (currentPlan != null && currentPlan.status() == SynthesisRoutePlanner.Status.BATCH_LIMIT_EXCEEDED) {
@@ -801,6 +831,11 @@ public final class SynthesisRouteScreen extends SubstanceScreenLayer {
             } else if (event.button() == 1) {
                 if (ClientRouteContext.openViewerForResource(h.fluid(), h.id(), true)) return true;
             } else if (event.button() == 2 && h.allowRouteJump()) {
+                var base = recovery().filter(row -> row.targetId().equals(h.id()));
+                if (base.isPresent()) {
+                    openBaseMaterial(base.get());
+                    return true;
+                }
                 selectTargetById(h.fluid() ? TargetKind.SYNTHESIS_FLUID : TargetKind.SYNTHESIS_ITEM, h.id(), "");
                 detailScroll.reset();
                 applyFilter();

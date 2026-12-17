@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "required_mod": "ae2",
+  "required_item": "ae2:quartz_fixture",
+  "item": "ae2:quartz_fixture",
+  "item_count": 2,
+  "matter": [
+    {
+      "substance": "rematter:charged_certus_quartz",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 8000,
+  "synthesis_energy": 16000,
+  "ticks": 200
+}

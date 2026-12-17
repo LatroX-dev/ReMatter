@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "item": "minecraft:netherite_nautilus_armor",
+  "matter": [
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:netherium",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 44000,
+  "synthesis_energy": 88000,
+  "ticks": 1100
+}

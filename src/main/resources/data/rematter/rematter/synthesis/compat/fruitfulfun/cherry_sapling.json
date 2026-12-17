@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "fruitfulfun",
+  "required_item": "fruitfulfun:cherry_sapling",
+  "item": "fruitfulfun:cherry_sapling",
+  "disabled": true
+}

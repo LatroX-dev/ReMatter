@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "natureworkshop",
+  "required_item": "natureworkshop:wing_clippers",
+  "item": "natureworkshop:wing_clippers",
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 250
+    }
+  ],
+  "decomposition_energy": 18000,
+  "synthesis_energy": 36000,
+  "ticks": 450
+}

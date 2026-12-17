@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "justdirethings",
+  "required_item": "justdirethings:paradoxmachine",
+  "item": "justdirethings:paradoxmachine",
+  "matter": [
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 900
+    },
+    {
+      "substance": "rematter:netherium",
+      "phase": "solid",
+      "amount": 1800
+    }
+  ],
+  "decomposition_energy": 21600,
+  "synthesis_energy": 43200,
+  "ticks": 540
+}

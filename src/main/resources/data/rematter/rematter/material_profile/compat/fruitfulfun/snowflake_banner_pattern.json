@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "fruitfulfun",
+  "required_item": "fruitfulfun:snowflake_banner_pattern",
+  "item": "fruitfulfun:snowflake_banner_pattern",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 10
+    },
+    {
+      "substance": "rematter:sucrose",
+      "phase": "solid",
+      "amount": 100
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 100
+    }
+  ],
+  "decomposition_energy": 4000,
+  "synthesis_energy": 8000,
+  "ticks": 100
+}

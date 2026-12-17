@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanismgenerators",
+  "required_item": "mekanismgenerators:wind_generator",
+  "item": "mekanismgenerators:wind_generator",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 8625
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 5000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:osmium",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 8625
+    }
+  ],
+  "decomposition_energy": 258000,
+  "synthesis_energy": 516000,
+  "ticks": 6450
+}

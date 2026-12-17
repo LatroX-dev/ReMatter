@@ -2,10 +2,17 @@
   "schema": 1,
   "name": "Echo",
   "items": [
+    "apotheosis:echoing_spawner_rune",
+    "apothic_enchanting:echoing_deepshelf",
+    "exdeorum:sculk_core",
     "jaopca:storage_blocks.echo",
     "minecraft:echo_shard",
+    "minecraft:recovery_compass",
+    "nautec:sonar_module",
     "occultism:echo_dust",
-    "resourceunified:echo_block"
+    "resourceunified:echo_block",
+    "starcatcher:echoing_hook",
+    "swarmminer:module_ancient"
   ],
   "substances": [
     {
@@ -16,5 +23,12 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "exdeorum:sculk_core",
+    "minecraft:recovery_compass",
+    "nautec:sonar_module",
+    "starcatcher:echoing_hook",
+    "swarmminer:module_ancient"
+  ]
 }

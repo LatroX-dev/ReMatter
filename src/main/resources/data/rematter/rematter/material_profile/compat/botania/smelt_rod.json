@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:smelt_rod",
+  "item": "botania:smelt_rod",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 4800
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:sulfur",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 70400,
+  "synthesis_energy": 140800,
+  "ticks": 1760
+}

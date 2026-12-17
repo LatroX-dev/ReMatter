@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:currant_seed",
+  "item": "croptopia:currant_seed",
+  "category": "natural_material"
+}

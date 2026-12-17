@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "appliedbotanicalmachinery",
+  "required_item": "appliedbotanicalmachinery:catalyst_wood_infinity",
+  "item": "appliedbotanicalmachinery:catalyst_wood_infinity",
+  "disabled": true
+}

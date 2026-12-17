@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "starcatcher",
+  "required_item": "starcatcher:oxidised_copper_hook",
+  "item": "starcatcher:oxidised_copper_hook",
+  "matter": [
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 12000
+    }
+  ],
+  "decomposition_energy": 96000,
+  "synthesis_energy": 192000,
+  "ticks": 2400
+}

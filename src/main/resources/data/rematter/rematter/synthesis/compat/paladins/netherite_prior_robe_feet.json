@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "paladins",
+  "required_item": "paladins:netherite_prior_robe_feet",
+  "item": "paladins:netherite_prior_robe_feet",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "decorative_blocks",
+  "required_item": "decorative_blocks:crimson_palisade",
+  "item": "decorative_blocks:crimson_palisade",
+  "disabled": true
+}

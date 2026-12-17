@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "essenceindustry",
+  "required_item": "essenceindustry:quantum_life_steal_module",
+  "item": "essenceindustry:quantum_life_steal_module",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 11000
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 40500
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 11000
+    }
+  ],
+  "decomposition_energy": 500000,
+  "synthesis_energy": 1000000,
+  "ticks": 12500
+}

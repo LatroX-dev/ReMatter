@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "required_mod": "integratedterminals",
+  "required_item": "integratedterminals:part_terminal_storage",
+  "item": "integratedterminals:part_terminal_storage",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 5000
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 3250
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 5000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 375
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1250
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 50
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 12250
+    },
+    {
+      "substance": "rematter:sucrose",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 850
+    }
+  ],
+  "decomposition_energy": 262600,
+  "synthesis_energy": 525200,
+  "ticks": 6565
+}

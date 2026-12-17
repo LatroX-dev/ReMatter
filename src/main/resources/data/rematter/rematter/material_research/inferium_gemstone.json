@@ -2,8 +2,25 @@
   "schema": 1,
   "name": "Inferium Gemstone",
   "items": [
+    "mysticalagriculture:inferium_axe",
+    "mysticalagriculture:inferium_boots",
+    "mysticalagriculture:inferium_bow",
+    "mysticalagriculture:inferium_chestplate",
+    "mysticalagriculture:inferium_crossbow",
+    "mysticalagriculture:inferium_fishing_rod",
     "mysticalagriculture:inferium_gemstone",
-    "mysticalagriculture:inferium_gemstone_block"
+    "mysticalagriculture:inferium_gemstone_block",
+    "mysticalagriculture:inferium_growth_accelerator",
+    "mysticalagriculture:inferium_helmet",
+    "mysticalagriculture:inferium_hoe",
+    "mysticalagriculture:inferium_leggings",
+    "mysticalagriculture:inferium_pickaxe",
+    "mysticalagriculture:inferium_scythe",
+    "mysticalagriculture:inferium_shears",
+    "mysticalagriculture:inferium_shovel",
+    "mysticalagriculture:inferium_sickle",
+    "mysticalagriculture:inferium_spear",
+    "mysticalagriculture:inferium_sword"
   ],
   "substances": [
     {
@@ -22,5 +39,23 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "mysticalagriculture:inferium_axe",
+    "mysticalagriculture:inferium_boots",
+    "mysticalagriculture:inferium_bow",
+    "mysticalagriculture:inferium_chestplate",
+    "mysticalagriculture:inferium_crossbow",
+    "mysticalagriculture:inferium_fishing_rod",
+    "mysticalagriculture:inferium_helmet",
+    "mysticalagriculture:inferium_hoe",
+    "mysticalagriculture:inferium_leggings",
+    "mysticalagriculture:inferium_pickaxe",
+    "mysticalagriculture:inferium_scythe",
+    "mysticalagriculture:inferium_shears",
+    "mysticalagriculture:inferium_shovel",
+    "mysticalagriculture:inferium_sickle",
+    "mysticalagriculture:inferium_spear",
+    "mysticalagriculture:inferium_sword"
+  ]
 }

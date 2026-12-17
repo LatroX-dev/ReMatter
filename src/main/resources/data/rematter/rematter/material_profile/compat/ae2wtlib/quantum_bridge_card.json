@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "required_mod": "ae2wtlib",
+  "required_item": "ae2wtlib:quantum_bridge_card",
+  "item": "ae2wtlib:quantum_bridge_card",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:certus_quartz",
+      "phase": "solid",
+      "amount": 10000
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 17500
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 12500
+    }
+  ],
+  "decomposition_energy": 364000,
+  "synthesis_energy": 728000,
+  "ticks": 9100
+}

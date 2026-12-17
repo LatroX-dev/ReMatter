@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "item": "minecraft:diamond_helmet",
+  "matter": [
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 5000
+    }
+  ],
+  "decomposition_energy": 40000,
+  "synthesis_energy": 80000,
+  "ticks": 1000,
+  "recovery_cap_with_mod": {
+    "mod": "apotheosis",
+    "substance": "rematter:diamond",
+    "phase": "solid",
+    "amount": 4000
+  }
+}

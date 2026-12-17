@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:broccoli_seed",
+  "item": "croptopia:broccoli_seed",
+  "category": "natural_material"
+}

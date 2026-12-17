@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "comforts",
+  "required_item": "comforts:sleeping_bag_lime",
+  "item": "comforts:sleeping_bag_lime",
+  "disabled": true
+}

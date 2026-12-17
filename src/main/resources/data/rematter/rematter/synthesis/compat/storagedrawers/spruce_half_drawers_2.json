@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "storagedrawers",
+  "required_item": "storagedrawers:spruce_half_drawers_2",
+  "item": "storagedrawers:spruce_half_drawers_2",
+  "disabled": true
+}

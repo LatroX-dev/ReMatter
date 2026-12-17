@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "enderio",
+  "required_item": "enderio:glider_wing",
+  "item": "enderio:glider_wing",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 384
+    },
+    {
+      "substance": "rematter:coal",
+      "phase": "solid",
+      "amount": 1500
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1500
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1500
+    }
+  ],
+  "decomposition_energy": 63072,
+  "synthesis_energy": 126144,
+  "ticks": 1577
+}

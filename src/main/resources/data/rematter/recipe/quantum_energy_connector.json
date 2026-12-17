@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " B ",
+    "EOE",
+    "CKC"
+  ],
+  "key": {
+    "B": "rematter:blue_matrix_crystal",
+    "E": "rematter:ender_conductor",
+    "O": "rematter:optical_circuit",
+    "C": "rematter:reinforced_matter_cable",
+    "K": "rematter:energy_core"
+  },
+  "result": {
+    "id": "rematter:quantum_energy_connector",
+    "count": 2
+  }
+}

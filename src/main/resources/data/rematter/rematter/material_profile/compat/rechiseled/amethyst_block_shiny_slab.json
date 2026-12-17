@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:amethyst_block_shiny_slab",
+  "item": "rechiseled:amethyst_block_shiny_slab",
+  "item_count": 2,
+  "matter": [
+    {
+      "substance": "rematter:amethyst",
+      "phase": "solid",
+      "amount": 4000
+    }
+  ],
+  "decomposition_energy": 128000,
+  "synthesis_energy": 256000,
+  "ticks": 800
+}

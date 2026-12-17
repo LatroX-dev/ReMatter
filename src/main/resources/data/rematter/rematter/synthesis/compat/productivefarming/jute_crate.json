@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:jute_crate",
+  "item": "productivefarming:jute_crate",
+  "disabled": true
+}

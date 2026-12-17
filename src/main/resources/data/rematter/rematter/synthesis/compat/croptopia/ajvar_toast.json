@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:ajvar_toast",
+  "item": "croptopia:ajvar_toast",
+  "disabled": true
+}

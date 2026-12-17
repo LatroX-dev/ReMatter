@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "natureworkshop",
+  "required_item": "natureworkshop:trait_editor",
+  "item": "natureworkshop:trait_editor",
+  "disabled": true
+}

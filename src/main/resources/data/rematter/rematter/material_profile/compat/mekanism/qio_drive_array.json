@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism",
+  "required_item": "mekanism:qio_drive_array",
+  "item": "mekanism:qio_drive_array",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 256
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 6496
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 17000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:osmium",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 19000
+    }
+  ],
+  "decomposition_energy": 494016,
+  "synthesis_energy": 988032,
+  "ticks": 12351
+}

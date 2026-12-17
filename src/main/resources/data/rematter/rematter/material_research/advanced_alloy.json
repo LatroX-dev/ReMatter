@@ -5,6 +5,17 @@
     "energizedpower:advanced_alloy_block",
     "energizedpower:advanced_alloy_ingot",
     "energizedpower:advanced_alloy_plate",
+    "energizedpower:advanced_gear_press_mold",
+    "energizedpower:advanced_rod_press_mold",
+    "energizedpower:advanced_wire_press_mold",
+    "energizedpower:energizing_speed_upgrade_module_1",
+    "energizedpower:energizing_speed_upgrade_module_2",
+    "energizedpower:inventory_teleporter",
+    "energizedpower:item_ejector_upgrade_module_7",
+    "energizedpower:item_ejector_upgrade_module_8",
+    "energizedpower:teleporter",
+    "energizedpower:turbo_item_conveyor_belt",
+    "energizedpower:turbo_item_conveyor_belt_sorter",
     "resourceunified:advanced_alloy_block",
     "resourceunified:advanced_alloy_ingot",
     "resourceunified:advanced_alloy_plate"
@@ -22,5 +33,15 @@
   "derive": false,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "energizedpower:energizing_speed_upgrade_module_1",
+    "energizedpower:energizing_speed_upgrade_module_2",
+    "energizedpower:inventory_teleporter",
+    "energizedpower:item_ejector_upgrade_module_7",
+    "energizedpower:item_ejector_upgrade_module_8",
+    "energizedpower:teleporter",
+    "energizedpower:turbo_item_conveyor_belt",
+    "energizedpower:turbo_item_conveyor_belt_sorter"
+  ]
 }

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "oritech",
+  "required_item": "oritech:promethium_axe",
+  "item": "oritech:promethium_axe",
+  "disabled": true
+}

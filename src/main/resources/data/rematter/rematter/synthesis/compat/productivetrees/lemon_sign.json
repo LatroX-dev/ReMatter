@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:lemon_sign",
+  "item": "productivetrees:lemon_sign",
+  "disabled": true
+}

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "torchmaster",
+  "required_item": "torchmaster:dreadlamp",
+  "item": "torchmaster:dreadlamp",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 1280
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 9000
+    }
+  ],
+  "decomposition_energy": 114240,
+  "synthesis_energy": 228480,
+  "ticks": 2856
+}

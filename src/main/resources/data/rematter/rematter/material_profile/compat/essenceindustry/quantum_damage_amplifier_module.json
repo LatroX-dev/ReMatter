@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "essenceindustry",
+  "required_item": "essenceindustry:quantum_damage_amplifier_module",
+  "item": "essenceindustry:quantum_damage_amplifier_module",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 40500
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 9000
+    }
+  ],
+  "decomposition_energy": 468000,
+  "synthesis_energy": 936000,
+  "ticks": 11700
+}

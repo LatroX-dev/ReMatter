@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "fruitfulfun",
+  "required_item": "fruitfulfun:redlove_boat",
+  "item": "fruitfulfun:redlove_boat",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 8000,
+  "synthesis_energy": 16000,
+  "ticks": 200
+}

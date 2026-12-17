@@ -2,8 +2,25 @@
   "schema": 1,
   "name": "Tertium Gemstone",
   "items": [
+    "mysticalagriculture:tertium_axe",
+    "mysticalagriculture:tertium_boots",
+    "mysticalagriculture:tertium_bow",
+    "mysticalagriculture:tertium_chestplate",
+    "mysticalagriculture:tertium_crossbow",
+    "mysticalagriculture:tertium_fishing_rod",
     "mysticalagriculture:tertium_gemstone",
-    "mysticalagriculture:tertium_gemstone_block"
+    "mysticalagriculture:tertium_gemstone_block",
+    "mysticalagriculture:tertium_growth_accelerator",
+    "mysticalagriculture:tertium_helmet",
+    "mysticalagriculture:tertium_hoe",
+    "mysticalagriculture:tertium_leggings",
+    "mysticalagriculture:tertium_pickaxe",
+    "mysticalagriculture:tertium_scythe",
+    "mysticalagriculture:tertium_shears",
+    "mysticalagriculture:tertium_shovel",
+    "mysticalagriculture:tertium_sickle",
+    "mysticalagriculture:tertium_spear",
+    "mysticalagriculture:tertium_sword"
   ],
   "substances": [
     {
@@ -22,5 +39,23 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "mysticalagriculture:tertium_axe",
+    "mysticalagriculture:tertium_boots",
+    "mysticalagriculture:tertium_bow",
+    "mysticalagriculture:tertium_chestplate",
+    "mysticalagriculture:tertium_crossbow",
+    "mysticalagriculture:tertium_fishing_rod",
+    "mysticalagriculture:tertium_helmet",
+    "mysticalagriculture:tertium_hoe",
+    "mysticalagriculture:tertium_leggings",
+    "mysticalagriculture:tertium_pickaxe",
+    "mysticalagriculture:tertium_scythe",
+    "mysticalagriculture:tertium_shears",
+    "mysticalagriculture:tertium_shovel",
+    "mysticalagriculture:tertium_sickle",
+    "mysticalagriculture:tertium_spear",
+    "mysticalagriculture:tertium_sword"
+  ]
 }

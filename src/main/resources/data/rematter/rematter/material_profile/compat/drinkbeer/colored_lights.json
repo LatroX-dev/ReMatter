@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "drinkbeer",
+  "required_item": "drinkbeer:colored_lights",
+  "item": "drinkbeer:colored_lights",
+  "item_count": 27,
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:pigment",
+      "phase": "solid",
+      "amount": 10800
+    }
+  ],
+  "decomposition_energy": 150400,
+  "synthesis_energy": 300800,
+  "ticks": 3760
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "oritech",
+  "required_item": "oritech:fragment_forge",
+  "item": "oritech:fragment_forge",
+  "disabled": true
+}

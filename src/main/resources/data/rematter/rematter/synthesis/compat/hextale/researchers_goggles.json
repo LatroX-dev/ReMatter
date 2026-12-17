@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "hextale",
+  "required_item": "hextale:researchers_goggles",
+  "item": "hextale:researchers_goggles",
+  "disabled": true
+}

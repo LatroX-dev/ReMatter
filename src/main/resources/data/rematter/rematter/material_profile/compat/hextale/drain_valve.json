@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "hextale",
+  "required_item": "hextale:drain_valve",
+  "item": "hextale:drain_valve",
+  "item_count": 3,
+  "matter": [
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 2375
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 3000
+    }
+  ],
+  "decomposition_energy": 43000,
+  "synthesis_energy": 86000,
+  "ticks": 1075
+}

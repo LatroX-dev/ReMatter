@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "biomesoplenty",
+  "required_item": "biomesoplenty:huge_clover_petal",
+  "item": "biomesoplenty:huge_clover_petal",
+  "disabled": true
+}

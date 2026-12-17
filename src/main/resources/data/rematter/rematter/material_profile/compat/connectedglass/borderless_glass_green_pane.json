@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "required_mod": "connectedglass",
+  "required_item": "connectedglass:borderless_glass_green_pane",
+  "item": "connectedglass:borderless_glass_green_pane",
+  "item_count": 8,
+  "matter": [
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 3000
+    }
+  ],
+  "decomposition_energy": 24000,
+  "synthesis_energy": 48000,
+  "ticks": 600
+}

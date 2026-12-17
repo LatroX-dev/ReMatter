@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwdoors",
+  "required_item": "mcwdoors:cherry_japanese_door",
+  "item": "mcwdoors:cherry_japanese_door",
+  "disabled": true
+}

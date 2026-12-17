@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "required_mod": "appliedbotanicalmachinery",
+  "required_item": "appliedbotanicalmachinery:ultimate_apothecary",
+  "item": "appliedbotanicalmachinery:ultimate_apothecary",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 400
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 18000
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 18000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 26000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 24000
+    }
+  ],
+  "decomposition_energy": 787200,
+  "synthesis_energy": 1574400,
+  "ticks": 19680
+}

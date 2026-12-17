@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism",
+  "required_item": "mekanism:upgrade_stone_generator",
+  "item": "mekanism:upgrade_stone_generator",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 125
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 2125
+    }
+  ],
+  "decomposition_energy": 26000,
+  "synthesis_energy": 52000,
+  "ticks": 650
+}

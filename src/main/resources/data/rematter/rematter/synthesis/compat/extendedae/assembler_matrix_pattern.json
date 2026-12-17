@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "extendedae",
+  "required_item": "extendedae:assembler_matrix_pattern",
+  "item": "extendedae:assembler_matrix_pattern",
+  "disabled": true
+}

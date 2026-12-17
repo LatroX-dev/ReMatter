@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "cookingforblockheads",
+  "required_item": "cookingforblockheads:red_sink",
+  "item": "cookingforblockheads:red_sink",
+  "matter": [
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 20000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 3000
+    }
+  ],
+  "decomposition_energy": 184000,
+  "synthesis_energy": 368000,
+  "ticks": 4600
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:warped_planks_beams_connecting",
+  "item": "rechiseled:warped_planks_beams_connecting",
+  "disabled": true
+}

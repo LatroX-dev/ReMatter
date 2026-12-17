@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "required_mod": "enderio",
+  "required_item": "enderio:niard",
+  "item": "enderio:niard",
+  "item_count": 2,
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 16608
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 16000
+    },
+    {
+      "substance": "rematter:carbon",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 1200
+    },
+    {
+      "substance": "rematter:coal",
+      "phase": "solid",
+      "amount": 2375
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 14375
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 26375
+    }
+  ],
+  "decomposition_energy": 679464,
+  "synthesis_energy": 1358928,
+  "ticks": 16987
+}

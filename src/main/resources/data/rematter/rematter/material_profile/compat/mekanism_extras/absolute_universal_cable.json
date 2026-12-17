@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism_extras",
+  "required_item": "mekanism_extras:absolute_universal_cable",
+  "item": "mekanism_extras:absolute_universal_cable",
+  "item_count": 8,
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 64
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 1500
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 874
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1750
+    }
+  ],
+  "decomposition_energy": 81504,
+  "synthesis_energy": 163008,
+  "ticks": 2038
+}

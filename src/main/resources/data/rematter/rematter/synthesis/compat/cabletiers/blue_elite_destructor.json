@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "cabletiers",
+  "required_item": "cabletiers:blue_elite_destructor",
+  "item": "cabletiers:blue_elite_destructor",
+  "disabled": true
+}

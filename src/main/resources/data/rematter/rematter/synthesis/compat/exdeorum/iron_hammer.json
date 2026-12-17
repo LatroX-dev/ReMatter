@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "exdeorum",
+  "required_item": "exdeorum:iron_hammer",
+  "item": "exdeorum:iron_hammer",
+  "disabled": true
+}

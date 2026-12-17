@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:livingwood_slab",
+  "item": "botania:livingwood_slab",
+  "disabled": true
+}

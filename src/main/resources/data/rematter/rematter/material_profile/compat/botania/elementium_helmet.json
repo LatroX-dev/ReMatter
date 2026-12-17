@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:elementium_helmet",
+  "item": "botania:elementium_helmet",
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 10000
+    }
+  ],
+  "decomposition_energy": 80000,
+  "synthesis_energy": 160000,
+  "ticks": 2000
+}

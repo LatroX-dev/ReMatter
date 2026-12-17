@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism",
+  "required_item": "mekanism:upgrade_anchor",
+  "item": "mekanism:upgrade_anchor",
+  "disabled": true
+}

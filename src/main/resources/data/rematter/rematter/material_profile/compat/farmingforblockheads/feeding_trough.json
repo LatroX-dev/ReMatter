@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "farmingforblockheads",
+  "required_item": "farmingforblockheads:feeding_trough",
+  "item": "farmingforblockheads:feeding_trough",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 400
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:starch",
+      "phase": "solid",
+      "amount": 3800
+    },
+    {
+      "substance": "rematter:sucrose",
+      "phase": "solid",
+      "amount": 100
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 100
+    }
+  ],
+  "decomposition_energy": 41600,
+  "synthesis_energy": 83200,
+  "ticks": 1040
+}

@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:terra_plate",
+  "item": "botania:terra_plate",
+  "matter": [
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:lapis",
+      "phase": "solid",
+      "amount": 27000
+    }
+  ],
+  "decomposition_energy": 248000,
+  "synthesis_energy": 496000,
+  "ticks": 6200
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "oritech",
+  "required_item": "oritech:hand_drill",
+  "item": "oritech:hand_drill",
+  "disabled": true
+}

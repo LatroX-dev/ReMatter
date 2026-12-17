@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "biomesoplenty",
+  "required_item": "biomesoplenty:fir_sign",
+  "item": "biomesoplenty:fir_sign",
+  "disabled": true
+}

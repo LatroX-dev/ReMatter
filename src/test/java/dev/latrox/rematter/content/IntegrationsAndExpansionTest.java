@@ -183,7 +183,22 @@ class IntegrationsAndExpansionTest {
         var botaniaProfiles = registry.profiles().stream()
                 .filter(p -> p.itemId().startsWith("botania:"))
                 .toList();
-        assertEquals(251, botaniaProfiles.size(), "Expected all 251 JAR-verified Botania Revived 2.0.4 item profiles");
+        assertEquals(927, botaniaProfiles.size(), "Includes leaves, cut stone and reviewed assemblies");
+        for (String wood : List.of("livingwood", "dreamwood")) {
+            var planks = registry.profile("botania:" + wood + "_planks").orElseThrow();
+            for (String variant : List.of("framed_" + wood, "pattern_framed_" + wood, "mossy_" + wood + "_planks")) {
+                var part = registry.profile("botania:" + variant).orElseThrow();
+                assertEquals(planks.matter(), part.matter());
+                assertEquals(planks.itemCount(), part.itemCount());
+                assertFalse(registry.synthesisPolicy().allowsItem(part.itemId()));
+            }
+        }
+        var leaves = botaniaProfiles.stream().filter(p -> p.itemId().endsWith("_leaves")).toList();
+        assertEquals(26, leaves.size());
+        for (var leaf : leaves) {
+            assertEquals(registry.profile("minecraft:oak_leaves").orElseThrow().matter(), leaf.matter(), leaf.itemId());
+            assertFalse(registry.synthesisPolicy().allowsItem(leaf.itemId()), leaf.itemId());
+        }
         long synthesizableCount = botaniaProfiles.stream()
                 .filter(p -> registry.synthesisPolicy().allowsItem(p.itemId()))
                 .count();
@@ -280,10 +295,26 @@ class IntegrationsAndExpansionTest {
         assertFalse(registry.synthesisPolicy().allowsItem("botania:metamorphic_forest_bricks"));
         assertFalse(registry.synthesisPolicy().allowsItem("botania:chiseled_metamorphic_forest_bricks"));
 
-        // Functional/generating flowers, tools, armor, baubles, and ambiguous mana_powder stay excluded.
+        // A reviewed tool can be dismantled without bypassing Botania progression.
+        assertEquals(1, registry.profile("botania:manasteel_pick").orElseThrow().itemCount());
+        assertFalse(registry.synthesisPolicy().allowsItem("botania:manasteel_pick"));
+        // Only the paid twigs and ingots count. The upgrade can consume a damaged helmet.
+        var sword = registry.profile("botania:terra_sword").orElseThrow();
+        var helmet = registry.profile("botania:terrasteel_helmet").orElseThrow();
+        assertEquals(Map.of(cellulose, 2_400L, diamond, 2_000L, enderion, 2_000L, iron, 2_000L, silica, 2_000L),
+                sword.matter());
+        assertEquals(Map.of(cellulose, 4_800L, diamond, 3_000L, enderion, 3_000L, iron, 3_000L, silica, 3_000L),
+                helmet.matter());
+        assertFalse(registry.synthesisPolicy().allowsItem(sword.itemId()));
+        assertFalse(registry.synthesisPolicy().allowsItem(helmet.itemId()));
+        // The two reviewed flowers return their four petals' cellulose only.
+        for (String id : List.of("botania:pure_daisy", "botania:endoflame")) {
+            assertEquals(Map.of(SubstanceKey.of("rematter:cellulose", Phase.SOLID), 400L),
+                    registry.profile(id).orElseThrow().matter(), id);
+            assertFalse(registry.synthesisPolicy().allowsItem(id));
+        }
         for (String excluded : List.of(
-                "botania:pure_daisy", "botania:endoflame", "botania:hydroangeas", "botania:orechid",
-                "botania:manasteel_pick", "botania:terra_sword", "botania:terrasteel_helmet",
+                "botania:hydroangeas", "botania:orechid",
                 "botania:mana_ring", "botania:mana_powder")) {
             assertTrue(registry.profile(excluded).isEmpty(), "Should not be registered in chemistry catalogue: " + excluded);
             assertFalse(registry.synthesisPolicy().allowsItem(excluded));
@@ -320,12 +351,12 @@ class IntegrationsAndExpansionTest {
             var sv = new MachineSnapshot.StructureView(3, 3, 5, 20, 1, "ready", 0, 0, 0, 1, 1, 20);
             assertDoesNotThrow(() -> new MachineSnapshot(1, kind.ordinal(), "working", -1, "", 0, 1,
                     0L, 0L, false, false, 0, "", false, 0, MachineSnapshot.Preview.EMPTY, "network", sv,
-                    MachineSnapshot.NetworkView.EMPTY, false, "", MachineSnapshot.OrdersView.EMPTY, List.of()));
+                    MachineSnapshot.NetworkView.EMPTY, false, false, "", MachineSnapshot.OrdersView.EMPTY, List.of()));
         }
         var prepSv = new MachineSnapshot.StructureView(5, 3, 5, 40, 1, "ready", 1, 1, 1, 0, 0, 20);
         assertDoesNotThrow(() -> new MachineSnapshot(1, MachineKind.INDUSTRIAL_PREPARATOR.ordinal(), "working", -1, "", 0, 1,
                 0L, 0L, false, false, 0, "", false, 0, MachineSnapshot.Preview.EMPTY, "none", prepSv,
-                MachineSnapshot.NetworkView.EMPTY, false, "", MachineSnapshot.OrdersView.EMPTY, List.of()));
+                MachineSnapshot.NetworkView.EMPTY, false, false, "", MachineSnapshot.OrdersView.EMPTY, List.of()));
     }
 
     @Test
@@ -354,11 +385,11 @@ class IntegrationsAndExpansionTest {
         var packedMatrixSv = new MachineSnapshot.StructureView(9, 9, 9, 2, 200, "ready", 0, 0, 0, 143, 200, 0);
         assertDoesNotThrow(() -> new MachineSnapshot(1, MachineKind.ENERGY_MATRIX.ordinal(), "ready", -1, "", 0, 1,
                 0L, 0L, false, false, 0, "", false, 0, MachineSnapshot.Preview.EMPTY, "none", packedMatrixSv,
-                MachineSnapshot.NetworkView.EMPTY, false, "", MachineSnapshot.OrdersView.EMPTY, List.of()));
+                MachineSnapshot.NetworkView.EMPTY, false, false, "", MachineSnapshot.OrdersView.EMPTY, List.of()));
         var energyReactorSv = new MachineSnapshot.StructureView(5, 5, 5, 2, 2, "ready", 0, 0, 0, 2, 2, 0);
         assertDoesNotThrow(() -> new MachineSnapshot(1, MachineKind.ENERGY_REACTOR.ordinal(), "generating", -1, "", 0, 1,
                 0L, 0L, false, true, 0, "", false, 0, MachineSnapshot.Preview.EMPTY, "network", energyReactorSv,
-                MachineSnapshot.NetworkView.EMPTY, false, "", MachineSnapshot.OrdersView.EMPTY, List.of()));
+                MachineSnapshot.NetworkView.EMPTY, false, false, "", MachineSnapshot.OrdersView.EMPTY, List.of()));
 
         var registry = ShippedChemistry.standalone();
         assertTrue(registry.environmentSource(SubstanceId.parse("rematter:deep_mineral_extraction")).orElseThrow().deepExtraction());

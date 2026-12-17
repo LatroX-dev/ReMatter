@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntTag;
 import net.minecraft.nbt.ListTag;
@@ -82,6 +83,7 @@ final class MonitorPersistence {
         if (monitor.securityMode() != SecurityMode.PUBLIC) output.putString("security", monitor.securityMode().getSerializedName());
         if (!monitor.customName().isEmpty()) output.putString("custom_name", monitor.customName());
         if (monitor.displayMode() != DisplayMode.SUBSTANCE) output.putString("mode", monitor.displayMode().id());
+        if (monitor.quantumNetworkId() != null) output.store("quantum_network", UUIDUtil.CODEC, monitor.quantumNetworkId());
         if (monitor.target() != null) {
             output.putString("target_id", monitor.target().id().toString());
             output.putString("target_phase", monitor.target().phase().name().toLowerCase(Locale.ROOT));

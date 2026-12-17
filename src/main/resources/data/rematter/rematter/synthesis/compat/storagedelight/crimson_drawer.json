@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "storagedelight",
+  "required_item": "storagedelight:crimson_drawer",
+  "item": "storagedelight:crimson_drawer",
+  "disabled": true
+}

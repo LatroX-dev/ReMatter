@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "item": "minecraft:daylight_detector",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 150
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 3000
+    }
+  ],
+  "decomposition_energy": 49200,
+  "synthesis_energy": 98400,
+  "ticks": 1230
+}

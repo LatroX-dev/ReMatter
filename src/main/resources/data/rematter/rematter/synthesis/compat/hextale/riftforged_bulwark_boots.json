@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "hextale",
+  "required_item": "hextale:riftforged_bulwark_boots",
+  "item": "hextale:riftforged_bulwark_boots",
+  "disabled": true
+}

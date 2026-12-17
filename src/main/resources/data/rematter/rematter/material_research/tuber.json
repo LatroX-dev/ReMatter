@@ -2,8 +2,15 @@
   "schema": 1,
   "name": "Tuber",
   "items": [
+    "croptopia:french_fries",
+    "croptopia:potato_chips",
+    "croptopia:potato_soup",
+    "croptopia:saucy_chips",
+    "farmersdelight:baked_cod_stew",
+    "farmersdelight:potato_crate",
     "minecraft:poisonous_potato",
-    "minecraft:potato"
+    "minecraft:potato",
+    "productivefarming:potato_crate"
   ],
   "substances": [
     {
@@ -18,5 +25,12 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "croptopia:french_fries",
+    "croptopia:potato_chips",
+    "croptopia:potato_soup",
+    "croptopia:saucy_chips",
+    "farmersdelight:baked_cod_stew"
+  ]
 }

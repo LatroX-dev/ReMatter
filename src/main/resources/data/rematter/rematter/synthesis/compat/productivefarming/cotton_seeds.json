@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:cotton_seeds",
+  "item": "productivefarming:cotton_seeds",
+  "disabled": true
+}

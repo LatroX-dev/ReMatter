@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanismadditions",
+  "required_item": "mekanismadditions:brown_plastic_glow_slab",
+  "item": "mekanismadditions:brown_plastic_glow_slab",
+  "disabled": true
+}

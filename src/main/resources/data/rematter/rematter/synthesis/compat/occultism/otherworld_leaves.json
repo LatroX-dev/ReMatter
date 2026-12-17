@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "occultism",
+  "required_item": "occultism:otherworld_leaves",
+  "item": "occultism:otherworld_leaves",
+  "disabled": true
+}

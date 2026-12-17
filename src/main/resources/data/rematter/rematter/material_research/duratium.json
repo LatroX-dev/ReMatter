@@ -2,9 +2,12 @@
   "schema": 1,
   "name": "Duratium",
   "items": [
+    "oritech:bedrock_extractor",
     "oritech:duratium",
     "oritech:duratium_dust",
     "oritech:duratium_ingot",
+    "oritech:machine_core_6",
+    "oritech:quantum_research_station",
     "resourceunified:duratium_block",
     "resourceunified:duratium_dust",
     "resourceunified:duratium_ingot"
@@ -18,5 +21,8 @@
   "derive": false,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "oritech:quantum_research_station"
+  ]
 }

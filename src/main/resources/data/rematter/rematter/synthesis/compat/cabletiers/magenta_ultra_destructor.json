@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "cabletiers",
+  "required_item": "cabletiers:magenta_ultra_destructor",
+  "item": "cabletiers:magenta_ultra_destructor",
+  "disabled": true
+}

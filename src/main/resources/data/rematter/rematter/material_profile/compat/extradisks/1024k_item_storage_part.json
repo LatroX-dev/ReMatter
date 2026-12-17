@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "required_mod": "extradisks",
+  "required_item": "extradisks:1024k_item_storage_part",
+  "item": "extradisks:1024k_item_storage_part",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 20000
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 16000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 20000
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 4000
+    }
+  ],
+  "decomposition_energy": 512000,
+  "synthesis_energy": 1024000,
+  "ticks": 12800
+}

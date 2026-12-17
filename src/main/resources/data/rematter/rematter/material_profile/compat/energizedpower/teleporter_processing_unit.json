@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:teleporter_processing_unit",
+  "item": "energizedpower:teleporter_processing_unit",
+  "matter": [
+    {
+      "substance": "rematter:amethyst",
+      "phase": "solid",
+      "amount": 16000
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 500
+    }
+  ],
+  "decomposition_energy": 196000,
+  "synthesis_energy": 392000,
+  "ticks": 4900
+}

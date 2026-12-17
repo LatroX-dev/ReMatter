@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "biomesoplenty",
+  "required_item": "biomesoplenty:high_grass",
+  "item": "biomesoplenty:high_grass",
+  "category": "natural_material"
+}

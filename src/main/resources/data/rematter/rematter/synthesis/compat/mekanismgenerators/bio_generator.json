@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanismgenerators",
+  "required_item": "mekanismgenerators:bio_generator",
+  "item": "mekanismgenerators:bio_generator",
+  "disabled": true
+}

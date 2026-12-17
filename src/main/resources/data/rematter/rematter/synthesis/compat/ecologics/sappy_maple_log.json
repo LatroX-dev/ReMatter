@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ecologics",
+  "required_item": "ecologics:sappy_maple_log",
+  "item": "ecologics:sappy_maple_log",
+  "disabled": true
+}

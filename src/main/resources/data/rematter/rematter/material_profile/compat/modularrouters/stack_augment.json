@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "required_mod": "modularrouters",
+  "required_item": "modularrouters:stack_augment",
+  "item": "modularrouters:stack_augment",
+  "item_count": 36,
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 1500
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 45
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 4250
+    },
+    {
+      "substance": "rematter:lapis",
+      "phase": "solid",
+      "amount": 11250
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1500
+    }
+  ],
+  "decomposition_energy": 148360,
+  "synthesis_energy": 296720,
+  "ticks": 3709
+}

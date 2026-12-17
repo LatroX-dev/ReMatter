@@ -4,7 +4,9 @@
   "items": [
     "mysticalagriculture:awakened_supremium_ingot",
     "mysticalagriculture:awakened_supremium_ingot_block",
-    "mysticalagriculture:awakened_supremium_nugget"
+    "mysticalagriculture:awakened_supremium_nugget",
+    "mysticalagriculture:awakened_supremium_upgrade",
+    "mysticalagriculture:awakened_supremium_watering_can"
   ],
   "substances": [
     {

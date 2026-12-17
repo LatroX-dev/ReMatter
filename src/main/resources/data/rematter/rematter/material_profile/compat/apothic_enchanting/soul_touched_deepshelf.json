@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "apothic_enchanting",
+  "required_item": "apothic_enchanting:soul_touched_deepshelf",
+  "item": "apothic_enchanting:soul_touched_deepshelf",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 6750
+    },
+    {
+      "substance": "rematter:soil",
+      "phase": "solid",
+      "amount": 13500
+    }
+  ],
+  "decomposition_energy": 226000,
+  "synthesis_energy": 452000,
+  "ticks": 5650
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "refinedstorage",
+  "required_item": "refinedstorage:magenta_controller",
+  "item": "refinedstorage:magenta_controller",
+  "disabled": true
+}

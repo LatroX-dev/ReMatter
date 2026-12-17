@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "required_mod": "infinity_nexus_mod",
+  "required_item": "infinity_nexus_mod:voxel_e",
+  "item": "infinity_nexus_mod:voxel_e",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:astrion",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 900
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:netherium",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:prismarine_crystal",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:prismarine_shard",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 1750
+    },
+    {
+      "substance": "rematter:seashell",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 285200,
+  "synthesis_energy": 570400,
+  "ticks": 7130
+}

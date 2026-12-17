@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:flowering_crabapple_crate",
+  "item": "productivetrees:flowering_crabapple_crate",
+  "disabled": true
+}

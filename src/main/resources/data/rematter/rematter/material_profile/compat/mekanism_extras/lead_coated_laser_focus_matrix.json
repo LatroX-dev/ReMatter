@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism_extras",
+  "required_item": "mekanism_extras:lead_coated_laser_focus_matrix",
+  "item": "mekanism_extras:lead_coated_laser_focus_matrix",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 4500
+    },
+    {
+      "substance": "rematter:carbon",
+      "phase": "solid",
+      "amount": 10
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:lead",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 5000
+    }
+  ],
+  "decomposition_energy": 108080,
+  "synthesis_energy": 216160,
+  "ticks": 2702
+}

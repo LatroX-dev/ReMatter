@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "justdirethings",
+  "required_item": "justdirethings:upgrade_groundstomp",
+  "item": "justdirethings:upgrade_groundstomp",
+  "disabled": true
+}

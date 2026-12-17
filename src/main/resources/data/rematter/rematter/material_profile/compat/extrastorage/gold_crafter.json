@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "required_mod": "extrastorage",
+  "required_item": "extrastorage:gold_crafter",
+  "item": "extrastorage:gold_crafter",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 1600
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 36000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 15000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 5000
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 556800,
+  "synthesis_energy": 1113600,
+  "ticks": 13920
+}

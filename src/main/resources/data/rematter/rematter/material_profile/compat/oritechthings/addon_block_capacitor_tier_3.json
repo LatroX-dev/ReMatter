@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "required_mod": "oritechthings",
+  "required_item": "oritechthings:addon_block_capacitor_tier_3",
+  "item": "oritechthings:addon_block_capacitor_tier_3",
+  "matter": [
+    {
+      "substance": "rematter:carbon",
+      "phase": "solid",
+      "amount": 7500
+    },
+    {
+      "substance": "rematter:fluxite",
+      "phase": "solid",
+      "amount": 16000
+    },
+    {
+      "substance": "rematter:hydrogen",
+      "phase": "gas",
+      "amount": 7500
+    },
+    {
+      "substance": "rematter:lapis",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:nickel",
+      "phase": "solid",
+      "amount": 16000
+    },
+    {
+      "substance": "rematter:platinum",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 416000,
+  "synthesis_energy": 832000,
+  "ticks": 10400
+}

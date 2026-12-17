@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "framedblocks",
+  "required_item": "framedblocks:framed_corner_tube",
+  "item": "framedblocks:framed_corner_tube",
+  "disabled": true
+}

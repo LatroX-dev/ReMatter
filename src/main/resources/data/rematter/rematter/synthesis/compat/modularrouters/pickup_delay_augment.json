@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "modularrouters",
+  "required_item": "modularrouters:pickup_delay_augment",
+  "item": "modularrouters:pickup_delay_augment",
+  "disabled": true
+}

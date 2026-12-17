@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:stone_smooth_brick_paving",
+  "item": "rechiseled:stone_smooth_brick_paving",
+  "disabled": true
+}

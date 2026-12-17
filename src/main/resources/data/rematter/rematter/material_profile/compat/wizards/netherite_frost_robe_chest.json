@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "wizards",
+  "required_item": "wizards:netherite_frost_robe_chest",
+  "item": "wizards:netherite_frost_robe_chest",
+  "matter": [
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:netherium",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:prismarine_shard",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 5000
+    }
+  ],
+  "decomposition_energy": 76000,
+  "synthesis_energy": 152000,
+  "ticks": 1900
+}

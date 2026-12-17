@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "waystones",
+  "required_item": "waystones:red_nether_bricks_waystone",
+  "item": "waystones:red_nether_bricks_waystone",
+  "disabled": true
+}

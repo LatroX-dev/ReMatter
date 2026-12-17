@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "farmersdelight",
+  "required_item": "farmersdelight:tomato_sauce",
+  "item": "farmersdelight:tomato_sauce",
+  "disabled": true
+}

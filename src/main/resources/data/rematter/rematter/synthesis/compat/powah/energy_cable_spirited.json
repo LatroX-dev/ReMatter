@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "powah",
+  "required_item": "powah:energy_cable_spirited",
+  "item": "powah:energy_cable_spirited",
+  "disabled": true
+}

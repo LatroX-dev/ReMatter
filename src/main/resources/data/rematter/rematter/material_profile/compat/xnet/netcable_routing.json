@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "xnet",
+  "required_item": "xnet:netcable_routing",
+  "item": "xnet:netcable_routing",
+  "item_count": 32,
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 3000
+    }
+  ],
+  "decomposition_energy": 56000,
+  "synthesis_energy": 112000,
+  "ticks": 1400
+}

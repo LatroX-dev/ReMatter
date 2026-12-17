@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "required_mod": "essenceindustry",
+  "required_item": "essenceindustry:vitalized_farmland",
+  "item": "essenceindustry:vitalized_farmland",
+  "item_count": 2,
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:calcium_phosphate",
+      "phase": "solid",
+      "amount": 125
+    },
+    {
+      "substance": "rematter:inferium_essence",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:soil",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:starch",
+      "phase": "solid",
+      "amount": 50
+    }
+  ],
+  "decomposition_energy": 29400,
+  "synthesis_energy": 58800,
+  "ticks": 735
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:netherite_to_manasteel_tier_upgrade",
+  "item": "botania:netherite_to_manasteel_tier_upgrade",
+  "disabled": true
+}

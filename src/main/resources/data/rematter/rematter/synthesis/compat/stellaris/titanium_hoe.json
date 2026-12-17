@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_item": "stellaris:titanium_hoe",
+  "item": "stellaris:titanium_hoe",
+  "disabled": true
+}

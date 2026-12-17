@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:elementium_leggings",
+  "item": "botania:elementium_leggings",
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 14000
+    }
+  ],
+  "decomposition_energy": 112000,
+  "synthesis_energy": 224000,
+  "ticks": 2800
+}

@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "required_mod": "integratedtunnels",
+  "required_item": "integratedtunnels:part_exporter_fluid",
+  "item": "integratedtunnels:part_exporter_fluid",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 2250
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 1175
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2250
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 11250
+    }
+  ],
+  "decomposition_energy": 279400,
+  "synthesis_energy": 558800,
+  "ticks": 6985
+}

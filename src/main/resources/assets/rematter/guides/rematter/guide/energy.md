@@ -35,7 +35,7 @@ item_ids:
 ---
 # Store and generate power
 
-An **Energy Core** is the shared Ember capacitor building block behind every Energy Cube tier, the Portable Energy Cell, the Wireless Matter Terminal, the Energy Matrix, and the Energy Reactor.
+An **Energy Core** is the shared Ember capacitor building block behind every Energy Cube tier, the Portable Energy Cell, the Wireless Matter Terminal, [Quantum Energy](quantum.md) devices, the Energy Matrix, and the Energy Reactor.
 
 <RecipeFor id="rematter:energy_core" />
 

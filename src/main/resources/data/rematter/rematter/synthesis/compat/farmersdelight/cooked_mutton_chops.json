@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "farmersdelight",
+  "required_item": "farmersdelight:cooked_mutton_chops",
+  "item": "farmersdelight:cooked_mutton_chops",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "glassential",
+  "required_item": "glassential:colorable_glass",
+  "item": "glassential:colorable_glass",
+  "disabled": true
+}

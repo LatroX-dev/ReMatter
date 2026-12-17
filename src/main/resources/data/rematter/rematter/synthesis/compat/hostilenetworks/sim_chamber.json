@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "hostilenetworks",
+  "required_item": "hostilenetworks:sim_chamber",
+  "item": "hostilenetworks:sim_chamber",
+  "disabled": true
+}

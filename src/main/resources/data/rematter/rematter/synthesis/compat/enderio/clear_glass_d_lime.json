@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "enderio",
+  "required_item": "enderio:clear_glass_d_lime",
+  "item": "enderio:clear_glass_d_lime",
+  "disabled": true
+}

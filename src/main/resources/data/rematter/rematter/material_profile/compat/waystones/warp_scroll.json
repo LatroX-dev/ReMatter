@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "required_mod": "waystones",
+  "required_item": "waystones:warp_scroll",
+  "item": "waystones:warp_scroll",
+  "item_count": 27,
+  "matter": [
+    {
+      "substance": "rematter:amethyst",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 270
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:pigment",
+      "phase": "solid",
+      "amount": 7200
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 1800
+    }
+  ],
+  "decomposition_energy": 178160,
+  "synthesis_energy": 356320,
+  "ticks": 4454
+}

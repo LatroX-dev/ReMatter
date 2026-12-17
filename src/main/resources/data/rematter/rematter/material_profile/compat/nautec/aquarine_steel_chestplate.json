@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "nautec",
+  "required_item": "nautec:aquarine_steel_chestplate",
+  "item": "nautec:aquarine_steel_chestplate",
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1200
+    },
+    {
+      "substance": "rematter:prismarine_crystal",
+      "phase": "solid",
+      "amount": 1100
+    }
+  ],
+  "decomposition_energy": 18400,
+  "synthesis_energy": 36800,
+  "ticks": 460
+}

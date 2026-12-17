@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism",
+  "required_item": "mekanism:geiger_counter",
+  "item": "mekanism:geiger_counter",
+  "disabled": true
+}

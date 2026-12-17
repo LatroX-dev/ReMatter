@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "mysticalagriculture",
+  "required_item": "mysticalagriculture:hunger_resistance_augment",
+  "item": "mysticalagriculture:hunger_resistance_augment",
+  "matter": [
+    {
+      "substance": "rematter:calcium_phosphate",
+      "phase": "solid",
+      "amount": 200
+    },
+    {
+      "substance": "rematter:imperium_essence",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:starch",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:sucrose",
+      "phase": "solid",
+      "amount": 400
+    }
+  ],
+  "decomposition_energy": 47200,
+  "synthesis_energy": 94400,
+  "ticks": 1180
+}

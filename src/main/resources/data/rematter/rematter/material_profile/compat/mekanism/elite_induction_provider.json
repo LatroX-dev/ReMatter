@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism",
+  "required_item": "mekanism:elite_induction_provider",
+  "item": "mekanism:elite_induction_provider",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 13500
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 12000
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:osmium",
+      "phase": "solid",
+      "amount": 7000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 17500
+    }
+  ],
+  "decomposition_energy": 520000,
+  "synthesis_energy": 1040000,
+  "ticks": 13000
+}

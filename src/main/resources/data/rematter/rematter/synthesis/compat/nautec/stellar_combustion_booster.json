@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "nautec",
+  "required_item": "nautec:stellar_combustion_booster",
+  "item": "nautec:stellar_combustion_booster",
+  "disabled": true
+}

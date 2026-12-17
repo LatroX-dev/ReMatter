@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "required_mod": "justdirethings",
+  "required_item": "justdirethings:ferricore_shovel",
+  "item": "justdirethings:ferricore_shovel",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 200
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 450
+    }
+  ],
+  "decomposition_energy": 5200,
+  "synthesis_energy": 10400,
+  "ticks": 130,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 200
+      }
+    ]
+  }
+}

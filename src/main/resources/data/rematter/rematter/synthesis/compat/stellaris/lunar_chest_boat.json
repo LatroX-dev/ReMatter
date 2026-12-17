@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_item": "stellaris:lunar_chest_boat",
+  "item": "stellaris:lunar_chest_boat",
+  "disabled": true
+}

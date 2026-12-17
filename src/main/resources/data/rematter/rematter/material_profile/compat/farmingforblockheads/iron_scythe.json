@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "required_mod": "farmingforblockheads",
+  "required_item": "farmingforblockheads:iron_scythe",
+  "item": "farmingforblockheads:iron_scythe",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 200
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 4000
+    }
+  ],
+  "decomposition_energy": 33600,
+  "synthesis_energy": 67200,
+  "ticks": 840,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 200
+      }
+    ]
+  }
+}

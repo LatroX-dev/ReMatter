@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwfurnitures",
+  "required_item": "mcwfurnitures:dark_oak_modern_chair",
+  "item": "mcwfurnitures:dark_oak_modern_chair",
+  "disabled": true
+}

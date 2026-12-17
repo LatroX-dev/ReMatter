@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "required_mod": "swarmminer",
+  "required_item": "swarmminer:silo_intake",
+  "item": "swarmminer:silo_intake",
+  "item_count": 2,
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 7000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 250
+    }
+  ],
+  "decomposition_energy": 68400,
+  "synthesis_energy": 136800,
+  "ticks": 1710
+}

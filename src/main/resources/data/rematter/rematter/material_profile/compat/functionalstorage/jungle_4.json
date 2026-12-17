@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "required_mod": "functionalstorage",
+  "required_item": "functionalstorage:jungle_4",
+  "item": "functionalstorage:jungle_4",
+  "item_count": 4,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 4200
+    }
+  ],
+  "decomposition_energy": 33600,
+  "synthesis_energy": 67200,
+  "ticks": 840
+}

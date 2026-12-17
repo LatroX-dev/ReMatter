@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "required_mod": "extrastorage",
+  "required_item": "extrastorage:raw_neural_processor",
+  "item": "extrastorage:raw_neural_processor",
+  "item_count": 2,
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 1024
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 175
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 50
+    }
+  ],
+  "decomposition_energy": 200392,
+  "synthesis_energy": 400784,
+  "ticks": 5010
+}

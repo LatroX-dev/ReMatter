@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekmm",
+  "required_item": "mekmm:ultimate_pressing_factory",
+  "item": "mekmm:ultimate_pressing_factory",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 128
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 10000
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 16000
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 5248
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:osmium",
+      "phase": "solid",
+      "amount": 15000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 14500
+    }
+  ],
+  "decomposition_energy": 551008,
+  "synthesis_energy": 1102016,
+  "ticks": 13776
+}

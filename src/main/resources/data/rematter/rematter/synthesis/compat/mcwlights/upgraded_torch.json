@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwlights",
+  "required_item": "mcwlights:upgraded_torch",
+  "item": "mcwlights:upgraded_torch",
+  "disabled": true
+}

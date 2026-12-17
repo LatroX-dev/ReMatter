@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_item": "stellaris:space_suit_leggings",
+  "item": "stellaris:space_suit_leggings",
+  "disabled": true
+}

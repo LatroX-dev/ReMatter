@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "pipez",
+  "required_item": "pipez:energy_pipe",
+  "item": "pipez:energy_pipe",
+  "disabled": true
+}

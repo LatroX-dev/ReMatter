@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "apothic_enchanting",
+  "required_item": "apothic_enchanting:dormant_deepshelf",
+  "item": "apothic_enchanting:dormant_deepshelf",
+  "disabled": true
+}

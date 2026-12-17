@@ -2,7 +2,9 @@
   "schema": 1,
   "name": "Botania Gaia Spirit",
   "items": [
-    "botania:life_essence"
+    "appliedbotanicalmachinery:mana_cell_housing",
+    "botania:life_essence",
+    "botania:spawner_mover"
   ],
   "substances": [
     {
@@ -17,5 +19,9 @@
   "derive": false,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "appliedbotanicalmachinery:mana_cell_housing",
+    "botania:spawner_mover"
+  ]
 }

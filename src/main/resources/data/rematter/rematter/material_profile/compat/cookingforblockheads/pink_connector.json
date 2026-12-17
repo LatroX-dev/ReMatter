@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "cookingforblockheads",
+  "required_item": "cookingforblockheads:pink_connector",
+  "item": "cookingforblockheads:pink_connector",
+  "matter": [
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 24000
+    }
+  ],
+  "decomposition_energy": 192000,
+  "synthesis_energy": 384000,
+  "ticks": 4800
+}

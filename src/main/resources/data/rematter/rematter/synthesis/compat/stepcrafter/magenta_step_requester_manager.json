@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "stepcrafter",
+  "required_item": "stepcrafter:magenta_step_requester_manager",
+  "item": "stepcrafter:magenta_step_requester_manager",
+  "disabled": true
+}

@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "embers_of_extinction",
+  "required_item": "embers_of_extinction:genesis_chamber",
+  "item": "embers_of_extinction:genesis_chamber",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 29000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 9375
+    }
+  ],
+  "decomposition_energy": 395000,
+  "synthesis_energy": 790000,
+  "ticks": 9875
+}

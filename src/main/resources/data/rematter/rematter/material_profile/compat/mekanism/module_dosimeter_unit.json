@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism",
+  "required_item": "mekanism:module_dosimeter_unit",
+  "item": "mekanism:module_dosimeter_unit",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 1500
+    },
+    {
+      "substance": "rematter:carbon",
+      "phase": "solid",
+      "amount": 900
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:hydrogen",
+      "phase": "gas",
+      "amount": 900
+    },
+    {
+      "substance": "rematter:lead",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1500
+    }
+  ],
+  "decomposition_energy": 102400,
+  "synthesis_energy": 204800,
+  "ticks": 2560
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "animal_pen",
+  "required_item": "animal_pen:animal_pen_cherry",
+  "item": "animal_pen:animal_pen_cherry",
+  "disabled": true
+}

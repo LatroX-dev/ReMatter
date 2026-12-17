@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "required_mod": "modularrouters",
+  "required_item": "modularrouters:speed_upgrade",
+  "item": "modularrouters:speed_upgrade",
+  "item_count": 27,
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 18000
+    },
+    {
+      "substance": "rematter:carbon",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 11750
+    },
+    {
+      "substance": "rematter:lapis",
+      "phase": "solid",
+      "amount": 2250
+    },
+    {
+      "substance": "rematter:nitrogen",
+      "phase": "gas",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 18000
+    },
+    {
+      "substance": "rematter:sulfur",
+      "phase": "solid",
+      "amount": 18000
+    }
+  ],
+  "decomposition_energy": 760000,
+  "synthesis_energy": 1520000,
+  "ticks": 19000
+}

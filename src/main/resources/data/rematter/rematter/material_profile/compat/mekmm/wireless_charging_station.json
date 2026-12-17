@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekmm",
+  "required_item": "mekmm:wireless_charging_station",
+  "item": "mekmm:wireless_charging_station",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 192
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 14250
+    },
+    {
+      "substance": "rematter:carbon",
+      "phase": "solid",
+      "amount": 1200
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 18000
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 5872
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 10000
+    },
+    {
+      "substance": "rematter:hydrogen",
+      "phase": "gas",
+      "amount": 1200
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:osmium",
+      "phase": "solid",
+      "amount": 5000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 23000
+    }
+  ],
+  "decomposition_energy": 709712,
+  "synthesis_energy": 1419424,
+  "ticks": 17743
+}

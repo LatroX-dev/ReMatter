@@ -7,6 +7,7 @@
     "occultism:iesnium_ingot",
     "occultism:iesnium_nugget",
     "occultism:iesnium_ore",
+    "occultism:iesnium_pickaxe",
     "occultism:raw_iesnium",
     "occultism:raw_iesnium_block",
     "resourceunified:iesnium_block",
@@ -32,5 +33,8 @@
   "derive": false,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "occultism:iesnium_pickaxe"
+  ]
 }

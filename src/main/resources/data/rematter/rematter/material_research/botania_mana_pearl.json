@@ -2,8 +2,17 @@
   "schema": 1,
   "name": "Botania Mana Pearl",
   "items": [
+    "botania:corporea_retainer",
+    "botania:corporea_spark",
+    "botania:mana_link_upgrade",
     "botania:mana_pearl",
-    "botania:pixie_dust"
+    "botania:pixie_dust",
+    "botania:rainbow_rod",
+    "botania:skydirt_rod",
+    "botania:spark_upgrade_dispersive",
+    "botania:spark_upgrade_dominant",
+    "botania:spark_upgrade_isolated",
+    "botania:spark_upgrade_recessive"
   ],
   "substances": [
     {
@@ -18,5 +27,15 @@
   "derive": false,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "botania:corporea_retainer",
+    "botania:corporea_spark",
+    "botania:mana_link_upgrade",
+    "botania:rainbow_rod",
+    "botania:spark_upgrade_dispersive",
+    "botania:spark_upgrade_dominant",
+    "botania:spark_upgrade_isolated",
+    "botania:spark_upgrade_recessive"
+  ]
 }

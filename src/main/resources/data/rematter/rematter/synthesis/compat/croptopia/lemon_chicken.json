@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:lemon_chicken",
+  "item": "croptopia:lemon_chicken",
+  "disabled": true
+}

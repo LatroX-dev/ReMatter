@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanismgenerators",
+  "required_item": "mekanismgenerators:control_rod_assembly",
+  "item": "mekanismgenerators:control_rod_assembly",
+  "disabled": true
+}

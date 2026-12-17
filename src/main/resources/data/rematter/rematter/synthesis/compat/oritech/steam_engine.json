@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "oritech",
+  "required_item": "oritech:steam_engine",
+  "item": "oritech:steam_engine",
+  "disabled": true
+}

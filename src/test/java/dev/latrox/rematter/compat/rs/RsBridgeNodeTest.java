@@ -6,7 +6,9 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import com.refinedmods.refinedstorage.api.autocrafting.task.ExternalPatternSink;
+import com.refinedmods.refinedstorage.api.autocrafting.task.StepBehavior;
 import com.refinedmods.refinedstorage.api.autocrafting.task.TaskImpl;
+import com.refinedmods.refinedstorage.api.autocrafting.task.TaskListener;
 import com.refinedmods.refinedstorage.api.autocrafting.task.TaskPlanCraftingCalculatorListener;
 import com.refinedmods.refinedstorage.api.autocrafting.task.TaskSnapshot;
 import com.refinedmods.refinedstorage.api.core.Action;
@@ -52,6 +54,48 @@ class RsBridgeNodeTest {
         assertEquals(5000,port.pendingOutputs().stream().mapToLong(AutomationPort.Delivery::amount).sum());
         node.flushOutputs((resource,amount,action,actor)->{throw new IllegalStateException("Ambiguous external write");});
         assertTrue(port.pendingOutputs().isEmpty());assertTrue(port.ledger.snapshot().orders().getFirst().quarantined());
+    }
+    @Test void largeTransfersAreExactBoundedAndSimulatedWithoutOwnership() {
+        var port=new Port();var node=node(port);node.refreshCatalogue();var pattern=node.patterns().getFirst();
+        var water=new RsMatterKey(WATER);
+        for(long invalid:new long[]{128_001L,4_097_000L,Long.MAX_VALUE}) {
+            assertEquals(ExternalPatternSink.Result.REJECTED,node.insertAll(pattern,List.of(new ResourceAmount(water,invalid)),Action.EXECUTE));
+        }
+        var inputs=List.of(new ResourceAmount(water,128_000),new ResourceAmount(water,3_968_000));
+        assertEquals(ExternalPatternSink.Result.ACCEPTED,node.insertAll(pattern,inputs,Action.SIMULATE));
+        assertTrue(port.ledger.isEmpty());
+        assertEquals(ExternalPatternSink.Result.ACCEPTED,node.insertAll(pattern,inputs,Action.EXECUTE));
+        assertEquals(4_096,port.ledger.remainingBatches());
+        assertEquals(Map.of(AutomationPort.Resource.matter(WATER),4_096_000L),port.ledger.next().orElseThrow().ownedInputs());
+        assertEquals(ExternalPatternSink.Result.LOCKED,node.insertAll(pattern,inputs,Action.EXECUTE));
+        assertEquals(1,port.ledger.snapshot().orders().size());
+    }
+    @Test void nativeTaskWaitsForAnOrderSlotAndResumesWithoutLosingAnIteration() {
+        var port=new Port(65_000);var node=node(port);node.refreshCatalogue();
+        var storage=new RootStorageImpl();storage.addSource(node.getStorage());
+        var repository=new PatternRepositoryImpl();node.patterns().forEach(p->repository.add(p,0));
+        var plan=TaskPlanCraftingCalculatorListener.calculatePlan(new CraftingCalculatorImpl(repository,storage),
+                new RsMatterKey(HYDROGEN),130_000,CancellationToken.NONE).orElseThrow();
+        var task=new TaskImpl(plan,Actor.EMPTY,false);
+        for(int i=0;i<100;i++)task.step(storage,layout->List.of(node),StepBehavior.DEFAULT,TaskListener.EMPTY);
+        assertEquals(64,port.ledger.snapshot().orders().size());
+        assertTrue(port.ledger.snapshot().orders().stream().allMatch(order->order.batches()==1));
+        assertTrue(port.ledger.busy());
+        var order=port.ledger.next().orElseThrow();var worker=UUID.randomUUID();
+        assertTrue(port.ledger.claim(order.id(),worker,order.recipe().revision()));
+        assertTrue(port.ledger.advance(order.id(),worker,order.recipe().revision(),20));
+        assertTrue(port.ledger.complete(order.id(),worker,order.recipe().revision()));
+        node.flushOutputs((resource,amount,action,actor)->amount);
+        assertEquals(63,port.ledger.remainingBatches());
+        task.step(storage,layout->List.of(node),StepBehavior.DEFAULT,TaskListener.EMPTY);
+        assertEquals(64,port.ledger.remainingBatches());
+        assertEquals(0,port.store.amount(WATER));
+    }
+    @Test void multipleIngredientsMustUseTheSameBatchCount() {
+        var water=AutomationPort.Resource.matter(WATER);var salt=AutomationPort.Resource.item("minecraft:sand");
+        var recipe=Map.of(water,1_000L,salt,3L);
+        assertEquals(128,RsBridgeNode.exactBatches(recipe,Map.of(water,128_000L,salt,384L)));
+        assertEquals(0,RsBridgeNode.exactBatches(recipe,Map.of(water,128_000L,salt,381L)));
     }
     @Test void stalePhasesRevisionsAndRevokedCacheCannotSupplyResources() {
         var port=new Port();var node=node(port);node.refreshCatalogue();var pattern=node.patterns().getFirst();
@@ -123,11 +167,12 @@ class RsBridgeNodeTest {
     private static final Codec<List<TaskSnapshot>> TASKS=RsTaskPersistence.create(RsMatterKey.CODEC.codec().flatComapMap(key->(ResourceKey)key,
             key->key instanceof RsMatterKey matter?DataResult.success(matter):DataResult.error(()->"Not matter")));
     private static final class Port implements AutomationPort {
-        final UUID owner=UUID.randomUUID(),bridge=UUID.randomUUID();final MatterInventory store=new MatterInventory(64000);
+        final UUID owner=UUID.randomUUID(),bridge=UUID.randomUUID();final MatterInventory store;
         final OrderLedger ledger=new OrderLedger();boolean active=true;
         final Recipe recipe=AutomationRecipeCatalogue.recipe("test:electrolysis","chemical_processor",Map.of(AutomationPort.Resource.matter(WATER),1000L),
                 Map.of(Resource.matter(HYDROGEN),2000L,Resource.matter(OXYGEN),1000L),4000,20);
-        Port(){store.insert(WATER,16000);}
+        Port(){this(16000);}
+        Port(long water){store=new MatterInventory(Math.max(64000,water));store.insert(WATER,water);}
         public UUID ownerId(){return owner;}public UUID bridgeId(){return bridge;}public boolean active(){return active;}
         public Map<SubstanceKey,Long> availableEntries(){return store.contents();}
         public long insert(SubstanceKey k,long amount,AutomationPort.Action mode){return !active?0:mode==AutomationPort.Action.SIMULATE?Math.min(amount,store.freeSpace()):store.insert(k,amount);}

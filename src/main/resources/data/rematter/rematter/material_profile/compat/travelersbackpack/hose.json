@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "travelersbackpack",
+  "required_item": "travelersbackpack:hose",
+  "item": "travelersbackpack:hose",
+  "matter": [
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:pigment",
+      "phase": "solid",
+      "amount": 1600
+    }
+  ],
+  "decomposition_energy": 36800,
+  "synthesis_energy": 73600,
+  "ticks": 920
+}

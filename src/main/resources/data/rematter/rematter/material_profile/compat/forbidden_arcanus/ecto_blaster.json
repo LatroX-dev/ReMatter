@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "forbidden_arcanus",
+  "required_item": "forbidden_arcanus:ecto_blaster",
+  "item": "forbidden_arcanus:ecto_blaster",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 100
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 5000
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 500
+    }
+  ],
+  "decomposition_energy": 56800,
+  "synthesis_energy": 113600,
+  "ticks": 1420
+}

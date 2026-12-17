@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_item": "stellaris:oxygen_propagator",
+  "item": "stellaris:oxygen_propagator",
+  "disabled": true
+}

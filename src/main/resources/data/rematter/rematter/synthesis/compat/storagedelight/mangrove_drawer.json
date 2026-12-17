@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "storagedelight",
+  "required_item": "storagedelight:mangrove_drawer",
+  "item": "storagedelight:mangrove_drawer",
+  "disabled": true
+}

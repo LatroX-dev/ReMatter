@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mobcatcher",
+  "required_item": "mobcatcher:net_launcher",
+  "item": "mobcatcher:net_launcher",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:celery_crate",
+  "item": "productivefarming:celery_crate",
+  "disabled": true
+}

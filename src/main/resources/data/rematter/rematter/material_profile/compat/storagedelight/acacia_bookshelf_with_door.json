@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "storagedelight",
+  "required_item": "storagedelight:acacia_bookshelf_with_door",
+  "item": "storagedelight:acacia_bookshelf_with_door",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 1545
+    }
+  ],
+  "decomposition_energy": 12360,
+  "synthesis_energy": 24720,
+  "ticks": 309
+}

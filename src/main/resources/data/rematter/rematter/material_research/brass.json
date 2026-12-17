@@ -12,9 +12,17 @@
     "hextale:brass_block",
     "hextale:brass_ingot",
     "hextale:brass_nugget",
+    "hextale:brass_pipe",
+    "hextale:bulwark_chestplate",
+    "hextale:pedestal",
+    "hextale:research_table",
+    "hextale:strike_gauntlet",
+    "hextale:void_anchor",
+    "hextale:world_anchor",
     "infinity_nexus_mod:brass_block",
     "infinity_nexus_mod:brass_dust",
     "infinity_nexus_mod:brass_ingot",
+    "infinity_nexus_mod:brass_machine_casing",
     "infinity_nexus_mod:brass_nugget",
     "infinity_nexus_mod:brass_rod",
     "infinity_nexus_mod:brass_sheet",
@@ -26,8 +34,10 @@
     "resourceunified:brass_nugget",
     "resourceunified:brass_plate",
     "resourceunified:brass_rod",
+    "thaumaturge:grapple_gun_tip",
     "thaumaturge:ingot_brass",
     "thaumaturge:metal_brass",
+    "thaumaturge:morphic_resonator",
     "thaumaturge:nugget_brass",
     "thaumaturge:plate_brass"
   ],
@@ -40,5 +50,11 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "hextale:research_table",
+    "hextale:strike_gauntlet",
+    "hextale:world_anchor",
+    "thaumaturge:morphic_resonator"
+  ]
 }

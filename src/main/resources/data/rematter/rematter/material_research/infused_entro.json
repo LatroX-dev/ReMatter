@@ -2,7 +2,15 @@
   "schema": 1,
   "name": "Infused Entro",
   "items": [
+    "extendedae:assembler_matrix_frame",
+    "extendedae:assembler_matrix_pattern",
+    "extendedae:assembler_matrix_wall",
+    "extendedae:caner",
+    "extendedae:crystal_assembler",
+    "extendedae:crystal_fixer",
     "extendedae:entro_ingot",
+    "extendedae:machine_frame",
+    "extendedae:pulverizer",
     "resourceunified:infused_entro_ingot"
   ],
   "substances": [
@@ -22,5 +30,15 @@
   "derive": false,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "extendedae:assembler_matrix_frame",
+    "extendedae:assembler_matrix_pattern",
+    "extendedae:assembler_matrix_wall",
+    "extendedae:caner",
+    "extendedae:crystal_assembler",
+    "extendedae:crystal_fixer",
+    "extendedae:machine_frame",
+    "extendedae:pulverizer"
+  ]
 }

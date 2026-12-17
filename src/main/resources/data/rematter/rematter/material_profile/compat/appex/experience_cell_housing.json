@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "appex",
+  "required_item": "appex:experience_cell_housing",
+  "item": "appex:experience_cell_housing",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 5000
+    }
+  ],
+  "decomposition_energy": 64000,
+  "synthesis_energy": 128000,
+  "ticks": 1600
+}

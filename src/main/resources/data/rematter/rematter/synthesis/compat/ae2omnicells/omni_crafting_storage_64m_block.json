@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ae2omnicells",
+  "required_item": "ae2omnicells:omni_crafting_storage_64m_block",
+  "item": "ae2omnicells:omni_crafting_storage_64m_block",
+  "disabled": true
+}

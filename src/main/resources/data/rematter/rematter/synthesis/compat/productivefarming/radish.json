@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:radish",
+  "item": "productivefarming:radish",
+  "disabled": true
+}

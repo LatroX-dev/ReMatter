@@ -2,7 +2,9 @@
   "schema": 1,
   "name": "Glow Berries",
   "items": [
-    "minecraft:glow_berries"
+    "farmersdelight:gleaming_salad_block",
+    "minecraft:glow_berries",
+    "refurbished_furniture:glow_berry_jam"
   ],
   "substances": [
     {
@@ -21,5 +23,8 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "farmersdelight:gleaming_salad_block"
+  ]
 }

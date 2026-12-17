@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism",
+  "required_item": "mekanism:restrictive_transporter",
+  "item": "mekanism:restrictive_transporter",
+  "item_count": 2,
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2375
+    }
+  ],
+  "decomposition_energy": 19000,
+  "synthesis_energy": 38000,
+  "ticks": 475
+}

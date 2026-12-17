@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:sea_buckthorn",
+  "item": "productivefarming:sea_buckthorn",
+  "disabled": true
+}

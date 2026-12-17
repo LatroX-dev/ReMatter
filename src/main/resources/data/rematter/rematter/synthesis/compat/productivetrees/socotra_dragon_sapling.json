@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:socotra_dragon_sapling",
+  "item": "productivetrees:socotra_dragon_sapling",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "biomesoplenty",
+  "required_item": "biomesoplenty:huge_lily_pad",
+  "item": "biomesoplenty:huge_lily_pad",
+  "category": "natural_material"
+}

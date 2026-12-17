@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "apothic_enchanting",
+  "required_item": "apothic_enchanting:raven_enchanting_table",
+  "item": "apothic_enchanting:raven_enchanting_table",
+  "disabled": true
+}

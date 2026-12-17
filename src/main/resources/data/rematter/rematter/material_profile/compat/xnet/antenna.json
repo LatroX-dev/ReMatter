@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "xnet",
+  "required_item": "xnet:antenna",
+  "item": "xnet:antenna",
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 4500
+    }
+  ],
+  "decomposition_energy": 36000,
+  "synthesis_energy": 72000,
+  "ticks": 900
+}

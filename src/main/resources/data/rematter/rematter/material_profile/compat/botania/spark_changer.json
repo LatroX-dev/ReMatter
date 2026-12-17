@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:spark_changer",
+  "item": "botania:spark_changer",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 4000
+    }
+  ],
+  "decomposition_energy": 120000,
+  "synthesis_energy": 240000,
+  "ticks": 3000
+}

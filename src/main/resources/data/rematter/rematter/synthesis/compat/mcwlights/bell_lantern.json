@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwlights",
+  "required_item": "mcwlights:bell_lantern",
+  "item": "mcwlights:bell_lantern",
+  "disabled": true
+}

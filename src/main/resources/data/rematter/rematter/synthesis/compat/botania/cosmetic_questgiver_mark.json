@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:cosmetic_questgiver_mark",
+  "item": "botania:cosmetic_questgiver_mark",
+  "disabled": true
+}

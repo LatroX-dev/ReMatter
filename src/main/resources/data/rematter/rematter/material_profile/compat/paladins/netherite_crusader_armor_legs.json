@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "paladins",
+  "required_item": "paladins:netherite_crusader_armor_legs",
+  "item": "paladins:netherite_crusader_armor_legs",
+  "matter": [
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 4500
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:netherium",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 500
+    }
+  ],
+  "decomposition_energy": 68000,
+  "synthesis_energy": 136000,
+  "ticks": 1700
+}

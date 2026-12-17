@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "arcadia_pets",
+  "required_item": "arcadia_pets:fusion_altar",
+  "item": "arcadia_pets:fusion_altar",
+  "disabled": true
+}

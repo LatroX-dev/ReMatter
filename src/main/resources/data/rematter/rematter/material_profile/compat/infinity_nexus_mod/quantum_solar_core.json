@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "infinity_nexus_mod",
+  "required_item": "infinity_nexus_mod:quantum_solar_core",
+  "item": "infinity_nexus_mod:quantum_solar_core",
+  "matter": [
+    {
+      "substance": "rematter:astrion",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 12000
+    },
+    {
+      "substance": "rematter:iridium",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:quantium",
+      "phase": "solid",
+      "amount": 500
+    }
+  ],
+  "decomposition_energy": 112000,
+  "synthesis_energy": 224000,
+  "ticks": 2800
+}

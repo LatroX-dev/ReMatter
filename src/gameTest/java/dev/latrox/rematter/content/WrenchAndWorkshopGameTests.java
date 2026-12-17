@@ -7,6 +7,7 @@ import dev.latrox.rematter.energy.EnergyCubeBlockEntity;
 import dev.latrox.rematter.energy.EnergyCubeTier;
 import dev.latrox.rematter.primal.EntangledLinkBlockEntity;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Consumer;
@@ -53,6 +54,7 @@ public final class WrenchAndWorkshopGameTests {
         TESTS.put("matter_drive_front_bays_insert_and_extract_cells_in_world", WrenchAndWorkshopGameTests::driveFrontBays);
         TESTS.put("redstone_modes_and_comparators_reflect_and_gate_machine_work", WrenchAndWorkshopGameTests::redstoneAndComparators);
         TESTS.put("decomposer_salvages_damaged_tools_safely_and_rejects_custom_or_analyzer", WrenchAndWorkshopGameTests::toolSalvageRuntime);
+        TESTS.put("decomposer_salvages_last_use_weapon_and_rejects_invalid_damage", WrenchAndWorkshopGameTests::weaponSalvageRuntime);
         TESTS.put("configuration_card_pairs_links_and_copies_machine_and_cube_setups", WrenchAndWorkshopGameTests::configurationCardOperations);
         TESTS.put("wireless_terminal_charges_binds_and_opens_network_session", WrenchAndWorkshopGameTests::wirelessTerminalOperations);
         TESTS.put("energy_cube_input_output_prevents_same_tick_feedback_oscillation", WrenchAndWorkshopGameTests::bidirectionalCubeAntiOscillation);
@@ -294,9 +296,48 @@ public final class WrenchAndWorkshopGameTests {
         long expectedCopper = (1_000L * (maxDamage - halfDamage)) / maxDamage;
         h.succeedWhen(() -> {
             long storedCopper = drive.matterStore().amount(SubstanceKey.of("rematter:copper", Phase.SOLID));
-            h.assertTrue(decomp.getItem(0).isEmpty() && storedCopper == expectedCopper,
+            long handle = drive.matterStore().amount(SubstanceKey.of("rematter:cellulose", Phase.SOLID));
+            h.assertTrue(decomp.getItem(0).isEmpty() && storedCopper == expectedCopper
+                            && handle == 200L * (maxDamage - halfDamage) / maxDamage,
                     "Damaged copper shovel yielded " + storedCopper + " copper, expected " + expectedCopper);
         });
+    }
+
+    private static void weaponSalvageRuntime(GameTestHelper h) {
+        var owner = h.makeMockPlayer(GameType.SURVIVAL);
+        var drive = placeMachine(h, new BlockPos(2, 2, 2), MachineKind.DRIVE, Direction.NORTH, owner);
+        drive.setItem(MachineCellAccess.slotForBay(MachineKind.DRIVE, 0), new ItemStack(ModContent.MATTER_CELL_4M.get()));
+        var decomp = placeMachine(h, new BlockPos(3, 2, 2), MachineKind.DECOMPOSER, Direction.NORTH, owner);
+        decomp.energy().set(decomp.energyCapacity());
+        var chemistry = dev.latrox.rematter.ReMatter.chemistry();
+        var iron = SubstanceKey.of("rematter:iron", Phase.SOLID);
+        ItemStack sword = new ItemStack(Items.IRON_SWORD);
+        int max = sword.getMaxDamage();
+        sword.setDamageValue(max - 1);
+        long expected = 2_000L / max;
+        var plan = ToolSalvage.plan(chemistry, sword).orElseThrow();
+        h.assertTrue(plan.damaged() && plan.matter().equals(Map.of(iron, expected))
+                        && decomp.canPlaceItem(0, sword) && !RouteJobValidation.isCleanFeedStack(sword, chemistry),
+                "A worn sword must only yield its remaining share and never count as a full-value planner input");
+        h.assertTrue(!chemistry.synthesisPolicy().allowsItem("minecraft:iron_sword")
+                        && ToolSalvage.plan(chemistry, chemistry.profile("minecraft:iron_pickaxe").orElseThrow(), sword).isEmpty(),
+                "A sword must neither be synthesized nor accept a different tool's profile");
+        for (int invalid : new int[]{-1, max, max + 1}) {
+            var malformed = sword.copy();
+            malformed.set(DataComponents.DAMAGE, invalid);
+            h.assertTrue(!decomp.canPlaceItem(0, malformed), "Invalid weapon damage accepted: " + invalid);
+        }
+        for (var item : List.of(Items.DIAMOND_PICKAXE, Items.NETHERITE_CHESTPLATE)) {
+            var clean = item.getDefaultInstance();
+            h.assertTrue(decomp.canPlaceItem(0, clean), "Fresh gear blocked");
+            clean.set(DataComponents.REPAIR_COST, 1);
+            h.assertTrue(!decomp.canPlaceItem(0, clean), "Anvil-modified equipment was accepted");
+            clean.setDamageValue(1);
+            h.assertTrue(!decomp.canPlaceItem(0, clean), "Worn gear bypassed repair protection");
+        }
+        decomp.setItem(0, sword);
+        h.succeedWhen(() -> h.assertTrue(decomp.getItem(0).isEmpty() && drive.matterStore().amount(iron) == expected,
+                "A sword with one use left must recover exactly " + expected + " iron"));
     }
 
     private static void configurationCardOperations(GameTestHelper h) {
@@ -589,7 +630,7 @@ public final class WrenchAndWorkshopGameTests {
                 unformedSnapshot.automation(), unformedSnapshot.running(),
                 unformedSnapshot.fluidAmount(), unformedSnapshot.fluidId(), unformedSnapshot.repeat(), unformedSnapshot.queuedBatches(),
                 unformedSnapshot.preview(), unformedSnapshot.storageSource(), formedView,
-                unformedSnapshot.network(), unformedSnapshot.networkJobs(),
+                unformedSnapshot.network(), unformedSnapshot.networkJobs(), unformedSnapshot.networkControlled(),
                 unformedSnapshot.backend(), unformedSnapshot.orders(), unformedSnapshot.cells());
         clientMenu.acceptSnapshot(formedSnapshot);
         h.assertTrue(!clientMenu.unformedIndustrial() && clientMenu.view() == MachineMenu.View.MAIN,

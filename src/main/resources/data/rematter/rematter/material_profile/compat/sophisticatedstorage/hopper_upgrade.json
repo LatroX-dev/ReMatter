@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "sophisticatedstorage",
+  "required_item": "sophisticatedstorage:hopper_upgrade",
+  "item": "sophisticatedstorage:hopper_upgrade",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 1300
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 11000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 3000
+    }
+  ],
+  "decomposition_energy": 146400,
+  "synthesis_energy": 292800,
+  "ticks": 3660
+}

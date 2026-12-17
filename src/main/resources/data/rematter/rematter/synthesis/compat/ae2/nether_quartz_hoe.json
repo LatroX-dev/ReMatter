@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ae2",
+  "required_item": "ae2:nether_quartz_hoe",
+  "item": "ae2:nether_quartz_hoe",
+  "disabled": true
+}

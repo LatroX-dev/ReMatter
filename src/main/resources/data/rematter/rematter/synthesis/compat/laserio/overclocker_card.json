@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "laserio",
+  "required_item": "laserio:overclocker_card",
+  "item": "laserio:overclocker_card",
+  "disabled": true
+}

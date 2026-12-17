@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "paladins",
+  "required_item": "paladins:iron_claymore",
+  "item": "paladins:iron_claymore",
+  "disabled": true
+}

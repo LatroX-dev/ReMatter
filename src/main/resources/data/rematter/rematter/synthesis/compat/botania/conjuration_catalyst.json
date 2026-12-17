@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:conjuration_catalyst",
+  "item": "botania:conjuration_catalyst",
+  "disabled": true
+}

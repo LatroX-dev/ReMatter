@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "cookingforblockheads",
+  "required_item": "cookingforblockheads:tool_rack",
+  "item": "cookingforblockheads:tool_rack",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 1350
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 26800,
+  "synthesis_energy": 53600,
+  "ticks": 670
+}

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "wizards",
+  "required_item": "wizards:fire_robe_chest",
+  "item": "wizards:fire_robe_chest",
+  "matter": [
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 750
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 5000
+    },
+    {
+      "substance": "rematter:sulfur",
+      "phase": "solid",
+      "amount": 750
+    }
+  ],
+  "decomposition_energy": 52000,
+  "synthesis_energy": 104000,
+  "ticks": 1300
+}

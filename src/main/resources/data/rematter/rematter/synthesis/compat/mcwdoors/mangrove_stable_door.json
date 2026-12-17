@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwdoors",
+  "required_item": "mcwdoors:mangrove_stable_door",
+  "item": "mcwdoors:mangrove_stable_door",
+  "disabled": true
+}

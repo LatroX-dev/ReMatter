@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "biomesoplenty",
+  "required_item": "biomesoplenty:smooth_orange_sandstone_stairs",
+  "item": "biomesoplenty:smooth_orange_sandstone_stairs",
+  "matter": [
+    {
+      "substance": "rematter:pigment",
+      "phase": "solid",
+      "amount": 48
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 4000
+    }
+  ],
+  "decomposition_energy": 32384,
+  "synthesis_energy": 64768,
+  "ticks": 810
+}

@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "refurbished_furniture",
+  "required_item": "refurbished_furniture:oak_storage_cabinet",
+  "item": "refurbished_furniture:oak_storage_cabinet",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 1600
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 20800,
+  "synthesis_energy": 41600,
+  "ticks": 520
+}

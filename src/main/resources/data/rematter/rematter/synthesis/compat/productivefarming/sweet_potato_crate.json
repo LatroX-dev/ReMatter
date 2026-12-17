@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:sweet_potato_crate",
+  "item": "productivefarming:sweet_potato_crate",
+  "disabled": true
+}

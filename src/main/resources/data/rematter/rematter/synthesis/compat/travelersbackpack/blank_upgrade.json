@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "travelersbackpack",
+  "required_item": "travelersbackpack:blank_upgrade",
+  "item": "travelersbackpack:blank_upgrade",
+  "disabled": true
+}

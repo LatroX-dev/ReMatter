@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:quartz_block_brick_paving_slab",
+  "item": "rechiseled:quartz_block_brick_paving_slab",
+  "disabled": true
+}

@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:corporea_retainer",
+  "item": "botania:corporea_retainer",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 450
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 1125
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 2250
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 2250
+    },
+    {
+      "substance": "rematter:sulfur",
+      "phase": "solid",
+      "amount": 1125
+    }
+  ],
+  "decomposition_energy": 59600,
+  "synthesis_energy": 119200,
+  "ticks": 1490
+}

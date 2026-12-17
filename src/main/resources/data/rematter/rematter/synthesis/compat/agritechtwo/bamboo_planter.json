@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "agritechtwo",
+  "required_item": "agritechtwo:bamboo_planter",
+  "item": "agritechtwo:bamboo_planter",
+  "disabled": true
+}

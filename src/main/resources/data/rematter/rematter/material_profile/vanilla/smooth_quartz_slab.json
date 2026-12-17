@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "item": "minecraft:smooth_quartz_slab",
+  "item_count": 2,
+  "matter": [
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 4000
+    }
+  ],
+  "decomposition_energy": 128000,
+  "synthesis_energy": 256000,
+  "ticks": 800
+}

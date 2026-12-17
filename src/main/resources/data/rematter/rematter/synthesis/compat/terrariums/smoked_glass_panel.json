@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "terrariums",
+  "required_item": "terrariums:smoked_glass_panel",
+  "item": "terrariums:smoked_glass_panel",
+  "disabled": true
+}

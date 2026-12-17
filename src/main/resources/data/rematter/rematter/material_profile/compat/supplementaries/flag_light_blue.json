@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "required_mod": "supplementaries",
+  "required_item": "supplementaries:flag_light_blue",
+  "item": "supplementaries:flag_light_blue",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 100
+    },
+    {
+      "substance": "rematter:pigment",
+      "phase": "solid",
+      "amount": 600
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 6000
+    }
+  ],
+  "decomposition_energy": 53600,
+  "synthesis_energy": 107200,
+  "ticks": 1340,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 100
+      }
+    ]
+  }
+}

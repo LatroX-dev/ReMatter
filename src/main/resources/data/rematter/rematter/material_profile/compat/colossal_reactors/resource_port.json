@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "colossal_reactors",
+  "required_item": "colossal_reactors:resource_port",
+  "item": "colossal_reactors:resource_port",
+  "matter": [
+    {
+      "substance": "rematter:graphite",
+      "phase": "solid",
+      "amount": 1250
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1250
+    },
+    {
+      "substance": "rematter:lead",
+      "phase": "solid",
+      "amount": 250
+    }
+  ],
+  "decomposition_energy": 22000,
+  "synthesis_energy": 44000,
+  "ticks": 550
+}

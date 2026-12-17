@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "hextale",
+  "required_item": "hextale:radiant_hextech_axe",
+  "item": "hextale:radiant_hextech_axe",
+  "matter": [
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 4500
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 10000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:sucrose",
+      "phase": "solid",
+      "amount": 2600
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 1700
+    }
+  ],
+  "decomposition_energy": 182400,
+  "synthesis_energy": 364800,
+  "ticks": 4560
+}

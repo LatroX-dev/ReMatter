@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ae2",
+  "required_item": "ae2:equal_distribution_card",
+  "item": "ae2:equal_distribution_card",
+  "disabled": true
+}

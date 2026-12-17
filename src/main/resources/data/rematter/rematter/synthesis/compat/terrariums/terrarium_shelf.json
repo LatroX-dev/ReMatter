@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "terrariums",
+  "required_item": "terrariums:terrarium_shelf",
+  "item": "terrariums:terrarium_shelf",
+  "disabled": true
+}

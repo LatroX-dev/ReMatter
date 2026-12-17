@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "appliedthaumaturge",
+  "required_item": "appliedthaumaturge:arcane_terminal",
+  "item": "appliedthaumaturge:arcane_terminal",
+  "disabled": true
+}

@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "embersquesting",
+  "required_item": "embersquesting:quest_port",
+  "item": "embersquesting:quest_port",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 815
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 12000
+    }
+  ],
+  "decomposition_energy": 102520,
+  "synthesis_energy": 205040,
+  "ticks": 2563
+}

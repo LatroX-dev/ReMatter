@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "exdeorum",
+  "required_item": "exdeorum:fir_crucible",
+  "item": "exdeorum:fir_crucible",
+  "disabled": true
+}

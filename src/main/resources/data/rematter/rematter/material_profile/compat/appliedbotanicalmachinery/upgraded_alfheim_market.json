@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "required_mod": "appliedbotanicalmachinery",
+  "required_item": "appliedbotanicalmachinery:upgraded_alfheim_market",
+  "item": "appliedbotanicalmachinery:upgraded_alfheim_market",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 3600
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 18000
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 18000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 26000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 20000
+    }
+  ],
+  "decomposition_energy": 700800,
+  "synthesis_energy": 1401600,
+  "ticks": 17520
+}

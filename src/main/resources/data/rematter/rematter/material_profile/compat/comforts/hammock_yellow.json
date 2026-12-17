@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "required_mod": "comforts",
+  "required_item": "comforts:hammock_yellow",
+  "item": "comforts:hammock_yellow",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 200
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 1500
+    }
+  ],
+  "decomposition_energy": 13600,
+  "synthesis_energy": 27200,
+  "ticks": 340,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 200
+      }
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:andesite_brick_pattern_stairs",
+  "item": "rechiseled:andesite_brick_pattern_stairs",
+  "disabled": true
+}

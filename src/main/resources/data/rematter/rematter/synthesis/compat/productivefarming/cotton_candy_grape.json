@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:cotton_candy_grape",
+  "item": "productivefarming:cotton_candy_grape",
+  "disabled": true
+}

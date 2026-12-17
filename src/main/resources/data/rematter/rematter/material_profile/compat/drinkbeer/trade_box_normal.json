@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "drinkbeer",
+  "required_item": "drinkbeer:trade_box_normal",
+  "item": "drinkbeer:trade_box_normal",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 700
+    },
+    {
+      "substance": "rematter:emerald",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 13600,
+  "synthesis_energy": 27200,
+  "ticks": 340
+}

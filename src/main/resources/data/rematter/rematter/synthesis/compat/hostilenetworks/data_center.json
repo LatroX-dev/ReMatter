@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "hostilenetworks",
+  "required_item": "hostilenetworks:data_center",
+  "item": "hostilenetworks:data_center",
+  "disabled": true
+}

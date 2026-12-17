@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "starcatcher",
+  "required_item": "starcatcher:dripstone_bobber",
+  "item": "starcatcher:dripstone_bobber",
+  "disabled": true
+}

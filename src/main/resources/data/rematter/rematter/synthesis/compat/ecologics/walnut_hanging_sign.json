@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ecologics",
+  "required_item": "ecologics:walnut_hanging_sign",
+  "item": "ecologics:walnut_hanging_sign",
+  "disabled": true
+}

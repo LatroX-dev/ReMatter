@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:granite_paving",
+  "item": "rechiseled:granite_paving",
+  "matter": [
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1900
+    },
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 750
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 350
+    }
+  ],
+  "decomposition_energy": 8000,
+  "synthesis_energy": 16000,
+  "ticks": 200
+}

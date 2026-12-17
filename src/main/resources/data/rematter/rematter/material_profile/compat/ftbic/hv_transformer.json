@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "ftbic",
+  "required_item": "ftbic:hv_transformer",
+  "item": "ftbic:hv_transformer",
+  "matter": [
+    {
+      "substance": "rematter:aluminum",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 1500
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 52000,
+  "synthesis_energy": 104000,
+  "ticks": 1300
+}

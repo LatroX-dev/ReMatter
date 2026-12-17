@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "regions_unexplored",
+  "required_item": "regions_unexplored:bamboo_sapling",
+  "item": "regions_unexplored:bamboo_sapling",
+  "category": "natural_material"
+}

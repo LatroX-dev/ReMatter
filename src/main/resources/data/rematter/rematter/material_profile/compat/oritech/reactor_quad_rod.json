@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "oritech",
+  "required_item": "oritech:reactor_quad_rod",
+  "item": "oritech:reactor_quad_rod",
+  "matter": [
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 12000
+    },
+    {
+      "substance": "rematter:nickel",
+      "phase": "solid",
+      "amount": 12000
+    },
+    {
+      "substance": "rematter:platinum",
+      "phase": "solid",
+      "amount": 3000
+    }
+  ],
+  "decomposition_energy": 216000,
+  "synthesis_energy": 432000,
+  "ticks": 5400
+}

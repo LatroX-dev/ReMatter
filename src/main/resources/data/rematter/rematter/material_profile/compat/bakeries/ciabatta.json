@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "required_mod": "bakeries",
+  "required_item": "bakeries:ciabatta",
+  "item": "bakeries:ciabatta",
+  "item_count": 4,
+  "matter": [
+    {
+      "substance": "rematter:salt",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 8000,
+  "synthesis_energy": 16000,
+  "ticks": 200
+}

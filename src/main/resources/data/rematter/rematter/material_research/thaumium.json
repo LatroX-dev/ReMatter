@@ -2,13 +2,30 @@
   "schema": 1,
   "name": "Thaumium",
   "items": [
+    "appliedthaumaturge:essentia_cell_housing",
     "resourceunified:thaumium_block",
     "resourceunified:thaumium_nugget",
     "resourceunified:thaumium_plate",
+    "thaumaturge:arcane_grindstone",
+    "thaumaturge:fortress_chest",
+    "thaumaturge:fortress_helm",
+    "thaumaturge:fortress_legs",
     "thaumaturge:ingot_thaumium",
     "thaumaturge:metal_thaumium",
     "thaumaturge:nugget_thaumium",
-    "thaumaturge:plate_thaumium"
+    "thaumaturge:plate_thaumium",
+    "thaumaturge:thaumium_axe",
+    "thaumaturge:thaumium_boots",
+    "thaumaturge:thaumium_chest",
+    "thaumaturge:thaumium_helm",
+    "thaumaturge:thaumium_hoe",
+    "thaumaturge:thaumium_legs",
+    "thaumaturge:thaumium_pickaxe",
+    "thaumaturge:thaumium_shield",
+    "thaumaturge:thaumium_shovel",
+    "thaumaturge:thaumium_spear",
+    "thaumaturge:thaumium_sword",
+    "thaumaturge:wand_cap_thaumium_inert"
   ],
   "substances": [
     {
@@ -19,5 +36,19 @@
   "derive": false,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "appliedthaumaturge:essentia_cell_housing",
+    "thaumaturge:arcane_grindstone",
+    "thaumaturge:fortress_chest",
+    "thaumaturge:fortress_helm",
+    "thaumaturge:fortress_legs",
+    "thaumaturge:thaumium_axe",
+    "thaumaturge:thaumium_hoe",
+    "thaumaturge:thaumium_pickaxe",
+    "thaumaturge:thaumium_shield",
+    "thaumaturge:thaumium_shovel",
+    "thaumaturge:thaumium_spear",
+    "thaumaturge:thaumium_sword"
+  ]
 }

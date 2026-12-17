@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "wizards",
+  "required_item": "wizards:frost_robe_legs",
+  "item": "wizards:frost_robe_legs",
+  "disabled": true
+}

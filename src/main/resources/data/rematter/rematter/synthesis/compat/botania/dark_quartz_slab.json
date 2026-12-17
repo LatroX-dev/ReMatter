@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:dark_quartz_slab",
+  "item": "botania:dark_quartz_slab",
+  "disabled": true
+}

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "storagedelight",
+  "required_item": "storagedelight:crimson_drawer_with_books",
+  "item": "storagedelight:crimson_drawer_with_books",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 1745
+    }
+  ],
+  "decomposition_energy": 13960,
+  "synthesis_energy": 27920,
+  "ticks": 349
+}

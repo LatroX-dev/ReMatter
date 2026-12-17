@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanismtools",
+  "required_item": "mekanismtools:lapis_lazuli_helmet",
+  "item": "mekanismtools:lapis_lazuli_helmet",
+  "matter": [
+    {
+      "substance": "rematter:lapis",
+      "phase": "solid",
+      "amount": 5000
+    }
+  ],
+  "decomposition_energy": 40000,
+  "synthesis_energy": 80000,
+  "ticks": 1000
+}

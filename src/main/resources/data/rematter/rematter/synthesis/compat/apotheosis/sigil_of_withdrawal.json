@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "apotheosis",
+  "required_item": "apotheosis:sigil_of_withdrawal",
+  "item": "apotheosis:sigil_of_withdrawal",
+  "disabled": true
+}

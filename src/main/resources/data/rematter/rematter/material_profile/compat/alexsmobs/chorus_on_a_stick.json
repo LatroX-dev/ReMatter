@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "alexsmobs",
+  "required_item": "alexsmobs:chorus_on_a_stick",
+  "item": "alexsmobs:chorus_on_a_stick",
+  "matter": [
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 100
+    },
+    {
+      "substance": "rematter:sucrose",
+      "phase": "solid",
+      "amount": 200
+    }
+  ],
+  "decomposition_energy": 4000,
+  "synthesis_energy": 8000,
+  "ticks": 100
+}

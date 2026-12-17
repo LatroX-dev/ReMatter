@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "embersquesting",
+  "required_item": "embersquesting:quest_port",
+  "item": "embersquesting:quest_port",
+  "disabled": true
+}

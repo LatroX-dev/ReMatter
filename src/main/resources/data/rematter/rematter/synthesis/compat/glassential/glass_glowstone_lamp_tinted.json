@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "glassential",
+  "required_item": "glassential:glass_glowstone_lamp_tinted",
+  "item": "glassential:glass_glowstone_lamp_tinted",
+  "disabled": true
+}

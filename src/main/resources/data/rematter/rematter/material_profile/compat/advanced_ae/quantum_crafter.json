@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "advanced_ae",
+  "required_item": "advanced_ae:quantum_crafter",
+  "item": "advanced_ae:quantum_crafter",
+  "matter": [
+    {
+      "substance": "rematter:certus_quartz",
+      "phase": "solid",
+      "amount": 750
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 12000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1500
+    }
+  ],
+  "decomposition_energy": 114000,
+  "synthesis_energy": 228000,
+  "ticks": 2850
+}

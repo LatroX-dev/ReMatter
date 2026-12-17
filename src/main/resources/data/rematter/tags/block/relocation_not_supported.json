@@ -49,6 +49,8 @@
     "rematter:primal_pressurized_tank",
     "rematter:primal_reactor_controller",
     "rematter:primal_storage_bin",
+    "rematter:quantum_energy_controller",
+    "rematter:quantum_energy_connector",
     "rematter:reinforced_energy_cube",
     "rematter:reinforced_fluid_pipe",
     "rematter:reinforced_gas_pipe",

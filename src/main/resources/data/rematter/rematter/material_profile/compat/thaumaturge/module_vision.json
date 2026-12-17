@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "required_mod": "thaumaturge",
+  "required_item": "thaumaturge:module_vision",
+  "item": "thaumaturge:module_vision",
+  "item_count": 3,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 900
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:pigment",
+      "phase": "solid",
+      "amount": 600
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 1200
+    },
+    {
+      "substance": "rematter:sucrose",
+      "phase": "solid",
+      "amount": 1200
+    }
+  ],
+  "decomposition_energy": 111200,
+  "synthesis_energy": 222400,
+  "ticks": 2780,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 300
+      }
+    ]
+  }
+}

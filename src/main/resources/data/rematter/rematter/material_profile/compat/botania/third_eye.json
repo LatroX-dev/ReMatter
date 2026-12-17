@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:third_eye",
+  "item": "botania:third_eye",
+  "matter": [
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 3200
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:starch",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:sucrose",
+      "phase": "solid",
+      "amount": 400
+    },
+    {
+      "substance": "rematter:sulfur",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 400
+    }
+  ],
+  "decomposition_energy": 130400,
+  "synthesis_energy": 260800,
+  "ticks": 3260
+}

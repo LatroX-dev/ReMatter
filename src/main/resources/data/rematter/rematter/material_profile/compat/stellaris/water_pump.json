@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_item": "stellaris:water_pump",
+  "item": "stellaris:water_pump",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:titanium",
+      "phase": "solid",
+      "amount": 10000
+    }
+  ],
+  "decomposition_energy": 80000,
+  "synthesis_energy": 160000,
+  "ticks": 2000
+}

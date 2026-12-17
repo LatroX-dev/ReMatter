@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:thunder_sword",
+  "item": "botania:thunder_sword",
+  "matter": [
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 24000,
+  "synthesis_energy": 48000,
+  "ticks": 600
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "biomesoplenty",
+  "required_item": "biomesoplenty:purple_wildflowers",
+  "item": "biomesoplenty:purple_wildflowers",
+  "category": "natural_material"
+}

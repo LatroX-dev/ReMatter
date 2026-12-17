@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "required_mod": "alexsmobs",
+  "required_item": "alexsmobs:enderiophage_rocket",
+  "item": "alexsmobs:enderiophage_rocket",
+  "item_count": 27,
+  "matter": [
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 3600
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 1800
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 12600
+    }
+  ],
+  "decomposition_energy": 160000,
+  "synthesis_energy": 320000,
+  "ticks": 4000
+}

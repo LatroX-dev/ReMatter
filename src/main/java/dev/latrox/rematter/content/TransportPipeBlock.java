@@ -516,7 +516,7 @@ public final class TransportPipeBlock extends Block implements EntityBlock {
             if (adjBlock instanceof MachineBlock) {
                 if (level.getBlockEntity(adjPos) instanceof MachineBlockEntity m) {
                     if (level instanceof ServerLevel) {
-                        return m.allowsItemPipeAccess(faceOnAdj, pipeOwner, pipeMode);
+                        return m.canConnectPipe(medium, faceOnAdj, pipeOwner, pipeMode);
                     }
                     return !m.kind().isStorage() && !IndustrialStructure.isIndustrial(m.kind())
                             && (m.allowsPort(faceOnAdj, MachinePortMode.ITEM_INPUT)
@@ -569,7 +569,7 @@ public final class TransportPipeBlock extends Block implements EntityBlock {
             if (adjBlock instanceof MachineBlock) {
                 if (level.getBlockEntity(adjPos) instanceof MachineBlockEntity m) {
                     if (level instanceof ServerLevel) {
-                        return m.allowsFluidPipeAccess(faceOnAdj, pipeOwner, pipeMode);
+                        return m.canConnectPipe(medium, faceOnAdj, pipeOwner, pipeMode);
                     }
                     return m.allowsPort(faceOnAdj, MachinePortMode.FLUID_INPUT)
                             || m.allowsPort(faceOnAdj, MachinePortMode.FLUID_OUTPUT);
@@ -599,7 +599,7 @@ public final class TransportPipeBlock extends Block implements EntityBlock {
         if (adjBlock instanceof MachineBlock) {
             if (level.getBlockEntity(adjPos) instanceof MachineBlockEntity m) {
                 if (level instanceof ServerLevel) {
-                    return m.allowsGasPipeAccess(faceOnAdj, pipeOwner, pipeMode);
+                    return m.canConnectPipe(medium, faceOnAdj, pipeOwner, pipeMode);
                 }
                 return m.kind().isStorage() && m.allowsPort(faceOnAdj, MachinePortMode.CHEMICAL);
             }

@@ -2,10 +2,19 @@
   "schema": 1,
   "name": "Energetic Alloy",
   "items": [
+    "enderio:advanced_capacitor_bank",
+    "enderio:attractor_obelisk",
+    "enderio:aversion_obelisk",
+    "enderio:electromagnet",
     "enderio:energetic_alloy_block",
+    "enderio:energetic_alloy_grinding_ball",
     "enderio:energetic_alloy_ingot",
     "enderio:energetic_alloy_nugget",
     "enderio:energized_gear",
+    "enderio:inhibitor_obelisk",
+    "enderio:relocator_obelisk",
+    "enderio:slice_and_splice",
+    "enderio:soul_binder",
     "resourceunified:energetic_alloy_block",
     "resourceunified:energetic_alloy_ingot",
     "resourceunified:energetic_alloy_nugget",
@@ -36,5 +45,11 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "enderio:attractor_obelisk",
+    "enderio:electromagnet",
+    "enderio:inhibitor_obelisk",
+    "enderio:relocator_obelisk"
+  ]
 }

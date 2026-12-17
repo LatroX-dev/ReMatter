@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "infinity_nexus_miner",
+  "required_item": "infinity_nexus_miner:gold_structure",
+  "item": "infinity_nexus_miner:gold_structure",
+  "matter": [
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 3000
+    }
+  ],
+  "decomposition_energy": 24000,
+  "synthesis_energy": 48000,
+  "ticks": 600
+}

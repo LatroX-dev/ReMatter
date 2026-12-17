@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivebees",
+  "required_item": "productivebees:bamboo_nest",
+  "item": "productivebees:bamboo_nest",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 700
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 500
+    }
+  ],
+  "decomposition_energy": 9600,
+  "synthesis_energy": 19200,
+  "ticks": 240
+}

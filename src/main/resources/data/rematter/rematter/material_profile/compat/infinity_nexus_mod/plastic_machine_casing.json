@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "infinity_nexus_mod",
+  "required_item": "infinity_nexus_mod:plastic_machine_casing",
+  "item": "infinity_nexus_mod:plastic_machine_casing",
+  "matter": [
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 800
+    }
+  ],
+  "decomposition_energy": 12800,
+  "synthesis_energy": 25600,
+  "ticks": 320
+}

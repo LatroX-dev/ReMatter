@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "enderio",
+  "required_item": "enderio:resetting_lever_ten_inv",
+  "item": "enderio:resetting_lever_ten_inv",
+  "disabled": true
+}

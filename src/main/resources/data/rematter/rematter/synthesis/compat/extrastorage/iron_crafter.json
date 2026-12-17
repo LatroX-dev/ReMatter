@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "extrastorage",
+  "required_item": "extrastorage:iron_crafter",
+  "item": "extrastorage:iron_crafter",
+  "disabled": true
+}

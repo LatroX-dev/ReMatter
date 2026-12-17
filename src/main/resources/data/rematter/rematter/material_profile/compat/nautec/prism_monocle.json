@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "nautec",
+  "required_item": "nautec:prism_monocle",
+  "item": "nautec:prism_monocle",
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:prismarine_crystal",
+      "phase": "solid",
+      "amount": 1400
+    }
+  ],
+  "decomposition_energy": 17600,
+  "synthesis_energy": 35200,
+  "ticks": 440
+}

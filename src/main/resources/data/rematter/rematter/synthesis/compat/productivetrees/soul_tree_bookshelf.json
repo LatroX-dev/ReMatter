@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:soul_tree_bookshelf",
+  "item": "productivetrees:soul_tree_bookshelf",
+  "disabled": true
+}

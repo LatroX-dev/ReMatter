@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:prismarine_bricks_diagonal_tiles_slab",
+  "item": "rechiseled:prismarine_bricks_diagonal_tiles_slab",
+  "disabled": true
+}

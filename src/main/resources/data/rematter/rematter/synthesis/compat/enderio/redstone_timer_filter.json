@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "enderio",
+  "required_item": "enderio:redstone_timer_filter",
+  "item": "enderio:redstone_timer_filter",
+  "disabled": true
+}

@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "item": "minecraft:wooden_pickaxe",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 500
+    }
+  ],
+  "decomposition_energy": 2250,
+  "synthesis_energy": 4500,
+  "ticks": 60,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 200
+      }
+    ]
+  }
+}

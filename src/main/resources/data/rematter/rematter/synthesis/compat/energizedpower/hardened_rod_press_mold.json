@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:hardened_rod_press_mold",
+  "item": "energizedpower:hardened_rod_press_mold",
+  "disabled": true
+}

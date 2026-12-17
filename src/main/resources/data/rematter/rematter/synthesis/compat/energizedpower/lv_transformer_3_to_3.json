@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:lv_transformer_3_to_3",
+  "item": "energizedpower:lv_transformer_3_to_3",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rsinsertexportupgrade",
+  "required_item": "rsinsertexportupgrade:insert_upgrade",
+  "item": "rsinsertexportupgrade:insert_upgrade",
+  "disabled": true
+}

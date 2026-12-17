@@ -3,8 +3,10 @@
   "name": "Pulsating Alloy",
   "items": [
     "enderio:pulsating_alloy_block",
+    "enderio:pulsating_alloy_grinding_ball",
     "enderio:pulsating_alloy_ingot",
     "enderio:pulsating_alloy_nugget",
+    "enderio:wireless_charger_antenna",
     "resourceunified:pulsating_alloy_block",
     "resourceunified:pulsating_alloy_ingot",
     "resourceunified:pulsating_alloy_nugget"
@@ -26,5 +28,8 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "enderio:wireless_charger_antenna"
+  ]
 }

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "farmersdelight",
+  "required_item": "farmersdelight:shepherds_pie_block",
+  "item": "farmersdelight:shepherds_pie_block",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "wizards",
+  "required_item": "wizards:netherite_fire_robe_legs",
+  "item": "wizards:netherite_fire_robe_legs",
+  "disabled": true
+}

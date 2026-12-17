@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "starcatcher",
+  "required_item": "starcatcher:exposed_copper_hook",
+  "item": "starcatcher:exposed_copper_hook",
+  "disabled": true
+}

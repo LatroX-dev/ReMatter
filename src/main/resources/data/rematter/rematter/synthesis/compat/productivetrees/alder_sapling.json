@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:alder_sapling",
+  "item": "productivetrees:alder_sapling",
+  "disabled": true
+}

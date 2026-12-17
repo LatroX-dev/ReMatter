@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "refinedstorage",
+  "required_item": "refinedstorage:blue_destructor",
+  "item": "refinedstorage:blue_destructor",
+  "disabled": true
+}

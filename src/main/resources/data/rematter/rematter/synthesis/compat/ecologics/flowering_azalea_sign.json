@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ecologics",
+  "required_item": "ecologics:flowering_azalea_sign",
+  "item": "ecologics:flowering_azalea_sign",
+  "disabled": true
+}

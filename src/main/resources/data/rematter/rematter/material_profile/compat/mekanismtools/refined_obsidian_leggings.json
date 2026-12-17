@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanismtools",
+  "required_item": "mekanismtools:refined_obsidian_leggings",
+  "item": "mekanismtools:refined_obsidian_leggings",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 448
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 875
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1750
+    }
+  ],
+  "decomposition_energy": 24584,
+  "synthesis_energy": 49168,
+  "ticks": 615
+}

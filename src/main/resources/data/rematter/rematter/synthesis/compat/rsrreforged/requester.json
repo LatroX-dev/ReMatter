@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rsrreforged",
+  "required_item": "rsrreforged:requester",
+  "item": "rsrreforged:requester",
+  "disabled": true
+}

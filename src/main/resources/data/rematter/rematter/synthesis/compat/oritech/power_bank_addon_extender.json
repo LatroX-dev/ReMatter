@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "oritech",
+  "required_item": "oritech:power_bank_addon_extender",
+  "item": "oritech:power_bank_addon_extender",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:elderberry_sapling",
+  "item": "productivetrees:elderberry_sapling",
+  "disabled": true
+}

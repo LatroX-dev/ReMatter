@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:spring_onion_crate",
+  "item": "productivefarming:spring_onion_crate",
+  "matter": [
+    {
+      "substance": "rematter:starch",
+      "phase": "solid",
+      "amount": 1800
+    },
+    {
+      "substance": "rematter:sucrose",
+      "phase": "solid",
+      "amount": 900
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 900
+    }
+  ],
+  "decomposition_energy": 28800,
+  "synthesis_energy": 57600,
+  "ticks": 720
+}

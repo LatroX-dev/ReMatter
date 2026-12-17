@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "required_mod": "fishofthieves",
+  "required_item": "fishofthieves:dark_oak_fish_plaque",
+  "item": "fishofthieves:dark_oak_fish_plaque",
+  "item_count": 6,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 16000,
+  "synthesis_energy": 32000,
+  "ticks": 400,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 400
+      }
+    ]
+  }
+}

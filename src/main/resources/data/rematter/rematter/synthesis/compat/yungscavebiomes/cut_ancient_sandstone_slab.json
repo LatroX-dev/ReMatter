@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "yungscavebiomes",
+  "required_item": "yungscavebiomes:cut_ancient_sandstone_slab",
+  "item": "yungscavebiomes:cut_ancient_sandstone_slab",
+  "disabled": true
+}

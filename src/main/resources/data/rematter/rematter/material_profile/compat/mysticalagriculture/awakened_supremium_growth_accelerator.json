@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "mysticalagriculture",
+  "required_item": "mysticalagriculture:awakened_supremium_growth_accelerator",
+  "item": "mysticalagriculture:awakened_supremium_growth_accelerator",
+  "item_count": 3,
+  "matter": [
+    {
+      "substance": "rematter:awakened_supremium_essence",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:prosperity_essence",
+      "phase": "solid",
+      "amount": 4000
+    }
+  ],
+  "decomposition_energy": 88000,
+  "synthesis_energy": 176000,
+  "ticks": 2200
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "forbidden_arcanus",
+  "required_item": "forbidden_arcanus:oak_wand",
+  "item": "forbidden_arcanus:oak_wand",
+  "disabled": true
+}

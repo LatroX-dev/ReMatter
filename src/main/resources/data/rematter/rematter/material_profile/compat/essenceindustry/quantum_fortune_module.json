@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "essenceindustry",
+  "required_item": "essenceindustry:quantum_fortune_module",
+  "item": "essenceindustry:quantum_fortune_module",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 42500
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 9000
+    }
+  ],
+  "decomposition_energy": 484000,
+  "synthesis_energy": 968000,
+  "ticks": 12100
+}

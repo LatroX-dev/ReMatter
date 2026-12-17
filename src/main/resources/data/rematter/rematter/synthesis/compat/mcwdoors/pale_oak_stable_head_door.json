@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwdoors",
+  "required_item": "mcwdoors:pale_oak_stable_head_door",
+  "item": "mcwdoors:pale_oak_stable_head_door",
+  "disabled": true
+}

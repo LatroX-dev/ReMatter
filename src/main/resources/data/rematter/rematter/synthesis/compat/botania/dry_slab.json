@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:dry_slab",
+  "item": "botania:dry_slab",
+  "disabled": true
+}

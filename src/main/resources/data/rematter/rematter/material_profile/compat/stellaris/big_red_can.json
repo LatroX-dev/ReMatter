@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_item": "stellaris:big_red_can",
+  "item": "stellaris:big_red_can",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 50000
+    }
+  ],
+  "decomposition_energy": 400000,
+  "synthesis_energy": 800000,
+  "ticks": 10000
+}

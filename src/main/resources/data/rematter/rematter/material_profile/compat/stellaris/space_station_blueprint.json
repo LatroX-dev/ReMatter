@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_item": "stellaris:space_station_blueprint",
+  "item": "stellaris:space_station_blueprint",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 40
+    },
+    {
+      "substance": "rematter:titanium",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 8320,
+  "synthesis_energy": 16640,
+  "ticks": 208
+}

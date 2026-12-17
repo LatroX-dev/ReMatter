@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:ender_eye_block",
+  "item": "botania:ender_eye_block",
+  "disabled": true
+}

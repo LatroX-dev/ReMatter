@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "agritechtwo",
+  "required_item": "agritechtwo:birch_raised_bed",
+  "item": "agritechtwo:birch_raised_bed",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 500
+    }
+  ],
+  "decomposition_energy": 4000,
+  "synthesis_energy": 8000,
+  "ticks": 100
+}

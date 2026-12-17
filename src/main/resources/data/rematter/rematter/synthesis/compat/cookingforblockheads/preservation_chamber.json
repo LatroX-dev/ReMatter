@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "cookingforblockheads",
+  "required_item": "cookingforblockheads:preservation_chamber",
+  "item": "cookingforblockheads:preservation_chamber",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "pipez",
+  "required_item": "pipez:filter_destination_tool",
+  "item": "pipez:filter_destination_tool",
+  "disabled": true
+}

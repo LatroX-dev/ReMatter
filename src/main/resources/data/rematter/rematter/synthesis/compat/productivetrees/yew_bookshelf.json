@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:yew_bookshelf",
+  "item": "productivetrees:yew_bookshelf",
+  "disabled": true
+}

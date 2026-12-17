@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:item_conveyor_belt_switch",
+  "item": "energizedpower:item_conveyor_belt_switch",
+  "item_count": 3,
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 3500
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 2700
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 22000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 6500
+    }
+  ],
+  "decomposition_energy": 325600,
+  "synthesis_energy": 651200,
+  "ticks": 8140,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 300
+      }
+    ]
+  }
+}

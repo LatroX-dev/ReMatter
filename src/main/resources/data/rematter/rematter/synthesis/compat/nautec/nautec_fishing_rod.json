@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "nautec",
+  "required_item": "nautec:nautec_fishing_rod",
+  "item": "nautec:nautec_fishing_rod",
+  "disabled": true
+}

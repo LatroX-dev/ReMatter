@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:eggplant_crate",
+  "item": "productivefarming:eggplant_crate",
+  "disabled": true
+}

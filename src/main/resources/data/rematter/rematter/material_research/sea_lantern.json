@@ -2,7 +2,9 @@
   "schema": 1,
   "name": "Sea Lantern",
   "items": [
-    "minecraft:sea_lantern"
+    "mcwlights:sea_lantern_slab",
+    "minecraft:sea_lantern",
+    "supplementaries:redstone_illuminator"
   ],
   "substances": [
     {
@@ -17,5 +19,8 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "supplementaries:redstone_illuminator"
+  ]
 }

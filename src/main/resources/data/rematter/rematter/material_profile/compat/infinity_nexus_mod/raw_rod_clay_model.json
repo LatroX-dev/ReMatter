@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "infinity_nexus_mod",
+  "required_item": "infinity_nexus_mod:raw_rod_clay_model",
+  "item": "infinity_nexus_mod:raw_rod_clay_model",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 18000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 152000,
+  "synthesis_energy": 304000,
+  "ticks": 3800
+}

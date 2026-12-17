@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "archers",
+  "required_item": "archers:archers_workbench",
+  "item": "archers:archers_workbench",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 300
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 1250
+    }
+  ],
+  "decomposition_energy": 12400,
+  "synthesis_energy": 24800,
+  "ticks": 310
+}

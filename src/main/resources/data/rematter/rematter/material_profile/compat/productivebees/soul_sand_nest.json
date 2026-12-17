@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivebees",
+  "required_item": "productivebees:soul_sand_nest",
+  "item": "productivebees:soul_sand_nest",
+  "matter": [
+    {
+      "substance": "rematter:carbon",
+      "phase": "solid",
+      "amount": 200
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 20
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 9760,
+  "synthesis_energy": 19520,
+  "ticks": 244
+}

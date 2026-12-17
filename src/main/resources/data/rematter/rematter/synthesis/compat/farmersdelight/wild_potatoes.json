@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "farmersdelight",
+  "required_item": "farmersdelight:wild_potatoes",
+  "item": "farmersdelight:wild_potatoes",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ecologics",
+  "required_item": "ecologics:orange_maple_leaves",
+  "item": "ecologics:orange_maple_leaves",
+  "disabled": true
+}

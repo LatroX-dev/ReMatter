@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "forbidden_arcanus",
+  "required_item": "forbidden_arcanus:boom_arrow",
+  "item": "forbidden_arcanus:boom_arrow",
+  "item_count": 4,
+  "matter": [
+    {
+      "substance": "rematter:carbon",
+      "phase": "solid",
+      "amount": 2500
+    },
+    {
+      "substance": "rematter:nitrogen",
+      "phase": "gas",
+      "amount": 2500
+    },
+    {
+      "substance": "rematter:sulfur",
+      "phase": "solid",
+      "amount": 2500
+    }
+  ],
+  "decomposition_energy": 60000,
+  "synthesis_energy": 120000,
+  "ticks": 1500
+}

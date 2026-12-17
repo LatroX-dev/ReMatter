@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism",
+  "required_item": "mekanism:module_soul_surfer_unit",
+  "item": "mekanism:module_soul_surfer_unit",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:carbon",
+      "phase": "solid",
+      "amount": 200
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 20
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1500
+    }
+  ],
+  "decomposition_energy": 57760,
+  "synthesis_energy": 115520,
+  "ticks": 1444
+}

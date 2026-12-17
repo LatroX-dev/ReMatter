@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:carrot_crate",
+  "item": "productivefarming:carrot_crate",
+  "disabled": true
+}

@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "required_mod": "animal_pen",
+  "required_item": "animal_pen:gold_aviary",
+  "item": "animal_pen:gold_aviary",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 13500
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 13500
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 29000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 13500
+    }
+  ],
+  "decomposition_energy": 556000,
+  "synthesis_energy": 1112000,
+  "ticks": 13900
+}

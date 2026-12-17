@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ftbic",
+  "required_item": "ftbic:advanced_circuit",
+  "item": "ftbic:advanced_circuit",
+  "disabled": true
+}

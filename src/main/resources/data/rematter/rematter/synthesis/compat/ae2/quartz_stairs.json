@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ae2",
+  "required_item": "ae2:quartz_stairs",
+  "item": "ae2:quartz_stairs",
+  "disabled": true
+}

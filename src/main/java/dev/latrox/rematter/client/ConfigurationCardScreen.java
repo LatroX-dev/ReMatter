@@ -5,6 +5,7 @@ import dev.latrox.rematter.content.ConfigurationCardData;
 import dev.latrox.rematter.content.ConfigurationCardMenu;
 import dev.latrox.rematter.content.MachinePortMode;
 import dev.latrox.rematter.content.MachinePortMode.Side;
+import dev.latrox.rematter.content.MatterMonitorBlockEntity.DisplayMode;
 import dev.latrox.rematter.content.PipeDistributionMode;
 import dev.latrox.rematter.content.PipeSideOverride;
 import dev.latrox.rematter.content.PortSides;
@@ -341,7 +342,7 @@ public final class ConfigurationCardScreen extends AbstractContainerScreen<Confi
                     s.filterIds().size()).getString()).orElse("");
             case "matter_void" -> data.matterVoidSetup().map(s -> tr("summary.valve_filters", s.filterIds().size()).getString()).orElse("");
             case "matter_monitor" -> data.matterMonitorSetup().map(s -> {
-                String base = s.target() == null
+                String base = s.target() == null || s.displayMode() != DisplayMode.SUBSTANCE
                         ? Component.translatable("screen.rematter.matter_monitor.mode." + s.displayMode().id()).getString()
                         : SubstanceNames.labelled(s.target()).getString();
                 String wallTag = !s.wallLinked() ? "Solo"

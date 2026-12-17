@@ -10,18 +10,25 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterBlockStateModels;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
 @EventBusSubscriber(modid = ReMatter.MOD_ID, value = Dist.CLIENT)
 public final class ClientSetup {
     private ClientSetup() {}
+    @SubscribeEvent public static void registerQuantumColors(RegisterColorHandlersEvent.BlockTintSources event) {
+        event.register(java.util.List.of(QuantumNetworkColors.tint(0), QuantumNetworkColors.tint(1)),
+                ModContent.QUANTUM_CONNECTOR.get());
+    }
+
     @SubscribeEvent public static void registerScreens(RegisterMenuScreensEvent event) {
         MachineSoundManager.register();
         event.register(ModContent.MACHINE_MENU.get(), MachineScreen::new);
         event.register(ModContent.ENERGY_CUBE_MENU.get(), EnergyCubeScreen::new);
         event.register(ModContent.CELL_TRANSFER_MENU.get(), CellTransferScreen::new);
         event.register(ModContent.WIRELESS_ACCESS_POINT_MENU.get(), WirelessAccessPointScreen::new);
+        event.register(ModContent.QUANTUM_MENU.get(), QuantumScreen::new);
         event.register(ModContent.MATTER_LEVEL_EMITTER_MENU.get(), MatterLevelEmitterScreen::new);
         event.register(ModContent.MATTER_MONITOR_MENU.get(), MatterMonitorScreen::new);
         event.register(ModContent.CHEMICAL_TANK_MENU.get(), ChemicalTankScreen::new);
@@ -53,6 +60,7 @@ public final class ClientSetup {
     }
     @SubscribeEvent public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ModContent.MACHINE_ENTITY.get(), MachineRenderer::new);
+        event.registerBlockEntityRenderer(ModContent.QUANTUM_CONTROLLER_ENTITY.get(), QuantumCrystalRenderer::new);
         event.registerBlockEntityRenderer(ModContent.CELL_TRANSFER_STATION_ENTITY.get(),CellTransferStationRenderer::new);
         event.registerBlockEntityRenderer(ModContent.INDUSTRIAL_MODULE_ENTITY.get(), IndustrialModuleRenderer::new);
         event.registerBlockEntityRenderer(ModContent.MATTER_MONITOR_ENTITY.get(), MatterMonitorRenderer::new);

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "exdeorum",
+  "required_item": "exdeorum:iron_watering_can",
+  "item": "exdeorum:iron_watering_can",
+  "disabled": true
+}

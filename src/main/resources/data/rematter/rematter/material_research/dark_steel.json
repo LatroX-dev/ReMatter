@@ -2,10 +2,23 @@
   "schema": 1,
   "name": "Dark Steel",
   "items": [
+    "enderio:cold_fire_igniter",
     "enderio:dark_bimetal_gear",
+    "enderio:dark_steel_bars",
     "enderio:dark_steel_block",
+    "enderio:dark_steel_door",
+    "enderio:dark_steel_grinding_ball",
     "enderio:dark_steel_ingot",
+    "enderio:dark_steel_ladder",
     "enderio:dark_steel_nugget",
+    "enderio:dark_steel_pressure_plate",
+    "enderio:dark_steel_sword",
+    "enderio:dark_steel_trapdoor",
+    "enderio:enchanter",
+    "enderio:glider",
+    "enderio:glider_wing",
+    "enderio:silent_dark_steel_pressure_plate",
+    "enderio:staff_of_travelling",
     "resourceunified:dark_steel_block",
     "resourceunified:dark_steel_gear",
     "resourceunified:dark_steel_ingot",
@@ -32,5 +45,13 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "enderio:dark_steel_sword",
+    "enderio:enchanter",
+    "enderio:glider",
+    "enderio:glider_wing",
+    "enderio:silent_dark_steel_pressure_plate",
+    "enderio:staff_of_travelling"
+  ]
 }

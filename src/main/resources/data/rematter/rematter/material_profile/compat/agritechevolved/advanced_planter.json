@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "agritechevolved",
+  "required_item": "agritechevolved:advanced_planter",
+  "item": "agritechevolved:advanced_planter",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 30000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 272000,
+  "synthesis_energy": 544000,
+  "ticks": 6800
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:pattern_framed_dreamwood",
+  "item": "botania:pattern_framed_dreamwood",
+  "disabled": true
+}

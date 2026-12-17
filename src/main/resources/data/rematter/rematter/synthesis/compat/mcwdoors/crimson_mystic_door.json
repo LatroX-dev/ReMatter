@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwdoors",
+  "required_item": "mcwdoors:crimson_mystic_door",
+  "item": "mcwdoors:crimson_mystic_door",
+  "disabled": true
+}

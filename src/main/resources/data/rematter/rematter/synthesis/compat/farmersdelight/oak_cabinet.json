@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "farmersdelight",
+  "required_item": "farmersdelight:oak_cabinet",
+  "item": "farmersdelight:oak_cabinet",
+  "disabled": true
+}

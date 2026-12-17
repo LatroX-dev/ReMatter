@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:blue_pavement_slab",
+  "item": "botania:blue_pavement_slab",
+  "disabled": true
+}

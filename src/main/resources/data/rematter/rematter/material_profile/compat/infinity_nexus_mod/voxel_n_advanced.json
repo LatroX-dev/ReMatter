@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "infinity_nexus_mod",
+  "required_item": "infinity_nexus_mod:voxel_n_advanced",
+  "item": "infinity_nexus_mod:voxel_n_advanced",
+  "matter": [
+    {
+      "substance": "rematter:astrion",
+      "phase": "solid",
+      "amount": 27000
+    },
+    {
+      "substance": "rematter:carbon",
+      "phase": "solid",
+      "amount": 30
+    },
+    {
+      "substance": "rematter:iridium",
+      "phase": "solid",
+      "amount": 54000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:quantium",
+      "phase": "solid",
+      "amount": 27000
+    }
+  ],
+  "decomposition_energy": 888240,
+  "synthesis_energy": 1776480,
+  "ticks": 22206
+}

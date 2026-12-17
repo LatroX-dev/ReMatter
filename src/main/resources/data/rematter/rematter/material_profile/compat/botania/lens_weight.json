@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:lens_weight",
+  "item": "botania:lens_weight",
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:prismarine_crystal",
+      "phase": "solid",
+      "amount": 7000
+    }
+  ],
+  "decomposition_energy": 88000,
+  "synthesis_energy": 176000,
+  "ticks": 2200
+}

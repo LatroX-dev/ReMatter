@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:machine_configurator",
+  "item": "energizedpower:machine_configurator",
+  "disabled": true
+}

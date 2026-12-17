@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "terrariums",
+  "required_item": "terrariums:glass_arch",
+  "item": "terrariums:glass_arch",
+  "disabled": true
+}

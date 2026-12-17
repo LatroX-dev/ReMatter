@@ -2,7 +2,8 @@
   "schema": 1,
   "name": "Golden Carrot",
   "items": [
-    "minecraft:golden_carrot"
+    "minecraft:golden_carrot",
+    "mysticalagriculture:night_vision_augment"
   ],
   "substances": [
     {
@@ -25,5 +26,8 @@
   "derive": false,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "mysticalagriculture:night_vision_augment"
+  ]
 }

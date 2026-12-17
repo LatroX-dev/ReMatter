@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "enderio",
+  "required_item": "enderio:reinforced_obsidian_block",
+  "item": "enderio:reinforced_obsidian_block",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 448
+    },
+    {
+      "substance": "rematter:carbon",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:coal",
+      "phase": "solid",
+      "amount": 750
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 750
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 3750
+    }
+  ],
+  "decomposition_energy": 61584,
+  "synthesis_energy": 123168,
+  "ticks": 1540
+}

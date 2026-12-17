@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:expansion_box_copoazu",
+  "item": "productivetrees:expansion_box_copoazu",
+  "disabled": true
+}

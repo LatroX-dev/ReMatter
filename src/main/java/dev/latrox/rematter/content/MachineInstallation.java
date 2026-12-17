@@ -103,12 +103,7 @@ final class MachineInstallation {
             machine.touchObservations();
             MatterCableBlock.refreshLoadedAround(server, machine.getBlockPos());
         }
-        if (previous.allows(MachinePortMode.FLUID_INPUT) != next.allows(MachinePortMode.FLUID_INPUT)
-                || previous.allows(MachinePortMode.FLUID_OUTPUT) != next.allows(MachinePortMode.FLUID_OUTPUT)
-                || previous.allows(MachinePortMode.CHEMICAL) != next.allows(MachinePortMode.CHEMICAL)) {
-            TransportPipeBlock.refreshAround(server, machine.getBlockPos());
-        }
-        machine.getLevel().invalidateCapabilities(machine.getBlockPos());
+        MachinePortAccess.refreshConnections(server, machine.getBlockPos());
         machine.sendClientUpdateNow();
         return true;
     }
@@ -157,7 +152,7 @@ final class MachineInstallation {
             machine.extensions().invalidatePassiveEval();
         }
         machine.touchObservations();
-        server.invalidateCapabilities(machine.getBlockPos());
+        MachinePortAccess.refreshConnections(server, machine.getBlockPos());
         MatterCableBlock.refreshLoadedAround(server, machine.getBlockPos());
         machine.sendClientUpdateNow();
         machine.setChanged();

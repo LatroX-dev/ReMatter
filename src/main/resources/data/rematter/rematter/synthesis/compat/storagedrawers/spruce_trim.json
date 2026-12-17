@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "storagedrawers",
+  "required_item": "storagedrawers:spruce_trim",
+  "item": "storagedrawers:spruce_trim",
+  "disabled": true
+}

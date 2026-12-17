@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ftbic",
+  "required_item": "ftbic:hv_reinforced_cable",
+  "item": "ftbic:hv_reinforced_cable",
+  "disabled": true
+}

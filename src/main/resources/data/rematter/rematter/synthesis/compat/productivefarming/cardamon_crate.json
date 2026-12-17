@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:cardamon_crate",
+  "item": "productivefarming:cardamon_crate",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:peanut_seed",
+  "item": "croptopia:peanut_seed",
+  "category": "natural_material"
+}

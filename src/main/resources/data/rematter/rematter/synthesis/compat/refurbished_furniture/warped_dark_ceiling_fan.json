@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "refurbished_furniture",
+  "required_item": "refurbished_furniture:warped_dark_ceiling_fan",
+  "item": "refurbished_furniture:warped_dark_ceiling_fan",
+  "disabled": true
+}

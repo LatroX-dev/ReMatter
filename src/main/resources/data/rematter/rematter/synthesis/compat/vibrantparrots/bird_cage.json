@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "vibrantparrots",
+  "required_item": "vibrantparrots:bird_cage",
+  "item": "vibrantparrots:bird_cage",
+  "disabled": true
+}

@@ -49,7 +49,7 @@ A row named **Unknown substance** with an ID and phase belongs to a substance wh
 
 Cells have both a total capacity and a limit of 512 substance/phase pairs. Use or export stock to free space. Swapping to an empty Cell does not move the old Cell's contents into it.
 
-Collect the Synthesizer's output, make room in its output chest, or drain its tank. Enable Automation for hoppers and pipes. A complete batch must fit; different fluids cannot share a tank.
+Collect the Synthesizer's output, make room in its output chest, or drain its tank. For pipes and hoppers, check that **Settings → Access → Pipes & hoppers** is **Allowed** and that the connected face supports output. A complete batch must fit. Different fluids cannot share a tank.
 
 ## Check a network or reactor
 

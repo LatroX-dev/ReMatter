@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism",
+  "required_item": "mekanism:ultimate_thermodynamic_conductor",
+  "item": "mekanism:ultimate_thermodynamic_conductor",
+  "item_count": 8,
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 32
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 375
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 562
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 500
+    }
+  ],
+  "decomposition_energy": 59752,
+  "synthesis_energy": 119504,
+  "ticks": 1494
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "alexsmobs",
+  "required_item": "alexsmobs:cooked_lobster_tail",
+  "item": "alexsmobs:cooked_lobster_tail",
+  "disabled": true
+}

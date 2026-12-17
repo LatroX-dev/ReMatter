@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "required_mod": "powah",
+  "required_item": "powah:reactor_spirited",
+  "item": "powah:reactor_spirited",
+  "item_count": 4,
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 22500
+    },
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 875
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 16000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 14000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 22500
+    },
+    {
+      "substance": "rematter:uraninite",
+      "phase": "solid",
+      "amount": 9000
+    }
+  ],
+  "decomposition_energy": 679000,
+  "synthesis_energy": 1358000,
+  "ticks": 16975
+}

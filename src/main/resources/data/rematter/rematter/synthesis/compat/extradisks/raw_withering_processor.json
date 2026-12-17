@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "extradisks",
+  "required_item": "extradisks:raw_withering_processor",
+  "item": "extradisks:raw_withering_processor",
+  "disabled": true
+}

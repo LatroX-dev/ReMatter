@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "animal_pen",
+  "required_item": "animal_pen:animal_pen_dark_oak",
+  "item": "animal_pen:animal_pen_dark_oak",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 1500
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 1500
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 400
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1500
+    }
+  ],
+  "decomposition_energy": 39200,
+  "synthesis_energy": 78400,
+  "ticks": 980
+}

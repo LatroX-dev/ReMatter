@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "required_mod": "integratedcrafting",
+  "required_item": "integratedcrafting:part_interface_crafting",
+  "item": "integratedcrafting:part_interface_crafting",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 1350
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 4500
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 50
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 2500
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 50
+    }
+  ],
+  "decomposition_energy": 103600,
+  "synthesis_energy": 207200,
+  "ticks": 2590
+}

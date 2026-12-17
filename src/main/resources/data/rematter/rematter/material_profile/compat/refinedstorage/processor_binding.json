@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "refinedstorage",
+  "required_item": "refinedstorage:processor_binding",
+  "item": "refinedstorage:processor_binding",
+  "item_count": 8,
+  "matter": [
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 700
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 200
+    }
+  ],
+  "decomposition_energy": 7200,
+  "synthesis_energy": 14400,
+  "ticks": 180
+}

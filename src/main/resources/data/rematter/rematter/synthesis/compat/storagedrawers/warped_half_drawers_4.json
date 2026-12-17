@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "storagedrawers",
+  "required_item": "storagedrawers:warped_half_drawers_4",
+  "item": "storagedrawers:warped_half_drawers_4",
+  "disabled": true
+}

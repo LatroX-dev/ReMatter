@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "drinkbeer",
+  "required_item": "drinkbeer:bartending_table_normal",
+  "item": "drinkbeer:bartending_table_normal",
+  "disabled": true
+}

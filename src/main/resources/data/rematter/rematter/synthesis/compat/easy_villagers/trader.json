@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "easy_villagers",
+  "required_item": "easy_villagers:trader",
+  "item": "easy_villagers:trader",
+  "disabled": true
+}

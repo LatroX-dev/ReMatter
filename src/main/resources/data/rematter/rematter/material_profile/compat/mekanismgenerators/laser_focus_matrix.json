@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanismgenerators",
+  "required_item": "mekanismgenerators:laser_focus_matrix",
+  "item": "mekanismgenerators:laser_focus_matrix",
+  "item_count": 2,
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:carbon",
+      "phase": "solid",
+      "amount": 20
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:lead",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 10000
+    }
+  ],
+  "decomposition_energy": 216160,
+  "synthesis_energy": 432320,
+  "ticks": 5404
+}

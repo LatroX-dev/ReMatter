@@ -4,8 +4,15 @@
   "items": [
     "ae2:certus_quartz_crystal",
     "ae2:certus_quartz_dust",
+    "ae2:cut_quartz_block",
     "ae2:printed_calculation_processor",
     "ae2:quartz_block",
+    "ae2:quartz_slab",
+    "ae2:quartz_stairs",
+    "ae2:quartz_wall",
+    "appflux:core_16k",
+    "appflux:core_1k",
+    "appflux:core_4k",
     "resourceunified:certus_quartz_block",
     "resourceunified:certus_quartz_dust"
   ],
@@ -18,5 +25,10 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 2,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "appflux:core_16k",
+    "appflux:core_1k",
+    "appflux:core_4k"
+  ]
 }

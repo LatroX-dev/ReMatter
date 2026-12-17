@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:coal_block_compacted_stairs",
+  "item": "rechiseled:coal_block_compacted_stairs",
+  "disabled": true
+}

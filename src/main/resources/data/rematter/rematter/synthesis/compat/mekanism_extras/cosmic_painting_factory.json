@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism_extras",
+  "required_item": "mekanism_extras:cosmic_painting_factory",
+  "item": "mekanism_extras:cosmic_painting_factory",
+  "disabled": true
+}

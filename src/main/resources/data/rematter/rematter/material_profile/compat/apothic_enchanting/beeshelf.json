@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "apothic_enchanting",
+  "required_item": "apothic_enchanting:beeshelf",
+  "item": "apothic_enchanting:beeshelf",
+  "matter": [
+    {
+      "substance": "rematter:beeswax",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 1200
+    },
+    {
+      "substance": "rematter:sucrose",
+      "phase": "solid",
+      "amount": 4800
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 96000,
+  "synthesis_energy": 192000,
+  "ticks": 2400
+}

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwlights",
+  "required_item": "mcwlights:copper_wall_candle_holder",
+  "item": "mcwlights:copper_wall_candle_holder",
+  "matter": [
+    {
+      "substance": "rematter:beeswax",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 250
+    }
+  ],
+  "decomposition_energy": 26000,
+  "synthesis_energy": 52000,
+  "ticks": 650
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "swarmminer",
+  "required_item": "swarmminer:module_range",
+  "item": "swarmminer:module_range",
+  "disabled": true
+}

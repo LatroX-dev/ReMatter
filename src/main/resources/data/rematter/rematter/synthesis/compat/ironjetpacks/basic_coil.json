@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ironjetpacks",
+  "required_item": "ironjetpacks:basic_coil",
+  "item": "ironjetpacks:basic_coil",
+  "disabled": true
+}

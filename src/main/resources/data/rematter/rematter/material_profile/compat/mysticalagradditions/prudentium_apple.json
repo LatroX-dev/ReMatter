@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "mysticalagradditions",
+  "required_item": "mysticalagradditions:prudentium_apple",
+  "item": "mysticalagradditions:prudentium_apple",
+  "matter": [
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:prudentium_essence",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:sucrose",
+      "phase": "solid",
+      "amount": 200
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 200
+    }
+  ],
+  "decomposition_energy": 99200,
+  "synthesis_energy": 198400,
+  "ticks": 2480
+}

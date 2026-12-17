@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "sophisticatedstorage",
+  "required_item": "sophisticatedstorage:acacia_storage_connector",
+  "item": "sophisticatedstorage:acacia_storage_connector",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:balsa_sapling",
+  "item": "productivetrees:balsa_sapling",
+  "disabled": true
+}

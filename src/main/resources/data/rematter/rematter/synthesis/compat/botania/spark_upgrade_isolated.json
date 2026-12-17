@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:spark_upgrade_isolated",
+  "item": "botania:spark_upgrade_isolated",
+  "disabled": true
+}

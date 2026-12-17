@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "item": "minecraft:lectern",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 845
+    }
+  ],
+  "decomposition_energy": 6760,
+  "synthesis_energy": 13520,
+  "ticks": 169
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "bakeries",
+  "required_item": "bakeries:pineapple_oil",
+  "item": "bakeries:pineapple_oil",
+  "disabled": true
+}

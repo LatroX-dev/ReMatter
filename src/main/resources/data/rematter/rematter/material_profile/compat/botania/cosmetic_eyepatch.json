@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:cosmetic_eyepatch",
+  "item": "botania:cosmetic_eyepatch",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:pigment",
+      "phase": "solid",
+      "amount": 9600
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 250
+    }
+  ],
+  "decomposition_energy": 85200,
+  "synthesis_energy": 170400,
+  "ticks": 2130
+}

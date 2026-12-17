@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism",
+  "required_item": "mekanism:hazmat_boots",
+  "item": "mekanism:hazmat_boots",
+  "matter": [
+    {
+      "substance": "rematter:lead",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:pigment",
+      "phase": "solid",
+      "amount": 400
+    }
+  ],
+  "decomposition_energy": 35200,
+  "synthesis_energy": 70400,
+  "ticks": 880
+}

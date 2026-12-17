@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism",
+  "required_item": "mekanism:formulaic_assemblicator",
+  "item": "mekanism:formulaic_assemblicator",
+  "disabled": true
+}

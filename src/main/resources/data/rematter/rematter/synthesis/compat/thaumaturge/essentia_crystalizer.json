@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "thaumaturge",
+  "required_item": "thaumaturge:essentia_crystalizer",
+  "item": "thaumaturge:essentia_crystalizer",
+  "disabled": true
+}

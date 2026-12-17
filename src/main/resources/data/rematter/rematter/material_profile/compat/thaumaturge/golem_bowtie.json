@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "thaumaturge",
+  "required_item": "thaumaturge:golem_bowtie",
+  "item": "thaumaturge:golem_bowtie",
+  "matter": [
+    {
+      "substance": "rematter:pigment",
+      "phase": "solid",
+      "amount": 400
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 4250
+    }
+  ],
+  "decomposition_energy": 37200,
+  "synthesis_energy": 74400,
+  "ticks": 930
+}

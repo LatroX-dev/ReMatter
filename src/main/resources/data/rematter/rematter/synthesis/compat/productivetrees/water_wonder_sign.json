@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:water_wonder_sign",
+  "item": "productivetrees:water_wonder_sign",
+  "disabled": true
+}

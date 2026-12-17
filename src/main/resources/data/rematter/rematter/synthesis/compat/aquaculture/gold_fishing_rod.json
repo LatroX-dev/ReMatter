@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "aquaculture",
+  "required_item": "aquaculture:gold_fishing_rod",
+  "item": "aquaculture:gold_fishing_rod",
+  "disabled": true
+}

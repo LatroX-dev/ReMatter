@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_item": "stellaris:rocket_fin",
+  "item": "stellaris:rocket_fin",
+  "matter": [
+    {
+      "substance": "rematter:titanium",
+      "phase": "solid",
+      "amount": 5000
+    }
+  ],
+  "decomposition_energy": 40000,
+  "synthesis_energy": 80000,
+  "ticks": 1000
+}

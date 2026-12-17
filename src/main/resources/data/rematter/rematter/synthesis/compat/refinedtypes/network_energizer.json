@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "refinedtypes",
+  "required_item": "refinedtypes:network_energizer",
+  "item": "refinedtypes:network_energizer",
+  "disabled": true
+}

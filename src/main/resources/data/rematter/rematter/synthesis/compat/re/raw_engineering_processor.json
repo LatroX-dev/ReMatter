@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "re",
+  "required_item": "re:raw_engineering_processor",
+  "item": "re:raw_engineering_processor",
+  "disabled": true
+}

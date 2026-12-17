@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "required_mod": "friendsandfoes",
+  "required_item": "friendsandfoes:copper_button",
+  "item": "friendsandfoes:copper_button",
+  "item_count": 2,
+  "matter": [
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 16000,
+  "synthesis_energy": 32000,
+  "ticks": 400
+}

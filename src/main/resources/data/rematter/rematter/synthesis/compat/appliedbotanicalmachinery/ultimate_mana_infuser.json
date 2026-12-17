@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "appliedbotanicalmachinery",
+  "required_item": "appliedbotanicalmachinery:ultimate_mana_infuser",
+  "item": "appliedbotanicalmachinery:ultimate_mana_infuser",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwlights",
+  "required_item": "mcwlights:yellow_lamp",
+  "item": "mcwlights:yellow_lamp",
+  "disabled": true
+}

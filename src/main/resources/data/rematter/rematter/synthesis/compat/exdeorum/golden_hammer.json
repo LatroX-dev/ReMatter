@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "exdeorum",
+  "required_item": "exdeorum:golden_hammer",
+  "item": "exdeorum:golden_hammer",
+  "disabled": true
+}

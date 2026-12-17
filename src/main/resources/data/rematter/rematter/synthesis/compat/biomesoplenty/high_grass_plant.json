@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "biomesoplenty",
+  "required_item": "biomesoplenty:high_grass_plant",
+  "item": "biomesoplenty:high_grass_plant",
+  "disabled": true
+}

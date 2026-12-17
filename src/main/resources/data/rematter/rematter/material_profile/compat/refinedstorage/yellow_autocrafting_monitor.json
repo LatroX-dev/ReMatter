@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "required_mod": "refinedstorage",
+  "required_item": "refinedstorage:yellow_autocrafting_monitor",
+  "item": "refinedstorage:yellow_autocrafting_monitor",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 3750
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 11250
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 11000
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 500
+    }
+  ],
+  "decomposition_energy": 292000,
+  "synthesis_energy": 584000,
+  "ticks": 7300
+}

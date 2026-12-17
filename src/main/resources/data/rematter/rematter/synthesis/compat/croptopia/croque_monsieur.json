@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:croque_monsieur",
+  "item": "croptopia:croque_monsieur",
+  "disabled": true
+}

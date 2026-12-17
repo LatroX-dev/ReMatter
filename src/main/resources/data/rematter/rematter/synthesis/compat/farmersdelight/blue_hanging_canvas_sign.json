@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "farmersdelight",
+  "required_item": "farmersdelight:blue_hanging_canvas_sign",
+  "item": "farmersdelight:blue_hanging_canvas_sign",
+  "disabled": true
+}

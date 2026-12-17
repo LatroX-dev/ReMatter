@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:bok_choy",
+  "item": "productivefarming:bok_choy",
+  "disabled": true
+}

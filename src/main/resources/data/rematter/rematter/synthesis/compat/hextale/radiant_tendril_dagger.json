@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "hextale",
+  "required_item": "hextale:radiant_tendril_dagger",
+  "item": "hextale:radiant_tendril_dagger",
+  "disabled": true
+}

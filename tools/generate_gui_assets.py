@@ -14,8 +14,8 @@ Icon rules, checked on every run:
   * Only the status lamps are colour sprites. Their hue is a status LED of family_palette.py and
     their mark is the dark recess colour, so they are drawn untinted and mean status only.
 
-RESEARCH_ICON selects which of the three Research candidates is written as icon/research. RESERVE
-lists drawings that are kept here but not written, because no screen draws them yet.
+RESEARCH_ICON, NETWORK_REMOVE_ICON and STATISTICS_ICON select the drawings shipped under stable
+sprite names. RESERVE lists drawings kept here until a screen uses them.
 """
 from pathlib import Path
 import argparse
@@ -25,20 +25,40 @@ from family_palette import LED
 from generated_files import GeneratedFiles
 
 ROOT = Path(__file__).resolve().parents[1]
-SPRITES = ROOT / "src/main/resources/assets/rematter/textures/gui/sprites"
+ASSETS = ROOT / "src/main/resources/assets/rematter"
+SPRITES = ASSETS / "textures/gui/sprites"
 ICONS = SPRITES / "icon"
 PALETTE = ROOT / "src/main/java/dev/latrox/rematter/client/UiPalette.java"
 
 CANVAS = 16
 TONE_ALPHA = 102
-# The Research tab icon: one of RESEARCH_CANDIDATES. Screens reference icon/research only, so this line
-# and a new run switch the candidate everywhere.
+# Change one selection and run the generator to switch that glyph on every screen.
 RESEARCH_ICON = "research_flask"
 RESEARCH_CANDIDATES = ("research_flask", "research_atom", "research_microscope")
+NETWORK_REMOVE_ICON = "network_remove_bin"
+STATISTICS_ICON = "statistics_bars"
+ICON_CHOICES = {
+    "research": (RESEARCH_ICON, RESEARCH_CANDIDATES),
+    "network_remove": (NETWORK_REMOVE_ICON, ("network_remove_bin", "network_remove_minus")),
+    "statistics": (STATISTICS_ICON, ("statistics_bars", "statistics_line")),
+}
+CHOICE_FOR = {name: target for target, (_, candidates) in ICON_CHOICES.items() for name in candidates}
 # Drawn and reviewed, but not written until a screen draws them. Delete a name here to ship its sprite.
 RESERVE = ("sort", "upgrade")
 # Groups whose glyph may fill 14 x 14; every other group stays within 12 x 12.
 WIDE_GROUPS = {"tab", "slot"}
+# The Machine Reader looks up a generated model for each registered result type and aspect kind.
+READ_ASPECTS = {
+    "boolean/rematter_network_ready": "confirm",
+    "integer/rematter_stalled_workers": "warning",
+    "long/rematter_energy_capacity": "slot_efficiency",
+    "long/rematter_energy_net_rate": "exchange",
+    "long/rematter_energy_stored": "energy",
+    "long/rematter_matter_capacity": "slot_cell",
+    "long/rematter_matter_used": "matter",
+    "long/rematter_tank_amount": "liquid",
+    "string/rematter_tank_substance": "chemical",
+}
 MONO = {"#": (255, 255, 255, 255), ":": (255, 255, 255, TONE_ALPHA), ".": (0, 0, 0, 0)}
 
 
@@ -152,6 +172,70 @@ ICON_ART = """
 .############.
 ..............
 ..............
+
+= wireless tab
+..............
+....######....
+..##########..
+.###......###.
+##...####...##
+...########...
+..##......##..
+.....####.....
+....######....
+...##....##...
+......##......
+.....####.....
+......##......
+..............
+
+= statistics_bars tab
+..............
+......###.....
+......###.....
+......###.....
+......###.###.
+......###.###.
+..###.###.###.
+..###.###.###.
+..###.###.###.
+..###.###.###.
+..###.###.###.
+..............
+.############.
+..............
+
+= statistics_line tab
+..............
+##.........##.
+##........###.
+##.......###..
+##...##.###...
+##..######....
+##.###.##.....
+##.##.........
+##............
+##............
+##............
+##############
+##############
+..............
+
+= bidirectional tab
+..##..........
+.####.........
+######....##..
+######....##..
+..##......##..
+..##......##..
+..##......##..
+..##......##..
+..##......##..
+..##......##..
+..##....######
+..##....######
+.........####.
+..........##..
 
 = stock tab
 ..............
@@ -572,6 +656,34 @@ ICON_ART = """
 ........###.
 .........###
 ..........##
+
+= network_remove_bin action
+....####....
+############
+############
+............
+.##..##..##.
+.##..##..##.
+.##..##..##.
+.##..##..##.
+.##..##..##.
+.##..##..##.
+.##########.
+..########..
+
+= network_remove_minus action
+...######...
+..########..
+.###....###.
+###......###
+##........##
+##.######.##
+##.######.##
+##........##
+###......###
+.###....###.
+..########..
+...######...
 
 = clear action
 ............
@@ -1638,20 +1750,6 @@ WWWWR..RWWWW
 ...##..##...
 ....####....
 .....##.....
-
-= edit action
-........##..
-.......####.
-......#####.
-.....####:#.
-....####....
-...####.....
-..####......
-.####.......
-.##:#.......
-.###........
-.##.........
-#...........
 """
 
 
@@ -1693,12 +1791,14 @@ def parse_icons(text=ICON_ART):
         if key in drawings:
             raise ValueError(f"Icons {name} and {drawings[key]} are the same drawing")
         drawings[key] = name
-    for candidate in (*RESEARCH_CANDIDATES, RESEARCH_ICON):
-        if candidate not in icons or candidate not in RESEARCH_CANDIDATES:
-            raise ValueError(f"Unknown Research icon candidate: {candidate}")
-    if "research" in icons:
-        raise ValueError("icon/research is written from RESEARCH_ICON")
-    if not set(RESERVE) <= icons.keys() - set(RESEARCH_CANDIDATES):
+    for target, (selected, candidates) in ICON_CHOICES.items():
+        if selected not in candidates:
+            raise ValueError(f"Unknown {target} candidate: {selected}")
+        if missing := set(candidates) - icons.keys():
+            raise ValueError(f"Missing {target} drawings: {sorted(missing)}")
+        if target in icons:
+            raise ValueError(f"icon/{target} is written from {target.upper()}_ICON")
+    if not set(RESERVE) <= icons.keys() - CHOICE_FOR.keys():
         raise ValueError("RESERVE names a drawing that does not exist")
     return icons
 
@@ -1715,13 +1815,13 @@ def icon_image(group, rows, colors):
 
 
 def icon_images(colors, shipped_only=True):
-    """Icon sprites by name. The shipped set holds icon/research instead of the three candidates
-    and leaves out RESERVE; a review sheet asks for every drawing."""
+    """Ship selected drawings under stable names. A review sheet can request every drawing."""
     drawn = {name: icon_image(group, rows, colors) for name, (group, rows) in parse_icons().items()}
     if not shipped_only:
         return drawn
-    images = {name: image for name, image in drawn.items() if name not in (*RESEARCH_CANDIDATES, *RESERVE)}
-    images["research"] = drawn[RESEARCH_ICON]
+    images = {name: image for name, image in drawn.items() if name not in CHOICE_FOR and name not in RESERVE}
+    for target, (selected, _) in ICON_CHOICES.items():
+        images[target] = drawn[selected]
     return images
 
 
@@ -1750,6 +1850,12 @@ def generate(check):
     out.png(SPRITES / "progress_arrow.png", arrow.width, arrow.height, arrow.pixel)
     for name, image in icons.items():
         out.png(ICONS / (name + ".png"), CANVAS, CANVAS, image.pixel)
+    for aspect, icon in READ_ASPECTS.items():
+        name = f"aspect/read/{aspect}"
+        out.png(ASSETS / "textures" / (name + ".png"), CANVAS, CANVAS, icons[icon].pixel)
+        out.json(ASSETS / "models" / (name + ".json"), {
+            "parent": "minecraft:item/generated", "textures": {"layer0": f"rematter:{name}"},
+        })
     # The icon folder belongs to this generator: a renamed or removed icon must not stay behind.
     stale = sorted(path for path in ICONS.glob("*") if path.stem not in icons or path.suffix != ".png")
     if stale and check:
@@ -1757,14 +1863,16 @@ def generate(check):
     for path in stale:
         path.unlink()
     print(("Verified" if check else "Generated")
-          + f" {out.count} GUI sprite files ({len(frames)} frames, 1 progress arrow, {len(icons)} icons)")
+          + f" {out.count} GUI files ({len(frames)} frames, 1 progress arrow, {len(icons)} icons, "
+            f"{len(READ_ASPECTS)} Integrated Dynamics read aspects)")
 
 
 def listing():
     for name, (group, _) in parse_icons().items():
         kind = "colour" if group == "lamp" else "tinted"
-        if name in RESEARCH_CANDIDATES:
-            state = "written as icon/research" if name == RESEARCH_ICON else "candidate, not written"
+        if name in CHOICE_FOR:
+            target = CHOICE_FOR[name]
+            state = f"written as icon/{target}" if name == ICON_CHOICES[target][0] else "candidate, not written"
         else:
             state = "reserve, not written" if name in RESERVE else f"icon/{name}"
         print(f"{name}\t{group}\t{kind}\t{state}")

@@ -200,7 +200,7 @@ final class MachineInventory {
     }
 
     boolean applyRouteFeedSilent(ItemResource resource, int count) {
-        if (count <= 0 || !machine.networkLive() || machine.hasUnsupportedData() || machine.networkJobs()
+        if (count <= 0 || !machine.networkLive() || machine.hasUnsupportedData() || machine.networkControlled()
                 || recoverySlot(0) || !machine.kind().decomposition()) {
             return false;
         }

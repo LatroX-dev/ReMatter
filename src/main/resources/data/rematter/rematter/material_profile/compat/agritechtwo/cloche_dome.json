@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "agritechtwo",
+  "required_item": "agritechtwo:cloche_dome",
+  "item": "agritechtwo:cloche_dome",
+  "item_count": 4,
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 500
+    }
+  ],
+  "decomposition_energy": 68000,
+  "synthesis_energy": 136000,
+  "ticks": 1700
+}

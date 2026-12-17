@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "refurbished_furniture",
+  "required_item": "refurbished_furniture:post_box",
+  "item": "refurbished_furniture:post_box",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 10000
+    }
+  ],
+  "decomposition_energy": 86400,
+  "synthesis_energy": 172800,
+  "ticks": 2160
+}

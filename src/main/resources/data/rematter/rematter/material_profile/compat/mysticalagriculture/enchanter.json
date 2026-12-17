@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "required_mod": "mysticalagriculture",
+  "required_item": "mysticalagriculture:enchanter",
+  "item": "mysticalagriculture:enchanter",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 1024
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 15
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:prosperity_essence",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:soulium_essence",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 112312,
+  "synthesis_energy": 224624,
+  "ticks": 2808
+}

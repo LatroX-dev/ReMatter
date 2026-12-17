@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "farmersdelight",
+  "required_item": "farmersdelight:vegetable_soup",
+  "item": "farmersdelight:vegetable_soup",
+  "matter": [
+    {
+      "substance": "rematter:starch",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:sucrose",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 350
+    }
+  ],
+  "decomposition_energy": 11200,
+  "synthesis_energy": 22400,
+  "ticks": 280
+}

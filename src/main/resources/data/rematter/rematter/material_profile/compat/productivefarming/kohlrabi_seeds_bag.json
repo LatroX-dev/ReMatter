@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:kohlrabi_seeds_bag",
+  "item": "productivefarming:kohlrabi_seeds_bag",
+  "matter": [
+    {
+      "substance": "rematter:starch",
+      "phase": "solid",
+      "amount": 900
+    }
+  ],
+  "decomposition_energy": 7200,
+  "synthesis_energy": 14400,
+  "ticks": 180
+}

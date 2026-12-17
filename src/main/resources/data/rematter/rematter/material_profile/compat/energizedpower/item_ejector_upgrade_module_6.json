@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:item_ejector_upgrade_module_6",
+  "item": "energizedpower:item_ejector_upgrade_module_6",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 12000
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 30000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 18750
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 10000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 12000
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:tin",
+      "phase": "solid",
+      "amount": 12000
+    }
+  ],
+  "decomposition_energy": 782000,
+  "synthesis_energy": 1564000,
+  "ticks": 19550
+}

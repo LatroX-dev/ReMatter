@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "runes",
+  "required_item": "runes:medium_rune_pouch",
+  "item": "runes:medium_rune_pouch",
+  "disabled": true
+}

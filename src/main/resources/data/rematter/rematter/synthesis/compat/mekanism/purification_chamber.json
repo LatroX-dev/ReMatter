@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism",
+  "required_item": "mekanism:purification_chamber",
+  "item": "mekanism:purification_chamber",
+  "disabled": true
+}

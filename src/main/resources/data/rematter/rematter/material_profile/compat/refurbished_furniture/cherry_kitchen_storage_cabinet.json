@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "refurbished_furniture",
+  "required_item": "refurbished_furniture:cherry_kitchen_storage_cabinet",
+  "item": "refurbished_furniture:cherry_kitchen_storage_cabinet",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 2400
+    }
+  ],
+  "decomposition_energy": 19200,
+  "synthesis_energy": 38400,
+  "ticks": 480
+}

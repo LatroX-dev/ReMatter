@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "refinedstorage",
+  "required_item": "refinedstorage:purple_constructor",
+  "item": "refinedstorage:purple_constructor",
+  "disabled": true
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "required_mod": "storagedrawers",
+  "required_item": "storagedrawers:spruce_half_drawers_4",
+  "item": "storagedrawers:spruce_half_drawers_4",
+  "item_count": 4,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 3700
+    }
+  ],
+  "decomposition_energy": 29600,
+  "synthesis_energy": 59200,
+  "ticks": 740
+}

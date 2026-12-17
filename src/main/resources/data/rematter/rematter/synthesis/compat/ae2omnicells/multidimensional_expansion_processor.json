@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ae2omnicells",
+  "required_item": "ae2omnicells:multidimensional_expansion_processor",
+  "item": "ae2omnicells:multidimensional_expansion_processor",
+  "disabled": true
+}

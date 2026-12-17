@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism",
+  "required_item": "mekanism:pressurized_reaction_chamber",
+  "item": "mekanism:pressurized_reaction_chamber",
+  "disabled": true
+}

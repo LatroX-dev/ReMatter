@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "laserio",
+  "required_item": "laserio:filter_mod",
+  "item": "laserio:filter_mod",
+  "disabled": true
+}

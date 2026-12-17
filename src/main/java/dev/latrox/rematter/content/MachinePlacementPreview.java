@@ -22,7 +22,7 @@ final class MachinePlacementPreview {
         var snapshot = menu.snapshot();
         if (snapshot.containerId() != menu.containerId) return false;
         var kind = menu.kind();
-        if (snapshot.networkJobs() && !MachineBlockEntity.isNetworkWorkEquipmentSlot(kind, slot)) return false;
+        if (snapshot.networkControlled() && !MachineBlockEntity.isNetworkWorkEquipmentSlot(kind, slot)) return false;
         if (menu.diskRole() && slot == 0) return MachineCellAccess.isMountableBayCell(stack) && stack.getCount() == 1;
         switch (slot) {
             case MachineCellAccess.EFFICIENCY_SLOT, MachineCellAccess.PARALLEL_SLOT,

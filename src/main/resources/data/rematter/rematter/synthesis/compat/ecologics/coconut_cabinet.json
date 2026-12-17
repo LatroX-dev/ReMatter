@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ecologics",
+  "required_item": "ecologics:coconut_cabinet",
+  "item": "ecologics:coconut_cabinet",
+  "disabled": true
+}

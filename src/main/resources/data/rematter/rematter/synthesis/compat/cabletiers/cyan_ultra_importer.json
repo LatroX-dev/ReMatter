@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "cabletiers",
+  "required_item": "cabletiers:cyan_ultra_importer",
+  "item": "cabletiers:cyan_ultra_importer",
+  "disabled": true
+}

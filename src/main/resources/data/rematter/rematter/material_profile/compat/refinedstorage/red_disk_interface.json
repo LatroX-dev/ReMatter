@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "required_mod": "refinedstorage",
+  "required_item": "refinedstorage:red_disk_interface",
+  "item": "refinedstorage:red_disk_interface",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 5500
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 15500
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 11000
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 500
+    }
+  ],
+  "decomposition_energy": 332000,
+  "synthesis_energy": 664000,
+  "ticks": 8300
+}

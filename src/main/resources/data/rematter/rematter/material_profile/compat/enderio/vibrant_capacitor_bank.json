@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "required_mod": "enderio",
+  "required_item": "enderio:vibrant_capacitor_bank",
+  "item": "enderio:vibrant_capacitor_bank",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 10000
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 2500
+    },
+    {
+      "substance": "rematter:emerald",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2500
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 13000
+    }
+  ],
+  "decomposition_energy": 264000,
+  "synthesis_energy": 528000,
+  "ticks": 6600
+}

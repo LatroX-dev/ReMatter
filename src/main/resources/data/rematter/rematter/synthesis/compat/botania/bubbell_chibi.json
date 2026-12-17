@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:bubbell_chibi",
+  "item": "botania:bubbell_chibi",
+  "disabled": true
+}

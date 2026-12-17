@@ -2,7 +2,12 @@
   "schema": 1,
   "name": "Botania Gaia Ingot",
   "items": [
-    "botania:gaia_ingot"
+    "appliedbotanicalmachinery:cell_component_16m",
+    "appliedbotanicalmachinery:cell_component_1m",
+    "appliedbotanicalmachinery:cell_component_4m",
+    "botania:gaia_ingot",
+    "botania:gaia_stack_upgrade",
+    "botania:terrasteel_to_gaia_tier_upgrade"
   ],
   "substances": [
     {
@@ -33,5 +38,8 @@
   "derive": false,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "botania:terrasteel_to_gaia_tier_upgrade"
+  ]
 }

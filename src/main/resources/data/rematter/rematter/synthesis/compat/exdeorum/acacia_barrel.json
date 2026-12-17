@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "exdeorum",
+  "required_item": "exdeorum:acacia_barrel",
+  "item": "exdeorum:acacia_barrel",
+  "disabled": true
+}

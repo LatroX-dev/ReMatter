@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "wcwt",
+  "required_item": "wcwt:advanced_coding_card",
+  "item": "wcwt:advanced_coding_card",
+  "disabled": true
+}

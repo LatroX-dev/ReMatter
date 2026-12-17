@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:yellow_dent_corn",
+  "item": "productivefarming:yellow_dent_corn",
+  "disabled": true
+}

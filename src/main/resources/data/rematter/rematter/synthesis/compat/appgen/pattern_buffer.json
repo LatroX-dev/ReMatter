@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "appgen",
+  "required_item": "appgen:pattern_buffer",
+  "item": "appgen:pattern_buffer",
+  "disabled": true
+}

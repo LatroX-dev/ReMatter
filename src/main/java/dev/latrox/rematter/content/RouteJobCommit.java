@@ -150,7 +150,7 @@ final class RouteJobCommit {
             if (d.isRemoved() || !(d.getLevel() instanceof ServerLevel workerLevel)
                     || !d.kind().decomposition() || !d.canAccess(player)
                     || !workerLevel.mayInteract(player, d.getBlockPos())
-                    || d.networkJobs() || !d.industrialStructureReady()
+                    || d.networkControlled() || !d.industrialStructureReady()
                     || !d.redstoneAllowsWork() || !d.runState().running()) {
                 return null;
             }

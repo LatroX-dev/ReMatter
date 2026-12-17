@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:thunder_bolt_sign",
+  "item": "productivetrees:thunder_bolt_sign",
+  "disabled": true
+}

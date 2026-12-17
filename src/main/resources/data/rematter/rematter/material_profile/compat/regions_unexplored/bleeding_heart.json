@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "required_mod": "regions_unexplored",
+  "required_item": "regions_unexplored:bleeding_heart",
+  "item": "regions_unexplored:bleeding_heart",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 200
+    },
+    {
+      "substance": "rematter:pigment",
+      "phase": "solid",
+      "amount": 400
+    }
+  ],
+  "decomposition_energy": 5500,
+  "synthesis_energy": 11000,
+  "ticks": 100,
+  "synthesis_matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 200
+    },
+    {
+      "substance": "rematter:pigment",
+      "phase": "solid",
+      "amount": 2400
+    }
+  ]
+}

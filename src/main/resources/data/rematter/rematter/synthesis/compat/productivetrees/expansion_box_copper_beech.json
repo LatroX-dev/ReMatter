@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:expansion_box_copper_beech",
+  "item": "productivetrees:expansion_box_copper_beech",
+  "disabled": true
+}

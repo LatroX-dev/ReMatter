@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:beechnut_crate",
+  "item": "productivetrees:beechnut_crate",
+  "disabled": true
+}

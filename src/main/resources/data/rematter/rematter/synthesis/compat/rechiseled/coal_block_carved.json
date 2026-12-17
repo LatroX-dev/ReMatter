@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:coal_block_carved",
+  "item": "rechiseled:coal_block_carved",
+  "disabled": true
+}

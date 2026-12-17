@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "required_mod": "hextale",
+  "required_item": "hextale:refined_hextech_pickaxe",
+  "item": "hextale:refined_hextech_pickaxe",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 256
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:carbon",
+      "phase": "solid",
+      "amount": 2500
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:nitrogen",
+      "phase": "gas",
+      "amount": 2500
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 10000
+    },
+    {
+      "substance": "rematter:sulfur",
+      "phase": "solid",
+      "amount": 2500
+    }
+  ],
+  "decomposition_energy": 222048,
+  "synthesis_energy": 444096,
+  "ticks": 5552
+}

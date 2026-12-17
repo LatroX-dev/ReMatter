@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "appgen",
+  "required_item": "appgen:flux_generator_64m",
+  "item": "appgen:flux_generator_64m",
+  "matter": [
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 48000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:netherium",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 13000
+    }
+  ],
+  "decomposition_energy": 568000,
+  "synthesis_energy": 1136000,
+  "ticks": 14200
+}

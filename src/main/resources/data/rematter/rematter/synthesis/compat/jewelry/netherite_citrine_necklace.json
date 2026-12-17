@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "jewelry",
+  "required_item": "jewelry:netherite_citrine_necklace",
+  "item": "jewelry:netherite_citrine_necklace",
+  "disabled": true
+}

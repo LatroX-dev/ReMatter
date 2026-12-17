@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "wildcreatures",
+  "required_item": "wildcreatures:owl_feather_arrow",
+  "item": "wildcreatures:owl_feather_arrow",
+  "disabled": true
+}

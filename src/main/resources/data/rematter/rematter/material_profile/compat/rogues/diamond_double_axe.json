@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "required_mod": "rogues",
+  "required_item": "rogues:diamond_double_axe",
+  "item": "rogues:diamond_double_axe",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 300
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 4000
+    }
+  ],
+  "decomposition_energy": 34400,
+  "synthesis_energy": 68800,
+  "ticks": 860,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 300
+      }
+    ]
+  }
+}

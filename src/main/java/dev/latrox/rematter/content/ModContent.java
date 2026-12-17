@@ -362,6 +362,14 @@ public final class ModContent {
             p -> p.mapColor(MapColor.METAL).strength(3.5F, 10.0F).sound(SoundType.METAL)
                     .lightLevel(state -> state.getValue(FluidPumpBlock.ACTIVE) ? 4 : 0).pushReaction(PushReaction.BLOCK));
     public static final DeferredItem<BlockItem> FLUID_PUMP_ITEM = ITEMS.registerSimpleBlockItem(FLUID_PUMP);
+    public static final DeferredBlock<QuantumControllerBlock> QUANTUM_CONTROLLER = BLOCKS.registerBlock("quantum_energy_controller", QuantumControllerBlock::new,
+            p -> p.mapColor(MapColor.METAL).strength(4.0F, 12.0F).sound(SoundType.METAL).noOcclusion()
+                    .lightLevel(state -> 11).pushReaction(PushReaction.BLOCK));
+    public static final DeferredItem<BlockItem> QUANTUM_CONTROLLER_ITEM = ITEMS.registerSimpleBlockItem(QUANTUM_CONTROLLER);
+    public static final DeferredBlock<QuantumConnectorBlock> QUANTUM_CONNECTOR = BLOCKS.registerBlock("quantum_energy_connector", QuantumConnectorBlock::new,
+            p -> p.mapColor(MapColor.METAL).strength(3.0F, 10.0F).sound(SoundType.METAL).noOcclusion()
+                    .lightLevel(state -> 9).pushReaction(PushReaction.BLOCK));
+    public static final DeferredItem<BlockItem> QUANTUM_CONNECTOR_ITEM = ITEMS.registerSimpleBlockItem(QUANTUM_CONNECTOR);
     public static final DeferredBlock<ChargingPadBlock> CHARGING_PAD = BLOCKS.registerBlock("charging_pad", ChargingPadBlock::new,
             p -> p.mapColor(MapColor.METAL).strength(3.5F, 10.0F).sound(SoundType.METAL).noOcclusion()
                     .lightLevel(state -> state.getValue(ChargingPadBlock.ACTIVE) ? 6 : 0).pushReaction(PushReaction.BLOCK));
@@ -427,6 +435,12 @@ public final class ModContent {
             () -> new BlockEntityType<>(FluidPumpBlockEntity::new, false, FLUID_PUMP.get()));
     public static final Supplier<MenuType<FluidPumpMenu>> FLUID_PUMP_MENU = MENUS.register("fluid_pump",
             () -> IMenuTypeExtension.create(FluidPumpMenu::new));
+    public static final Supplier<BlockEntityType<QuantumControllerBlockEntity>> QUANTUM_CONTROLLER_ENTITY = BLOCK_ENTITIES.register("quantum_energy_controller",
+            () -> new BlockEntityType<>(QuantumControllerBlockEntity::new, false, QUANTUM_CONTROLLER.get()));
+    public static final Supplier<BlockEntityType<QuantumConnectorBlockEntity>> QUANTUM_CONNECTOR_ENTITY = BLOCK_ENTITIES.register("quantum_energy_connector",
+            () -> new BlockEntityType<>(QuantumConnectorBlockEntity::new, false, QUANTUM_CONNECTOR.get()));
+    public static final Supplier<MenuType<QuantumMenu>> QUANTUM_MENU = MENUS.register("quantum_energy",
+            () -> IMenuTypeExtension.create(QuantumMenu::new));
     public static final Supplier<BlockEntityType<ChargingPadBlockEntity>> CHARGING_PAD_ENTITY = BLOCK_ENTITIES.register("charging_pad",
             () -> new BlockEntityType<>(ChargingPadBlockEntity::new, false, CHARGING_PAD.get()));
     public static final Supplier<MenuType<ChargingPadMenu>> CHARGING_PAD_MENU = MENUS.register("charging_pad",
@@ -468,6 +482,8 @@ public final class ModContent {
                         output.accept(SPATIAL_ANCHOR_ITEM.get());
                         output.accept(FLUID_PUMP_ITEM.get());
                         output.accept(CHARGING_PAD_ITEM.get());
+                        output.accept(QUANTUM_CONTROLLER_ITEM.get());
+                        output.accept(QUANTUM_CONNECTOR_ITEM.get());
                         output.accept(MATTER_VOID_ITEM.get());
                         ENERGY_CUBES.values().forEach(block->output.accept(block.get()));
                         output.accept(MATTER_CABLE_ITEM.get());
@@ -639,6 +655,7 @@ public final class ModContent {
         event.registerBlockEntity(Capabilities.Item.BLOCK, STORAGE_BIN_ENTITY.get(), StorageBinBlockEntity::itemHandler);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, FLUID_PUMP_ENTITY.get(), FluidPumpBlockEntity::energyHandler);
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, FLUID_PUMP_ENTITY.get(), FluidPumpBlockEntity::fluidHandler);
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, QUANTUM_CONNECTOR_ENTITY.get(), QuantumExternalPort::create);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, CHARGING_PAD_ENTITY.get(), ChargingPadBlockEntity::energyHandler);
         event.registerBlockEntity(Capabilities.Item.BLOCK, CHARGING_PAD_ENTITY.get(), ChargingPadBlockEntity::itemHandler);
         event.registerBlockEntity(Capabilities.Item.BLOCK, MATTER_VOID_ENTITY.get(), MatterVoidBlockEntity::itemHandler);

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "biomesoplenty",
+  "required_item": "biomesoplenty:light_blue_flower_petal_block",
+  "item": "biomesoplenty:light_blue_flower_petal_block",
+  "disabled": true
+}

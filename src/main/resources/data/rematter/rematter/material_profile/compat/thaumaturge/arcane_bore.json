@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "required_mod": "thaumaturge",
+  "required_item": "thaumaturge:arcane_bore",
+  "item": "thaumaturge:arcane_bore",
+  "item_count": 3,
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 12000
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 12000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 2700
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 5000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 21000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 15000
+    }
+  ],
+  "decomposition_energy": 565600,
+  "synthesis_energy": 1131200,
+  "ticks": 14140,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 600
+      }
+    ]
+  }
+}

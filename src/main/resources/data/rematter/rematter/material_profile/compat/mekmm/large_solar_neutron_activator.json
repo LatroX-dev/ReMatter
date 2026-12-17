@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekmm",
+  "required_item": "mekmm:large_solar_neutron_activator",
+  "item": "mekmm:large_solar_neutron_activator",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 9625
+    },
+    {
+      "substance": "rematter:carbon",
+      "phase": "solid",
+      "amount": 180
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 13000
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 1750
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 31000
+    },
+    {
+      "substance": "rematter:osmium",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 13625
+    }
+  ],
+  "decomposition_energy": 609440,
+  "synthesis_energy": 1218880,
+  "ticks": 15236
+}

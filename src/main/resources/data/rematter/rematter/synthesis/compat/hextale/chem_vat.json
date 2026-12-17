@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "hextale",
+  "required_item": "hextale:chem_vat",
+  "item": "hextale:chem_vat",
+  "disabled": true
+}

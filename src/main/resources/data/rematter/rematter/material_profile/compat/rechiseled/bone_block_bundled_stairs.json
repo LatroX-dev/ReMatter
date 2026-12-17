@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:bone_block_bundled_stairs",
+  "item": "rechiseled:bone_block_bundled_stairs",
+  "matter": [
+    {
+      "substance": "rematter:calcium_phosphate",
+      "phase": "solid",
+      "amount": 2250
+    }
+  ],
+  "decomposition_energy": 18000,
+  "synthesis_energy": 36000,
+  "ticks": 360
+}

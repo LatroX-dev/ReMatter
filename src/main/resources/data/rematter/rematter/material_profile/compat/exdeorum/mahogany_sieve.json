@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "exdeorum",
+  "required_item": "exdeorum:mahogany_sieve",
+  "item": "exdeorum:mahogany_sieve",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 1100
+    }
+  ],
+  "decomposition_energy": 8800,
+  "synthesis_energy": 17600,
+  "ticks": 220,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 200
+      }
+    ]
+  }
+}

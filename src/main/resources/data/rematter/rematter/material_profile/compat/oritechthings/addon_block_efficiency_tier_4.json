@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "required_mod": "oritechthings",
+  "required_item": "oritechthings:addon_block_efficiency_tier_4",
+  "item": "oritechthings:addon_block_efficiency_tier_4",
+  "item_count": 3,
+  "matter": [
+    {
+      "substance": "rematter:carbon",
+      "phase": "solid",
+      "amount": 13500
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:hydrogen",
+      "phase": "gas",
+      "amount": 7500
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:nickel",
+      "phase": "solid",
+      "amount": 2500
+    }
+  ],
+  "decomposition_energy": 228000,
+  "synthesis_energy": 456000,
+  "ticks": 5700
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "livingthings",
+  "required_item": "livingthings:cooked_ostrich",
+  "item": "livingthings:cooked_ostrich",
+  "disabled": true
+}

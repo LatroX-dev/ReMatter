@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:jackfruit_sapling",
+  "item": "productivetrees:jackfruit_sapling",
+  "disabled": true
+}

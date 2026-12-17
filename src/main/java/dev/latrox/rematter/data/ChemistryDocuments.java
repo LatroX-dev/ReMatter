@@ -56,9 +56,50 @@ public final class ChemistryDocuments {
                 new Composition(composition), phases);
     }
 
+    private static boolean reductionActive(JsonObject rule, Predicate<String> loaded) {
+        String mod = string(rule, "mod");
+        if (!mod.matches("[a-z][a-z0-9_]{1,63}")) throw new IllegalArgumentException("Invalid recovery mod " + mod);
+        return loaded.test(mod);
+    }
+
     public static MaterialProfile materialProfile(JsonObject json) {
+        return materialProfile(json, mod -> false);
+    }
+
+    /** Apply exact whole-batch reductions before synchronization. They cannot lower the synthesis cost. */
+    public static MaterialProfile materialProfile(JsonObject json, Predicate<String> loaded) {
         Map<SubstanceKey, Long> matter = boundedAmounts(json, "matter");
         Map<SubstanceKey, Long> synthesisMatter = json.has("synthesis_matter") ? boundedAmounts(json, "synthesis_matter") : matter;
+        if (json.has("recovery_divisor_with_mod")) {
+            JsonObject rule = object(json, "recovery_divisor_with_mod");
+            Map<SubstanceKey, Long> portion = rule.has("portion") ? boundedAmounts(rule, "portion") : matter;
+            long divisor = positiveLong(rule, "divisor");
+            if (divisor < 2 || portion.isEmpty()) throw new IllegalArgumentException("Invalid recovery divisor or portion");
+            boolean active = reductionActive(rule, loaded);
+            var reduced = new TreeMap<>(matter);
+            for (var entry : portion.entrySet()) {
+                long part = entry.getValue();
+                long total = matter.getOrDefault(entry.getKey(), 0L);
+                if (part > total || part % divisor != 0) {
+                    throw new IllegalArgumentException("Invalid recovery portion for " + string(json, "item"));
+                }
+                if (active) reduced.put(entry.getKey(), total - part + part / divisor);
+            }
+            matter = reduced;
+        }
+        if (json.has("recovery_cap_with_mod")) {
+            JsonObject rule = object(json, "recovery_cap_with_mod");
+            SubstanceKey key = SubstanceKey.of(string(rule, "substance"), enumValue(Phase.class, string(rule, "phase")));
+            long cap = positiveLong(rule, "amount");
+            if (cap > matter.getOrDefault(key, 0L)) {
+                throw new IllegalArgumentException("Recovery cap exceeds the profile for " + string(json, "item"));
+            }
+            if (reductionActive(rule, loaded)) {
+                var reduced = new TreeMap<>(matter);
+                reduced.put(key, cap);
+                matter = reduced;
+            }
+        }
         return new MaterialProfile(string(json, "item"),
                 json.has("item_count") ? Math.toIntExact(positiveLong(json, "item_count")) : 1, matter, synthesisMatter,
                 boundedEnergy(json, "decomposition_energy"), boundedEnergy(json, "synthesis_energy"),

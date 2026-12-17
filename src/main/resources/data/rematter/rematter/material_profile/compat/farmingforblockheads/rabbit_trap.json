@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "required_mod": "farmingforblockheads",
+  "required_item": "farmingforblockheads:rabbit_trap",
+  "item": "farmingforblockheads:rabbit_trap",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 400
+    },
+    {
+      "substance": "rematter:starch",
+      "phase": "solid",
+      "amount": 200
+    },
+    {
+      "substance": "rematter:sucrose",
+      "phase": "solid",
+      "amount": 100
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 100
+    }
+  ],
+  "decomposition_energy": 6400,
+  "synthesis_energy": 12800,
+  "ticks": 160,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 100
+      }
+    ]
+  }
+}

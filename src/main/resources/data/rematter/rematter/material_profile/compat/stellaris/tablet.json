@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_item": "stellaris:tablet",
+  "item": "stellaris:tablet",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:titanium",
+      "phase": "solid",
+      "amount": 16000
+    }
+  ],
+  "decomposition_energy": 128000,
+  "synthesis_energy": 256000,
+  "ticks": 3200
+}

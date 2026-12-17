@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "natureworkshop",
+  "required_item": "natureworkshop:mob_muter",
+  "item": "natureworkshop:mob_muter",
+  "disabled": true
+}

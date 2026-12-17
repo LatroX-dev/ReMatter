@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "cabletiers",
+  "required_item": "cabletiers:green_ultra_importer",
+  "item": "cabletiers:green_ultra_importer",
+  "disabled": true
+}

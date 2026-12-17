@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism",
+  "required_item": "mekanism:hazmat_mask",
+  "item": "mekanism:hazmat_mask",
+  "matter": [
+    {
+      "substance": "rematter:lead",
+      "phase": "solid",
+      "amount": 5000
+    },
+    {
+      "substance": "rematter:pigment",
+      "phase": "solid",
+      "amount": 200
+    }
+  ],
+  "decomposition_energy": 41600,
+  "synthesis_energy": 83200,
+  "ticks": 1040
+}

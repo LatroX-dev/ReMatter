@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "item": "minecraft:netherite_helmet",
+  "matter": [
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 5000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:netherium",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 52000,
+  "synthesis_energy": 104000,
+  "ticks": 1300,
+  "recovery_cap_with_mod": {
+    "mod": "apotheosis",
+    "substance": "rematter:diamond",
+    "phase": "solid",
+    "amount": 4000
+  }
+}

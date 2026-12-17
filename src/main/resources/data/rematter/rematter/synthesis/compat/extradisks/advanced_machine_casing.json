@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "extradisks",
+  "required_item": "extradisks:advanced_machine_casing",
+  "item": "extradisks:advanced_machine_casing",
+  "disabled": true
+}

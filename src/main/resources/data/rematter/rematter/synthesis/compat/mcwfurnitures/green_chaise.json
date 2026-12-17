@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwfurnitures",
+  "required_item": "mcwfurnitures:green_chaise",
+  "item": "mcwfurnitures:green_chaise",
+  "disabled": true
+}

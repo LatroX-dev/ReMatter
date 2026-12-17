@@ -249,6 +249,9 @@ public final class ItemGuidance {
                 List.of(Hint.of("matter_cable_relay")),
                 List.of(Hint.detail("matter_cable_relay"))));
         add(items, "wireless_access_point", Role.LINK, "wireless_access_point");
+        for (String id : List.of("quantum_energy_controller", "quantum_energy_connector")) {
+            items.put("rematter:" + id, new Spec(Role.LINK, List.of(Hint.of(id)), List.of(Hint.detail(id))));
+        }
         add(items, "entangled_link", Role.LINK, "entangled_link");
         add(items, "dimensional_entangled_link", Role.LINK, "dimensional_entangled_link");
         add(items, "spatial_anchor", Role.LINK, "spatial_anchor");

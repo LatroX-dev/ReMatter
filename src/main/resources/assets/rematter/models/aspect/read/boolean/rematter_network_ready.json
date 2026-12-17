@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "rematter:aspect/read/boolean/rematter_network_ready"
+  }
+}

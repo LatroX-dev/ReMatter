@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:cantaloupe_seeds",
+  "item": "productivefarming:cantaloupe_seeds",
+  "disabled": true
+}

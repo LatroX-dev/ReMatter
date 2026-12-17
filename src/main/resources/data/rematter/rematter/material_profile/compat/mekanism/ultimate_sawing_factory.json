@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism",
+  "required_item": "mekanism:ultimate_sawing_factory",
+  "item": "mekanism:ultimate_sawing_factory",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 128
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 5750
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 14000
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 4248
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 10000
+    },
+    {
+      "substance": "rematter:osmium",
+      "phase": "solid",
+      "amount": 13000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 10250
+    }
+  ],
+  "decomposition_energy": 475008,
+  "synthesis_energy": 950016,
+  "ticks": 11876
+}

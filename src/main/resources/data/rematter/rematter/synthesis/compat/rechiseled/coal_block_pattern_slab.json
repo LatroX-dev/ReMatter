@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:coal_block_pattern_slab",
+  "item": "rechiseled:coal_block_pattern_slab",
+  "disabled": true
+}

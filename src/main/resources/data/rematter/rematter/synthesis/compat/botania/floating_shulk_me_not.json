@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:floating_shulk_me_not",
+  "item": "botania:floating_shulk_me_not",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekmm",
+  "required_item": "mekmm:wireless_transmission_station",
+  "item": "mekmm:wireless_transmission_station",
+  "disabled": true
+}

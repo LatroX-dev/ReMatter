@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ecologics",
+  "required_item": "ecologics:seashell_tile_slab",
+  "item": "ecologics:seashell_tile_slab",
+  "disabled": true
+}

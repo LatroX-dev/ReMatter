@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "starcatcher",
+  "required_item": "starcatcher:fisherman_hat_light_gray",
+  "item": "starcatcher:fisherman_hat_light_gray",
+  "matter": [
+    {
+      "substance": "rematter:pigment",
+      "phase": "solid",
+      "amount": 200
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 17600,
+  "synthesis_energy": 35200,
+  "ticks": 440
+}

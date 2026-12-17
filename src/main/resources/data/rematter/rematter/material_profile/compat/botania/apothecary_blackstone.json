@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:apothecary_blackstone",
+  "item": "botania:apothecary_blackstone",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 6900
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 6600
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 100
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 4500
+    }
+  ],
+  "decomposition_energy": 144800,
+  "synthesis_energy": 289600,
+  "ticks": 3620
+}

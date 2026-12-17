@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "enderio",
+  "required_item": "enderio:reinforced_obsidian_block",
+  "item": "enderio:reinforced_obsidian_block",
+  "disabled": true
+}

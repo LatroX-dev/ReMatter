@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "justdirethings",
+  "required_item": "justdirethings:eclipsealloy_chestplate",
+  "item": "justdirethings:eclipsealloy_chestplate",
+  "disabled": true
+}

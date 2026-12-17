@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism_extras",
+  "required_item": "mekanism_extras:cosmic_combining_factory",
+  "item": "mekanism_extras:cosmic_combining_factory",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 640
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 7500
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 28000
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 9242
+    },
+    {
+      "substance": "rematter:emerald",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:netherium",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:osmium",
+      "phase": "solid",
+      "amount": 19000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 14000
+    }
+  ],
+  "decomposition_energy": 731056,
+  "synthesis_energy": 1462112,
+  "ticks": 18277
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ecologics",
+  "required_item": "ecologics:ice_brick_stairs",
+  "item": "ecologics:ice_brick_stairs",
+  "disabled": true
+}

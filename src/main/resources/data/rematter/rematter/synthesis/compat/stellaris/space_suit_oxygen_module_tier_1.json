@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_item": "stellaris:space_suit_oxygen_module_tier_1",
+  "item": "stellaris:space_suit_oxygen_module_tier_1",
+  "disabled": true
+}

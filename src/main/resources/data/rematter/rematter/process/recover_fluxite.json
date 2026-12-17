@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "oritech",
+  "type": "transmutation",
+  "inputs": [
+    {
+      "substance": "rematter:fluxite",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "outputs": [
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "energy": 1600000,
+  "ticks": 2000,
+  "industrial": {
+    "min_field": 12,
+    "requires_known_outputs": true,
+    "product": "rematter:silica",
+    "catalyst": "rematter:primal_matrix_core"
+  }
+}

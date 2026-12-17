@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "xps",
+  "required_item": "xps:block_xp_obelisk",
+  "item": "xps:block_xp_obelisk",
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1125
+    }
+  ],
+  "decomposition_energy": 9000,
+  "synthesis_energy": 18000,
+  "ticks": 225
+}

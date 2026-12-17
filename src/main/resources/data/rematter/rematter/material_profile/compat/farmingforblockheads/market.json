@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "farmingforblockheads",
+  "required_item": "farmingforblockheads:market",
+  "item": "farmingforblockheads:market",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 3200
+    },
+    {
+      "substance": "rematter:pigment",
+      "phase": "solid",
+      "amount": 100
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 34400,
+  "synthesis_energy": 68800,
+  "ticks": 860
+}

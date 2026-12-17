@@ -4,7 +4,9 @@
   "items": [
     "mysticalagriculture:inferium_ingot",
     "mysticalagriculture:inferium_ingot_block",
-    "mysticalagriculture:inferium_nugget"
+    "mysticalagriculture:inferium_nugget",
+    "mysticalagriculture:inferium_upgrade",
+    "mysticalagriculture:prudentium_upgrade"
   ],
   "substances": [
     {
@@ -23,5 +25,9 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "mysticalagriculture:inferium_upgrade",
+    "mysticalagriculture:prudentium_upgrade"
+  ]
 }

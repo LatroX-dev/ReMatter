@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:chamomile",
+  "item": "productivefarming:chamomile",
+  "category": "natural_material"
+}

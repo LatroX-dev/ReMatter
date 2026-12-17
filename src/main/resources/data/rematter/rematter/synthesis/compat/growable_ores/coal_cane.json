@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "growable_ores",
+  "required_item": "growable_ores:coal_cane",
+  "item": "growable_ores:coal_cane",
+  "disabled": true
+}

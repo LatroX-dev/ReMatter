@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwdoors",
+  "required_item": "mcwdoors:spruce_bark_glass_door",
+  "item": "mcwdoors:spruce_bark_glass_door",
+  "disabled": true
+}

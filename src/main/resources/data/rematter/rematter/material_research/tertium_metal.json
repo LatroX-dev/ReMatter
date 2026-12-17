@@ -2,9 +2,12 @@
   "schema": 1,
   "name": "Tertium Metal",
   "items": [
+    "mysticalagriculture:imperium_upgrade",
+    "mysticalagriculture:supremium_upgrade",
     "mysticalagriculture:tertium_ingot",
     "mysticalagriculture:tertium_ingot_block",
-    "mysticalagriculture:tertium_nugget"
+    "mysticalagriculture:tertium_nugget",
+    "mysticalagriculture:tertium_upgrade"
   ],
   "substances": [
     {
@@ -23,5 +26,9 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "mysticalagriculture:imperium_upgrade",
+    "mysticalagriculture:supremium_upgrade"
+  ]
 }

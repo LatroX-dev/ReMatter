@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "farmersdelight",
+  "required_item": "farmersdelight:barbecue_stick",
+  "item": "farmersdelight:barbecue_stick",
+  "disabled": true
+}

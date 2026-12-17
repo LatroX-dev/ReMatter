@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "apothic_enchanting",
+  "required_item": "apothic_enchanting:crystal_seashelf",
+  "item": "apothic_enchanting:crystal_seashelf",
+  "matter": [
+    {
+      "substance": "rematter:prismarine_crystal",
+      "phase": "solid",
+      "amount": 3000
+    }
+  ],
+  "decomposition_energy": 24000,
+  "synthesis_energy": 48000,
+  "ticks": 600
+}

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "alexsmobs",
+  "required_item": "alexsmobs:shield_of_the_deep",
+  "item": "alexsmobs:shield_of_the_deep",
+  "matter": [
+    {
+      "substance": "rematter:astrion",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:prismarine_crystal",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:prismarine_shard",
+      "phase": "solid",
+      "amount": 31000
+    }
+  ],
+  "decomposition_energy": 296000,
+  "synthesis_energy": 592000,
+  "ticks": 7400
+}

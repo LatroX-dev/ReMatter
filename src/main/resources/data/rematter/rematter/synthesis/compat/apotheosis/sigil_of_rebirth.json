@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "apotheosis",
+  "required_item": "apotheosis:sigil_of_rebirth",
+  "item": "apotheosis:sigil_of_rebirth",
+  "disabled": true
+}

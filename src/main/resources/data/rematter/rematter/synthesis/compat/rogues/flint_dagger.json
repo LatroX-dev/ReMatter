@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rogues",
+  "required_item": "rogues:flint_dagger",
+  "item": "rogues:flint_dagger",
+  "disabled": true
+}

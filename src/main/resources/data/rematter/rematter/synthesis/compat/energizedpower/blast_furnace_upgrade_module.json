@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:blast_furnace_upgrade_module",
+  "item": "energizedpower:blast_furnace_upgrade_module",
+  "disabled": true
+}

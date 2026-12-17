@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "supplementaries",
+  "required_item": "supplementaries:fine_wood",
+  "item": "supplementaries:fine_wood",
+  "item_count": 8,
+  "matter": [
+    {
+      "substance": "rematter:amber",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 4800
+    }
+  ],
+  "decomposition_energy": 46400,
+  "synthesis_energy": 92800,
+  "ticks": 1160
+}

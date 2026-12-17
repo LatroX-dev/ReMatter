@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "biomesoplenty",
+  "required_item": "biomesoplenty:black_sandstone_wall",
+  "item": "biomesoplenty:black_sandstone_wall",
+  "disabled": true
+}

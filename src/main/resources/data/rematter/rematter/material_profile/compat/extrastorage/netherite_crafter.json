@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "extrastorage",
+  "required_item": "extrastorage:netherite_crafter",
+  "item": "extrastorage:netherite_crafter",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 18000
+    },
+    {
+      "substance": "rematter:netherium",
+      "phase": "solid",
+      "amount": 36000
+    }
+  ],
+  "decomposition_energy": 438400,
+  "synthesis_energy": 876800,
+  "ticks": 10960
+}

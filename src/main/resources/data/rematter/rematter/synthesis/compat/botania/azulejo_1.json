@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:azulejo_1",
+  "item": "botania:azulejo_1",
+  "disabled": true
+}

@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "justdirethings",
+  "required_item": "justdirethings:fuel_canister",
+  "item": "justdirethings:fuel_canister",
+  "matter": [
+    {
+      "substance": "rematter:coal",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1800
+    }
+  ],
+  "decomposition_energy": 22400,
+  "synthesis_energy": 44800,
+  "ticks": 560
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:cave_dweller_sapling",
+  "item": "productivetrees:cave_dweller_sapling",
+  "disabled": true
+}

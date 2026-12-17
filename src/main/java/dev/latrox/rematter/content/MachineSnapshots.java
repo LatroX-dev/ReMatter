@@ -151,7 +151,7 @@ final class MachineSnapshots {
         return new MachineSnapshot(containerId, MachineKind.TERMINAL.ordinal(), network.status(), -1, "", 0, 1,
                 store == null ? 0 : store.total(), store == null ? 0 : store.capacity(), false, false,
                 0, "", false, 0, MachineSnapshot.Preview.EMPTY, store == null ? "none" : "network",
-                MachineSnapshot.StructureView.EMPTY, network.view(anchorMode, viewer), false, "", MachineSnapshot.OrdersView.EMPTY, List.of());
+                MachineSnapshot.StructureView.EMPTY, network.view(anchorMode, viewer), false, false, "", MachineSnapshot.OrdersView.EMPTY, List.of());
     }
 
     static MachineSnapshot build(MachineBlockEntity machine, int containerId) {
@@ -177,7 +177,7 @@ final class MachineSnapshots {
                 store == null ? 0 : store.total(), store == null ? 0 : store.capacity(), machine.automation(), runState.running(),
                 (int) fluids.getAmountAsLong(0), fluidId(fluids.getResource(0)), batches && runState.repeat(), batches ? runState.queuedBatches() : 0,
                 preview(machine, registry, store, viewer), store == null ? "none" : kind.isStorage() ? "local" : "network", structure(machine),
-                source.network() == null ? MachineSnapshot.NetworkView.EMPTY : source.network().view(machine.securityMode(), viewer), machine.networkJobs(),
+                source.network() == null ? MachineSnapshot.NetworkView.EMPTY : source.network().view(machine.securityMode(), viewer), machine.networkJobs(), machine.networkControlled(),
                 kind == MachineKind.NETWORK_INTERFACE ? machine.automationHost().backend() : "", orders(machine, registry), machine.cellViews());
     }
 
@@ -231,7 +231,7 @@ final class MachineSnapshots {
 
     private static MachineSnapshot.Preview preview(MachineBlockEntity machine, ChemistryRegistry registry, @Nullable MatterStore store,
                                                    net.minecraft.world.entity.player.@Nullable Player viewer) {
-        if (machine.networkJobs()) return networkOrderPreview(machine, registry);
+        if (machine.networkControlled()) return networkOrderPreview(machine, registry);
         MachineKind kind = machine.kind();
         var operations = machine.operations();
         if (PreparationTier.isPreparation(kind)) {

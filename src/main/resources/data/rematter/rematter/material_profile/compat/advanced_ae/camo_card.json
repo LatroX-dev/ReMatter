@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "required_mod": "advanced_ae",
+  "required_item": "advanced_ae:camo_card",
+  "item": "advanced_ae:camo_card",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 300
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 32000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 1800
+    },
+    {
+      "substance": "rematter:netherium",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:pigment",
+      "phase": "solid",
+      "amount": 200
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 400
+    },
+    {
+      "substance": "rematter:starch",
+      "phase": "solid",
+      "amount": 200
+    },
+    {
+      "substance": "rematter:sucrose",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 100
+    }
+  ],
+  "decomposition_energy": 306400,
+  "synthesis_energy": 612800,
+  "ticks": 7660
+}

@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "modularrouters",
+  "required_item": "modularrouters:blank_upgrade",
+  "item": "modularrouters:blank_upgrade",
+  "item_count": 12,
+  "matter": [
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:lapis",
+      "phase": "solid",
+      "amount": 3000
+    }
+  ],
+  "decomposition_energy": 32000,
+  "synthesis_energy": 64000,
+  "ticks": 800
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "cookingforblockheads",
+  "required_item": "cookingforblockheads:cyan_sink",
+  "item": "cookingforblockheads:cyan_sink",
+  "disabled": true
+}

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:lapis_block_glossy",
+  "item": "rechiseled:lapis_block_glossy",
+  "matter": [
+    {
+      "substance": "rematter:lapis",
+      "phase": "solid",
+      "amount": 9000
+    }
+  ],
+  "decomposition_energy": 72000,
+  "synthesis_energy": 144000,
+  "ticks": 1800
+}

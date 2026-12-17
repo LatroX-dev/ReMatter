@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "supplementaries",
+  "required_item": "supplementaries:relayer",
+  "item": "supplementaries:relayer",
+  "disabled": true
+}

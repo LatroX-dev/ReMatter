@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "required_mod": "enderio",
+  "required_item": "enderio:enchanter",
+  "item": "enderio:enchanter",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 384
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 860
+    },
+    {
+      "substance": "rematter:coal",
+      "phase": "solid",
+      "amount": 1500
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1500
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1500
+    }
+  ],
+  "decomposition_energy": 61952,
+  "synthesis_energy": 123904,
+  "ticks": 1549
+}

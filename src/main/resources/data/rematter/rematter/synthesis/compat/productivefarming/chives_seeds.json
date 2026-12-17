@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:chives_seeds",
+  "item": "productivefarming:chives_seeds",
+  "disabled": true
+}

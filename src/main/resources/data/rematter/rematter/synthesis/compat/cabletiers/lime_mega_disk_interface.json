@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "cabletiers",
+  "required_item": "cabletiers:lime_mega_disk_interface",
+  "item": "cabletiers:lime_mega_disk_interface",
+  "disabled": true
+}

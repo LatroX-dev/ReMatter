@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "powah",
+  "required_item": "powah:magmator_spirited",
+  "item": "powah:magmator_spirited",
+  "matter": [
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 5000
+    },
+    {
+      "substance": "rematter:emerald",
+      "phase": "solid",
+      "amount": 5000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 2500
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 31500
+    }
+  ],
+  "decomposition_energy": 352000,
+  "synthesis_energy": 704000,
+  "ticks": 8800
+}

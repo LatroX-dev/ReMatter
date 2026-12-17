@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "nautec",
+  "required_item": "nautec:solar_module",
+  "item": "nautec:solar_module",
+  "disabled": true
+}

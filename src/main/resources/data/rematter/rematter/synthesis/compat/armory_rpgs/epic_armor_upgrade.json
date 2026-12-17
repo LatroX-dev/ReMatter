@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "armory_rpgs",
+  "required_item": "armory_rpgs:epic_armor_upgrade",
+  "item": "armory_rpgs:epic_armor_upgrade",
+  "disabled": true
+}

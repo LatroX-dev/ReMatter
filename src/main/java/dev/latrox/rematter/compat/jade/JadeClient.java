@@ -439,7 +439,8 @@ final class JadeClient {
             String mode = data.getStringOr("mode", "substance");
             tooltip.add(Component.translatable("screen.rematter.matter_monitor.mode." + mode).withStyle(ChatFormatting.GOLD));
             if (!data.getBooleanOr("ready", false)) {
-                tooltip.add(StatusText.of("missing_network", 0, 0));
+                tooltip.add("quantum_energy".equals(mode) ? Component.translatable("screen.rematter.matter_monitor.no_quantum")
+                        : StatusText.of("missing_network", 0, 0));
                 return;
             }
             long p = data.getLongOr("p", 0L), s = data.getLongOr("s", 0L), t = data.getLongOr("t", 0L);
@@ -450,6 +451,12 @@ final class JadeClient {
                         Component name = SubstanceLabels.withSymbol(id, SubstanceNames.substance(id, data.getStringOr("targetPhase", "solid"), true));
                         tooltip.add(Component.literal(name.getString() + ": " + dev.latrox.rematter.client.Quantities.number(p)).withStyle(ChatFormatting.AQUA));
                     }
+                }
+                case "quantum_energy" -> {
+                    tooltip.add(Component.literal(data.getStringOr("networkName", "")).withStyle(ChatFormatting.AQUA));
+                    tooltip.add(Component.translatable("jade.rematter.quantum_energy",
+                            dev.latrox.rematter.client.Quantities.compact(p), dev.latrox.rematter.client.Quantities.compact(s),
+                            (t > 0 ? "+" : "") + dev.latrox.rematter.client.Quantities.compact(t)).withStyle(ChatFormatting.GOLD));
                 }
                 case "network_energy" -> tooltip.add(Component.translatable("jade.rematter.energy",
                         dev.latrox.rematter.client.Quantities.compact(p), dev.latrox.rematter.client.Quantities.compact(s)).withStyle(ChatFormatting.GOLD));

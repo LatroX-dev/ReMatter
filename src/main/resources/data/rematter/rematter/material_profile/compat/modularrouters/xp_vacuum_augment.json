@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "required_mod": "modularrouters",
+  "required_item": "modularrouters:xp_vacuum_augment",
+  "item": "modularrouters:xp_vacuum_augment",
+  "item_count": 36,
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 1500
+    },
+    {
+      "substance": "rematter:carbon",
+      "phase": "solid",
+      "amount": 7200
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 45
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 720
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 1250
+    },
+    {
+      "substance": "rematter:lapis",
+      "phase": "solid",
+      "amount": 2250
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 37500
+    }
+  ],
+  "decomposition_energy": 403720,
+  "synthesis_energy": 807440,
+  "ticks": 10093
+}

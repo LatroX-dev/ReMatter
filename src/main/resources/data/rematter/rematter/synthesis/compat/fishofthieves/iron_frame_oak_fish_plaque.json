@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "fishofthieves",
+  "required_item": "fishofthieves:iron_frame_oak_fish_plaque",
+  "item": "fishofthieves:iron_frame_oak_fish_plaque",
+  "disabled": true
+}

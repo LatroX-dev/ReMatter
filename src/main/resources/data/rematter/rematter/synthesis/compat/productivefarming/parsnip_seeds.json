@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:parsnip_seeds",
+  "item": "productivefarming:parsnip_seeds",
+  "disabled": true
+}

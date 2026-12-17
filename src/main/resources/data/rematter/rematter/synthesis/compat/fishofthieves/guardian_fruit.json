@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "fishofthieves",
+  "required_item": "fishofthieves:guardian_fruit",
+  "item": "fishofthieves:guardian_fruit",
+  "disabled": true
+}

@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "aquaculture",
+  "required_item": "aquaculture:neptunium_bow",
+  "item": "aquaculture:neptunium_bow",
+  "matter": [
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 450
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1950
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 750
+    },
+    {
+      "substance": "rematter:vitalium",
+      "phase": "solid",
+      "amount": 600
+    }
+  ],
+  "decomposition_energy": 30000,
+  "synthesis_energy": 60000,
+  "ticks": 750
+}

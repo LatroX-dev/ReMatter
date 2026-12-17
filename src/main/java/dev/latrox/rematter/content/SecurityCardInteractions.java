@@ -70,6 +70,7 @@ public final class SecurityCardInteractions {
                 || block instanceof ChemicalTankBlock
                 || block instanceof StorageBinBlock
                 || block instanceof FluidPumpBlock
+                || block instanceof QuantumDeviceBlock
                 || block instanceof ChargingPadBlock
                 || block instanceof MatterVoidBlock
                 || block instanceof MatterMonitorBlock
@@ -309,6 +310,7 @@ public final class SecurityCardInteractions {
                 || be instanceof ChemicalTankBlockEntity
                 || be instanceof StorageBinBlockEntity
                 || be instanceof FluidPumpBlockEntity
+                || be instanceof QuantumDeviceBlockEntity
                 || be instanceof ChargingPadBlockEntity
                 || be instanceof MatterVoidBlockEntity
                 || be instanceof MatterCableRelayBlockEntity
@@ -327,6 +329,7 @@ public final class SecurityCardInteractions {
         if (be instanceof ChemicalTankBlockEntity tank) return tank.locked();
         if (be instanceof StorageBinBlockEntity bin) return bin.locked();
         if (be instanceof FluidPumpBlockEntity pump) return pump.locked();
+        if (be instanceof QuantumDeviceBlockEntity quantum) return quantum.locked();
         if (be instanceof ChargingPadBlockEntity pad) return pad.locked();
         if (be instanceof MatterVoidBlockEntity mv) return mv.locked();
         if (be instanceof PipeValveBlockEntity valve) return valve.locked();
@@ -344,6 +347,7 @@ public final class SecurityCardInteractions {
         if (be instanceof ChemicalTankBlockEntity tank) return tank.owner();
         if (be instanceof StorageBinBlockEntity bin) return bin.owner();
         if (be instanceof FluidPumpBlockEntity pump) return pump.owner();
+        if (be instanceof QuantumDeviceBlockEntity quantum) return quantum.owner();
         if (be instanceof ChargingPadBlockEntity pad) return pad.owner();
         if (be instanceof MatterVoidBlockEntity mv) return mv.owner();
         if (be instanceof MatterCableRelayBlockEntity relay) return relay.owner();
@@ -359,6 +363,7 @@ public final class SecurityCardInteractions {
         if (player.isSpectator() || player instanceof net.neoforged.neoforge.common.util.FakePlayer) return false;
         if (be instanceof StorageBinBlockEntity bin) return bin.interact(player);
         if (be instanceof FluidPumpBlockEntity pump) return pump.interact(player);
+        if (be instanceof QuantumDeviceBlockEntity quantum) return quantum.interact(player);
         if (be instanceof ChargingPadBlockEntity pad) return pad.interact(player);
         if (be instanceof MatterVoidBlockEntity mv) return mv.interact(player);
         if (be instanceof TransportPipeBlockEntity pipe) {
@@ -380,6 +385,7 @@ public final class SecurityCardInteractions {
         if (be instanceof ChemicalTankBlockEntity tank) return tank.canAccess(player);
         if (be instanceof StorageBinBlockEntity bin) return bin.canAccess(player) && !bin.locked();
         if (be instanceof FluidPumpBlockEntity pump) return pump.canAccess(player);
+        if (be instanceof QuantumDeviceBlockEntity quantum) return quantum.canUse(player);
         if (be instanceof ChargingPadBlockEntity pad) return pad.canAccess(player);
         if (be instanceof MatterVoidBlockEntity mv) return mv.canAccess(player);
         if (be instanceof MatterCableRelayBlockEntity valve) return valve.canAccess(player);
@@ -402,6 +408,7 @@ public final class SecurityCardInteractions {
         if (be instanceof ChemicalTankBlockEntity tank) return tank.canManageSecurity(player);
         if (be instanceof StorageBinBlockEntity bin) return !bin.locked() && bin.canManageSecurity(player);
         if (be instanceof FluidPumpBlockEntity pump) return pump.canManageSecurity(player);
+        if (be instanceof QuantumDeviceBlockEntity quantum) return quantum.canManageSecurity(player);
         if (be instanceof ChargingPadBlockEntity pad) return pad.canManageSecurity(player);
         if (be instanceof MatterVoidBlockEntity mv) return mv.canManageSecurity(player);
         if (be instanceof MatterCableRelayBlockEntity valve) return valve.canManageSecurity(player);
@@ -423,6 +430,7 @@ public final class SecurityCardInteractions {
         if (be instanceof ChemicalTankBlockEntity tank) return tank.securityMode();
         if (be instanceof StorageBinBlockEntity bin) return bin.securityMode();
         if (be instanceof FluidPumpBlockEntity pump) return pump.securityMode();
+        if (be instanceof QuantumDeviceBlockEntity quantum) return quantum.securityMode();
         if (be instanceof ChargingPadBlockEntity pad) return pad.securityMode();
         if (be instanceof MatterVoidBlockEntity mv) return mv.securityMode();
         if (be instanceof MatterCableRelayBlockEntity valve) return valve.securityMode();
@@ -444,6 +452,7 @@ public final class SecurityCardInteractions {
         if (be instanceof ChemicalTankBlockEntity tank) return tank.setSecurityMode(player, mode);
         if (be instanceof StorageBinBlockEntity bin) return bin.setSecurityMode(player, mode);
         if (be instanceof FluidPumpBlockEntity pump) return pump.setSecurityMode(player, mode);
+        if (be instanceof QuantumDeviceBlockEntity quantum) return quantum.setSecurityMode(player, mode);
         if (be instanceof ChargingPadBlockEntity pad) return pad.setSecurityMode(player, mode);
         if (be instanceof MatterVoidBlockEntity mv) return mv.setSecurityMode(player, mode);
         if (be instanceof MatterCableRelayBlockEntity valve) return valve.setSecurityMode(player, mode);
@@ -465,6 +474,7 @@ public final class SecurityCardInteractions {
         if (be instanceof ChemicalTankBlockEntity tank) return tank.getDisplayName();
         if (be instanceof StorageBinBlockEntity bin) return bin.getDisplayName();
         if (be instanceof FluidPumpBlockEntity pump) return pump.getDisplayName();
+        if (be instanceof QuantumDeviceBlockEntity quantum) return quantum.getDisplayName();
         if (be instanceof ChargingPadBlockEntity pad) return pad.getDisplayName();
         if (be instanceof MatterVoidBlockEntity mv) return mv.getDisplayName();
         if (be instanceof MatterCableRelayBlockEntity valve) return valve.getDisplayName();

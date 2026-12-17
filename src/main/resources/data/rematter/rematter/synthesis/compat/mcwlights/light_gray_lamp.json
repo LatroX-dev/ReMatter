@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwlights",
+  "required_item": "mcwlights:light_gray_lamp",
+  "item": "mcwlights:light_gray_lamp",
+  "disabled": true
+}

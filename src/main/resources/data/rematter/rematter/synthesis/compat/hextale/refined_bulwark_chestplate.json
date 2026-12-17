@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "hextale",
+  "required_item": "hextale:refined_bulwark_chestplate",
+  "item": "hextale:refined_bulwark_chestplate",
+  "disabled": true
+}

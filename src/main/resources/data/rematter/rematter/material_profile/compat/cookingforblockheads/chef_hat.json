@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "cookingforblockheads",
+  "required_item": "cookingforblockheads:chef_hat",
+  "item": "cookingforblockheads:chef_hat",
+  "matter": [
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 5250
+    }
+  ],
+  "decomposition_energy": 42000,
+  "synthesis_energy": 84000,
+  "ticks": 1050
+}

@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "required_mod": "integratedtunnels",
+  "required_item": "integratedtunnels:part_player_simulator",
+  "item": "integratedtunnels:part_player_simulator",
+  "item_count": 3,
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 2250
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 3175
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 2250
+    },
+    {
+      "substance": "rematter:emerald",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2250
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 150
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 11250
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 150
+    }
+  ],
+  "decomposition_energy": 339800,
+  "synthesis_energy": 679600,
+  "ticks": 8495
+}

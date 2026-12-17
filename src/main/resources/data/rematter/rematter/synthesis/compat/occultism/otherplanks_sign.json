@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "occultism",
+  "required_item": "occultism:otherplanks_sign",
+  "item": "occultism:otherplanks_sign",
+  "disabled": true
+}

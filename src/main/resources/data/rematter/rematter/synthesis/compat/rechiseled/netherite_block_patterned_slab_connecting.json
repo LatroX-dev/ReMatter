@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:netherite_block_patterned_slab_connecting",
+  "item": "rechiseled:netherite_block_patterned_slab_connecting",
+  "disabled": true
+}

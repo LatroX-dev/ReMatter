@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:cork_oak_leaves",
+  "item": "productivetrees:cork_oak_leaves",
+  "disabled": true
+}

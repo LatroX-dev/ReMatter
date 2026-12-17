@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_item": "stellaris:space_suit_hydrogen_tank_module_tier_2",
+  "item": "stellaris:space_suit_hydrogen_tank_module_tier_2",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 72000
+    },
+    {
+      "substance": "rematter:titanium",
+      "phase": "solid",
+      "amount": 40000
+    }
+  ],
+  "decomposition_energy": 896000,
+  "synthesis_energy": 1792000,
+  "ticks": 22400
+}

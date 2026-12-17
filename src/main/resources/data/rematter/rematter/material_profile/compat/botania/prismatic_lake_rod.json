@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:prismatic_lake_rod",
+  "item": "botania:prismatic_lake_rod",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 4800
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 8000
+    }
+  ],
+  "decomposition_energy": 166400,
+  "synthesis_energy": 332800,
+  "ticks": 4160
+}

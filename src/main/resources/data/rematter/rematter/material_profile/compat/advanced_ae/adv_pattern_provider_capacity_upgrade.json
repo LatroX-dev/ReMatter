@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "required_mod": "advanced_ae",
+  "required_item": "advanced_ae:adv_pattern_provider_capacity_upgrade",
+  "item": "advanced_ae:adv_pattern_provider_capacity_upgrade",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 1500
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 400
+    },
+    {
+      "substance": "rematter:certus_quartz",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 4500
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 93200,
+  "synthesis_energy": 186400,
+  "ticks": 2330
+}

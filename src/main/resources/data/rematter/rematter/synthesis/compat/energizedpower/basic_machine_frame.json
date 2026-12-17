@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:basic_machine_frame",
+  "item": "energizedpower:basic_machine_frame",
+  "disabled": true
+}

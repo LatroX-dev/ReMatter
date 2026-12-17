@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "sophisticatedbackpacks",
+  "required_item": "sophisticatedbackpacks:stack_upgrade_starter_tier_to_tier_1_conversion",
+  "item": "sophisticatedbackpacks:stack_upgrade_starter_tier_to_tier_1_conversion",
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 36000
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 296000,
+  "synthesis_energy": 592000,
+  "ticks": 7400
+}

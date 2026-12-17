@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "mobflowutilities",
+  "required_item": "mobflowutilities:smite_module",
+  "item": "mobflowutilities:smite_module",
+  "matter": [
+    {
+      "substance": "rematter:calcium_phosphate",
+      "phase": "solid",
+      "amount": 2250
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 58000,
+  "synthesis_energy": 116000,
+  "ticks": 1450
+}

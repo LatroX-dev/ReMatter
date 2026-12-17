@@ -184,7 +184,6 @@ public final class FullAuditRegressionsGameTests {
         MachineBlockEntity synth = placeMachine(h, synthRel, MachineKind.SYNTHESIZER, Direction.NORTH, alice);
         h.setBlock(sinkRel, Blocks.BARRIER.defaultBlockState());
         synth.setSecurityMode(alice, SecurityMode.PUBLIC);
-        synth.toggleAutomation();
         if (!synth.autoEject()) synth.toggleAutoEject();
         setMachineSideMode(synth, MachinePortMode.Side.local(Direction.NORTH, Direction.EAST), MachinePortMode.ITEM_OUTPUT);
         synth.setItem(1, new ItemStack(Items.GLASS, 1));

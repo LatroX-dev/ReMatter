@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "essenceindustry",
+  "required_item": "essenceindustry:processing_array",
+  "item": "essenceindustry:processing_array",
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 10000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1250
+    }
+  ],
+  "decomposition_energy": 90000,
+  "synthesis_energy": 180000,
+  "ticks": 2250
+}

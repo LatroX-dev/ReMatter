@@ -3,6 +3,11 @@
   "item": "minecraft:golden_pickaxe",
   "matter": [
     {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 200
+    },
+    {
       "substance": "rematter:gold",
       "phase": "solid",
       "amount": 3000
@@ -10,5 +15,16 @@
   ],
   "decomposition_energy": 24000,
   "synthesis_energy": 48000,
-  "ticks": 600
+  "ticks": 600,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 200
+      }
+    ]
+  }
 }

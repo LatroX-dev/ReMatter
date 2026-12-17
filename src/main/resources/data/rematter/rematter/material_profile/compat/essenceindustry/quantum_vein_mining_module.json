@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "required_mod": "essenceindustry",
+  "required_item": "essenceindustry:quantum_vein_mining_module",
+  "item": "essenceindustry:quantum_vein_mining_module",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 9500
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 49500
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 9500
+    }
+  ],
+  "decomposition_energy": 562000,
+  "synthesis_energy": 1124000,
+  "ticks": 14050
+}

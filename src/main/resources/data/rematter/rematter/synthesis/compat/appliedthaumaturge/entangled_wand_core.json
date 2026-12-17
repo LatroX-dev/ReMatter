@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "appliedthaumaturge",
+  "required_item": "appliedthaumaturge:entangled_wand_core",
+  "item": "appliedthaumaturge:entangled_wand_core",
+  "disabled": true
+}

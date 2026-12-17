@@ -2,7 +2,15 @@
   "schema": 1,
   "name": "Brimstone",
   "items": [
-    "biomesoplenty:brimstone"
+    "biomesoplenty:brimstone",
+    "biomesoplenty:brimstone_brick_slab",
+    "biomesoplenty:brimstone_brick_stairs",
+    "biomesoplenty:brimstone_brick_wall",
+    "biomesoplenty:brimstone_bricks",
+    "biomesoplenty:brimstone_bud",
+    "biomesoplenty:brimstone_cluster",
+    "biomesoplenty:brimstone_fumarole",
+    "biomesoplenty:chiseled_brimstone_bricks"
   ],
   "substances": [
     {

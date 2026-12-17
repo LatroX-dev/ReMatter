@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_item": "stellaris:space_suit_damage_protection_module_tier_1",
+  "item": "stellaris:space_suit_damage_protection_module_tier_1",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 13000
+    },
+    {
+      "substance": "rematter:titanium",
+      "phase": "solid",
+      "amount": 36000
+    }
+  ],
+  "decomposition_energy": 392000,
+  "synthesis_energy": 784000,
+  "ticks": 9800
+}

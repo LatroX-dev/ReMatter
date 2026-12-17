@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "alexsmobs",
+  "required_item": "alexsmobs:cooked_catfish",
+  "item": "alexsmobs:cooked_catfish",
+  "disabled": true
+}

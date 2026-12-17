@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "refinedcooking",
+  "required_item": "refinedcooking:kitchen_station",
+  "item": "refinedcooking:kitchen_station",
+  "disabled": true
+}

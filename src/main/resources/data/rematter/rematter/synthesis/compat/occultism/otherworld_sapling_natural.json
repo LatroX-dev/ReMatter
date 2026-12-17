@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "occultism",
+  "required_item": "occultism:otherworld_sapling_natural",
+  "item": "occultism:otherworld_sapling_natural",
+  "disabled": true
+}

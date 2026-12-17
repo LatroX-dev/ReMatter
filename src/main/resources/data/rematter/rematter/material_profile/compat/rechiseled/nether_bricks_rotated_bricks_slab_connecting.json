@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:nether_bricks_rotated_bricks_slab_connecting",
+  "item": "rechiseled:nether_bricks_rotated_bricks_slab_connecting",
+  "item_count": 2,
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 720
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 80
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 3200
+    }
+  ],
+  "decomposition_energy": 32000,
+  "synthesis_energy": 64000,
+  "ticks": 800
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "functionalstorage",
+  "required_item": "functionalstorage:jungle_1",
+  "item": "functionalstorage:jungle_1",
+  "disabled": true
+}

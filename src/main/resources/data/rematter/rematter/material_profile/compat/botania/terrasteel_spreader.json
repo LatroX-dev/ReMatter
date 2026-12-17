@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:terrasteel_spreader",
+  "item": "botania:terrasteel_spreader",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 7300
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 3000
+    }
+  ],
+  "decomposition_energy": 186400,
+  "synthesis_energy": 372800,
+  "ticks": 4660
+}

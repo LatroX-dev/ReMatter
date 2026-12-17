@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:lapis_block_glossy_connecting",
+  "item": "rechiseled:lapis_block_glossy_connecting",
+  "disabled": true
+}

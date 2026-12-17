@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism_extras",
+  "required_item": "mekanism_extras:lead_coated_laser_focus_matrix",
+  "item": "mekanism_extras:lead_coated_laser_focus_matrix",
+  "disabled": true
+}

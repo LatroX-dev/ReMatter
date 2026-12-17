@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "sophisticatedbackpacks",
+  "required_item": "sophisticatedbackpacks:advanced_pickup_upgrade",
+  "item": "sophisticatedbackpacks:advanced_pickup_upgrade",
+  "disabled": true
+}

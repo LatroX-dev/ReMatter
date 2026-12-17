@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_item": "stellaris:space_suit_oxygen_module_tier_2",
+  "item": "stellaris:space_suit_oxygen_module_tier_2",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:astrion",
+      "phase": "solid",
+      "amount": 7200
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 55800
+    },
+    {
+      "substance": "rematter:titanium",
+      "phase": "solid",
+      "amount": 49000
+    }
+  ],
+  "decomposition_energy": 896000,
+  "synthesis_energy": 1792000,
+  "ticks": 22400
+}

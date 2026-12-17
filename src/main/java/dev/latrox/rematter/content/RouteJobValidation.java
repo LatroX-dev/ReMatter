@@ -86,7 +86,7 @@ final class RouteJobValidation {
             if (!worker.canAccess(player)) continue;
             if (!(worker.getLevel() instanceof ServerLevel workerLevel)
                     || !workerLevel.mayInteract(player, worker.getBlockPos())) continue;
-            if (worker.networkJobs() || !worker.industrialStructureReady() || !worker.redstoneAllowsWork()) continue;
+            if (worker.networkControlled() || !worker.industrialStructureReady() || !worker.redstoneAllowsWork()) continue;
             if (!worker.runState().running()) continue;
             list.add(worker);
         }

@@ -13,15 +13,17 @@ Glass teaches storage and recipe selection. A furnace already makes glass cheapl
 
 ReMatter adds no silicon item. This route needs a supported mod such as AE2, Refined Storage, Oritech or Energized Power.
 
-In **ReForging**, decompose one Nether Quartz into **1,000 crystalline silica**, then run **Silica electrolysis** in the Chemical Processor. You receive **1,000 silicon and 1,000 oxygen units**. Select the installed mod's silicon item in the Synthesizer: each costs **250 silicon units**, so the original quartz makes **four items**.
+1. Decompose one sand into **1,000 silica units**. Keep the Cell in the connected Matter Drive.
+2. Run **Silica electrolysis** in the Chemical Processor. It uses ordinary silica and produces **1,000 silicon and 1,000 oxygen units**. Leave space for both products.
+3. Select the installed mod's silicon item in the Synthesizer. Each item takes **250 silicon units**, so one sand yields **four items**.
 
-The complete route costs **160,000 base FE**: 32,000 for quartz decomposition, 64,000 for electrolysis and 4 × 16,000 for synthesis. Refined Storage can smelt quartz directly, and Mekanism can crush sand into silicon. These routes use less equipment. The chemical route offers four items per quartz, shared material stock and an oxygen byproduct; it is not automatically the cheapest silicon source. The Chemical Processor requires advanced preparation and additional diamonds. Check its recipe before investing.
+The complete route costs **136,000 base FE**. Decomposition uses 8,000 FE, electrolysis uses 64,000 FE and the four synthesis batches use 16,000 FE each. If you already have silica in storage, start at step 2.
 
-Without ReForging's progression rules, sand-derived silica can feed the standalone process where silicon item profiles exist: **136,000 base FE** for four silicon. ReForging keeps crystalline and ordinary silica separate, so sand cannot replace quartz in this chain.
+Refined Storage can also smelt quartz directly, and Mekanism can crush sand into silicon. The chemical route provides oxygen and shares material stock with other machines. Check the Chemical Processor recipe before investing in the equipment.
 
 <OptionalSection modId="mekanism">
 
-Keep the oxygen for Mekanism's **Purification Chamber**. Enable Automation on the Matter Drive and use a Pressurized Tube; the exact oxygen transfer ratio is **1:1**. This is a chemical connection, not an ordinary fluid pipe.
+Keep the oxygen for Mekanism's **Purification Chamber**. Connect a Pressurized Tube to a compatible face on the Matter Drive for a **1:1** oxygen transfer ratio. New Drives allow transfers by default. Use **Settings → Access → Pipes & hoppers** to check an existing Drive.
 
 </OptionalSection>
 
@@ -43,7 +45,7 @@ Use the complete chain:
 
 **Cobblestone → Decomposer → Mineral blending in Chemical Processor → Mineral melting in Chemical Processor → Lava in Synthesizer.**
 
-One full route to **1,000 mB** costs **192,000 base FE**: 8,000 + 32,000 + 128,000 + 24,000. Supply the final Synthesizer, select Lava, and collect it from its tank or enable fluid automation. The Chemical Processor creates stored liquid; it does not skip the final export cost. This is a material supply route, not a power generator.
+One full route to **1,000 mB** costs **192,000 base FE**: 8,000 + 32,000 + 128,000 + 24,000. Supply the final Synthesizer, select Lava, and collect it from its tank or extract it with a fluid pipe. The Chemical Processor creates stored liquid; it does not skip the final export cost. This is a material supply route, not a power generator.
 
 ## Keep a reserve
 

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:horchata",
+  "item": "croptopia:horchata",
+  "disabled": true
+}

@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "item": "minecraft:field_masoned_banner_pattern",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 10
+    },
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 4000
+    }
+  ],
+  "decomposition_energy": 32080,
+  "synthesis_energy": 64160,
+  "ticks": 802
+}

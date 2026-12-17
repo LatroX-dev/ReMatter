@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwfurnitures",
+  "required_item": "mcwfurnitures:stripped_spruce_cupboard_counter",
+  "item": "mcwfurnitures:stripped_spruce_cupboard_counter",
+  "item_count": 18,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 51750
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 500
+    }
+  ],
+  "decomposition_energy": 418000,
+  "synthesis_energy": 836000,
+  "ticks": 10450,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 3150
+      }
+    ]
+  }
+}

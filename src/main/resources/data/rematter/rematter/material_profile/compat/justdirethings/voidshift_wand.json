@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "justdirethings",
+  "required_item": "justdirethings:voidshift_wand",
+  "item": "justdirethings:voidshift_wand",
+  "matter": [
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 450
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 450
+    }
+  ],
+  "decomposition_energy": 7200,
+  "synthesis_energy": 14400,
+  "ticks": 180
+}

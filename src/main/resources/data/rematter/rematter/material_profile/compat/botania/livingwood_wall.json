@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:livingwood_wall",
+  "item": "botania:livingwood_wall",
+  "item_count": 6,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 7200
+    }
+  ],
+  "decomposition_energy": 57600,
+  "synthesis_energy": 115200,
+  "ticks": 1440
+}

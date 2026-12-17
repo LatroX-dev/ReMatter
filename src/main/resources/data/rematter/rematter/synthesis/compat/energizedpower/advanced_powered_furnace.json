@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:advanced_powered_furnace",
+  "item": "energizedpower:advanced_powered_furnace",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_item": "stellaris:star_light_panel",
+  "item": "stellaris:star_light_panel",
+  "disabled": true
+}

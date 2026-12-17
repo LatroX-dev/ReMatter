@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "rftoolsbase",
+  "required_item": "rftoolsbase:smartwrench",
+  "item": "rftoolsbase:smartwrench",
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:pigment",
+      "phase": "solid",
+      "amount": 800
+    }
+  ],
+  "decomposition_energy": 14400,
+  "synthesis_energy": 28800,
+  "ticks": 360
+}

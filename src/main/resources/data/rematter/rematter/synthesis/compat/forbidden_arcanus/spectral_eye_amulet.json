@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "forbidden_arcanus",
+  "required_item": "forbidden_arcanus:spectral_eye_amulet",
+  "item": "forbidden_arcanus:spectral_eye_amulet",
+  "disabled": true
+}

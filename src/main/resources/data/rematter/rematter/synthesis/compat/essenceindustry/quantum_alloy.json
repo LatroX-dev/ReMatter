@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "essenceindustry",
+  "required_item": "essenceindustry:quantum_alloy",
+  "item": "essenceindustry:quantum_alloy",
+  "disabled": true
+}

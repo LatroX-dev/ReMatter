@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "terrariums",
+  "required_item": "terrariums:aquarium_bowfront",
+  "item": "terrariums:aquarium_bowfront",
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 6125
+    }
+  ],
+  "decomposition_energy": 73000,
+  "synthesis_energy": 146000,
+  "ticks": 1825
+}

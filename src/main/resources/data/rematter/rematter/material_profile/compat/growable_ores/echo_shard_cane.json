@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "growable_ores",
+  "required_item": "growable_ores:echo_shard_cane",
+  "item": "growable_ores:echo_shard_cane",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 200
+    }
+  ],
+  "decomposition_energy": 4000,
+  "synthesis_energy": 8000,
+  "ticks": 100
+}

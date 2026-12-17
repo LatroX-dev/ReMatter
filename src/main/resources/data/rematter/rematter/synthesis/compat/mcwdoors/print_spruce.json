@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwdoors",
+  "required_item": "mcwdoors:print_spruce",
+  "item": "mcwdoors:print_spruce",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "fruitfulfun",
+  "required_item": "fruitfulfun:citrus_boat",
+  "item": "fruitfulfun:citrus_boat",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "wcwt",
+  "required_item": "wcwt:tool_slots_box_card",
+  "item": "wcwt:tool_slots_box_card",
+  "disabled": true
+}

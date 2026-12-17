@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:blackstone_polished_connecting",
+  "item": "rechiseled:blackstone_polished_connecting",
+  "disabled": true
+}

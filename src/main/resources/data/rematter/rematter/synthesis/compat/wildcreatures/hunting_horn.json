@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "wildcreatures",
+  "required_item": "wildcreatures:hunting_horn",
+  "item": "wildcreatures:hunting_horn",
+  "disabled": true
+}

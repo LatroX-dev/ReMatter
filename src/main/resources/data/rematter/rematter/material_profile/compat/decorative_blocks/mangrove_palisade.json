@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "required_mod": "decorative_blocks",
+  "required_item": "decorative_blocks:mangrove_palisade",
+  "item": "decorative_blocks:mangrove_palisade",
+  "item_count": 6,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 2400
+    }
+  ],
+  "decomposition_energy": 19200,
+  "synthesis_energy": 38400,
+  "ticks": 480
+}

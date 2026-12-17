@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "required_mod": "modularrouters",
+  "required_item": "modularrouters:pickup_delay_augment",
+  "item": "modularrouters:pickup_delay_augment",
+  "item_count": 36,
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 1500
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 45
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 1250
+    },
+    {
+      "substance": "rematter:lapis",
+      "phase": "solid",
+      "amount": 2250
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 7200
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1500
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 7200
+    }
+  ],
+  "decomposition_energy": 167560,
+  "synthesis_energy": 335120,
+  "ticks": 4189
+}

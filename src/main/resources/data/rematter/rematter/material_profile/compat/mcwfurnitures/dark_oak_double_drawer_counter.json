@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwfurnitures",
+  "required_item": "mcwfurnitures:dark_oak_double_drawer_counter",
+  "item": "mcwfurnitures:dark_oak_double_drawer_counter",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 25200
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 500
+    }
+  ],
+  "decomposition_energy": 205600,
+  "synthesis_energy": 411200,
+  "ticks": 5140,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 1800
+      }
+    ]
+  }
+}

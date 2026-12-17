@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "essenceindustry",
+  "required_item": "essenceindustry:turbine_blade",
+  "item": "essenceindustry:turbine_blade",
+  "matter": [
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 17000
+    }
+  ],
+  "decomposition_energy": 168000,
+  "synthesis_energy": 336000,
+  "ticks": 4200
+}

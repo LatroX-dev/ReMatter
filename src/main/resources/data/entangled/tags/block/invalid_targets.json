@@ -21,6 +21,8 @@
     "rematter:pipe_valve",
     "rematter:entangled_link",
     "rematter:dimensional_entangled_link",
-    "rematter:spatial_anchor"
+    "rematter:spatial_anchor",
+    "rematter:quantum_energy_controller",
+    "rematter:quantum_energy_connector"
   ]
 }

@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "ironjetpacks",
+  "required_item": "ironjetpacks:strap",
+  "item": "ironjetpacks:strap",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 27000
+    }
+  ],
+  "decomposition_energy": 232000,
+  "synthesis_energy": 464000,
+  "ticks": 5800
+}

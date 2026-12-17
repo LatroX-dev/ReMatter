@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "storagedrawers",
+  "required_item": "storagedrawers:one_stack_upgrade",
+  "item": "storagedrawers:one_stack_upgrade",
+  "disabled": true
+}

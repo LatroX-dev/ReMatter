@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "required_mod": "archers",
+  "required_item": "archers:rapid_crossbow",
+  "item": "archers:rapid_crossbow",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 100
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 3500
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 48800,
+  "synthesis_energy": 97600,
+  "ticks": 1220,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 50
+      }
+    ]
+  }
+}

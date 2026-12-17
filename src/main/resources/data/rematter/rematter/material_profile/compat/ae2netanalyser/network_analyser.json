@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "ae2netanalyser",
+  "required_item": "ae2netanalyser:network_analyser",
+  "item": "ae2netanalyser:network_analyser",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:sky_stone",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 72000,
+  "synthesis_energy": 144000,
+  "ticks": 1800
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:beefsteak_tomato",
+  "item": "productivefarming:beefsteak_tomato",
+  "disabled": true
+}

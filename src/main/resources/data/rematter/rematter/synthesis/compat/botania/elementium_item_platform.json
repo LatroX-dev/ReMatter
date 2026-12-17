@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:elementium_item_platform",
+  "item": "botania:elementium_item_platform",
+  "disabled": true
+}

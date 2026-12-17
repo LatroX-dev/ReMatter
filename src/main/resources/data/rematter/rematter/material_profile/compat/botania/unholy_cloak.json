@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:unholy_cloak",
+  "item": "botania:unholy_cloak",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 4500
+    },
+    {
+      "substance": "rematter:pigment",
+      "phase": "solid",
+      "amount": 400
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:vitalium",
+      "phase": "solid",
+      "amount": 500
+    }
+  ],
+  "decomposition_energy": 107200,
+  "synthesis_energy": 214400,
+  "ticks": 2680
+}

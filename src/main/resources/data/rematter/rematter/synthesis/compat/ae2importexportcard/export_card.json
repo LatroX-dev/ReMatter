@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ae2importexportcard",
+  "required_item": "ae2importexportcard:export_card",
+  "item": "ae2importexportcard:export_card",
+  "disabled": true
+}

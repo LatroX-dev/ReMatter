@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "powah",
+  "required_item": "powah:furnator_spirited",
+  "item": "powah:furnator_spirited",
+  "disabled": true
+}

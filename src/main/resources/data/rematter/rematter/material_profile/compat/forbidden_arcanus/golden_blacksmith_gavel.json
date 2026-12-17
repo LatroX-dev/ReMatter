@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "required_mod": "forbidden_arcanus",
+  "required_item": "forbidden_arcanus:golden_blacksmith_gavel",
+  "item": "forbidden_arcanus:golden_blacksmith_gavel",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 200
+    },
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 4000
+    }
+  ],
+  "decomposition_energy": 81600,
+  "synthesis_energy": 163200,
+  "ticks": 2040,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 200
+      }
+    ]
+  }
+}

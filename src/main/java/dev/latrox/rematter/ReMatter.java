@@ -57,6 +57,7 @@ public final class ReMatter {
         modBus.addListener(dev.latrox.rematter.network.EntangledLinkPayload::register);
         modBus.addListener(dev.latrox.rematter.network.DimensionalLinkPayload::register);
         modBus.addListener(dev.latrox.rematter.network.WirelessAccessPointPayload::register);
+        modBus.addListener(dev.latrox.rematter.network.QuantumPayload::register);
         modBus.addListener(dev.latrox.rematter.network.NetworkReservesPayload::register);
         modBus.addListener(dev.latrox.rematter.network.NetworkStockRulesPayload::register);
         modBus.addListener(MatterCablePulsePayload::register);

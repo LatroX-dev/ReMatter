@@ -2,7 +2,10 @@
   "schema": 1,
   "name": "Ink Sac",
   "items": [
-    "minecraft:ink_sac"
+    "minecraft:ink_sac",
+    "nautec:stealth_module",
+    "starcatcher:letter",
+    "waystones:return_scroll"
   ],
   "substances": [
     {
@@ -17,5 +20,10 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 1,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "nautec:stealth_module",
+    "starcatcher:letter",
+    "waystones:return_scroll"
+  ]
 }

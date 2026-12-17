@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:plantain_bookshelf",
+  "item": "productivetrees:plantain_bookshelf",
+  "disabled": true
+}

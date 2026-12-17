@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "required_mod": "aquaculture",
+  "required_item": "aquaculture:neptunium_fishing_rod",
+  "item": "aquaculture:neptunium_fishing_rod",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 100
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 300
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1300
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:vitalium",
+      "phase": "solid",
+      "amount": 400
+    }
+  ],
+  "decomposition_energy": 20800,
+  "synthesis_energy": 41600,
+  "ticks": 520,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 100
+      }
+    ]
+  }
+}

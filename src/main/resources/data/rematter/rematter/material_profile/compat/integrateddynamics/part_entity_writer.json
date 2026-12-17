@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "required_mod": "integrateddynamics",
+  "required_item": "integrateddynamics:part_entity_writer",
+  "item": "integrateddynamics:part_entity_writer",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 75
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 1600
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1250
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 800
+    }
+  ],
+  "decomposition_energy": 49800,
+  "synthesis_energy": 99600,
+  "ticks": 1245
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "biomesoplenty",
+  "required_item": "biomesoplenty:willow_leaves",
+  "item": "biomesoplenty:willow_leaves",
+  "category": "natural_material"
+}

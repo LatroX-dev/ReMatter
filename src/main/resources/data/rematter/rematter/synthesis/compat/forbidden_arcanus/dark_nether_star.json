@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "forbidden_arcanus",
+  "required_item": "forbidden_arcanus:dark_nether_star",
+  "item": "forbidden_arcanus:dark_nether_star",
+  "disabled": true
+}

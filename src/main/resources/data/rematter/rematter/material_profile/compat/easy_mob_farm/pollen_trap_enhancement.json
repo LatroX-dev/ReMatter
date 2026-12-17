@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "easy_mob_farm",
+  "required_item": "easy_mob_farm:pollen_trap_enhancement",
+  "item": "easy_mob_farm:pollen_trap_enhancement",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 1400
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 375
+    }
+  ],
+  "decomposition_energy": 14200,
+  "synthesis_energy": 28400,
+  "ticks": 355
+}

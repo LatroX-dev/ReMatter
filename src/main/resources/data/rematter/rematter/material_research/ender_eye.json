@@ -2,7 +2,24 @@
   "schema": 1,
   "name": "Ender Eye",
   "items": [
-    "minecraft:ender_eye"
+    "botania:ender_eye_block",
+    "easy_mob_farm:void_binding_chain",
+    "extendedae:concurrent_processor_press",
+    "hextale:riftforged_axe",
+    "hextale:riftforged_pickaxe",
+    "hextale:riftforged_shovel",
+    "hextale:riftforged_tendril_dagger",
+    "hextale:seers_eye",
+    "integrateddynamics:part_extradimensional_reader",
+    "justdirethings:portalgun",
+    "justdirethings:upgrade_nightvision",
+    "justdirethings:upgrade_orexray",
+    "justdirethings:upgrade_stupefy",
+    "minecraft:ender_eye",
+    "mobflowutilities:life_catalyst",
+    "nautec:ender_coil_arm",
+    "oritech:arcane_augment_station",
+    "storagedrawers:shroud_key"
   ],
   "substances": [
     {
@@ -25,5 +42,22 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "botania:ender_eye_block",
+    "easy_mob_farm:void_binding_chain",
+    "extendedae:concurrent_processor_press",
+    "hextale:riftforged_axe",
+    "hextale:riftforged_pickaxe",
+    "hextale:riftforged_shovel",
+    "hextale:riftforged_tendril_dagger",
+    "hextale:seers_eye",
+    "integrateddynamics:part_extradimensional_reader",
+    "justdirethings:portalgun",
+    "justdirethings:upgrade_nightvision",
+    "justdirethings:upgrade_orexray",
+    "justdirethings:upgrade_stupefy",
+    "nautec:ender_coil_arm",
+    "storagedrawers:shroud_key"
+  ]
 }

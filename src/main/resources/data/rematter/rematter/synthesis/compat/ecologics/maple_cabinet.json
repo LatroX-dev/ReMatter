@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ecologics",
+  "required_item": "ecologics:maple_cabinet",
+  "item": "ecologics:maple_cabinet",
+  "disabled": true
+}

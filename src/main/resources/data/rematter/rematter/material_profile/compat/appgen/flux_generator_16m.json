@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "appgen",
+  "required_item": "appgen:flux_generator_16m",
+  "item": "appgen:flux_generator_16m",
+  "matter": [
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 24000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 12000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 6000
+    }
+  ],
+  "decomposition_energy": 336000,
+  "synthesis_energy": 672000,
+  "ticks": 8400
+}

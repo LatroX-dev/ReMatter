@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "required_mod": "advanced_ae",
+  "required_item": "advanced_ae:night_vision_card",
+  "item": "advanced_ae:night_vision_card",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 768
+    },
+    {
+      "substance": "rematter:astrion",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 32000
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:netherium",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:prismarine_crystal",
+      "phase": "solid",
+      "amount": 5000
+    },
+    {
+      "substance": "rematter:prismarine_shard",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 10000
+    }
+  ],
+  "decomposition_energy": 582144,
+  "synthesis_energy": 1164288,
+  "ticks": 14554
+}

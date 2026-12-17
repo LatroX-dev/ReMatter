@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "enderdrives",
+  "required_item": "enderdrives:ender_fluid_housing",
+  "item": "enderdrives:ender_fluid_housing",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism",
+  "required_item": "mekanism:enrichment_chamber",
+  "item": "mekanism:enrichment_chamber",
+  "disabled": true
+}

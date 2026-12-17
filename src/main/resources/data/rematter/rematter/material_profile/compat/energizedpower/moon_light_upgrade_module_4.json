@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:moon_light_upgrade_module_4",
+  "item": "energizedpower:moon_light_upgrade_module_4",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 16000
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 36000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 26750
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 16000
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 5000
+    }
+  ],
+  "decomposition_energy": 862000,
+  "synthesis_energy": 1724000,
+  "ticks": 21550
+}

@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "bakeries",
+  "required_item": "bakeries:mould",
+  "item": "bakeries:mould",
+  "item_count": 6,
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 7000
+    },
+    {
+      "substance": "rematter:pigment",
+      "phase": "solid",
+      "amount": 1200
+    }
+  ],
+  "decomposition_energy": 65600,
+  "synthesis_energy": 131200,
+  "ticks": 1640
+}

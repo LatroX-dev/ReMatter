@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanismtools",
+  "required_item": "mekanismtools:refined_obsidian_chestplate",
+  "item": "mekanismtools:refined_obsidian_chestplate",
+  "disabled": true
+}

@@ -4,7 +4,12 @@
   "items": [
     "ecologics:seashell",
     "ecologics:seashell_block",
-    "minecraft:nautilus_shell"
+    "ecologics:seashell_tile_slab",
+    "ecologics:seashell_tile_stairs",
+    "ecologics:seashell_tile_wall",
+    "ecologics:seashell_tiles",
+    "minecraft:nautilus_shell",
+    "nautec:volley_trident_arm"
   ],
   "substances": [
     {
@@ -15,5 +20,8 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 2,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "nautec:volley_trident_arm"
+  ]
 }

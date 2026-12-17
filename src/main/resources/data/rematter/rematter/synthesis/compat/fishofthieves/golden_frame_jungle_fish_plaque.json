@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "fishofthieves",
+  "required_item": "fishofthieves:golden_frame_jungle_fish_plaque",
+  "item": "fishofthieves:golden_frame_jungle_fish_plaque",
+  "disabled": true
+}

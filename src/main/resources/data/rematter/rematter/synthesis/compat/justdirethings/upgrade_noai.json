@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "justdirethings",
+  "required_item": "justdirethings:upgrade_noai",
+  "item": "justdirethings:upgrade_noai",
+  "disabled": true
+}

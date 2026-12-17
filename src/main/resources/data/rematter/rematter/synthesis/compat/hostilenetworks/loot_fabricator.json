@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "hostilenetworks",
+  "required_item": "hostilenetworks:loot_fabricator",
+  "item": "hostilenetworks:loot_fabricator",
+  "disabled": true
+}

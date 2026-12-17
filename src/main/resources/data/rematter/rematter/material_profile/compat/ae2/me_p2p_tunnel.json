@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "ae2",
+  "required_item": "ae2:me_p2p_tunnel",
+  "item": "ae2:me_p2p_tunnel",
+  "matter": [
+    {
+      "substance": "rematter:certus_quartz",
+      "phase": "solid",
+      "amount": 750
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 3000
+    }
+  ],
+  "decomposition_energy": 30000,
+  "synthesis_energy": 60000,
+  "ticks": 750
+}

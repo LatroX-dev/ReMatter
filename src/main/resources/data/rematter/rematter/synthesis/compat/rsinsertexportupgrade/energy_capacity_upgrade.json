@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rsinsertexportupgrade",
+  "required_item": "rsinsertexportupgrade:energy_capacity_upgrade",
+  "item": "rsinsertexportupgrade:energy_capacity_upgrade",
+  "disabled": true
+}

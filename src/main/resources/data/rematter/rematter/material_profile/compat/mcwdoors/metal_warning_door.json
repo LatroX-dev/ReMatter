@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwdoors",
+  "required_item": "mcwdoors:metal_warning_door",
+  "item": "mcwdoors:metal_warning_door",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 25000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 3375
+    }
+  ],
+  "decomposition_energy": 227000,
+  "synthesis_energy": 454000,
+  "ticks": 5675
+}

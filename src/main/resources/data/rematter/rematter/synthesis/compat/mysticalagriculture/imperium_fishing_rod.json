@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mysticalagriculture",
+  "required_item": "mysticalagriculture:imperium_fishing_rod",
+  "item": "mysticalagriculture:imperium_fishing_rod",
+  "disabled": true
+}

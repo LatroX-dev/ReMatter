@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "required_mod": "storagedrawers",
+  "required_item": "storagedrawers:drawer_key",
+  "item": "storagedrawers:drawer_key",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 19000
+    }
+  ],
+  "decomposition_energy": 152000,
+  "synthesis_energy": 304000,
+  "ticks": 3800
+}

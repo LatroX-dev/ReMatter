@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "required_mod": "sophisticated_backpacks_digital_storages_expansion",
+  "required_item": "sophisticated_backpacks_digital_storages_expansion:remote_xp_pump_upgrade",
+  "item": "sophisticated_backpacks_digital_storages_expansion:remote_xp_pump_upgrade",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 10000
+    },
+    {
+      "substance": "rematter:sulfur",
+      "phase": "solid",
+      "amount": 500
+    }
+  ],
+  "decomposition_energy": 192000,
+  "synthesis_energy": 384000,
+  "ticks": 4800
+}

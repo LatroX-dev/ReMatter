@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mobflowutilities",
+  "required_item": "mobflowutilities:genesis_chamber",
+  "item": "mobflowutilities:genesis_chamber",
+  "disabled": true
+}

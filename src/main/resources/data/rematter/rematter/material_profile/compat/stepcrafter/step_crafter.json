@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "required_mod": "stepcrafter",
+  "required_item": "stepcrafter:step_crafter",
+  "item": "stepcrafter:step_crafter",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 16000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 10000
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 384000,
+  "synthesis_energy": 768000,
+  "ticks": 9600
+}

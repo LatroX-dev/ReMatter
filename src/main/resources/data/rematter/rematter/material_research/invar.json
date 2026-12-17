@@ -21,6 +21,7 @@
     "resourceunified:invar_gear",
     "resourceunified:invar_ingot",
     "resourceunified:invar_nugget",
+    "resourceunified:invar_ore_hammer",
     "resourceunified:invar_plate",
     "resourceunified:invar_rod",
     "resourceunified:invar_wire"
@@ -38,5 +39,8 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "resourceunified:invar_ore_hammer"
+  ]
 }

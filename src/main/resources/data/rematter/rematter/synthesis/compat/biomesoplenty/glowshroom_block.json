@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "biomesoplenty",
+  "required_item": "biomesoplenty:glowshroom_block",
+  "item": "biomesoplenty:glowshroom_block",
+  "disabled": true
+}

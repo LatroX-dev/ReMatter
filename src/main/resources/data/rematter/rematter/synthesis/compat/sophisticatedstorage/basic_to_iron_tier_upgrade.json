@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "sophisticatedstorage",
+  "required_item": "sophisticatedstorage:basic_to_iron_tier_upgrade",
+  "item": "sophisticatedstorage:basic_to_iron_tier_upgrade",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:cherry",
+  "item": "croptopia:cherry",
+  "category": "natural_material"
+}

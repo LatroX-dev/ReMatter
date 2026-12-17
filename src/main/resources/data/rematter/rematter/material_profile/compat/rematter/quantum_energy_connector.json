@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "item": "rematter:quantum_energy_connector",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 937
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 625
+    },
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 1022
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 5750
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 625
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 1250
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1125
+    },
+    {
+      "substance": "rematter:lapis",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 4521
+    }
+  ],
+  "decomposition_energy": 70000,
+  "synthesis_energy": 140000,
+  "ticks": 132
+}

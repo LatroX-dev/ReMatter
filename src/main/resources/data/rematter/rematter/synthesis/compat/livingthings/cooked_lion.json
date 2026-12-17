@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "livingthings",
+  "required_item": "livingthings:cooked_lion",
+  "item": "livingthings:cooked_lion",
+  "disabled": true
+}

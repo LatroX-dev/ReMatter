@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "type": "transmutation",
+  "inputs": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:vitalium",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "outputs": [
+    {
+      "substance": "rematter:amethyst",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "energy": 1600000,
+  "ticks": 2000,
+  "industrial": {
+    "min_field": 12,
+    "requires_known_outputs": true,
+    "product": "rematter:amethyst",
+    "catalyst": "rematter:primal_matrix_core"
+  }
+}

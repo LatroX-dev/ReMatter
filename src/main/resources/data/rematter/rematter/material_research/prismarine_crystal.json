@@ -2,9 +2,21 @@
   "schema": 1,
   "name": "Prismarine Crystal",
   "items": [
+    "apothic_enchanting:crystal_seashelf",
+    "botania:blood_pendant",
+    "botania:lens_influence",
+    "botania:lens_weight",
+    "botania:prism",
+    "cargoboats:fishing_upgrade",
     "jaopca:storage_blocks.prismarine",
     "minecraft:prismarine_crystals",
+    "nautec:aquarine_steel_boots",
+    "nautec:configuration_card",
+    "nautec:focusing_lens",
     "nautec:prismarine_crystal_shard",
+    "nautec:resonance_chamber",
+    "nautec:resonant_expansion",
+    "nautec:shield_module",
     "resourceunified:prismarine_block"
   ],
   "substances": [
@@ -16,5 +28,15 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "botania:blood_pendant",
+    "botania:lens_influence",
+    "botania:lens_weight",
+    "cargoboats:fishing_upgrade",
+    "nautec:aquarine_steel_boots",
+    "nautec:focusing_lens",
+    "nautec:resonant_expansion",
+    "nautec:shield_module"
+  ]
 }

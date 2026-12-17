@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "refinedstorage",
+  "required_item": "refinedstorage:purple_autocrafter_manager",
+  "item": "refinedstorage:purple_autocrafter_manager",
+  "disabled": true
+}

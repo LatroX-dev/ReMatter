@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:hornbeam_bookshelf",
+  "item": "productivetrees:hornbeam_bookshelf",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "naturescompass",
+  "required_item": "naturescompass:naturescompass",
+  "item": "naturescompass:naturescompass",
+  "disabled": true
+}

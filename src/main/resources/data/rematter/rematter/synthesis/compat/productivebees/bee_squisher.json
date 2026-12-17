@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivebees",
+  "required_item": "productivebees:bee_squisher",
+  "item": "productivebees:bee_squisher",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:super_travel_belt",
+  "item": "botania:super_travel_belt",
+  "disabled": true
+}

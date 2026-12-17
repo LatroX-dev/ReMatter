@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "extendedae",
+  "required_item": "extendedae:ex_io_port",
+  "item": "extendedae:ex_io_port",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 7000
+    },
+    {
+      "substance": "rematter:certus_quartz",
+      "phase": "solid",
+      "amount": 1625
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 16000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 11250
+    }
+  ],
+  "decomposition_energy": 319000,
+  "synthesis_energy": 638000,
+  "ticks": 7975
+}

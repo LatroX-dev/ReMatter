@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism_extras",
+  "required_item": "mekanism_extras:upgrade_ionic_membrane",
+  "item": "mekanism_extras:upgrade_ionic_membrane",
+  "disabled": true
+}

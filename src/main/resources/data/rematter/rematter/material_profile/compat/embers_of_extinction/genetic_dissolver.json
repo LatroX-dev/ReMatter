@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "embers_of_extinction",
+  "required_item": "embers_of_extinction:genetic_dissolver",
+  "item": "embers_of_extinction:genetic_dissolver",
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 27000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 232000,
+  "synthesis_energy": 464000,
+  "ticks": 5800
+}

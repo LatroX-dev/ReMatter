@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "required_mod": "infinity_nexus_mod",
+  "required_item": "infinity_nexus_mod:imperial_infinity_axe",
+  "item": "infinity_nexus_mod:imperial_infinity_axe",
+  "matter": [
+    {
+      "substance": "rematter:astrion",
+      "phase": "solid",
+      "amount": 27000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 100
+    },
+    {
+      "substance": "rematter:iridium",
+      "phase": "solid",
+      "amount": 54000
+    },
+    {
+      "substance": "rematter:quantium",
+      "phase": "solid",
+      "amount": 27000
+    }
+  ],
+  "decomposition_energy": 864800,
+  "synthesis_energy": 1729600,
+  "ticks": 21620,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 100
+      }
+    ]
+  }
+}

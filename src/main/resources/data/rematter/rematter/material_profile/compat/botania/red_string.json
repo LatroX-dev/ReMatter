@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:red_string",
+  "item": "botania:red_string",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 10000
+    }
+  ],
+  "decomposition_energy": 162000,
+  "synthesis_energy": 324000,
+  "ticks": 4050
+}

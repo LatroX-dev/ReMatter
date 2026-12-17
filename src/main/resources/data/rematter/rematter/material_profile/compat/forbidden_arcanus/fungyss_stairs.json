@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "required_mod": "forbidden_arcanus",
+  "required_item": "forbidden_arcanus:fungyss_stairs",
+  "item": "forbidden_arcanus:fungyss_stairs",
+  "item_count": 4,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 600
+    }
+  ],
+  "decomposition_energy": 4800,
+  "synthesis_energy": 9600,
+  "ticks": 120
+}

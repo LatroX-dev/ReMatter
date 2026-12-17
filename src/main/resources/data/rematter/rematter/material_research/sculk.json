@@ -2,6 +2,9 @@
   "schema": 1,
   "name": "Sculk",
   "items": [
+    "apothic_enchanting:echoing_sculkshelf",
+    "apothic_enchanting:soul_touched_deepshelf",
+    "apothic_enchanting:soul_touched_sculkshelf",
     "minecraft:sculk",
     "minecraft:sculk_vein"
   ],
@@ -18,5 +21,10 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "apothic_enchanting:echoing_sculkshelf",
+    "apothic_enchanting:soul_touched_deepshelf",
+    "apothic_enchanting:soul_touched_sculkshelf"
+  ]
 }

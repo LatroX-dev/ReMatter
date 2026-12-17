@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "required_mod": "armory_rpgs",
+  "required_item": "armory_rpgs:epic_armor_upgrade",
+  "item": "armory_rpgs:epic_armor_upgrade",
+  "item_count": 2,
+  "matter": [
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 8000
+    }
+  ],
+  "decomposition_energy": 64000,
+  "synthesis_energy": 128000,
+  "ticks": 1600
+}

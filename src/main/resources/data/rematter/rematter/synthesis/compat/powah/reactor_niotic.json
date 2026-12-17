@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "powah",
+  "required_item": "powah:reactor_niotic",
+  "item": "powah:reactor_niotic",
+  "disabled": true
+}

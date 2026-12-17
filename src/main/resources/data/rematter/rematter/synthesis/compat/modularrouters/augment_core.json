@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "modularrouters",
+  "required_item": "modularrouters:augment_core",
+  "item": "modularrouters:augment_core",
+  "disabled": true
+}

@@ -66,7 +66,7 @@ public final class MachinePlacementGameTests {
     private static MachineSnapshot snapshot(int container, MachineKind kind) {
         return new MachineSnapshot(container, kind.ordinal(), "idle", -1, "", 0, 1, 0, 0, false, false, 0, "",
                 false, 0, MachineSnapshot.Preview.EMPTY, "none", MachineSnapshot.StructureView.EMPTY,
-                MachineSnapshot.NetworkView.EMPTY, false, "", MachineSnapshot.OrdersView.EMPTY,
+                MachineSnapshot.NetworkView.EMPTY, false, false, "", MachineSnapshot.OrdersView.EMPTY,
                 Collections.nCopies(MachineCellAccess.bayCount(kind), MachineSnapshot.CellView.EMPTY));
     }
 }

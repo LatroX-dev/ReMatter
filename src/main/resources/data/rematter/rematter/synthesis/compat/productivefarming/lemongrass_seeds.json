@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:lemongrass_seeds",
+  "item": "productivefarming:lemongrass_seeds",
+  "disabled": true
+}

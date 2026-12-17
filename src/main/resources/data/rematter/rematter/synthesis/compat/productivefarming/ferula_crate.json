@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:ferula_crate",
+  "item": "productivefarming:ferula_crate",
+  "disabled": true
+}

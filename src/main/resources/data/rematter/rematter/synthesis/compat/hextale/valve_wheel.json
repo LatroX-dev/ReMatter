@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "hextale",
+  "required_item": "hextale:valve_wheel",
+  "item": "hextale:valve_wheel",
+  "disabled": true
+}

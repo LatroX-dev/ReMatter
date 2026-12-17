@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "mobflowutilities",
+  "required_item": "mobflowutilities:flow_pad_fastest",
+  "item": "mobflowutilities:flow_pad_fastest",
+  "item_count": 4,
+  "matter": [
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:sucrose",
+      "phase": "solid",
+      "amount": 400
+    }
+  ],
+  "decomposition_energy": 67200,
+  "synthesis_energy": 134400,
+  "ticks": 1680
+}

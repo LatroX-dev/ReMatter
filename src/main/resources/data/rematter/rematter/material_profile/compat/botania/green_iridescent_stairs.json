@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:green_iridescent_stairs",
+  "item": "botania:green_iridescent_stairs",
+  "item_count": 4,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 1200
+    }
+  ],
+  "decomposition_energy": 9600,
+  "synthesis_energy": 19200,
+  "ticks": 240
+}

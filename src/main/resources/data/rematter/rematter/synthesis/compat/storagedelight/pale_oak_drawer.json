@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "storagedelight",
+  "required_item": "storagedelight:pale_oak_drawer",
+  "item": "storagedelight:pale_oak_drawer",
+  "disabled": true
+}

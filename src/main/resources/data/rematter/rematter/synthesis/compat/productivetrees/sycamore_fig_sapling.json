@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:sycamore_fig_sapling",
+  "item": "productivetrees:sycamore_fig_sapling",
+  "disabled": true
+}

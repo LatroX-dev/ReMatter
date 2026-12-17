@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwfurnitures",
+  "required_item": "mcwfurnitures:acacia_coffee_table",
+  "item": "mcwfurnitures:acacia_coffee_table",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 1400
+    }
+  ],
+  "decomposition_energy": 11200,
+  "synthesis_energy": 22400,
+  "ticks": 280
+}

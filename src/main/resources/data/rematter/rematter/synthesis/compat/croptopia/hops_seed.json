@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:hops_seed",
+  "item": "croptopia:hops_seed",
+  "category": "natural_material"
+}

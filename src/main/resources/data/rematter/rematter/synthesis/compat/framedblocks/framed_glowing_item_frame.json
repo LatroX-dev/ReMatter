@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "framedblocks",
+  "required_item": "framedblocks:framed_glowing_item_frame",
+  "item": "framedblocks:framed_glowing_item_frame",
+  "disabled": true
+}

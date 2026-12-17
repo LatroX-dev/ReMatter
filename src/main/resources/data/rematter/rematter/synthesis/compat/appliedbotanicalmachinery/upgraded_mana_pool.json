@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "appliedbotanicalmachinery",
+  "required_item": "appliedbotanicalmachinery:upgraded_mana_pool",
+  "item": "appliedbotanicalmachinery:upgraded_mana_pool",
+  "disabled": true
+}

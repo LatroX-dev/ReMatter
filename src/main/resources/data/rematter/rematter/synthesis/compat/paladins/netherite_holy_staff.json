@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "paladins",
+  "required_item": "paladins:netherite_holy_staff",
+  "item": "paladins:netherite_holy_staff",
+  "disabled": true
+}

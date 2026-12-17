@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "integratedcrafting",
+  "required_item": "integratedcrafting:part_interface_crafting",
+  "item": "integratedcrafting:part_interface_crafting",
+  "disabled": true
+}

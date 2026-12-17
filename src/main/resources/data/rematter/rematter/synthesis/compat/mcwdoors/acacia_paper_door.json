@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwdoors",
+  "required_item": "mcwdoors:acacia_paper_door",
+  "item": "mcwdoors:acacia_paper_door",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "wildcreatures",
+  "required_item": "wildcreatures:feather_hat",
+  "item": "wildcreatures:feather_hat",
+  "disabled": true
+}

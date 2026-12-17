@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "sophisticatedstorage",
+  "required_item": "sophisticatedstorage:gold_to_netherite_tier_upgrade",
+  "item": "sophisticatedstorage:gold_to_netherite_tier_upgrade",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "chunkloaders",
+  "required_item": "chunkloaders:ultimate_chunk_loader",
+  "item": "chunkloaders:ultimate_chunk_loader",
+  "disabled": true
+}

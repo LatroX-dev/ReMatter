@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "aquaculture",
+  "required_item": "aquaculture:catfish",
+  "item": "aquaculture:catfish",
+  "item_count": 2,
+  "matter": [
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 400
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 200
+    }
+  ],
+  "decomposition_energy": 4800,
+  "synthesis_energy": 9600,
+  "ticks": 120
+}

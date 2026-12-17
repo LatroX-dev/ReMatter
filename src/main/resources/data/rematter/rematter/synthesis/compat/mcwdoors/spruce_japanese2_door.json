@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwdoors",
+  "required_item": "mcwdoors:spruce_japanese2_door",
+  "item": "mcwdoors:spruce_japanese2_door",
+  "disabled": true
+}

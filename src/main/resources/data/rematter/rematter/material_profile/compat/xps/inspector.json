@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "xps",
+  "required_item": "xps:inspector",
+  "item": "xps:inspector",
+  "matter": [
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 375
+    }
+  ],
+  "decomposition_energy": 4000,
+  "synthesis_energy": 8000,
+  "ticks": 100
+}

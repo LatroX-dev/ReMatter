@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "required_mod": "integrateddynamics",
+  "required_item": "integrateddynamics:labeller",
+  "item": "integrateddynamics:labeller",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 1600
+    }
+  ],
+  "decomposition_energy": 12800,
+  "synthesis_energy": 25600,
+  "ticks": 320
+}

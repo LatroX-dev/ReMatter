@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "powah",
+  "required_item": "powah:player_transmitter_nitro",
+  "item": "powah:player_transmitter_nitro",
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 28000
+    }
+  ],
+  "decomposition_energy": 224000,
+  "synthesis_energy": 448000,
+  "ticks": 5600
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "sophisticatedbackpacks",
+  "required_item": "sophisticatedbackpacks:stonecutter_upgrade",
+  "item": "sophisticatedbackpacks:stonecutter_upgrade",
+  "disabled": true
+}

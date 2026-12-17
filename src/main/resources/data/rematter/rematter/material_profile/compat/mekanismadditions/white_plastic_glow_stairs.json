@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanismadditions",
+  "required_item": "mekanismadditions:white_plastic_glow_stairs",
+  "item": "mekanismadditions:white_plastic_glow_stairs",
+  "item_count": 4,
+  "matter": [
+    {
+      "substance": "rematter:carbon",
+      "phase": "solid",
+      "amount": 1800
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:hydrogen",
+      "phase": "gas",
+      "amount": 1800
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 60800,
+  "synthesis_energy": 121600,
+  "ticks": 1520
+}

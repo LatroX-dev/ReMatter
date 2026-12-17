@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "enderdrives",
+  "required_item": "enderdrives:ender_fluid_housing",
+  "item": "enderdrives:ender_fluid_housing",
+  "matter": [
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 7000
+    },
+    {
+      "substance": "rematter:sky_stone",
+      "phase": "solid",
+      "amount": 10000
+    }
+  ],
+  "decomposition_energy": 168000,
+  "synthesis_energy": 336000,
+  "ticks": 4200
+}

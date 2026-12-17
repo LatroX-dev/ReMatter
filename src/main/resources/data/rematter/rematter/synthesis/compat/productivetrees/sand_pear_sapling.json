@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:sand_pear_sapling",
+  "item": "productivetrees:sand_pear_sapling",
+  "disabled": true
+}

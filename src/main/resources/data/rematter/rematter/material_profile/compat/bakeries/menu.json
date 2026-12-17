@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "required_mod": "bakeries",
+  "required_item": "bakeries:menu",
+  "item": "bakeries:menu",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 700
+    },
+    {
+      "substance": "rematter:pigment",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 17600,
+  "synthesis_energy": 35200,
+  "ticks": 440,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 700
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "infinity_nexus_mod",
+  "required_item": "infinity_nexus_mod:bronze_machine_casing",
+  "item": "infinity_nexus_mod:bronze_machine_casing",
+  "item_count": 4,
+  "matter": [
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:tin",
+      "phase": "solid",
+      "amount": 375
+    }
+  ],
+  "decomposition_energy": 75000,
+  "synthesis_energy": 150000,
+  "ticks": 1875
+}

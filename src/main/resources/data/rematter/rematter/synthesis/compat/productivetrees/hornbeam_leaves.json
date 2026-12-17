@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:hornbeam_leaves",
+  "item": "productivetrees:hornbeam_leaves",
+  "disabled": true
+}

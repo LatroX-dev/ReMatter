@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "ecologics",
+  "required_item": "ecologics:cooked_prickly_pear",
+  "item": "ecologics:cooked_prickly_pear",
+  "matter": [
+    {
+      "substance": "rematter:sucrose",
+      "phase": "solid",
+      "amount": 50
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 50
+    }
+  ],
+  "decomposition_energy": 4000,
+  "synthesis_energy": 8000,
+  "ticks": 100
+}

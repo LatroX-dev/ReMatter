@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "framedblocks",
+  "required_item": "framedblocks:camo_applicator",
+  "item": "framedblocks:camo_applicator",
+  "disabled": true
+}

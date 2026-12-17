@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "oritech",
+  "required_item": "oritech:cybernetic_augmentation_center",
+  "item": "oritech:cybernetic_augmentation_center",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "aquaculture",
+  "required_item": "aquaculture:rainbow_trout",
+  "item": "aquaculture:rainbow_trout",
+  "disabled": true
+}

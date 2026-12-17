@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:elementium_sword",
+  "item": "botania:elementium_sword",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 2400
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 4000
+    }
+  ],
+  "decomposition_energy": 51200,
+  "synthesis_energy": 102400,
+  "ticks": 1280
+}

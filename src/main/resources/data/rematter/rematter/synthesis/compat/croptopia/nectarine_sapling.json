@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:nectarine_sapling",
+  "item": "croptopia:nectarine_sapling",
+  "disabled": true
+}

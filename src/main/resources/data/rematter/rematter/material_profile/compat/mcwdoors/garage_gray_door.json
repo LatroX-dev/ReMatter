@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwdoors",
+  "required_item": "mcwdoors:garage_gray_door",
+  "item": "mcwdoors:garage_gray_door",
+  "item_count": 24,
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 40000
+    },
+    {
+      "substance": "rematter:pigment",
+      "phase": "solid",
+      "amount": 600
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 8000
+    }
+  ],
+  "decomposition_energy": 388800,
+  "synthesis_energy": 777600,
+  "ticks": 9720
+}

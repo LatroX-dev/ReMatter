@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "terrariums",
+  "required_item": "terrariums:aquarium_capsule",
+  "item": "terrariums:aquarium_capsule",
+  "disabled": true
+}

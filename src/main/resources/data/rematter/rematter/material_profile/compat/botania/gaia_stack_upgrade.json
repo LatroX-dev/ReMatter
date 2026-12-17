@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:gaia_stack_upgrade",
+  "item": "botania:gaia_stack_upgrade",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 16000
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 16000
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 16000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 40000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 16000
+    },
+    {
+      "substance": "rematter:vitalium",
+      "phase": "solid",
+      "amount": 16000
+    }
+  ],
+  "decomposition_energy": 960000,
+  "synthesis_energy": 1920000,
+  "ticks": 24000
+}

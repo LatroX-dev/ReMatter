@@ -93,9 +93,11 @@ class SynthesisUnifierTest {
         assertTrue(automationIds.contains("rematter:automation/decompose_item/rematter/copper_dust"));
         assertTrue(automationIds.contains("rematter:automation/decompose_item/resourceunified/copper_dust"));
 
-        // Wire payload fits comfortably within network limit.
+        // The previous 131,072 byte budget for 11,841 profiles allowed 11.07 bytes each.
+        // Include all metadata in the per-profile budget and retain two thirds of the packet for packs.
         byte[] encoded = CatalogWireCodec.encode(unified);
-        assertTrue(encoded.length < CatalogWireCodec.MAX_COMPRESSED_BYTES / 4,
+        assertTrue(encoded.length <= unified.profiles().size() * 11
+                        && encoded.length < CatalogWireCodec.MAX_COMPRESSED_BYTES / 3,
                 "Encoded catalogue grew unexpectedly: " + encoded.length + " bytes");
     }
 

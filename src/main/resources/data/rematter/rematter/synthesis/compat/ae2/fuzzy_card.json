@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ae2",
+  "required_item": "ae2:fuzzy_card",
+  "item": "ae2:fuzzy_card",
+  "disabled": true
+}

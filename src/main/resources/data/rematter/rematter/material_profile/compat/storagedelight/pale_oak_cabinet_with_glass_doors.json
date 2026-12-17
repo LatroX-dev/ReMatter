@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "storagedelight",
+  "required_item": "storagedelight:pale_oak_cabinet_with_glass_doors",
+  "item": "storagedelight:pale_oak_cabinet_with_glass_doors",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 800
+    }
+  ],
+  "decomposition_energy": 6400,
+  "synthesis_energy": 12800,
+  "ticks": 160
+}

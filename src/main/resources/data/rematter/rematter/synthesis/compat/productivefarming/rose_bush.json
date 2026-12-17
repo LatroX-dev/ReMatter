@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:rose_bush",
+  "item": "productivefarming:rose_bush",
+  "disabled": true
+}

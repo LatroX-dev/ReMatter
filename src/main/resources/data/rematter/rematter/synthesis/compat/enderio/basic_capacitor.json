@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "enderio",
+  "required_item": "enderio:basic_capacitor",
+  "item": "enderio:basic_capacitor",
+  "disabled": true
+}

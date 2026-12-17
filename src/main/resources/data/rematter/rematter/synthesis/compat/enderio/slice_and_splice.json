@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "enderio",
+  "required_item": "enderio:slice_and_splice",
+  "item": "enderio:slice_and_splice",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "regions_unexplored",
+  "required_item": "regions_unexplored:dead_pine_shrub",
+  "item": "regions_unexplored:dead_pine_shrub",
+  "disabled": true
+}

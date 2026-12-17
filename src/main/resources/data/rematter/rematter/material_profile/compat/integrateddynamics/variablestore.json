@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "required_mod": "integrateddynamics",
+  "required_item": "integrateddynamics:variablestore",
+  "item": "integrateddynamics:variablestore",
+  "item_count": 3,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 5600
+    }
+  ],
+  "decomposition_energy": 44800,
+  "synthesis_energy": 89600,
+  "ticks": 1120
+}

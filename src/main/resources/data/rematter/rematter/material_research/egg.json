@@ -2,6 +2,25 @@
   "schema": 1,
   "name": "Egg",
   "items": [
+    "alexsmobs:boiled_emu_egg",
+    "alexsmobs:emu_egg",
+    "croptopia:baked_crepes",
+    "croptopia:chili_relleno",
+    "croptopia:chocolate_ice_cream",
+    "croptopia:cinnamon_roll",
+    "croptopia:croque_madame",
+    "croptopia:deep_fried_shrimp",
+    "croptopia:egg_roll",
+    "croptopia:eggplant_parmesan",
+    "croptopia:quiche",
+    "croptopia:scones",
+    "croptopia:scrambled_eggs",
+    "croptopia:sunny_side_eggs",
+    "croptopia:sweet_crepes",
+    "croptopia:the_big_breakfast",
+    "croptopia:transcendental_breakfast",
+    "croptopia:tres_leche_cake",
+    "farmersdelight:fried_egg",
     "minecraft:blue_egg",
     "minecraft:brown_egg",
     "minecraft:egg"
@@ -19,5 +38,17 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "croptopia:chili_relleno",
+    "croptopia:chocolate_ice_cream",
+    "croptopia:cinnamon_roll",
+    "croptopia:croque_madame",
+    "croptopia:deep_fried_shrimp",
+    "croptopia:eggplant_parmesan",
+    "croptopia:quiche",
+    "croptopia:scones",
+    "croptopia:sweet_crepes",
+    "croptopia:tres_leche_cake"
+  ]
 }

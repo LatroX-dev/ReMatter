@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:apothecary_red_nether_brick",
+  "item": "botania:apothecary_red_nether_brick",
+  "disabled": true
+}

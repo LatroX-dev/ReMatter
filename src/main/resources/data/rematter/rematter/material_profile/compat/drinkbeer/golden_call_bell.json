@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "drinkbeer",
+  "required_item": "drinkbeer:golden_call_bell",
+  "item": "drinkbeer:golden_call_bell",
+  "item_count": 18,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 1800
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 10000
+    }
+  ],
+  "decomposition_energy": 94400,
+  "synthesis_energy": 188800,
+  "ticks": 2360
+}

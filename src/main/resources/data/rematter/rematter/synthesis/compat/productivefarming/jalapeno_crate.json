@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:jalapeno_crate",
+  "item": "productivefarming:jalapeno_crate",
+  "disabled": true
+}

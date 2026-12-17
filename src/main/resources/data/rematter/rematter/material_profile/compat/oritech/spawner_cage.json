@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "oritech",
+  "required_item": "oritech:spawner_cage",
+  "item": "oritech:spawner_cage",
+  "item_count": 2,
+  "matter": [
+    {
+      "substance": "rematter:carbon",
+      "phase": "solid",
+      "amount": 1500
+    },
+    {
+      "substance": "rematter:hydrogen",
+      "phase": "gas",
+      "amount": 1500
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2250
+    }
+  ],
+  "decomposition_energy": 42000,
+  "synthesis_energy": 84000,
+  "ticks": 1050
+}

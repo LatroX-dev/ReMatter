@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "drinkbeer",
+  "required_item": "drinkbeer:empty_beer_mug",
+  "item": "drinkbeer:empty_beer_mug",
+  "disabled": true
+}

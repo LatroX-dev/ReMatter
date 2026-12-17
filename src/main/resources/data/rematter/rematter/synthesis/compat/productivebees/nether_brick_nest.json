@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivebees",
+  "required_item": "productivebees:nether_brick_nest",
+  "item": "productivebees:nether_brick_nest",
+  "disabled": true
+}

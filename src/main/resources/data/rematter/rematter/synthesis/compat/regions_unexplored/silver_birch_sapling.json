@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "regions_unexplored",
+  "required_item": "regions_unexplored:silver_birch_sapling",
+  "item": "regions_unexplored:silver_birch_sapling",
+  "category": "natural_material"
+}

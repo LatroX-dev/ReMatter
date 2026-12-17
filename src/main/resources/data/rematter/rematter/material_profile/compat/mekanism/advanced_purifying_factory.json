@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism",
+  "required_item": "mekanism:advanced_purifying_factory",
+  "item": "mekanism:advanced_purifying_factory",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:osmium",
+      "phase": "solid",
+      "amount": 13000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 13000
+    }
+  ],
+  "decomposition_energy": 408000,
+  "synthesis_energy": 816000,
+  "ticks": 10200
+}

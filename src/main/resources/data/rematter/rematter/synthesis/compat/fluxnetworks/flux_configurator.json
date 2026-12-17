@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "fluxnetworks",
+  "required_item": "fluxnetworks:flux_configurator",
+  "item": "fluxnetworks:flux_configurator",
+  "disabled": true
+}

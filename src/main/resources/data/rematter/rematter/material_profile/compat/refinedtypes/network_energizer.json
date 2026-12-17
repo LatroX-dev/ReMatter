@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "refinedtypes",
+  "required_item": "refinedtypes:network_energizer",
+  "item": "refinedtypes:network_energizer",
+  "matter": [
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 72000
+    }
+  ],
+  "decomposition_energy": 576000,
+  "synthesis_energy": 1152000,
+  "ticks": 14400
+}

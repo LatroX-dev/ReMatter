@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:water_wonder_sapling",
+  "item": "productivetrees:water_wonder_sapling",
+  "disabled": true
+}

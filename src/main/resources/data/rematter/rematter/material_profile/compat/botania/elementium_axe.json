@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:elementium_axe",
+  "item": "botania:elementium_axe",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 4800
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 6000
+    }
+  ],
+  "decomposition_energy": 86400,
+  "synthesis_energy": 172800,
+  "ticks": 2160
+}

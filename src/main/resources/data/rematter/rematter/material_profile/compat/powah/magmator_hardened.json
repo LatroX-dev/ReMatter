@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "powah",
+  "required_item": "powah:magmator_hardened",
+  "item": "powah:magmator_hardened",
+  "matter": [
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 2500
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 19500
+    }
+  ],
+  "decomposition_energy": 176000,
+  "synthesis_energy": 352000,
+  "ticks": 4400
+}

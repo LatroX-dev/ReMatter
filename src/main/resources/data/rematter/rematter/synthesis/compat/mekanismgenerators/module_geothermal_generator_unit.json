@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanismgenerators",
+  "required_item": "mekanismgenerators:module_geothermal_generator_unit",
+  "item": "mekanismgenerators:module_geothermal_generator_unit",
+  "disabled": true
+}

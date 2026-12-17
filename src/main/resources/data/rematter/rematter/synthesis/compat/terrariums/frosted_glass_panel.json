@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "terrariums",
+  "required_item": "terrariums:frosted_glass_panel",
+  "item": "terrariums:frosted_glass_panel",
+  "disabled": true
+}

@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "mobflowutilities",
+  "required_item": "mobflowutilities:flow_pad_fast",
+  "item": "mobflowutilities:flow_pad_fast",
+  "item_count": 5,
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:sucrose",
+      "phase": "solid",
+      "amount": 200
+    }
+  ],
+  "decomposition_energy": 33600,
+  "synthesis_energy": 67200,
+  "ticks": 840
+}

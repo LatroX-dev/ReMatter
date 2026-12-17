@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "aquaculture",
+  "required_item": "aquaculture:neptunium_chestplate",
+  "item": "aquaculture:neptunium_chestplate",
+  "disabled": true
+}

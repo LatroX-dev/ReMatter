@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "required_mod": "enderio",
+  "required_item": "enderio:end_steel_bars",
+  "item": "enderio:end_steel_bars",
+  "item_count": 12,
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 1152
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 600
+    },
+    {
+      "substance": "rematter:coal",
+      "phase": "solid",
+      "amount": 1500
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 300
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1500
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 6600
+    }
+  ],
+  "decomposition_energy": 93216,
+  "synthesis_energy": 186432,
+  "ticks": 2331
+}

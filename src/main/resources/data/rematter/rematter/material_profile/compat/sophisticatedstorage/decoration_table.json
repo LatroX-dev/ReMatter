@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "sophisticatedstorage",
+  "required_item": "sophisticatedstorage:decoration_table",
+  "item": "sophisticatedstorage:decoration_table",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 2700
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 4000
+    }
+  ],
+  "decomposition_energy": 53600,
+  "synthesis_energy": 107200,
+  "ticks": 1340
+}

@@ -10,5 +10,11 @@
   ],
   "decomposition_energy": 64000,
   "synthesis_energy": 128000,
-  "ticks": 1600
+  "ticks": 1600,
+  "recovery_cap_with_mod": {
+    "mod": "apotheosis",
+    "substance": "rematter:gold",
+    "phase": "solid",
+    "amount": 4000
+  }
 }

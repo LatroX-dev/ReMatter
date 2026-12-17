@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "fruitfulfun",
+  "required_item": "fruitfulfun:redlove_chest_boat",
+  "item": "fruitfulfun:redlove_chest_boat",
+  "disabled": true
+}

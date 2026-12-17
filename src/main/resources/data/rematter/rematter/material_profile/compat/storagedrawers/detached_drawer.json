@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "storagedrawers",
+  "required_item": "storagedrawers:detached_drawer",
+  "item": "storagedrawers:detached_drawer",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 1150
+    }
+  ],
+  "decomposition_energy": 9200,
+  "synthesis_energy": 18400,
+  "ticks": 230,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 200
+      }
+    ]
+  }
+}

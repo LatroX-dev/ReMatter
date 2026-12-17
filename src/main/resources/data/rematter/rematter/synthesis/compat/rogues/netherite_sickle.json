@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rogues",
+  "required_item": "rogues:netherite_sickle",
+  "item": "rogues:netherite_sickle",
+  "disabled": true
+}

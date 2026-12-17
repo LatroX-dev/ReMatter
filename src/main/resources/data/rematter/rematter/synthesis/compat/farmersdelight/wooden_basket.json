@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "farmersdelight",
+  "required_item": "farmersdelight:wooden_basket",
+  "item": "farmersdelight:wooden_basket",
+  "disabled": true
+}

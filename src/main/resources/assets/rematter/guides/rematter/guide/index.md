@@ -19,7 +19,7 @@ Start by turning **sand into stored silica, then glass**. Make the crystal mediu
 
 The Cell holds real ingredients. Research is another permission, never a source of material. The Synthesizer lists explicitly approved forms and their research status. Unknown forms remain visible so you can plan a learning path.
 
-An Analyzer is optional when you learn through decomposition. Terminal, AE2 and Refined Storage are also optional. Later, read [Research](analyzer.md), [Primal Cells](primal.md), [Discovery](discovery.md), [Hardware](hardware.md), [Cable budgets](throughput.md), [Crystal power](generation.md), [Energy Cubes](energy.md) and [Entangled Links](links.md).
+An Analyzer is optional when you learn through decomposition. Terminal, AE2 and Refined Storage are also optional. Later, read [Research](analyzer.md), [Primal Cells](primal.md), [Discovery](discovery.md), [Hardware](hardware.md), [Cable budgets](throughput.md), [Crystal power](generation.md), [Energy Cubes](energy.md), [Quantum Energy](quantum.md) and [Entangled Links](links.md).
 
 <SubPages />
 
@@ -33,7 +33,7 @@ Use the book to return here. **Sneak-use** opens the basic vanilla book, which a
 
 Hover a symbol to see its full name and explanation. The side tabs open **Machine** or **Contents**, and **Settings**. Terminal also has **Machines** and **Monitor**; Analyzer has **Research**. Upgrade slots stay on the main machine view. The triangle starts or resumes work, the two bars pause it, and the circular arrow toggles **Loop**. The lightning symbol shows exact FE on hover. Ingredient and output markers explain their slots, while the recipe name and current status stay visible.
 
-In **Settings**, choose Sides, Production or Access (plus Structure on industrial controllers). Hover automation and network-job controls before enabling them. The preview is separate from the actual output slot; its icon does not contain a free item.
+In **Settings**, choose Sides, Production or Access (plus Structure on industrial controllers). Under **Access**, new machines allow **Pipes & hoppers** and accept **AE2/RS orders** wherever supported. Existing machines keep their saved settings. The preview is separate from the actual output slot; its icon does not contain a free item.
 
 ## What the crystal means
 

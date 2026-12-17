@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "fruitfulfun",
+  "required_item": "fruitfulfun:pomegranate",
+  "item": "fruitfulfun:pomegranate",
+  "disabled": true
+}

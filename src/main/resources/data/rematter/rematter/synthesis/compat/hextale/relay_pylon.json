@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "hextale",
+  "required_item": "hextale:relay_pylon",
+  "item": "hextale:relay_pylon",
+  "disabled": true
+}

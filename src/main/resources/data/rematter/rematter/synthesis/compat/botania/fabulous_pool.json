@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:fabulous_pool",
+  "item": "botania:fabulous_pool",
+  "disabled": true
+}

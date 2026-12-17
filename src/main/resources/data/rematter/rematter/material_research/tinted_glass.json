@@ -2,7 +2,29 @@
   "schema": 1,
   "name": "Tinted Glass",
   "items": [
-    "minecraft:tinted_glass"
+    "connectedglass:tinted_borderless_glass",
+    "connectedglass:tinted_borderless_glass_black",
+    "connectedglass:tinted_borderless_glass_blue",
+    "connectedglass:tinted_borderless_glass_brown",
+    "connectedglass:tinted_borderless_glass_cyan",
+    "connectedglass:tinted_borderless_glass_gray",
+    "connectedglass:tinted_borderless_glass_green",
+    "connectedglass:tinted_borderless_glass_light_blue",
+    "connectedglass:tinted_borderless_glass_light_gray",
+    "connectedglass:tinted_borderless_glass_lime",
+    "connectedglass:tinted_borderless_glass_magenta",
+    "connectedglass:tinted_borderless_glass_orange",
+    "connectedglass:tinted_borderless_glass_pink",
+    "connectedglass:tinted_borderless_glass_purple",
+    "connectedglass:tinted_borderless_glass_red",
+    "connectedglass:tinted_borderless_glass_white",
+    "connectedglass:tinted_borderless_glass_yellow",
+    "glassential:glass_glowstone_lamp_tinted",
+    "glassential:tinted_glass_door",
+    "glassential:tinted_glass_trapdoor",
+    "hextale:sealed_void_crystal",
+    "minecraft:tinted_glass",
+    "nautec:submarine"
   ],
   "substances": [
     {
@@ -17,5 +39,8 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "glassential:glass_glowstone_lamp_tinted"
+  ]
 }

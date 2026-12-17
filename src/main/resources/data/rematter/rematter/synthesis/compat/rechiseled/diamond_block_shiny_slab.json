@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:diamond_block_shiny_slab",
+  "item": "rechiseled:diamond_block_shiny_slab",
+  "disabled": true
+}

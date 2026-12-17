@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:pumpkin_spice_latte",
+  "item": "croptopia:pumpkin_spice_latte",
+  "disabled": true
+}

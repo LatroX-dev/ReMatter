@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "required_mod": "ae2omnicells",
+  "required_item": "ae2omnicells:quantum_crafting_storage_1k_block",
+  "item": "ae2omnicells:quantum_crafting_storage_1k_block",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 45000
+    },
+    {
+      "substance": "rematter:certus_quartz",
+      "phase": "solid",
+      "amount": 2250
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 53500
+    }
+  ],
+  "decomposition_energy": 838000,
+  "synthesis_energy": 1676000,
+  "ticks": 20950
+}

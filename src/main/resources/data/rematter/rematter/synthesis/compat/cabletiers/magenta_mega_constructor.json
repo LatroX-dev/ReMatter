@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "cabletiers",
+  "required_item": "cabletiers:magenta_mega_constructor",
+  "item": "cabletiers:magenta_mega_constructor",
+  "disabled": true
+}

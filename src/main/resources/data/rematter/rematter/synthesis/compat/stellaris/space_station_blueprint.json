@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_item": "stellaris:space_station_blueprint",
+  "item": "stellaris:space_station_blueprint",
+  "disabled": true
+}

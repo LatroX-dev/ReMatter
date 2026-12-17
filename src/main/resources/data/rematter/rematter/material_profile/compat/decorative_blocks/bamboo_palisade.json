@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "required_mod": "decorative_blocks",
+  "required_item": "decorative_blocks:bamboo_palisade",
+  "item": "decorative_blocks:bamboo_palisade",
+  "item_count": 6,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 1800
+    }
+  ],
+  "decomposition_energy": 14400,
+  "synthesis_energy": 28800,
+  "ticks": 360
+}

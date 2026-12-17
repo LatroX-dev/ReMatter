@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:mossy_livingwood_planks",
+  "item": "botania:mossy_livingwood_planks",
+  "disabled": true
+}

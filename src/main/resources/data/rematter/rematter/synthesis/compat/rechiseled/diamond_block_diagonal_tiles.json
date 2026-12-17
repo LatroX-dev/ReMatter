@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:diamond_block_diagonal_tiles",
+  "item": "rechiseled:diamond_block_diagonal_tiles",
+  "disabled": true
+}

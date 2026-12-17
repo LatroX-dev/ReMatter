@@ -2,7 +2,9 @@
   "schema": 1,
   "name": "Crying Obsidian",
   "items": [
-    "minecraft:crying_obsidian"
+    "minecraft:crying_obsidian",
+    "nautec:abyssal_containment_frame",
+    "nautec:void_containment_frame"
   ],
   "substances": [
     {
@@ -21,5 +23,9 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "nautec:abyssal_containment_frame",
+    "nautec:void_containment_frame"
+  ]
 }

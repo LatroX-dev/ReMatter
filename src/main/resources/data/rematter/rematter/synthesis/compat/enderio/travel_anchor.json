@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "enderio",
+  "required_item": "enderio:travel_anchor",
+  "item": "enderio:travel_anchor",
+  "disabled": true
+}

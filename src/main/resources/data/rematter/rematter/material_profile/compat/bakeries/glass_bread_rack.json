@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "required_mod": "bakeries",
+  "required_item": "bakeries:glass_bread_rack",
+  "item": "bakeries:glass_bread_rack",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 600
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 375
+    }
+  ],
+  "decomposition_energy": 7800,
+  "synthesis_energy": 15600,
+  "ticks": 195,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 600
+      }
+    ]
+  }
+}

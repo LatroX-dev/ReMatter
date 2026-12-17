@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "biomesoplenty",
+  "required_item": "biomesoplenty:algal_end_stone",
+  "item": "biomesoplenty:algal_end_stone",
+  "disabled": true
+}

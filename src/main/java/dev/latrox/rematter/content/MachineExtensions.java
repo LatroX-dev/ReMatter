@@ -576,7 +576,7 @@ final class MachineExtensions {
                     return reactor.configure(user, request);
                 }
                 case SET_LEACHING_MODE->{
-                    if(machine.kind()!=MachineKind.INDUSTRIAL_DECOMPOSER)return false;
+                    if(machine.kind()!=MachineKind.INDUSTRIAL_DECOMPOSER || machine.networkControlled())return false;
                     var next=request.target().isEmpty()?leachingMode().next(true):OreProcessing.LeachingMode.load(request.target()).clamp(true);
                     if(leachingMode()==next)return false;
                     leachingMode=next;
@@ -628,7 +628,7 @@ final class MachineExtensions {
                     machine.work().progress=0;machine.work().duration=0;machine.work().processedThisTick=false;
                     machine.completeNetworkTransfer();
                 }
-                case ASSAY->{if(machine.kind()!=MachineKind.INDUSTRIAL_PREPARATOR||machine.networkJobs())return false;assay=!assay;machine.resetProgress();}
+                case ASSAY->{if(machine.kind()!=MachineKind.INDUSTRIAL_PREPARATOR||machine.networkControlled())return false;assay=!assay;machine.resetProgress();}
                 case DERIVE->{
                     if(machine.kind()!=MachineKind.ANALYZER||(user!=null&&!canActResearch(user))||!ResearchService.hasHeadroomForNewOperation(level().getServer()))return false;
                     var begun=engine().beginDerive(context(),request.target(),network(),deriveEnergy(),deriveTicks());if(begun.isEmpty())return false;

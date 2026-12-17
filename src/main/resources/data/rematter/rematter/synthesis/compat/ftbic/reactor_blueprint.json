@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ftbic",
+  "required_item": "ftbic:reactor_blueprint",
+  "item": "ftbic:reactor_blueprint",
+  "disabled": true
+}

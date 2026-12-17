@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "embers_of_extinction",
+  "required_item": "embers_of_extinction:electrophoresis_machine",
+  "item": "embers_of_extinction:electrophoresis_machine",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 24000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 9000
+    }
+  ],
+  "decomposition_energy": 336000,
+  "synthesis_energy": 672000,
+  "ticks": 8400
+}

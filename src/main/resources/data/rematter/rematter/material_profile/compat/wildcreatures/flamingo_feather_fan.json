@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "wildcreatures",
+  "required_item": "wildcreatures:flamingo_feather_fan",
+  "item": "wildcreatures:flamingo_feather_fan",
+  "matter": [
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 250
+    }
+  ],
+  "decomposition_energy": 4000,
+  "synthesis_energy": 8000,
+  "ticks": 100
+}

@@ -168,7 +168,11 @@ public final class MatterMonitorRenderer implements BlockEntityRenderer<MatterMo
                     false, -1, 0, new byte[0], UiPalette.ACCENT, opts, AlertLevel.NONE);
         }
         if (!key.networkReady()) {
-            String offlineSub = key.displayMode() == DisplayMode.TANK_LEVEL ? "NO STORAGE" : "OFFLINE";
+            String offlineSub = switch (key.displayMode()) {
+                case TANK_LEVEL -> "NO STORAGE";
+                case QUANTUM_ENERGY -> "NO NETWORK";
+                default -> "OFFLINE";
+            };
             return standardLayout(title, offlineSub, UiPalette.WARNING, "--", UiPalette.MUTED, "", UiPalette.MUTED,
                     false, -1, 0, new byte[0], UiPalette.WARNING, opts, AlertLevel.NONE);
         }
@@ -296,19 +300,30 @@ public final class MatterMonitorRenderer implements BlockEntityRenderer<MatterMo
                     });
                 }
             }
-            case NETWORK_ENERGY -> {
-                line1 = "POWER";
+            case NETWORK_ENERGY, QUANTUM_ENERGY -> {
+                boolean quantum = key.displayMode() == DisplayMode.QUANTUM_ENERGY;
+                line1 = quantum ? key.detailLabel() : "POWER";
                 int pct = MatterMonitorBlockEntity.safePercent(key.primaryValue(), key.secondaryValue());
+                String amount = Quantities.compact(key.primaryValue());
                 line2 = switch (vf) {
                     case PERCENT_ONLY -> pct + "%";
-                    case AMOUNT_ONLY -> Quantities.compact(key.primaryValue()) + " FE";
-                    case BOTH -> Quantities.compact(key.primaryValue()) + " (" + pct + "%)";
+                    case AMOUNT_ONLY -> amount + " FE";
+                    case BOTH -> amount + (quantum ? " FE (" : " (") + pct + "%)";
                 };
-                line3 = opts.showTrend() ? ((key.trendValue() >= 0 ? "+" : "") + Quantities.compact(key.trendValue()) + " FE/t") : "";
-                col1 = customAccent != 0 ? customAccent : UiPalette.EMBER;
+                if (opts.showTrend()) {
+                    line3 = (key.trendValue() >= 0 ? "+" : "") + Quantities.compact(key.trendValue()) + " FE/t";
+                    if (quantum && key.wallWidth() >= 2 && !key.detailSub().isEmpty()) {
+                        // Side charts use half the panel. Keep narrow walls at a readable scale.
+                        boolean sideChart = key.wallHeight() == 1 && opts.showGraph() && history.length > 0;
+                        String detail = key.detailSub() + " · " + line3;
+                        if (font.width(detail) <= key.wallWidth() * (sideChart ? 45 : 90)) line3 = detail;
+                    }
+                }
+                int autoColor = quantum ? UiPalette.ensureScreenContrast(QuantumNetworkColors.argb(key.detailColor())) : UiPalette.EMBER;
+                col1 = customAccent != 0 ? customAccent : autoColor;
                 col3 = key.trendValue() >= 0 ? UiPalette.ACCENT_BRIGHT : UiPalette.WARNING;
                 barPct = pct;
-                barColor = customAccent != 0 ? customAccent : UiPalette.EMBER;
+                barColor = col1;
             }
             case REACTOR_FLUX -> {
                 line1 = "REACTOR";

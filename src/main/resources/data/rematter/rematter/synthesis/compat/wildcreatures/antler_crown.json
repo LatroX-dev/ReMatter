@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "wildcreatures",
+  "required_item": "wildcreatures:antler_crown",
+  "item": "wildcreatures:antler_crown",
+  "disabled": true
+}

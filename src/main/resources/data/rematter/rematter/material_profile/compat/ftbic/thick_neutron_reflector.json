@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "ftbic",
+  "required_item": "ftbic:thick_neutron_reflector",
+  "item": "ftbic:thick_neutron_reflector",
+  "matter": [
+    {
+      "substance": "rematter:coal",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 37000
+    },
+    {
+      "substance": "rematter:tin",
+      "phase": "solid",
+      "amount": 24000
+    }
+  ],
+  "decomposition_energy": 552000,
+  "synthesis_energy": 1104000,
+  "ticks": 13800
+}

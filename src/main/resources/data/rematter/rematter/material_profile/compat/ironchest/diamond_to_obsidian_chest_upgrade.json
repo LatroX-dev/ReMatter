@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "ironchest",
+  "required_item": "ironchest:diamond_to_obsidian_chest_upgrade",
+  "item": "ironchest:diamond_to_obsidian_chest_upgrade",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 2048
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 8000
+    }
+  ],
+  "decomposition_energy": 80384,
+  "synthesis_energy": 160768,
+  "ticks": 2010
+}

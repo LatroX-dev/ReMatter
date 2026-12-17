@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "oritech",
+  "required_item": "oritech:enderic_laser",
+  "item": "oritech:enderic_laser",
+  "disabled": true
+}

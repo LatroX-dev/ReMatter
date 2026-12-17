@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "powah",
+  "required_item": "powah:energy_hopper_starter",
+  "item": "powah:energy_hopper_starter",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 9000
+    }
+  ],
+  "decomposition_energy": 78400,
+  "synthesis_energy": 156800,
+  "ticks": 1960
+}

@@ -42,14 +42,15 @@ class MachineRunStateTest {
     }
     @Test void queueIsBoundedEvenAfterRepeatedRequests() {
         var state = MachineRunState.manual();
-        for (int i = 0; i < 1000; i++) state = state.requestBatch();
-        assertEquals(64, state.queuedBatches());
-        for (int i = 0; i < 64; i++) state = state.completed();
+        for (int i = 0; i < 5_000; i++) state = state.requestBatch();
+        assertEquals(4_096, state.queuedBatches());
+        assertEquals(state, MachineRunState.restore(true, false, 4_096));
+        for (int i = 0; i < 4_096; i++) state = state.completed();
         assertEquals(MachineRunState.manual(), state);
     }
     @Test void inconsistentControlMetadataFailsClosed() {
         assertEquals(MachineRunState.manual(), MachineRunState.restore(true, false, -1));
-        assertEquals(MachineRunState.manual(), MachineRunState.restore(true, false, 65));
+        assertEquals(MachineRunState.manual(), MachineRunState.restore(true, false, 4_097));
         assertEquals(MachineRunState.manual(), MachineRunState.restore(true, true, 1));
         assertEquals(MachineRunState.manual(), MachineRunState.restore(true, false, 0));
     }

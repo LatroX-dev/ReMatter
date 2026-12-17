@@ -4,6 +4,7 @@
   "items": [
     "hextale:hextech_crystal",
     "hextale:hextech_dust",
+    "hextale:siphon_pylon",
     "jaopca:storage_blocks.hextech",
     "resourceunified:hextech_block"
   ],
@@ -16,5 +17,8 @@
   "derive": false,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "hextale:siphon_pylon"
+  ]
 }

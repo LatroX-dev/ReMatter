@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "decorative_blocks",
+  "required_item": "decorative_blocks:brazier",
+  "item": "decorative_blocks:brazier",
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1125
+    }
+  ],
+  "decomposition_energy": 9000,
+  "synthesis_energy": 18000,
+  "ticks": 225
+}

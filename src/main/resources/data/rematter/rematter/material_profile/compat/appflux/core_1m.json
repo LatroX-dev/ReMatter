@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "appflux",
+  "required_item": "appflux:core_1m",
+  "item": "appflux:core_1m",
+  "matter": [
+    {
+      "substance": "rematter:certus_quartz",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 26000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 39000
+    }
+  ],
+  "decomposition_energy": 592000,
+  "synthesis_energy": 1184000,
+  "ticks": 14800
+}

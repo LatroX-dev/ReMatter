@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ftbic",
+  "required_item": "ftbic:advanced_canning_machine",
+  "item": "ftbic:advanced_canning_machine",
+  "disabled": true
+}

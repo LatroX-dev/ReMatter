@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "wildcreatures",
+  "required_item": "wildcreatures:raccoon_head",
+  "item": "wildcreatures:raccoon_head",
+  "disabled": true
+}

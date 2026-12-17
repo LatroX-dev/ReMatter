@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "biomesoplenty",
+  "required_item": "biomesoplenty:pine_sign",
+  "item": "biomesoplenty:pine_sign",
+  "disabled": true
+}

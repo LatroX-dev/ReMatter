@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "colossal_reactors",
+  "required_item": "colossal_reactors:turbine_builder",
+  "item": "colossal_reactors:turbine_builder",
+  "item_count": 7,
+  "matter": [
+    {
+      "substance": "rematter:amethyst",
+      "phase": "solid",
+      "amount": 14000
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 7000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 12000
+    }
+  ],
+  "decomposition_energy": 264000,
+  "synthesis_energy": 528000,
+  "ticks": 6600
+}

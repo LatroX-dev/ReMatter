@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_item": "stellaris:diesel_generator",
+  "item": "stellaris:diesel_generator",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 7000
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 7000
+    },
+    {
+      "substance": "rematter:coal",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 7000
+    },
+    {
+      "substance": "rematter:titanium",
+      "phase": "solid",
+      "amount": 10000
+    }
+  ],
+  "decomposition_energy": 392000,
+  "synthesis_energy": 784000,
+  "ticks": 9800
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "bakeries",
+  "required_item": "bakeries:tomato_cheese_croissant_sandwich",
+  "item": "bakeries:tomato_cheese_croissant_sandwich",
+  "disabled": true
+}

@@ -451,6 +451,9 @@ public final class MatterMonitorBlock extends Block implements EntityBlock {
                     }
                     var nextMode = master.displayMode().next();
                     master.configure(nextMode, master.target(), master.thresholdMode(), master.warnThreshold(), master.critThreshold());
+                    if (nextMode == MatterMonitorBlockEntity.DisplayMode.QUANTUM_ENERGY && master.quantumNetworkId() == null) {
+                        master.cycleQuantumNetwork(player, true);
+                    }
                     ModSounds.play(server.level(), pos, ModSounds.PORT_CYCLE);
                     server.sendOverlayMessage(Component.translatable("message.rematter.matter_monitor.mode_changed",
                             Component.translatable("screen.rematter.matter_monitor.mode." + nextMode.id())));

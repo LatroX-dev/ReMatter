@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "xnet",
+  "required_item": "xnet:connector_yellow",
+  "item": "xnet:connector_yellow",
+  "disabled": true
+}

@@ -2,8 +2,19 @@
   "schema": 1,
   "name": "Tertium Essence",
   "items": [
+    "mysticalagriculture:attack_aoe_i_augment",
+    "mysticalagriculture:fire_resistance_augment",
+    "mysticalagriculture:jump_boost_ii_augment",
+    "mysticalagriculture:mining_aoe_ii_augment",
+    "mysticalagriculture:no_fall_damage_augment",
+    "mysticalagriculture:pathing_aoe_iii_augment",
+    "mysticalagriculture:slow_falling_augment",
+    "mysticalagriculture:slowness_resistance_augment",
+    "mysticalagriculture:speed_ii_augment",
+    "mysticalagriculture:step_assist_augment",
     "mysticalagriculture:tertium_block",
-    "mysticalagriculture:tertium_essence"
+    "mysticalagriculture:tertium_essence",
+    "mysticalagriculture:tilling_aoe_ii_augment"
   ],
   "substances": [
     {
@@ -14,5 +25,13 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "mysticalagriculture:fire_resistance_augment",
+    "mysticalagriculture:jump_boost_ii_augment",
+    "mysticalagriculture:no_fall_damage_augment",
+    "mysticalagriculture:slow_falling_augment",
+    "mysticalagriculture:slowness_resistance_augment",
+    "mysticalagriculture:speed_ii_augment"
+  ]
 }

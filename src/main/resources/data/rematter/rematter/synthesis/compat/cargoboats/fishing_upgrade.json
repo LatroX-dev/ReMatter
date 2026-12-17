@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "cargoboats",
+  "required_item": "cargoboats:fishing_upgrade",
+  "item": "cargoboats:fishing_upgrade",
+  "disabled": true
+}

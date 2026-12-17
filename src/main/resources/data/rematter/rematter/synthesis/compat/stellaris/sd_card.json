@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_item": "stellaris:sd_card",
+  "item": "stellaris:sd_card",
+  "disabled": true
+}

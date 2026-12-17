@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "nautec",
+  "required_item": "nautec:volley_trident_arm",
+  "item": "nautec:volley_trident_arm",
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 400
+    },
+    {
+      "substance": "rematter:prismarine_crystal",
+      "phase": "solid",
+      "amount": 200
+    },
+    {
+      "substance": "rematter:seashell",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 20800,
+  "synthesis_energy": 41600,
+  "ticks": 520
+}

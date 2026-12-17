@@ -2,9 +2,17 @@
   "schema": 1,
   "name": "Living Soil",
   "items": [
+    "biomesoplenty:origin_grass_block",
+    "botania:world_seed",
     "minecraft:grass_block",
     "minecraft:podzol",
-    "minecraft:rooted_dirt"
+    "minecraft:rooted_dirt",
+    "productivebees:bumble_bee_nest",
+    "regions_unexplored:alpha_grass_block",
+    "regions_unexplored:peat_grass_block",
+    "regions_unexplored:peat_podzol",
+    "regions_unexplored:silt_grass_block",
+    "regions_unexplored:silt_podzol"
   ],
   "substances": [
     {
@@ -19,5 +27,8 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "botania:world_seed"
+  ]
 }

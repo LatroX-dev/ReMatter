@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism",
+  "required_item": "mekanism:module_soul_surfer_unit",
+  "item": "mekanism:module_soul_surfer_unit",
+  "disabled": true
+}

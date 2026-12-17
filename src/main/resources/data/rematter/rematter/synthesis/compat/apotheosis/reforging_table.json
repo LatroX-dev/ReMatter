@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "apotheosis",
+  "required_item": "apotheosis:reforging_table",
+  "item": "apotheosis:reforging_table",
+  "disabled": true
+}

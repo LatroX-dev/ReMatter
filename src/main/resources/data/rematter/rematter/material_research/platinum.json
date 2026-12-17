@@ -38,6 +38,7 @@
     "resourceunified:platinum_ingot",
     "resourceunified:platinum_nugget",
     "resourceunified:platinum_ore",
+    "resourceunified:platinum_ore_hammer",
     "resourceunified:platinum_plate",
     "resourceunified:platinum_processing_clump",
     "resourceunified:platinum_processing_gem",
@@ -56,5 +57,8 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 2,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "resourceunified:platinum_ore_hammer"
+  ]
 }

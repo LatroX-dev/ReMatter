@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "refinedstorage",
+  "required_item": "refinedstorage:orange_network_transmitter",
+  "item": "refinedstorage:orange_network_transmitter",
+  "disabled": true
+}

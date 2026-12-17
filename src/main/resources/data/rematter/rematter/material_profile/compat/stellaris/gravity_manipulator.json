@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_item": "stellaris:gravity_manipulator",
+  "item": "stellaris:gravity_manipulator",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:astrion",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2200
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:titanium",
+      "phase": "solid",
+      "amount": 5000
+    }
+  ],
+  "decomposition_energy": 208000,
+  "synthesis_energy": 416000,
+  "ticks": 5200
+}

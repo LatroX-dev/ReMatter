@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:boxwood_leaves",
+  "item": "productivetrees:boxwood_leaves",
+  "disabled": true
+}

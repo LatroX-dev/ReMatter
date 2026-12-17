@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "bakeries",
+  "required_item": "bakeries:luminous_light_sign",
+  "item": "bakeries:luminous_light_sign",
+  "disabled": true
+}

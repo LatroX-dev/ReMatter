@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanismtools",
+  "required_item": "mekanismtools:osmium_shovel",
+  "item": "mekanismtools:osmium_shovel",
+  "disabled": true
+}

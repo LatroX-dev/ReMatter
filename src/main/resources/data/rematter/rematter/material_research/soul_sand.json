@@ -4,7 +4,10 @@
   "items": [
     "exdeorum:compressed_soul_sand",
     "minecraft:soul_sand",
-    "minecraft:soul_soil"
+    "minecraft:soul_soil",
+    "modularrouters:xp_vacuum_augment",
+    "productivebees:soul_sand_nest",
+    "xps:soul_copper_blend"
   ],
   "substances": [
     {
@@ -23,5 +26,9 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 2,
-  "requires_dimension": "minecraft:the_nether"
+  "requires_dimension": "minecraft:the_nether",
+  "component_samples": [
+    "modularrouters:xp_vacuum_augment",
+    "xps:soul_copper_blend"
+  ]
 }

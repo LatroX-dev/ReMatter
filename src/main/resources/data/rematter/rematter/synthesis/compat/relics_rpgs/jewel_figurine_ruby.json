@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "relics_rpgs",
+  "required_item": "relics_rpgs:jewel_figurine_ruby",
+  "item": "relics_rpgs:jewel_figurine_ruby",
+  "disabled": true
+}

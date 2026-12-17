@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:horn_snow",
+  "item": "botania:horn_snow",
+  "matter": [
+    {
+      "substance": "rematter:water",
+      "phase": "solid",
+      "amount": 250
+    }
+  ],
+  "decomposition_energy": 4000,
+  "synthesis_energy": 8000,
+  "ticks": 100
+}

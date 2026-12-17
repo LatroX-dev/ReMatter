@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "jewelry",
+  "required_item": "jewelry:jewelers_kit",
+  "item": "jewelry:jewelers_kit",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "essenceindustry",
+  "required_item": "essenceindustry:vitalized_farmland",
+  "item": "essenceindustry:vitalized_farmland",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ftbic",
+  "required_item": "ftbic:iridium_neutron_reflector",
+  "item": "ftbic:iridium_neutron_reflector",
+  "disabled": true
+}

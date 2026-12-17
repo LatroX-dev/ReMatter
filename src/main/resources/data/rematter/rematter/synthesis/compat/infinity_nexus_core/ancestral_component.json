@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "infinity_nexus_core",
+  "required_item": "infinity_nexus_core:ancestral_component",
+  "item": "infinity_nexus_core:ancestral_component",
+  "disabled": true
+}

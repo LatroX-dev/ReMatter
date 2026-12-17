@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "regions_unexplored",
+  "required_item": "regions_unexplored:stripped_yellow_bioshroom_hyphae",
+  "item": "regions_unexplored:stripped_yellow_bioshroom_hyphae",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 600
+    }
+  ],
+  "decomposition_energy": 4800,
+  "synthesis_energy": 9600,
+  "ticks": 120
+}

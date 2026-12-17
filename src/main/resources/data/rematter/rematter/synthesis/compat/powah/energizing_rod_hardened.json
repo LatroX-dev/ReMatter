@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "powah",
+  "required_item": "powah:energizing_rod_hardened",
+  "item": "powah:energizing_rod_hardened",
+  "disabled": true
+}

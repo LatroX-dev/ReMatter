@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "required_mod": "appgen",
+  "required_item": "appgen:singularity_generator_4k",
+  "item": "appgen:singularity_generator_4k",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:carbon",
+      "phase": "solid",
+      "amount": 12000
+    },
+    {
+      "substance": "rematter:certus_quartz",
+      "phase": "solid",
+      "amount": 5500
+    },
+    {
+      "substance": "rematter:ember",
+      "phase": "solid",
+      "amount": 20000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 24000
+    },
+    {
+      "substance": "rematter:nitrogen",
+      "phase": "gas",
+      "amount": 12000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 7000
+    },
+    {
+      "substance": "rematter:sulfur",
+      "phase": "solid",
+      "amount": 12000
+    }
+  ],
+  "decomposition_energy": 764000,
+  "synthesis_energy": 1528000,
+  "ticks": 19100
+}

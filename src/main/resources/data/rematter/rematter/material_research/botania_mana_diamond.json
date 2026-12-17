@@ -2,8 +2,10 @@
   "schema": 1,
   "name": "Botania Mana Diamond",
   "items": [
+    "botania:corporea_spark_master",
     "botania:dragonstone",
     "botania:dragonstone_block",
+    "botania:goddess_charm",
     "botania:mana_diamond",
     "botania:mana_diamond_block",
     "resourceunified:dragonstone_block",
@@ -20,5 +22,9 @@
   "derive": false,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "botania:corporea_spark_master",
+    "botania:goddess_charm"
+  ]
 }

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:starfruit_sapling",
+  "item": "croptopia:starfruit_sapling",
+  "disabled": true
+}

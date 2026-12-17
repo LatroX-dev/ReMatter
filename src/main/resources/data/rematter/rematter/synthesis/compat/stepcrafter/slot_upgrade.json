@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "stepcrafter",
+  "required_item": "stepcrafter:slot_upgrade",
+  "item": "stepcrafter:slot_upgrade",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "wizards",
+  "required_item": "wizards:wand_frost",
+  "item": "wizards:wand_frost",
+  "disabled": true
+}

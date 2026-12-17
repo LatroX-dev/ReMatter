@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "required_mod": "biomesoplenty",
+  "required_item": "biomesoplenty:jacaranda_sign",
+  "item": "biomesoplenty:jacaranda_sign",
+  "item_count": 3,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 1300
+    }
+  ],
+  "decomposition_energy": 10400,
+  "synthesis_energy": 20800,
+  "ticks": 260,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 100
+      }
+    ]
+  }
+}

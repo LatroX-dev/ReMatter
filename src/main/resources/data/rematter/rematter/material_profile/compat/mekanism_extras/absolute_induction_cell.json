@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism_extras",
+  "required_item": "mekanism_extras:absolute_induction_cell",
+  "item": "mekanism_extras:absolute_induction_cell",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 34000
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 16000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 24000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 34000
+    }
+  ],
+  "decomposition_energy": 864000,
+  "synthesis_energy": 1728000,
+  "ticks": 21600
+}

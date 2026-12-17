@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "sushigocrafting",
+  "required_item": "sushigocrafting:avocado_sapling",
+  "item": "sushigocrafting:avocado_sapling",
+  "disabled": true
+}

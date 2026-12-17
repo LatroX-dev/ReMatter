@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_item": "stellaris:titanium_pickaxe",
+  "item": "stellaris:titanium_pickaxe",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 200
+    },
+    {
+      "substance": "rematter:titanium",
+      "phase": "solid",
+      "amount": 3000
+    }
+  ],
+  "decomposition_energy": 25600,
+  "synthesis_energy": 51200,
+  "ticks": 640,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 200
+      }
+    ]
+  }
+}

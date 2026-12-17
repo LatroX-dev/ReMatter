@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "occultism",
+  "required_item": "occultism:dark_golden_sacrificial_bowl",
+  "item": "occultism:dark_golden_sacrificial_bowl",
+  "disabled": true
+}

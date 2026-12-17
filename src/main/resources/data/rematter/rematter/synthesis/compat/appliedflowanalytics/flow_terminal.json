@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "appliedflowanalytics",
+  "required_item": "appliedflowanalytics:flow_terminal",
+  "item": "appliedflowanalytics:flow_terminal",
+  "disabled": true
+}

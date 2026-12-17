@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "mysticalagriculture",
+  "required_item": "mysticalagriculture:absorption_iv_augment",
+  "item": "mysticalagriculture:absorption_iv_augment",
+  "matter": [
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 32000
+    },
+    {
+      "substance": "rematter:imperium_essence",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:sucrose",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 800
+    }
+  ],
+  "decomposition_energy": 300800,
+  "synthesis_energy": 601600,
+  "ticks": 7520
+}

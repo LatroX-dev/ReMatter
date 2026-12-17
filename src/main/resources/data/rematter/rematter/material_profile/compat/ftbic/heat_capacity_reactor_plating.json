@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "ftbic",
+  "required_item": "ftbic:heat_capacity_reactor_plating",
+  "item": "ftbic:heat_capacity_reactor_plating",
+  "matter": [
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 16000
+    },
+    {
+      "substance": "rematter:lead",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 144000,
+  "synthesis_energy": 288000,
+  "ticks": 3600
+}

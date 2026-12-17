@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism",
+  "required_item": "mekanism:ultimate_compressing_factory",
+  "item": "mekanism:ultimate_compressing_factory",
+  "disabled": true
+}

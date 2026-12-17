@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "thaumaturge",
+  "required_item": "thaumaturge:jar_brace",
+  "item": "thaumaturge:jar_brace",
+  "disabled": true
+}

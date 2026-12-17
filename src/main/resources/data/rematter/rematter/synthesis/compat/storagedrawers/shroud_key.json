@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "storagedrawers",
+  "required_item": "storagedrawers:shroud_key",
+  "item": "storagedrawers:shroud_key",
+  "disabled": true
+}

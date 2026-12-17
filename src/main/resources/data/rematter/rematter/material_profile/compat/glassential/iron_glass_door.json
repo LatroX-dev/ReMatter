@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "glassential",
+  "required_item": "glassential:iron_glass_door",
+  "item": "glassential:iron_glass_door",
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 375
+    }
+  ],
+  "decomposition_energy": 19000,
+  "synthesis_energy": 38000,
+  "ticks": 475
+}

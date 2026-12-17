@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "item": "minecraft:barrel",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 700
+    }
+  ],
+  "decomposition_energy": 5600,
+  "synthesis_energy": 11200,
+  "ticks": 140
+}

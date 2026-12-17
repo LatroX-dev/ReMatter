@@ -48,7 +48,7 @@ final class MonitorNetworkSampler {
             }
             case NETWORK_STATUS -> sampleNetworkStatus(monitor, net, viewer);
             case OVERVIEW -> sampleOverview(monitor, net, viewer);
-            case TANK_LEVEL -> Reading.EMPTY;
+            case TANK_LEVEL, QUANTUM_ENERGY -> Reading.EMPTY;
         };
     }
 

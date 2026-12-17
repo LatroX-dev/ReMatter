@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ftbic",
+  "required_item": "ftbic:hv_transformer",
+  "item": "ftbic:hv_transformer",
+  "disabled": true
+}

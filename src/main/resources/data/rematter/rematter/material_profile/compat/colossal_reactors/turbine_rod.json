@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "colossal_reactors",
+  "required_item": "colossal_reactors:turbine_rod",
+  "item": "colossal_reactors:turbine_rod",
+  "item_count": 21,
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 5750
+    },
+    {
+      "substance": "rematter:lead",
+      "phase": "solid",
+      "amount": 1750
+    }
+  ],
+  "decomposition_energy": 60000,
+  "synthesis_energy": 120000,
+  "ticks": 1500
+}

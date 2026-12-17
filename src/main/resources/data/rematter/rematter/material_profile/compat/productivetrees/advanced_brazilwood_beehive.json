@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:advanced_brazilwood_beehive",
+  "item": "productivetrees:advanced_brazilwood_beehive",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 800
+    }
+  ],
+  "decomposition_energy": 6400,
+  "synthesis_energy": 12800,
+  "ticks": 160
+}

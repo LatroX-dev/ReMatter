@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "extendedae",
+  "required_item": "extendedae:io_bus_upgrade",
+  "item": "extendedae:io_bus_upgrade",
+  "disabled": true
+}

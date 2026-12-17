@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "required_mod": "powah",
+  "required_item": "powah:furnator_nitro",
+  "item": "powah:furnator_nitro",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 5000
+    },
+    {
+      "substance": "rematter:emerald",
+      "phase": "solid",
+      "amount": 5000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 2500
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 35500
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 4000
+    }
+  ],
+  "decomposition_energy": 480000,
+  "synthesis_energy": 960000,
+  "ticks": 12000
+}

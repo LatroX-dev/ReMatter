@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "item": "minecraft:nether_brick_fence",
+  "item_count": 6,
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 3240
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 360
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 14400
+    }
+  ],
+  "decomposition_energy": 144000,
+  "synthesis_energy": 288000,
+  "ticks": 3600
+}

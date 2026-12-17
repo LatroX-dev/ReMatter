@@ -9,6 +9,7 @@ public enum UiIcon {
     ANALYSE("analyse"),
     ARROW_RIGHT("arrow_right"),
     BACK("back"),
+    BIDIRECTIONAL("bidirectional"),
     CANCEL("cancel"),
     CHEMICAL("chemical"),
     CLEAR("clear"),
@@ -18,7 +19,6 @@ public enum UiIcon {
     DEVICES("devices"),
     DISABLED("disabled"),
     DISCOVER("discover"),
-    EDIT("edit"),
     EJECT("eject"),
     ENERGY("energy"),
     EXCHANGE("exchange"),
@@ -44,6 +44,7 @@ public enum UiIcon {
     MONITOR("monitor"),
     NETWORK_OFFLINE("network_offline"),
     NETWORK_ONLINE("network_online"),
+    NETWORK_REMOVE("network_remove"),
     NEXT("next"),
     OPEN("open"),
     PAUSE("pause"),
@@ -89,6 +90,7 @@ public enum UiIcon {
     STAR("star"),
     STAR_OUTLINE("star_outline"),
     START("start"),
+    STATISTICS("statistics"),
     STATUS_BLOCKED("status_blocked"),
     STATUS_DONE("status_done"),
     STATUS_ERROR("status_error"),
@@ -105,7 +107,8 @@ public enum UiIcon {
     UNLOCKED("unlocked"),
     VENT("vent"),
     VOID("void"),
-    WARNING("warning");
+    WARNING("warning"),
+    WIRELESS("wireless");
 
     public final Identifier sprite;
     UiIcon(String name) { sprite = Identifier.fromNamespaceAndPath("rematter", "icon/" + name); }

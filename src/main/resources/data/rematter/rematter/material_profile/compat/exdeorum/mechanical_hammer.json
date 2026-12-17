@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "exdeorum",
+  "required_item": "exdeorum:mechanical_hammer",
+  "item": "exdeorum:mechanical_hammer",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 28000
+    }
+  ],
+  "decomposition_energy": 230400,
+  "synthesis_energy": 460800,
+  "ticks": 5760
+}

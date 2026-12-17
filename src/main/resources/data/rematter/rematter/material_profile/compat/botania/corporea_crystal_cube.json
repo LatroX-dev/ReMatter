@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:corporea_crystal_cube",
+  "item": "botania:corporea_crystal_cube",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 11250
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 1125
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 2250
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 11250
+    },
+    {
+      "substance": "rematter:sulfur",
+      "phase": "solid",
+      "amount": 1125
+    }
+  ],
+  "decomposition_energy": 218000,
+  "synthesis_energy": 436000,
+  "ticks": 5450
+}

@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "required_mod": "enderio",
+  "required_item": "enderio:dark_steel_ladder",
+  "item": "enderio:dark_steel_ladder",
+  "item_count": 12,
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 384
+    },
+    {
+      "substance": "rematter:coal",
+      "phase": "solid",
+      "amount": 1500
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1500
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1500
+    }
+  ],
+  "decomposition_energy": 39072,
+  "synthesis_energy": 78144,
+  "ticks": 977
+}

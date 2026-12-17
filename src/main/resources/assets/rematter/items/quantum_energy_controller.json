@@ -1,0 +1,19 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "rematter:block/quantum_energy_controller"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "rematter:item/quantum_energy_controller"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "rematter:block/quantum_energy_controller_glass"
+      }
+    ]
+  }
+}

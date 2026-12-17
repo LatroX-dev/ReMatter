@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivebees",
+  "required_item": "productivebees:expansion_box_dark_oak",
+  "item": "productivebees:expansion_box_dark_oak",
+  "disabled": true
+}

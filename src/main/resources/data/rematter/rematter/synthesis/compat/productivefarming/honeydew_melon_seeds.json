@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:honeydew_melon_seeds",
+  "item": "productivefarming:honeydew_melon_seeds",
+  "disabled": true
+}

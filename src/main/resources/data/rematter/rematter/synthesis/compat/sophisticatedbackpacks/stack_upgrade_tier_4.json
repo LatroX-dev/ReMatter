@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "sophisticatedbackpacks",
+  "required_item": "sophisticatedbackpacks:stack_upgrade_tier_4",
+  "item": "sophisticatedbackpacks:stack_upgrade_tier_4",
+  "disabled": true
+}

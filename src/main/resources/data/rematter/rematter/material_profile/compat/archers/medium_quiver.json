@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "archers",
+  "required_item": "archers:medium_quiver",
+  "item": "archers:medium_quiver",
+  "matter": [
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 1250
+    }
+  ],
+  "decomposition_energy": 18000,
+  "synthesis_energy": 36000,
+  "ticks": 450
+}

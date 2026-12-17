@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "sophisticatedstorage",
+  "required_item": "sophisticatedstorage:hopper_upgrade",
+  "item": "sophisticatedstorage:hopper_upgrade",
+  "disabled": true
+}

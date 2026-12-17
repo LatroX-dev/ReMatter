@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "friendsandfoes",
+  "required_item": "friendsandfoes:mangrove_beehive",
+  "item": "friendsandfoes:mangrove_beehive",
+  "disabled": true
+}

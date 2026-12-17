@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "cargoboats",
+  "required_item": "cargoboats:speed_upgrade",
+  "item": "cargoboats:speed_upgrade",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "storagedrawers",
+  "required_item": "storagedrawers:controller_io",
+  "item": "storagedrawers:controller_io",
+  "disabled": true
+}

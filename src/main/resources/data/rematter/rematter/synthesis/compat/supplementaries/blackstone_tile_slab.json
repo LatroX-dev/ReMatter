@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "supplementaries",
+  "required_item": "supplementaries:blackstone_tile_slab",
+  "item": "supplementaries:blackstone_tile_slab",
+  "disabled": true
+}

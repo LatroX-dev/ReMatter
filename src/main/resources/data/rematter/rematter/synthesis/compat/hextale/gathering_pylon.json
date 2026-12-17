@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "hextale",
+  "required_item": "hextale:gathering_pylon",
+  "item": "hextale:gathering_pylon",
+  "disabled": true
+}

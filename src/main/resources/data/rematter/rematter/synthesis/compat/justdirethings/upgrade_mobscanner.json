@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "justdirethings",
+  "required_item": "justdirethings:upgrade_mobscanner",
+  "item": "justdirethings:upgrade_mobscanner",
+  "disabled": true
+}

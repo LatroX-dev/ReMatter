@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "essenceindustry",
+  "required_item": "essenceindustry:quantum_module_chassis",
+  "item": "essenceindustry:quantum_module_chassis",
+  "item_count": 2,
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 18000
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 81000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 18000
+    }
+  ],
+  "decomposition_energy": 936000,
+  "synthesis_energy": 1872000,
+  "ticks": 23400
+}

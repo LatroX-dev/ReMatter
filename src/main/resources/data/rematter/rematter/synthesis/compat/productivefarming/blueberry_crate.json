@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:blueberry_crate",
+  "item": "productivefarming:blueberry_crate",
+  "disabled": true
+}

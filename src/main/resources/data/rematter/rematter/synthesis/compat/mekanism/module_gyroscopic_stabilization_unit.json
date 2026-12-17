@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism",
+  "required_item": "mekanism:module_gyroscopic_stabilization_unit",
+  "item": "mekanism:module_gyroscopic_stabilization_unit",
+  "disabled": true
+}

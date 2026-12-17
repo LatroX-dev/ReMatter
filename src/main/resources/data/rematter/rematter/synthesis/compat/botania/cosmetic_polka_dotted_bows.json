@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:cosmetic_polka_dotted_bows",
+  "item": "botania:cosmetic_polka_dotted_bows",
+  "disabled": true
+}

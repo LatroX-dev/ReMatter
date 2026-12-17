@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "required_mod": "powah",
+  "required_item": "powah:capacitor_basic_large",
+  "item": "powah:capacitor_basic_large",
+  "item_count": 3,
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 13500
+    },
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 125
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 13500
+    }
+  ],
+  "decomposition_energy": 265000,
+  "synthesis_energy": 530000,
+  "ticks": 6625
+}

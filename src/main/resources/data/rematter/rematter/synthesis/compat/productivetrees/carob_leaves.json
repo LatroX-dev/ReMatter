@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:carob_leaves",
+  "item": "productivetrees:carob_leaves",
+  "disabled": true
+}

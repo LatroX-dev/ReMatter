@@ -2,7 +2,10 @@
   "schema": 1,
   "name": "Coarse Dirt",
   "items": [
-    "minecraft:coarse_dirt"
+    "minecraft:coarse_dirt",
+    "productivebees:coarse_dirt_nest",
+    "regions_unexplored:peat_coarse_dirt",
+    "regions_unexplored:silt_coarse_dirt"
   ],
   "substances": [
     {

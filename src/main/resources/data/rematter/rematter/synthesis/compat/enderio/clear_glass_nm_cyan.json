@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "enderio",
+  "required_item": "enderio:clear_glass_nm_cyan",
+  "item": "enderio:clear_glass_nm_cyan",
+  "disabled": true
+}

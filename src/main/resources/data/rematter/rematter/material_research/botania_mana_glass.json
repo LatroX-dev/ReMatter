@@ -2,9 +2,14 @@
   "schema": 1,
   "name": "Botania Mana Glass",
   "items": [
+    "botania:bifrost_pane",
     "botania:bifrost_perm",
     "botania:elf_glass",
-    "botania:mana_glass"
+    "botania:elf_glass_pane",
+    "botania:invisibility_cloak",
+    "botania:mana_glass",
+    "botania:mana_glass_pane",
+    "botania:monocle"
   ],
   "substances": [
     {
@@ -15,5 +20,9 @@
   "derive": false,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "botania:invisibility_cloak",
+    "botania:monocle"
+  ]
 }

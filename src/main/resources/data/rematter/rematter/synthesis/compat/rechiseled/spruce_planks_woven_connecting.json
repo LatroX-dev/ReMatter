@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:spruce_planks_woven_connecting",
+  "item": "rechiseled:spruce_planks_woven_connecting",
+  "disabled": true
+}

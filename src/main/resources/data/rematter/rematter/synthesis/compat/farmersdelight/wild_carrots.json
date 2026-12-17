@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "farmersdelight",
+  "required_item": "farmersdelight:wild_carrots",
+  "item": "farmersdelight:wild_carrots",
+  "disabled": true
+}

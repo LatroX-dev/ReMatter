@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "mysticalagriculture",
+  "required_item": "mysticalagriculture:watering_can",
+  "item": "mysticalagriculture:watering_can",
+  "matter": [
+    {
+      "substance": "rematter:calcium_phosphate",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 75
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 4000
+    }
+  ],
+  "decomposition_energy": 34600,
+  "synthesis_energy": 69200,
+  "ticks": 865
+}

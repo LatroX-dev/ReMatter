@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "cabletiers",
+  "required_item": "cabletiers:black_mega_autocrafter",
+  "item": "cabletiers:black_mega_autocrafter",
+  "matter": [
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 18000
+    },
+    {
+      "substance": "rematter:netherium",
+      "phase": "solid",
+      "amount": 36000
+    }
+  ],
+  "decomposition_energy": 432000,
+  "synthesis_energy": 864000,
+  "ticks": 10800
+}

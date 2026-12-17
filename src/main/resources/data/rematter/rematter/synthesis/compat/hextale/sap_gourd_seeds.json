@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "hextale",
+  "required_item": "hextale:sap_gourd_seeds",
+  "item": "hextale:sap_gourd_seeds",
+  "disabled": true
+}

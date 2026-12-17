@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "bakeries",
+  "required_item": "bakeries:brown_sugar_roll_dough",
+  "item": "bakeries:brown_sugar_roll_dough",
+  "disabled": true
+}

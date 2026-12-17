@@ -58,7 +58,8 @@ public final class MatterMonitorBlockEntity extends BlockEntity implements MenuP
         REACTOR_FLUX("reactor_flux"),
         NETWORK_STATUS("network_status"),
         TANK_LEVEL("tank_level"),
-        OVERVIEW("overview");
+        OVERVIEW("overview"),
+        QUANTUM_ENERGY("quantum_energy");
 
         private final String id;
         DisplayMode(String id) { this.id = id; }
@@ -230,6 +231,20 @@ public final class MatterMonitorBlockEntity extends BlockEntity implements MenuP
     public @Nullable UUID owner() { return owner; }
     public SecurityMode securityMode() { return securityMode; }
     public String customName() { return panel.customName; }
+    public @Nullable UUID quantumNetworkId() { return panel.quantumNetwork; }
+
+    boolean cycleQuantumNetwork(Player player, boolean forward) {
+        if (displayMode() != DisplayMode.QUANTUM_ENERGY || !isWallMaster() || !networkLive()
+                || player.level() != level || player.isSpectator() || !canAccess(player)) return false;
+        UUID next = MonitorQuantumEnergy.next(this, player, forward);
+        if (next == null || next.equals(panel.quantumNetwork)) return false;
+        panel.quantumNetwork = next;
+        telemetry.history.reset();
+        markChunkDirtyOnly();
+        refreshTelemetryNow();
+        return true;
+    }
+
     public DisplayMode displayMode() { return panel.displayMode; }
     public @Nullable SubstanceKey target() { return panel.target; }
     public ThresholdMode thresholdMode() { return panel.thresholdMode; }
@@ -264,7 +279,11 @@ public final class MatterMonitorBlockEntity extends BlockEntity implements MenuP
     public int masterOffsetY() { return masterOffsetY; }
     public boolean isWallMaster() { return masterOffsetX == 0 && masterOffsetY == 0; }
     public long wallGeneration() { return wallGeneration; }
-    public int alarmSignal() { return telemetry.alarmSignal; }
+    public int alarmSignal() {
+        if (telemetry.alarmSignal != 0 && displayMode() == DisplayMode.QUANTUM_ENERGY
+                && MonitorQuantumEnergy.resolve(this, null) == null) return 0;
+        return telemetry.alarmSignal;
+    }
 
     /** Overflow-safe integer percentage in {@code [0, 100]} for arbitrary 64-bit quantities (including {@code Long.MAX_VALUE}). */
     public static int safePercent(long amount, long capacity) {

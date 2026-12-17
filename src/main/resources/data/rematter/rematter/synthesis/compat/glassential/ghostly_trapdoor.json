@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "glassential",
+  "required_item": "glassential:ghostly_trapdoor",
+  "item": "glassential:ghostly_trapdoor",
+  "disabled": true
+}

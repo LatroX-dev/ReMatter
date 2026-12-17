@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "glassential",
+  "required_item": "glassential:glass_light_pane",
+  "item": "glassential:glass_light_pane",
+  "item_count": 64,
+  "matter": [
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 12000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 36000
+    }
+  ],
+  "decomposition_energy": 384000,
+  "synthesis_energy": 768000,
+  "ticks": 9600
+}

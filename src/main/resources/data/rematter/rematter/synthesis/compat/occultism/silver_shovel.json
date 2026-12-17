@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "occultism",
+  "required_item": "occultism:silver_shovel",
+  "item": "occultism:silver_shovel",
+  "disabled": true
+}

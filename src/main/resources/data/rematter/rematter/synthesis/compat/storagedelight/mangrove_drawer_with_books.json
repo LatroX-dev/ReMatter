@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "storagedelight",
+  "required_item": "storagedelight:mangrove_drawer_with_books",
+  "item": "storagedelight:mangrove_drawer_with_books",
+  "disabled": true
+}

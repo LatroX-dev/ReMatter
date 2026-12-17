@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "required_mod": "integrateddynamics",
+  "required_item": "integrateddynamics:delay",
+  "item": "integrateddynamics:delay",
+  "item_count": 3,
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 5600
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 24000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 6000
+    }
+  ],
+  "decomposition_energy": 332800,
+  "synthesis_energy": 665600,
+  "ticks": 8320
+}

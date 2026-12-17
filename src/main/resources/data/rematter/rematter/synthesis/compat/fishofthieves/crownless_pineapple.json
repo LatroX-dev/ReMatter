@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "fishofthieves",
+  "required_item": "fishofthieves:crownless_pineapple",
+  "item": "fishofthieves:crownless_pineapple",
+  "disabled": true
+}

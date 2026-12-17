@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ae2",
+  "required_item": "ae2:me_p2p_tunnel",
+  "item": "ae2:me_p2p_tunnel",
+  "disabled": true
+}

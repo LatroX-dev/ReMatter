@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "justdirethings",
+  "required_item": "justdirethings:upgrade_skysweeper",
+  "item": "justdirethings:upgrade_skysweeper",
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1800
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 4000
+    }
+  ],
+  "decomposition_energy": 46400,
+  "synthesis_energy": 92800,
+  "ticks": 1160
+}

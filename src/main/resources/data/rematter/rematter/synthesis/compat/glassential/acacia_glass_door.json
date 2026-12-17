@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "glassential",
+  "required_item": "glassential:acacia_glass_door",
+  "item": "glassential:acacia_glass_door",
+  "disabled": true
+}

@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "required_mod": "thaumaturge",
+  "required_item": "thaumaturge:jar_brace",
+  "item": "thaumaturge:jar_brace",
+  "item_count": 54,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 10800
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 4000
+    }
+  ],
+  "decomposition_energy": 118400,
+  "synthesis_energy": 236800,
+  "ticks": 2960,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 10800
+      }
+    ]
+  }
+}

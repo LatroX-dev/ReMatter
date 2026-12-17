@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "sophisticated_wolves",
+  "required_item": "sophisticated_wolves:whistle",
+  "item": "sophisticated_wolves:whistle",
+  "matter": [
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:pigment",
+      "phase": "solid",
+      "amount": 200
+    }
+  ],
+  "decomposition_energy": 25600,
+  "synthesis_energy": 51200,
+  "ticks": 640
+}

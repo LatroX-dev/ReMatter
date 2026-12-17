@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:cinnamon_sapling",
+  "item": "croptopia:cinnamon_sapling",
+  "disabled": true
+}

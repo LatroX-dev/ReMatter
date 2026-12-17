@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "rftoolsbase",
+  "required_item": "rftoolsbase:infused_diamond",
+  "item": "rftoolsbase:infused_diamond",
+  "matter": [
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:dimensional_shard",
+      "phase": "solid",
+      "amount": 8000
+    }
+  ],
+  "decomposition_energy": 72000,
+  "synthesis_energy": 144000,
+  "ticks": 1800
+}

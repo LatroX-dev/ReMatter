@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwfurnitures",
+  "required_item": "mcwfurnitures:brown_chaise",
+  "item": "mcwfurnitures:brown_chaise",
+  "item_count": 4,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 400
+    },
+    {
+      "substance": "rematter:pigment",
+      "phase": "solid",
+      "amount": 300
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 3000
+    }
+  ],
+  "decomposition_energy": 29600,
+  "synthesis_energy": 59200,
+  "ticks": 740
+}

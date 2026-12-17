@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "required_mod": "extendedae",
+  "required_item": "extendedae:ex_molecular_assembler",
+  "item": "extendedae:ex_molecular_assembler",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 7500
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 1600
+    },
+    {
+      "substance": "rematter:certus_quartz",
+      "phase": "solid",
+      "amount": 2250
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 17500
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 15500
+    }
+  ],
+  "decomposition_energy": 378800,
+  "synthesis_energy": 757600,
+  "ticks": 9470
+}

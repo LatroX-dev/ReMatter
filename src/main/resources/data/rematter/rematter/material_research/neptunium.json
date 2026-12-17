@@ -2,9 +2,21 @@
   "schema": 1,
   "name": "Neptunium",
   "items": [
+    "aquaculture:neptunium_axe",
     "aquaculture:neptunium_block",
+    "aquaculture:neptunium_boots",
+    "aquaculture:neptunium_bow",
+    "aquaculture:neptunium_chestplate",
+    "aquaculture:neptunium_fillet_knife",
+    "aquaculture:neptunium_fishing_rod",
+    "aquaculture:neptunium_helmet",
+    "aquaculture:neptunium_hoe",
     "aquaculture:neptunium_ingot",
+    "aquaculture:neptunium_leggings",
     "aquaculture:neptunium_nugget",
+    "aquaculture:neptunium_pickaxe",
+    "aquaculture:neptunium_shovel",
+    "aquaculture:neptunium_sword",
     "resourceunified:neptunium_block",
     "resourceunified:neptunium_ingot",
     "resourceunified:neptunium_nugget"
@@ -26,5 +38,15 @@
   "derive": false,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "aquaculture:neptunium_axe",
+    "aquaculture:neptunium_bow",
+    "aquaculture:neptunium_fillet_knife",
+    "aquaculture:neptunium_fishing_rod",
+    "aquaculture:neptunium_hoe",
+    "aquaculture:neptunium_pickaxe",
+    "aquaculture:neptunium_shovel",
+    "aquaculture:neptunium_sword"
+  ]
 }

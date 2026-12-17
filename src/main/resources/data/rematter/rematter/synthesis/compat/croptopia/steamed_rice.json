@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:steamed_rice",
+  "item": "croptopia:steamed_rice",
+  "disabled": true
+}

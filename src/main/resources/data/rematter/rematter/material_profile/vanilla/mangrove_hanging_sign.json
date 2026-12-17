@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "item": "minecraft:mangrove_hanging_sign",
+  "item_count": 6,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 3600
+    }
+  ],
+  "decomposition_energy": 28800,
+  "synthesis_energy": 57600,
+  "ticks": 720
+}

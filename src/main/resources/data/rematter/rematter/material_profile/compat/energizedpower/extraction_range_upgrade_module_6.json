@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:extraction_range_upgrade_module_6",
+  "item": "energizedpower:extraction_range_upgrade_module_6",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 16000
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 30000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 18750
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 21000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 16000
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 3000
+    }
+  ],
+  "decomposition_energy": 838000,
+  "synthesis_energy": 1676000,
+  "ticks": 20950
+}

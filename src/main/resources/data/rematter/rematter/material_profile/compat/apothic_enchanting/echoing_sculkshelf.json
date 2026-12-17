@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "apothic_enchanting",
+  "required_item": "apothic_enchanting:echoing_sculkshelf",
+  "item": "apothic_enchanting:echoing_sculkshelf",
+  "matter": [
+    {
+      "substance": "rematter:echo",
+      "phase": "solid",
+      "amount": 1500
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 1250
+    },
+    {
+      "substance": "rematter:soil",
+      "phase": "solid",
+      "amount": 2500
+    }
+  ],
+  "decomposition_energy": 42000,
+  "synthesis_energy": 84000,
+  "ticks": 1050
+}

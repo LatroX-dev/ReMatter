@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "hybrid_birds",
+  "required_item": "hybrid_birds:turkey",
+  "item": "hybrid_birds:turkey",
+  "disabled": true
+}

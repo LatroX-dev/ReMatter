@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_item": "stellaris:space_farm",
+  "item": "stellaris:space_farm",
+  "matter": [
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:titanium",
+      "phase": "solid",
+      "amount": 6000
+    }
+  ],
+  "decomposition_energy": 74000,
+  "synthesis_energy": 148000,
+  "ticks": 1850
+}

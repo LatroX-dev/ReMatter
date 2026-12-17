@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "powah",
+  "required_item": "powah:solar_panel_starter",
+  "item": "powah:solar_panel_starter",
+  "matter": [
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 625
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:lapis",
+      "phase": "solid",
+      "amount": 12000
+    }
+  ],
+  "decomposition_energy": 133000,
+  "synthesis_energy": 266000,
+  "ticks": 3325
+}

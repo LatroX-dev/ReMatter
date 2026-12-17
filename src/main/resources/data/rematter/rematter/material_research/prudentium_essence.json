@@ -2,8 +2,14 @@
   "schema": 1,
   "name": "Prudentium Essence",
   "items": [
+    "mysticalagriculture:jump_boost_i_augment",
+    "mysticalagriculture:mining_aoe_i_augment",
+    "mysticalagriculture:pathing_aoe_ii_augment",
     "mysticalagriculture:prudentium_block",
-    "mysticalagriculture:prudentium_essence"
+    "mysticalagriculture:prudentium_essence",
+    "mysticalagriculture:speed_i_augment",
+    "mysticalagriculture:tilling_aoe_i_augment",
+    "mysticalagriculture:water_breathing_augment"
   ],
   "substances": [
     {
@@ -14,5 +20,10 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "mysticalagriculture:jump_boost_i_augment",
+    "mysticalagriculture:speed_i_augment",
+    "mysticalagriculture:water_breathing_augment"
+  ]
 }

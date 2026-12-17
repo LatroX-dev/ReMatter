@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism",
+  "required_item": "mekanism:hazmat_mask",
+  "item": "mekanism:hazmat_mask",
+  "disabled": true
+}

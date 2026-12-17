@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "required_mod": "aquaculture",
+  "required_item": "aquaculture:neptunium_pickaxe",
+  "item": "aquaculture:neptunium_pickaxe",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 200
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 450
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1950
+    },
+    {
+      "substance": "rematter:vitalium",
+      "phase": "solid",
+      "amount": 600
+    }
+  ],
+  "decomposition_energy": 25600,
+  "synthesis_energy": 51200,
+  "ticks": 640,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 200
+      }
+    ]
+  }
+}

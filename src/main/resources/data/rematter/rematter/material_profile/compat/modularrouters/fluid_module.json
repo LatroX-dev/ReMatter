@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "required_mod": "modularrouters",
+  "required_item": "modularrouters:fluid_module",
+  "item": "modularrouters:fluid_module",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 1500
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 45
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 63000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 10500
+    }
+  ],
+  "decomposition_energy": 604360,
+  "synthesis_energy": 1208720,
+  "ticks": 15109
+}

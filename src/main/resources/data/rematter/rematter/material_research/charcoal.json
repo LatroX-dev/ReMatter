@@ -3,6 +3,7 @@
   "name": "Charcoal",
   "items": [
     "energizedpower:charcoal_dust",
+    "energizedpower:charcoal_filter",
     "ftbic:charcoal_dust",
     "justdirethings:charcoal",
     "mekanism:block_charcoal",
@@ -20,5 +21,8 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 1,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "energizedpower:charcoal_filter"
+  ]
 }

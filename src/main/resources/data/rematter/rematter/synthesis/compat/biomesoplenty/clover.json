@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "biomesoplenty",
+  "required_item": "biomesoplenty:clover",
+  "item": "biomesoplenty:clover",
+  "disabled": true
+}

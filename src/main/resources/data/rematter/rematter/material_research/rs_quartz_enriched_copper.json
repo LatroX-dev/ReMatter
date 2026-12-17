@@ -2,7 +2,23 @@
   "schema": 1,
   "name": "Rs Quartz Enriched Copper",
   "items": [
-    "refinedstorage:quartz_enriched_copper"
+    "refinedstorage:black_cable",
+    "refinedstorage:blue_cable",
+    "refinedstorage:brown_cable",
+    "refinedstorage:cable",
+    "refinedstorage:cyan_cable",
+    "refinedstorage:green_cable",
+    "refinedstorage:light_blue_cable",
+    "refinedstorage:light_gray_cable",
+    "refinedstorage:lime_cable",
+    "refinedstorage:magenta_cable",
+    "refinedstorage:orange_cable",
+    "refinedstorage:pink_cable",
+    "refinedstorage:purple_cable",
+    "refinedstorage:quartz_enriched_copper",
+    "refinedstorage:red_cable",
+    "refinedstorage:white_cable",
+    "refinedstorage:yellow_cable"
   ],
   "substances": [
     {
@@ -17,5 +33,23 @@
   "derive": false,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "refinedstorage:black_cable",
+    "refinedstorage:blue_cable",
+    "refinedstorage:brown_cable",
+    "refinedstorage:cable",
+    "refinedstorage:cyan_cable",
+    "refinedstorage:green_cable",
+    "refinedstorage:light_blue_cable",
+    "refinedstorage:light_gray_cable",
+    "refinedstorage:lime_cable",
+    "refinedstorage:magenta_cable",
+    "refinedstorage:orange_cable",
+    "refinedstorage:pink_cable",
+    "refinedstorage:purple_cable",
+    "refinedstorage:red_cable",
+    "refinedstorage:white_cable",
+    "refinedstorage:yellow_cable"
+  ]
 }

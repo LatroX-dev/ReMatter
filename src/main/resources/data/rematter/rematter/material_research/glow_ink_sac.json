@@ -2,7 +2,9 @@
   "schema": 1,
   "name": "Glow Ink Sac",
   "items": [
-    "minecraft:glow_ink_sac"
+    "hextale:rune_stele",
+    "minecraft:glow_ink_sac",
+    "starcatcher:glowing_bobber"
   ],
   "substances": [
     {
@@ -25,5 +27,8 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "starcatcher:glowing_bobber"
+  ]
 }

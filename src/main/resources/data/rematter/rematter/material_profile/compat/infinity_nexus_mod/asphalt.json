@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "infinity_nexus_mod",
+  "required_item": "infinity_nexus_mod:asphalt",
+  "item": "infinity_nexus_mod:asphalt",
+  "item_count": 8,
+  "matter": [
+    {
+      "substance": "rematter:pigment",
+      "phase": "solid",
+      "amount": 200
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 8000
+    }
+  ],
+  "decomposition_energy": 65600,
+  "synthesis_energy": 131200,
+  "ticks": 1640
+}

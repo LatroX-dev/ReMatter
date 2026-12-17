@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekmm",
+  "required_item": "mekmm:large_pigment_mixer",
+  "item": "mekmm:large_pigment_mixer",
+  "matter": [
+    {
+      "substance": "rematter:carbon",
+      "phase": "solid",
+      "amount": 760
+    },
+    {
+      "substance": "rematter:hydrogen",
+      "phase": "gas",
+      "amount": 400
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 36000
+    }
+  ],
+  "decomposition_energy": 297280,
+  "synthesis_energy": 594560,
+  "ticks": 7432
+}

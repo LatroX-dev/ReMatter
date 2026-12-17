@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "paladins",
+  "required_item": "paladins:stone_great_hammer",
+  "item": "paladins:stone_great_hammer",
+  "disabled": true
+}

@@ -25,6 +25,7 @@ final class CablePowerAccess {
     static boolean isReMatterEnergyEndpoint(net.minecraft.world.level.block.Block block) {
         return block instanceof MachineBlock
                 || block instanceof MachinePortBlock
+                || block instanceof QuantumControllerBlock
                 || block instanceof EnergyCubeBlock
                 || block instanceof WirelessAccessPointBlock
                 || block instanceof SpatialAnchorBlock
@@ -65,6 +66,7 @@ final class CablePowerAccess {
         var incomingChunk = loaded(level, adjacent);
         if (incomingChunk == null) return false;
         var incomingEntity = incomingChunk.getBlockEntity(adjacent);
+        if (incomingEntity instanceof QuantumControllerBlockEntity) return false;
         if (incomingEntity instanceof EnergyCubeBlockEntity cube) {
             return MachineAccess.canConnectCableToDevice(level, entry.owner(), entry.mode(), cube.owner(), cube.securityMode());
         }
@@ -97,6 +99,9 @@ final class CablePowerAccess {
         }
         if (state.getBlock() instanceof FluidPumpBlock) {
             return side != Direction.DOWN;
+        }
+        if (state.getBlock() instanceof QuantumControllerBlock) {
+            return false;
         }
         if (state.getBlock() instanceof ChargingPadBlock) {
             return side != Direction.UP;

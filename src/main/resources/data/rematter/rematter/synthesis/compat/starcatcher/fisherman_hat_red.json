@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "starcatcher",
+  "required_item": "starcatcher:fisherman_hat_red",
+  "item": "starcatcher:fisherman_hat_red",
+  "disabled": true
+}

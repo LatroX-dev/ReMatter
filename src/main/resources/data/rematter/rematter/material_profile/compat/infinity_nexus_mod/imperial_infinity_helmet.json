@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "infinity_nexus_mod",
+  "required_item": "infinity_nexus_mod:imperial_infinity_helmet",
+  "item": "infinity_nexus_mod:imperial_infinity_helmet",
+  "matter": [
+    {
+      "substance": "rematter:astrion",
+      "phase": "solid",
+      "amount": 29250
+    },
+    {
+      "substance": "rematter:iridium",
+      "phase": "solid",
+      "amount": 58500
+    },
+    {
+      "substance": "rematter:quantium",
+      "phase": "solid",
+      "amount": 29250
+    }
+  ],
+  "decomposition_energy": 936000,
+  "synthesis_energy": 1872000,
+  "ticks": 23400
+}

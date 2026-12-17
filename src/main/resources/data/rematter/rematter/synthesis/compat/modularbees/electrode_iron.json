@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "modularbees",
+  "required_item": "modularbees:electrode_iron",
+  "item": "modularbees:electrode_iron",
+  "disabled": true
+}

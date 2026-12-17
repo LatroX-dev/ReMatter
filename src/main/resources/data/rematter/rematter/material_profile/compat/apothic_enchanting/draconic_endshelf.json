@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "apothic_enchanting",
+  "required_item": "apothic_enchanting:draconic_endshelf",
+  "item": "apothic_enchanting:draconic_endshelf",
+  "matter": [
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 1200
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 6600
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 10200
+    }
+  ],
+  "decomposition_energy": 144000,
+  "synthesis_energy": 288000,
+  "ticks": 3600
+}

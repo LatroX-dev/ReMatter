@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "farmingforblockheads",
+  "required_item": "farmingforblockheads:fishing_barrel",
+  "item": "farmingforblockheads:fishing_barrel",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 600
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:seashell",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 30800,
+  "synthesis_energy": 61600,
+  "ticks": 770
+}

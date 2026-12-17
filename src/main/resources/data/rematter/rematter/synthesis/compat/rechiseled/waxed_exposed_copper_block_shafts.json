@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:waxed_exposed_copper_block_shafts",
+  "item": "rechiseled:waxed_exposed_copper_block_shafts",
+  "disabled": true
+}

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwfurnitures",
+  "required_item": "mcwfurnitures:cherry_chair",
+  "item": "mcwfurnitures:cherry_chair",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 2900
+    }
+  ],
+  "decomposition_energy": 23200,
+  "synthesis_energy": 46400,
+  "ticks": 580
+}

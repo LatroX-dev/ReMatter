@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "required_mod": "enderio",
+  "required_item": "enderio:end_steel_grinding_ball",
+  "item": "enderio:end_steel_grinding_ball",
+  "item_count": 24,
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 960
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:coal",
+      "phase": "solid",
+      "amount": 1250
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1250
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 5500
+    }
+  ],
+  "decomposition_energy": 77680,
+  "synthesis_energy": 155360,
+  "ticks": 1942
+}

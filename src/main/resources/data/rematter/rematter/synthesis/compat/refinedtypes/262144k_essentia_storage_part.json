@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "refinedtypes",
+  "required_item": "refinedtypes:262144k_essentia_storage_part",
+  "item": "refinedtypes:262144k_essentia_storage_part",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekmm",
+  "required_item": "mekmm:elite_rolling_mill_factory",
+  "item": "mekmm:elite_rolling_mill_factory",
+  "disabled": true
+}

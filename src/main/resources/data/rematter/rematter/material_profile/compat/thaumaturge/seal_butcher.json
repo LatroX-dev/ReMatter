@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "thaumaturge",
+  "required_item": "thaumaturge:seal_butcher",
+  "item": "thaumaturge:seal_butcher",
+  "matter": [
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 3450
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 600
+    }
+  ],
+  "decomposition_energy": 32400,
+  "synthesis_energy": 64800,
+  "ticks": 810
+}

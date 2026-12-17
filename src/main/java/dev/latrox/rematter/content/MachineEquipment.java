@@ -112,6 +112,15 @@ final class MachineEquipment {
     static boolean acceptsNetworkWork(MachineBlockEntity machine) {
         if (!machine.networkJobs() || !machine.supportsNetworkJobs() || !machine.networkLive() || !machine.industrialStructureReady()
                 || machine.fluids().getAmountAsLong(0) != 0) return false;
+        // The interface may borrow an idle worker, never preempt a local or terminal batch.
+        if (!machine.networkControlled()) {
+            var work = machine.work();
+            var state = machine.runState();
+            if (machine.hasActiveTerminalStep() || work.ticket != null || work.progress > 0 || work.energyPaid > 0
+                    || machine.supportsBatchControl() && state.running()) {
+                return false;
+            }
+        }
         var registry = ReMatter.chemistry();
         for (int slot = 0; slot < machine.getContainerSize(); slot++) {
             ItemStack stack = machine.stack(slot);
@@ -124,7 +133,7 @@ final class MachineEquipment {
 
     static boolean accepts(MachineBlockEntity machine, int index, ItemStack stack) {
         MachineKind kind = machine.kind();
-        if (machine.hasUnsupportedData() || machine.networkJobs() && !isNetworkWorkEquipmentSlot(kind, index)
+        if (machine.hasUnsupportedData() || machine.networkControlled() && !isNetworkWorkEquipmentSlot(kind, index)
                 || machine.recoverySlot(index)) return false;
         if (MachineCellAccess.isCellSlot(kind, index)) {
             return MachineCellAccess.isMountableBayCell(stack) && stack.getCount() == 1 && machine.canRemoveCell(index);

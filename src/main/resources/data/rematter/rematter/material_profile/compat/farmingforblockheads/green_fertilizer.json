@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "farmingforblockheads",
+  "required_item": "farmingforblockheads:green_fertilizer",
+  "item": "farmingforblockheads:green_fertilizer",
+  "item_count": 36,
+  "matter": [
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:pigment",
+      "phase": "solid",
+      "amount": 10800
+    },
+    {
+      "substance": "rematter:starch",
+      "phase": "solid",
+      "amount": 11700
+    }
+  ],
+  "decomposition_energy": 196000,
+  "synthesis_energy": 392000,
+  "ticks": 4900
+}

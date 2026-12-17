@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "powah",
+  "required_item": "powah:solar_panel_blazing",
+  "item": "powah:solar_panel_blazing",
+  "matter": [
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 4500
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 20500
+    }
+  ],
+  "decomposition_energy": 200000,
+  "synthesis_energy": 400000,
+  "ticks": 5000
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwfurnitures",
+  "required_item": "mcwfurnitures:orange_couch",
+  "item": "mcwfurnitures:orange_couch",
+  "disabled": true
+}

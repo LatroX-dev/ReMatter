@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwdoors",
+  "required_item": "mcwdoors:jail_door",
+  "item": "mcwdoors:jail_door",
+  "disabled": true
+}

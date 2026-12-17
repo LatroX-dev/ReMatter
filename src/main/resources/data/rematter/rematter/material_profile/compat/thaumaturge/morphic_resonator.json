@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "thaumaturge",
+  "required_item": "thaumaturge:morphic_resonator",
+  "item": "thaumaturge:morphic_resonator",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:mercury",
+      "phase": "liquid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 56000,
+  "synthesis_energy": 112000,
+  "ticks": 1400
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:red_grape_seeds",
+  "item": "productivefarming:red_grape_seeds",
+  "disabled": true
+}

@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:light_blue_iridescent_dirt",
+  "item": "botania:light_blue_iridescent_dirt",
+  "item_count": 8,
+  "matter": [
+    {
+      "substance": "rematter:pigment",
+      "phase": "solid",
+      "amount": 200
+    },
+    {
+      "substance": "rematter:soil",
+      "phase": "solid",
+      "amount": 8000
+    }
+  ],
+  "decomposition_energy": 65600,
+  "synthesis_energy": 131200,
+  "ticks": 1640
+}

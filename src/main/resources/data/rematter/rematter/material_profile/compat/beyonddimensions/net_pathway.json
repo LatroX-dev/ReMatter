@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "beyonddimensions",
+  "required_item": "beyonddimensions:net_pathway",
+  "item": "beyonddimensions:net_pathway",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 750
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 5000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 13000
+    },
+    {
+      "substance": "rematter:sulfur",
+      "phase": "solid",
+      "amount": 750
+    }
+  ],
+  "decomposition_energy": 220000,
+  "synthesis_energy": 440000,
+  "ticks": 5500
+}

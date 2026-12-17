@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "biomesoplenty",
+  "required_item": "biomesoplenty:glowflower",
+  "item": "biomesoplenty:glowflower",
+  "category": "natural_material"
+}

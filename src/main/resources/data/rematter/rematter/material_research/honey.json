@@ -2,8 +2,11 @@
   "schema": 1,
   "name": "Honey",
   "items": [
+    "apothic_enchanting:beeshelf",
+    "forbidden_arcanus:wax",
     "minecraft:honey_block",
-    "minecraft:honey_bottle"
+    "minecraft:honey_bottle",
+    "supplementaries:candy"
   ],
   "substances": [
     {
@@ -18,5 +21,10 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "apothic_enchanting:beeshelf",
+    "forbidden_arcanus:wax",
+    "supplementaries:candy"
+  ]
 }

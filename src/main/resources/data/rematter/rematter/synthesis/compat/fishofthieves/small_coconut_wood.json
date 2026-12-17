@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "fishofthieves",
+  "required_item": "fishofthieves:small_coconut_wood",
+  "item": "fishofthieves:small_coconut_wood",
+  "disabled": true
+}

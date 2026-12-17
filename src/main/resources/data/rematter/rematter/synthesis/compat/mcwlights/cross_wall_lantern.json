@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwlights",
+  "required_item": "mcwlights:cross_wall_lantern",
+  "item": "mcwlights:cross_wall_lantern",
+  "disabled": true
+}

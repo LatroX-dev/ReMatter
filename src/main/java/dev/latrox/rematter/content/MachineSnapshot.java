@@ -22,10 +22,10 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 public record MachineSnapshot(int containerId, int kind, String status, int selected, String selectedId, int choiceCount,
                               int sampleBatchSize, long used, long capacity, boolean automation, boolean running,
                               int fluidAmount, String fluidId, boolean repeat, int queuedBatches, Preview preview,
-                              String storageSource, StructureView structure, NetworkView network, boolean networkJobs,
+                              String storageSource, StructureView structure, NetworkView network, boolean networkJobs, boolean networkControlled,
                               String backend, OrdersView orders, List<CellView> cells) implements CustomPacketPayload {
     /** Version of the menu view payload family: this snapshot, stock changes and progress. */
-    public static final String PROTOCOL = "20";
+    public static final String PROTOCOL = "22";
     /** Prefix of a preview ID that names the item being analyzed or decomposed. */
     public static final String ITEM_SOURCE = "item:";
     public static final int MAX_CHOICE_ID_LENGTH = 520;
@@ -34,7 +34,7 @@ public record MachineSnapshot(int containerId, int kind, String status, int sele
     public static final int MAX_PREVIEW_AMOUNTS = 64;
     public static final Type<MachineSnapshot> TYPE = new Type<>(Identifier.fromNamespaceAndPath(ReMatter.MOD_ID, "machine_snapshot"));
     public static final MachineSnapshot EMPTY = new MachineSnapshot(-1, MachineKind.ANALYZER.ordinal(), "idle", -1, "", 0, 1,
-            0, 0, false, false, 0, "", false, 0, Preview.EMPTY, "none", StructureView.EMPTY, NetworkView.EMPTY, false, "", OrdersView.EMPTY, List.of());
+            0, 0, false, false, 0, "", false, 0, Preview.EMPTY, "none", StructureView.EMPTY, NetworkView.EMPTY, false, false, "", OrdersView.EMPTY, List.of());
 
     public MachineSnapshot {
         if (kind < 0 || kind >= MachineKind.values().length) throw new IllegalArgumentException("Invalid machine kind");
@@ -43,6 +43,7 @@ public record MachineSnapshot(int containerId, int kind, String status, int sele
         if (preview == null || structure == null || network == null || orders == null || status.isEmpty() || status.length() > 64
                 || selectedId.length() > MAX_CHOICE_ID_LENGTH || choiceCount < 0 || choiceCount > MachineChoices.MAX_CHOICES
                 || selected < -1 || selected >= choiceCount || sampleBatchSize < 1 || sampleBatchSize > 64
+                || networkControlled && !networkJobs
                 || used < 0 || capacity < used || backend.length() > 32
                 || queuedBatches < 0 || queuedBatches > MachineRunState.MAX_QUEUED_BATCHES || (repeat && queuedBatches != 0)
                 || fluidAmount < 0 || fluidAmount > MachineBlockEntity.TANK_CAPACITY || fluidAmount == 0 != fluidId.isEmpty()
@@ -228,13 +229,14 @@ public record MachineSnapshot(int containerId, int kind, String status, int sele
             var network = new NetworkView(buffer.readUtf(32), buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(),
                     buffer.readVarLong(), buffer.readVarLong(), buffer.readVarInt());
             boolean networkJobs = buffer.readBoolean();
+            boolean networkControlled = buffer.readBoolean();
             String backend = buffer.readUtf(32);
             var orders = new OrdersView(buffer.readVarInt(), buffer.readVarInt(), buffer.readUtf(36), amounts(buffer), resources(buffer), buffer.readBoolean());
             int bayCount = count(buffer, MachineCellAccess.DRIVE_BAYS); var cells = new ArrayList<CellView>(bayCount);
             for (int i = 0; i < bayCount; i++) cells.add(new CellView(buffer.readBoolean(), buffer.readBoolean(), buffer.readUtf(MAX_SUBSTANCE_ID_LENGTH),
                     buffer.readVarLong(), buffer.readVarLong(), buffer.readVarInt(), buffer.readVarInt()));
             return new MachineSnapshot(container, kind, status, selected, selectedId, choiceCount, sampleBatchSize, used, capacity,
-                    automation, running, fluidAmount, fluidId, repeat, queued, preview, storageSource, structure, network, networkJobs, backend, orders, cells);
+                    automation, running, fluidAmount, fluidId, repeat, queued, preview, storageSource, structure, network, networkJobs, networkControlled, backend, orders, cells);
         }
         @Override public void encode(RegistryFriendlyByteBuf buffer, MachineSnapshot value) {
             buffer.writeVarInt(value.containerId); buffer.writeVarInt(value.kind); buffer.writeUtf(value.status, 64);
@@ -260,6 +262,7 @@ public record MachineSnapshot(int containerId, int kind, String status, int sele
             buffer.writeUtf(network.status, 32); buffer.writeVarInt(network.nodes); buffer.writeVarInt(network.storages);
             buffer.writeVarInt(network.cells); buffer.writeVarLong(network.used); buffer.writeVarLong(network.capacity); buffer.writeVarInt(network.types);
             buffer.writeBoolean(value.networkJobs);
+            buffer.writeBoolean(value.networkControlled);
             buffer.writeUtf(value.backend, 32);
             var orders = value.orders;
             buffer.writeVarInt(orders.stale); buffer.writeVarInt(orders.quarantined); buffer.writeUtf(orders.held, 36);

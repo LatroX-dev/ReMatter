@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "alexsmobs",
+  "required_item": "alexsmobs:froststalker_helmet",
+  "item": "alexsmobs:froststalker_helmet",
+  "disabled": true
+}

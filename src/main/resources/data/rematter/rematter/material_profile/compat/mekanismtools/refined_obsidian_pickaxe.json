@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanismtools",
+  "required_item": "mekanismtools:refined_obsidian_pickaxe",
+  "item": "mekanismtools:refined_obsidian_pickaxe",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 192
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 200
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 375
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 750
+    }
+  ],
+  "decomposition_energy": 12136,
+  "synthesis_energy": 24272,
+  "ticks": 304,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 200
+      }
+    ]
+  }
+}

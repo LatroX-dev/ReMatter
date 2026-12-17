@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:exposed_copper_block_lines_stairs_connecting",
+  "item": "rechiseled:exposed_copper_block_lines_stairs_connecting",
+  "disabled": true
+}

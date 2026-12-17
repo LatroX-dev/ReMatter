@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "cabletiers",
+  "required_item": "cabletiers:pink_mega_importer",
+  "item": "cabletiers:pink_mega_importer",
+  "disabled": true
+}

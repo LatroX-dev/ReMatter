@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "starcatcher",
+  "required_item": "starcatcher:slimey_bobber",
+  "item": "starcatcher:slimey_bobber",
+  "disabled": true
+}

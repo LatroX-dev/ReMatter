@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanismgenerators",
+  "required_item": "mekanismgenerators:fusion_reactor_controller",
+  "item": "mekanismgenerators:fusion_reactor_controller",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 160
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 4625
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 5000
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 1560
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 5000
+    },
+    {
+      "substance": "rematter:osmium",
+      "phase": "solid",
+      "amount": 7250
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 10250
+    }
+  ],
+  "decomposition_energy": 270760,
+  "synthesis_energy": 541520,
+  "ticks": 6769
+}

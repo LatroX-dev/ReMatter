@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:configurable_mv_transformer",
+  "item": "energizedpower:configurable_mv_transformer",
+  "disabled": true
+}

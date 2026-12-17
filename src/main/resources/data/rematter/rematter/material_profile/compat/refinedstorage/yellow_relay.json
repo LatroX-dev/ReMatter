@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "required_mod": "refinedstorage",
+  "required_item": "refinedstorage:yellow_relay",
+  "item": "refinedstorage:yellow_relay",
+  "item_count": 3,
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 6250
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 300
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 1125
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 6375
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 18000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 6250
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 750
+    }
+  ],
+  "decomposition_energy": 336400,
+  "synthesis_energy": 672800,
+  "ticks": 8410,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 300
+      }
+    ]
+  }
+}

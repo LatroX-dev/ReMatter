@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "embers_of_extinction",
+  "required_item": "embers_of_extinction:pulp_processor",
+  "item": "embers_of_extinction:pulp_processor",
+  "disabled": true
+}

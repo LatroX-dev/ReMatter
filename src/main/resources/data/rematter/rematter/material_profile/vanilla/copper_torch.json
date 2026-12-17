@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "item": "minecraft:copper_torch",
+  "item_count": 36,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 900
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 15200,
+  "synthesis_energy": 30400,
+  "ticks": 380,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 900
+      }
+    ]
+  }
+}

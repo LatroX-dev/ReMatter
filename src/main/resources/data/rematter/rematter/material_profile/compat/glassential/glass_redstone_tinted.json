@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "glassential",
+  "required_item": "glassential:glass_redstone_tinted",
+  "item": "glassential:glass_redstone_tinted",
+  "item_count": 8,
+  "matter": [
+    {
+      "substance": "rematter:amethyst",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 17500
+    }
+  ],
+  "decomposition_energy": 228000,
+  "synthesis_energy": 456000,
+  "ticks": 5700
+}

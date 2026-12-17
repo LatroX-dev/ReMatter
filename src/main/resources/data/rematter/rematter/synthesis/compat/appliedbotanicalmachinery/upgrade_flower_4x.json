@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "appliedbotanicalmachinery",
+  "required_item": "appliedbotanicalmachinery:upgrade_flower_4x",
+  "item": "appliedbotanicalmachinery:upgrade_flower_4x",
+  "disabled": true
+}

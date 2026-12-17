@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "required_mod": "torchmaster",
+  "required_item": "torchmaster:megatorch",
+  "item": "torchmaster:megatorch",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 50
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 18000
+    }
+  ],
+  "decomposition_energy": 160400,
+  "synthesis_energy": 320800,
+  "ticks": 4010,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 50
+      }
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "required_mod": "supplementaries",
+  "required_item": "supplementaries:bunting_purple",
+  "item": "supplementaries:bunting_purple",
+  "item_count": 6,
+  "matter": [
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 4750
+    }
+  ],
+  "decomposition_energy": 38000,
+  "synthesis_energy": 76000,
+  "ticks": 950
+}

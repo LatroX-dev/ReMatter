@@ -2,7 +2,26 @@
   "schema": 1,
   "name": "Mekanism Alloy Infused",
   "items": [
-    "mekanism:alloy_infused"
+    "mekanism:advanced_tier_installer",
+    "mekanism:alloy_infused",
+    "mekanism:configuration_card",
+    "mekanism:electrolytic_core",
+    "mekanism:electrolytic_separator",
+    "mekanism:module_attack_amplification_unit",
+    "mekanism:module_electrolytic_breathing_unit",
+    "mekanism:module_energy_unit",
+    "mekanism:module_excavation_escalation_unit",
+    "mekanism:module_farming_unit",
+    "mekanism:module_geiger_unit",
+    "mekanism:module_shearing_unit",
+    "mekanism:upgrade_anchor",
+    "mekanism:upgrade_chemical",
+    "mekanism:upgrade_energy",
+    "mekanism:upgrade_filter",
+    "mekanism:upgrade_speed",
+    "mekmm:advanced_electrolysis_core",
+    "mekmm:large_electrolytic_separator",
+    "mekmm:large_gas_burning_generator"
   ],
   "substances": [
     {
@@ -21,5 +40,26 @@
   "derive": false,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "mekanism:advanced_tier_installer",
+    "mekanism:configuration_card",
+    "mekanism:electrolytic_core",
+    "mekanism:electrolytic_separator",
+    "mekanism:module_attack_amplification_unit",
+    "mekanism:module_electrolytic_breathing_unit",
+    "mekanism:module_energy_unit",
+    "mekanism:module_excavation_escalation_unit",
+    "mekanism:module_farming_unit",
+    "mekanism:module_geiger_unit",
+    "mekanism:module_shearing_unit",
+    "mekanism:upgrade_anchor",
+    "mekanism:upgrade_chemical",
+    "mekanism:upgrade_energy",
+    "mekanism:upgrade_filter",
+    "mekanism:upgrade_speed",
+    "mekmm:advanced_electrolysis_core",
+    "mekmm:large_electrolytic_separator",
+    "mekmm:large_gas_burning_generator"
+  ]
 }

@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "required_mod": "animal_pen",
+  "required_item": "animal_pen:bird_catcher",
+  "item": "animal_pen:bird_catcher",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 200
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 750
+    }
+  ],
+  "decomposition_energy": 7600,
+  "synthesis_energy": 15200,
+  "ticks": 190,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 200
+      }
+    ]
+  }
+}

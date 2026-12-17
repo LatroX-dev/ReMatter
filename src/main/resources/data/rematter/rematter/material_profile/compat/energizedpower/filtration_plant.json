@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:filtration_plant",
+  "item": "energizedpower:filtration_plant",
+  "matter": [
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 34125
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 2750
+    }
+  ],
+  "decomposition_energy": 327000,
+  "synthesis_energy": 654000,
+  "ticks": 8175
+}

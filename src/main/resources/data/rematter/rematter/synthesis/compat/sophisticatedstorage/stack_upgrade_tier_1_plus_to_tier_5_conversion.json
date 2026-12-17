@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "sophisticatedstorage",
+  "required_item": "sophisticatedstorage:stack_upgrade_tier_1_plus_to_tier_5_conversion",
+  "item": "sophisticatedstorage:stack_upgrade_tier_1_plus_to_tier_5_conversion",
+  "disabled": true
+}

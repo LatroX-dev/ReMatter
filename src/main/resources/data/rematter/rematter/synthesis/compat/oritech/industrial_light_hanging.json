@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "oritech",
+  "required_item": "oritech:industrial_light_hanging",
+  "item": "oritech:industrial_light_hanging",
+  "disabled": true
+}

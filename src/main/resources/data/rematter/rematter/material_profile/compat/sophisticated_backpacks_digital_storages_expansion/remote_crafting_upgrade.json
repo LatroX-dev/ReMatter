@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "sophisticated_backpacks_digital_storages_expansion",
+  "required_item": "sophisticated_backpacks_digital_storages_expansion:remote_crafting_upgrade",
+  "item": "sophisticated_backpacks_digital_storages_expansion:remote_crafting_upgrade",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 4000
+    }
+  ],
+  "decomposition_energy": 104000,
+  "synthesis_energy": 208000,
+  "ticks": 2600
+}

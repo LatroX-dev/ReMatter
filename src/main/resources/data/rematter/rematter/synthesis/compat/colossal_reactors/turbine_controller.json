@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "colossal_reactors",
+  "required_item": "colossal_reactors:turbine_controller",
+  "item": "colossal_reactors:turbine_controller",
+  "disabled": true
+}

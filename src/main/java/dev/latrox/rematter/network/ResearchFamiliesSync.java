@@ -1,6 +1,7 @@
 package dev.latrox.rematter.network;
 
 import dev.latrox.rematter.ReMatter;
+import dev.latrox.rematter.chemistry.ChemistryRegistry;
 import dev.latrox.rematter.chemistry.Phase;
 import dev.latrox.rematter.chemistry.SubstanceId;
 import dev.latrox.rematter.chemistry.SubstanceKey;
@@ -15,6 +16,7 @@ import java.io.DataOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.TreeSet;
+import java.util.zip.Deflater;
 import java.util.zip.DeflaterOutputStream;
 import java.util.zip.InflaterInputStream;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -28,12 +30,11 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 /** Synchronizes public research family membership and derivation metadata (read-only display only). */
 public final class ResearchFamiliesSync {
-    public static final int VERSION = 1;
+    public static final int VERSION = 4;
     public static final String PROTOCOL = Integer.toString(VERSION);
     public static final int MAX_COMPRESSED_BYTES = 1_048_576;
     private static final int MAX_RAW_BYTES = 8_388_608;
     private static final int MAX_FAMILIES = 8_192;
-    private static final int MAX_LIST = 4_096;
 
     private static volatile ResearchCatalogue cachedCatalogue;
     private static volatile Payload cachedPayload;
@@ -73,16 +74,23 @@ public final class ResearchFamiliesSync {
                 out.writeUTF(family.requiredDimension());
                 out.writeLong(family.derivePrimal());
                 out.writeInt(family.items().size());
-                for (String item : family.items()) out.writeUTF(item);
+                // Sorted item IDs often differ only by a color or block shape.
+                // Store how much of the previous tail to replace, then the new suffix.
+                String previous = "";
+                for (String item : new TreeSet<>(family.items())) {
+                    ItemIdDelta.write(out, previous, item, MaterialResearch.MAX_ID_LENGTH);
+                    previous = item;
+                }
                 out.writeInt(family.substances().size());
-                for (SubstanceKey key : family.substances()) {
+                for (SubstanceKey key : new TreeSet<>(family.substances())) {
                     out.writeUTF(key.id().toString());
                     out.writeByte(key.phase().ordinal());
                 }
             }
             out.flush();
             var compressed = new LimitedBytes(MAX_COMPRESSED_BYTES);
-            try (var zip = new DeflaterOutputStream(compressed)) {
+            try (var deflater = new Deflater(Deflater.BEST_COMPRESSION);
+                 var zip = new DeflaterOutputStream(compressed, deflater)) {
                 raw.writeTo(zip);
             }
             return compressed.toByteArray();
@@ -106,6 +114,7 @@ public final class ResearchFamiliesSync {
             }
             int familyCount = count(in, MAX_FAMILIES);
             var families = new ArrayList<MaterialResearch>(familyCount);
+            int remaining = ChemistryRegistry.MAX_MATERIAL_PROFILES;
             for (int i = 0; i < familyCount; i++) {
                 String id = in.readUTF();
                 String name = in.readUTF();
@@ -115,10 +124,17 @@ public final class ResearchFamiliesSync {
                 DiscoveryTier tier = tierCode == 0 ? null : DiscoveryTier.of(tierCode);
                 String dimension = in.readUTF();
                 long derivePrimal = in.readLong();
-                int itemCount = count(in, MAX_LIST);
+                int itemCount = count(in, Math.min(MaterialResearch.MAX_ITEMS, remaining));
+                remaining -= itemCount;
                 var items = new TreeSet<String>();
-                for (int j = 0; j < itemCount; j++) items.add(in.readUTF());
-                int subCount = count(in, MAX_LIST);
+                String previous = "";
+                for (int j = 0; j < itemCount; j++) {
+                    String item = ItemIdDelta.read(in, previous, MaterialResearch.MAX_ID_LENGTH);
+                    if (item.compareTo(previous) <= 0) throw new IllegalArgumentException("Unsorted research items");
+                    items.add(item);
+                    previous = item;
+                }
+                int subCount = count(in, MaterialResearch.MAX_SUBSTANCES);
                 var substances = new TreeSet<SubstanceKey>();
                 for (int j = 0; j < subCount; j++) {
                     var subId = SubstanceId.parse(in.readUTF());

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "exdeorum",
+  "required_item": "exdeorum:dead_barrel",
+  "item": "exdeorum:dead_barrel",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 1300
+    }
+  ],
+  "decomposition_energy": 10400,
+  "synthesis_energy": 20800,
+  "ticks": 260
+}

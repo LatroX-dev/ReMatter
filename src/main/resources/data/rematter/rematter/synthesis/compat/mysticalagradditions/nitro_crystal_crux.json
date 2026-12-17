@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mysticalagradditions",
+  "required_item": "mysticalagradditions:nitro_crystal_crux",
+  "item": "mysticalagradditions:nitro_crystal_crux",
+  "disabled": true
+}

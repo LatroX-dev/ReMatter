@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "advanced_ae",
+  "required_item": "advanced_ae:quantum_multi_threader",
+  "item": "advanced_ae:quantum_multi_threader",
+  "matter": [
+    {
+      "substance": "rematter:certus_quartz",
+      "phase": "solid",
+      "amount": 1750
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 28000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 3500
+    }
+  ],
+  "decomposition_energy": 266000,
+  "synthesis_energy": 532000,
+  "ticks": 6650
+}

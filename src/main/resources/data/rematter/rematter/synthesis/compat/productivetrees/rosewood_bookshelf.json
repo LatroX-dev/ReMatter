@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:rosewood_bookshelf",
+  "item": "productivetrees:rosewood_bookshelf",
+  "disabled": true
+}

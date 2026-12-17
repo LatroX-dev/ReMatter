@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "advanced_ae",
+  "required_item": "advanced_ae:quantum_crafter_terminal_part",
+  "item": "advanced_ae:quantum_crafter_terminal_part",
+  "disabled": true
+}

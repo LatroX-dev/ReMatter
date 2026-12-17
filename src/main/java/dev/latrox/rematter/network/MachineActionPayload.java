@@ -2,6 +2,8 @@ package dev.latrox.rematter.network;
 
 import dev.latrox.rematter.ReMatter;
 import dev.latrox.rematter.content.MachineMenu;
+import dev.latrox.rematter.content.MachineRunState;
+import dev.latrox.rematter.content.MachineSnapshot;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -33,16 +35,35 @@ public record MachineActionPayload(int containerId,Action action,String target,l
         TOGGLE_REACTOR_NET_PRIMAL,
         SET_LEACHING_MODE,
         SET_CUSTOM_NAME,
-        RESEARCH_SETTLE
+        RESEARCH_SETTLE,
+        QUEUE_BATCHES
     }
     public static final Type<MachineActionPayload> TYPE=new Type<>(Identifier.fromNamespaceAndPath(ReMatter.MOD_ID,"machine_action"));
-    public MachineActionPayload {if(target==null||target.length()>512||amount<0||amount>256000)throw new IllegalArgumentException("Invalid machine action");}
+    private static int targetLimit(Action action) {
+        return action == Action.QUEUE_BATCHES ? MachineSnapshot.MAX_CHOICE_ID_LENGTH : 512;
+    }
+
+    public MachineActionPayload {
+        if (action == null || target == null || target.length() > targetLimit(action) || amount < 0 || amount > 256000
+                || action == Action.QUEUE_BATCHES && (target.isBlank() || amount < 1 || amount > MachineRunState.MAX_QUEUED_BATCHES)) {
+            throw new IllegalArgumentException("Invalid machine action");
+        }
+    }
     public static final StreamCodec<RegistryFriendlyByteBuf,MachineActionPayload> CODEC=new StreamCodec<>(){
-        public MachineActionPayload decode(RegistryFriendlyByteBuf b){return new MachineActionPayload(b.readVarInt(),b.readEnum(Action.class),b.readUtf(512),b.readVarLong());}
-        public void encode(RegistryFriendlyByteBuf b,MachineActionPayload p){b.writeVarInt(p.containerId);b.writeEnum(p.action);b.writeUtf(p.target,512);b.writeVarLong(p.amount);}
+        public MachineActionPayload decode(RegistryFriendlyByteBuf b) {
+            int container = b.readVarInt();
+            var action = b.readEnum(Action.class);
+            return new MachineActionPayload(container, action, b.readUtf(targetLimit(action)), b.readVarLong());
+        }
+        public void encode(RegistryFriendlyByteBuf b, MachineActionPayload p) {
+            b.writeVarInt(p.containerId);
+            b.writeEnum(p.action);
+            b.writeUtf(p.target, targetLimit(p.action));
+            b.writeVarLong(p.amount);
+        }
     };
     public static void register(RegisterPayloadHandlersEvent event){
-        var registrar=event.registrar("1");
+        var registrar=event.registrar("2");
         registrar.playToServer(TYPE,CODEC,(p,c)->{if(c.player() instanceof ServerPlayer player&&player.containerMenu instanceof MachineMenu menu&&menu.containerId==p.containerId)menu.extendedAction(player,p);});
         registrar.playToClient(MachineExtraPayload.TYPE,MachineExtraPayload.CODEC,(p,c)->{if(c.player().containerMenu instanceof MachineMenu menu&&menu.containerId==p.containerId())menu.acceptExtras(p);});
     }

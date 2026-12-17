@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism",
+  "required_item": "mekanism:ultimate_injecting_factory",
+  "item": "mekanism:ultimate_injecting_factory",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 128
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 10500
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 20000
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 5248
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:osmium",
+      "phase": "solid",
+      "amount": 19000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 15000
+    }
+  ],
+  "decomposition_energy": 655008,
+  "synthesis_energy": 1310016,
+  "ticks": 16376
+}

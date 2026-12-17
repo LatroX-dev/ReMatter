@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_item": "stellaris:diesel_generator",
+  "item": "stellaris:diesel_generator",
+  "disabled": true
+}

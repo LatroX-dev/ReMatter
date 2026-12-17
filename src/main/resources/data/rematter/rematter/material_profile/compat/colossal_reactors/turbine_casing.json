@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "colossal_reactors",
+  "required_item": "colossal_reactors:turbine_casing",
+  "item": "colossal_reactors:turbine_casing",
+  "item_count": 28,
+  "matter": [
+    {
+      "substance": "rematter:graphite",
+      "phase": "solid",
+      "amount": 35000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 8000
+    }
+  ],
+  "decomposition_energy": 344000,
+  "synthesis_energy": 688000,
+  "ticks": 8600
+}

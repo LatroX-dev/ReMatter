@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:bauble_box",
+  "item": "botania:bauble_box",
+  "disabled": true
+}

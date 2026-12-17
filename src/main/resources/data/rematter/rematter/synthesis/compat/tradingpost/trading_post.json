@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "tradingpost",
+  "required_item": "tradingpost:trading_post",
+  "item": "tradingpost:trading_post",
+  "disabled": true
+}

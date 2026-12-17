@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ftbic",
+  "required_item": "ftbic:quarry_filter_upgrade",
+  "item": "ftbic:quarry_filter_upgrade",
+  "disabled": true
+}

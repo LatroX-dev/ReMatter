@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "hextale",
+  "required_item": "hextale:radiant_bulwark_helmet",
+  "item": "hextale:radiant_bulwark_helmet",
+  "disabled": true
+}

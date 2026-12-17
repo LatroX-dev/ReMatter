@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanismgenerators",
+  "required_item": "mekanismgenerators:gas_burning_generator",
+  "item": "mekanismgenerators:gas_burning_generator",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 875
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 7000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:osmium",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 8875
+    }
+  ],
+  "decomposition_energy": 278000,
+  "synthesis_energy": 556000,
+  "ticks": 6950
+}

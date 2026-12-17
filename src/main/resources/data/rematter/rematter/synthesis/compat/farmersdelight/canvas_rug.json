@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "farmersdelight",
+  "required_item": "farmersdelight:canvas_rug",
+  "item": "farmersdelight:canvas_rug",
+  "disabled": true
+}

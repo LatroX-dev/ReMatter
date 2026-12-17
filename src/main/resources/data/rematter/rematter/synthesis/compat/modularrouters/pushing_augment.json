@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "modularrouters",
+  "required_item": "modularrouters:pushing_augment",
+  "item": "modularrouters:pushing_augment",
+  "disabled": true
+}

@@ -105,7 +105,7 @@ final class MachineExecution {
             networkOnline = machine.matterNetwork(false).ready();
             return;
         }
-        if (machine.networkJobs()) {
+        if (machine.networkControlled()) {
             machine.networkWorker().tick();
             return;
         }

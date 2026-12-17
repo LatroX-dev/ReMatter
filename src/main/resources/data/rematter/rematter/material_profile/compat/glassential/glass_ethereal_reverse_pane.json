@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "required_mod": "glassential",
+  "required_item": "glassential:glass_ethereal_reverse_pane",
+  "item": "glassential:glass_ethereal_reverse_pane",
+  "item_count": 32,
+  "matter": [
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 750
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 15000
+    },
+    {
+      "substance": "rematter:sulfur",
+      "phase": "solid",
+      "amount": 750
+    }
+  ],
+  "decomposition_energy": 156000,
+  "synthesis_energy": 312000,
+  "ticks": 3900
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "cookingforblockheads",
+  "required_item": "cookingforblockheads:ice_unit",
+  "item": "cookingforblockheads:ice_unit",
+  "disabled": true
+}

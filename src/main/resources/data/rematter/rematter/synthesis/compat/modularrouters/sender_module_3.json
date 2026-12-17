@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "modularrouters",
+  "required_item": "modularrouters:sender_module_3",
+  "item": "modularrouters:sender_module_3",
+  "disabled": true
+}

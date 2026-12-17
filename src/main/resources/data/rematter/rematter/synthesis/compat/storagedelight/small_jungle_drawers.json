@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "storagedelight",
+  "required_item": "storagedelight:small_jungle_drawers",
+  "item": "storagedelight:small_jungle_drawers",
+  "disabled": true
+}

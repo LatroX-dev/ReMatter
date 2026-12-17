@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:rutabaga_seeds_bag",
+  "item": "productivefarming:rutabaga_seeds_bag",
+  "disabled": true
+}

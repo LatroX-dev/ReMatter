@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:yew_sapling",
+  "item": "productivetrees:yew_sapling",
+  "disabled": true
+}

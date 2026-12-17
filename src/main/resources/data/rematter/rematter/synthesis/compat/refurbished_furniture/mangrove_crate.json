@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "refurbished_furniture",
+  "required_item": "refurbished_furniture:mangrove_crate",
+  "item": "refurbished_furniture:mangrove_crate",
+  "disabled": true
+}

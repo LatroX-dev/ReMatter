@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "supplementaries",
+  "required_item": "supplementaries:biomesoplenty/way_sign_origin_oak",
+  "item": "supplementaries:biomesoplenty/way_sign_origin_oak",
+  "disabled": true
+}

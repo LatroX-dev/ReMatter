@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "sushigocrafting",
+  "required_item": "sushigocrafting:soy_bean",
+  "item": "sushigocrafting:soy_bean",
+  "disabled": true
+}

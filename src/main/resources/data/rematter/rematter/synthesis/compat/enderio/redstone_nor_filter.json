@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "enderio",
+  "required_item": "enderio:redstone_nor_filter",
+  "item": "enderio:redstone_nor_filter",
+  "disabled": true
+}

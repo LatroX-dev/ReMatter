@@ -3,6 +3,7 @@
   "name": "Mundabitur",
   "items": [
     "forbidden_arcanus:mundabitur_dust",
+    "forbidden_arcanus:quantum_core",
     "jaopca:storage_blocks.mundabitur",
     "resourceunified:mundabitur_block"
   ],

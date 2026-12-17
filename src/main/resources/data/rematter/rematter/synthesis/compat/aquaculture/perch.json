@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "aquaculture",
+  "required_item": "aquaculture:perch",
+  "item": "aquaculture:perch",
+  "category": "natural_material"
+}

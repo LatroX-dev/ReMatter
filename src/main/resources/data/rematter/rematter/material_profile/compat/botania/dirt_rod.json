@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:dirt_rod",
+  "item": "botania:dirt_rod",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 2400
+    },
+    {
+      "substance": "rematter:soil",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 27200,
+  "synthesis_energy": 54400,
+  "ticks": 680
+}

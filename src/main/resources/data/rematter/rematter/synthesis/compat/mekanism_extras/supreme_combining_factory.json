@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism_extras",
+  "required_item": "mekanism_extras:supreme_combining_factory",
+  "item": "mekanism_extras:supreme_combining_factory",
+  "disabled": true
+}

@@ -90,6 +90,7 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
     private final List<DarkButton> filters=new ArrayList<>();
     private final Set<String> phaseFilter=new HashSet<>();
     private EditBox search;
+    private MachineBatchField batchAmount;
     private DarkButton labGoalTab;
     private DarkButton machineTab,devicesTab,monitorTab,researchTab,upgradesTab,anchorTab,settingsTab,returnBtn,canisterDrain,terminalRequest,reservesBtn,stockRulesBtn,atlasBtn,netConsolidateBtn,consolidateCells,choose,primary,repeat,pause,cancel,buildHint,leachingBtn;
     private MachineSettingsPanel settingsPanel;
@@ -211,7 +212,9 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
         consolidateCells=addRenderableWidget(DarkButton.icon(UiIcon.EXCHANGE,tr("drive.consolidate"),tr("drive.consolidate_hint"),leftPos+190,topPos+20,18,16,
                 b->send(MachineMenu.CONSOLIDATE_DRIVE_CELLS)));
         choose=addRenderableWidget(DarkButton.labelIcon(UiIcon.RECIPE,ui("recipe"),tr("choose_hint"),leftPos+24,topPos+19,162,16,b->{if(menu.kind()==MachineKind.INDUSTRIAL_PREPARATOR)action(MachineActionPayload.Action.ASSAY,"",0);else if(selecting())minecraft.pushGuiLayer(new ProcessSelectionScreen(menu));}));
-        primary=button(tr("start"),tr("start_once_hint"),24,101,58,b->{if(menu.kind().generator()){send(2);return;}var d=MachinePrimaryAction.forSnapshot(menu.snapshot());if(d.opensRecipeSelection())minecraft.pushGuiLayer(new ProcessSelectionScreen(menu));else if(selecting()&&!menu.snapshot().networkJobs()&&validSelection())send(4);else if(d.enabled()&&d.menuAction()>=0)send(d.menuAction());});
+        batchAmount=addRenderableWidget(new MachineBatchField(font,leftPos+24,topPos+101));
+        batchAmount.setResponder(value->{if(batchAmount.visible)refresh();});
+        primary=button(tr("start"),tr("start_once_hint"),24,101,58,b->pressPrimary());
         repeat=addRenderableWidget(DarkButton.icon(UiIcon.LOOP_OFF,ui("repeat_off"),tr("continuous_hint"),leftPos+86,topPos+101,18,18,b->send(5)));
         pause=addRenderableWidget(DarkButton.icon(UiIcon.PAUSE,tr("pause"),tr("pause_hint"),leftPos+108,topPos+101,18,18,b->send(2)));
         cancel=addRenderableWidget(DarkButton.icon(UiIcon.CANCEL,tr("cancel_job"),tr("cancel_job_hint"),leftPos+130,topPos+101,18,18,b->send(MachineMenu.CANCEL_JOB)));
@@ -251,6 +254,20 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
     @Override protected boolean hasClickedOutside(double mx,double my,int x,int y){for(var r:viewerExclusionAreas())if(mx>=r.getX()&&mx<r.getX()+r.getWidth()&&my>=r.getY()&&my<r.getY()+r.getHeight())return false;return super.hasClickedOutside(mx,my,x,y);}
     private static Component lines(List<Component> values){var text=Component.empty();for(var value:values){if(!text.getSiblings().isEmpty())text.append("\n");text.append(value);}return text;}
     private boolean validSelection(){var s=menu.snapshot();return s.selected()>=0&&!s.preview().id().isEmpty()&&s.selectedId().equals(s.preview().id())&&!s.status().equals("selection_unavailable");}
+    private void pressPrimary() {
+        if (menu.kind().generator()) { send(2); return; }
+        var decision = MachinePrimaryAction.forSnapshot(menu.snapshot());
+        if (decision.opensRecipeSelection()) minecraft.pushGuiLayer(new ProcessSelectionScreen(menu));
+        else if (selecting() && !menu.snapshot().networkControlled() && validSelection()) submitBatches();
+        else if (decision.enabled() && decision.menuAction() >= 0) send(decision.menuAction());
+    }
+    private void submitBatches() {
+        var snapshot = menu.snapshot();
+        int count = batchAmount.request(snapshot);
+        if (!main() || !primary.visible || !primary.active || !validSelection() || count == 0) return;
+        action(MachineActionPayload.Action.QUEUE_BATCHES, snapshot.selectedId(), count);
+        batchAmount.reset(this);
+    }
     private void send(int action){if(minecraft.gameMode!=null)minecraft.gameMode.handleInventoryButtonClick(menu.containerId,action);}
     private void deviceAction(TerminalDevicesPayload.Device device,TerminalDeviceActionPayload.Action action){if(device!=null)ClientPacketDistributor.sendToServer(new TerminalDeviceActionPayload(menu.containerId,device.location(),action,action==TerminalDeviceActionPayload.Action.QUEUE_BATCH?device.recipeId():""));}
     private List<MachineSnapshot.Entry> entries(){
@@ -316,7 +333,7 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
         reactorPanel.setVisible(ready&&main()&&reactor());if(main()&&reactor())reactorPanel.tick();
         monitorPanel.setVisible(ready&&monitoring());if(monitoring())monitorPanel.tick();
         var decision=MachinePrimaryAction.forSnapshot(s);boolean process=ready&&main()&&!passive()&&!matrix()&&!reactor();
-        choose.visible=process&&!converter()&&!menu.kind().generator();choose.active=process&&!s.networkJobs()&&(selecting()&&s.choiceCount()>0||menu.kind()==MachineKind.INDUSTRIAL_PREPARATOR);
+        choose.visible=process&&!converter()&&!menu.kind().generator();choose.active=process&&!s.networkControlled()&&(selecting()&&s.choiceCount()>0||menu.kind()==MachineKind.INDUSTRIAL_PREPARATOR);
         choose.setWidth(hasRightRailSlots()?162:184);
         choose.setIcon(menu.kind()==MachineKind.INDUSTRIAL_PREPARATOR&&readout.extraFlag("assay")?UiIcon.ANALYSE:UiIcon.RECIPE);
         choose.setMessage(readout.previewTitle(s));choose.setTooltip(Tooltip.create(lines(readout.recipeDetails(s))));
@@ -330,21 +347,29 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
         });
         if(decision.opensRecipeSelection())primary.setMessage(ui("choose"));
         if(decision.visible())primary.setTooltip(Tooltip.create(tr(decision.labelKey()).copy().append("\n").append(tr(decision.hintKey()))));
-        boolean selectable=process&&selecting()&&!s.networkJobs();
+        boolean selectable=process&&selecting()&&!s.networkControlled();
         boolean valid=s.selected()>=0&&!s.preview().id().isEmpty()&&s.selectedId().equals(s.preview().id())&&!s.status().equals("selection_unavailable");
         repeat.visible=selectable;repeat.active=valid;repeat.setMessage(ui("loop"));repeat.setIcon(s.repeat()?UiIcon.LOOP:UiIcon.LOOP_OFF);repeat.setTooltip(Tooltip.create(ui(s.repeat()?"repeat_on":"repeat_off").copy().append("\n").append(tr("continuous_hint"))));repeat.setSelected(s.repeat());
         pause.visible=selectable&&(s.repeat()||s.queuedBatches()>0);pause.active=pause.visible;
         pause.setMessage(tr(s.running()?"pause":"resume"));pause.setIcon(s.running()?UiIcon.PAUSE:UiIcon.RESUME);pause.setTooltip(Tooltip.create(pause.getMessage().copy().append("\n").append(tr("pause_hint"))));pause.setSelected(!s.running());
         boolean cancelSelectable=selectable&&(s.repeat()||s.queuedBatches()>0||menu.progress().progress()>0);
-        boolean cancelDirect=process&&!selecting()&&!handPreparator()&&!converter()&&!menu.kind().generator()&&!s.networkJobs()
+        boolean cancelDirect=process&&!selecting()&&!handPreparator()&&!converter()&&!menu.kind().generator()&&!s.networkControlled()
                 &&menu.progress().progress()>0&&!(menu.kind()==MachineKind.ANALYZER&&readout.extraFlag("researchRunning"));
         cancel.visible=cancel.active=cancelSelectable||cancelDirect;
-        cancel.setX(leftPos+(cancelSelectable?130:86));
-        if(selectable&&valid){primary.setMessage(ui(s.queuedBatches()>0?"add_one":"make_one"));primary.setIcon(s.queuedBatches()>0?UiIcon.QUEUE_ADD:UiIcon.MAKE_ONE);primary.active=!s.repeat()&&s.queuedBatches()<64;primary.setTooltip(Tooltip.create(primary.getMessage().copy().append("\n").append(tr(s.queuedBatches()>0?"add_batch_hint":"start_once_hint"))));}
+        boolean showAmount=selectable&&valid&&!s.repeat()&&!(industrial()&&!s.structure().formed());
+        // Keep all four actions inside the 162 px row beside the upgrade slots.
+        int gap=showAmount?2:4;
+        int primaryWidth=showAmount?60:58;
+        primary.setX(leftPos+24+(showAmount?MachineBatchField.WIDTH+gap:0));
+        repeat.setX(primary.getX()+primaryWidth+gap);
+        pause.setX(repeat.getX()+repeat.getWidth()+gap);
+        cancel.setX(cancelSelectable?pause.getX()+pause.getWidth()+gap:leftPos+86);
+        batchAmount.update(this,s,primary,showAmount);
+        if(selectable&&valid&&!showAmount)primary.active=false;
         if(menu.kind().generator()){primary.visible=main();primary.active=main();primary.setMessage(tr(s.running()?"pause":"start"));primary.setIcon(s.running()?UiIcon.PAUSE:UiIcon.START);primary.setTooltip(Tooltip.create(primary.getMessage().copy().append("\n").append(tr("pause_hint"))));}
         if(s.status().equals("requires_research")||s.status().equals("requires_field")||s.status().equals("requires_catalyst")||s.status().equals("requires_seed"))primary.active=repeat.active=false;
         int fullW=hasRightRailSlots()?162:184;
-        primary.setWidth(s.networkJobs()||handPreparator()||menu.kind().generator()?fullW:58);
+        primary.setWidth(s.networkControlled()||handPreparator()||menu.kind().generator()?fullW:primaryWidth);
         buildHint.setWidth(fullW);
         buildHint.visible=process&&industrial()&&!s.structure().formed()&&menu.structureHint().present();
         buildHint.active=buildHint.visible;
@@ -357,7 +382,7 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
             buildHint.setTooltip(Tooltip.create(lines(structureHintDetails(menu.structureHint(),previewOn))));
             primary.visible=repeat.visible=pause.visible=cancel.visible=false;
         }
-        boolean showLeaching=process&&menu.kind()==MachineKind.INDUSTRIAL_DECOMPOSER&&!s.networkJobs()&&!buildHint.visible;
+        boolean showLeaching=process&&menu.kind()==MachineKind.INDUSTRIAL_DECOMPOSER&&!s.networkControlled()&&!buildHint.visible;
         leachingBtn.visible=leachingBtn.active=showLeaching;
         if(showLeaching){
             int lx=cancel.visible?108:86;
@@ -397,6 +422,7 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
     @Override protected void containerTick(){super.containerTick();refresh();}
     @Override public void onClose(){if(observing)send(MachineMenu.CLOSE_TERMINAL_DEVICES);if(observingMonitor)send(MachineMenu.CLOSE_TERMINAL_MONITOR);super.onClose();}
     @Override public boolean keyPressed(KeyEvent event){
+        if(batchAmount.handleKey(this,event,this::submitBatches))return true;
         if(researching()&&researchPanel.handlesKey(event))return true;
         if(main()&&converter()&&converterPanel.handlesKey(event))return true;
         if(configuration()&&settingsPanel.handlesKey(event))return true;
@@ -408,6 +434,7 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
         return super.keyPressed(event);
     }
     @Override public boolean charTyped(CharacterEvent event){
+        if(main()&&converter()&&converterPanel.handlesChar(event))return true;
         if(configuration()&&settingsPanel.handlesChar(event))return true;
         return super.charTyped(event);
     }
@@ -415,6 +442,8 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
     @Override public boolean mouseClicked(MouseButtonEvent event,boolean doubleClick){
         if(search!=null&&search.visible&&TextInputFocus.clickSearchInset(this,search,event,leftPos+8,topPos+20,machines()?180:104,18))return true;
         if(configuration()&&!driveRecovery()&&settingsPanel.handlesClick(this,event))return true;
+        if(batchAmount.click(this,event))return true;
+        if(main()&&converter()&&converterPanel.handlesClick(this,event))return true;
         TextInputFocus.beforeMouseClick(this,event);
         if(event.button()==1){var hovered=substanceAt(event.x(),event.y());if(hovered.isPresent()){SubstanceDetails.open(hovered.get(),accent());return true;}}if(monitoring()&&monitorPanel.mouseClicked(event))return true;if(researching()&&researchPanel.mouseClicked(event,doubleClick))return true;var bar=machines()?deviceBar:stockBar;if((machines()||storageList())&&bar.mouseClicked(event.x(),event.y(),event.button())){refresh();return true;}return super.mouseClicked(event,doubleClick);}
     @Override public boolean mouseDragged(MouseButtonEvent event,double dx,double dy){if(monitoring()&&monitorPanel.mouseDragged(event))return true;if(researching()&&researchPanel.mouseDragged(event,dx,dy))return true;var bar=machines()?deviceBar:stockBar;if((machines()||storageList())&&bar.mouseDragged(event.x(),event.y())){refresh();return true;}return super.mouseDragged(event,dx,dy);}
@@ -424,6 +453,8 @@ public final class MachineScreen extends AbstractContainerScreen<MachineMenu> im
         super.extractBackground(g,mx,my,partial);
         ScreenChrome.panel(g,leftPos,topPos,W,H);
         g.fill(leftPos+8,topPos+17,leftPos+208,topPos+18,BORDER);g.fill(leftPos+8,topPos+17,leftPos+56,topPos+18,machineAccent(menu.kind()));
+        batchAmount.background(g);
+        if(main()&&converter())converterPanel.extractBackground(g);
         if(configuration()&&!driveRecovery())settingsPanel.extractBackground(g);
         if(monitoring())monitorPanel.drawBackground(g);
         if(search!=null&&search.visible)ScreenChrome.inset(g,leftPos+8,topPos+20,machines()?180:104,18);

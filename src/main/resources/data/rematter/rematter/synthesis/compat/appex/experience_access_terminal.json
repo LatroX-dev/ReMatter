@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "appex",
+  "required_item": "appex:experience_access_terminal",
+  "item": "appex:experience_access_terminal",
+  "disabled": true
+}

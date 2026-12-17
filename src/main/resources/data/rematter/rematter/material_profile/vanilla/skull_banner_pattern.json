@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "item": "minecraft:skull_banner_pattern",
+  "matter": [
+    {
+      "substance": "rematter:calcium_phosphate",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 10
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:coal",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 28080,
+  "synthesis_energy": 56160,
+  "ticks": 702
+}

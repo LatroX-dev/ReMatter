@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "biomesoplenty",
+  "required_item": "biomesoplenty:glowshroom",
+  "item": "biomesoplenty:glowshroom",
+  "category": "natural_material"
+}

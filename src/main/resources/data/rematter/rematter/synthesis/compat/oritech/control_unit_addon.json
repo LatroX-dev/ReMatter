@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "oritech",
+  "required_item": "oritech:control_unit_addon",
+  "item": "oritech:control_unit_addon",
+  "disabled": true
+}

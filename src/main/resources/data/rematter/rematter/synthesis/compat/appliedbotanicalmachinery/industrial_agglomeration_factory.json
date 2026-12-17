@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "appliedbotanicalmachinery",
+  "required_item": "appliedbotanicalmachinery:industrial_agglomeration_factory",
+  "item": "appliedbotanicalmachinery:industrial_agglomeration_factory",
+  "disabled": true
+}

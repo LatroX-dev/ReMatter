@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "extrastorage",
+  "required_item": "extrastorage:raw_neural_processor",
+  "item": "extrastorage:raw_neural_processor",
+  "disabled": true
+}

@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "required_mod": "oritechthings",
+  "required_item": "oritechthings:addon_block_acceptor_tier_5",
+  "item": "oritechthings:addon_block_acceptor_tier_5",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:carbon",
+      "phase": "solid",
+      "amount": 14000
+    },
+    {
+      "substance": "rematter:fluxite",
+      "phase": "solid",
+      "amount": 19000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 5500
+    },
+    {
+      "substance": "rematter:hydrogen",
+      "phase": "gas",
+      "amount": 13000
+    },
+    {
+      "substance": "rematter:lapis",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:nickel",
+      "phase": "solid",
+      "amount": 17000
+    },
+    {
+      "substance": "rematter:platinum",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 612000,
+  "synthesis_energy": 1224000,
+  "ticks": 15300
+}

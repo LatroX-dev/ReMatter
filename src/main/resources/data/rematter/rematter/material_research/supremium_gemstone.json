@@ -2,8 +2,25 @@
   "schema": 1,
   "name": "Supremium Gemstone",
   "items": [
+    "mysticalagriculture:supremium_axe",
+    "mysticalagriculture:supremium_boots",
+    "mysticalagriculture:supremium_bow",
+    "mysticalagriculture:supremium_chestplate",
+    "mysticalagriculture:supremium_crossbow",
+    "mysticalagriculture:supremium_fishing_rod",
     "mysticalagriculture:supremium_gemstone",
-    "mysticalagriculture:supremium_gemstone_block"
+    "mysticalagriculture:supremium_gemstone_block",
+    "mysticalagriculture:supremium_growth_accelerator",
+    "mysticalagriculture:supremium_helmet",
+    "mysticalagriculture:supremium_hoe",
+    "mysticalagriculture:supremium_leggings",
+    "mysticalagriculture:supremium_pickaxe",
+    "mysticalagriculture:supremium_scythe",
+    "mysticalagriculture:supremium_shears",
+    "mysticalagriculture:supremium_shovel",
+    "mysticalagriculture:supremium_sickle",
+    "mysticalagriculture:supremium_spear",
+    "mysticalagriculture:supremium_sword"
   ],
   "substances": [
     {
@@ -22,5 +39,23 @@
   "derive": false,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "mysticalagriculture:supremium_axe",
+    "mysticalagriculture:supremium_boots",
+    "mysticalagriculture:supremium_bow",
+    "mysticalagriculture:supremium_chestplate",
+    "mysticalagriculture:supremium_crossbow",
+    "mysticalagriculture:supremium_fishing_rod",
+    "mysticalagriculture:supremium_helmet",
+    "mysticalagriculture:supremium_hoe",
+    "mysticalagriculture:supremium_leggings",
+    "mysticalagriculture:supremium_pickaxe",
+    "mysticalagriculture:supremium_scythe",
+    "mysticalagriculture:supremium_shears",
+    "mysticalagriculture:supremium_shovel",
+    "mysticalagriculture:supremium_sickle",
+    "mysticalagriculture:supremium_spear",
+    "mysticalagriculture:supremium_sword"
+  ]
 }

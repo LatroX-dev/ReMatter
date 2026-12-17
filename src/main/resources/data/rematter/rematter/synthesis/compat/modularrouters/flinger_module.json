@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "modularrouters",
+  "required_item": "modularrouters:flinger_module",
+  "item": "modularrouters:flinger_module",
+  "disabled": true
+}

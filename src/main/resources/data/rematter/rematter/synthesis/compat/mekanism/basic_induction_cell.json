@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism",
+  "required_item": "mekanism:basic_induction_cell",
+  "item": "mekanism:basic_induction_cell",
+  "disabled": true
+}

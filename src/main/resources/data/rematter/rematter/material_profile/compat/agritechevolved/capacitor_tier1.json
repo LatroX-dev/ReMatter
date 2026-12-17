@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "agritechevolved",
+  "required_item": "agritechevolved:capacitor_tier1",
+  "item": "agritechevolved:capacitor_tier1",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 6000
+    }
+  ],
+  "decomposition_energy": 184000,
+  "synthesis_energy": 368000,
+  "ticks": 4600
+}

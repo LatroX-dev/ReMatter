@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:plant_growth_chamber",
+  "item": "energizedpower:plant_growth_chamber",
+  "matter": [
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 23000
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 2750
+    }
+  ],
+  "decomposition_energy": 238000,
+  "synthesis_energy": 476000,
+  "ticks": 5950
+}

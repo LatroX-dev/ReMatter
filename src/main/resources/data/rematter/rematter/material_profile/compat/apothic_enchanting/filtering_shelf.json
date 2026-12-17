@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "apothic_enchanting",
+  "required_item": "apothic_enchanting:filtering_shelf",
+  "item": "apothic_enchanting:filtering_shelf",
+  "matter": [
+    {
+      "substance": "rematter:prismarine_shard",
+      "phase": "solid",
+      "amount": 49500
+    }
+  ],
+  "decomposition_energy": 396000,
+  "synthesis_energy": 792000,
+  "ticks": 9900
+}

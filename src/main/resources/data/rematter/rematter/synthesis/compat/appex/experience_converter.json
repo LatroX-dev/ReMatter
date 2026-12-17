@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "appex",
+  "required_item": "appex:experience_converter",
+  "item": "appex:experience_converter",
+  "disabled": true
+}

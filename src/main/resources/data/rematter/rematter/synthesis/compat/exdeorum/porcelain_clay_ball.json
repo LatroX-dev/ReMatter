@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "exdeorum",
+  "required_item": "exdeorum:porcelain_clay_ball",
+  "item": "exdeorum:porcelain_clay_ball",
+  "disabled": true
+}

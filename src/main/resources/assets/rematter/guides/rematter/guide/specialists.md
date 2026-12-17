@@ -62,7 +62,7 @@ Choose an environmental source on a Chemical Processor or Chemical Reactor. The 
 
 <RecipeFor id="rematter:atmospheric_collector" />
 
-Oxygen and other non-reserved gases can feed Mekanism machines through a Drive with Automation enabled and a Pressurized Tube, or via a **Pressurized Canister**. Renewable atmosphere collection remains an explicit environmental source with power and storage costs.
+Oxygen and other non-reserved gases can feed Mekanism machines through a Drive with **Pipes & hoppers** set to **Allowed** and a Pressurized Tube, or via a **Pressurized Canister**. Renewable atmosphere collection remains an explicit environmental source with power and storage costs.
 
 Gas venting starts off. An owner may explicitly discard selected **new** gas outputs in Production settings. Existing stored gas remains untouched. A stock target cannot count a gas that this device is venting.
 

@@ -3,9 +3,22 @@
   "name": "Blazegold",
   "items": [
     "jaopca:storage_blocks.blazegold",
+    "justdirethings:blazegold_axe",
     "justdirethings:blazegold_block",
+    "justdirethings:blazegold_boots",
+    "justdirethings:blazegold_chestplate",
+    "justdirethings:blazegold_helmet",
+    "justdirethings:blazegold_hoe",
     "justdirethings:blazegold_ingot",
+    "justdirethings:blazegold_leggings",
+    "justdirethings:blazegold_pickaxe",
+    "justdirethings:blazegold_shovel",
+    "justdirethings:blazegold_sword",
+    "justdirethings:bow_blazegold",
+    "justdirethings:polymorphic_catalyst",
+    "justdirethings:polymorphic_wand",
     "justdirethings:raw_blazegold",
+    "justdirethings:time_wand",
     "resourceunified:blazegold_block"
   ],
   "substances": [
@@ -17,5 +30,9 @@
   "derive": false,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "justdirethings:polymorphic_catalyst",
+    "justdirethings:time_wand"
+  ]
 }

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "drinkbeer",
+  "required_item": "drinkbeer:colored_lights",
+  "item": "drinkbeer:colored_lights",
+  "disabled": true
+}

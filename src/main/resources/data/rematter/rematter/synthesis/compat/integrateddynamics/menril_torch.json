@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "integrateddynamics",
+  "required_item": "integrateddynamics:menril_torch",
+  "item": "integrateddynamics:menril_torch",
+  "disabled": true
+}

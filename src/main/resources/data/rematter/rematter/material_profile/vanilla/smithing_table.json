@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "item": "minecraft:smithing_table",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 400
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 19200,
+  "synthesis_energy": 38400,
+  "ticks": 480
+}

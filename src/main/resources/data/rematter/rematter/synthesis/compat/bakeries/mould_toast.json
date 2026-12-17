@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "bakeries",
+  "required_item": "bakeries:mould_toast",
+  "item": "bakeries:mould_toast",
+  "disabled": true
+}

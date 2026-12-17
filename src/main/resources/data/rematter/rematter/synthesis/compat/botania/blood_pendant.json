@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:blood_pendant",
+  "item": "botania:blood_pendant",
+  "disabled": true
+}

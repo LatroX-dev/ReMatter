@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "pipez",
+  "required_item": "pipez:gas_pipe",
+  "item": "pipez:gas_pipe",
+  "disabled": true
+}

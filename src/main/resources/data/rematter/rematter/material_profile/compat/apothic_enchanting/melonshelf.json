@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "apothic_enchanting",
+  "required_item": "apothic_enchanting:melonshelf",
+  "item": "apothic_enchanting:melonshelf",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 16000
+    },
+    {
+      "substance": "rematter:sucrose",
+      "phase": "solid",
+      "amount": 50400
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 50400
+    }
+  ],
+  "decomposition_energy": 934400,
+  "synthesis_energy": 1868800,
+  "ticks": 23360
+}

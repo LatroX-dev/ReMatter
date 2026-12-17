@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:blackthorn_leaves",
+  "item": "productivetrees:blackthorn_leaves",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "laserio",
+  "required_item": "laserio:logic_chip_raw",
+  "item": "laserio:logic_chip_raw",
+  "disabled": true
+}

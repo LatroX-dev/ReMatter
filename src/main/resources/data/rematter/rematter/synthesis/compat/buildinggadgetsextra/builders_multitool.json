@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "buildinggadgetsextra",
+  "required_item": "buildinggadgetsextra:builders_multitool",
+  "item": "buildinggadgetsextra:builders_multitool",
+  "disabled": true
+}

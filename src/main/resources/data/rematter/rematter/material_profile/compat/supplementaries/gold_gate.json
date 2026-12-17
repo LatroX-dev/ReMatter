@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "required_mod": "supplementaries",
+  "required_item": "supplementaries:gold_gate",
+  "item": "supplementaries:gold_gate",
+  "item_count": 18,
+  "matter": [
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 22000
+    }
+  ],
+  "decomposition_energy": 176000,
+  "synthesis_energy": 352000,
+  "ticks": 4400
+}

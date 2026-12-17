@@ -4,7 +4,19 @@
   "items": [
     "mekanism:block_refined_glowstone",
     "mekanism:ingot_refined_glowstone",
+    "mekanism:module_fortune_unit",
+    "mekanism:module_silk_touch_unit",
     "mekanism:nugget_refined_glowstone",
+    "mekanismtools:refined_glowstone_axe",
+    "mekanismtools:refined_glowstone_boots",
+    "mekanismtools:refined_glowstone_chestplate",
+    "mekanismtools:refined_glowstone_helmet",
+    "mekanismtools:refined_glowstone_hoe",
+    "mekanismtools:refined_glowstone_leggings",
+    "mekanismtools:refined_glowstone_pickaxe",
+    "mekanismtools:refined_glowstone_shield",
+    "mekanismtools:refined_glowstone_shovel",
+    "mekanismtools:refined_glowstone_sword",
     "resourceunified:refined_glowstone_block",
     "resourceunified:refined_glowstone_nugget"
   ],
@@ -21,5 +33,14 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "mekanism:module_fortune_unit",
+    "mekanism:module_silk_touch_unit",
+    "mekanismtools:refined_glowstone_axe",
+    "mekanismtools:refined_glowstone_hoe",
+    "mekanismtools:refined_glowstone_pickaxe",
+    "mekanismtools:refined_glowstone_shovel",
+    "mekanismtools:refined_glowstone_sword"
+  ]
 }

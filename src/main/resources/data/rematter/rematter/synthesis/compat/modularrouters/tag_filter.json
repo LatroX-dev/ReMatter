@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "modularrouters",
+  "required_item": "modularrouters:tag_filter",
+  "item": "modularrouters:tag_filter",
+  "disabled": true
+}

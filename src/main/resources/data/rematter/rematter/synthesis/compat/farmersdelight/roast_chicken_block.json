@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "farmersdelight",
+  "required_item": "farmersdelight:roast_chicken_block",
+  "item": "farmersdelight:roast_chicken_block",
+  "disabled": true
+}

@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_item": "stellaris:blender",
+  "item": "stellaris:blender",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 18000
+    },
+    {
+      "substance": "rematter:titanium",
+      "phase": "solid",
+      "amount": 58000
+    }
+  ],
+  "decomposition_energy": 608000,
+  "synthesis_energy": 1216000,
+  "ticks": 15200
+}

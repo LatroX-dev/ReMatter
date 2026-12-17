@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "mobflowutilities",
+  "required_item": "mobflowutilities:speed_module",
+  "item": "mobflowutilities:speed_module",
+  "matter": [
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:sucrose",
+      "phase": "solid",
+      "amount": 800
+    }
+  ],
+  "decomposition_energy": 46400,
+  "synthesis_energy": 92800,
+  "ticks": 1160
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwfurnitures",
+  "required_item": "mcwfurnitures:stripped_pale_oak_counter",
+  "item": "mcwfurnitures:stripped_pale_oak_counter",
+  "disabled": true
+}

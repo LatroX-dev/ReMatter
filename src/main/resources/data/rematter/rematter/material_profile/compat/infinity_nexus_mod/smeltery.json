@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "required_mod": "infinity_nexus_mod",
+  "required_item": "infinity_nexus_mod:smeltery",
+  "item": "infinity_nexus_mod:smeltery",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 14000
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 14000
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 13000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 12000
+    },
+    {
+      "substance": "rematter:mineral_mix",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 18000
+    }
+  ],
+  "decomposition_energy": 616000,
+  "synthesis_energy": 1232000,
+  "ticks": 15400
+}

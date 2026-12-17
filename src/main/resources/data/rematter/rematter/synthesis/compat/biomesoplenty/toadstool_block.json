@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "biomesoplenty",
+  "required_item": "biomesoplenty:toadstool_block",
+  "item": "biomesoplenty:toadstool_block",
+  "disabled": true
+}

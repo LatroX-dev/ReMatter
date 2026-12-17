@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "refinedtypes",
+  "required_item": "refinedtypes:65536k_energy_storage_part",
+  "item": "refinedtypes:65536k_energy_storage_part",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 12000
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 27000
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 39000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 12000
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 3000
+    }
+  ],
+  "decomposition_energy": 744000,
+  "synthesis_energy": 1488000,
+  "ticks": 18600
+}

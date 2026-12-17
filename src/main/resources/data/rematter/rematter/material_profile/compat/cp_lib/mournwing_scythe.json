@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "cp_lib",
+  "required_item": "cp_lib:mournwing_scythe",
+  "item": "cp_lib:mournwing_scythe",
+  "matter": [
+    {
+      "substance": "rematter:amethyst",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 48000,
+  "synthesis_energy": 96000,
+  "ticks": 1200
+}

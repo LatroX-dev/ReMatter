@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ae2omnicells",
+  "required_item": "ae2omnicells:type_fuzzy_card",
+  "item": "ae2omnicells:type_fuzzy_card",
+  "disabled": true
+}

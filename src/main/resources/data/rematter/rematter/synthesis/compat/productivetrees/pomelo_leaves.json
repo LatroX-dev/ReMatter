@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:pomelo_leaves",
+  "item": "productivetrees:pomelo_leaves",
+  "disabled": true
+}

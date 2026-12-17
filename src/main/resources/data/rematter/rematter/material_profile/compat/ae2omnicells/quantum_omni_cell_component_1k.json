@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "ae2omnicells",
+  "required_item": "ae2omnicells:quantum_omni_cell_component_1k",
+  "item": "ae2omnicells:quantum_omni_cell_component_1k",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 45000
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 49000
+    }
+  ],
+  "decomposition_energy": 784000,
+  "synthesis_energy": 1568000,
+  "ticks": 19600
+}

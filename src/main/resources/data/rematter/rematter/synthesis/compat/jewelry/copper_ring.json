@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "jewelry",
+  "required_item": "jewelry:copper_ring",
+  "item": "jewelry:copper_ring",
+  "disabled": true
+}

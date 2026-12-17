@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism",
+  "required_item": "mekanism:sps_port",
+  "item": "mekanism:sps_port",
+  "disabled": true
+}

@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "required_mod": "mysticalagradditions",
+  "required_item": "mysticalagradditions:nether_star_crux",
+  "item": "mysticalagradditions:nether_star_crux",
+  "matter": [
+    {
+      "substance": "rematter:astrion",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:insanium_essence",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:netherium",
+      "phase": "solid",
+      "amount": 8000
+    }
+  ],
+  "decomposition_energy": 360000,
+  "synthesis_energy": 720000,
+  "ticks": 9000
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:acacia_planks_dotted_slab_connecting",
+  "item": "rechiseled:acacia_planks_dotted_slab_connecting",
+  "disabled": true
+}

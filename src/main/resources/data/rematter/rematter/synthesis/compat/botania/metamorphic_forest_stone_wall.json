@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:metamorphic_forest_stone_wall",
+  "item": "botania:metamorphic_forest_stone_wall",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:metamorphic_mountain_cobblestone_stairs",
+  "item": "botania:metamorphic_mountain_cobblestone_stairs",
+  "disabled": true
+}

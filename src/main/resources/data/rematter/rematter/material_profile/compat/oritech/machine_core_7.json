@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "oritech",
+  "required_item": "oritech:machine_core_7",
+  "item": "oritech:machine_core_7",
+  "matter": [
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 16000
+    },
+    {
+      "substance": "rematter:nickel",
+      "phase": "solid",
+      "amount": 16000
+    }
+  ],
+  "decomposition_energy": 256000,
+  "synthesis_energy": 512000,
+  "ticks": 6400
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "farmingforblockheads",
+  "required_item": "farmingforblockheads:rabbit_trap",
+  "item": "farmingforblockheads:rabbit_trap",
+  "disabled": true
+}

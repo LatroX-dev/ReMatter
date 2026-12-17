@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "modularrouters",
+  "required_item": "modularrouters:void_module",
+  "item": "modularrouters:void_module",
+  "disabled": true
+}

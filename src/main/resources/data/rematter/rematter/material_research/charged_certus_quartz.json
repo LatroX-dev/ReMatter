@@ -2,7 +2,8 @@
   "schema": 1,
   "name": "Charged Certus Quartz",
   "items": [
-    "ae2:charged_certus_quartz_crystal"
+    "ae2:charged_certus_quartz_crystal",
+    "ae2:quartz_fixture"
   ],
   "substances": [
     {

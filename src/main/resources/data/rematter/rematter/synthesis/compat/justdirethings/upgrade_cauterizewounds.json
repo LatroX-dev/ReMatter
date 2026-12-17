@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "justdirethings",
+  "required_item": "justdirethings:upgrade_cauterizewounds",
+  "item": "justdirethings:upgrade_cauterizewounds",
+  "disabled": true
+}

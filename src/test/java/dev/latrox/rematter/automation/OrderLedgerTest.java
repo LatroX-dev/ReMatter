@@ -192,13 +192,37 @@ class OrderLedgerTest {
     }
     @Test void boundsAndOverflowAreRejectedBeforeAcceptingAnyTransferredInput() {
         var ledger=new OrderLedger();var recipe=recipe();
-        assertFalse(ledger.accept(recipe,65,recipe.inputs(),Action.EXECUTE));
+        assertFalse(ledger.accept(recipe,4_097,Map.of(COPPER,40_970L,WATER,409_700L,SAND,4_097L),Action.EXECUTE));
         var huge=new Recipe("test:huge","1","decomposer",Map.of(COPPER,Long.MAX_VALUE),Map.of(GLASS,1L),0,1);
         assertFalse(ledger.accept(huge,2,Map.of(COPPER,Long.MAX_VALUE),Action.EXECUTE));assertTrue(ledger.snapshot().orders().isEmpty());
-        assertTrue(ledger.accept(recipe,64,ResourceAmounts.multiply(recipe.inputs(),64),Action.EXECUTE));assertTrue(ledger.busy());
+        assertTrue(ledger.accept(recipe,4_096,ResourceAmounts.multiply(recipe.inputs(),4_096),Action.EXECUTE));assertTrue(ledger.busy());
         assertFalse(ledger.accept(recipe,1,recipe.inputs(),Action.EXECUTE));
         assertThrows(IllegalArgumentException.class,()->new Resource(Kind.ITEM,"minecraft:sand","solid"));
         assertThrows(IllegalArgumentException.class,()->new Resource(Kind.MATTER,"rematter:copper","unknown"));
+    }
+    @Test void largeOrdersRoundTripAndOnlyReleaseCapacityAsBatchesFinish() {
+        var ledger=accepted(4_095);var recipe=recipe();
+        var before=ledger.snapshot();
+        assertFalse(ledger.accept(recipe,2,ResourceAmounts.multiply(recipe.inputs(),2),Action.SIMULATE));
+        assertFalse(ledger.accept(recipe,2,ResourceAmounts.multiply(recipe.inputs(),2),Action.EXECUTE));
+        assertEquals(before,ledger.snapshot());
+        assertTrue(ledger.accept(recipe,1,recipe.inputs(),Action.EXECUTE));
+        var restored=OrderLedgerCodec.read(OrderLedgerCodec.write(ledger)).ledger().orElseThrow();
+        assertEquals(ledger.snapshot(),restored.snapshot());
+        assertTrue(restored.busy());
+        var id=restored.next().orElseThrow().id();
+        completeOne(restored,id);
+        assertEquals(4_095,restored.remainingBatches());
+        assertFalse(restored.busy());
+        assertEquals(ResourceAmounts.multiply(recipe.inputs(),4_094),restored.order(id).orElseThrow().ownedInputs());
+        assertEquals(recipe.outputs(),restored.order(id).orElseThrow().pendingOutputs());
+    }
+    @Test void separatePatternPushesStillHaveABoundedOrderCount() {
+        var ledger=new OrderLedger();var recipe=recipe();
+        for(int i=0;i<64;i++)assertTrue(ledger.accept(recipe,1,recipe.inputs(),Action.EXECUTE));
+        assertTrue(ledger.busy());
+        assertFalse(ledger.accept(recipe,1,recipe.inputs(),Action.EXECUTE));
+        assertEquals(64,ledger.remainingBatches());
     }
     @Test void exactJsonRejectsFutureFieldsDuplicateKeysAndFractionalAmountsWithoutLosingRawData() {
         var ledger=accepted(1);String valid=OrderLedgerCodec.write(ledger);

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:expansion_box_swamp_gum",
+  "item": "productivetrees:expansion_box_swamp_gum",
+  "disabled": true
+}

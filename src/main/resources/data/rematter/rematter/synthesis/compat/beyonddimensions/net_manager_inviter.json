@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "beyonddimensions",
+  "required_item": "beyonddimensions:net_manager_inviter",
+  "item": "beyonddimensions:net_manager_inviter",
+  "disabled": true
+}

@@ -105,6 +105,20 @@ class ReForgingDataTest {
         ChemistryRegistry registry = integration();
         Map<String, Long> amounts = new TreeMap<>();
         amounts.put("minecraft:quartz", 1_000L);
+        amounts.put("easy_mob_farm:knife_enhancement", 4_000L);
+        amounts.put("easy_mob_farm:sword_enhancement", 4_000L);
+        amounts.put("ae2:light_detector", 1_000L);
+        amounts.put("ae2:nether_quartz_wrench", 5_000L);
+        Map.of("axe", 3, "pickaxe", 3, "sword", 2, "hoe", 2, "shovel", 1).forEach((tool, gems) -> {
+            String id = "ae2:nether_quartz_" + tool;
+            var cellulose = SubstanceKey.of("rematter:cellulose", Phase.SOLID);
+            assertEquals(Map.of(CRYSTAL, gems * 1_000L, cellulose, tool.equals("sword") ? 20L : 40L),
+                    registry.profile(id).orElseThrow().matter(), id);
+            assertFalse(registry.synthesisPolicy().allowsItem(id));
+        });
+        for (int pattern = 0; pattern < 16; pattern++) {
+            amounts.put("botania:azulejo_" + pattern, 4_000L);
+        }
         amounts.put("minecraft:quartz_block", 4_000L);
         amounts.put("minecraft:smooth_quartz", 4_000L);
         amounts.put("minecraft:quartz_bricks", 4_000L);
@@ -131,6 +145,37 @@ class ReForgingDataTest {
         for (String block : Set.of("dark_quartz", "mana_quartz", "blaze_quartz", "lavender_quartz",
                 "red_quartz", "elf_quartz", "sunny_quartz", "shimmer_quartz")) {
             amounts.put("botania:" + block, 4_000L);
+            if (!block.equals("shimmer_quartz")) {
+                amounts.put("botania:chiseled_" + block, 4_000L);
+                for (String part : Set.of("_pillar", "_stairs", "_slab")) {
+                    amounts.put("botania:" + block + part, 4_000L);
+                }
+            }
+        }
+        for (String part : Set.of("_stairs", "_slab")) {
+            amounts.put("minecraft:quartz" + part, 4_000L);
+            amounts.put("minecraft:smooth_quartz" + part, 4_000L);
+        }
+        for (String part : Set.of("", "_stairs", "_slab")) {
+            for (String pattern : Set.of("bordered", "brick_paving", "chiseled_pillar", "crosses",
+                    "diagonal_tiles", "pattern", "rotated_bricks", "rows", "scales", "small_tiles",
+                    "squares", "stripes", "tiles")) {
+                String id = "rechiseled:quartz_block_" + pattern + part;
+                amounts.put(id, 4_000L);
+                amounts.put(id + "_connecting", 4_000L);
+            }
+            amounts.put("rechiseled:quartz_block_chiseled_squares" + part, 4_000L);
+            amounts.put("rechiseled:quartz_block_connecting" + part + "_connecting", 4_000L);
+        }
+        amounts.put("refurbished_furniture:plate", 4_000L);
+        amounts.put("infinity_nexus_miner:quartz_structure", 3_000L);
+        for (String modifier : Set.of("", "_a", "_m", "_p", "_na", "_nm", "_np")) {
+            String glass = "enderio:fused_quartz" + modifier;
+            amounts.put(glass, 4_000L);
+            for (String color : Set.of("white", "orange", "magenta", "light_blue", "yellow", "lime", "pink",
+                    "gray", "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black")) {
+                amounts.put(glass + "_" + color, 4_000L);
+            }
         }
         Set<String> canonicalSynth = Set.of("minecraft:quartz", "minecraft:quartz_block", "resourceunified:quartz_dust", "thaumaturge:nugget_quartz");
         Set<String> aliasedDusts = Set.of("enderio:powdered_quartz", "ftbic:quartz_dust", "mekanism:dust_quartz", "oritech:quartz_dust");
@@ -140,7 +185,9 @@ class ReForgingDataTest {
         amounts.forEach((item, amount) -> {
             var profile = registry.profile(item).orElseThrow();
             assertEquals(Map.of(CRYSTAL, amount), profile.matter(), item);
-            assertEquals(item.equals("thaumaturge:nugget_quartz") || item.equals("resourceunified:quartz_nugget") ? 9 : 1, profile.itemCount(), item);
+            boolean nugget = item.equals("thaumaturge:nugget_quartz") || item.equals("resourceunified:quartz_nugget");
+            boolean slab = item.endsWith("_slab") || item.endsWith("_slab_connecting");
+            assertEquals(nugget ? 9 : slab ? 2 : 1, profile.itemCount(), item);
             assertEquals(canonicalSynth.contains(item), registry.synthesisPolicy().category(item).isPresent(), item);
             if (aliasedDusts.contains(item)) {
                 assertEquals("resourceunified:quartz_dust", registry.synthesisPolicy().canonicalTarget(item), item);

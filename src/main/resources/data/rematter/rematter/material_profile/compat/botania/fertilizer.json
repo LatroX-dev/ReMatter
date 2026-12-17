@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:fertilizer",
+  "item": "botania:fertilizer",
+  "matter": [
+    {
+      "substance": "rematter:calcium_phosphate",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:pigment",
+      "phase": "solid",
+      "amount": 1600
+    }
+  ],
+  "decomposition_energy": 14800,
+  "synthesis_energy": 29600,
+  "ticks": 370
+}

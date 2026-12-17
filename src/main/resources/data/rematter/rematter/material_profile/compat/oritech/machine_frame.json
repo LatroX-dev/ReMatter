@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "oritech",
+  "required_item": "oritech:machine_frame",
+  "item": "oritech:machine_frame",
+  "item_count": 16,
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1125
+    },
+    {
+      "substance": "rematter:nickel",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 25000,
+  "synthesis_energy": 50000,
+  "ticks": 625
+}

@@ -147,6 +147,7 @@ public final class MatterCableBlock extends PipeBlock {
         if (neighbor.getBlock() instanceof FluidPumpBlock) {
             return be instanceof FluidPumpBlockEntity pump ? pump.allowsPower(outward) : outward != Direction.DOWN;
         }
+        if (neighbor.getBlock() instanceof QuantumControllerBlock) return false;
         if (neighbor.getBlock() instanceof ChargingPadBlock) {
             return be instanceof ChargingPadBlockEntity pad ? pad.allowsPower(outward) : outward != Direction.UP;
         }

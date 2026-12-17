@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "easy_villagers",
+  "required_item": "easy_villagers:converter",
+  "item": "easy_villagers:converter",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 42000,
+  "synthesis_energy": 84000,
+  "ticks": 1050
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "oritechthings",
+  "required_item": "oritechthings:addon_block_capacitor_tier_2",
+  "item": "oritechthings:addon_block_capacitor_tier_2",
+  "disabled": true
+}

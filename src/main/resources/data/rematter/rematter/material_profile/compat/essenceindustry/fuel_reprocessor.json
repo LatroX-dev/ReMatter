@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "essenceindustry",
+  "required_item": "essenceindustry:fuel_reprocessor",
+  "item": "essenceindustry:fuel_reprocessor",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 2500
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 11500
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 3500
+    }
+  ],
+  "decomposition_energy": 150000,
+  "synthesis_energy": 300000,
+  "ticks": 3750
+}

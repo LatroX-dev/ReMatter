@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "biomesoplenty",
+  "required_item": "biomesoplenty:wilted_lily",
+  "item": "biomesoplenty:wilted_lily",
+  "category": "natural_material"
+}

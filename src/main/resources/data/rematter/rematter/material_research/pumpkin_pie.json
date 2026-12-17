@@ -2,6 +2,7 @@
   "schema": 1,
   "name": "Pumpkin Pie",
   "items": [
+    "farmersdelight:pumpkin_pie_slice",
     "minecraft:pumpkin_pie"
   ],
   "substances": [

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "bakeries",
+  "required_item": "bakeries:black_white_concrete",
+  "item": "bakeries:black_white_concrete",
+  "disabled": true
+}

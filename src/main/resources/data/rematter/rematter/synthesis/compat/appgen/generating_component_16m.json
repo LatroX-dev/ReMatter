@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "appgen",
+  "required_item": "appgen:generating_component_16m",
+  "item": "appgen:generating_component_16m",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "wildcreatures",
+  "required_item": "wildcreatures:eagle_head",
+  "item": "wildcreatures:eagle_head",
+  "disabled": true
+}

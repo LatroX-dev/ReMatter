@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "refinedstorage",
+  "required_item": "refinedstorage:green_external_storage",
+  "item": "refinedstorage:green_external_storage",
+  "disabled": true
+}

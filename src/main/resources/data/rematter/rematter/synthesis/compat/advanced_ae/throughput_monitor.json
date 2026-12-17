@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "advanced_ae",
+  "required_item": "advanced_ae:throughput_monitor",
+  "item": "advanced_ae:throughput_monitor",
+  "disabled": true
+}

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "justdirethings",
+  "required_item": "justdirethings:upgrade_instabreak",
+  "item": "justdirethings:upgrade_instabreak",
+  "matter": [
+    {
+      "substance": "rematter:astrion",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1800
+    },
+    {
+      "substance": "rematter:netherium",
+      "phase": "solid",
+      "amount": 8000
+    }
+  ],
+  "decomposition_energy": 270400,
+  "synthesis_energy": 540800,
+  "ticks": 6760
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "supplementaries",
+  "required_item": "supplementaries:timber_cross_brace",
+  "item": "supplementaries:timber_cross_brace",
+  "disabled": true
+}

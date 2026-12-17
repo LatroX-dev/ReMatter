@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "exdeorum",
+  "required_item": "exdeorum:birch_crucible",
+  "item": "exdeorum:birch_crucible",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 7300
+    }
+  ],
+  "decomposition_energy": 58400,
+  "synthesis_energy": 116800,
+  "ticks": 1460
+}

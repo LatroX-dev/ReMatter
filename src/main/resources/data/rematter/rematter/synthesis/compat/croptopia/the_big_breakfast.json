@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:the_big_breakfast",
+  "item": "croptopia:the_big_breakfast",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "jamd",
+  "required_item": "jamd:end_portal",
+  "item": "jamd:end_portal",
+  "disabled": true
+}

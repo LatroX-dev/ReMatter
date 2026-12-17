@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "storagedrawers",
+  "required_item": "storagedrawers:balance_fill_upgrade",
+  "item": "storagedrawers:balance_fill_upgrade",
+  "disabled": true
+}

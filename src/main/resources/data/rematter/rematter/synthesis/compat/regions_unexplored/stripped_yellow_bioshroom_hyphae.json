@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "regions_unexplored",
+  "required_item": "regions_unexplored:stripped_yellow_bioshroom_hyphae",
+  "item": "regions_unexplored:stripped_yellow_bioshroom_hyphae",
+  "disabled": true
+}

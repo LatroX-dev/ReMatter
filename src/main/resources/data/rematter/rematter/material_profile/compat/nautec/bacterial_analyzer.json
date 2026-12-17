@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "nautec",
+  "required_item": "nautec:bacterial_analyzer",
+  "item": "nautec:bacterial_analyzer",
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1600
+    },
+    {
+      "substance": "rematter:prismarine_crystal",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:prismarine_shard",
+      "phase": "solid",
+      "amount": 8000
+    }
+  ],
+  "decomposition_energy": 83200,
+  "synthesis_energy": 166400,
+  "ticks": 2080
+}

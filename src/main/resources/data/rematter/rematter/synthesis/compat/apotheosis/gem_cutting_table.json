@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "apotheosis",
+  "required_item": "apotheosis:gem_cutting_table",
+  "item": "apotheosis:gem_cutting_table",
+  "disabled": true
+}

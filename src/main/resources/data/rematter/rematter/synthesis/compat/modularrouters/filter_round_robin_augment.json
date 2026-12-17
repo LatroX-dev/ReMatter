@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "modularrouters",
+  "required_item": "modularrouters:filter_round_robin_augment",
+  "item": "modularrouters:filter_round_robin_augment",
+  "disabled": true
+}

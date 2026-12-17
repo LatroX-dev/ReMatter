@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "forbidden_arcanus",
+  "required_item": "forbidden_arcanus:wax",
+  "item": "forbidden_arcanus:wax",
+  "item_count": 2,
+  "matter": [
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 200
+    },
+    {
+      "substance": "rematter:sucrose",
+      "phase": "solid",
+      "amount": 600
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 450
+    }
+  ],
+  "decomposition_energy": 10000,
+  "synthesis_energy": 20000,
+  "ticks": 250
+}

@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:ajvar_toast",
+  "item": "croptopia:ajvar_toast",
+  "matter": [
+    {
+      "substance": "rematter:salt",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:starch",
+      "phase": "solid",
+      "amount": 100
+    },
+    {
+      "substance": "rematter:sucrose",
+      "phase": "solid",
+      "amount": 300
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 300
+    }
+  ],
+  "decomposition_energy": 13600,
+  "synthesis_energy": 27200,
+  "ticks": 340
+}

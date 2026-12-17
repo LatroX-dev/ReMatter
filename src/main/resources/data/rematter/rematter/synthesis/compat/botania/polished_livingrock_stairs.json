@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:polished_livingrock_stairs",
+  "item": "botania:polished_livingrock_stairs",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:holy_symbol",
+  "item": "botania:holy_symbol",
+  "disabled": true
+}

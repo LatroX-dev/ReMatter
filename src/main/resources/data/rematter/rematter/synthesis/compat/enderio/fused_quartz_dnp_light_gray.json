@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "enderio",
+  "required_item": "enderio:fused_quartz_dnp_light_gray",
+  "item": "enderio:fused_quartz_dnp_light_gray",
+  "disabled": true
+}

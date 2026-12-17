@@ -2,7 +2,22 @@
   "schema": 1,
   "name": "Organic Dye",
   "items": [
+    "botania:cosmetic_alien_antenna",
+    "botania:cosmetic_anaglyph_glasses",
+    "botania:cosmetic_botanist_emblem",
+    "botania:cosmetic_clock_eye",
+    "botania:cosmetic_devil_horns",
+    "botania:cosmetic_four_leaf_clover",
+    "botania:cosmetic_groucho_glasses",
+    "botania:cosmetic_hyper_plus",
+    "botania:cosmetic_lusitanic_shield",
+    "botania:cosmetic_orange_shades",
+    "botania:cosmetic_questgiver_mark",
+    "botania:cosmetic_thick_eyebrows",
+    "botania:cosmetic_unicorn_horn",
+    "botania:fertilizer",
     "botania:floral_bifrost_powder",
+    "glassential:glass_painter",
     "minecraft:black_dye",
     "minecraft:blue_dye",
     "minecraft:brown_dye",
@@ -18,7 +33,8 @@
     "minecraft:purple_dye",
     "minecraft:red_dye",
     "minecraft:white_dye",
-    "minecraft:yellow_dye"
+    "minecraft:yellow_dye",
+    "modularrouters:camouflage_upgrade"
   ],
   "substances": [
     {
@@ -29,5 +45,23 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 1,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "botania:cosmetic_alien_antenna",
+    "botania:cosmetic_anaglyph_glasses",
+    "botania:cosmetic_botanist_emblem",
+    "botania:cosmetic_clock_eye",
+    "botania:cosmetic_devil_horns",
+    "botania:cosmetic_four_leaf_clover",
+    "botania:cosmetic_groucho_glasses",
+    "botania:cosmetic_hyper_plus",
+    "botania:cosmetic_lusitanic_shield",
+    "botania:cosmetic_orange_shades",
+    "botania:cosmetic_questgiver_mark",
+    "botania:cosmetic_thick_eyebrows",
+    "botania:cosmetic_unicorn_horn",
+    "botania:fertilizer",
+    "glassential:glass_painter",
+    "modularrouters:camouflage_upgrade"
+  ]
 }

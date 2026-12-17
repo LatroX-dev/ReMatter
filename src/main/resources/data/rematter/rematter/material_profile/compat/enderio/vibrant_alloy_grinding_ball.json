@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "required_mod": "enderio",
+  "required_item": "enderio:vibrant_alloy_grinding_ball",
+  "item": "enderio:vibrant_alloy_grinding_ball",
+  "item_count": 24,
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 1250
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 2500
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 625
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 2500
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 1250
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 625
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 6250
+    }
+  ],
+  "decomposition_energy": 120000,
+  "synthesis_energy": 240000,
+  "ticks": 3000
+}

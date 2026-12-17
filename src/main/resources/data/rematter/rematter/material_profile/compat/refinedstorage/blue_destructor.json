@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "required_mod": "refinedstorage",
+  "required_item": "refinedstorage:blue_destructor",
+  "item": "refinedstorage:blue_destructor",
+  "item_count": 3,
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 6250
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 1125
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 6375
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 12000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 6250
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 1500
+    }
+  ],
+  "decomposition_energy": 340000,
+  "synthesis_energy": 680000,
+  "ticks": 8500
+}

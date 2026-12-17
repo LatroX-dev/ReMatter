@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "powah",
+  "required_item": "powah:solar_panel_niotic",
+  "item": "powah:solar_panel_niotic",
+  "disabled": true
+}

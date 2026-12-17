@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:coal_block_stripes",
+  "item": "rechiseled:coal_block_stripes",
+  "matter": [
+    {
+      "substance": "rematter:coal",
+      "phase": "solid",
+      "amount": 9000
+    }
+  ],
+  "decomposition_energy": 72000,
+  "synthesis_energy": 576000,
+  "ticks": 1800
+}

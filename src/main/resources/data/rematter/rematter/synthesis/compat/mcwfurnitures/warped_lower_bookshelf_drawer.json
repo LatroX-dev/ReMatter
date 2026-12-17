@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwfurnitures",
+  "required_item": "mcwfurnitures:warped_lower_bookshelf_drawer",
+  "item": "mcwfurnitures:warped_lower_bookshelf_drawer",
+  "disabled": true
+}

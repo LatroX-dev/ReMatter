@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:corporea_spark_master",
+  "item": "botania:corporea_spark_master",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 450
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 1125
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 2250
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 2250
+    },
+    {
+      "substance": "rematter:sulfur",
+      "phase": "solid",
+      "amount": 1125
+    }
+  ],
+  "decomposition_energy": 131600,
+  "synthesis_energy": 263200,
+  "ticks": 3290
+}

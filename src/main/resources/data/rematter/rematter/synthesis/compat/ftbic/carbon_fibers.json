@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ftbic",
+  "required_item": "ftbic:carbon_fibers",
+  "item": "ftbic:carbon_fibers",
+  "disabled": true
+}

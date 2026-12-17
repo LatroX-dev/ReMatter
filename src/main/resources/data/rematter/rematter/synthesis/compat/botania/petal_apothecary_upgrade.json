@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:petal_apothecary_upgrade",
+  "item": "botania:petal_apothecary_upgrade",
+  "disabled": true
+}

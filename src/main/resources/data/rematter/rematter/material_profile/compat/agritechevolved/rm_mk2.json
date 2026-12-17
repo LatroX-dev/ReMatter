@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "required_mod": "agritechevolved",
+  "required_item": "agritechevolved:rm_mk2",
+  "item": "agritechevolved:rm_mk2",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 22000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 200
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 18000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 22000
+    }
+  ],
+  "decomposition_energy": 569600,
+  "synthesis_energy": 1139200,
+  "ticks": 14240,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 200
+      }
+    ]
+  }
+}

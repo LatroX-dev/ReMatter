@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "justdirethings",
+  "required_item": "justdirethings:eclipsealloy_sword",
+  "item": "justdirethings:eclipsealloy_sword",
+  "matter": [
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 225
+    },
+    {
+      "substance": "rematter:netherium",
+      "phase": "solid",
+      "amount": 450
+    }
+  ],
+  "decomposition_energy": 5400,
+  "synthesis_energy": 10800,
+  "ticks": 135
+}

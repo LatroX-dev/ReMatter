@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "exdeorum",
+  "required_item": "exdeorum:mangrove_barrel",
+  "item": "exdeorum:mangrove_barrel",
+  "disabled": true
+}

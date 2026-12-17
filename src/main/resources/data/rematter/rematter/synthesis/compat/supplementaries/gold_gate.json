@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "supplementaries",
+  "required_item": "supplementaries:gold_gate",
+  "item": "supplementaries:gold_gate",
+  "disabled": true
+}

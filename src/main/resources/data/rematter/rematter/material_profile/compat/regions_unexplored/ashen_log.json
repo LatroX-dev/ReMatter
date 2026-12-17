@@ -11,5 +11,12 @@
   ],
   "decomposition_energy": 9000,
   "synthesis_energy": 18000,
-  "ticks": 240
+  "ticks": 240,
+  "synthesis_matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 2400
+    }
+  ]
 }

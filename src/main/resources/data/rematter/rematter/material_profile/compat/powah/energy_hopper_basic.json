@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "powah",
+  "required_item": "powah:energy_hopper_basic",
+  "item": "powah:energy_hopper_basic",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 4500
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 15000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 4500
+    }
+  ],
+  "decomposition_energy": 200400,
+  "synthesis_energy": 400800,
+  "ticks": 5010
+}

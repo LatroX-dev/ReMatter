@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwfurnitures",
+  "required_item": "mcwfurnitures:stripped_pale_oak_end_table",
+  "item": "mcwfurnitures:stripped_pale_oak_end_table",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 2800
+    }
+  ],
+  "decomposition_energy": 22400,
+  "synthesis_energy": 44800,
+  "ticks": 560
+}

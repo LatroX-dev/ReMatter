@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "travelersbackpack",
+  "required_item": "travelersbackpack:diamond_tier_upgrade",
+  "item": "travelersbackpack:diamond_tier_upgrade",
+  "matter": [
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 500
+    }
+  ],
+  "decomposition_energy": 68000,
+  "synthesis_energy": 136000,
+  "ticks": 1700
+}

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "oritechthings",
+  "required_item": "oritechthings:addon_block_efficiency_tier_2",
+  "item": "oritechthings:addon_block_efficiency_tier_2",
+  "matter": [
+    {
+      "substance": "rematter:carbon",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 5500
+    },
+    {
+      "substance": "rematter:hydrogen",
+      "phase": "gas",
+      "amount": 5000
+    },
+    {
+      "substance": "rematter:lapis",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:platinum",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 196000,
+  "synthesis_energy": 392000,
+  "ticks": 4900
+}

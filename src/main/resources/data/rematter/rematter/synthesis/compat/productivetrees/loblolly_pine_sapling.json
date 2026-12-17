@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:loblolly_pine_sapling",
+  "item": "productivetrees:loblolly_pine_sapling",
+  "disabled": true
+}

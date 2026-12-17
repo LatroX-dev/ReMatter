@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "torchmaster",
+  "required_item": "torchmaster:feral_flare_lantern",
+  "item": "torchmaster:feral_flare_lantern",
+  "disabled": true
+}

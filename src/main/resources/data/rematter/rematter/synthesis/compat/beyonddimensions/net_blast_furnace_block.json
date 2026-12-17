@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "beyonddimensions",
+  "required_item": "beyonddimensions:net_blast_furnace_block",
+  "item": "beyonddimensions:net_blast_furnace_block",
+  "disabled": true
+}

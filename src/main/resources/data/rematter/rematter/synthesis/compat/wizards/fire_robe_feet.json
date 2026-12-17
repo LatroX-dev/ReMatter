@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "wizards",
+  "required_item": "wizards:fire_robe_feet",
+  "item": "wizards:fire_robe_feet",
+  "disabled": true
+}

@@ -31,7 +31,8 @@ final class MonitorTelemetry {
 
     Reading menuReading(Player viewer, NetworkRateTracker tracker, PrimalRateWindow viewerPrimalRates) {
         if (!monitor.canAccess(viewer)) return Reading.EMPTY;
-        if (monitor.securityMode() != SecurityMode.PUBLIC || monitor.displayMode() == DisplayMode.TANK_LEVEL) {
+        if (monitor.securityMode() != SecurityMode.PUBLIC || monitor.displayMode() == DisplayMode.TANK_LEVEL
+                || monitor.displayMode() == DisplayMode.QUANTUM_ENERGY) {
             return sample(viewer, tracker, viewerPrimalRates);
         }
         return currentReading;
@@ -40,7 +41,8 @@ final class MonitorTelemetry {
     /** Viewer-scoped telemetry read for Jade providers (never leaks cached or unauthorized private telemetry). */
     Reading jadeReading(@Nullable Player viewer) {
         if (viewer == null || !monitor.canAccess(viewer)) return Reading.EMPTY;
-        if (monitor.securityMode() != SecurityMode.PUBLIC || monitor.displayMode() == DisplayMode.TANK_LEVEL) {
+        if (monitor.securityMode() != SecurityMode.PUBLIC || monitor.displayMode() == DisplayMode.TANK_LEVEL
+                || monitor.displayMode() == DisplayMode.QUANTUM_ENERGY) {
             return sample(viewer, new NetworkRateTracker(), new PrimalRateWindow());
         }
         return currentReading;
@@ -50,6 +52,9 @@ final class MonitorTelemetry {
         if (!monitor.networkLive() || !(monitor.getLevel() instanceof ServerLevel server)) return Reading.EMPTY;
         if (monitor.displayMode() == DisplayMode.TANK_LEVEL) {
             return MonitorStorageSampler.sample(monitor, server, viewer).reading();
+        }
+        if (monitor.displayMode() == DisplayMode.QUANTUM_ENERGY) {
+            return MonitorQuantumEnergy.sample(monitor, viewer);
         }
         return MonitorNetworkSampler.sample(monitor, server, viewer, tracker, primalTracker);
     }
@@ -61,7 +66,7 @@ final class MonitorTelemetry {
                 boolean hasSubject = monitor.target() != null || (monitor.isMultiPanelWall() && !monitor.watchlist().isEmpty());
                 yield hasSubject && r.secondary() > 0L ? safePercent(r.primary(), r.secondary()) : -1;
             }
-            case NETWORK_ENERGY, TANK_LEVEL, NETWORK_STATUS -> r.secondary() > 0L ? safePercent(r.primary(), r.secondary()) : -1;
+            case NETWORK_ENERGY, QUANTUM_ENERGY, TANK_LEVEL, NETWORK_STATUS -> r.secondary() > 0L ? safePercent(r.primary(), r.secondary()) : -1;
             case REACTOR_FLUX -> (int) Math.clamp(r.primary() / 10L, 0L, 100L);
             case OVERVIEW -> r.overview().energyCap() > 0L ? safePercent(r.overview().energyStored(), r.overview().energyCap()) : -1;
         };
@@ -105,7 +110,8 @@ final class MonitorTelemetry {
             sourceBe = storageSample.sourceBe();
         } else {
             reading = sample(null, rateTracker, primalRates);
-            sourceKey = monitor.displayMode().id() + ":" + (monitor.target() == null ? "" : monitor.target()) + ":" + monitor.watchlist()
+            sourceKey = monitor.displayMode() == DisplayMode.QUANTUM_ENERGY
+                    ? MonitorQuantumEnergy.sourceKey(monitor) : monitor.displayMode().id() + ":" + (monitor.target() == null ? "" : monitor.target()) + ":" + monitor.watchlist()
                     + ":" + (monitor.remoteTargetPos() == null ? "" : monitor.remoteTargetPos().asLong());
             sourceBe = null;
         }

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:bone_block_cracked",
+  "item": "rechiseled:bone_block_cracked",
+  "disabled": true
+}

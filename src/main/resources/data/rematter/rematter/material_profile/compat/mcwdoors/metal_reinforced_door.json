@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwdoors",
+  "required_item": "mcwdoors:metal_reinforced_door",
+  "item": "mcwdoors:metal_reinforced_door",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 31000
+    }
+  ],
+  "decomposition_energy": 248000,
+  "synthesis_energy": 496000,
+  "ticks": 6200
+}

@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "required_mod": "resourceunified",
+  "required_item": "resourceunified:iron_ore_hammer",
+  "item": "resourceunified:iron_ore_hammer",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 300
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 18000
+    }
+  ],
+  "decomposition_energy": 146400,
+  "synthesis_energy": 292800,
+  "ticks": 3660,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 300
+      }
+    ]
+  }
+}

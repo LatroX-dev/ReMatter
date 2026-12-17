@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "enderio",
+  "required_item": "enderio:soul_chain",
+  "item": "enderio:soul_chain",
+  "item_count": 18,
+  "matter": [
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 18000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 11000
+    }
+  ],
+  "decomposition_energy": 232000,
+  "synthesis_energy": 464000,
+  "ticks": 5800
+}

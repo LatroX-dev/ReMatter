@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:star_anise_sapling",
+  "item": "productivetrees:star_anise_sapling",
+  "disabled": true
+}

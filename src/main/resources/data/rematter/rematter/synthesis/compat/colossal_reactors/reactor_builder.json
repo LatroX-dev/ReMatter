@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "colossal_reactors",
+  "required_item": "colossal_reactors:reactor_builder",
+  "item": "colossal_reactors:reactor_builder",
+  "disabled": true
+}

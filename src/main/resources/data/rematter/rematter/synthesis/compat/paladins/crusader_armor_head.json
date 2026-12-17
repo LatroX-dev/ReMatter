@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "paladins",
+  "required_item": "paladins:crusader_armor_head",
+  "item": "paladins:crusader_armor_head",
+  "disabled": true
+}

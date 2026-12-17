@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "cabletiers",
+  "required_item": "cabletiers:mega_destructor",
+  "item": "cabletiers:mega_destructor",
+  "disabled": true
+}

@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "required_mod": "bakeries",
+  "required_item": "bakeries:raw_salt_block",
+  "item": "bakeries:raw_salt_block",
+  "synthesis_machine": "material_synthesizer",
+  "crystallization_tier": 1,
+  "category": "natural_material"
+}

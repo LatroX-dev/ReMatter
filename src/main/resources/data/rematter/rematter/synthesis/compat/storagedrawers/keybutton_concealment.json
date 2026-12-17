@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "storagedrawers",
+  "required_item": "storagedrawers:keybutton_concealment",
+  "item": "storagedrawers:keybutton_concealment",
+  "disabled": true
+}

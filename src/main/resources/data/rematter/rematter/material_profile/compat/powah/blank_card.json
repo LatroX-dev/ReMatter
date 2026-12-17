@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "powah",
+  "required_item": "powah:blank_card",
+  "item": "powah:blank_card",
+  "item_count": 4,
+  "matter": [
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1125
+    }
+  ],
+  "decomposition_energy": 11000,
+  "synthesis_energy": 22000,
+  "ticks": 275
+}

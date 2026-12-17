@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "refinedflowanalytics",
+  "required_item": "refinedflowanalytics:blue_flow_detector",
+  "item": "refinedflowanalytics:blue_flow_detector",
+  "disabled": true
+}

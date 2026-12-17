@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "required_mod": "storagedrawers",
+  "required_item": "storagedrawers:magnet_upgrade_3",
+  "item": "storagedrawers:magnet_upgrade_3",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 1300
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 12000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 9500
+    }
+  ],
+  "decomposition_energy": 182400,
+  "synthesis_energy": 364800,
+  "ticks": 4560,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 500
+      }
+    ]
+  }
+}

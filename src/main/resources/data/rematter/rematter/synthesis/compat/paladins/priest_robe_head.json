@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "paladins",
+  "required_item": "paladins:priest_robe_head",
+  "item": "paladins:priest_robe_head",
+  "disabled": true
+}

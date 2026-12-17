@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "farmersdelight",
+  "required_item": "farmersdelight:kelp_roll",
+  "item": "farmersdelight:kelp_roll",
+  "disabled": true
+}

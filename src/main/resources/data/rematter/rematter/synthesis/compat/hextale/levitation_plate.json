@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "hextale",
+  "required_item": "hextale:levitation_plate",
+  "item": "hextale:levitation_plate",
+  "disabled": true
+}

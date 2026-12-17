@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:cobblestone_chiseled_border",
+  "item": "rechiseled:cobblestone_chiseled_border",
+  "disabled": true
+}

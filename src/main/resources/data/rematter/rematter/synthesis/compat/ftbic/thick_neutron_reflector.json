@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ftbic",
+  "required_item": "ftbic:thick_neutron_reflector",
+  "item": "ftbic:thick_neutron_reflector",
+  "disabled": true
+}

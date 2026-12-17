@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "fishofthieves",
+  "required_item": "fishofthieves:pink_plumeria",
+  "item": "fishofthieves:pink_plumeria",
+  "category": "natural_material"
+}

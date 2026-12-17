@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:elite_auto_crafter",
+  "item": "energizedpower:elite_auto_crafter",
+  "disabled": true
+}

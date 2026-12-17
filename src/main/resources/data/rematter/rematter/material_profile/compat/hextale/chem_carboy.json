@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "hextale",
+  "required_item": "hextale:chem_carboy",
+  "item": "hextale:chem_carboy",
+  "matter": [
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 375
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 19000,
+  "synthesis_energy": 38000,
+  "ticks": 475
+}

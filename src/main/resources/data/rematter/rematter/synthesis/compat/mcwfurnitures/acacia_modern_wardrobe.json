@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwfurnitures",
+  "required_item": "mcwfurnitures:acacia_modern_wardrobe",
+  "item": "mcwfurnitures:acacia_modern_wardrobe",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:pineapple_juice",
+  "item": "croptopia:pineapple_juice",
+  "disabled": true
+}

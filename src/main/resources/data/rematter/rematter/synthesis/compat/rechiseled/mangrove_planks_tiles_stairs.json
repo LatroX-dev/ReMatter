@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:mangrove_planks_tiles_stairs",
+  "item": "rechiseled:mangrove_planks_tiles_stairs",
+  "disabled": true
+}

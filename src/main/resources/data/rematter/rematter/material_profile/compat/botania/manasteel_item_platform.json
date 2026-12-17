@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:manasteel_item_platform",
+  "item": "botania:manasteel_item_platform",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 5400
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 51200,
+  "synthesis_energy": 102400,
+  "ticks": 1280
+}

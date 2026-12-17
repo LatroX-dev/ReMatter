@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "farmersdelight",
+  "required_item": "farmersdelight:grilled_salmon",
+  "item": "farmersdelight:grilled_salmon",
+  "matter": [
+    {
+      "substance": "rematter:starch",
+      "phase": "solid",
+      "amount": 300
+    },
+    {
+      "substance": "rematter:sucrose",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 250
+    }
+  ],
+  "decomposition_energy": 6400,
+  "synthesis_energy": 12800,
+  "ticks": 160
+}

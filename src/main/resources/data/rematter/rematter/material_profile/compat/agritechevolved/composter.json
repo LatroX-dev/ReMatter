@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "agritechevolved",
+  "required_item": "agritechevolved:composter",
+  "item": "agritechevolved:composter",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 350
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 66800,
+  "synthesis_energy": 133600,
+  "ticks": 1670
+}

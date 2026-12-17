@@ -3,8 +3,21 @@
   "name": "Eclipsealloy",
   "items": [
     "jaopca:storage_blocks.eclipsealloy",
+    "justdirethings:bow_eclipsealloy",
+    "justdirethings:eclipsealloy_axe",
     "justdirethings:eclipsealloy_block",
+    "justdirethings:eclipsealloy_boots",
+    "justdirethings:eclipsealloy_chestplate",
+    "justdirethings:eclipsealloy_helmet",
+    "justdirethings:eclipsealloy_hoe",
     "justdirethings:eclipsealloy_ingot",
+    "justdirethings:eclipsealloy_leggings",
+    "justdirethings:eclipsealloy_pickaxe",
+    "justdirethings:eclipsealloy_shovel",
+    "justdirethings:eclipsealloy_sword",
+    "justdirethings:eclipsegate_wand",
+    "justdirethings:paradoxmachine",
+    "justdirethings:polymorphic_wand_v2",
     "justdirethings:raw_eclipsealloy",
     "resourceunified:eclipsealloy_block"
   ],
@@ -21,5 +34,9 @@
   "derive": false,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "justdirethings:eclipsegate_wand",
+    "justdirethings:polymorphic_wand_v2"
+  ]
 }

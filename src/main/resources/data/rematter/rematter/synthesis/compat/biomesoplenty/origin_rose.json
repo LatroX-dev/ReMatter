@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "biomesoplenty",
+  "required_item": "biomesoplenty:origin_rose",
+  "item": "biomesoplenty:origin_rose",
+  "category": "natural_material"
+}

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "item": "minecraft:oxidized_copper_chain",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 11000
+    }
+  ],
+  "decomposition_energy": 88000,
+  "synthesis_energy": 176000,
+  "ticks": 2200
+}

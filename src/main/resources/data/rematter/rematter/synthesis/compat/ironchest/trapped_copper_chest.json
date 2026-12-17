@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ironchest",
+  "required_item": "ironchest:trapped_copper_chest",
+  "item": "ironchest:trapped_copper_chest",
+  "disabled": true
+}

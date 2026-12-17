@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "sophisticatedbackpacks",
+  "required_item": "sophisticatedbackpacks:stack_upgrade_starter_tier_to_tier_1_conversion",
+  "item": "sophisticatedbackpacks:stack_upgrade_starter_tier_to_tier_1_conversion",
+  "disabled": true
+}

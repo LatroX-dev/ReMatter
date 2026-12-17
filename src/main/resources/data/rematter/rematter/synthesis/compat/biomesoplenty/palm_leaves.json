@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "biomesoplenty",
+  "required_item": "biomesoplenty:palm_leaves",
+  "item": "biomesoplenty:palm_leaves",
+  "category": "natural_material"
+}

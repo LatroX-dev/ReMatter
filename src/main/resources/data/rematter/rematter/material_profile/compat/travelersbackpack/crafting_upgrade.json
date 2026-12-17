@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "travelersbackpack",
+  "required_item": "travelersbackpack:crafting_upgrade",
+  "item": "travelersbackpack:crafting_upgrade",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 1200
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 500
+    }
+  ],
+  "decomposition_energy": 13600,
+  "synthesis_energy": 27200,
+  "ticks": 340
+}

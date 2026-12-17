@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "essenceindustry",
+  "required_item": "essenceindustry:reactor_cooling_channel",
+  "item": "essenceindustry:reactor_cooling_channel",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:konjac_crate",
+  "item": "productivefarming:konjac_crate",
+  "disabled": true
+}

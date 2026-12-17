@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "starcatcher",
+  "required_item": "starcatcher:birch_fish_plaque",
+  "item": "starcatcher:birch_fish_plaque",
+  "disabled": true
+}

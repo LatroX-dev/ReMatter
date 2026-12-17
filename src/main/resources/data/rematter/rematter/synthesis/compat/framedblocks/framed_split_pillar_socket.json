@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "framedblocks",
+  "required_item": "framedblocks:framed_split_pillar_socket",
+  "item": "framedblocks:framed_split_pillar_socket",
+  "disabled": true
+}

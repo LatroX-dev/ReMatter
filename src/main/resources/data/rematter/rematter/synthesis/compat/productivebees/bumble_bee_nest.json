@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivebees",
+  "required_item": "productivebees:bumble_bee_nest",
+  "item": "productivebees:bumble_bee_nest",
+  "disabled": true
+}

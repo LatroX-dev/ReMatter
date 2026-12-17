@@ -4,6 +4,8 @@
   "items": [
     "jaopca:storage_blocks.otherworld_wood",
     "occultism:otherworld_ashes",
+    "occultism:otherworldly_tablet",
+    "occultism:storage_remote_inert",
     "resourceunified:otherworld_wood_block",
     "resourceunified:otherworld_wood_dust"
   ],
@@ -16,5 +18,9 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "occultism:otherworldly_tablet",
+    "occultism:storage_remote_inert"
+  ]
 }

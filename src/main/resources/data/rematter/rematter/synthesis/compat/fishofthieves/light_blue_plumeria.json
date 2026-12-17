@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "fishofthieves",
+  "required_item": "fishofthieves:light_blue_plumeria",
+  "item": "fishofthieves:light_blue_plumeria",
+  "category": "natural_material"
+}

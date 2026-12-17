@@ -2,7 +2,13 @@
   "schema": 1,
   "name": "Botania Shimmerrock",
   "items": [
-    "botania:shimmerrock"
+    "appliedbotanicalmachinery:fluix_mana_pool",
+    "botania:fabulous_pool",
+    "botania:mana_pile_upgrade",
+    "botania:runic_altar_upgrade",
+    "botania:shimmerrock",
+    "botania:shimmerrock_slab",
+    "botania:shimmerrock_stairs"
   ],
   "substances": [
     {
@@ -21,5 +27,9 @@
   "derive": false,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "botania:mana_pile_upgrade",
+    "botania:runic_altar_upgrade"
+  ]
 }

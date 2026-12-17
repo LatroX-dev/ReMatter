@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:elf_glass_pane",
+  "item": "botania:elf_glass_pane",
+  "item_count": 16,
+  "matter": [
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 6000
+    }
+  ],
+  "decomposition_energy": 48000,
+  "synthesis_energy": 96000,
+  "ticks": 1200
+}

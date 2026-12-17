@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "powah",
+  "required_item": "powah:magmator_blazing",
+  "item": "powah:magmator_blazing",
+  "matter": [
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 2500
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 23500
+    }
+  ],
+  "decomposition_energy": 208000,
+  "synthesis_energy": 416000,
+  "ticks": 5200
+}

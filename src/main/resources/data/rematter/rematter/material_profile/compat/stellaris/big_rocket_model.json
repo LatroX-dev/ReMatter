@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_item": "stellaris:big_rocket_model",
+  "item": "stellaris:big_rocket_model",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:astrion",
+      "phase": "solid",
+      "amount": 1600
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 12400
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:titanium",
+      "phase": "solid",
+      "amount": 14000
+    }
+  ],
+  "decomposition_energy": 240000,
+  "synthesis_energy": 480000,
+  "ticks": 6000
+}

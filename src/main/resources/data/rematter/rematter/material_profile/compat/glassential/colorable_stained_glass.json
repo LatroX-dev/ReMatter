@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "glassential",
+  "required_item": "glassential:colorable_stained_glass",
+  "item": "glassential:colorable_stained_glass",
+  "item_count": 8,
+  "matter": [
+    {
+      "substance": "rematter:amethyst",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:pigment",
+      "phase": "solid",
+      "amount": 2036
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 3000
+    }
+  ],
+  "decomposition_energy": 48288,
+  "synthesis_energy": 96576,
+  "ticks": 1208
+}

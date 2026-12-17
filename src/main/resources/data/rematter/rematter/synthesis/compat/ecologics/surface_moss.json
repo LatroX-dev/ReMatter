@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ecologics",
+  "required_item": "ecologics:surface_moss",
+  "item": "ecologics:surface_moss",
+  "disabled": true
+}

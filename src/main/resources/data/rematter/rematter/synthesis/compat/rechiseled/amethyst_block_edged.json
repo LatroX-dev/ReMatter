@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:amethyst_block_edged",
+  "item": "rechiseled:amethyst_block_edged",
+  "disabled": true
+}

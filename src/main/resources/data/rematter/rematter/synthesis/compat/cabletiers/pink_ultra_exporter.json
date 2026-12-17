@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "cabletiers",
+  "required_item": "cabletiers:pink_ultra_exporter",
+  "item": "cabletiers:pink_ultra_exporter",
+  "disabled": true
+}

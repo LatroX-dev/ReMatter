@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rogues",
+  "required_item": "rogues:golden_glaive",
+  "item": "rogues:golden_glaive",
+  "disabled": true
+}

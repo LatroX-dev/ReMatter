@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ftbic",
+  "required_item": "ftbic:containment_reactor_plating",
+  "item": "ftbic:containment_reactor_plating",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "exdeorum",
+  "required_item": "exdeorum:mangrove_compressed_sieve",
+  "item": "exdeorum:mangrove_compressed_sieve",
+  "disabled": true
+}

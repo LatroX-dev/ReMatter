@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "required_mod": "nautec",
+  "required_item": "nautec:laser_junction",
+  "item": "nautec:laser_junction",
+  "item_count": 2,
+  "matter": [
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:prismarine_crystal",
+      "phase": "solid",
+      "amount": 400
+    },
+    {
+      "substance": "rematter:prismarine_shard",
+      "phase": "solid",
+      "amount": 24000
+    }
+  ],
+  "decomposition_energy": 209600,
+  "synthesis_energy": 419200,
+  "ticks": 5240
+}

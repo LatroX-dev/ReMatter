@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "required_mod": "neosync",
+  "required_item": "neosync:zero_point_shell_storage",
+  "item": "neosync:zero_point_shell_storage",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:astrion",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 300
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:emerald",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 5000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 11000
+    },
+    {
+      "substance": "rematter:lapis",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:netherium",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:pigment",
+      "phase": "solid",
+      "amount": 48
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 20750
+    }
+  ],
+  "decomposition_energy": 616784,
+  "synthesis_energy": 1233568,
+  "ticks": 15420
+}

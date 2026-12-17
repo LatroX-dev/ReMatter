@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ae2",
+  "required_item": "ae2:charged_staff",
+  "item": "ae2:charged_staff",
+  "disabled": true
+}

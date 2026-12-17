@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:fluid_freezer",
+  "item": "energizedpower:fluid_freezer",
+  "disabled": true
+}

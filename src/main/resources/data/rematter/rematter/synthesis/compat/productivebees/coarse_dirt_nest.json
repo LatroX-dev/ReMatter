@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivebees",
+  "required_item": "productivebees:coarse_dirt_nest",
+  "item": "productivebees:coarse_dirt_nest",
+  "disabled": true
+}

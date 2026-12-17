@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "hapi",
+  "required_item": "hapi:creature_net",
+  "item": "hapi:creature_net",
+  "disabled": true
+}

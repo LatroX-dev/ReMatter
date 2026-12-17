@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "nautec",
+  "required_item": "nautec:colony_replicator",
+  "item": "nautec:colony_replicator",
+  "disabled": true
+}

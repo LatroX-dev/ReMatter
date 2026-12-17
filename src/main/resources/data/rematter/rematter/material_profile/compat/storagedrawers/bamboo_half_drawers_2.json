@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "required_mod": "storagedrawers",
+  "required_item": "storagedrawers:bamboo_half_drawers_2",
+  "item": "storagedrawers:bamboo_half_drawers_2",
+  "item_count": 2,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 2300
+    }
+  ],
+  "decomposition_energy": 18400,
+  "synthesis_energy": 36800,
+  "ticks": 460
+}

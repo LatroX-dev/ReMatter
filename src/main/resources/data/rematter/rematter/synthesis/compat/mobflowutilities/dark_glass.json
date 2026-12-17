@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mobflowutilities",
+  "required_item": "mobflowutilities:dark_glass",
+  "item": "mobflowutilities:dark_glass",
+  "disabled": true
+}

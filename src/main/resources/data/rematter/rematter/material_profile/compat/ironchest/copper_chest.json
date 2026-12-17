@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "ironchest",
+  "required_item": "ironchest:copper_chest",
+  "item": "ironchest:copper_chest",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 8000
+    }
+  ],
+  "decomposition_energy": 70400,
+  "synthesis_energy": 140800,
+  "ticks": 1760
+}

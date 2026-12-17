@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:priest_emblem_njord",
+  "item": "botania:priest_emblem_njord",
+  "disabled": true
+}

@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "required_mod": "rsinfinitybooster",
+  "required_item": "rsinfinitybooster:infinity_card",
+  "item": "rsinfinitybooster:infinity_card",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:astrion",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 4500
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 8250
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 15000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 4500
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 24750
+    },
+    {
+      "substance": "rematter:netherium",
+      "phase": "solid",
+      "amount": 7000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 14000
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 750
+    },
+    {
+      "substance": "rematter:sulfur",
+      "phase": "solid",
+      "amount": 500
+    }
+  ],
+  "decomposition_energy": 690000,
+  "synthesis_energy": 1380000,
+  "ticks": 17250
+}

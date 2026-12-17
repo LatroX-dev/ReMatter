@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivebees",
+  "required_item": "productivebees:dark_oak_wood_nest",
+  "item": "productivebees:dark_oak_wood_nest",
+  "disabled": true
+}

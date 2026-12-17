@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "forbidden_arcanus",
+  "required_item": "forbidden_arcanus:aurum_sapling",
+  "item": "forbidden_arcanus:aurum_sapling",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 400
+    }
+  ],
+  "decomposition_energy": 3000,
+  "synthesis_energy": 6000,
+  "ticks": 80
+}

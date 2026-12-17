@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:fast_item_conveyor_belt_merger",
+  "item": "energizedpower:fast_item_conveyor_belt_merger",
+  "item_count": 3,
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 3500
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 2400
+    },
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 60000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 25000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 9500
+    }
+  ],
+  "decomposition_energy": 899200,
+  "synthesis_energy": 1798400,
+  "ticks": 22480
+}

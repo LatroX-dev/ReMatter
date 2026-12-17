@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "justdirethings",
+  "required_item": "justdirethings:upgrade_lingering",
+  "item": "justdirethings:upgrade_lingering",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1800
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 78400,
+  "synthesis_energy": 156800,
+  "ticks": 1960
+}

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "runes",
+  "required_item": "runes:medium_rune_pouch",
+  "item": "runes:medium_rune_pouch",
+  "matter": [
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 3750
+    }
+  ],
+  "decomposition_energy": 30000,
+  "synthesis_energy": 60000,
+  "ticks": 750
+}

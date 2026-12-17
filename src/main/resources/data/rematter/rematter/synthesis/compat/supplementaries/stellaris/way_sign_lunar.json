@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "supplementaries",
+  "required_item": "supplementaries:stellaris/way_sign_lunar",
+  "item": "supplementaries:stellaris/way_sign_lunar",
+  "disabled": true
+}

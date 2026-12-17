@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "cargoboats",
+  "required_item": "cargoboats:fluid_motorboat",
+  "item": "cargoboats:fluid_motorboat",
+  "disabled": true
+}

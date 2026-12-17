@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism",
+  "required_item": "mekanism:steel_casing",
+  "item": "mekanism:steel_casing",
+  "disabled": true
+}

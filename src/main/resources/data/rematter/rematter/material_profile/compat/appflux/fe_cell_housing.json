@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "appflux",
+  "required_item": "appflux:fe_cell_housing",
+  "item": "appflux:fe_cell_housing",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 5000
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 750
+    }
+  ],
+  "decomposition_energy": 70000,
+  "synthesis_energy": 140000,
+  "ticks": 1750
+}

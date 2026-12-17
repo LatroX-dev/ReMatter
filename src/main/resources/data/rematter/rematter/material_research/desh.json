@@ -13,11 +13,18 @@
     "resourceunified:moon_desh_ore",
     "resourceunified:raw_desh",
     "resourceunified:raw_desh_block",
+    "stellaris:cargo_module",
     "stellaris:desh_block",
     "stellaris:desh_ingot",
+    "stellaris:hydrogen_motor",
     "stellaris:moon_desh_ore",
     "stellaris:raw_desh",
-    "stellaris:raw_desh_block"
+    "stellaris:raw_desh_block",
+    "stellaris:space_suit_diesel_tank_module_tier_3",
+    "stellaris:space_suit_hydrogen_tank_module_tier_3",
+    "stellaris:space_suit_oil_finder_module_tier_3",
+    "stellaris:space_suit_oxygen_module_tier_3",
+    "stellaris:star_light_panel"
   ],
   "substances": [
     {
@@ -36,5 +43,10 @@
   "derive": false,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "stellaris:cargo_module",
+    "stellaris:hydrogen_motor",
+    "stellaris:space_suit_oxygen_module_tier_3"
+  ]
 }

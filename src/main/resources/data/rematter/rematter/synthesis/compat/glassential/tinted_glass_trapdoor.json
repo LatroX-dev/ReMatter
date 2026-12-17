@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "glassential",
+  "required_item": "glassential:tinted_glass_trapdoor",
+  "item": "glassential:tinted_glass_trapdoor",
+  "disabled": true
+}

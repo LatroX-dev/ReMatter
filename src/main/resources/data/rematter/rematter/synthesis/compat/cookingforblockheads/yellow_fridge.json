@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "cookingforblockheads",
+  "required_item": "cookingforblockheads:yellow_fridge",
+  "item": "cookingforblockheads:yellow_fridge",
+  "disabled": true
+}

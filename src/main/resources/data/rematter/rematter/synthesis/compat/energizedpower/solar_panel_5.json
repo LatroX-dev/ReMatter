@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:solar_panel_5",
+  "item": "energizedpower:solar_panel_5",
+  "disabled": true
+}

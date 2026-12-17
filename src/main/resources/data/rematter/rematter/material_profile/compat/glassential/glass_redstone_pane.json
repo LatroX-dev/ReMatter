@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "glassential",
+  "required_item": "glassential:glass_redstone_pane",
+  "item": "glassential:glass_redstone_pane",
+  "item_count": 64,
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 27000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 51000
+    }
+  ],
+  "decomposition_energy": 624000,
+  "synthesis_energy": 1248000,
+  "ticks": 15600
+}

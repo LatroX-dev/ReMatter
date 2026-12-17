@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "justdirethings",
+  "required_item": "justdirethings:polymorphic_catalyst",
+  "item": "justdirethings:polymorphic_catalyst",
+  "item_count": 4,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 200
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 100
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 450
+    }
+  ],
+  "decomposition_energy": 6000,
+  "synthesis_energy": 12000,
+  "ticks": 150
+}

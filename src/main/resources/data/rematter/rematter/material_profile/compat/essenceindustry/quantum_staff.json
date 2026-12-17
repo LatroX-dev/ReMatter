@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "essenceindustry",
+  "required_item": "essenceindustry:quantum_staff",
+  "item": "essenceindustry:quantum_staff",
+  "matter": [
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 36000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 4500
+    },
+    {
+      "substance": "rematter:netherium",
+      "phase": "solid",
+      "amount": 9000
+    }
+  ],
+  "decomposition_energy": 396000,
+  "synthesis_energy": 792000,
+  "ticks": 9900
+}

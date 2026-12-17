@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "nautec",
+  "required_item": "nautec:shield_module",
+  "item": "nautec:shield_module",
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 400
+    },
+    {
+      "substance": "rematter:prismarine_crystal",
+      "phase": "solid",
+      "amount": 1200
+    }
+  ],
+  "decomposition_energy": 12800,
+  "synthesis_energy": 25600,
+  "ticks": 320
+}

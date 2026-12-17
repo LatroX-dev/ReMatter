@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "hextale",
+  "required_item": "hextale:arc_spire",
+  "item": "hextale:arc_spire",
+  "item_count": 3,
+  "matter": [
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 11000
+    },
+    {
+      "substance": "rematter:hextech",
+      "phase": "solid",
+      "amount": 12000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 6000
+    }
+  ],
+  "decomposition_energy": 232000,
+  "synthesis_energy": 464000,
+  "ticks": 5800
+}

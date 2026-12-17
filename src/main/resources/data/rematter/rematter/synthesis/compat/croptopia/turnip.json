@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:turnip",
+  "item": "croptopia:turnip",
+  "category": "natural_material"
+}

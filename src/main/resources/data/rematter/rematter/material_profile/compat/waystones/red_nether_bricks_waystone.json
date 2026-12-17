@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "waystones",
+  "required_item": "waystones:red_nether_bricks_waystone",
+  "item": "waystones:red_nether_bricks_waystone",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 2160
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 2400
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 1440
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 9600
+    }
+  ],
+  "decomposition_energy": 124800,
+  "synthesis_energy": 249600,
+  "ticks": 3120
+}

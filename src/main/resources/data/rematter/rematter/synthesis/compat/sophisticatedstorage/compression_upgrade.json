@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "sophisticatedstorage",
+  "required_item": "sophisticatedstorage:compression_upgrade",
+  "item": "sophisticatedstorage:compression_upgrade",
+  "disabled": true
+}

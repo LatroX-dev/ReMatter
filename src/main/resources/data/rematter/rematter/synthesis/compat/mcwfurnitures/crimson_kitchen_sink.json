@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwfurnitures",
+  "required_item": "mcwfurnitures:crimson_kitchen_sink",
+  "item": "mcwfurnitures:crimson_kitchen_sink",
+  "disabled": true
+}

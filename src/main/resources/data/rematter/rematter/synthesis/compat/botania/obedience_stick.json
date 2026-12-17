@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:obedience_stick",
+  "item": "botania:obedience_stick",
+  "disabled": true
+}

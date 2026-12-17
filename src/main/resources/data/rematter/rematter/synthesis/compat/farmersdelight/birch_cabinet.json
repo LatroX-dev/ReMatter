@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "farmersdelight",
+  "required_item": "farmersdelight:birch_cabinet",
+  "item": "farmersdelight:birch_cabinet",
+  "disabled": true
+}

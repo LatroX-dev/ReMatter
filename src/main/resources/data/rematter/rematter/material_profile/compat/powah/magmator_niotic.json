@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "powah",
+  "required_item": "powah:magmator_niotic",
+  "item": "powah:magmator_niotic",
+  "matter": [
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 5000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 2500
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 27500
+    }
+  ],
+  "decomposition_energy": 280000,
+  "synthesis_energy": 560000,
+  "ticks": 7000
+}

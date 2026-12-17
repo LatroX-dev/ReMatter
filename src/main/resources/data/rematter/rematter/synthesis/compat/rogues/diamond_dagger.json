@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rogues",
+  "required_item": "rogues:diamond_dagger",
+  "item": "rogues:diamond_dagger",
+  "disabled": true
+}

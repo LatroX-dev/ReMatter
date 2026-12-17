@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:spruce_planks_brick_paving_slab_connecting",
+  "item": "rechiseled:spruce_planks_brick_paving_slab_connecting",
+  "disabled": true
+}

@@ -18,6 +18,8 @@ import json
 from pathlib import Path
 import re
 
+from material_components import load_catalogue
+
 ROOT = Path(__file__).resolve().parents[1]
 ID = re.compile(r"[a-z0-9_.-]+:[a-z0-9_./-]+")
 DATA = ROOT / "src/main/resources/data/rematter/rematter"
@@ -152,10 +154,14 @@ def items(catalogue, check, written, limit):
         if not isinstance(pieces, int) or not 1 <= pieces <= 64:
             raise ValueError(f"Invalid item count: {item}")
         require_energy(item, row, limit)
-        count = batches(row, row["family"], families[row["family"]])
-        cost = tuple(Fraction(row[field], count) for field in ("decomposition_energy", "synthesis_energy", "ticks"))
-        if costs.setdefault(row["family"], cost) != cost:
-            raise ValueError(f"Energy and duration of {item} do not scale with its share of the {row['family']} batch")
+        if row.get("assembled"):
+            if row["synthesis"]:
+                raise ValueError(f"Assembled parts cannot grant synthesis: {item}")
+        else:
+            count = batches(row, row["family"], families[row["family"]])
+            cost = tuple(Fraction(row[field], count) for field in ("decomposition_energy", "synthesis_energy", "ticks"))
+            if costs.setdefault(row["family"], cost) != cost:
+                raise ValueError(f"Energy and duration of {item} do not scale with its share of the {row['family']} batch")
         namespace, item_path = resource_path(item)
         relative = ("vanilla/" + item_path if namespace == "minecraft" else "compat/" + namespace + "/" + item_path) + ".json"
         profile = guarded(item, row)
@@ -165,6 +171,16 @@ def items(catalogue, check, written, limit):
         profile.update({"matter": row["matter"],
                         "decomposition_energy": row["decomposition_energy"],
                         "synthesis_energy": row["synthesis_energy"], "ticks": row["ticks"]})
+        if "recovery_divisor_with_mod" in row:
+            rule = row["recovery_divisor_with_mod"]
+            divisor = rule["divisor"]
+            if (not re.fullmatch(r"[a-z][a-z0-9_]{1,63}", rule["mod"])
+                    or type(divisor) is not int or divisor < 2
+                    or any(entry["amount"] % divisor for entry in rule.get("portion", row["matter"]))):
+                raise ValueError(f"Recovery must divide the entire batch exactly: {item}")
+            profile["recovery_divisor_with_mod"] = rule
+        if "recovery_cap_with_mod" in row:
+            profile["recovery_cap_with_mod"] = row["recovery_cap_with_mod"]
         if "synthesis_matter" in row:
             if not row["synthesis"]:
                 raise ValueError(f"synthesis_matter requires synthesis=True: {item}")
@@ -256,20 +272,27 @@ def coverage_list(catalogue):
     writer = csv.writer(buffer, lineterminator="\n")
     writer.writerow(["id", "type", "family", "form", "batch", "matter", "synthesis",
                      "decomposition_energy_fe", "synthesis_energy_fe", "ticks", "required_mod", "unavailable_with_mods",
-                     "synthesis_machine", "crystallization_tier", "requires_advancement"])
+                     "synthesis_machine", "crystallization_tier", "requires_advancement", "synthesis_matter",
+                     "recovery_mod", "recovery_divisor", "recovery_portion", "recovery_cap"])
     for row in catalogue["items"]:
         writer.writerow([row["item"], "item", row["family"], row["form"], row.get("item_count", 1), matter_text(row["matter"]),
                          str(row["synthesis"]).lower(), row["decomposition_energy"], row["synthesis_energy"], row["ticks"],
                          guarded(row["item"], row).get("required_mod", ""), ";".join(row.get("unavailable_with_mods", [])),
                          catalogue["families"][row["family"]].get("synthesis_machine", "material_synthesizer") if row["synthesis"] else "",
                          catalogue["families"][row["family"]].get("crystallization_tier", 1) if row["synthesis"] else "",
-                         catalogue["families"][row["family"]].get("requires_advancement", "")])
+                         catalogue["families"][row["family"]].get("requires_advancement", ""),
+                         matter_text(row.get("synthesis_matter", row["matter"])) if row["synthesis"] else "",
+                         row.get("recovery_divisor_with_mod", {}).get("mod", ""),
+                         row.get("recovery_divisor_with_mod", {}).get("divisor", ""),
+                         matter_text(row.get("recovery_divisor_with_mod", {}).get("portion", [])),
+                         json.dumps(row["recovery_cap_with_mod"], sort_keys=True) if "recovery_cap_with_mod" in row else ""])
     for row in catalogue["fluids"]:
         writer.writerow([row["fluid"], "fluid", "", "fluid", row["amount"], matter_text(row["matter"]),
                          str(row["synthesis"]).lower(), row["decomposition_energy"], row["synthesis_energy"], row["ticks"],
-                         guarded(row["fluid"], row).get("required_mod", ""), "", "material_synthesizer" if row["synthesis"] else "", 1, ""])
+                         guarded(row["fluid"], row).get("required_mod", ""), "", "material_synthesizer" if row["synthesis"] else "", 1, "",
+                         matter_text(row["matter"]) if row["synthesis"] else "", "", "", "", ""])
     for row in catalogue["gases"]:
-        writer.writerow([row["substance"], "gas", "", "gas", "", "", "true", "", "", "",row.get("required_mod",""),"","drive export","",""])
+        writer.writerow([row["substance"], "gas", "", "gas", "", "", "true", "", "", "", row.get("required_mod", ""), "", "drive export", "", "", "", "", "", "", ""])
     return buffer.getvalue()
 
 
@@ -411,7 +434,7 @@ def main():
     parser.add_argument("--catalogue", type=Path, default=ROOT / "tools/data/material_catalogue.json")
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(generate(json.loads(args.catalogue.read_text()), args.check), indent=2))
+    print(json.dumps(generate(load_catalogue(args.catalogue), args.check), indent=2))
 
 
 if __name__ == "__main__":

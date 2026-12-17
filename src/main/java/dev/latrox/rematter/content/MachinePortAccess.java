@@ -3,6 +3,7 @@ package dev.latrox.rematter.content;
 import dev.latrox.rematter.content.preparation.PreparationTier;
 import java.util.Objects;
 import java.util.UUID;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
@@ -30,8 +31,20 @@ final class MachinePortAccess {
         automatedFluids = new AutomationResourceHandler<>(fluids, this::automationAllowed, 1, FluidResource.EMPTY);
     }
 
+    /** A capability invalidation alone does not wake pipes that cached a missing connection. */
+    static void refreshConnections(ServerLevel server, BlockPos pos) {
+        if (!LoadedChunks.contains(server, pos)) return;
+        server.invalidateCapabilities(pos);
+        if (FluidPumpBlockEntity.isUpdateRegionLoaded(server, pos)) {
+            server.updateNeighborsAt(pos, server.getBlockState(pos).getBlock());
+        } else {
+            // At a chunk boundary, only query loaded endpoints.
+            TransportPipeBlock.refreshAround(server, pos);
+        }
+    }
+
     boolean automationAllowed() {
-        return machine.automation() && !machine.networkJobs() && machine.networkLive() && machine.industrialStructureReady();
+        return machine.automation() && !machine.networkControlled() && machine.networkLive() && machine.industrialStructureReady();
     }
 
     private boolean supportsFluidAccess() {
@@ -112,14 +125,14 @@ final class MachinePortAccess {
                 && machine.allowsPort(side, MachinePortMode.CHEMICAL) && visibleTo(actorOwner, actorMode);
     }
 
-    boolean allowsFluidPipeAccess(@Nullable Direction side, @Nullable UUID actorOwner, SecurityMode actorMode) {
-        return side != null && machine.networkLive() && automationAllowed() && !IndustrialStructure.isIndustrial(machine.kind())
+    boolean canConnectFluidPipe(@Nullable Direction side, @Nullable UUID actorOwner, SecurityMode actorMode) {
+        return side != null && machine.networkLive() && machine.automation() && !IndustrialStructure.isIndustrial(machine.kind())
                 && supportsFluidAccess() && (machine.allowsPort(side, MachinePortMode.FLUID_INPUT)
                 || machine.allowsPort(side, MachinePortMode.FLUID_OUTPUT)) && visibleTo(actorOwner, actorMode);
     }
 
-    boolean allowsItemPipeAccess(@Nullable Direction side, @Nullable UUID actorOwner, SecurityMode actorMode) {
-        if (side == null || !machine.networkLive() || !automationAllowed()
+    boolean canConnectItemPipe(@Nullable Direction side, @Nullable UUID actorOwner, SecurityMode actorMode) {
+        if (side == null || !machine.networkLive() || !machine.automation()
                 || IndustrialStructure.isIndustrial(machine.kind()) || machine.kind().isStorage()) return false;
         boolean supportsItems = MachinePortMode.ITEM_INPUT.supported(machine.kind()) || MachinePortMode.ITEM_OUTPUT.supported(machine.kind());
         return supportsItems && (machine.allowsPort(side, MachinePortMode.ITEM_INPUT)

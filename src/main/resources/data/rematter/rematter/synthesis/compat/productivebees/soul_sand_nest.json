@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivebees",
+  "required_item": "productivebees:soul_sand_nest",
+  "item": "productivebees:soul_sand_nest",
+  "disabled": true
+}

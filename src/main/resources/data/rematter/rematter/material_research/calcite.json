@@ -2,11 +2,23 @@
   "schema": 1,
   "name": "Calcite",
   "items": [
+    "apothic_enchanting:geode_shelf",
     "biomesoplenty:thermal_calcite",
+    "hextale:relay_pylon",
     "jaopca:storage_blocks.calcite",
     "minecraft:calcite",
     "occultism:crushed_calcite",
     "regions_unexplored:chalk",
+    "regions_unexplored:chalk_brick_slab",
+    "regions_unexplored:chalk_brick_stairs",
+    "regions_unexplored:chalk_bricks",
+    "regions_unexplored:chalk_grass_block",
+    "regions_unexplored:chalk_pillar",
+    "regions_unexplored:chalk_slab",
+    "regions_unexplored:chalk_stairs",
+    "regions_unexplored:polished_chalk",
+    "regions_unexplored:polished_chalk_slab",
+    "regions_unexplored:polished_chalk_stairs",
     "resourceunified:calcite_block",
     "resourceunified:calcite_dust"
   ],
@@ -23,5 +35,8 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 1,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "hextale:relay_pylon"
+  ]
 }

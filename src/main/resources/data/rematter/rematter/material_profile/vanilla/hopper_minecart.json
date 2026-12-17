@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "item": "minecraft:hopper_minecart",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 10000
+    }
+  ],
+  "decomposition_energy": 86400,
+  "synthesis_energy": 172800,
+  "ticks": 2160
+}

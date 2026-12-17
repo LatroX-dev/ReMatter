@@ -407,6 +407,7 @@ public final class ChunkAnchorManager {
             else if (be instanceof SpatialAnchorBlockEntity anchor) anchor.syncChunkAnchor();
             else if (be instanceof WirelessAccessPointBlockEntity ap) ap.syncChunkAnchor();
             else if (be instanceof MachineBlockEntity machine) machine.syncChunkAnchor();
+            else if (be instanceof QuantumDeviceBlockEntity device) device.syncChunkAnchor();
             else {
                 synchronized (st) { st.clearWaiting(candidate); }
             }
@@ -486,6 +487,7 @@ public final class ChunkAnchorManager {
             else if (be instanceof DimensionalEntangledLinkBlockEntity link) link.syncChunkAnchor();
             else if (be instanceof WirelessAccessPointBlockEntity ap) ap.syncChunkAnchor();
             else if (be instanceof MachineBlockEntity machine) machine.syncChunkAnchor();
+            else if (be instanceof QuantumDeviceBlockEntity device) device.syncChunkAnchor();
             else if (saved != null) saved.remove(owner, key.dimension(), key.pos());
             synchronized (st) {
                 if (owner.equals(st.pausedOwnerByKey.get(key))) st.clearPaused(key);
@@ -514,6 +516,9 @@ public final class ChunkAnchorManager {
             } else if (be instanceof WirelessAccessPointBlockEntity ap) {
                 valid = ap.owner() != null && ap.hasAnchorUpgrade();
                 owner = ap.owner();
+            } else if (be instanceof QuantumDeviceBlockEntity device) {
+                owner = device.owner();
+                valid = owner != null && device.hasAnchorUpgrade();
             } else if (be instanceof MachineBlockEntity machine) {
                 valid = machine.networkOwner() != null && machine.hasAnchorUpgrade();
                 owner = machine.networkOwner();

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "trashcans",
+  "required_item": "trashcans:energy_trash_can",
+  "item": "trashcans:energy_trash_can",
+  "disabled": true
+}

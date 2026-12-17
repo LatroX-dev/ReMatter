@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "occultism",
+  "required_item": "occultism:divination_rod",
+  "item": "occultism:divination_rod",
+  "disabled": true
+}

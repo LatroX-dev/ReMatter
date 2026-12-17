@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekmm",
+  "required_item": "mekmm:wireless_transmission_station",
+  "item": "mekmm:wireless_transmission_station",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 384
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 9375
+    },
+    {
+      "substance": "rematter:carbon",
+      "phase": "solid",
+      "amount": 1200
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 14000
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 4498
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:hydrogen",
+      "phase": "gas",
+      "amount": 1200
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:osmium",
+      "phase": "solid",
+      "amount": 5000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 18875
+    }
+  ],
+  "decomposition_energy": 564256,
+  "synthesis_energy": 1128512,
+  "ticks": 14107
+}

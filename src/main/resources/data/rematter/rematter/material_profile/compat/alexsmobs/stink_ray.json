@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "alexsmobs",
+  "required_item": "alexsmobs:stink_ray",
+  "item": "alexsmobs:stink_ray",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 8000
+    }
+  ],
+  "decomposition_energy": 70400,
+  "synthesis_energy": 140800,
+  "ticks": 1760
+}

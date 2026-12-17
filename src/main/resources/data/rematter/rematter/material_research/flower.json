@@ -2,6 +2,9 @@
   "schema": 1,
   "name": "Flower",
   "items": [
+    "botania:teru_teru_bozu",
+    "energizedpower:basic_fertilizer",
+    "energizedpower:good_fertilizer",
     "minecraft:allium",
     "minecraft:azure_bluet",
     "minecraft:blue_orchid",
@@ -9,6 +12,7 @@
     "minecraft:closed_eyeblossom",
     "minecraft:cornflower",
     "minecraft:dandelion",
+    "minecraft:flower_banner_pattern",
     "minecraft:lilac",
     "minecraft:lily_of_the_valley",
     "minecraft:open_eyeblossom",
@@ -26,7 +30,8 @@
     "minecraft:torchflower",
     "minecraft:white_tulip",
     "minecraft:wildflowers",
-    "minecraft:wither_rose"
+    "minecraft:wither_rose",
+    "starcatcher:cherry_bait"
   ],
   "substances": [
     {
@@ -41,5 +46,11 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "botania:teru_teru_bozu",
+    "energizedpower:basic_fertilizer",
+    "energizedpower:good_fertilizer",
+    "starcatcher:cherry_bait"
+  ]
 }

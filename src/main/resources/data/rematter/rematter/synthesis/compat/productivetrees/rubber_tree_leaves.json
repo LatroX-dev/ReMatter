@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:rubber_tree_leaves",
+  "item": "productivetrees:rubber_tree_leaves",
+  "disabled": true
+}

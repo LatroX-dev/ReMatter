@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:nutmeg_sapling",
+  "item": "croptopia:nutmeg_sapling",
+  "disabled": true
+}

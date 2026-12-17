@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:aquilaria_leaves",
+  "item": "productivetrees:aquilaria_leaves",
+  "disabled": true
+}

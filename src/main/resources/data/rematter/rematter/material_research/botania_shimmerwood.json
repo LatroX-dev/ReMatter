@@ -2,7 +2,9 @@
   "schema": 1,
   "name": "Botania Shimmerwood",
   "items": [
-    "botania:shimmerwood_planks"
+    "botania:shimmerwood_planks",
+    "botania:shimmerwood_planks_slab",
+    "botania:shimmerwood_planks_stairs"
   ],
   "substances": [
     {

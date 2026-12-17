@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "justdirethings",
+  "required_item": "justdirethings:portalgun_v2",
+  "item": "justdirethings:portalgun_v2",
+  "matter": [
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 450
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 400
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 1800
+    },
+    {
+      "substance": "rematter:lapis",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:sucrose",
+      "phase": "solid",
+      "amount": 800
+    }
+  ],
+  "decomposition_energy": 35600,
+  "synthesis_energy": 71200,
+  "ticks": 890
+}

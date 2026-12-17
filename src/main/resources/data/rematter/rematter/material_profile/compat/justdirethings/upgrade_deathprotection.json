@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "justdirethings",
+  "required_item": "justdirethings:upgrade_deathprotection",
+  "item": "justdirethings:upgrade_deathprotection",
+  "matter": [
+    {
+      "substance": "rematter:emerald",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1800
+    }
+  ],
+  "decomposition_energy": 30400,
+  "synthesis_energy": 60800,
+  "ticks": 760
+}

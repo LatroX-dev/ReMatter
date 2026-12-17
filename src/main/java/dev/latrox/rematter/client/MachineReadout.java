@@ -193,7 +193,7 @@ record MachineReadout(MachineMenu menu) {
         if (p.id().isEmpty())
             return s.selectedId().isEmpty() ? tr(menu.kind().selectable() ? "choose_recipe" : "add_input")
                                             : SubstanceNames.choice(menu.kind(), s.selectedId());
-        if (s.networkJobs()) return orderTitle(p);
+        if (s.networkControlled()) return orderTitle(p);
         if (p.id().startsWith(MachineSnapshot.ITEM_SOURCE))
             return SubstanceNames.item(p.id().substring(MachineSnapshot.ITEM_SOURCE.length()));
         if (PreparationTier.isPreparation(menu.kind())) return SubstanceNames.item(p.outputId());

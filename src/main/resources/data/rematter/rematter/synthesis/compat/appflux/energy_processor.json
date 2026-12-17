@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "appflux",
+  "required_item": "appflux:energy_processor",
+  "item": "appflux:energy_processor",
+  "disabled": true
+}

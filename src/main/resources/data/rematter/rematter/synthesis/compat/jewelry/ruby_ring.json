@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "jewelry",
+  "required_item": "jewelry:ruby_ring",
+  "item": "jewelry:ruby_ring",
+  "disabled": true
+}

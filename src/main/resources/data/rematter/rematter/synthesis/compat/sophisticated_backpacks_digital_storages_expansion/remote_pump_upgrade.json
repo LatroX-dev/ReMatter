@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "sophisticated_backpacks_digital_storages_expansion",
+  "required_item": "sophisticated_backpacks_digital_storages_expansion:remote_pump_upgrade",
+  "item": "sophisticated_backpacks_digital_storages_expansion:remote_pump_upgrade",
+  "disabled": true
+}

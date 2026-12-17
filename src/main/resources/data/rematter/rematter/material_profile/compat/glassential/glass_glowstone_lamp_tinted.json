@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "glassential",
+  "required_item": "glassential:glass_glowstone_lamp_tinted",
+  "item": "glassential:glass_glowstone_lamp_tinted",
+  "item_count": 2,
+  "matter": [
+    {
+      "substance": "rematter:amethyst",
+      "phase": "solid",
+      "amount": 12000
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 5000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 10000
+    }
+  ],
+  "decomposition_energy": 216000,
+  "synthesis_energy": 432000,
+  "ticks": 5400
+}

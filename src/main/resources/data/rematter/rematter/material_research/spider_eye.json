@@ -2,6 +2,7 @@
   "schema": 1,
   "name": "Spider Eye",
   "items": [
+    "hextale:refined_tendril_dagger",
     "minecraft:spider_eye"
   ],
   "substances": [

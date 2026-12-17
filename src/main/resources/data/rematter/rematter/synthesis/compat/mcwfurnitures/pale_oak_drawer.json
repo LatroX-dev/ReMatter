@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwfurnitures",
+  "required_item": "mcwfurnitures:pale_oak_drawer",
+  "item": "mcwfurnitures:pale_oak_drawer",
+  "disabled": true
+}

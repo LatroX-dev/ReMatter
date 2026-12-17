@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "item": "minecraft:chiseled_bookshelf",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 750
+    }
+  ],
+  "decomposition_energy": 6000,
+  "synthesis_energy": 12000,
+  "ticks": 150
+}

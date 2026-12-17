@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "bakeries",
+  "required_item": "bakeries:dirty_choco_croissant",
+  "item": "bakeries:dirty_choco_croissant",
+  "disabled": true
+}

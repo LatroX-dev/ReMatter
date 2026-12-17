@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanismtools",
+  "required_item": "mekanismtools:refined_obsidian_axe",
+  "item": "mekanismtools:refined_obsidian_axe",
+  "disabled": true
+}

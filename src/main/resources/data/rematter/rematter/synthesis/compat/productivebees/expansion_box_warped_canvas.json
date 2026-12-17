@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivebees",
+  "required_item": "productivebees:expansion_box_warped_canvas",
+  "item": "productivebees:expansion_box_warped_canvas",
+  "disabled": true
+}

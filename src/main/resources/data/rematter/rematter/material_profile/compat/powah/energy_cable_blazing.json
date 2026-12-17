@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "powah",
+  "required_item": "powah:energy_cable_blazing",
+  "item": "powah:energy_cable_blazing",
+  "item_count": 48,
+  "matter": [
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 750
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 3375
+    }
+  ],
+  "decomposition_energy": 33000,
+  "synthesis_energy": 66000,
+  "ticks": 825
+}

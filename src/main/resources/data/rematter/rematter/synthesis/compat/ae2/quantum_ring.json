@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ae2",
+  "required_item": "ae2:quantum_ring",
+  "item": "ae2:quantum_ring",
+  "disabled": true
+}

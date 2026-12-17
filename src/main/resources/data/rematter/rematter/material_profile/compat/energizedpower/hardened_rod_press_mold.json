@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:hardened_rod_press_mold",
+  "item": "energizedpower:hardened_rod_press_mold",
+  "matter": [
+    {
+      "substance": "rematter:carbon",
+      "phase": "solid",
+      "amount": 40
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 8000
+    }
+  ],
+  "decomposition_energy": 64320,
+  "synthesis_energy": 128640,
+  "ticks": 1608
+}

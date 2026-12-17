@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "mysticalagriculture",
+  "required_item": "mysticalagriculture:imperium_chestplate",
+  "item": "mysticalagriculture:imperium_chestplate",
+  "matter": [
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:imperium_essence",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:prosperity_essence",
+      "phase": "solid",
+      "amount": 16000
+    }
+  ],
+  "decomposition_energy": 224000,
+  "synthesis_energy": 448000,
+  "ticks": 5600
+}

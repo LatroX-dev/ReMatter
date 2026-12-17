@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "required_mod": "rftoolsbase",
+  "required_item": "rftoolsbase:machine_base",
+  "item": "rftoolsbase:machine_base",
+  "item_count": 3,
+  "matter": [
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 8000,
+  "synthesis_energy": 16000,
+  "ticks": 200
+}

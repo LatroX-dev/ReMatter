@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "infinity_nexus_miner",
+  "required_item": "infinity_nexus_miner:compact_miner",
+  "item": "infinity_nexus_miner:compact_miner",
+  "matter": [
+    {
+      "substance": "rematter:astrion",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 1400
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:netherium",
+      "phase": "solid",
+      "amount": 8000
+    }
+  ],
+  "decomposition_energy": 267200,
+  "synthesis_energy": 534400,
+  "ticks": 6680
+}

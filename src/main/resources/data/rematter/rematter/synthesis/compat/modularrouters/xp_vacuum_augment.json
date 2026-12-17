@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "modularrouters",
+  "required_item": "modularrouters:xp_vacuum_augment",
+  "item": "modularrouters:xp_vacuum_augment",
+  "disabled": true
+}

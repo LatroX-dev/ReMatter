@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "shrink",
+  "required_item": "shrink:shrinking_device",
+  "item": "shrink:shrinking_device",
+  "disabled": true
+}

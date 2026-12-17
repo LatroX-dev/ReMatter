@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:old_fustic_leaves",
+  "item": "productivetrees:old_fustic_leaves",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "advanced_ae",
+  "required_item": "advanced_ae:step_assist_card",
+  "item": "advanced_ae:step_assist_card",
+  "disabled": true
+}

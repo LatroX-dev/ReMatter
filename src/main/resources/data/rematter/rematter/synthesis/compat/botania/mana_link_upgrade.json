@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:mana_link_upgrade",
+  "item": "botania:mana_link_upgrade",
+  "disabled": true
+}

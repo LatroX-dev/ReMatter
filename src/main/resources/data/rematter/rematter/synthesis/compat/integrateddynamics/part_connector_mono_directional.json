@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "integrateddynamics",
+  "required_item": "integrateddynamics:part_connector_mono_directional",
+  "item": "integrateddynamics:part_connector_mono_directional",
+  "disabled": true
+}

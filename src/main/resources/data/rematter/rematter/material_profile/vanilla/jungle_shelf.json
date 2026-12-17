@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "item": "minecraft:jungle_shelf",
+  "item_count": 6,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 7200
+    }
+  ],
+  "decomposition_energy": 57600,
+  "synthesis_energy": 115200,
+  "ticks": 1440
+}

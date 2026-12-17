@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "hextale",
+  "required_item": "hextale:lab_bench",
+  "item": "hextale:lab_bench",
+  "disabled": true
+}

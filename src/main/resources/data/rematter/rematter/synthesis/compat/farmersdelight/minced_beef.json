@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "farmersdelight",
+  "required_item": "farmersdelight:minced_beef",
+  "item": "farmersdelight:minced_beef",
+  "disabled": true
+}

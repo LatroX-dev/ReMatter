@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_item": "stellaris:cargo_unloader",
+  "item": "stellaris:cargo_unloader",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 7000
+    },
+    {
+      "substance": "rematter:titanium",
+      "phase": "solid",
+      "amount": 6000
+    }
+  ],
+  "decomposition_energy": 110400,
+  "synthesis_energy": 220800,
+  "ticks": 2760
+}

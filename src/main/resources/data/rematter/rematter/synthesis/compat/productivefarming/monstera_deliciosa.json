@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:monstera_deliciosa",
+  "item": "productivefarming:monstera_deliciosa",
+  "disabled": true
+}

@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "required_mod": "storagedrawers",
+  "required_item": "storagedrawers:priority_key",
+  "item": "storagedrawers:priority_key",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 19000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 36000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 9000
+    }
+  ],
+  "decomposition_energy": 584000,
+  "synthesis_energy": 1168000,
+  "ticks": 14600
+}

@@ -2,6 +2,7 @@
   "schema": 1,
   "name": "Shroomlight",
   "items": [
+    "mcwlights:shroomlight_slab",
     "minecraft:shroomlight"
   ],
   "substances": [

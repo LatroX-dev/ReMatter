@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "regions_unexplored",
+  "required_item": "regions_unexplored:kapok_sapling",
+  "item": "regions_unexplored:kapok_sapling",
+  "category": "natural_material"
+}

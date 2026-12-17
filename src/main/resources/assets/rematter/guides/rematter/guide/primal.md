@@ -57,7 +57,7 @@ One complete output batch must fit a single readable ordinary Cell whose substan
 | Scarce | 2,000 u | 96,000 FE / 50 seconds |
 | Invented | 4,000 u | 128,000 FE / 60 seconds |
 
-Choose multiples of 250 u. Read exact output and price in the window; splitting does not improve the rate. There is no Repeat mode, external crafting pattern or automatic missing-ingredient replacement. Ordinary material never converts back into Primal.
+Type 250 to 8,000 u in steps of 250 and press **Enter** to check the price. You can also use the minus and plus buttons. Review the price before confirming. Splitting a batch does not improve the rate. There is no Repeat mode, external crafting pattern or automatic missing-ingredient replacement. Ordinary material never converts back into Primal.
 
 ## Making Primal Crystals
 

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "transmog",
+  "required_item": "transmog:void_fragment",
+  "item": "transmog:void_fragment",
+  "disabled": true
+}

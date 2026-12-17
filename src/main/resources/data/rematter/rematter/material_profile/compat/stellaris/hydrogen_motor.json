@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_item": "stellaris:hydrogen_motor",
+  "item": "stellaris:hydrogen_motor",
+  "matter": [
+    {
+      "substance": "rematter:astrion",
+      "phase": "solid",
+      "amount": 3600
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 9900
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:titanium",
+      "phase": "solid",
+      "amount": 4500
+    }
+  ],
+  "decomposition_energy": 194000,
+  "synthesis_energy": 388000,
+  "ticks": 4850
+}

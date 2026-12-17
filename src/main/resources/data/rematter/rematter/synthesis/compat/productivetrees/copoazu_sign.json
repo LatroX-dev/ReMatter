@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:copoazu_sign",
+  "item": "productivetrees:copoazu_sign",
+  "disabled": true
+}

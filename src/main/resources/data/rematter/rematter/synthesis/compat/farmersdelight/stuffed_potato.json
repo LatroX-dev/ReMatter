@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "farmersdelight",
+  "required_item": "farmersdelight:stuffed_potato",
+  "item": "farmersdelight:stuffed_potato",
+  "disabled": true
+}

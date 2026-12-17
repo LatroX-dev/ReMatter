@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:configurable_hv_transformer",
+  "item": "energizedpower:configurable_hv_transformer",
+  "matter": [
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 14000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 11000
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 3250
+    },
+    {
+      "substance": "rematter:tin",
+      "phase": "solid",
+      "amount": 6000
+    }
+  ],
+  "decomposition_energy": 306000,
+  "synthesis_energy": 612000,
+  "ticks": 7650
+}

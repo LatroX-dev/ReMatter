@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "exdeorum",
+  "required_item": "exdeorum:dark_oak_sieve",
+  "item": "exdeorum:dark_oak_sieve",
+  "disabled": true
+}

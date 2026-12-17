@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:speed_up_belt",
+  "item": "botania:speed_up_belt",
+  "disabled": true
+}

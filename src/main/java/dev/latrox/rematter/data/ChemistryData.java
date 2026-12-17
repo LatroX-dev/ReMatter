@@ -99,7 +99,7 @@ public final class ChemistryData extends SimplePreparableReloadListener<Chemistr
             if (!BuiltInRegistries.ITEM.containsKey(itemId) || item.equals("minecraft:air")) {
                 throw new IllegalArgumentException("Unknown item " + item + "; optional profiles need required_mod");
             }
-            profiles.put(item, ChemistryDocuments.materialProfile(json));
+            profiles.put(item, ChemistryDocuments.materialProfile(json, ModList.get()::isLoaded));
         });
 
         readDirectory(manager, "rematter/fluid_profile", (id, json) -> {

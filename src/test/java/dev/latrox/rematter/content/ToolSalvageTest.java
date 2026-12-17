@@ -11,6 +11,7 @@ import dev.latrox.rematter.chemistry.SubstanceKey;
 import dev.latrox.rematter.content.generation.CrystalBurner;
 import dev.latrox.rematter.energy.EnergyCubeData;
 import dev.latrox.rematter.energy.EnergyCubeTier;
+import java.math.BigInteger;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -44,6 +45,28 @@ class ToolSalvageTest {
         assertTrue(ToolSalvage.scaleMatter(pickaxe, 250, 250).isEmpty());
         assertTrue(ToolSalvage.scaleMatter(pickaxe, -1, 250).isEmpty());
         assertTrue(ToolSalvage.scaleMatter(pickaxe, 0, 0).isEmpty());
+    }
+
+    @Test
+    void aWornWeaponCanStillReturnMetalWhenTheHandleRoundsToZero() {
+        var sword = Map.of(IRON, 2_000L, CARBON, 20L);
+        assertEquals(sword, ToolSalvage.scaleMatter(sword, 0, 250).orElseThrow());
+        assertEquals(Map.of(IRON, 1_000L, CARBON, 10L), ToolSalvage.scaleMatter(sword, 125, 250).orElseThrow());
+        assertEquals(Map.of(IRON, 8L), ToolSalvage.scaleMatter(sword, 249, 250).orElseThrow());
+        assertTrue(ToolSalvage.scaleMatter(sword, 250, 250).isEmpty());
+        assertTrue(ToolSalvage.scaleMatter(sword, 2_030, 2_031).isEmpty());
+        assertTrue(ToolSalvage.scaleMatter(Map.of(IRON, 2_000L, CARBON, -1L), 249, 250).isEmpty());
+    }
+
+    @Test
+    void proportionalRecoveryNeverOverflowsOrRoundsUpAtExtremeDurability() {
+        long base = Long.MAX_VALUE;
+        int max = Integer.MAX_VALUE;
+        for (int damage : new int[]{0, 1, max / 2, max - 1}) {
+            long expected = BigInteger.valueOf(base).multiply(BigInteger.valueOf(max - damage))
+                    .divide(BigInteger.valueOf(max)).longValueExact();
+            assertEquals(Map.of(IRON, expected), ToolSalvage.scaleMatter(Map.of(IRON, base), damage, max).orElseThrow());
+        }
     }
 
     @Test
@@ -234,7 +257,7 @@ class ToolSalvageTest {
                 }
             }
         }
-        assertEquals(178, profiledCount, "All 15 original + 163 non-Primal ReMatter items");
+        assertEquals(180, profiledCount, "All non-Primal ReMatter items except special items");
     }
 
     @Test
@@ -305,7 +328,69 @@ class ToolSalvageTest {
     }
 
     @Test
-    void shippedCatalogueIncludesReviewedSalvageAndStatePreservingCrystalsWhileExcludingVillagerDiamondGear() throws Exception {
+    void equipmentIncludesTheReviewedHeadAndNeverGrantsSynthesis() {
+        var registry = ShippedChemistry.standalone();
+        var wood = Map.of(SubstanceKey.of("rematter:cellulose", Phase.SOLID), 100L);
+        var stone = Map.of(SILICA, 500L, SubstanceKey.of("rematter:alumina", Phase.SOLID), 500L,
+                SubstanceKey.of("rematter:calcium_oxide", Phase.SOLID), 500L);
+        var iron = Map.of(IRON, 1_000L);
+        var gold = Map.of(GOLD, 1_000L);
+        var copper = Map.of(COPPER, 1_000L);
+        var flint = Map.of(SILICA, 500L);
+        var tools = Map.of(
+                "minecraft:wooden", wood,
+                "minecraft:stone", stone,
+                "ae2:nether_quartz", Map.of(SubstanceKey.of("rematter:crystalline_silica", Phase.SOLID), 1_000L),
+                "mekanismtools:lapis_lazuli", Map.of(SubstanceKey.of("rematter:lapis", Phase.SOLID), 1_000L),
+                "mekanismtools:osmium", Map.of(SubstanceKey.of("rematter:osmium", Phase.SOLID), 1_000L),
+                "mekanismtools:steel", iron);
+        var heads = Map.of("axe", 3, "pickaxe", 3, "sword", 2, "hoe", 2, "shovel", 1);
+        tools.forEach((prefix, unit) -> heads.forEach((name, pieces) ->
+                checkEquipment(registry, prefix + "_" + name, unit, pieces)));
+
+        Map.of("wooden", wood, "stone", stone, "copper", copper, "iron", iron, "golden", gold)
+                .forEach((material, unit) -> {
+                    checkEquipment(registry, "minecraft:" + material + "_spear", unit, 1);
+                    checkEquipment(registry, "energizedpower:" + material + "_hammer", unit, 2);
+                    if (material.equals("copper")) return;
+                    checkEquipment(registry, "exdeorum:" + material + "_hammer", unit, 2);
+                    String knife = material.equals("golden") ? "gold" : material;
+                    checkEquipment(registry, "aquaculture:" + knife + "_fillet_knife", unit, 2);
+                });
+        Map.of("iron", iron, "golden", gold, "flint", flint).forEach((material, unit) -> {
+            checkEquipment(registry, "farmersdelight:" + material + "_knife", unit, 1);
+            checkEquipment(registry, "archers:" + material + "_spear", unit, 1);
+        });
+        checkEquipment(registry, "minecraft:shears", iron, 2);
+        checkEquipment(registry, "minecraft:brush", copper, 1);
+    }
+
+    private static void checkEquipment(ChemistryRegistry registry, String id, Map<SubstanceKey, Long> unit, int pieces) {
+        var profile = registry.profile(id).orElseThrow(() -> new AssertionError(id));
+        assertEquals(1, profile.itemCount(), id);
+        assertFalse(registry.synthesisPolicy().allowsItem(id), id);
+        assertTrue(profile.matter().keySet().containsAll(unit.keySet()), id);
+        var worn = ToolSalvage.scaleMatter(profile.matter(), 57, 101).orElseThrow();
+        unit.forEach((key, share) -> {
+            assertTrue(share * pieces <= profile.matter().get(key), id);
+            assertEquals(profile.matter().get(key) * 44 / 101, worn.get(key).longValue(), id);
+            // The vanilla anvil can restore at most a quarter of full durability per repair item.
+            assertTrue(Math.ceilDiv(share * pieces, 4L) <= share, id);
+        });
+    }
+
+    @Test
+    void unreviewedEquipmentStaysOutsideSalvage() {
+        var registry = ShippedChemistry.standalone();
+        for (String id : List.of("minecraft:trident", "minecraft:mace", "exdeorum:compressed_iron_hammer",
+                "mekanismtools:steel_paxel", "ae2:certus_quartz_pickaxe")) {
+            assertTrue(registry.profile(id).isEmpty(), id);
+            assertFalse(registry.synthesisPolicy().allowsItem(id), id);
+        }
+    }
+
+    @Test
+    void shippedCatalogueIncludesReviewedGearAndStatePreservingCrystals() throws Exception {
         ChemistryRegistry registry = ShippedChemistry.standalone();
 
         Map<String, Long> pieceUnits = Map.of(
@@ -318,15 +403,23 @@ class ToolSalvageTest {
                 String id = "minecraft:" + metal.getKey() + "_" + piece.getKey();
                 var profile = registry.profile(id).orElseThrow(() -> new AssertionError("Missing salvage profile " + id));
                 assertEquals(1, profile.itemCount(), id);
-                assertEquals(Map.of(metal.getValue(), piece.getValue()), profile.matter(), id);
+                long head = metal.getValue().equals(COPPER) ? piece.getValue() : Math.min(4000L, piece.getValue());
+                assertEquals(head, profile.matter().get(metal.getValue()), id);
+                long wood = switch (piece.getKey()) {
+                    case "sword" -> 20L;
+                    case "pickaxe", "axe", "shovel", "hoe" -> 40L;
+                    default -> 0L;
+                };
+                assertEquals(wood, profile.matter().getOrDefault(SubstanceKey.of("rematter:cellulose", Phase.SOLID), 0L), id);
                 assertFalse(registry.synthesisPolicy().allowsItem(id), "Equipment must never be synthesizable: " + id);
             }
         }
 
         for (String tier : List.of("diamond", "netherite")) {
             for (String piece : pieceUnits.keySet()) {
-                assertTrue(registry.profile("minecraft:" + tier + "_" + piece).isEmpty(),
-                        "Progression gear must stay excluded from generic salvage: " + tier + "_" + piece);
+                String id = "minecraft:" + tier + "_" + piece;
+                assertTrue(registry.profile(id).isPresent(), id);
+                assertFalse(registry.synthesisPolicy().allowsItem(id), id);
             }
         }
 

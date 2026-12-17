@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "modularbees",
+  "required_item": "modularbees:modular_centrifuge_export",
+  "item": "modularbees:modular_centrifuge_export",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 13500
+    }
+  ],
+  "decomposition_energy": 114400,
+  "synthesis_energy": 228800,
+  "ticks": 2860
+}

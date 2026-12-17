@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "waystones",
+  "required_item": "waystones:redstone_sharestone",
+  "item": "waystones:redstone_sharestone",
+  "disabled": true
+}

@@ -2,7 +2,19 @@
   "schema": 1,
   "name": "Flint",
   "items": [
-    "minecraft:flint"
+    "archers:flint_spear",
+    "exdeorum:flint_mesh",
+    "farmersdelight:flint_knife",
+    "hextale:cutting_disc",
+    "hextale:hextech_shovel",
+    "minecraft:fletching_table",
+    "minecraft:flint",
+    "minecraft:flint_and_steel",
+    "pipez:wrench",
+    "rogues:flint_dagger",
+    "storagedrawers:one_stack_upgrade",
+    "supplementaries:flint_block",
+    "wildcreatures:owl_feather_arrow"
   ],
   "substances": [
     {
@@ -13,5 +25,14 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 1,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "archers:flint_spear",
+    "farmersdelight:flint_knife",
+    "hextale:cutting_disc",
+    "minecraft:fletching_table",
+    "rogues:flint_dagger",
+    "storagedrawers:one_stack_upgrade",
+    "wildcreatures:owl_feather_arrow"
+  ]
 }

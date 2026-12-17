@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "entangled",
+  "required_item": "entangled:block",
+  "item": "entangled:block",
+  "disabled": true
+}

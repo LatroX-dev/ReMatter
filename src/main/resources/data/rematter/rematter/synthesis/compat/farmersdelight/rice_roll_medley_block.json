@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "farmersdelight",
+  "required_item": "farmersdelight:rice_roll_medley_block",
+  "item": "farmersdelight:rice_roll_medley_block",
+  "disabled": true
+}

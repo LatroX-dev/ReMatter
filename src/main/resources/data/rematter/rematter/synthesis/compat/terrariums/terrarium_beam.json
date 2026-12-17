@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "terrariums",
+  "required_item": "terrariums:terrarium_beam",
+  "item": "terrariums:terrarium_beam",
+  "disabled": true
+}

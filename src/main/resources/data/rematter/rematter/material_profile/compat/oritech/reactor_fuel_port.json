@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "oritech",
+  "required_item": "oritech:reactor_fuel_port",
+  "item": "oritech:reactor_fuel_port",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 5000
+    }
+  ],
+  "decomposition_energy": 46400,
+  "synthesis_energy": 92800,
+  "ticks": 1160
+}

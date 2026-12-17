@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "starcatcher",
+  "required_item": "starcatcher:letter",
+  "item": "starcatcher:letter",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 10
+    },
+    {
+      "substance": "rematter:pigment",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 450
+    }
+  ],
+  "decomposition_energy": 10080,
+  "synthesis_energy": 20160,
+  "ticks": 252
+}

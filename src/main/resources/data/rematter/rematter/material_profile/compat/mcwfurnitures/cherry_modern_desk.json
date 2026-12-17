@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwfurnitures",
+  "required_item": "mcwfurnitures:cherry_modern_desk",
+  "item": "mcwfurnitures:cherry_modern_desk",
+  "item_count": 2,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 4100
+    }
+  ],
+  "decomposition_energy": 32800,
+  "synthesis_energy": 65600,
+  "ticks": 820,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 100
+      }
+    ]
+  }
+}

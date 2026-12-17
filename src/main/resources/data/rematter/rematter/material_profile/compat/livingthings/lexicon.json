@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "livingthings",
+  "required_item": "livingthings:lexicon",
+  "item": "livingthings:lexicon",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 15
+    },
+    {
+      "substance": "rematter:lapis",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 8120,
+  "synthesis_energy": 16240,
+  "ticks": 203
+}

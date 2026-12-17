@@ -2,7 +2,14 @@
   "schema": 1,
   "name": "Heart Of The Sea",
   "items": [
-    "minecraft:heart_of_the_sea"
+    "apotheosis:ignore_conditions_spawner_rune",
+    "apothic_enchanting:heart_seashelf",
+    "apothic_enchanting:inert_trident",
+    "botania:water_ring",
+    "minecraft:conduit",
+    "minecraft:heart_of_the_sea",
+    "nautec:conduit_beacon",
+    "nautec:neptunes_trident"
   ],
   "substances": [
     {
@@ -21,5 +28,12 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "apotheosis:ignore_conditions_spawner_rune",
+    "apothic_enchanting:inert_trident",
+    "botania:water_ring",
+    "minecraft:conduit",
+    "nautec:conduit_beacon"
+  ]
 }

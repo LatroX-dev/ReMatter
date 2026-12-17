@@ -62,8 +62,24 @@ public final class ResearchCatalogue {
             if (!chemistry.isKnown(key)) throw new IllegalArgumentException("Unknown research substance " + key + " in " + id);
             substances.add(key);
         }
-        for (var item : items) if (!substances.equals(chemistry.profile(item).orElseThrow().matter().keySet()))
-            throw new IllegalArgumentException("Family constituents differ from exact profile " + item);
+        // An explicitly listed recovery-only assembly can teach its main family. Its
+        // additional ingredients never expand the family's substance or output list.
+        var samples = new TreeSet<String>();
+        if (json.has("component_samples")) {
+            for (var entry : json.getAsJsonArray("component_samples")) {
+                String sample = entry.getAsString();
+                if (chemistry.profile(sample).isEmpty()) continue;
+                if (!items.contains(sample) || !samples.add(sample) || chemistry.synthesisPolicy().allowsItem(sample)) {
+                    throw new IllegalArgumentException("Invalid composite sample " + sample);
+                }
+            }
+        }
+        for (var item : items) {
+            var keys = chemistry.profile(item).orElseThrow().matter().keySet();
+            if (!keys.equals(substances) && !(samples.contains(item) && keys.containsAll(substances))) {
+                throw new IllegalArgumentException("Family constituents differ from exact profile " + item);
+            }
+        }
         long smallest = Long.MAX_VALUE;
         for (var item : items) if (chemistry.synthesisPolicy().allowsItem(item)) {
             long sum = 0; for (long amount : chemistry.profile(item).orElseThrow().matter().values()) sum = Math.addExact(sum, amount);

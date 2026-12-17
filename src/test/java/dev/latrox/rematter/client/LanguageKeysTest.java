@@ -1,6 +1,7 @@
 package dev.latrox.rematter.client;
 
 import com.google.gson.JsonParser;
+import dev.latrox.rematter.content.QuantumChargingSlots;
 import dev.latrox.rematter.content.TutorialBookItem;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -34,11 +35,41 @@ class LanguageKeysTest {
         }
         var used=new java.util.HashSet<>(literals);
         for(String prefix:prefixes)for(String literal:literals)used.add(prefix+literal);
+        // Quantum tabs, charging groups, tools and swatches build their labels at runtime.
+        var quantum = new java.util.HashSet<String>();
+        for (String id : List.of("overview", "network", "charging", "statistics", "transfer", "devices", "select_page",
+                "clear_selection", "apply_limit", "increase", "decrease", "disconnect", "previous", "next")) {
+            quantum.add(id);
+            quantum.add(id + "_hint");
+        }
+        for (var group : QuantumChargingPanel.Target.values()) {
+            quantum.add(group.id());
+            quantum.add(group.id() + "_hint");
+        }
+        for (var access : dev.latrox.rematter.content.SecurityMode.values()) {
+            quantum.add("access_" + access.getSerializedName());
+            quantum.add("allow_" + access.getSerializedName());
+        }
+        IntStream.range(0, dev.latrox.rematter.network.QuantumPayload.COLORS).forEach(i -> quantum.add("color_" + i));
+        IntStream.range(0, 4).forEach(i -> quantum.add("metric_" + i));
+        var keys = englishKeys();
+        for (String id : quantum) {
+            String key = "screen.rematter.quantum." + id;
+            org.junit.jupiter.api.Assertions.assertTrue(keys.contains(key), key);
+            used.add(key);
+        }
         var dynamic=Set.of("screen.rematter.transfer.status.","screen.rematter.energy_cube.mode.","screen.rematter.energy_cube.meaning.","screen.rematter.backend_","screen.rematter.filter_","screen.rematter.source_","screen.rematter.help_structure","screen.rematter.settings.section.","screen.rematter.settings.section_hint.","screen.rematter.research.tab.","screen.rematter.research.tab_hint.","screen.rematter.research.state.","screen.rematter.research.help.","screen.rematter.research.learning.","screen.rematter.redstone.","screen.rematter.redstone_hint.","screen.rematter.security.","screen.rematter.security_hint.","screen.rematter.energy_reactor.coolant_mode.","screen.rematter.energy_reactor.matter_filter.","screen.rematter.cable_relay.gate.","screen.rematter.cable_relay.channel.","screen.rematter.cable_relay.direction.","screen.rematter.pipe_valve.gate.","screen.rematter.pipe_valve.direction.","screen.rematter.spatial_anchor.reason.","screen.rematter.blueprint.shell_style.","screen.rematter.blueprint.shell_style_desc.","screen.rematter.leaching_mode.","screen.rematter.leaching_tier.","screen.rematter.level_emitter.sensor.","screen.rematter.level_emitter.sensor_hint.","screen.rematter.matter_monitor.mode.","screen.rematter.matter_monitor.mode_hint.","screen.rematter.matter_monitor.threshold.","screen.rematter.matter_monitor.storage_filter.","screen.rematter.matter_monitor.accent.","screen.rematter.matter_monitor.format.","screen.rematter.matter_monitor.density.","screen.rematter.matter_monitor.graph_scale.","screen.rematter.matter_monitor.graph_window.","screen.rematter.matter_monitor.list_sort.","screen.rematter.matter_monitor.redstone_rule.","screen.rematter.config_card.mask.","screen.rematter.config_card.mask_hint.","screen.rematter.config_card.kind.","screen.rematter.chemical_tank.mode.","screen.rematter.chemical_tank.mode_hint.","screen.rematter.passive.factor.","screen.rematter.passive.hint.","screen.rematter.fluid_pump.status.","screen.rematter.pipe_connector.dist.","screen.rematter.pipe_connector.medium.");
         var unused=englishKeys().stream().filter(k->k.startsWith("screen.rematter.")&&!used.contains(k)
                 &&dynamic.stream().noneMatch(k::startsWith)).sorted().toList();
         assertEquals(List.of(),unused,"Unreferenced screen translations");
     }
+    @Test void chargingControlsCoverEachSlotGroupOnce() {
+        var groups = QuantumChargingPanel.Target.values();
+        assertEquals(QuantumChargingSlots.COUNT, groups.length);
+        assertEquals(QuantumChargingSlots.ALL, java.util.Arrays.stream(groups)
+                .mapToInt(group -> 1 << group.index).reduce(0, (a, b) -> a | b));
+    }
+
     private static final Pattern TRANSLATABLE = Pattern.compile("Component\\.translatable(?:WithFallback)?\\(\"([a-z0-9_.]+)\"\\s*[,)]");
     private static final Pattern PREFIX = Pattern.compile("Component (tr|ui)\\(String key[^)]*\\)\\s*\\{\\s*return Component\\.translatable\\(\"([a-z0-9_.]+)\"\\s*\\+\\s*key");
     private static final Pattern SHORT = Pattern.compile("\\btr\\(\"([a-z0-9_.]+)\"\\s*[,)]");

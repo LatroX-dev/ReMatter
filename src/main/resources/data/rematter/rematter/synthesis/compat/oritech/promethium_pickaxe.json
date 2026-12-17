@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "oritech",
+  "required_item": "oritech:promethium_pickaxe",
+  "item": "oritech:promethium_pickaxe",
+  "disabled": true
+}

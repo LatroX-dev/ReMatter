@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "cabletiers",
+  "required_item": "cabletiers:orange_mega_exporter",
+  "item": "cabletiers:orange_mega_exporter",
+  "disabled": true
+}

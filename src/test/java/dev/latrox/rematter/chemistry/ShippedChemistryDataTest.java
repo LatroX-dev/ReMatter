@@ -235,7 +235,7 @@ class ShippedChemistryDataTest {
                     substances.add(ChemistryDocuments.substance(id, json));
                 }
                 case "material_profile" -> {
-                    MaterialProfile profile = ChemistryDocuments.materialProfile(json);
+                    MaterialProfile profile = ChemistryDocuments.materialProfile(json, mod -> true);
                     profiles.add(new OptionalProfile(requiredMod(json, profile.itemId(), document), profile));
                 }
                 case "fluid_profile" -> {

@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "nautec",
+  "required_item": "nautec:claw_robot_arm",
+  "item": "nautec:claw_robot_arm",
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 600
+    },
+    {
+      "substance": "rematter:prismarine_crystal",
+      "phase": "solid",
+      "amount": 300
+    }
+  ],
+  "decomposition_energy": 7200,
+  "synthesis_energy": 14400,
+  "ticks": 180
+}

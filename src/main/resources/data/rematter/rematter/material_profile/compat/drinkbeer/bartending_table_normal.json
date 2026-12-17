@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "drinkbeer",
+  "required_item": "drinkbeer:bartending_table_normal",
+  "item": "drinkbeer:bartending_table_normal",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 875
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 125
+    }
+  ],
+  "decomposition_energy": 8000,
+  "synthesis_energy": 16000,
+  "ticks": 200
+}

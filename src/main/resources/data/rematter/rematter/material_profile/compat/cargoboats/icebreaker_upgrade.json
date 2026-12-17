@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "required_mod": "cargoboats",
+  "required_item": "cargoboats:icebreaker_upgrade",
+  "item": "cargoboats:icebreaker_upgrade",
+  "item_count": 3,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 200
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "solid",
+      "amount": 12000
+    }
+  ],
+  "decomposition_energy": 97600,
+  "synthesis_energy": 195200,
+  "ticks": 2440,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 200
+      }
+    ]
+  }
+}

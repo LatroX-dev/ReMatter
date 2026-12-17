@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "farmersdelight",
+  "required_item": "farmersdelight:vegetable_noodles",
+  "item": "farmersdelight:vegetable_noodles",
+  "disabled": true
+}

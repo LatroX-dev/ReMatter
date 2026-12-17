@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "modularrouters",
+  "required_item": "modularrouters:fast_pickup_augment",
+  "item": "modularrouters:fast_pickup_augment",
+  "disabled": true
+}

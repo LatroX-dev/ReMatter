@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "paladins",
+  "required_item": "paladins:monk_workbench",
+  "item": "paladins:monk_workbench",
+  "disabled": true
+}

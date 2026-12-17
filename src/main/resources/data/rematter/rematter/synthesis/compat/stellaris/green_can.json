@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_item": "stellaris:green_can",
+  "item": "stellaris:green_can",
+  "disabled": true
+}

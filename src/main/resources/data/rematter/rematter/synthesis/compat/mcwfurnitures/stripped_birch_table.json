@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwfurnitures",
+  "required_item": "mcwfurnitures:stripped_birch_table",
+  "item": "mcwfurnitures:stripped_birch_table",
+  "disabled": true
+}

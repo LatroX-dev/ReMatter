@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "essenceindustry",
+  "required_item": "essenceindustry:array_pattern_hatch",
+  "item": "essenceindustry:array_pattern_hatch",
+  "disabled": true
+}

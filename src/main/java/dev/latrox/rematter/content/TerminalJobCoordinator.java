@@ -525,7 +525,7 @@ public final class TerminalJobCoordinator {
 
     static boolean eligibleTerminalWorker(MachineBlockEntity worker) {
         return worker.supportsBatchControl()
-                && !worker.networkJobs()
+                && !worker.networkControlled()
                 && worker.industrialStructureReady()
                 && worker.redstoneAllowsWork()
                 && !worker.runState().repeat();

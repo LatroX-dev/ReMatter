@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "cookingforblockheads",
+  "required_item": "cookingforblockheads:purple_chicken_sink",
+  "item": "cookingforblockheads:purple_chicken_sink",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 200
+    },
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 20000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:starch",
+      "phase": "solid",
+      "amount": 7200
+    }
+  ],
+  "decomposition_energy": 243200,
+  "synthesis_energy": 486400,
+  "ticks": 6080
+}

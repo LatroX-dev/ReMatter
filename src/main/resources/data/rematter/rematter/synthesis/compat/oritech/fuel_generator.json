@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "oritech",
+  "required_item": "oritech:fuel_generator",
+  "item": "oritech:fuel_generator",
+  "disabled": true
+}

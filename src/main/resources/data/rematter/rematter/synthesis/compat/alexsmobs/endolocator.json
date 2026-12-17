@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "alexsmobs",
+  "required_item": "alexsmobs:endolocator",
+  "item": "alexsmobs:endolocator",
+  "disabled": true
+}

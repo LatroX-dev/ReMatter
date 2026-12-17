@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "extendedae",
+  "required_item": "extendedae:me_packing_tape",
+  "item": "extendedae:me_packing_tape",
+  "disabled": true
+}

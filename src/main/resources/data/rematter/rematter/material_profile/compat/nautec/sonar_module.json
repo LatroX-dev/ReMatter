@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "nautec",
+  "required_item": "nautec:sonar_module",
+  "item": "nautec:sonar_module",
+  "matter": [
+    {
+      "substance": "rematter:echo",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1200
+    },
+    {
+      "substance": "rematter:prismarine_crystal",
+      "phase": "solid",
+      "amount": 600
+    }
+  ],
+  "decomposition_energy": 30400,
+  "synthesis_energy": 60800,
+  "ticks": 760
+}

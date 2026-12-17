@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "supplementaries",
+  "required_item": "supplementaries:timber_frame",
+  "item": "supplementaries:timber_frame",
+  "disabled": true
+}

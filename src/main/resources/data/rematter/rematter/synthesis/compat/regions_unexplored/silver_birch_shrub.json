@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "regions_unexplored",
+  "required_item": "regions_unexplored:silver_birch_shrub",
+  "item": "regions_unexplored:silver_birch_shrub",
+  "disabled": true
+}

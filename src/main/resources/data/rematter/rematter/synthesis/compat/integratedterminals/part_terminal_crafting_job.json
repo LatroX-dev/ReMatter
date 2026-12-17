@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "integratedterminals",
+  "required_item": "integratedterminals:part_terminal_crafting_job",
+  "item": "integratedterminals:part_terminal_crafting_job",
+  "disabled": true
+}

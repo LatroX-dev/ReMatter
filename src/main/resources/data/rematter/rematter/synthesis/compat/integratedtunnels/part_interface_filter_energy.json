@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "integratedtunnels",
+  "required_item": "integratedtunnels:part_interface_filter_energy",
+  "item": "integratedtunnels:part_interface_filter_energy",
+  "disabled": true
+}

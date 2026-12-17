@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:thunder_bolt_sapling",
+  "item": "productivetrees:thunder_bolt_sapling",
+  "disabled": true
+}

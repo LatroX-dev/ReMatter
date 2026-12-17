@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "fruitfulfun",
+  "required_item": "fruitfulfun:buzzy_crafter",
+  "item": "fruitfulfun:buzzy_crafter",
+  "disabled": true
+}

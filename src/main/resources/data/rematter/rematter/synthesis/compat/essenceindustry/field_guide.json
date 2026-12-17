@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "essenceindustry",
+  "required_item": "essenceindustry:field_guide",
+  "item": "essenceindustry:field_guide",
+  "disabled": true
+}

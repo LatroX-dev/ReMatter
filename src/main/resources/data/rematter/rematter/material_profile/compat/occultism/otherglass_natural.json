@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "required_mod": "occultism",
+  "required_item": "occultism:otherglass_natural",
+  "item": "occultism:otherglass_natural",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 1600
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 7200
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 3600
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1600
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 29700
+    }
+  ],
+  "decomposition_energy": 356000,
+  "synthesis_energy": 712000,
+  "ticks": 8900
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:terrasteel_item_platform",
+  "item": "botania:terrasteel_item_platform",
+  "disabled": true
+}

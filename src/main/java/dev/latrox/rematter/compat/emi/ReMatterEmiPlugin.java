@@ -33,6 +33,7 @@ import dev.latrox.rematter.client.SubstanceDetailsScreen;
 import dev.latrox.rematter.client.SubstanceHoverProvider;
 import dev.latrox.rematter.client.SubstanceScreenLayer;
 import dev.latrox.rematter.client.WirelessAccessPointScreen;
+import dev.latrox.rematter.client.QuantumScreen;
 import dev.latrox.rematter.compat.ChemistryViewer;
 import dev.latrox.rematter.compat.EnergyReactorDisplay;
 import dev.latrox.rematter.content.MachineKind;
@@ -206,6 +207,10 @@ public final class ReMatterEmiPlugin implements EmiPlugin {
             return false;
         });
         registry.addExclusionArea(WirelessAccessPointScreen.class, (screen, consumer) -> {
+            for (var area : screen.viewerExclusionAreas())
+                consumer.accept(new Bounds(area.getX(), area.getY(), area.getWidth(), area.getHeight()));
+        });
+        registry.addExclusionArea(QuantumScreen.class, (screen, consumer) -> {
             for (var area : screen.viewerExclusionAreas())
                 consumer.accept(new Bounds(area.getX(), area.getY(), area.getWidth(), area.getHeight()));
         });

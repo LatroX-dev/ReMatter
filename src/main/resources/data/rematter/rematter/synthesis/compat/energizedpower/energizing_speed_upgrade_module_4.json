@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:energizing_speed_upgrade_module_4",
+  "item": "energizedpower:energizing_speed_upgrade_module_4",
+  "disabled": true
+}

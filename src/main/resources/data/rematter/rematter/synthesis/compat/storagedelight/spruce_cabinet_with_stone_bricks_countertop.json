@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "storagedelight",
+  "required_item": "storagedelight:spruce_cabinet_with_stone_bricks_countertop",
+  "item": "storagedelight:spruce_cabinet_with_stone_bricks_countertop",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ironchest",
+  "required_item": "ironchest:gold_to_diamond_chest_upgrade",
+  "item": "ironchest:gold_to_diamond_chest_upgrade",
+  "disabled": true
+}

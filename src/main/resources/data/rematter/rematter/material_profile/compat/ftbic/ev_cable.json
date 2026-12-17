@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "ftbic",
+  "required_item": "ftbic:ev_cable",
+  "item": "ftbic:ev_cable",
+  "item_count": 2,
+  "matter": [
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:lead",
+      "phase": "solid",
+      "amount": 375
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 250
+    }
+  ],
+  "decomposition_energy": 7000,
+  "synthesis_energy": 14000,
+  "ticks": 175
+}

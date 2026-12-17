@@ -29,7 +29,7 @@ public final class MachinePrimaryAction {
         Objects.requireNonNull(snapshot);
         MachineKind kind = MachineKind.values()[snapshot.kind()];
         if (snapshot.containerId() < 0 || !kind.processes()) return NONE;
-        if(snapshot.networkJobs()) return new Decision(Action.LOCAL_CONTROL,"manual_control","network_jobs_hint",true);
+        if(snapshot.networkControlled()) return new Decision(Action.LOCAL_CONTROL,"manual_control","network_jobs_hint",true);
         if (kind == MachineKind.HAND_PREPARATOR) {
             return new Decision(Action.CRANK, "crank", "crank_hint", !snapshot.preview().id().isEmpty());
         }

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "jewelry",
+  "required_item": "jewelry:netherite_tanzanite_ring",
+  "item": "jewelry:netherite_tanzanite_ring",
+  "disabled": true
+}

@@ -3,6 +3,7 @@
   "name": "Mekanism Enriched Iron",
   "items": [
     "mekanism:enriched_iron",
+    "mekanismgenerators:reactor_glass",
     "resourceunified:iron_enriched"
   ],
   "substances": [
@@ -18,5 +19,8 @@
   "derive": false,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "mekanismgenerators:reactor_glass"
+  ]
 }

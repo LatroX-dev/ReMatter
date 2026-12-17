@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "buildinggadgets2",
+  "required_item": "buildinggadgets2:template_manager",
+  "item": "buildinggadgets2:template_manager",
+  "disabled": true
+}

@@ -139,6 +139,13 @@ public final class MachineMenu extends AbstractContainerMenu {
     public void acceptExtras(dev.latrox.rematter.network.MachineExtraPayload payload){extras=payload.data();}
     public boolean extendedAction(ServerPlayer user,dev.latrox.rematter.network.MachineActionPayload action){
         if(machine==null||user.containerMenu!=this||!stillValid(user)||!machine.canAccess(user)||user.isSpectator())return false;
+        if (action.action() == dev.latrox.rematter.network.MachineActionPayload.Action.QUEUE_BATCHES) {
+            if (user != player || action.containerId() != containerId || view != View.MAIN
+                    || !machine.queueBatches(user, action.target(), action.amount())) return false;
+            nextSnapshot = 0;
+            broadcastChanges();
+            return true;
+        }
         boolean changed=machine.extensions().action(user,action);
         if(changed&&(action.action()==dev.latrox.rematter.network.MachineActionPayload.Action.RESEARCH_RESUME
                 ||action.action()==dev.latrox.rematter.network.MachineActionPayload.Action.DISCOVER
@@ -231,7 +238,7 @@ public final class MachineMenu extends AbstractContainerMenu {
         return new MachineSnapshot(id, s.kind(), s.status(), s.selected(), s.selectedId(), s.choiceCount(),
                 s.sampleBatchSize(), s.used(), s.capacity(), s.automation(), s.running(), s.fluidAmount(), s.fluidId(),
                 s.repeat(), s.queuedBatches(), s.preview(), s.storageSource(), s.structure(), s.network(),
-                s.networkJobs(), s.backend(), s.orders(), s.cells());
+                s.networkJobs(), s.networkControlled(), s.backend(), s.orders(), s.cells());
     }
     public MachineMenu(int id, Inventory inventory, MachineBlockEntity machine) { this(id, inventory, machine, machine, null, false, null); }
     MachineMenu(int id, Inventory inventory, TerminalAnchor.Wireless wireless) {

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:remote_terra_plate_upgrade",
+  "item": "botania:remote_terra_plate_upgrade",
+  "disabled": true
+}

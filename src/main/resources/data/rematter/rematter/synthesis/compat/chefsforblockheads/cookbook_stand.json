@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "chefsforblockheads",
+  "required_item": "chefsforblockheads:cookbook_stand",
+  "item": "chefsforblockheads:cookbook_stand",
+  "disabled": true
+}

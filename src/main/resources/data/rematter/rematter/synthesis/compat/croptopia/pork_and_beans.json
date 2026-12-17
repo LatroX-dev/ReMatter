@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:pork_and_beans",
+  "item": "croptopia:pork_and_beans",
+  "disabled": true
+}

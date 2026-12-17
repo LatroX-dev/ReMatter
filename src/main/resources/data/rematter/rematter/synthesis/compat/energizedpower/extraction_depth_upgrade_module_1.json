@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:extraction_depth_upgrade_module_1",
+  "item": "energizedpower:extraction_depth_upgrade_module_1",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:sunny_side_eggs",
+  "item": "croptopia:sunny_side_eggs",
+  "disabled": true
+}

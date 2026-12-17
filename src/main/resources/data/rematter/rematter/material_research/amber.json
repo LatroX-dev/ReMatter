@@ -2,9 +2,15 @@
   "schema": 1,
   "name": "Amber",
   "items": [
+    "exdeorum:creaking_core",
     "jaopca:dusts.amber",
+    "minecraft:chiseled_resin_bricks",
+    "minecraft:creaking_heart",
     "minecraft:resin_block",
     "minecraft:resin_brick",
+    "minecraft:resin_brick_slab",
+    "minecraft:resin_brick_stairs",
+    "minecraft:resin_brick_wall",
     "minecraft:resin_bricks",
     "minecraft:resin_clump",
     "resourceunified:amber_block",
@@ -24,5 +30,9 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 1,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "exdeorum:creaking_core",
+    "minecraft:creaking_heart"
+  ]
 }

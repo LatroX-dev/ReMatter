@@ -2,7 +2,16 @@
   "schema": 1,
   "name": "Ghast Tear",
   "items": [
-    "minecraft:ghast_tear"
+    "botania:super_cloud_pendant",
+    "forbidden_arcanus:utrem_jar",
+    "minecraft:dried_ghast",
+    "minecraft:ghast_tear",
+    "paladins:crusader_armor_chest",
+    "paladins:crusader_armor_head",
+    "paladins:crusader_armor_legs",
+    "paladins:prior_robe_chest",
+    "paladins:prior_robe_head",
+    "paladins:prior_robe_legs"
   ],
   "substances": [
     {
@@ -17,5 +26,16 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "botania:super_cloud_pendant",
+    "forbidden_arcanus:utrem_jar",
+    "minecraft:dried_ghast",
+    "paladins:crusader_armor_chest",
+    "paladins:crusader_armor_head",
+    "paladins:crusader_armor_legs",
+    "paladins:prior_robe_chest",
+    "paladins:prior_robe_head",
+    "paladins:prior_robe_legs"
+  ]
 }

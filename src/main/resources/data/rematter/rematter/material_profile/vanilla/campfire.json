@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "item": "minecraft:campfire",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 2100
+    }
+  ],
+  "decomposition_energy": 16800,
+  "synthesis_energy": 33600,
+  "ticks": 420,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 300
+      }
+    ]
+  }
+}

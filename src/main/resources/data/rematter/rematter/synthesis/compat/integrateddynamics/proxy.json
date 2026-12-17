@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "integrateddynamics",
+  "required_item": "integrateddynamics:proxy",
+  "item": "integrateddynamics:proxy",
+  "disabled": true
+}

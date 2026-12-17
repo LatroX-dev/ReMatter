@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "oritech",
+  "required_item": "oritech:ion_thruster",
+  "item": "oritech:ion_thruster",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "pipez",
+  "required_item": "pipez:ultimate_upgrade",
+  "item": "pipez:ultimate_upgrade",
+  "disabled": true
+}

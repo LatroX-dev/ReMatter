@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "terrariums",
+  "required_item": "terrariums:aquarium_fish_bowl",
+  "item": "terrariums:aquarium_fish_bowl",
+  "disabled": true
+}

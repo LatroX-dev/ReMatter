@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "hextale",
+  "required_item": "hextale:research_table",
+  "item": "hextale:research_table",
+  "disabled": true
+}

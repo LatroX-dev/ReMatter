@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "nautec",
+  "required_item": "nautec:laser_crafting_matrix",
+  "item": "nautec:laser_crafting_matrix",
+  "matter": [
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1600
+    },
+    {
+      "substance": "rematter:prismarine_crystal",
+      "phase": "solid",
+      "amount": 800
+    }
+  ],
+  "decomposition_energy": 35200,
+  "synthesis_energy": 70400,
+  "ticks": 880
+}

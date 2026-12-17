@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:feeding_trough",
+  "item": "productivefarming:feeding_trough",
+  "disabled": true
+}

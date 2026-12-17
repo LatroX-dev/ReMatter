@@ -1,9 +1,12 @@
 package dev.latrox.rematter.client;
 
 import dev.latrox.rematter.chemistry.Phase;
+import dev.latrox.rematter.chemistry.RecoveryGuide;
 import dev.latrox.rematter.chemistry.SubstanceKey;
 import dev.latrox.rematter.content.MachineKind;
+import dev.latrox.rematter.content.MachineRouting;
 import dev.latrox.rematter.content.ModContent;
+import dev.latrox.rematter.content.TerminalBatchPlanner.TargetKind;
 import dev.latrox.rematter.content.SynthesisRoutePlanner;
 import dev.latrox.rematter.content.SynthesisRoutePlanner.AcquisitionRoute;
 import dev.latrox.rematter.content.SynthesisRoutePlanner.FeedstockUse;
@@ -68,10 +71,7 @@ record RouteDetails(Font font) {
         if (currentPlan == null) {
             addWrappedText(out, tr("select_prompt"), UiPalette.MUTED, wrapW);
         } else if (currentPlan.status() == SynthesisRoutePlanner.Status.NOT_SYNTHESIZABLE) {
-            addItemRow(out, tr("not_synthesizable.title", SubstanceNames.item(currentPlan.targetId())),
-                    UiPalette.WARNING, currentPlan.targetId(), List.of(), false, iconWrapW);
-            addWrappedText(out, tr("not_synthesizable.body"), UiPalette.TEXT, wrapW);
-            addWrappedText(out, tr("not_synthesizable.hint"), UiPalette.MUTED, wrapW);
+            appendRecovery(out, currentPlan, wrapW, iconWrapW);
         } else if (currentPlan.status() == SynthesisRoutePlanner.Status.UNKNOWN_TARGET) {
             addWrappedText(out, tr("unknown_target"), UiPalette.WARNING, wrapW);
         } else if (currentPlan.status() == SynthesisRoutePlanner.Status.BATCH_LIMIT_EXCEEDED) {
@@ -127,6 +127,66 @@ record RouteDetails(Font font) {
             }
         }
         return List.copyOf(out);
+    }
+
+    private void appendRecovery(List<DetailRow> out, RoutePlan plan, int wrapW, int iconWrapW) {
+        String id = plan.targetId();
+        var registry = ClientChemistry.current();
+        var source = registry.profile(id);
+        if (plan.targetKind() != TargetKind.SYNTHESIS_ITEM
+                || source.isEmpty()) {
+            addWrappedText(out, tr("not_synthesizable.title", targetLabel(plan)), UiPalette.WARNING, wrapW);
+            addWrappedText(out, tr("not_synthesizable.body"), UiPalette.TEXT, wrapW);
+            addWrappedText(out, tr("not_synthesizable.hint"), UiPalette.MUTED, wrapW);
+            return;
+        }
+        var profile = source.get();
+        java.util.Optional<RecoveryGuide.Example> example;
+        long inputs;
+        try {
+            example = RecoveryGuide.forItem(registry, id).map(row -> row.repeat(plan.quantity()));
+            inputs = example.map(RecoveryGuide.Example::inputs).orElse((long) profile.itemCount() * plan.quantity());
+            Math.multiplyExact(dev.latrox.rematter.chemistry.MatterAmounts.total(profile.matter()), inputs / profile.itemCount());
+        } catch (ArithmeticException tooLarge) {
+            addWrappedText(out, Component.translatable("screen.rematter.terminal.request.status.batch_limit_exceeded"),
+                    UiPalette.WARNING, wrapW);
+            return;
+        }
+        addItemRow(out, tr("recovery.input", Quantities.number(inputs), SubstanceNames.item(id)),
+                UiPalette.TEXT, id, List.of(), false, iconWrapW);
+        long batches = inputs / profile.itemCount();
+        for (var entry : profile.matter().entrySet()) {
+            var key = entry.getKey();
+            long amount = Math.multiplyExact(entry.getValue(), batches);
+            addSubstanceRow(out, tr("recovery.matter", Quantities.number(amount), SubstanceNames.labelled(key)),
+                    phaseColor(key.phase()), key, amount, iconWrapW);
+        }
+        if (example.isEmpty()) {
+            addWrappedText(out, tr("recovery.stored"), UiPalette.MUTED, wrapW);
+            return;
+        }
+        var result = example.get();
+        result.process(registry).ifPresent(recipe -> {
+            MachineKind machine = MachineRouting.primary(recipe);
+            Component name = Component.translatable(recipe.translationKey());
+            Component machineName = Component.translatable("block.rematter." + machine.id());
+            Component line = recipe.minField() > 0
+                    ? tr("step_process_field", machineName, name, Quantities.number(result.cycles()), recipe.minField())
+                    : tr("step_process", machineName, name, Quantities.number(result.cycles()));
+            addItemRow(out, line, UiPalette.TEXT, "rematter:" + machine.id(), List.of(), false, iconWrapW);
+            if (!recipe.catalyst().isEmpty()) {
+                addItemRow(out, Component.translatable("gui.rematter.viewer.catalyst_required",
+                        SubstanceNames.item(recipe.catalyst())), UiPalette.WARNING, recipe.catalyst(),
+                        List.of(), false, iconWrapW);
+            }
+        });
+        String target = result.targetId();
+        addItemRow(out, tr("recovery.output", Quantities.number(result.outputs()), SubstanceNames.item(target)),
+                UiPalette.ACCENT, target, List.of(), true, iconWrapW);
+        if (ClientResearchState.enabled() && !ClientResearchState.known(target)) {
+            addWrappedText(out, Component.translatable("tooltip.rematter.recovery.research"), UiPalette.WARNING, wrapW);
+        }
+        addWrappedText(out, tr("recovery.hint"), UiPalette.MUTED, wrapW);
     }
 
     static int tailVisibleRows(List<DetailRow> list, int viewportHeight) {

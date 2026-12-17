@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "paladins",
+  "required_item": "paladins:acolyte_wand",
+  "item": "paladins:acolyte_wand",
+  "disabled": true
+}

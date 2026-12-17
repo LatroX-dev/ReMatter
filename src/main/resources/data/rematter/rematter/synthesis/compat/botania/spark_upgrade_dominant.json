@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:spark_upgrade_dominant",
+  "item": "botania:spark_upgrade_dominant",
+  "disabled": true
+}

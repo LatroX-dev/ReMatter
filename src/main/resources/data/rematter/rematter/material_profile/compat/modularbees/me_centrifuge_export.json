@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "modularbees",
+  "required_item": "modularbees:me_centrifuge_export",
+  "item": "modularbees:me_centrifuge_export",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:certus_quartz",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 14250
+    }
+  ],
+  "decomposition_energy": 124400,
+  "synthesis_energy": 248800,
+  "ticks": 3110
+}

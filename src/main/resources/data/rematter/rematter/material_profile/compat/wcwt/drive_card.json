@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "wcwt",
+  "required_item": "wcwt:drive_card",
+  "item": "wcwt:drive_card",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:certus_quartz",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 5500
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 66000,
+  "synthesis_energy": 132000,
+  "ticks": 1650
+}

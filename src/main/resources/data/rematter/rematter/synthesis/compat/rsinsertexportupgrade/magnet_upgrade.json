@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rsinsertexportupgrade",
+  "required_item": "rsinsertexportupgrade:magnet_upgrade",
+  "item": "rsinsertexportupgrade:magnet_upgrade",
+  "disabled": true
+}

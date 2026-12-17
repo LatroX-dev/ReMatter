@@ -336,8 +336,8 @@ final class Rev5AndBalancingTest {
                 if (menuBase.isAssignableFrom(cls)) discoveredMenus.add(cls);
             }
         }
-        assertEquals(18, discoveredScreens.size(), "Expected exactly 18 ReMatter container screens, found: " + discoveredScreens);
-        assertEquals(18, discoveredMenus.size(), "Expected exactly 18 ReMatter container menus, found: " + discoveredMenus);
+        assertEquals(19, discoveredScreens.size(), "Expected exactly 19 ReMatter container screens, found: " + discoveredScreens);
+        assertEquals(19, discoveredMenus.size(), "Expected exactly 19 ReMatter container menus, found: " + discoveredMenus);
         for (Class<?> cls : discoveredScreens) {
             assertTrue(cls.isAnnotationPresent(IPNIgnore.class), cls.getName() + " missing @IPNIgnore");
             assertTrue(cls.isAnnotationPresent(IPNPlayerSideOnly.class), cls.getName() + " missing @IPNPlayerSideOnly");
@@ -347,7 +347,7 @@ final class Rev5AndBalancingTest {
             assertTrue(cls.isAnnotationPresent(IPNPlayerSideOnly.class), cls.getName() + " missing @IPNPlayerSideOnly");
         }
 
-        // Verify isolated ClassLoader that explicitly blocks org.anti_ad.* can load and reflect annotations on ALL 13 menus & screens without IPN installed!
+        // Verify isolated ClassLoader that explicitly blocks org.anti_ad.* can load and reflect annotations on all discovered menus and screens without IPN installed!
         ClassLoader noIpnParent = new ClassLoader(Rev5AndBalancingTest.class.getClassLoader()) {
             @Override protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
                 if (name.startsWith("org.anti_ad.")) {

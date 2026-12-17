@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwlights",
+  "required_item": "mcwlights:covered_lantern",
+  "item": "mcwlights:covered_lantern",
+  "disabled": true
+}

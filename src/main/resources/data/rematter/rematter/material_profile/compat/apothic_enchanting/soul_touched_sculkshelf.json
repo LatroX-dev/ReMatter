@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "required_mod": "apothic_enchanting",
+  "required_item": "apothic_enchanting:soul_touched_sculkshelf",
+  "item": "apothic_enchanting:soul_touched_sculkshelf",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:echo",
+      "phase": "solid",
+      "amount": 4500
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 18000
+    },
+    {
+      "substance": "rematter:soil",
+      "phase": "solid",
+      "amount": 36000
+    }
+  ],
+  "decomposition_energy": 532000,
+  "synthesis_energy": 1064000,
+  "ticks": 13300
+}

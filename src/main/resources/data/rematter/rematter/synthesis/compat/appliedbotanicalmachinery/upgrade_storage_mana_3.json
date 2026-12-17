@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "appliedbotanicalmachinery",
+  "required_item": "appliedbotanicalmachinery:upgrade_storage_mana_3",
+  "item": "appliedbotanicalmachinery:upgrade_storage_mana_3",
+  "disabled": true
+}

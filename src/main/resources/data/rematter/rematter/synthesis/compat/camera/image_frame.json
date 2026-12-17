@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "camera",
+  "required_item": "camera:image_frame",
+  "item": "camera:image_frame",
+  "disabled": true
+}

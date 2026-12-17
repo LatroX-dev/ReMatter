@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "starcatcher",
+  "required_item": "starcatcher:gold_hook",
+  "item": "starcatcher:gold_hook",
+  "disabled": true
+}

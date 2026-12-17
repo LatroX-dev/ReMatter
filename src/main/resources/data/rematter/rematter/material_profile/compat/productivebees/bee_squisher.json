@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivebees",
+  "required_item": "productivebees:bee_squisher",
+  "item": "productivebees:bee_squisher",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 8500
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 11000
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 8500
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 600
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 20000
+    }
+  ],
+  "decomposition_energy": 460800,
+  "synthesis_energy": 921600,
+  "ticks": 11520
+}

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "hybrid_birds",
+  "required_item": "hybrid_birds:cooked_turducken",
+  "item": "hybrid_birds:cooked_turducken",
+  "matter": [
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 800
+    }
+  ],
+  "decomposition_energy": 6400,
+  "synthesis_energy": 12800,
+  "ticks": 160
+}

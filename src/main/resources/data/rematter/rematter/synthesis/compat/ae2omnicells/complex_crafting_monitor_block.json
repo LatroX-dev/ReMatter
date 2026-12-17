@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ae2omnicells",
+  "required_item": "ae2omnicells:complex_crafting_monitor_block",
+  "item": "ae2omnicells:complex_crafting_monitor_block",
+  "disabled": true
+}

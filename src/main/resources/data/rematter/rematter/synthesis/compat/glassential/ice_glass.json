@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "glassential",
+  "required_item": "glassential:ice_glass",
+  "item": "glassential:ice_glass",
+  "disabled": true
+}

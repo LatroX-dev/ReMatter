@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:amethyst_block_tiles_connecting",
+  "item": "rechiseled:amethyst_block_tiles_connecting",
+  "disabled": true
+}

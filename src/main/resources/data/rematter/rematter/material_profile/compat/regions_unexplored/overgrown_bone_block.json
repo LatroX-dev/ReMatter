@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "regions_unexplored",
+  "required_item": "regions_unexplored:overgrown_bone_block",
+  "item": "regions_unexplored:overgrown_bone_block",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 180
+    },
+    {
+      "substance": "rematter:calcium_phosphate",
+      "phase": "solid",
+      "amount": 2250
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 20
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 800
+    }
+  ],
+  "decomposition_energy": 26000,
+  "synthesis_energy": 52000,
+  "ticks": 650
+}

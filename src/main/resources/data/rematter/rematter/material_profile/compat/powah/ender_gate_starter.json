@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "required_mod": "powah",
+  "required_item": "powah:ender_gate_starter",
+  "item": "powah:ender_gate_starter",
+  "item_count": 16,
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 4096
+    },
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1125
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 16000
+    }
+  ],
+  "decomposition_energy": 171768,
+  "synthesis_energy": 343536,
+  "ticks": 4295
+}

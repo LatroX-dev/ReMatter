@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "farmersdelight",
+  "required_item": "farmersdelight:bacon_and_eggs",
+  "item": "farmersdelight:bacon_and_eggs",
+  "disabled": true
+}

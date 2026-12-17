@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwdoors",
+  "required_item": "mcwdoors:bamboo_glass_door",
+  "item": "mcwdoors:bamboo_glass_door",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 300
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 1125
+    }
+  ],
+  "decomposition_energy": 11400,
+  "synthesis_energy": 22800,
+  "ticks": 285
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rftoolsbase",
+  "required_item": "rftoolsbase:filter_module",
+  "item": "rftoolsbase:filter_module",
+  "disabled": true
+}

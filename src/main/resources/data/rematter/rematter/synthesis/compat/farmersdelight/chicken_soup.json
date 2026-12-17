@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "farmersdelight",
+  "required_item": "farmersdelight:chicken_soup",
+  "item": "farmersdelight:chicken_soup",
+  "disabled": true
+}

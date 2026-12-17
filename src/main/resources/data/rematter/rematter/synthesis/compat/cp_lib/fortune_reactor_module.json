@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "cp_lib",
+  "required_item": "cp_lib:fortune_reactor_module",
+  "item": "cp_lib:fortune_reactor_module",
+  "disabled": true
+}

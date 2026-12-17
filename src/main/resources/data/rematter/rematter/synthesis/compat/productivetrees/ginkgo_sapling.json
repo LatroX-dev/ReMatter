@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:ginkgo_sapling",
+  "item": "productivetrees:ginkgo_sapling",
+  "disabled": true
+}

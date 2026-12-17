@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "glassential",
+  "required_item": "glassential:stone_glass",
+  "item": "glassential:stone_glass",
+  "disabled": true
+}

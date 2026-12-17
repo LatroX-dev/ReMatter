@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "modularbees",
+  "required_item": "modularbees:electrode_netherite",
+  "item": "modularbees:electrode_netherite",
+  "matter": [
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 4500
+    },
+    {
+      "substance": "rematter:netherium",
+      "phase": "solid",
+      "amount": 9000
+    }
+  ],
+  "decomposition_energy": 108000,
+  "synthesis_energy": 216000,
+  "ticks": 2700
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "regions_unexplored",
+  "required_item": "regions_unexplored:glowing_blue_bioshroom_block",
+  "item": "regions_unexplored:glowing_blue_bioshroom_block",
+  "disabled": true
+}

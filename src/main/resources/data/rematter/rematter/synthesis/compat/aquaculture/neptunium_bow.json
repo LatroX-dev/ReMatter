@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "aquaculture",
+  "required_item": "aquaculture:neptunium_bow",
+  "item": "aquaculture:neptunium_bow",
+  "disabled": true
+}

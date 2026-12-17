@@ -34,6 +34,12 @@ Open the Synthesizer's **Settings** tab to check its connected storage, then ret
 4. Press **Use recipe**.
 5. Press **Make 1** to request one complete batch.
 
+For more glass, click the number beside **Make**, type the batch count and press **Enter**. Hover over the field to see the total output. An empty field means one batch. The field resets to one after each request.
+
+Use **Add** to queue up to 4,096 batches in total. If you paused an order, press **Resume** to continue it.
+
+For example, queue **128** glass and set an Item Pipe to extract from the Synthesizer into a chest. The output slot holds one normal stack. When it fills, production waits until you or the pipe make space, then continues automatically.
+
 Take **one glass** from the output when the press finishes. Leave **Loop** off for this experiment. Switching **Loop** on requests continuous production. Hover the recipe and action symbols to see their full labels.
 
 **The same sand-derived silica has become a useful building material.** The Cell remains usable; the Crystal is not spent. It is not a free-copy recipe, and does not multiply the amount of material.

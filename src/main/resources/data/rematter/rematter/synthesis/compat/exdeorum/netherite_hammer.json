@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "exdeorum",
+  "required_item": "exdeorum:netherite_hammer",
+  "item": "exdeorum:netherite_hammer",
+  "disabled": true
+}

@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "required_mod": "integratedtunnels",
+  "required_item": "integratedtunnels:part_importer_energy",
+  "item": "integratedtunnels:part_importer_energy",
+  "item_count": 3,
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 7500
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 1025
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 750
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 150
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 10500
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 150
+    }
+  ],
+  "decomposition_energy": 208600,
+  "synthesis_energy": 417200,
+  "ticks": 5215
+}

@@ -2,6 +2,12 @@
   "schema": 1,
   "name": "Soulium Metal",
   "items": [
+    "mysticalagriculture:experience_capsule",
+    "mysticalagriculture:harvester",
+    "mysticalagriculture:hostile_soulium_dagger",
+    "mysticalagriculture:ore_infuser",
+    "mysticalagriculture:passive_soulium_dagger",
+    "mysticalagriculture:seed_reprocessor",
     "mysticalagriculture:soulium_ingot",
     "mysticalagriculture:soulium_ingot_block",
     "mysticalagriculture:soulium_nugget"
@@ -23,5 +29,12 @@
   "derive": false,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "mysticalagriculture:harvester",
+    "mysticalagriculture:hostile_soulium_dagger",
+    "mysticalagriculture:ore_infuser",
+    "mysticalagriculture:passive_soulium_dagger",
+    "mysticalagriculture:seed_reprocessor"
+  ]
 }

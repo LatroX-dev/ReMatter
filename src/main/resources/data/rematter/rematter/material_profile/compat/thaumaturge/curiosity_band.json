@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "thaumaturge",
+  "required_item": "thaumaturge:curiosity_band",
+  "item": "thaumaturge:curiosity_band",
+  "matter": [
+    {
+      "substance": "rematter:emerald",
+      "phase": "solid",
+      "amount": 4000
+    }
+  ],
+  "decomposition_energy": 32000,
+  "synthesis_energy": 64000,
+  "ticks": 800
+}

@@ -2,9 +2,14 @@
   "schema": 1,
   "name": "Soularium",
   "items": [
+    "enderio:mind_killer",
+    "enderio:silent_soularium_pressure_plate",
     "enderio:soularium_block",
+    "enderio:soularium_grinding_ball",
     "enderio:soularium_ingot",
     "enderio:soularium_nugget",
+    "enderio:soularium_pressure_plate",
+    "enderio:xp_obelisk",
     "resourceunified:soularium_block",
     "resourceunified:soularium_ingot",
     "resourceunified:soularium_nugget"
@@ -18,5 +23,9 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "enderio:mind_killer",
+    "enderio:silent_soularium_pressure_plate"
+  ]
 }

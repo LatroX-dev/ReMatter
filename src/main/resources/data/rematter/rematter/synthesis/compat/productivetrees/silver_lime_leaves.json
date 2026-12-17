@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:silver_lime_leaves",
+  "item": "productivetrees:silver_lime_leaves",
+  "disabled": true
+}

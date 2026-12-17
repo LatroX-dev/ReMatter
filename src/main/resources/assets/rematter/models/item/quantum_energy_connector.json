@@ -1,0 +1,22 @@
+{
+  "parent": "rematter:block/quantum_energy_connector",
+  "display": {
+    "gui": {
+      "rotation": [
+        78,
+        0,
+        0
+      ],
+      "scale": [
+        1.45,
+        1.45,
+        1.45
+      ],
+      "translation": [
+        0,
+        1.8,
+        0
+      ]
+    }
+  }
+}

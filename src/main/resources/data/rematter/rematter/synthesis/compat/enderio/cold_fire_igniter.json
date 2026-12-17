@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "enderio",
+  "required_item": "enderio:cold_fire_igniter",
+  "item": "enderio:cold_fire_igniter",
+  "disabled": true
+}

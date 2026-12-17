@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:rutabaga",
+  "item": "croptopia:rutabaga",
+  "category": "natural_material"
+}

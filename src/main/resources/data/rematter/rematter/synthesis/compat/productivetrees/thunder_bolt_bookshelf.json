@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:thunder_bolt_bookshelf",
+  "item": "productivetrees:thunder_bolt_bookshelf",
+  "disabled": true
+}

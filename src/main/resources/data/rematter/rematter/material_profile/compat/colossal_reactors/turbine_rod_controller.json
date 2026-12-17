@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "colossal_reactors",
+  "required_item": "colossal_reactors:turbine_rod_controller",
+  "item": "colossal_reactors:turbine_rod_controller",
+  "item_count": 7,
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 15000
+    },
+    {
+      "substance": "rematter:lead",
+      "phase": "solid",
+      "amount": 7000
+    }
+  ],
+  "decomposition_energy": 176000,
+  "synthesis_energy": 352000,
+  "ticks": 4400
+}

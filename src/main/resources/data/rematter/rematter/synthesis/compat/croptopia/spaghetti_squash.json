@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:spaghetti_squash",
+  "item": "croptopia:spaghetti_squash",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:redstone_block_circles_stairs",
+  "item": "rechiseled:redstone_block_circles_stairs",
+  "disabled": true
+}

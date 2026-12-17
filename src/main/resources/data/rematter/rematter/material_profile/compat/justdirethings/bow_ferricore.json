@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "justdirethings",
+  "required_item": "justdirethings:bow_ferricore",
+  "item": "justdirethings:bow_ferricore",
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1350
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 750
+    }
+  ],
+  "decomposition_energy": 16800,
+  "synthesis_energy": 33600,
+  "ticks": 420
+}

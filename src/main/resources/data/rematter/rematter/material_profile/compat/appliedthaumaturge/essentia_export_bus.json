@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "appliedthaumaturge",
+  "required_item": "appliedthaumaturge:essentia_export_bus",
+  "item": "appliedthaumaturge:essentia_export_bus",
+  "item_count": 3,
+  "matter": [
+    {
+      "substance": "rematter:certus_quartz",
+      "phase": "solid",
+      "amount": 375
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 6750
+    },
+    {
+      "substance": "rematter:mercury",
+      "phase": "liquid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 65000,
+  "synthesis_energy": 130000,
+  "ticks": 1625
+}

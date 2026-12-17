@@ -148,7 +148,6 @@ final class PipeRoutingGameTests {
         h.setBlock(pos, ModContent.MACHINES.get(kind).get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
         var machine = h.getBlockEntity(pos, MachineBlockEntity.class);
         machine.placedBy(owner, ItemStack.EMPTY);
-        if (!machine.automation()) machine.toggleAutomation();
         return machine;
     }
 

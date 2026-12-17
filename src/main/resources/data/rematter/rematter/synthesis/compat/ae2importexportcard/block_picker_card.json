@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ae2importexportcard",
+  "required_item": "ae2importexportcard:block_picker_card",
+  "item": "ae2importexportcard:block_picker_card",
+  "disabled": true
+}

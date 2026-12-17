@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "mysticalagriculture",
+  "required_item": "mysticalagriculture:inferium_upgrade",
+  "item": "mysticalagriculture:inferium_upgrade",
+  "matter": [
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:inferium_essence",
+      "phase": "solid",
+      "amount": 12000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:prosperity_essence",
+      "phase": "solid",
+      "amount": 36000
+    }
+  ],
+  "decomposition_energy": 456000,
+  "synthesis_energy": 912000,
+  "ticks": 11400
+}

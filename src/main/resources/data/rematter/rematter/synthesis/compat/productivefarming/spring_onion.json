@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:spring_onion",
+  "item": "productivefarming:spring_onion",
+  "disabled": true
+}

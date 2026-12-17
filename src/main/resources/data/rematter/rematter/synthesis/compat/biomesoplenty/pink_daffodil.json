@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "biomesoplenty",
+  "required_item": "biomesoplenty:pink_daffodil",
+  "item": "biomesoplenty:pink_daffodil",
+  "category": "natural_material"
+}

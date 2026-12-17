@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "extendedae",
+  "required_item": "extendedae:ex_export_bus_part",
+  "item": "extendedae:ex_export_bus_part",
+  "disabled": true
+}

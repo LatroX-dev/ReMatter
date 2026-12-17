@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:cherry_plum_sign",
+  "item": "productivetrees:cherry_plum_sign",
+  "disabled": true
+}

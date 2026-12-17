@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "storagedelight",
+  "required_item": "storagedelight:pale_oak_drawer_with_door",
+  "item": "storagedelight:pale_oak_drawer_with_door",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 1300
+    }
+  ],
+  "decomposition_energy": 10400,
+  "synthesis_energy": 20800,
+  "ticks": 260
+}

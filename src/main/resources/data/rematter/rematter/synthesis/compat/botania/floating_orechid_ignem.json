@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:floating_orechid_ignem",
+  "item": "botania:floating_orechid_ignem",
+  "disabled": true
+}

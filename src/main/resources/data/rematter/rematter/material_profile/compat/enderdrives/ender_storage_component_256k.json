@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "enderdrives",
+  "required_item": "enderdrives:ender_storage_component_256k",
+  "item": "enderdrives:ender_storage_component_256k",
+  "matter": [
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 12000
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 36000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 54000
+    }
+  ],
+  "decomposition_energy": 816000,
+  "synthesis_energy": 1632000,
+  "ticks": 20400
+}

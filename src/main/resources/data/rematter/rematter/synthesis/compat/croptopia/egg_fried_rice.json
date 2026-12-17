@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:egg_fried_rice",
+  "item": "croptopia:egg_fried_rice",
+  "disabled": true
+}

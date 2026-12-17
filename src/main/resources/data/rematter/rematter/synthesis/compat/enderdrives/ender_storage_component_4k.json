@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "enderdrives",
+  "required_item": "enderdrives:ender_storage_component_4k",
+  "item": "enderdrives:ender_storage_component_4k",
+  "disabled": true
+}

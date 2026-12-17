@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:kapok_bookshelf",
+  "item": "productivetrees:kapok_bookshelf",
+  "disabled": true
+}

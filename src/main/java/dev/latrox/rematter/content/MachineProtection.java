@@ -57,6 +57,8 @@ public final class MachineProtection {
                 || !bin.canDropLosslessly(level.registryAccess()))) return false;
         if (state.getBlock() instanceof FluidPumpBlock
                 && (!(be instanceof FluidPumpBlockEntity pump) || !pump.canRemove(player))) return false;
+        if (state.getBlock() instanceof QuantumDeviceBlock
+                && (!(be instanceof QuantumDeviceBlockEntity device) || !device.canRemove(player))) return false;
         if (state.getBlock() instanceof ChargingPadBlock
                 && (!(be instanceof ChargingPadBlockEntity pad) || !pad.canRemove(player))) return false;
         if (state.getBlock() instanceof MatterVoidBlock
@@ -151,6 +153,8 @@ public final class MachineProtection {
                 && (!(be instanceof StorageBinBlockEntity bin) || bin.owner() != null || bin.hasPortableState())) return true;
         if (state.getBlock() instanceof FluidPumpBlock
                 && (!(be instanceof FluidPumpBlockEntity pump) || pump.owner() != null || !pump.isEmpty() || pump.storedFluidAmount() > 0L || pump.locked())) return true;
+        if (state.getBlock() instanceof QuantumDeviceBlock
+                && (!(be instanceof QuantumDeviceBlockEntity device) || device.owner() != null || device.locked())) return true;
         if (state.getBlock() instanceof ChargingPadBlock
                 && (!(be instanceof ChargingPadBlockEntity pad) || pad.owner() != null || !pad.isEmpty() || pad.locked())) return true;
         if (state.getBlock() instanceof MatterVoidBlock

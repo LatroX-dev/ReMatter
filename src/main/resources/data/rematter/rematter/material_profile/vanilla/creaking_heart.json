@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "item": "minecraft:creaking_heart",
+  "matter": [
+    {
+      "substance": "rematter:amber",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 2400
+    }
+  ],
+  "decomposition_energy": 91200,
+  "synthesis_energy": 182400,
+  "ticks": 2280
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:great_sallow_leaves",
+  "item": "productivetrees:great_sallow_leaves",
+  "disabled": true
+}

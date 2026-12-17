@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "sophisticated_wolves",
+  "required_item": "sophisticated_wolves:whistle",
+  "item": "sophisticated_wolves:whistle",
+  "disabled": true
+}

@@ -24,6 +24,8 @@ FAMILY = {
     "deep_extractor": "mint",
     "network_interface": "blue",
     "matter_cable_relay": "blue",
+    "quantum_energy_controller": "blue",
+    "quantum_energy_connector": "blue",
     "spatial_anchor": "blue",
     "dimensional_entangled_link": "blue",
     "energy_cube": "ember",

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mobflowutilities",
+  "required_item": "mobflowutilities:fan_distance_increase_module",
+  "item": "mobflowutilities:fan_distance_increase_module",
+  "disabled": true
+}

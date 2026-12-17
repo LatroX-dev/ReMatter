@@ -2,8 +2,12 @@
   "schema": 1,
   "name": "Tough Alloy",
   "items": [
+    "colossal_reactors:melter",
+    "colossal_reactors:reactor_builder",
+    "colossal_reactors:reactor_controller",
     "colossal_reactors:tough_alloy_block",
     "colossal_reactors:tough_alloy_ingot",
+    "colossal_reactors:turbine_rod_controller",
     "resourceunified:tough_alloy_block",
     "resourceunified:tough_alloy_ingot"
   ],
@@ -20,5 +24,10 @@
   "derive": false,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "colossal_reactors:melter",
+    "colossal_reactors:reactor_builder",
+    "colossal_reactors:reactor_controller"
+  ]
 }

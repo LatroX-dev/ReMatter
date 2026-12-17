@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "hextale",
+  "required_item": "hextale:hextech_purifier",
+  "item": "hextale:hextech_purifier",
+  "item_count": 3,
+  "matter": [
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:hextech",
+      "phase": "solid",
+      "amount": 12000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 6000
+    }
+  ],
+  "decomposition_energy": 152000,
+  "synthesis_energy": 304000,
+  "ticks": 3800
+}

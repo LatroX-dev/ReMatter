@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "glassential",
+  "required_item": "glassential:colorable_stained_glass_pane",
+  "item": "glassential:colorable_stained_glass_pane",
+  "disabled": true
+}

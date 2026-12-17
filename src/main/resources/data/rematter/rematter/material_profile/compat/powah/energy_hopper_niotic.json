@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "required_mod": "powah",
+  "required_item": "powah:energy_hopper_niotic",
+  "item": "powah:energy_hopper_niotic",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 13500
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 875
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 31000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 13500
+    }
+  ],
+  "decomposition_energy": 541400,
+  "synthesis_energy": 1082800,
+  "ticks": 13535
+}

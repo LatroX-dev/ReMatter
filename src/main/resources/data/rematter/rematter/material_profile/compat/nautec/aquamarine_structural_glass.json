@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "nautec",
+  "required_item": "nautec:aquamarine_structural_glass",
+  "item": "nautec:aquamarine_structural_glass",
+  "item_count": 6,
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 400
+    },
+    {
+      "substance": "rematter:prismarine_crystal",
+      "phase": "solid",
+      "amount": 700
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 3000
+    }
+  ],
+  "decomposition_energy": 32800,
+  "synthesis_energy": 65600,
+  "ticks": 820
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism",
+  "required_item": "mekanism:seismic_reader",
+  "item": "mekanism:seismic_reader",
+  "disabled": true
+}

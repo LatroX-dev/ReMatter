@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "framedblocks",
+  "required_item": "framedblocks:framed_double_corner",
+  "item": "framedblocks:framed_double_corner",
+  "disabled": true
+}

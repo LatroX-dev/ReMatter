@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "waystones",
+  "required_item": "waystones:sandstone_waystone",
+  "item": "waystones:sandstone_waystone",
+  "disabled": true
+}

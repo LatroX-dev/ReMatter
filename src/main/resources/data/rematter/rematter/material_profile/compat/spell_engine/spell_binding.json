@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "required_mod": "spell_engine",
+  "required_item": "spell_engine:spell_binding",
+  "item": "spell_engine:spell_binding",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 2700
+    },
+    {
+      "substance": "rematter:amethyst",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 2100
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 15
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 4200
+    }
+  ],
+  "decomposition_energy": 96120,
+  "synthesis_energy": 192240,
+  "ticks": 2403
+}

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "apothic_enchanting",
+  "required_item": "apothic_enchanting:heart_seashelf",
+  "item": "apothic_enchanting:heart_seashelf",
+  "matter": [
+    {
+      "substance": "rematter:astrion",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:prismarine_crystal",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:prismarine_shard",
+      "phase": "solid",
+      "amount": 9000
+    }
+  ],
+  "decomposition_energy": 120000,
+  "synthesis_energy": 240000,
+  "ticks": 3000
+}

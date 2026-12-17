@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ftbic",
+  "required_item": "ftbic:reactor_heat_exchanger",
+  "item": "ftbic:reactor_heat_exchanger",
+  "disabled": true
+}

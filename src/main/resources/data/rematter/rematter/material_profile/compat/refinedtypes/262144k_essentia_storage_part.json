@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "required_mod": "refinedtypes",
+  "required_item": "refinedtypes:262144k_essentia_storage_part",
+  "item": "refinedtypes:262144k_essentia_storage_part",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 20000
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 56000
+    },
+    {
+      "substance": "rematter:emerald",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 5000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 20000
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 5000
+    }
+  ],
+  "decomposition_energy": 920000,
+  "synthesis_energy": 1840000,
+  "ticks": 23000
+}

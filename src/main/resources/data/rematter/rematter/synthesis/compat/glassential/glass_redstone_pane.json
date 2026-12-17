@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "glassential",
+  "required_item": "glassential:glass_redstone_pane",
+  "item": "glassential:glass_redstone_pane",
+  "disabled": true
+}

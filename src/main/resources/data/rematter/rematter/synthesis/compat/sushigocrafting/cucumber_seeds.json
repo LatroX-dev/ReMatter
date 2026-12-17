@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "sushigocrafting",
+  "required_item": "sushigocrafting:cucumber_seeds",
+  "item": "sushigocrafting:cucumber_seeds",
+  "category": "natural_material"
+}

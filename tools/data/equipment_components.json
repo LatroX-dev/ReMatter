@@ -1,0 +1,1881 @@
+{
+  "ae2:nether_quartz_axe": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "ae2:nether_quartz_hoe": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "ae2:nether_quartz_pickaxe": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "ae2:nether_quartz_shovel": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "ae2:nether_quartz_sword": {
+    "source": "The handle uses 1 wooden rod.",
+    "sticks": 1
+  },
+  "aquaculture:diamond_fillet_knife": {
+    "family": "diamond",
+    "pieces": 2,
+    "source": "2 diamond pieces and 1 wooden rod.",
+    "sticks": 1
+  },
+  "aquaculture:diamond_fishing_rod": {
+    "extras": {
+      "protein": 500
+    },
+    "family": "diamond",
+    "pieces": 2,
+    "source": "Two diamond pieces, one rod and two strings.",
+    "sticks": 1
+  },
+  "aquaculture:gold_fillet_knife": {
+    "source": "The handle uses 1 wooden rod.",
+    "sticks": 1
+  },
+  "aquaculture:gold_fishing_rod": {
+    "extras": {
+      "protein": 500
+    },
+    "family": "gold",
+    "pieces": 2,
+    "source": "Two gold pieces, one rod and two strings.",
+    "sticks": 1
+  },
+  "aquaculture:iron_fillet_knife": {
+    "source": "The handle uses 1 wooden rod.",
+    "sticks": 1
+  },
+  "aquaculture:iron_fishing_rod": {
+    "extras": {
+      "protein": 500
+    },
+    "family": "iron",
+    "pieces": 2,
+    "source": "Two iron pieces, one rod and two strings.",
+    "sticks": 1
+  },
+  "aquaculture:neptunium_axe": {
+    "family": "neptunium",
+    "pieces": 3,
+    "source": "3 neptunium pieces and 2 wooden rods.",
+    "sticks": 2
+  },
+  "aquaculture:neptunium_boots": {
+    "family": "neptunium",
+    "pieces": 4,
+    "source": "4 neptunium pieces."
+  },
+  "aquaculture:neptunium_bow": {
+    "extras": {
+      "protein": 750
+    },
+    "family": "neptunium",
+    "pieces": 3,
+    "source": "Three Neptunium ingots and three strings."
+  },
+  "aquaculture:neptunium_chestplate": {
+    "family": "neptunium",
+    "pieces": 8,
+    "source": "8 neptunium pieces."
+  },
+  "aquaculture:neptunium_fillet_knife": {
+    "family": "neptunium",
+    "pieces": 2,
+    "source": "2 neptunium pieces and 1 wooden rod.",
+    "sticks": 1
+  },
+  "aquaculture:neptunium_fishing_rod": {
+    "extras": {
+      "protein": 500
+    },
+    "family": "neptunium",
+    "pieces": 2,
+    "source": "Two neptunium pieces, one rod and two strings.",
+    "sticks": 1
+  },
+  "aquaculture:neptunium_helmet": {
+    "family": "neptunium",
+    "pieces": 5,
+    "source": "5 neptunium pieces."
+  },
+  "aquaculture:neptunium_hoe": {
+    "family": "neptunium",
+    "pieces": 2,
+    "source": "2 neptunium pieces and 2 wooden rods.",
+    "sticks": 2
+  },
+  "aquaculture:neptunium_leggings": {
+    "family": "neptunium",
+    "pieces": 7,
+    "source": "7 neptunium pieces."
+  },
+  "aquaculture:neptunium_pickaxe": {
+    "family": "neptunium",
+    "pieces": 3,
+    "source": "3 neptunium pieces and 2 wooden rods.",
+    "sticks": 2
+  },
+  "aquaculture:neptunium_shovel": {
+    "family": "neptunium",
+    "pieces": 1,
+    "source": "1 neptunium pieces and 2 wooden rods.",
+    "sticks": 2
+  },
+  "aquaculture:neptunium_sword": {
+    "family": "neptunium",
+    "pieces": 2,
+    "source": "2 neptunium pieces and 1 wooden rod.",
+    "sticks": 1
+  },
+  "aquaculture:stone_fillet_knife": {
+    "source": "The handle uses 1 wooden rod.",
+    "sticks": 1
+  },
+  "aquaculture:wooden_fillet_knife": {
+    "source": "The handle uses 1 wooden rod.",
+    "sticks": 1
+  },
+  "archers:composite_longbow": {
+    "extras": {
+      "calcium_phosphate": 2000
+    },
+    "family": "organic_fiber",
+    "pieces": 3,
+    "source": "Two wooden rods, three strings and one bone.",
+    "sticks": 2
+  },
+  "archers:diamond_spear": {
+    "family": "diamond",
+    "pieces": 1,
+    "source": "1 diamond and 2 wooden rods.",
+    "sticks": 2
+  },
+  "archers:flint_spear": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "archers:golden_spear": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "archers:heavy_crossbow": {
+    "extras": {
+      "cellulose": 50,
+      "diamond": 1000,
+      "iron": 500,
+      "protein": 500
+    },
+    "family": "iron",
+    "pieces": 3,
+    "source": "Three iron ingots, a diamond, two strings and a tripwire hook with half an ingot, half a rod and half a conservative plank.",
+    "sticks": 0.5
+  },
+  "archers:iron_spear": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "archers:mechanic_shortbow": {
+    "extras": {
+      "arcanium": 1000,
+      "protein": 750,
+      "silica": 1000
+    },
+    "family": "iron",
+    "pieces": 2,
+    "source": "Two iron ingots, one redstone and three strings."
+  },
+  "archers:netherite_heavy_crossbow": {
+    "base": "archers:heavy_crossbow",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of archers:heavy_crossbow with one netherite ingot. The template supplies no recoverable material."
+  },
+  "archers:netherite_longbow": {
+    "base": "archers:royal_longbow",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of archers:royal_longbow with one netherite ingot. The template supplies no recoverable material."
+  },
+  "archers:netherite_ranger_armor_chest": {
+    "base": "archers:ranger_armor_chest",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of archers:ranger_armor_chest with one netherite ingot. The template supplies no recoverable material."
+  },
+  "archers:netherite_ranger_armor_feet": {
+    "base": "archers:ranger_armor_feet",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of archers:ranger_armor_feet with one netherite ingot. The template supplies no recoverable material."
+  },
+  "archers:netherite_ranger_armor_head": {
+    "base": "archers:ranger_armor_head",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of archers:ranger_armor_head with one netherite ingot. The template supplies no recoverable material."
+  },
+  "archers:netherite_ranger_armor_legs": {
+    "base": "archers:ranger_armor_legs",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of archers:ranger_armor_legs with one netherite ingot. The template supplies no recoverable material."
+  },
+  "archers:netherite_rapid_crossbow": {
+    "base": "archers:rapid_crossbow",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of archers:rapid_crossbow with one netherite ingot. The template supplies no recoverable material."
+  },
+  "archers:netherite_shortbow": {
+    "base": "archers:mechanic_shortbow",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of archers:mechanic_shortbow with one netherite ingot. The template supplies no recoverable material."
+  },
+  "archers:netherite_spear": {
+    "base": "archers:diamond_spear",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of archers:diamond_spear with one netherite ingot. The template supplies no recoverable material."
+  },
+  "archers:ranger_armor_chest": {
+    "extras": {
+      "calcium_phosphate": 500
+    },
+    "family": "organic_fiber",
+    "pieces": 24,
+    "source": "5 leather, 2 rabbit hide and 1 turtle scute pieces."
+  },
+  "archers:ranger_armor_feet": {
+    "family": "organic_fiber",
+    "pieces": 10,
+    "source": "2 leather, 2 rabbit hide."
+  },
+  "archers:ranger_armor_head": {
+    "extras": {
+      "calcium_phosphate": 1000
+    },
+    "family": "organic_fiber",
+    "pieces": 13,
+    "source": "2 leather, 1 rabbit hide and 2 turtle scute pieces."
+  },
+  "archers:ranger_armor_legs": {
+    "extras": {
+      "calcium_phosphate": 1000
+    },
+    "family": "organic_fiber",
+    "pieces": 21,
+    "source": "4 leather, 1 rabbit hide and 2 turtle scute pieces."
+  },
+  "archers:rapid_crossbow": {
+    "extras": {
+      "arcanium": 1000,
+      "cellulose": 50,
+      "iron": 500,
+      "protein": 500,
+      "silica": 1000
+    },
+    "family": "iron",
+    "pieces": 3,
+    "source": "Three iron ingots, one redstone, two strings and a tripwire hook with half an ingot, half a rod and half a conservative plank.",
+    "sticks": 0.5
+  },
+  "archers:royal_longbow": {
+    "extras": {
+      "diamond": 1000,
+      "protein": 750
+    },
+    "family": "gold",
+    "pieces": 2,
+    "source": "Two gold ingots, a diamond and three strings."
+  },
+  "energizedpower:copper_hammer": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "energizedpower:diamond_hammer": {
+    "family": "diamond",
+    "pieces": 2,
+    "source": "2 diamonds and 2 wooden rods.",
+    "sticks": 2
+  },
+  "energizedpower:golden_hammer": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "energizedpower:iron_hammer": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "energizedpower:netherite_hammer": {
+    "base": "energizedpower:diamond_hammer",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of energizedpower:diamond_hammer with one netherite ingot. The template supplies no recoverable material."
+  },
+  "energizedpower:stone_hammer": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "energizedpower:wooden_hammer": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "exdeorum:diamond_hammer": {
+    "family": "diamond",
+    "pieces": 2,
+    "source": "2 diamonds and 2 wooden rods.",
+    "sticks": 2
+  },
+  "exdeorum:golden_hammer": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "exdeorum:iron_hammer": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "exdeorum:netherite_hammer": {
+    "base": "exdeorum:diamond_hammer",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of exdeorum:diamond_hammer with one netherite ingot. The template supplies no recoverable material."
+  },
+  "exdeorum:stone_hammer": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "exdeorum:wooden_hammer": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "farmersdelight:diamond_knife": {
+    "family": "diamond",
+    "pieces": 1,
+    "source": "1 diamond and 1 wooden rod.",
+    "sticks": 1
+  },
+  "farmersdelight:flint_knife": {
+    "source": "The handle uses 1 wooden rod.",
+    "sticks": 1
+  },
+  "farmersdelight:golden_knife": {
+    "source": "The handle uses 1 wooden rod.",
+    "sticks": 1
+  },
+  "farmersdelight:iron_knife": {
+    "source": "The handle uses 1 wooden rod.",
+    "sticks": 1
+  },
+  "farmersdelight:netherite_knife": {
+    "base": "farmersdelight:diamond_knife",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of farmersdelight:diamond_knife with one netherite ingot. The template supplies no recoverable material."
+  },
+  "mekanismtools:lapis_lazuli_axe": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "mekanismtools:lapis_lazuli_boots": {
+    "family": "lapis",
+    "pieces": 4,
+    "source": "4 lapis pieces."
+  },
+  "mekanismtools:lapis_lazuli_chestplate": {
+    "family": "lapis",
+    "pieces": 8,
+    "source": "8 lapis pieces."
+  },
+  "mekanismtools:lapis_lazuli_helmet": {
+    "family": "lapis",
+    "pieces": 5,
+    "source": "5 lapis pieces."
+  },
+  "mekanismtools:lapis_lazuli_hoe": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "mekanismtools:lapis_lazuli_leggings": {
+    "family": "lapis",
+    "pieces": 7,
+    "source": "7 lapis pieces."
+  },
+  "mekanismtools:lapis_lazuli_pickaxe": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "mekanismtools:lapis_lazuli_shovel": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "mekanismtools:lapis_lazuli_sword": {
+    "source": "The handle uses 1 wooden rod.",
+    "sticks": 1
+  },
+  "mekanismtools:osmium_axe": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "mekanismtools:osmium_boots": {
+    "family": "osmium",
+    "pieces": 4,
+    "source": "4 osmium pieces."
+  },
+  "mekanismtools:osmium_chestplate": {
+    "family": "osmium",
+    "pieces": 8,
+    "source": "8 osmium pieces."
+  },
+  "mekanismtools:osmium_helmet": {
+    "family": "osmium",
+    "pieces": 5,
+    "source": "5 osmium pieces."
+  },
+  "mekanismtools:osmium_hoe": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "mekanismtools:osmium_leggings": {
+    "family": "osmium",
+    "pieces": 7,
+    "source": "7 osmium pieces."
+  },
+  "mekanismtools:osmium_pickaxe": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "mekanismtools:osmium_shovel": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "mekanismtools:osmium_sword": {
+    "source": "The handle uses 1 wooden rod.",
+    "sticks": 1
+  },
+  "mekanismtools:refined_glowstone_axe": {
+    "family": "refined_glowstone",
+    "pieces": 3,
+    "source": "3 refined glowstone pieces and 2 wooden rods.",
+    "sticks": 2
+  },
+  "mekanismtools:refined_glowstone_boots": {
+    "family": "refined_glowstone",
+    "pieces": 4,
+    "source": "4 refined glowstone pieces."
+  },
+  "mekanismtools:refined_glowstone_chestplate": {
+    "family": "refined_glowstone",
+    "pieces": 8,
+    "source": "8 refined glowstone pieces."
+  },
+  "mekanismtools:refined_glowstone_helmet": {
+    "family": "refined_glowstone",
+    "pieces": 5,
+    "source": "5 refined glowstone pieces."
+  },
+  "mekanismtools:refined_glowstone_hoe": {
+    "family": "refined_glowstone",
+    "pieces": 2,
+    "source": "2 refined glowstone pieces and 2 wooden rods.",
+    "sticks": 2
+  },
+  "mekanismtools:refined_glowstone_leggings": {
+    "family": "refined_glowstone",
+    "pieces": 7,
+    "source": "7 refined glowstone pieces."
+  },
+  "mekanismtools:refined_glowstone_pickaxe": {
+    "family": "refined_glowstone",
+    "pieces": 3,
+    "source": "3 refined glowstone pieces and 2 wooden rods.",
+    "sticks": 2
+  },
+  "mekanismtools:refined_glowstone_shovel": {
+    "family": "refined_glowstone",
+    "pieces": 1,
+    "source": "1 refined glowstone pieces and 2 wooden rods.",
+    "sticks": 2
+  },
+  "mekanismtools:refined_glowstone_sword": {
+    "family": "refined_glowstone",
+    "pieces": 2,
+    "source": "2 refined glowstone pieces and 1 wooden rod.",
+    "sticks": 1
+  },
+  "mekanismtools:refined_obsidian_axe": {
+    "family": "refined_obsidian",
+    "pieces": 3,
+    "source": "3 refined obsidian pieces and 2 wooden rods.",
+    "sticks": 2
+  },
+  "mekanismtools:refined_obsidian_boots": {
+    "family": "refined_obsidian",
+    "pieces": 4,
+    "source": "4 refined obsidian pieces."
+  },
+  "mekanismtools:refined_obsidian_chestplate": {
+    "family": "refined_obsidian",
+    "pieces": 8,
+    "source": "8 refined obsidian pieces."
+  },
+  "mekanismtools:refined_obsidian_helmet": {
+    "family": "refined_obsidian",
+    "pieces": 5,
+    "source": "5 refined obsidian pieces."
+  },
+  "mekanismtools:refined_obsidian_hoe": {
+    "family": "refined_obsidian",
+    "pieces": 2,
+    "source": "2 refined obsidian pieces and 2 wooden rods.",
+    "sticks": 2
+  },
+  "mekanismtools:refined_obsidian_leggings": {
+    "family": "refined_obsidian",
+    "pieces": 7,
+    "source": "7 refined obsidian pieces."
+  },
+  "mekanismtools:refined_obsidian_pickaxe": {
+    "family": "refined_obsidian",
+    "pieces": 3,
+    "source": "3 refined obsidian pieces and 2 wooden rods.",
+    "sticks": 2
+  },
+  "mekanismtools:refined_obsidian_shovel": {
+    "family": "refined_obsidian",
+    "pieces": 1,
+    "source": "1 refined obsidian pieces and 2 wooden rods.",
+    "sticks": 2
+  },
+  "mekanismtools:refined_obsidian_sword": {
+    "family": "refined_obsidian",
+    "pieces": 2,
+    "source": "2 refined obsidian pieces and 1 wooden rod.",
+    "sticks": 1
+  },
+  "mekanismtools:steel_axe": {
+    "extras": {
+      "iron": 2000
+    },
+    "source": "Steel head with an iron handle of 2 ingots."
+  },
+  "mekanismtools:steel_boots": {
+    "family": "iron",
+    "pieces": 4,
+    "source": "4 steel ingots valued at their common iron content."
+  },
+  "mekanismtools:steel_chestplate": {
+    "family": "iron",
+    "pieces": 8,
+    "source": "8 steel ingots valued at their common iron content."
+  },
+  "mekanismtools:steel_helmet": {
+    "family": "iron",
+    "pieces": 5,
+    "source": "5 steel ingots valued at their common iron content."
+  },
+  "mekanismtools:steel_hoe": {
+    "extras": {
+      "iron": 2000
+    },
+    "source": "Steel head with an iron handle of 2 ingots."
+  },
+  "mekanismtools:steel_leggings": {
+    "family": "iron",
+    "pieces": 7,
+    "source": "7 steel ingots valued at their common iron content."
+  },
+  "mekanismtools:steel_pickaxe": {
+    "extras": {
+      "iron": 2000
+    },
+    "source": "Steel head with an iron handle of 2 ingots."
+  },
+  "mekanismtools:steel_shovel": {
+    "extras": {
+      "iron": 2000
+    },
+    "source": "Steel head with an iron handle of 2 ingots."
+  },
+  "mekanismtools:steel_sword": {
+    "extras": {
+      "iron": 1000
+    },
+    "source": "Steel head with an iron handle of 1 ingot."
+  },
+  "minecraft:bow": {
+    "family": "organic_fiber",
+    "pieces": 3,
+    "source": "Three strings and three wooden rods.",
+    "sticks": 3
+  },
+  "minecraft:brush": {
+    "extras": {
+      "protein": 250
+    },
+    "source": "One feather and one wooden rod accompany the copper ferrule.",
+    "sticks": 1
+  },
+  "minecraft:copper_axe": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "minecraft:copper_hoe": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "minecraft:copper_pickaxe": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "minecraft:copper_shovel": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "minecraft:copper_spear": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "minecraft:copper_sword": {
+    "source": "The handle uses 1 wooden rod.",
+    "sticks": 1
+  },
+  "minecraft:crossbow": {
+    "extras": {
+      "cellulose": 50,
+      "iron": 500,
+      "protein": 500
+    },
+    "family": "iron",
+    "pieces": 1,
+    "source": "One iron ingot, three rods, two strings and a hook worth half an ingot, half a rod and half a conservative plank.",
+    "sticks": 3.5
+  },
+  "minecraft:diamond_axe": {
+    "family": "diamond",
+    "pieces": 3,
+    "source": "3 diamond pieces and 2 wooden rods.",
+    "sticks": 2
+  },
+  "minecraft:diamond_boots": {
+    "family": "diamond",
+    "pieces": 4,
+    "source": "The shaped armor recipe uses 4 diamond pieces."
+  },
+  "minecraft:diamond_chestplate": {
+    "cap_with_mod": {
+      "amount": 4000,
+      "mod": "apotheosis",
+      "substance": "diamond"
+    },
+    "family": "diamond",
+    "pieces": 8,
+    "source": "The shaped armor recipe uses 8 diamond pieces. Apotheosis also offers a four-piece smithing upgrade."
+  },
+  "minecraft:diamond_helmet": {
+    "cap_with_mod": {
+      "amount": 4000,
+      "mod": "apotheosis",
+      "substance": "diamond"
+    },
+    "family": "diamond",
+    "pieces": 5,
+    "source": "The shaped armor recipe uses 5 diamond pieces. Apotheosis also offers a four-piece smithing upgrade."
+  },
+  "minecraft:diamond_hoe": {
+    "family": "diamond",
+    "pieces": 2,
+    "source": "2 diamond pieces and 2 wooden rods.",
+    "sticks": 2
+  },
+  "minecraft:diamond_horse_armor": {
+    "family": "diamond",
+    "pieces": 4,
+    "source": "Four diamonds in the horse armor ritual, retained when converting to nautilus armor. Other ingredients are not common to every source."
+  },
+  "minecraft:diamond_leggings": {
+    "cap_with_mod": {
+      "amount": 4000,
+      "mod": "apotheosis",
+      "substance": "diamond"
+    },
+    "family": "diamond",
+    "pieces": 7,
+    "source": "The shaped armor recipe uses 7 diamond pieces. Apotheosis also offers a four-piece smithing upgrade."
+  },
+  "minecraft:diamond_nautilus_armor": {
+    "family": "diamond",
+    "pieces": 4,
+    "source": "Four diamonds in the horse armor ritual, retained when converting to nautilus armor. Other ingredients are not common to every source."
+  },
+  "minecraft:diamond_pickaxe": {
+    "family": "diamond",
+    "pieces": 3,
+    "source": "3 diamond pieces and 2 wooden rods.",
+    "sticks": 2
+  },
+  "minecraft:diamond_shovel": {
+    "family": "diamond",
+    "pieces": 1,
+    "source": "1 diamond pieces and 2 wooden rods.",
+    "sticks": 2
+  },
+  "minecraft:diamond_spear": {
+    "family": "diamond",
+    "pieces": 1,
+    "source": "1 diamond pieces and 2 wooden rods.",
+    "sticks": 2
+  },
+  "minecraft:diamond_sword": {
+    "family": "diamond",
+    "pieces": 2,
+    "source": "2 diamond pieces and 1 wooden rod.",
+    "sticks": 1
+  },
+  "minecraft:fishing_rod": {
+    "family": "organic_fiber",
+    "pieces": 2,
+    "source": "Two strings and three wooden rods.",
+    "sticks": 3
+  },
+  "minecraft:golden_axe": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "minecraft:golden_chestplate": {
+    "cap_with_mod": {
+      "amount": 4000,
+      "mod": "apotheosis",
+      "substance": "gold"
+    },
+    "source": "The shaped armor recipe uses 8 gold pieces. Apotheosis also offers a four-piece smithing upgrade."
+  },
+  "minecraft:golden_helmet": {
+    "cap_with_mod": {
+      "amount": 4000,
+      "mod": "apotheosis",
+      "substance": "gold"
+    },
+    "source": "The shaped armor recipe uses 5 gold pieces. Apotheosis also offers a four-piece smithing upgrade."
+  },
+  "minecraft:golden_hoe": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "minecraft:golden_leggings": {
+    "cap_with_mod": {
+      "amount": 4000,
+      "mod": "apotheosis",
+      "substance": "gold"
+    },
+    "source": "The shaped armor recipe uses 7 gold pieces. Apotheosis also offers a four-piece smithing upgrade."
+  },
+  "minecraft:golden_pickaxe": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "minecraft:golden_shovel": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "minecraft:golden_spear": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "minecraft:golden_sword": {
+    "source": "The handle uses 1 wooden rod.",
+    "sticks": 1
+  },
+  "minecraft:iron_axe": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "minecraft:iron_chestplate": {
+    "cap_with_mod": {
+      "amount": 4000,
+      "mod": "apotheosis",
+      "substance": "iron"
+    },
+    "source": "The shaped armor recipe uses 8 iron pieces. Apotheosis also offers a four-piece smithing upgrade."
+  },
+  "minecraft:iron_helmet": {
+    "cap_with_mod": {
+      "amount": 4000,
+      "mod": "apotheosis",
+      "substance": "iron"
+    },
+    "source": "The shaped armor recipe uses 5 iron pieces. Apotheosis also offers a four-piece smithing upgrade."
+  },
+  "minecraft:iron_hoe": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "minecraft:iron_leggings": {
+    "cap_with_mod": {
+      "amount": 4000,
+      "mod": "apotheosis",
+      "substance": "iron"
+    },
+    "source": "The shaped armor recipe uses 7 iron pieces. Apotheosis also offers a four-piece smithing upgrade."
+  },
+  "minecraft:iron_pickaxe": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "minecraft:iron_shovel": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "minecraft:iron_spear": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "minecraft:iron_sword": {
+    "source": "The handle uses 1 wooden rod.",
+    "sticks": 1
+  },
+  "minecraft:leather_boots": {
+    "family": "organic_fiber",
+    "pieces": 16,
+    "source": "4 leather pieces before dyeing."
+  },
+  "minecraft:leather_chestplate": {
+    "family": "organic_fiber",
+    "pieces": 32,
+    "source": "8 leather pieces before dyeing."
+  },
+  "minecraft:leather_helmet": {
+    "family": "organic_fiber",
+    "pieces": 20,
+    "source": "5 leather pieces before dyeing."
+  },
+  "minecraft:leather_horse_armor": {
+    "family": "organic_fiber",
+    "pieces": 28,
+    "source": "Seven leather pieces before dyeing."
+  },
+  "minecraft:leather_leggings": {
+    "family": "organic_fiber",
+    "pieces": 28,
+    "source": "7 leather pieces before dyeing."
+  },
+  "minecraft:netherite_axe": {
+    "base": "minecraft:diamond_axe",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of minecraft:diamond_axe with one netherite ingot. The template supplies no recoverable material."
+  },
+  "minecraft:netherite_boots": {
+    "base": "minecraft:diamond_boots",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of minecraft:diamond_boots with one netherite ingot. The template supplies no recoverable material."
+  },
+  "minecraft:netherite_chestplate": {
+    "base": "minecraft:diamond_chestplate",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of minecraft:diamond_chestplate with one netherite ingot. The template supplies no recoverable material."
+  },
+  "minecraft:netherite_helmet": {
+    "base": "minecraft:diamond_helmet",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of minecraft:diamond_helmet with one netherite ingot. The template supplies no recoverable material."
+  },
+  "minecraft:netherite_hoe": {
+    "base": "minecraft:diamond_hoe",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of minecraft:diamond_hoe with one netherite ingot. The template supplies no recoverable material."
+  },
+  "minecraft:netherite_horse_armor": {
+    "base": "minecraft:diamond_horse_armor",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of minecraft:diamond_horse_armor with one netherite ingot. The template supplies no recoverable material."
+  },
+  "minecraft:netherite_leggings": {
+    "base": "minecraft:diamond_leggings",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of minecraft:diamond_leggings with one netherite ingot. The template supplies no recoverable material."
+  },
+  "minecraft:netherite_nautilus_armor": {
+    "base": "minecraft:diamond_nautilus_armor",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of minecraft:diamond_nautilus_armor with one netherite ingot. The template supplies no recoverable material."
+  },
+  "minecraft:netherite_pickaxe": {
+    "base": "minecraft:diamond_pickaxe",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of minecraft:diamond_pickaxe with one netherite ingot. The template supplies no recoverable material."
+  },
+  "minecraft:netherite_shovel": {
+    "base": "minecraft:diamond_shovel",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of minecraft:diamond_shovel with one netherite ingot. The template supplies no recoverable material."
+  },
+  "minecraft:netherite_spear": {
+    "base": "minecraft:diamond_spear",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of minecraft:diamond_spear with one netherite ingot. The template supplies no recoverable material."
+  },
+  "minecraft:netherite_sword": {
+    "base": "minecraft:diamond_sword",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of minecraft:diamond_sword with one netherite ingot. The template supplies no recoverable material."
+  },
+  "minecraft:saddle": {
+    "extras": {
+      "iron": 1000
+    },
+    "family": "organic_fiber",
+    "pieces": 12,
+    "source": "Three leather pieces and one iron ingot."
+  },
+  "minecraft:shield": {
+    "extras": {
+      "cellulose": 600
+    },
+    "family": "iron",
+    "pieces": 1,
+    "source": "One iron ingot and six interchangeable planks at 100 cellulose per plank before decoration."
+  },
+  "minecraft:spyglass": {
+    "extras": {
+      "amethyst": 1000
+    },
+    "family": "copper",
+    "pieces": 2,
+    "source": "Two copper ingots and one amethyst shard."
+  },
+  "minecraft:stone_axe": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "minecraft:stone_hoe": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "minecraft:stone_pickaxe": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "minecraft:stone_shovel": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "minecraft:stone_spear": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "minecraft:stone_sword": {
+    "source": "The handle uses 1 wooden rod.",
+    "sticks": 1
+  },
+  "minecraft:turtle_helmet": {
+    "family": "scute",
+    "pieces": 10,
+    "source": "Five turtle scutes, two scute material shares each."
+  },
+  "minecraft:wooden_axe": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "minecraft:wooden_hoe": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "minecraft:wooden_pickaxe": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "minecraft:wooden_shovel": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "minecraft:wooden_spear": {
+    "source": "The handle uses 2 wooden rods.",
+    "sticks": 2
+  },
+  "minecraft:wooden_sword": {
+    "source": "The handle uses 1 wooden rod.",
+    "sticks": 1
+  },
+  "mysticalagriculture:copper_scythe": {
+    "family": "copper",
+    "pieces": 2,
+    "source": "2 copper head pieces and 3 wooden rods.",
+    "sticks": 3
+  },
+  "mysticalagriculture:copper_sickle": {
+    "family": "copper",
+    "pieces": 3,
+    "source": "3 copper head pieces and 1 wooden rod.",
+    "sticks": 1
+  },
+  "mysticalagriculture:diamond_scythe": {
+    "family": "diamond",
+    "pieces": 2,
+    "source": "2 diamond head pieces and 3 wooden rods.",
+    "sticks": 3
+  },
+  "mysticalagriculture:diamond_sickle": {
+    "family": "diamond",
+    "pieces": 3,
+    "source": "3 diamond head pieces and 1 wooden rod.",
+    "sticks": 1
+  },
+  "mysticalagriculture:golden_scythe": {
+    "family": "gold",
+    "pieces": 2,
+    "source": "2 golden head pieces and 3 wooden rods.",
+    "sticks": 3
+  },
+  "mysticalagriculture:golden_sickle": {
+    "family": "gold",
+    "pieces": 3,
+    "source": "3 golden head pieces and 1 wooden rod.",
+    "sticks": 1
+  },
+  "mysticalagriculture:iron_scythe": {
+    "family": "iron",
+    "pieces": 2,
+    "source": "2 iron head pieces and 3 wooden rods.",
+    "sticks": 3
+  },
+  "mysticalagriculture:iron_sickle": {
+    "family": "iron",
+    "pieces": 3,
+    "source": "3 iron head pieces and 1 wooden rod.",
+    "sticks": 1
+  },
+  "mysticalagriculture:netherite_scythe": {
+    "base": "mysticalagriculture:diamond_scythe",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of mysticalagriculture:diamond_scythe with one netherite ingot. The template supplies no recoverable material."
+  },
+  "mysticalagriculture:netherite_sickle": {
+    "base": "mysticalagriculture:diamond_sickle",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of mysticalagriculture:diamond_sickle with one netherite ingot. The template supplies no recoverable material."
+  },
+  "mysticalagriculture:stone_scythe": {
+    "family": "stone",
+    "pieces": 2,
+    "source": "2 stone head pieces and 3 wooden rods.",
+    "sticks": 3
+  },
+  "mysticalagriculture:stone_sickle": {
+    "family": "stone",
+    "pieces": 3,
+    "source": "3 stone head pieces and 1 wooden rod.",
+    "sticks": 1
+  },
+  "mysticalagriculture:wooden_scythe": {
+    "family": "timber_parts",
+    "pieces": 2,
+    "source": "2 wooden head pieces and 3 wooden rods.",
+    "sticks": 3
+  },
+  "mysticalagriculture:wooden_sickle": {
+    "family": "timber_parts",
+    "pieces": 3,
+    "source": "3 wooden head pieces and 1 wooden rod.",
+    "sticks": 1
+  },
+  "paladins:acolyte_wand": {
+    "family": "organic_fiber",
+    "pieces": 1,
+    "source": "Four wooden rods and one string.",
+    "sticks": 4
+  },
+  "paladins:crusader_armor_chest": {
+    "extras": {
+      "gold": 3000,
+      "iron": 4000
+    },
+    "family": "ghast_tear",
+    "pieces": 1,
+    "source": "One ghast tear, iron ingots x4 and gold ingots x3."
+  },
+  "paladins:crusader_armor_feet": {
+    "extras": {
+      "gold": 2000
+    },
+    "family": "iron",
+    "pieces": 2,
+    "source": "Two iron and two gold ingots."
+  },
+  "paladins:crusader_armor_head": {
+    "extras": {
+      "gold": 2000,
+      "iron": 5000
+    },
+    "family": "ghast_tear",
+    "pieces": 1,
+    "source": "One ghast tear, iron ingots x5 and gold ingots x2."
+  },
+  "paladins:crusader_armor_legs": {
+    "extras": {
+      "gold": 4000,
+      "iron": 2000
+    },
+    "family": "ghast_tear",
+    "pieces": 1,
+    "source": "One ghast tear, iron ingots x2 and gold ingots x4."
+  },
+  "paladins:diamond_claymore": {
+    "family": "diamond",
+    "pieces": 4,
+    "source": "4 diamond pieces and 1 wooden rod.",
+    "sticks": 1
+  },
+  "paladins:diamond_great_hammer": {
+    "family": "diamond",
+    "pieces": 4,
+    "source": "4 diamond pieces and 1 wooden rod.",
+    "sticks": 1
+  },
+  "paladins:diamond_holy_staff": {
+    "extras": {
+      "gold": 2000
+    },
+    "family": "diamond",
+    "pieces": 3,
+    "source": "3 diamond pieces and 2 gold ingots."
+  },
+  "paladins:diamond_holy_wand": {
+    "extras": {
+      "gold": 1000
+    },
+    "family": "diamond",
+    "pieces": 1,
+    "source": "1 diamond pieces and 1 gold ingots."
+  },
+  "paladins:diamond_kite_shield": {
+    "extras": {
+      "protein": 1000
+    },
+    "family": "diamond",
+    "pieces": 6,
+    "source": "Six diamond pieces and one leather."
+  },
+  "paladins:diamond_mace": {
+    "family": "diamond",
+    "pieces": 2,
+    "source": "2 diamond pieces and 1 wooden rod.",
+    "sticks": 1
+  },
+  "paladins:golden_claymore": {
+    "family": "gold",
+    "pieces": 4,
+    "source": "4 gold pieces and 1 wooden rod.",
+    "sticks": 1
+  },
+  "paladins:golden_great_hammer": {
+    "family": "gold",
+    "pieces": 4,
+    "source": "4 gold pieces and 1 wooden rod.",
+    "sticks": 1
+  },
+  "paladins:golden_kite_shield": {
+    "extras": {
+      "protein": 1000
+    },
+    "family": "gold",
+    "pieces": 6,
+    "source": "Six gold pieces and one leather."
+  },
+  "paladins:golden_mace": {
+    "family": "gold",
+    "pieces": 2,
+    "source": "2 gold pieces and 1 wooden rod.",
+    "sticks": 1
+  },
+  "paladins:holy_staff": {
+    "extras": {
+      "iron": 2000
+    },
+    "family": "gold",
+    "pieces": 3,
+    "source": "Three gold and two iron ingots."
+  },
+  "paladins:holy_wand": {
+    "extras": {
+      "iron": 1000
+    },
+    "family": "gold",
+    "pieces": 1,
+    "source": "One gold and one iron ingot."
+  },
+  "paladins:iron_claymore": {
+    "family": "iron",
+    "pieces": 4,
+    "source": "4 iron pieces and 1 wooden rod.",
+    "sticks": 1
+  },
+  "paladins:iron_great_hammer": {
+    "family": "iron",
+    "pieces": 4,
+    "source": "4 iron pieces and 1 wooden rod.",
+    "sticks": 1
+  },
+  "paladins:iron_kite_shield": {
+    "extras": {
+      "protein": 1000
+    },
+    "family": "iron",
+    "pieces": 6,
+    "source": "Six iron pieces and one leather."
+  },
+  "paladins:iron_mace": {
+    "family": "iron",
+    "pieces": 2,
+    "source": "2 iron pieces and 1 wooden rod.",
+    "sticks": 1
+  },
+  "paladins:netherite_claymore": {
+    "base": "paladins:diamond_claymore",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of paladins:diamond_claymore with one netherite ingot. The template supplies no recoverable material."
+  },
+  "paladins:netherite_crusader_armor_chest": {
+    "base": "paladins:crusader_armor_chest",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of paladins:crusader_armor_chest with one netherite ingot. The template supplies no recoverable material."
+  },
+  "paladins:netherite_crusader_armor_feet": {
+    "base": "paladins:crusader_armor_feet",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of paladins:crusader_armor_feet with one netherite ingot. The template supplies no recoverable material."
+  },
+  "paladins:netherite_crusader_armor_head": {
+    "base": "paladins:crusader_armor_head",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of paladins:crusader_armor_head with one netherite ingot. The template supplies no recoverable material."
+  },
+  "paladins:netherite_crusader_armor_legs": {
+    "base": "paladins:crusader_armor_legs",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of paladins:crusader_armor_legs with one netherite ingot. The template supplies no recoverable material."
+  },
+  "paladins:netherite_great_hammer": {
+    "base": "paladins:diamond_great_hammer",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of paladins:diamond_great_hammer with one netherite ingot. The template supplies no recoverable material."
+  },
+  "paladins:netherite_holy_staff": {
+    "base": "paladins:diamond_holy_staff",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of paladins:diamond_holy_staff with one netherite ingot. The template supplies no recoverable material."
+  },
+  "paladins:netherite_holy_wand": {
+    "base": "paladins:diamond_holy_wand",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of paladins:diamond_holy_wand with one netherite ingot. The template supplies no recoverable material."
+  },
+  "paladins:netherite_kite_shield": {
+    "base": "paladins:diamond_kite_shield",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of paladins:diamond_kite_shield with one netherite ingot. The template supplies no recoverable material."
+  },
+  "paladins:netherite_mace": {
+    "base": "paladins:diamond_mace",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of paladins:diamond_mace with one netherite ingot. The template supplies no recoverable material."
+  },
+  "paladins:netherite_prior_robe_chest": {
+    "base": "paladins:prior_robe_chest",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of paladins:prior_robe_chest with one netherite ingot. The template supplies no recoverable material."
+  },
+  "paladins:netherite_prior_robe_feet": {
+    "base": "paladins:prior_robe_feet",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of paladins:prior_robe_feet with one netherite ingot. The template supplies no recoverable material."
+  },
+  "paladins:netherite_prior_robe_head": {
+    "base": "paladins:prior_robe_head",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of paladins:prior_robe_head with one netherite ingot. The template supplies no recoverable material."
+  },
+  "paladins:netherite_prior_robe_legs": {
+    "base": "paladins:prior_robe_legs",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of paladins:prior_robe_legs with one netherite ingot. The template supplies no recoverable material."
+  },
+  "paladins:prior_robe_chest": {
+    "extras": {
+      "gold": 2000,
+      "protein": 5000
+    },
+    "family": "ghast_tear",
+    "pieces": 1,
+    "source": "One ghast tear, two gold ingots and wool x5 without optional pigment."
+  },
+  "paladins:prior_robe_feet": {
+    "extras": {
+      "protein": 2000
+    },
+    "family": "gold",
+    "pieces": 2,
+    "source": "Two gold ingots and two wool without optional pigment."
+  },
+  "paladins:prior_robe_head": {
+    "extras": {
+      "gold": 2000,
+      "protein": 2000
+    },
+    "family": "ghast_tear",
+    "pieces": 1,
+    "source": "One ghast tear, two gold ingots and wool x2 without optional pigment."
+  },
+  "paladins:prior_robe_legs": {
+    "extras": {
+      "gold": 2000,
+      "protein": 4000
+    },
+    "family": "ghast_tear",
+    "pieces": 1,
+    "source": "One ghast tear, two gold ingots and wool x4 without optional pigment."
+  },
+  "paladins:stone_claymore": {
+    "family": "stone",
+    "pieces": 4,
+    "source": "4 stone pieces and 1 wooden rod.",
+    "sticks": 1
+  },
+  "paladins:stone_great_hammer": {
+    "family": "stone",
+    "pieces": 4,
+    "source": "4 stone pieces and 1 wooden rod.",
+    "sticks": 1
+  },
+  "rogues:assassin_armor_chest": {
+    "extras": {
+      "pigment": 1600,
+      "protein": 1650
+    },
+    "family": "gold",
+    "pieces": 1,
+    "source": "Gold ingots x1, rabbit hide x5 and ink sacs x2."
+  },
+  "rogues:assassin_armor_feet": {
+    "extras": {
+      "pigment": 800,
+      "protein": 700
+    },
+    "family": "gold",
+    "pieces": 2,
+    "source": "Gold ingots x2, rabbit hide x2 and ink sacs x1."
+  },
+  "rogues:assassin_armor_head": {
+    "extras": {
+      "pigment": 1600,
+      "protein": 900
+    },
+    "family": "gold",
+    "pieces": 1,
+    "source": "Gold ingots x1, rabbit hide x2 and ink sacs x2."
+  },
+  "rogues:assassin_armor_legs": {
+    "extras": {
+      "pigment": 1600,
+      "protein": 1400
+    },
+    "family": "gold",
+    "pieces": 1,
+    "source": "Gold ingots x1, rabbit hide x4 and ink sacs x2."
+  },
+  "rogues:diamond_dagger": {
+    "family": "diamond",
+    "pieces": 1,
+    "source": "1 diamond pieces and 1 wooden rod.",
+    "sticks": 1
+  },
+  "rogues:diamond_double_axe": {
+    "family": "diamond",
+    "pieces": 4,
+    "source": "4 diamond pieces and 3 wooden rods.",
+    "sticks": 3
+  },
+  "rogues:diamond_glaive": {
+    "family": "diamond",
+    "pieces": 3,
+    "source": "3 diamond pieces and 2 wooden rods.",
+    "sticks": 2
+  },
+  "rogues:diamond_sickle": {
+    "family": "diamond",
+    "pieces": 2,
+    "source": "2 diamond pieces and 1 wooden rod.",
+    "sticks": 1
+  },
+  "rogues:golden_dagger": {
+    "family": "gold",
+    "pieces": 1,
+    "source": "1 gold pieces and 1 wooden rod.",
+    "sticks": 1
+  },
+  "rogues:golden_double_axe": {
+    "family": "gold",
+    "pieces": 4,
+    "source": "4 gold pieces and 3 wooden rods.",
+    "sticks": 3
+  },
+  "rogues:golden_glaive": {
+    "family": "gold",
+    "pieces": 3,
+    "source": "3 gold pieces and 2 wooden rods.",
+    "sticks": 2
+  },
+  "rogues:golden_sickle": {
+    "family": "gold",
+    "pieces": 2,
+    "source": "2 gold pieces and 1 wooden rod.",
+    "sticks": 1
+  },
+  "rogues:iron_dagger": {
+    "family": "iron",
+    "pieces": 1,
+    "source": "1 iron pieces and 1 wooden rod.",
+    "sticks": 1
+  },
+  "rogues:iron_double_axe": {
+    "family": "iron",
+    "pieces": 4,
+    "source": "4 iron pieces and 3 wooden rods.",
+    "sticks": 3
+  },
+  "rogues:iron_glaive": {
+    "family": "iron",
+    "pieces": 3,
+    "source": "3 iron pieces and 2 wooden rods.",
+    "sticks": 2
+  },
+  "rogues:iron_sickle": {
+    "family": "iron",
+    "pieces": 2,
+    "source": "2 iron pieces and 1 wooden rod.",
+    "sticks": 1
+  },
+  "rogues:netherite_assassin_armor_chest": {
+    "base": "rogues:assassin_armor_chest",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of rogues:assassin_armor_chest with one netherite ingot. The template supplies no recoverable material."
+  },
+  "rogues:netherite_assassin_armor_feet": {
+    "base": "rogues:assassin_armor_feet",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of rogues:assassin_armor_feet with one netherite ingot. The template supplies no recoverable material."
+  },
+  "rogues:netherite_assassin_armor_head": {
+    "base": "rogues:assassin_armor_head",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of rogues:assassin_armor_head with one netherite ingot. The template supplies no recoverable material."
+  },
+  "rogues:netherite_assassin_armor_legs": {
+    "base": "rogues:assassin_armor_legs",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of rogues:assassin_armor_legs with one netherite ingot. The template supplies no recoverable material."
+  },
+  "rogues:netherite_dagger": {
+    "base": "rogues:diamond_dagger",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of rogues:diamond_dagger with one netherite ingot. The template supplies no recoverable material."
+  },
+  "rogues:netherite_double_axe": {
+    "base": "rogues:diamond_double_axe",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of rogues:diamond_double_axe with one netherite ingot. The template supplies no recoverable material."
+  },
+  "rogues:netherite_glaive": {
+    "base": "rogues:diamond_glaive",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of rogues:diamond_glaive with one netherite ingot. The template supplies no recoverable material."
+  },
+  "rogues:netherite_sickle": {
+    "base": "rogues:diamond_sickle",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of rogues:diamond_sickle with one netherite ingot. The template supplies no recoverable material."
+  },
+  "rogues:rogue_armor_chest": {
+    "family": "organic_fiber",
+    "pieces": 32,
+    "source": "Wool x3 without optional pigment and leather x5."
+  },
+  "rogues:rogue_armor_feet": {
+    "family": "organic_fiber",
+    "pieces": 16,
+    "source": "Wool x2 without optional pigment and leather x2."
+  },
+  "rogues:rogue_armor_head": {
+    "extras": {
+      "pigment": 400
+    },
+    "family": "organic_fiber",
+    "pieces": 12,
+    "source": "Wool x3 without optional pigment and one red dye."
+  },
+  "rogues:rogue_armor_legs": {
+    "family": "organic_fiber",
+    "pieces": 28,
+    "source": "Wool x5 without optional pigment and leather x2."
+  },
+  "rogues:stone_double_axe": {
+    "family": "stone",
+    "pieces": 4,
+    "source": "4 stone pieces and 3 wooden rods.",
+    "sticks": 3
+  },
+  "wizards:arcane_robe_chest": {
+    "extras": {
+      "enderion": 3000,
+      "silica": 3000
+    },
+    "family": "organic_fiber",
+    "pieces": 20,
+    "source": "Wool x5 without optional pigment and ender pearls x3."
+  },
+  "wizards:arcane_robe_feet": {
+    "extras": {
+      "enderion": 2000,
+      "silica": 2000
+    },
+    "family": "organic_fiber",
+    "pieces": 8,
+    "source": "Wool x2 without optional pigment and ender pearls x2."
+  },
+  "wizards:arcane_robe_head": {
+    "extras": {
+      "enderion": 1000,
+      "silica": 1000
+    },
+    "family": "organic_fiber",
+    "pieces": 16,
+    "source": "Wool x4 without optional pigment and ender pearls x1."
+  },
+  "wizards:arcane_robe_legs": {
+    "extras": {
+      "enderion": 3000,
+      "silica": 3000
+    },
+    "family": "organic_fiber",
+    "pieces": 16,
+    "source": "Wool x4 without optional pigment and ender pearls x3."
+  },
+  "wizards:fire_robe_chest": {
+    "extras": {
+      "cinderium": 750,
+      "sulfur": 750
+    },
+    "family": "organic_fiber",
+    "pieces": 20,
+    "source": "Wool x5 without optional pigment and blaze powder x3."
+  },
+  "wizards:fire_robe_feet": {
+    "extras": {
+      "cinderium": 500,
+      "sulfur": 500
+    },
+    "family": "organic_fiber",
+    "pieces": 8,
+    "source": "Wool x2 without optional pigment and blaze powder x2."
+  },
+  "wizards:fire_robe_head": {
+    "extras": {
+      "cinderium": 250,
+      "sulfur": 250
+    },
+    "family": "organic_fiber",
+    "pieces": 16,
+    "source": "Wool x4 without optional pigment and blaze powder x1."
+  },
+  "wizards:fire_robe_legs": {
+    "extras": {
+      "cinderium": 750,
+      "sulfur": 750
+    },
+    "family": "organic_fiber",
+    "pieces": 16,
+    "source": "Wool x4 without optional pigment and blaze powder x3."
+  },
+  "wizards:frost_robe_chest": {
+    "extras": {
+      "prismarine_shard": 3000
+    },
+    "family": "organic_fiber",
+    "pieces": 20,
+    "source": "Wool x5 without optional pigment and prismarine shards x3."
+  },
+  "wizards:frost_robe_feet": {
+    "extras": {
+      "prismarine_shard": 2000
+    },
+    "family": "organic_fiber",
+    "pieces": 8,
+    "source": "Wool x2 without optional pigment and prismarine shards x2."
+  },
+  "wizards:frost_robe_head": {
+    "extras": {
+      "prismarine_shard": 1000
+    },
+    "family": "organic_fiber",
+    "pieces": 16,
+    "source": "Wool x4 without optional pigment and prismarine shards x1."
+  },
+  "wizards:frost_robe_legs": {
+    "extras": {
+      "prismarine_shard": 3000
+    },
+    "family": "organic_fiber",
+    "pieces": 16,
+    "source": "Wool x4 without optional pigment and prismarine shards x3."
+  },
+  "wizards:netherite_arcane_robe_chest": {
+    "base": "wizards:arcane_robe_chest",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of wizards:arcane_robe_chest with one netherite ingot. The template supplies no recoverable material."
+  },
+  "wizards:netherite_arcane_robe_feet": {
+    "base": "wizards:arcane_robe_feet",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of wizards:arcane_robe_feet with one netherite ingot. The template supplies no recoverable material."
+  },
+  "wizards:netherite_arcane_robe_head": {
+    "base": "wizards:arcane_robe_head",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of wizards:arcane_robe_head with one netherite ingot. The template supplies no recoverable material."
+  },
+  "wizards:netherite_arcane_robe_legs": {
+    "base": "wizards:arcane_robe_legs",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of wizards:arcane_robe_legs with one netherite ingot. The template supplies no recoverable material."
+  },
+  "wizards:netherite_fire_robe_chest": {
+    "base": "wizards:fire_robe_chest",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of wizards:fire_robe_chest with one netherite ingot. The template supplies no recoverable material."
+  },
+  "wizards:netherite_fire_robe_feet": {
+    "base": "wizards:fire_robe_feet",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of wizards:fire_robe_feet with one netherite ingot. The template supplies no recoverable material."
+  },
+  "wizards:netherite_fire_robe_head": {
+    "base": "wizards:fire_robe_head",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of wizards:fire_robe_head with one netherite ingot. The template supplies no recoverable material."
+  },
+  "wizards:netherite_fire_robe_legs": {
+    "base": "wizards:fire_robe_legs",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of wizards:fire_robe_legs with one netherite ingot. The template supplies no recoverable material."
+  },
+  "wizards:netherite_frost_robe_chest": {
+    "base": "wizards:frost_robe_chest",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of wizards:frost_robe_chest with one netherite ingot. The template supplies no recoverable material."
+  },
+  "wizards:netherite_frost_robe_feet": {
+    "base": "wizards:frost_robe_feet",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of wizards:frost_robe_feet with one netherite ingot. The template supplies no recoverable material."
+  },
+  "wizards:netherite_frost_robe_head": {
+    "base": "wizards:frost_robe_head",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of wizards:frost_robe_head with one netherite ingot. The template supplies no recoverable material."
+  },
+  "wizards:netherite_frost_robe_legs": {
+    "base": "wizards:frost_robe_legs",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of wizards:frost_robe_legs with one netherite ingot. The template supplies no recoverable material."
+  },
+  "wizards:staff_arcane": {
+    "extras": {
+      "enderion": 1000,
+      "gold": 1000,
+      "silica": 1000
+    },
+    "family": "amethyst",
+    "pieces": 2,
+    "source": "Two amethyst shards, one ender pearl, a rod and a gold ingot.",
+    "sticks": 1
+  },
+  "wizards:staff_fire": {
+    "extras": {
+      "alumina": 360,
+      "cinderium": 290,
+      "silica": 1600,
+      "sulfur": 250
+    },
+    "family": "gold",
+    "pieces": 1,
+    "source": "Two nether bricks, one blaze powder, a rod and a gold ingot.",
+    "sticks": 1
+  },
+  "wizards:staff_frost": {
+    "extras": {
+      "prismarine_crystal": 1000,
+      "water": 500
+    },
+    "family": "iron",
+    "pieces": 1,
+    "source": "Two snowballs, one prismarine crystal, a rod and an iron ingot.",
+    "sticks": 1
+  },
+  "wizards:staff_netherite_arcane": {
+    "base": "wizards:staff_arcane",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of wizards:staff_arcane with one netherite ingot. The template supplies no recoverable material."
+  },
+  "wizards:staff_netherite_fire": {
+    "base": "wizards:staff_fire",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of wizards:staff_fire with one netherite ingot. The template supplies no recoverable material."
+  },
+  "wizards:staff_netherite_frost": {
+    "base": "wizards:staff_frost",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of wizards:staff_frost with one netherite ingot. The template supplies no recoverable material."
+  },
+  "wizards:staff_wizard": {
+    "family": "quartz",
+    "pieces": 1,
+    "source": "One nether quartz and two wooden rods.",
+    "sticks": 2
+  },
+  "wizards:wand_arcane": {
+    "extras": {
+      "gold": 1000
+    },
+    "family": "amethyst",
+    "pieces": 1,
+    "source": "An amethyst shard and a gold ingot."
+  },
+  "wizards:wand_fire": {
+    "extras": {
+      "gold": 1000
+    },
+    "family": "gunpowder",
+    "pieces": 1,
+    "source": "One gunpowder portion and one gold ingot."
+  },
+  "wizards:wand_frost": {
+    "extras": {
+      "water": 250
+    },
+    "family": "iron",
+    "pieces": 1,
+    "source": "One snowball and an iron ingot."
+  },
+  "wizards:wand_netherite_arcane": {
+    "base": "wizards:wand_arcane",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of wizards:wand_arcane with one netherite ingot. The template supplies no recoverable material."
+  },
+  "wizards:wand_netherite_fire": {
+    "base": "wizards:wand_fire",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of wizards:wand_fire with one netherite ingot. The template supplies no recoverable material."
+  },
+  "wizards:wand_netherite_frost": {
+    "base": "wizards:wand_frost",
+    "family": "netherite",
+    "pieces": 1,
+    "source": "Smithing upgrade of wizards:wand_frost with one netherite ingot. The template supplies no recoverable material."
+  },
+  "wizards:wand_novice": {
+    "family": "coal",
+    "pieces": 1,
+    "source": "One coal and one wooden rod.",
+    "sticks": 1
+  },
+  "wizards:wizard_robe_chest": {
+    "extras": {
+      "lapis": 3000
+    },
+    "family": "organic_fiber",
+    "pieces": 20,
+    "source": "Wool x5 without optional pigment and lapis x3."
+  },
+  "wizards:wizard_robe_feet": {
+    "extras": {
+      "lapis": 2000
+    },
+    "family": "organic_fiber",
+    "pieces": 8,
+    "source": "Wool x2 without optional pigment and lapis x2."
+  },
+  "wizards:wizard_robe_head": {
+    "extras": {
+      "lapis": 1000
+    },
+    "family": "organic_fiber",
+    "pieces": 16,
+    "source": "Wool x4 without optional pigment and lapis x1."
+  },
+  "wizards:wizard_robe_legs": {
+    "extras": {
+      "lapis": 3000
+    },
+    "family": "organic_fiber",
+    "pieces": 16,
+    "source": "Wool x4 without optional pigment and lapis x3."
+  }
+}

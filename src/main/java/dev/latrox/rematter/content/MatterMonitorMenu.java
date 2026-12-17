@@ -34,6 +34,8 @@ public final class MatterMonitorMenu extends AbstractContainerMenu {
     public static final int CYCLE_SECURITY_BACK = 1;
     public static final int TOGGLE_WALL_LINKED = 2;
     public static final int CLEAR_REMOTE_TARGET = 3;
+    public static final int PREVIOUS_QUANTUM = 4;
+    public static final int NEXT_QUANTUM = 5;
 
     private final Player viewer;
     private final @Nullable MatterMonitorBlockEntity monitor;
@@ -240,10 +242,13 @@ public final class MatterMonitorMenu extends AbstractContainerMenu {
                 gridChanged = false;
             }
         }
+        boolean enteringQuantum = monitor.displayMode() != DisplayMode.QUANTUM_ENERGY
+                && payload.displayMode() == DisplayMode.QUANTUM_ENERGY;
         monitor.configure(payload.displayMode(), payload.target(),
                 payload.thresholdMode(), payload.warnThreshold(), payload.critThreshold(),
                 payload.showBar(), payload.redstoneAlarm(), payload.storageFilter(),
                 payload.storageSlot(), payload.watchlist(), nextOptions);
+        if (enteringQuantum && monitor.quantumNetworkId() == null) monitor.cycleQuantumNetwork(player, true);
         if (gridChanged && monitor.isWallMaster() && !monitor.locked()) {
             boolean clickedStillMember = clickedPosition.equals(position);
             if (!clickedStillMember && monitor.getLevel() instanceof ServerLevel server) {
@@ -291,6 +296,11 @@ public final class MatterMonitorMenu extends AbstractContainerMenu {
 
     @Override public boolean clickMenuButton(Player player, int action) {
         if (monitor == null || player.containerMenu != this || player.isSpectator() || !stillValid(player)) return false;
+        if (action == NEXT_QUANTUM || action == PREVIOUS_QUANTUM) {
+            if (!monitor.cycleQuantumNetwork(player, action == NEXT_QUANTUM)) return false;
+            broadcastChanges();
+            return true;
+        }
         if (action == CYCLE_SECURITY || action == CYCLE_SECURITY_BACK) {
             boolean changed = monitor.cycleSecurityMode(player, action == CYCLE_SECURITY);
             if (changed) {
@@ -350,7 +360,9 @@ public final class MatterMonitorMenu extends AbstractContainerMenu {
         var curWatch = monitor.watchlist();
         var curRemotePos = monitor.remoteTargetPos();
         var curRemoteLbl = monitor.remoteTargetLabel();
-        if (sampleRevision != monitor.sampleRevision()) {
+        // A permission change can precede the next one-second sample. Never resend its old network data.
+        if (sampleRevision != monitor.sampleRevision() || curMode == DisplayMode.QUANTUM_ENERGY
+                && reading.ready() && MonitorQuantumEnergy.resolve(monitor, viewer) == null) {
             reading = monitor.menuReading(viewer, viewerRates, viewerPrimalRates);
             sampleRevision = monitor.sampleRevision();
         }

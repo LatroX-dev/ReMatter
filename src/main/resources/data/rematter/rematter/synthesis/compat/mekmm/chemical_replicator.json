@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekmm",
+  "required_item": "mekmm:chemical_replicator",
+  "item": "mekmm:chemical_replicator",
+  "disabled": true
+}

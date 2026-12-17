@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "appliedthaumaturge",
+  "required_item": "appliedthaumaturge:essentia_terminal",
+  "item": "appliedthaumaturge:essentia_terminal",
+  "item_count": 3,
+  "matter": [
+    {
+      "substance": "rematter:certus_quartz",
+      "phase": "solid",
+      "amount": 750
+    },
+    {
+      "substance": "rematter:crystalline_silica",
+      "phase": "solid",
+      "amount": 1500
+    },
+    {
+      "substance": "rematter:mercury",
+      "phase": "liquid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 34000,
+  "synthesis_energy": 68000,
+  "ticks": 850
+}

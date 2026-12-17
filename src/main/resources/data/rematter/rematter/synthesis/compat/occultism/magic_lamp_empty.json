@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "occultism",
+  "required_item": "occultism:magic_lamp_empty",
+  "item": "occultism:magic_lamp_empty",
+  "disabled": true
+}

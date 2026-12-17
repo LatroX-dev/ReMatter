@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:mangrove_planks_woven_connecting",
+  "item": "rechiseled:mangrove_planks_woven_connecting",
+  "disabled": true
+}

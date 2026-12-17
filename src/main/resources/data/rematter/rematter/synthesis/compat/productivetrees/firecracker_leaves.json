@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:firecracker_leaves",
+  "item": "productivetrees:firecracker_leaves",
+  "disabled": true
+}

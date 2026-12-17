@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "comforts",
+  "required_item": "comforts:hammock_orange",
+  "item": "comforts:hammock_orange",
+  "disabled": true
+}

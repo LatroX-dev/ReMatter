@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "cookingforblockheads",
+  "required_item": "cookingforblockheads:lime_oven",
+  "item": "cookingforblockheads:lime_oven",
+  "disabled": true
+}

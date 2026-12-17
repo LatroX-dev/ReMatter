@@ -2,8 +2,16 @@
   "schema": 1,
   "name": "Slime",
   "items": [
+    "alexsmobs:pupfish_locator",
+    "hextale:spring_blister",
+    "infinity_nexus_mod:plastic_machine_casing",
     "minecraft:slime_ball",
-    "minecraft:slime_block"
+    "minecraft:slime_block",
+    "modularrouters:pickup_delay_augment",
+    "productivebees:slimy_nest",
+    "sophisticatedstorage:packing_tape",
+    "starcatcher:slimey_bobber",
+    "thaumaturge:label"
   ],
   "substances": [
     {
@@ -18,5 +26,10 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 1,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "modularrouters:pickup_delay_augment",
+    "sophisticatedstorage:packing_tape",
+    "starcatcher:slimey_bobber"
+  ]
 }

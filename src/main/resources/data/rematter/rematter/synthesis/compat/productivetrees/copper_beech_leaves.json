@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:copper_beech_leaves",
+  "item": "productivetrees:copper_beech_leaves",
+  "disabled": true
+}

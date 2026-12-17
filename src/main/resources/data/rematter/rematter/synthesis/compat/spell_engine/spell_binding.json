@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "spell_engine",
+  "required_item": "spell_engine:spell_binding",
+  "item": "spell_engine:spell_binding",
+  "disabled": true
+}

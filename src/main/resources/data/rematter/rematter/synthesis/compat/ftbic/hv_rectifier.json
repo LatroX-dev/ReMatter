@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ftbic",
+  "required_item": "ftbic:hv_rectifier",
+  "item": "ftbic:hv_rectifier",
+  "disabled": true
+}

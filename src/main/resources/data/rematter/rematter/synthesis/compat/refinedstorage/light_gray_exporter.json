@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "refinedstorage",
+  "required_item": "refinedstorage:light_gray_exporter",
+  "item": "refinedstorage:light_gray_exporter",
+  "disabled": true
+}

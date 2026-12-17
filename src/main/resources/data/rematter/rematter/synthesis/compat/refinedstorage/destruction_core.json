@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "refinedstorage",
+  "required_item": "refinedstorage:destruction_core",
+  "item": "refinedstorage:destruction_core",
+  "disabled": true
+}

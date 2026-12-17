@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "item": "minecraft:target",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:starch",
+      "phase": "solid",
+      "amount": 3600
+    }
+  ],
+  "decomposition_energy": 92800,
+  "synthesis_energy": 185600,
+  "ticks": 2320
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "occultism",
+  "required_item": "occultism:datura",
+  "item": "occultism:datura",
+  "disabled": true
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_item": "stellaris:pipe_t1",
+  "item": "stellaris:pipe_t1",
+  "item_count": 18,
+  "matter": [
+    {
+      "substance": "rematter:titanium",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 16000,
+  "synthesis_energy": 32000,
+  "ticks": 400
+}

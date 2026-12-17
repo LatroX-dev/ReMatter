@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "required_mod": "enderio",
+  "required_item": "enderio:dark_steel_bars",
+  "item": "enderio:dark_steel_bars",
+  "item_count": 16,
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 768
+    },
+    {
+      "substance": "rematter:coal",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 3000
+    }
+  ],
+  "decomposition_energy": 78144,
+  "synthesis_energy": 156288,
+  "ticks": 1954
+}

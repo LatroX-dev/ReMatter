@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "easy_mob_farm",
+  "required_item": "easy_mob_farm:sheep_enhancement",
+  "item": "easy_mob_farm:sheep_enhancement",
+  "disabled": true
+}

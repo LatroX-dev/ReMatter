@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:sweetgum_sign",
+  "item": "productivetrees:sweetgum_sign",
+  "disabled": true
+}

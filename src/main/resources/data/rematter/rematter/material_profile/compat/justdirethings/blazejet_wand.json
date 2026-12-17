@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "justdirethings",
+  "required_item": "justdirethings:blazejet_wand",
+  "item": "justdirethings:blazejet_wand",
+  "matter": [
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 450
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 900
+    }
+  ],
+  "decomposition_energy": 10800,
+  "synthesis_energy": 21600,
+  "ticks": 270
+}

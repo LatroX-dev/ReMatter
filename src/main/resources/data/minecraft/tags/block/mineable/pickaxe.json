@@ -56,6 +56,8 @@
     "rematter:resonance_generator_part",
     "rematter:cell_transfer_station",
     "rematter:wireless_access_point",
+    "rematter:quantum_energy_controller",
+    "rematter:quantum_energy_connector",
     "rematter:matter_level_emitter",
     "rematter:matter_cable_relay",
     "rematter:spatial_anchor",

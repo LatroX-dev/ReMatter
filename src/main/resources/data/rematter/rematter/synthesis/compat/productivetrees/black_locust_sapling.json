@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:black_locust_sapling",
+  "item": "productivetrees:black_locust_sapling",
+  "disabled": true
+}

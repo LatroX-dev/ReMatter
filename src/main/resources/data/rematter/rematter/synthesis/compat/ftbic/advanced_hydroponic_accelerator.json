@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ftbic",
+  "required_item": "ftbic:advanced_hydroponic_accelerator",
+  "item": "ftbic:advanced_hydroponic_accelerator",
+  "disabled": true
+}

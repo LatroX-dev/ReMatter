@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "agritechevolved",
+  "required_item": "agritechevolved:ym_mk3",
+  "item": "agritechevolved:ym_mk3",
+  "matter": [
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 27000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 37000
+    },
+    {
+      "substance": "rematter:netherium",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:starch",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 536000,
+  "synthesis_energy": 1072000,
+  "ticks": 13400
+}

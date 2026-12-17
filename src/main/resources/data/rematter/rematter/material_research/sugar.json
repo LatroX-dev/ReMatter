@@ -2,7 +2,36 @@
   "schema": 1,
   "name": "Sugar",
   "items": [
-    "minecraft:sugar"
+    "bakeries:bearnaise",
+    "bakeries:cocoa_dough",
+    "bakeries:egg_tart",
+    "bakeries:foamed_cream",
+    "bakeries:mashed_taro",
+    "bakeries:mould_cheese_cocoa_toast",
+    "bakeries:mould_cheese_cocoa_toast_dough",
+    "bakeries:raw_egg_tart",
+    "botania:speed_up_belt",
+    "croptopia:brownies",
+    "croptopia:candied_nuts",
+    "croptopia:candy_corn",
+    "croptopia:caramel",
+    "croptopia:chocolate_milkshake",
+    "croptopia:churros",
+    "croptopia:doughnut",
+    "croptopia:horchata",
+    "croptopia:lemon_coconut_bar",
+    "croptopia:nougat",
+    "croptopia:nutty_cookie",
+    "croptopia:protein_bar",
+    "croptopia:pumpkin_spice_latte",
+    "croptopia:raisin_oatmeal_cookie",
+    "croptopia:rum_raisin_ice_cream",
+    "croptopia:vanilla_ice_cream",
+    "farmersdelight:glow_berry_custard",
+    "farmersdelight:hot_cocoa",
+    "minecraft:sugar",
+    "supplementaries:pancake",
+    "supplementaries:sugar_cube"
   ],
   "substances": [
     {
@@ -13,5 +42,17 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 1,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "croptopia:brownies",
+    "croptopia:candy_corn",
+    "croptopia:chocolate_milkshake",
+    "croptopia:churros",
+    "croptopia:horchata",
+    "croptopia:lemon_coconut_bar",
+    "croptopia:nougat",
+    "croptopia:protein_bar",
+    "croptopia:rum_raisin_ice_cream",
+    "croptopia:vanilla_ice_cream"
+  ]
 }

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "agritechevolved",
+  "required_item": "agritechevolved:ym_mk2",
+  "item": "agritechevolved:ym_mk2",
+  "matter": [
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 27000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 18000
+    },
+    {
+      "substance": "rematter:starch",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 368000,
+  "synthesis_energy": 736000,
+  "ticks": 9200
+}

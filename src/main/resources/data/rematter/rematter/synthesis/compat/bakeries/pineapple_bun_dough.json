@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "bakeries",
+  "required_item": "bakeries:pineapple_bun_dough",
+  "item": "bakeries:pineapple_bun_dough",
+  "disabled": true
+}

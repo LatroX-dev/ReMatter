@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "cookingforblockheads",
+  "required_item": "cookingforblockheads:cyan_cabinet",
+  "item": "cookingforblockheads:cyan_cabinet",
+  "disabled": true
+}

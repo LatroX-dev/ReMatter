@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "oritech",
+  "required_item": "oritech:basic_generator",
+  "item": "oritech:basic_generator",
+  "disabled": true
+}

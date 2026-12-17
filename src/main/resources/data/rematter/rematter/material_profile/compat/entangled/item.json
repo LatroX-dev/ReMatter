@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "entangled",
+  "required_item": "entangled:item",
+  "item": "entangled:item",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 512
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 4000
+    }
+  ],
+  "decomposition_energy": 60096,
+  "synthesis_energy": 120192,
+  "ticks": 1503
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "storagedelight",
+  "required_item": "storagedelight:spruce_single_door_cabinet",
+  "item": "storagedelight:spruce_single_door_cabinet",
+  "disabled": true
+}

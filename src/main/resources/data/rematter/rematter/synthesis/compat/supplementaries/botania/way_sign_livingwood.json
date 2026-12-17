@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "supplementaries",
+  "required_item": "supplementaries:botania/way_sign_livingwood",
+  "item": "supplementaries:botania/way_sign_livingwood",
+  "disabled": true
+}

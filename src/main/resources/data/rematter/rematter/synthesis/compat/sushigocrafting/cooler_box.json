@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "sushigocrafting",
+  "required_item": "sushigocrafting:cooler_box",
+  "item": "sushigocrafting:cooler_box",
+  "disabled": true
+}

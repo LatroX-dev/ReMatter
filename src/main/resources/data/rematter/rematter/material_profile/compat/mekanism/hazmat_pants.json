@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism",
+  "required_item": "mekanism:hazmat_pants",
+  "item": "mekanism:hazmat_pants",
+  "matter": [
+    {
+      "substance": "rematter:lead",
+      "phase": "solid",
+      "amount": 7000
+    },
+    {
+      "substance": "rematter:pigment",
+      "phase": "solid",
+      "amount": 200
+    }
+  ],
+  "decomposition_energy": 57600,
+  "synthesis_energy": 115200,
+  "ticks": 1440
+}

@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "rematter:item/quantum_energy_connector",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -10194306
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -10194306
+      }
+    ]
+  }
+}

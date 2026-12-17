@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "friendsandfoes",
+  "required_item": "friendsandfoes:crimson_beehive",
+  "item": "friendsandfoes:crimson_beehive",
+  "disabled": true
+}

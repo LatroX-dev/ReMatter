@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "bakeries",
+  "required_item": "bakeries:salt_croissant_dough",
+  "item": "bakeries:salt_croissant_dough",
+  "disabled": true
+}

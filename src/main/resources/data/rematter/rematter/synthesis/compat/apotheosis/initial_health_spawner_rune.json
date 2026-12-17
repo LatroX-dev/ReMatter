@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "apotheosis",
+  "required_item": "apotheosis:initial_health_spawner_rune",
+  "item": "apotheosis:initial_health_spawner_rune",
+  "disabled": true
+}

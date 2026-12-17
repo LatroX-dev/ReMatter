@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "infinity_nexus_mod",
+  "required_item": "infinity_nexus_mod:tech_pedestal",
+  "item": "infinity_nexus_mod:tech_pedestal",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 475
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 425
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 600
+    }
+  ],
+  "decomposition_energy": 12000,
+  "synthesis_energy": 24000,
+  "ticks": 300
+}

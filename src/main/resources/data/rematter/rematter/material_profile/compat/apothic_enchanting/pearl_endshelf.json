@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "apothic_enchanting",
+  "required_item": "apothic_enchanting:pearl_endshelf",
+  "item": "apothic_enchanting:pearl_endshelf",
+  "matter": [
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 1200
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 3600
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 7200
+    }
+  ],
+  "decomposition_energy": 96000,
+  "synthesis_energy": 192000,
+  "ticks": 2400
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "biomesoplenty",
+  "required_item": "biomesoplenty:maple_chest_boat",
+  "item": "biomesoplenty:maple_chest_boat",
+  "disabled": true
+}

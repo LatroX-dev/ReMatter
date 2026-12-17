@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "regions_unexplored",
+  "required_item": "regions_unexplored:socotra_leaves",
+  "item": "regions_unexplored:socotra_leaves",
+  "category": "natural_material"
+}

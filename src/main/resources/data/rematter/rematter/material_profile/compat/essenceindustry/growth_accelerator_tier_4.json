@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "required_mod": "essenceindustry",
+  "required_item": "essenceindustry:growth_accelerator_tier_4",
+  "item": "essenceindustry:growth_accelerator_tier_4",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:certus_quartz",
+      "phase": "solid",
+      "amount": 8750
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 11000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 13000
+    },
+    {
+      "substance": "rematter:netherium",
+      "phase": "solid",
+      "amount": 22000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 3500
+    }
+  ],
+  "decomposition_energy": 538000,
+  "synthesis_energy": 1076000,
+  "ticks": 13450
+}

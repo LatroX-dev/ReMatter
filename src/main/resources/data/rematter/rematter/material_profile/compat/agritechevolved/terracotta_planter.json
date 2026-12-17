@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "agritechevolved",
+  "required_item": "agritechevolved:terracotta_planter",
+  "item": "agritechevolved:terracotta_planter",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 20000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 5000
+    }
+  ],
+  "decomposition_energy": 206400,
+  "synthesis_energy": 412800,
+  "ticks": 5160
+}

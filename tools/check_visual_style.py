@@ -35,6 +35,7 @@ TEXTURE_CLASSES = (
     ('block/*', 'family'),               # S1: machine-family pixel art
     ('entity/*', 'family'),              # S1: parts a renderer draws in the world
     ('gui/sprites/*', 'gui'),            # S6: frames and icons of the screens
+    ('aspect/read/*', 'aspect'),         # S6: GUI glyphs looked up by the Integrated Dynamics Machine Reader
     ('item/*', 'icon'),                  # S3: illustrated item icons
 )
 FAMILY_SIZES = (16, 32)
@@ -118,6 +119,7 @@ EXCEPTIONS = {
         'textures/block/primal_item_pipe_extract.png': 'clear pneumatic item conduit bays use translucent steel tint and glint between machined steel ribs so gliding items stay visible inside',
         'textures/block/primal_item_pipe_hub.png': 'clear pneumatic item conduit hub uses translucent steel tint and glint inside steel corner brackets so gliding items stay visible inside',
         'textures/block/primal_item_pipe_insert.png': 'clear pneumatic item conduit bays use translucent steel tint and glint between machined steel ribs so gliding items stay visible inside',
+        'textures/block/quantum_energy_controller_glass.png': 'steel tinted containment glass with corner highlights leaves the rotating crystal visible',
         'textures/block/pressurized_tank_glass.png': 'borosilicate containment glass vessel panes use translucent steel tint and diagonal specular glint so live fluids and gases stay clearly visible inside',
         'textures/block/resonance_generator_glass.png': 'harmonic containment chamber glass panes use translucent steel tint, specular glint and violet edge seal so the spinning core and tether beams stay visible inside',
         'textures/item/matrix_crystal.png':
@@ -1044,6 +1046,7 @@ def check_pixel_art(tree, problems, palette, name, rule, extra=(), ink=False):
 
 
 def check_textures(tree, problems, palette, gui_colours=(), primal=(), stops=()):
+    gui_glyphs = {path.read_bytes() for name, path in tree.textures.items() if name.startswith('gui/sprites/icon/')}
     for name in tree.textures:
         where = tree.texture_path(name)
         kind = tree.texture_class(name)
@@ -1073,6 +1076,13 @@ def check_textures(tree, problems, palette, gui_colours=(), primal=(), stops=())
                              'of its vanilla host', 'draw the overlay 16 px wide, one 16 px frame per animation step')
                 continue
             check_natural(tree, problems, name, primal, stops)
+        elif kind == 'aspect':
+            if (image.width, image.height) != (16, 16):
+                problems.add('S6 size', where, f'{size} Machine Reader glyph', 'reuse a 16x16 GUI glyph')
+            elif (tree.textures[name].read_bytes() not in gui_glyphs
+                  or any(pixel[:3] != (255, 255, 255) for pixel in image.flat() if pixel[3])):
+                problems.add('S6 aspect', where, 'Machine Reader glyph differs from the white GUI icon set',
+                             'select a monochrome drawing in READ_ASPECTS and regenerate')
         elif kind == 'gui':
             if image.width > GUI_MAX or image.height > GUI_MAX:
                 problems.add('S6 size', where, f'{size}; GUI sprites are pixel art at GUI scale, at most {GUI_MAX} px',
@@ -1352,6 +1362,22 @@ def check_animations(tree, problems):
 
 def check_references(tree, problems):
     used_textures, used_models = {}, {}
+    # Integrated Dynamics constructs these paths from the builder type and registered kind.
+    for path in tree.literals:
+        if path.name != 'IntegratedDynamicsCompat.java':
+            continue
+        for builder in path.read_text().split('AspectReadBuilders.BUILDER_')[1:]:
+            match = re.match(r'([A-Z_]+)\b.*?\.appendKind\("([a-z0-9_]+)"\)', builder, re.S)
+            if not match:
+                problems.add('S6 aspect', tree.rel(path), 'cannot resolve a Machine Reader aspect',
+                             'use a literal kind and a typed read builder')
+                continue
+            name = f'aspect/read/{match[1].lower()}/{match[2]}'
+            used_models.setdefault(name, []).append(tree.rel(path))
+            if tree.models.get(name) != {'parent': 'minecraft:item/generated',
+                                         'textures': {'layer0': f'{NAMESPACE}:{name}'}}:
+                problems.add('S6 aspect', f'models/{name}.json', 'missing or incorrect Machine Reader model',
+                             'map this aspect to a GUI icon in READ_ASPECTS and regenerate')
     for kind, table in (('items', tree.items), ('blockstates', tree.blockstates)):
         for name, value in table.items():
             for reference in list(tree.model_references(value)) + list(tree.port_references(value)):
@@ -1650,6 +1676,10 @@ def check_hues(tree, problems, palette, guide, java):
             problems.add('S5 palette', 'tools/family_palette.py', f'{constant} is '
                          f'{rgb_hex(actual) if actual else "not defined"}, the guide says {rgb_hex(wanted)}',
                          'make the palette module and the guide agree, then regenerate')
+    for name in sorted(set(java.constants) | set(guide.constants)):
+        if name.startswith('NETWORK_') and java.constants.get(name) != guide.constants.get(name):
+            problems.add('S6 network colour', where_java, f'{name} differs from the Quantum network table',
+                         'keep the connector inlay and console swatch in sync with the guide')
     for screen, source in guide.surfaces.items():
         if java.constants.get(screen) is None or java.constants.get(screen) != palette.named.get(source):
             actual = java.constants.get(screen)
@@ -1975,6 +2005,11 @@ def check_java(tree, problems, java=None, palette_file='UiPalette.java'):
             continue
         text = path.read_text()
         where = tree.rel(path)
+        if path.name == 'QuantumNetworkColors.java' and not all(token in text for token in (
+                'QuantumColor.custom(index)', 'UiPalette.withAlpha(index, 255)',
+                'QuantumColor.valid(index)', '? argb(index) : SLOT_EDGE')):
+            problems.add('S6 network colour', where, 'custom network tints differ between the screen and connector',
+                         'resolve both inlay layers through the same opaque player-selected colour as the console')
         for kinds, name in JAVA_FAMILY.findall(text) if java else ():
             for kind in kinds.replace(' ', '').replace('\n', '').split(','):
                 device = java.kinds.get(kind)
@@ -2248,6 +2283,16 @@ def selftest():
                 one(files, extra)
         return change
 
+    aspect_java = put('src/main/java/IntegratedDynamicsCompat.java',
+                      'AspectReadBuilders.BUILDER_LONG.appendKind("rematter_count").buildRead();', 'extra')
+    aspect_name = 'aspect/read/long/rematter_count'
+
+    def aspect(files, extra):
+        aspect_java(files, extra)
+        files[f'models/{aspect_name}.json'] = {
+            'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NAMESPACE}:{aspect_name}'}}
+        files[f'textures/{aspect_name}.png'] = files['textures/gui/sprites/icon/play.png']
+
     gradient = [[(40 + x, 44 + x, 50 + y, 255) for x in range(32)] for y in range(32)]
     small = [[(138, 92, 255, 255) if 4 <= x < 12 and 4 <= y < 12 else clear for x in range(16)] for y in range(16)]
     enlarged = [[small[y // 8][x // 8] for x in range(128)] for y in range(128)]
@@ -2425,6 +2470,12 @@ def selftest():
          ['S6 alpha']),
         ('GUI sprite nothing draws', put('textures/gui/sprites/icon/stop.png', [[(255, 255, 255, 255)] * 16] * 16),
          ['refs unused']),
+        ('Machine Reader looks up a registered white glyph', aspect, []),
+        ('Machine Reader has no model for a read aspect', aspect_java, ['S6 aspect']),
+        ('Machine Reader uses a separate icon set', both(
+            aspect, put(f'textures/{aspect_name}.png', solid(shade, 16))), ['S6 aspect']),
+        ('Machine Reader glyph at block density', both(
+            aspect, put(f'textures/{aspect_name}.png', solid(shade, 32))), ['S6 size']),
         ('texture outside every class', put('textures/misc/thing.png', solid(base)), ['class', 'refs unused']),
         ('block that does not show the hue of its crystal', put('textures/block/lamp.png', (solid(shade,16,16)+solid(seam,16,16))*8),
          ['S5 recipe hue']),
@@ -2493,6 +2544,14 @@ def selftest():
         ('guide without its marked tables', put('docs/visual-style.md', '# Visual style\n', 'extra'), ['S5 guide'] * 5),
         ('screen surface off the casing colours', put('src/main/java/dev/latrox/rematter/client/UiPalette.java',
                                                        java_text().replace('0xff1d2127', '0xff202428'), 'extra'), ['S6 surface']),
+        ('custom network colour with unsafe alpha', put(
+            'src/main/java/dev/latrox/rematter/client/QuantumNetworkColors.java',
+            'class QuantumNetworkColors { int color(int index) { return index; } }', 'extra'),
+         ['S6 network colour']),
+        ('network colour without a matching guide entry', put(
+            'src/main/java/dev/latrox/rematter/client/UiPalette.java',
+            java_text().replace('int PANEL', 'int NETWORK_LILAC = 0xffcc88dd; static final int PANEL'), 'extra'),
+         ['S6 network colour']),
         ('device that wears a hue without a crystal in its recipe', put(
             recipe_path('press'), shaped('press', ['PP'], P='plate'), 'extra'),
          ['S5 foreign hue', 'S5 guide', 'S5 hue', 'S5 hue']),

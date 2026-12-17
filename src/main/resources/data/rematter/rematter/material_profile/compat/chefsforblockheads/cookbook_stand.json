@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "chefsforblockheads",
+  "required_item": "chefsforblockheads:cookbook_stand",
+  "item": "chefsforblockheads:cookbook_stand",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 845
+    },
+    {
+      "substance": "rematter:emerald",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 22760,
+  "synthesis_energy": 45520,
+  "ticks": 569
+}

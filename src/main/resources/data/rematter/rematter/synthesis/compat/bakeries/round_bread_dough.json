@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "bakeries",
+  "required_item": "bakeries:round_bread_dough",
+  "item": "bakeries:round_bread_dough",
+  "disabled": true
+}

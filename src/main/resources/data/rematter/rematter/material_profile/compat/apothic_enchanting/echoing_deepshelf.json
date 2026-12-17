@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "apothic_enchanting",
+  "required_item": "apothic_enchanting:echoing_deepshelf",
+  "item": "apothic_enchanting:echoing_deepshelf",
+  "matter": [
+    {
+      "substance": "rematter:echo",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 8000,
+  "synthesis_energy": 16000,
+  "ticks": 200
+}

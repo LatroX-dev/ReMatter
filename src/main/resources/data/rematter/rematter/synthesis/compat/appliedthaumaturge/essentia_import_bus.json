@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "appliedthaumaturge",
+  "required_item": "appliedthaumaturge:essentia_import_bus",
+  "item": "appliedthaumaturge:essentia_import_bus",
+  "disabled": true
+}

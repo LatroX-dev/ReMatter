@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "forbidden_arcanus",
+  "required_item": "forbidden_arcanus:arcane_bone_meal",
+  "item": "forbidden_arcanus:arcane_bone_meal",
+  "disabled": true
+}

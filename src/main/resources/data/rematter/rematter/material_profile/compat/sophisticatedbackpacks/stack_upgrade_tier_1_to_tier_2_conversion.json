@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "sophisticatedbackpacks",
+  "required_item": "sophisticatedbackpacks:stack_upgrade_tier_1_to_tier_2_conversion",
+  "item": "sophisticatedbackpacks:stack_upgrade_tier_1_to_tier_2_conversion",
+  "matter": [
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 72000
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 584000,
+  "synthesis_energy": 1168000,
+  "ticks": 14600
+}

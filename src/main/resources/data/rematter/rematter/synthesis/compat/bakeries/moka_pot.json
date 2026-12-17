@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "bakeries",
+  "required_item": "bakeries:moka_pot",
+  "item": "bakeries:moka_pot",
+  "disabled": true
+}

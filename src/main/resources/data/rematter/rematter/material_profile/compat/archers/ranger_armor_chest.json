@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "archers",
+  "required_item": "archers:ranger_armor_chest",
+  "item": "archers:ranger_armor_chest",
+  "matter": [
+    {
+      "substance": "rematter:calcium_phosphate",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 6000
+    }
+  ],
+  "decomposition_energy": 52000,
+  "synthesis_energy": 104000,
+  "ticks": 1300
+}

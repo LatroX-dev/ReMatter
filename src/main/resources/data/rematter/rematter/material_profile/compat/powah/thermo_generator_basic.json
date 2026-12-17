@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "required_mod": "powah",
+  "required_item": "powah:thermo_generator_basic",
+  "item": "powah:thermo_generator_basic",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 24500
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 5000
+    },
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 11000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 24500
+    },
+    {
+      "substance": "rematter:sulfur",
+      "phase": "solid",
+      "amount": 5000
+    }
+  ],
+  "decomposition_energy": 562000,
+  "synthesis_energy": 1124000,
+  "ticks": 14050
+}

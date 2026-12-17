@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "supplementaries",
+  "required_item": "supplementaries:fine_wood_slab",
+  "item": "supplementaries:fine_wood_slab",
+  "disabled": true
+}

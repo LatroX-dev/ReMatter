@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_item": "stellaris:big_cyan_can",
+  "item": "stellaris:big_cyan_can",
+  "disabled": true
+}

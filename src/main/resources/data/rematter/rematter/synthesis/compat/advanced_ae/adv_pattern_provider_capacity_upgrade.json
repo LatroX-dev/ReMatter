@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "advanced_ae",
+  "required_item": "advanced_ae:adv_pattern_provider_capacity_upgrade",
+  "item": "advanced_ae:adv_pattern_provider_capacity_upgrade",
+  "disabled": true
+}

@@ -5,12 +5,15 @@
     "ae2:printed_silicon",
     "ae2:silicon",
     "enderio:silicon",
+    "energizedpower:pressurized_fluid_pipe",
     "energizedpower:silicon",
     "energizedpower:silicon_block",
     "extendedae:silicon_block",
     "ftbic:silicon_gem",
+    "oritech:exo_boots",
     "oritech:silicon",
     "oritech:silicon_block",
+    "refinedstorage:64b_fluid_storage_part",
     "refinedstorage:silicon",
     "resourceunified:silicon",
     "resourceunified:silicon_block",
@@ -26,5 +29,8 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 1,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "refinedstorage:64b_fluid_storage_part"
+  ]
 }

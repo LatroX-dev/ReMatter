@@ -3,8 +3,10 @@
   "name": "Conductive Alloy",
   "items": [
     "enderio:conductive_alloy_block",
+    "enderio:conductive_alloy_grinding_ball",
     "enderio:conductive_alloy_ingot",
     "enderio:conductive_alloy_nugget",
+    "enderio:wired_charger",
     "resourceunified:conductive_alloy_block",
     "resourceunified:conductive_alloy_ingot",
     "resourceunified:conductive_alloy_nugget"
@@ -22,5 +24,8 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "enderio:wired_charger"
+  ]
 }

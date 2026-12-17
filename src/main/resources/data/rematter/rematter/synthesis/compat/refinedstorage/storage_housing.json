@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "refinedstorage",
+  "required_item": "refinedstorage:storage_housing",
+  "item": "refinedstorage:storage_housing",
+  "disabled": true
+}

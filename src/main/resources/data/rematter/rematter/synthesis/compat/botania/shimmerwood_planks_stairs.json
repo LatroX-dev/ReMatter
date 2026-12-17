@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:shimmerwood_planks_stairs",
+  "item": "botania:shimmerwood_planks_stairs",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:roasted_walnut",
+  "item": "productivetrees:roasted_walnut",
+  "disabled": true
+}

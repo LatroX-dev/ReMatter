@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "extendedae",
+  "required_item": "extendedae:smart_annihilation_plane",
+  "item": "extendedae:smart_annihilation_plane",
+  "disabled": true
+}

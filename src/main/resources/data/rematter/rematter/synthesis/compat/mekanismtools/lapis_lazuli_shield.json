@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanismtools",
+  "required_item": "mekanismtools:lapis_lazuli_shield",
+  "item": "mekanismtools:lapis_lazuli_shield",
+  "disabled": true
+}

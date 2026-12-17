@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "bakeries",
+  "required_item": "bakeries:fermentation_tank",
+  "item": "bakeries:fermentation_tank",
+  "disabled": true
+}

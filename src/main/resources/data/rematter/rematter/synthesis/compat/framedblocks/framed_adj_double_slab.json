@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "framedblocks",
+  "required_item": "framedblocks:framed_adj_double_slab",
+  "item": "framedblocks:framed_adj_double_slab",
+  "disabled": true
+}

@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "essenceindustry",
+  "required_item": "essenceindustry:quantum_crit_chance_module",
+  "item": "essenceindustry:quantum_crit_chance_module",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 40500
+    },
+    {
+      "substance": "rematter:emerald",
+      "phase": "solid",
+      "amount": 18000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 9000
+    }
+  ],
+  "decomposition_energy": 612000,
+  "synthesis_energy": 1224000,
+  "ticks": 15300
+}

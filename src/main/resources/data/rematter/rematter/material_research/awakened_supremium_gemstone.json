@@ -2,8 +2,26 @@
   "schema": 1,
   "name": "Awakened Supremium Gemstone",
   "items": [
+    "mysticalagradditions:awakened_supremium_paxel",
+    "mysticalagriculture:awakened_supremium_axe",
+    "mysticalagriculture:awakened_supremium_boots",
+    "mysticalagriculture:awakened_supremium_bow",
+    "mysticalagriculture:awakened_supremium_chestplate",
+    "mysticalagriculture:awakened_supremium_crossbow",
+    "mysticalagriculture:awakened_supremium_fishing_rod",
     "mysticalagriculture:awakened_supremium_gemstone",
-    "mysticalagriculture:awakened_supremium_gemstone_block"
+    "mysticalagriculture:awakened_supremium_gemstone_block",
+    "mysticalagriculture:awakened_supremium_growth_accelerator",
+    "mysticalagriculture:awakened_supremium_helmet",
+    "mysticalagriculture:awakened_supremium_hoe",
+    "mysticalagriculture:awakened_supremium_leggings",
+    "mysticalagriculture:awakened_supremium_pickaxe",
+    "mysticalagriculture:awakened_supremium_scythe",
+    "mysticalagriculture:awakened_supremium_shears",
+    "mysticalagriculture:awakened_supremium_shovel",
+    "mysticalagriculture:awakened_supremium_sickle",
+    "mysticalagriculture:awakened_supremium_spear",
+    "mysticalagriculture:awakened_supremium_sword"
   ],
   "substances": [
     {
@@ -22,5 +40,24 @@
   "derive": false,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "mysticalagradditions:awakened_supremium_paxel",
+    "mysticalagriculture:awakened_supremium_axe",
+    "mysticalagriculture:awakened_supremium_boots",
+    "mysticalagriculture:awakened_supremium_bow",
+    "mysticalagriculture:awakened_supremium_chestplate",
+    "mysticalagriculture:awakened_supremium_crossbow",
+    "mysticalagriculture:awakened_supremium_fishing_rod",
+    "mysticalagriculture:awakened_supremium_helmet",
+    "mysticalagriculture:awakened_supremium_hoe",
+    "mysticalagriculture:awakened_supremium_leggings",
+    "mysticalagriculture:awakened_supremium_pickaxe",
+    "mysticalagriculture:awakened_supremium_scythe",
+    "mysticalagriculture:awakened_supremium_shears",
+    "mysticalagriculture:awakened_supremium_shovel",
+    "mysticalagriculture:awakened_supremium_sickle",
+    "mysticalagriculture:awakened_supremium_spear",
+    "mysticalagriculture:awakened_supremium_sword"
+  ]
 }

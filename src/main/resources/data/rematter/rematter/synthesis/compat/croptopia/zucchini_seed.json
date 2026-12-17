@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:zucchini_seed",
+  "item": "croptopia:zucchini_seed",
+  "category": "natural_material"
+}

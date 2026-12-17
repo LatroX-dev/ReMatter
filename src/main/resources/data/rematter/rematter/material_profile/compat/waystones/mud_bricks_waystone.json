@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "waystones",
+  "required_item": "waystones:mud_bricks_waystone",
+  "item": "waystones:mud_bricks_waystone",
+  "matter": [
+    {
+      "substance": "rematter:soil",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:starch",
+      "phase": "solid",
+      "amount": 2400
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 1500
+    }
+  ],
+  "decomposition_energy": 79200,
+  "synthesis_energy": 158400,
+  "ticks": 1980
+}

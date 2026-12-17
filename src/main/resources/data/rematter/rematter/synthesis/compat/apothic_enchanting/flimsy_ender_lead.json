@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "apothic_enchanting",
+  "required_item": "apothic_enchanting:flimsy_ender_lead",
+  "item": "apothic_enchanting:flimsy_ender_lead",
+  "disabled": true
+}

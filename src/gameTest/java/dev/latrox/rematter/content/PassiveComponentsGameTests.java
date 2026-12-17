@@ -36,8 +36,11 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Rotation;
@@ -57,6 +60,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 @EventBusSubscriber(modid = "rematter")
 public final class PassiveComponentsGameTests {
     private static final Map<String, Consumer<GameTestHelper>> TESTS = Map.ofEntries(
+            Map.entry("component_recovery_preserves_container_contents", PassiveComponentsGameTests::containerRecovery),
             Map.entry("passive_components_decomposer_yield_damage_and_rejections", PassiveComponentsGameTests::decomposerYieldDamageAndRejections),
             Map.entry("passive_components_analyzer_preparator_sinter_and_assay", PassiveComponentsGameTests::analyzerPreparatorSinterAndAssay),
             Map.entry("passive_components_route_feeding_and_client_sync", PassiveComponentsGameTests::routeFeedingAndClientSync),
@@ -124,6 +128,27 @@ public final class PassiveComponentsGameTests {
             fillEnergy(m, m.energyCapacity());
             m.serverTick();
         }
+    }
+
+    private static void containerRecovery(GameTestHelper h) {
+        var reg = ReMatter.chemistry();
+        for (var item : List.of(Items.SHULKER_BOX, Items.BLUE_SHULKER_BOX, Items.COPPER_CHEST, Items.DISPENSER)) {
+            var stack = new ItemStack(item);
+            h.assertTrue(ToolSalvage.plan(reg, stack).isPresent(), "Missing empty container profile for " + item);
+            var contents = ItemContainerContents.fromItems(List.of(new ItemStack(Items.DIAMOND, 3)));
+            stack.set(DataComponents.CONTAINER, contents);
+            h.assertTrue(ToolSalvage.plan(reg, stack).isEmpty(), "Salvaged a filled " + item);
+            h.assertTrue(stack.get(DataComponents.CONTAINER) == contents, "Mutated contents of " + item);
+        }
+        for (var item : List.of(Items.BUNDLE, Items.BLUE_BUNDLE)) {
+            var stack = new ItemStack(item);
+            h.assertTrue(ToolSalvage.plan(reg, stack).isPresent(), "Missing empty bundle profile for " + item);
+            var contents = new BundleContents(List.of(new ItemStackTemplate(Items.DIAMOND, 3)));
+            stack.set(DataComponents.BUNDLE_CONTENTS, contents);
+            h.assertTrue(ToolSalvage.plan(reg, stack).isEmpty(), "Salvaged a filled " + item);
+            h.assertTrue(stack.get(DataComponents.BUNDLE_CONTENTS) == contents, "Mutated contents of " + item);
+        }
+        h.succeed();
     }
 
     private static void decomposerYieldDamageAndRejections(GameTestHelper h) {
@@ -204,7 +229,8 @@ public final class PassiveComponentsGameTests {
         damagedPick.set(QUALITY_FOOD_QUALITY, 2);
         var pickPlan = ToolSalvage.plan(reg, damagedPick).orElseThrow();
         h.assertTrue(pickPlan.damaged() && pickPlan.damage() == 125
-                        && pickPlan.matter().equals(Map.of(SubstanceKey.of("rematter:iron", Phase.SOLID), 1_500L)),
+                        && pickPlan.matter().equals(Map.of(SubstanceKey.of("rematter:iron", Phase.SOLID), 1_500L,
+                                SubstanceKey.of("rematter:cellulose", Phase.SOLID), 100L)),
                 "Damaged pickaxe + passive metadata must scale strictly by durability");
         h.assertTrue(decomposer.canPlaceItem(0, damagedPick), "Decomposer must accept unenchanted damaged pickaxe + passive tag");
 
@@ -794,7 +820,7 @@ public final class PassiveComponentsGameTests {
             var indPrepSnap = new MachineSnapshot(11, MachineKind.INDUSTRIAL_PREPARATOR.ordinal(), "ready",
                     -1, "", 0, 1, 0, 0, true, true, 0, "", false, 0,
                     MachineSnapshot.Preview.EMPTY, "none", formedStruct, MachineSnapshot.NetworkView.EMPTY,
-                    false, "", MachineSnapshot.OrdersView.EMPTY, List.of());
+                    false, false, "", MachineSnapshot.OrdersView.EMPTY, List.of());
             clientMenu.acceptSnapshot(indPrepSnap);
 
             ItemStack passiveClay = new ItemStack(Items.CLAY_BALL);

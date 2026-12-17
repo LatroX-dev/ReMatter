@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "modularrouters",
+  "required_item": "modularrouters:muffler_upgrade",
+  "item": "modularrouters:muffler_upgrade",
+  "item_count": 12,
+  "matter": [
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:lapis",
+      "phase": "solid",
+      "amount": 750
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 12000
+    }
+  ],
+  "decomposition_energy": 104000,
+  "synthesis_energy": 208000,
+  "ticks": 2600
+}

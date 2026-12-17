@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanismgenerators",
+  "required_item": "mekanismgenerators:fusion_reactor_controller",
+  "item": "mekanismgenerators:fusion_reactor_controller",
+  "disabled": true
+}

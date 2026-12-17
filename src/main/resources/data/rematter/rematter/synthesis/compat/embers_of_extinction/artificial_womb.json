@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "embers_of_extinction",
+  "required_item": "embers_of_extinction:artificial_womb",
+  "item": "embers_of_extinction:artificial_womb",
+  "disabled": true
+}

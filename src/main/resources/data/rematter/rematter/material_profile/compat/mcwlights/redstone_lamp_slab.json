@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwlights",
+  "required_item": "mcwlights:redstone_lamp_slab",
+  "item": "mcwlights:redstone_lamp_slab",
+  "item_count": 6,
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 12000
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 12000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 24000
+    }
+  ],
+  "decomposition_energy": 384000,
+  "synthesis_energy": 768000,
+  "ticks": 9600
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism_extras",
+  "required_item": "mekanism_extras:supreme_enriching_factory",
+  "item": "mekanism_extras:supreme_enriching_factory",
+  "disabled": true
+}

@@ -6,6 +6,17 @@
     "mekanism:enriched_refined_obsidian",
     "mekanism:ingot_refined_obsidian",
     "mekanism:nugget_refined_obsidian",
+    "mekanism:teleporter_frame",
+    "mekanismtools:refined_obsidian_axe",
+    "mekanismtools:refined_obsidian_boots",
+    "mekanismtools:refined_obsidian_chestplate",
+    "mekanismtools:refined_obsidian_helmet",
+    "mekanismtools:refined_obsidian_hoe",
+    "mekanismtools:refined_obsidian_leggings",
+    "mekanismtools:refined_obsidian_pickaxe",
+    "mekanismtools:refined_obsidian_shield",
+    "mekanismtools:refined_obsidian_shovel",
+    "mekanismtools:refined_obsidian_sword",
     "resourceunified:obsidian_enriched"
   ],
   "substances": [
@@ -25,5 +36,13 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "mekanism:teleporter_frame",
+    "mekanismtools:refined_obsidian_axe",
+    "mekanismtools:refined_obsidian_hoe",
+    "mekanismtools:refined_obsidian_pickaxe",
+    "mekanismtools:refined_obsidian_shovel",
+    "mekanismtools:refined_obsidian_sword"
+  ]
 }

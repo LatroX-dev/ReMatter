@@ -6,6 +6,7 @@ import dev.latrox.rematter.content.MachineMenu;
 import dev.latrox.rematter.content.SpatialAnchorMenu;
 import dev.latrox.rematter.content.WirelessAccessPointMenu;
 import dev.latrox.rematter.primal.DimensionalEntangledLinkMenu;
+import dev.latrox.rematter.energy.QuantumMenu;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -49,6 +50,7 @@ public final class ChunkMapPayload {
             if (menu instanceof MachineMenu m) m.sendChunkMap(sp);
             else if (menu instanceof SpatialAnchorMenu m) m.sendChunkMap(sp);
             else if (menu instanceof DimensionalEntangledLinkMenu m) m.sendChunkMap(sp);
+            else if (menu instanceof QuantumMenu m) m.sendChunkMap(sp);
             else if (menu instanceof WirelessAccessPointMenu m) m.sendChunkMap(sp);
         });
         reg.playToClient(Sync.TYPE, Sync.CODEC, (payload, ctx) -> {

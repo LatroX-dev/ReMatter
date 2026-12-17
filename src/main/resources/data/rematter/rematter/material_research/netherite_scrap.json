@@ -3,13 +3,18 @@
   "name": "Ancient Debris & Netherite Scrap",
   "items": [
     "ae2omnicells:netherite_scrap_block",
+    "infinity_nexus_miner:netherite_structure",
     "jaopca:storage_blocks.netherite_scrap",
+    "justdirethings:upgrade_lavaimmunity",
     "mekanism:dirty_netherite_scrap",
     "minecraft:ancient_debris",
     "minecraft:netherite_scrap",
     "occultism:netherite_scrap_dust",
     "resourceunified:netherite_scrap_block",
-    "resourceunified:netherite_scrap_dust"
+    "resourceunified:netherite_scrap_dust",
+    "rogues:berserker_armor_feet",
+    "rogues:berserker_armor_head",
+    "rogues:berserker_armor_legs"
   ],
   "substances": [
     {
@@ -20,5 +25,8 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 3,
-  "requires_dimension": "minecraft:the_nether"
+  "requires_dimension": "minecraft:the_nether",
+  "component_samples": [
+    "justdirethings:upgrade_lavaimmunity"
+  ]
 }

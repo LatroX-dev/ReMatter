@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "sophisticatedstorage",
+  "required_item": "sophisticatedstorage:jungle_storage_connector",
+  "item": "sophisticatedstorage:jungle_storage_connector",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 1300
+    }
+  ],
+  "decomposition_energy": 10400,
+  "synthesis_energy": 20800,
+  "ticks": 260,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 500
+      }
+    ]
+  }
+}

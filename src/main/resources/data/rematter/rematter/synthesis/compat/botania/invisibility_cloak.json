@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:invisibility_cloak",
+  "item": "botania:invisibility_cloak",
+  "disabled": true
+}

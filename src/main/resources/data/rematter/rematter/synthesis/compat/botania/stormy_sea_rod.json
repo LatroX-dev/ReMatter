@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:stormy_sea_rod",
+  "item": "botania:stormy_sea_rod",
+  "disabled": true
+}

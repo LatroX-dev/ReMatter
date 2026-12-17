@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ae2omnicells",
+  "required_item": "ae2omnicells:quantum_omni_cell_component_1m",
+  "item": "ae2omnicells:quantum_omni_cell_component_1m",
+  "disabled": true
+}

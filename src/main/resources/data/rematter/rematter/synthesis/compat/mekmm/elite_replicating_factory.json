@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekmm",
+  "required_item": "mekmm:elite_replicating_factory",
+  "item": "mekmm:elite_replicating_factory",
+  "disabled": true
+}

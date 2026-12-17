@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "required_mod": "ecologics",
+  "required_item": "ecologics:thin_ice",
+  "item": "ecologics:thin_ice",
+  "item_count": 2,
+  "matter": [
+    {
+      "substance": "rematter:water",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 8000,
+  "synthesis_energy": 16000,
+  "ticks": 200
+}

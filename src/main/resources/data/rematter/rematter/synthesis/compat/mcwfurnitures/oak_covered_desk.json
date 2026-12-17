@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwfurnitures",
+  "required_item": "mcwfurnitures:oak_covered_desk",
+  "item": "mcwfurnitures:oak_covered_desk",
+  "disabled": true
+}

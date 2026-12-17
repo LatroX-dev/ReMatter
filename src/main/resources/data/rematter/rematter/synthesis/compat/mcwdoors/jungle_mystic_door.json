@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwdoors",
+  "required_item": "mcwdoors:jungle_mystic_door",
+  "item": "mcwdoors:jungle_mystic_door",
+  "disabled": true
+}

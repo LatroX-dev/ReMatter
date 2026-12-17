@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "xnet",
+  "required_item": "xnet:netcable_blue",
+  "item": "xnet:netcable_blue",
+  "disabled": true
+}

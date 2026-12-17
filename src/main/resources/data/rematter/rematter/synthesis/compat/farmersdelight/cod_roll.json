@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "farmersdelight",
+  "required_item": "farmersdelight:cod_roll",
+  "item": "farmersdelight:cod_roll",
+  "disabled": true
+}

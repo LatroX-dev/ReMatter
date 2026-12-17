@@ -2,8 +2,25 @@
   "schema": 1,
   "name": "Prudentium Gemstone",
   "items": [
+    "mysticalagriculture:prudentium_axe",
+    "mysticalagriculture:prudentium_boots",
+    "mysticalagriculture:prudentium_bow",
+    "mysticalagriculture:prudentium_chestplate",
+    "mysticalagriculture:prudentium_crossbow",
+    "mysticalagriculture:prudentium_fishing_rod",
     "mysticalagriculture:prudentium_gemstone",
-    "mysticalagriculture:prudentium_gemstone_block"
+    "mysticalagriculture:prudentium_gemstone_block",
+    "mysticalagriculture:prudentium_growth_accelerator",
+    "mysticalagriculture:prudentium_helmet",
+    "mysticalagriculture:prudentium_hoe",
+    "mysticalagriculture:prudentium_leggings",
+    "mysticalagriculture:prudentium_pickaxe",
+    "mysticalagriculture:prudentium_scythe",
+    "mysticalagriculture:prudentium_shears",
+    "mysticalagriculture:prudentium_shovel",
+    "mysticalagriculture:prudentium_sickle",
+    "mysticalagriculture:prudentium_spear",
+    "mysticalagriculture:prudentium_sword"
   ],
   "substances": [
     {
@@ -22,5 +39,23 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "mysticalagriculture:prudentium_axe",
+    "mysticalagriculture:prudentium_boots",
+    "mysticalagriculture:prudentium_bow",
+    "mysticalagriculture:prudentium_chestplate",
+    "mysticalagriculture:prudentium_crossbow",
+    "mysticalagriculture:prudentium_fishing_rod",
+    "mysticalagriculture:prudentium_helmet",
+    "mysticalagriculture:prudentium_hoe",
+    "mysticalagriculture:prudentium_leggings",
+    "mysticalagriculture:prudentium_pickaxe",
+    "mysticalagriculture:prudentium_scythe",
+    "mysticalagriculture:prudentium_shears",
+    "mysticalagriculture:prudentium_shovel",
+    "mysticalagriculture:prudentium_sickle",
+    "mysticalagriculture:prudentium_spear",
+    "mysticalagriculture:prudentium_sword"
+  ]
 }

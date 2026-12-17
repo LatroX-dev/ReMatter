@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:slingshot",
+  "item": "botania:slingshot",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 9600
+    }
+  ],
+  "decomposition_energy": 76800,
+  "synthesis_energy": 153600,
+  "ticks": 1920
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:waxed_copper_block_bars_slab",
+  "item": "rechiseled:waxed_copper_block_bars_slab",
+  "disabled": true
+}

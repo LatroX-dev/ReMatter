@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "integrateddynamics",
+  "required_item": "integrateddynamics:energy_battery",
+  "item": "integrateddynamics:energy_battery",
+  "item_count": 3,
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 27000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 3200
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 27000
+    }
+  ],
+  "decomposition_energy": 457600,
+  "synthesis_energy": 915200,
+  "ticks": 11440
+}

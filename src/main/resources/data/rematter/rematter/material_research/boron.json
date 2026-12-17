@@ -8,6 +8,7 @@
     "colossal_reactors:boron_ore",
     "colossal_reactors:boron_raw",
     "colossal_reactors:deep_boron_ore",
+    "colossal_reactors:radiation_scrubber",
     "colossal_reactors:raw_boron_block",
     "jaopca:oritech_small_clumps.boron",
     "jaopca:tiny_dusts.boron",
@@ -30,5 +31,8 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 1,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "colossal_reactors:radiation_scrubber"
+  ]
 }

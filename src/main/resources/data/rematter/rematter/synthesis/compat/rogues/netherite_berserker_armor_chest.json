@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rogues",
+  "required_item": "rogues:netherite_berserker_armor_chest",
+  "item": "rogues:netherite_berserker_armor_chest",
+  "disabled": true
+}

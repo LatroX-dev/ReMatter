@@ -75,6 +75,7 @@ public final class MatterMonitorScreen extends AbstractContainerScreen<MatterMon
     // Tab 0: Target & Mode
     private DarkButton modeButton, clearButton;
     private DarkButton storageFilterButton, storageSlotButton, clearRemoteButton;
+    private DarkButton previousQuantum, nextQuantum;
     private EditBox searchBox;
     // Tab 1: Display & Graph
     private EditBox titleBox;
@@ -187,6 +188,15 @@ public final class MatterMonitorScreen extends AbstractContainerScreen<MatterMon
                 leftPos + 184, topPos + 64, 52, 16,
                 b -> clickButton(MatterMonitorMenu.CLEAR_REMOTE_TARGET)));
         clearRemoteButton.setAccent(UiPalette.WARNING);
+
+        previousQuantum = addRenderableWidget(DarkButton.icon(UiIcon.PREVIOUS,
+                tr("quantum_previous"), tr("quantum_select_hint"), leftPos + 12, topPos + 64, 20, 18,
+                b -> clickButton(MatterMonitorMenu.PREVIOUS_QUANTUM)));
+        nextQuantum = addRenderableWidget(DarkButton.icon(UiIcon.NEXT,
+                tr("quantum_next"), tr("quantum_select_hint"), leftPos + 216, topPos + 64, 20, 18,
+                b -> clickButton(MatterMonitorMenu.NEXT_QUANTUM)));
+        previousQuantum.setAccent(ACCENT);
+        nextQuantum.setAccent(ACCENT);
 
         String q = searchBox == null ? "" : searchBox.getValue();
         searchBox = addRenderableWidget(new EditBox(font, leftPos + 30, topPos + 68, 200, 12, tr("search")));
@@ -537,6 +547,7 @@ public final class MatterMonitorScreen extends AbstractContainerScreen<MatterMon
         return switch (mode) {
             case SUBSTANCE -> UiIcon.MATTER;
             case NETWORK_ENERGY -> UiIcon.ENERGY;
+            case QUANTUM_ENERGY -> UiIcon.WIRELESS;
             case REACTOR_FLUX -> UiIcon.FUEL;
             case NETWORK_STATUS -> UiIcon.MACHINE;
             case TANK_LEVEL -> UiIcon.LIQUID;
@@ -588,6 +599,9 @@ public final class MatterMonitorScreen extends AbstractContainerScreen<MatterMon
                 ? tr("unlink_remote_bound", menu.remotePos().getX(), menu.remotePos().getY(), menu.remotePos().getZ())
                 : tr("unlink_remote_hint")));
 
+        boolean quantum = isTarget && menu.displayMode() == DisplayMode.QUANTUM_ENERGY;
+        previousQuantum.visible = previousQuantum.active = quantum;
+        nextQuantum.visible = nextQuantum.active = quantum;
         searchBox.visible = searchBox.active = isTarget && substanceMode;
         if (!isTarget || !substanceMode) TextInputFocus.blur(this, searchBox);
 
@@ -763,7 +777,10 @@ public final class MatterMonitorScreen extends AbstractContainerScreen<MatterMon
                 ScreenChrome.icon(g, UiIcon.SEARCH, leftPos + 13, topPos + 65, UiPalette.MUTED);
                 bar.extractRenderState(g);
             } else {
-                int boxY = menu.displayMode() == DisplayMode.TANK_LEVEL ? 86 : 66;
+                if (menu.displayMode() == DisplayMode.QUANTUM_ENERGY) {
+                    ScreenChrome.inset(g, leftPos + 36, topPos + 64, 176, 18);
+                }
+                int boxY = preview.hasTargetRow() ? 86 : 66;
                 ScreenChrome.inset(g, leftPos + 12, topPos + boxY, 224, 220 - boxY);
             }
             return;
@@ -819,6 +836,15 @@ public final class MatterMonitorScreen extends AbstractContainerScreen<MatterMon
                 if (row >= 4) break;
                 g.text(font, part, 18, 176 + row++ * 10, UiPalette.MUTED, false);
             }
+        }
+    }
+
+    @Override public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float partial) {
+        super.extractRenderState(g, mx, my, partial);
+        if (activeTab == TAB_TARGET && menu.displayMode() == DisplayMode.QUANTUM_ENERGY && menu.networkReady()
+                && mx >= leftPos + 36 && mx < leftPos + 212 && my >= topPos + 64 && my < topPos + 82) {
+            g.setComponentTooltipForNextFrame(font, List.of(Component.literal(menu.detailLabel()),
+                    Component.literal(QuantumColorPicker.format(QuantumNetworkColors.rgb(menu.detailColor())))), mx, my);
         }
     }
 

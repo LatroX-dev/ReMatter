@@ -2,10 +2,32 @@
   "schema": 1,
   "name": "Blaze",
   "items": [
+    "apothic_enchanting:blazing_hellshelf",
+    "apothic_enchanting:boots_tome",
+    "apothic_enchanting:bow_tome",
+    "apothic_enchanting:chestplate_tome",
+    "apothic_enchanting:fishing_tome",
+    "apothic_enchanting:helmet_tome",
+    "apothic_enchanting:leggings_tome",
+    "apothic_enchanting:other_tome",
+    "apothic_enchanting:pickaxe_tome",
+    "apothic_enchanting:weapon_tome",
+    "appliedbotanicalmachinery:base_spark",
     "botania:blaze_block",
+    "botania:spark",
+    "botania:super_lava_pendant",
+    "drinkbeer:star_of_bethlehem",
+    "drinkbeer:the_great_star_of_bethlehem",
+    "hextale:refined_hextech_sword",
+    "justdirethings:upgrade_extinguish",
     "minecraft:blaze_powder",
     "minecraft:blaze_rod",
-    "resourceunified:blaze_rod_block"
+    "mobflowutilities:fire_aspect_module",
+    "nautec:fiery_crystal",
+    "resourceunified:blaze_rod_block",
+    "xps:key",
+    "xps:lock",
+    "xps:xp_rod"
   ],
   "substances": [
     {
@@ -20,5 +42,25 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 2,
-  "requires_dimension": "minecraft:the_nether"
+  "requires_dimension": "minecraft:the_nether",
+  "component_samples": [
+    "apothic_enchanting:boots_tome",
+    "apothic_enchanting:bow_tome",
+    "apothic_enchanting:chestplate_tome",
+    "apothic_enchanting:fishing_tome",
+    "apothic_enchanting:helmet_tome",
+    "apothic_enchanting:leggings_tome",
+    "apothic_enchanting:other_tome",
+    "apothic_enchanting:pickaxe_tome",
+    "apothic_enchanting:weapon_tome",
+    "appliedbotanicalmachinery:base_spark",
+    "botania:spark",
+    "botania:super_lava_pendant",
+    "drinkbeer:star_of_bethlehem",
+    "drinkbeer:the_great_star_of_bethlehem",
+    "hextale:refined_hextech_sword",
+    "justdirethings:upgrade_extinguish",
+    "mobflowutilities:fire_aspect_module",
+    "nautec:fiery_crystal"
+  ]
 }

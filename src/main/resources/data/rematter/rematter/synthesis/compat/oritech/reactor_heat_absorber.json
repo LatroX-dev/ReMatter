@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "oritech",
+  "required_item": "oritech:reactor_heat_absorber",
+  "item": "oritech:reactor_heat_absorber",
+  "disabled": true
+}

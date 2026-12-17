@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "required_mod": "hextale",
+  "required_item": "hextale:impulse_plate",
+  "item": "hextale:impulse_plate",
+  "item_count": 6,
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 15000
+    },
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 15000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 900
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 600
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 18000
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 600
+    }
+  ],
+  "decomposition_energy": 456800,
+  "synthesis_energy": 913600,
+  "ticks": 11420
+}

@@ -4,6 +4,10 @@
   "items": [
     "colossal_reactors:graphite_block",
     "colossal_reactors:graphite_ingot",
+    "colossal_reactors:reactor_casing",
+    "colossal_reactors:resource_port",
+    "colossal_reactors:rod_controller",
+    "colossal_reactors:turbine_casing",
     "infinity_nexus_mod:graphite_dust",
     "infinity_nexus_mod:graphite_ingot",
     "jaopca:storage_blocks.carbon",
@@ -21,5 +25,11 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 1,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "colossal_reactors:reactor_casing",
+    "colossal_reactors:resource_port",
+    "colossal_reactors:rod_controller",
+    "colossal_reactors:turbine_casing"
+  ]
 }

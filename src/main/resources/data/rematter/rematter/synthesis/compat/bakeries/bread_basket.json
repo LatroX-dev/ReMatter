@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "bakeries",
+  "required_item": "bakeries:bread_basket",
+  "item": "bakeries:bread_basket",
+  "disabled": true
+}

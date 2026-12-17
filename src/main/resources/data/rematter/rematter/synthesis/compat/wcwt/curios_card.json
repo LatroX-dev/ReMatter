@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "wcwt",
+  "required_item": "wcwt:curios_card",
+  "item": "wcwt:curios_card",
+  "disabled": true
+}

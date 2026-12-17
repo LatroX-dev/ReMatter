@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism",
+  "required_item": "mekanism:osmium_compressor",
+  "item": "mekanism:osmium_compressor",
+  "disabled": true
+}

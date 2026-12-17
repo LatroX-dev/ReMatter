@@ -20,12 +20,33 @@ import static org.junit.jupiter.api.Assertions.*;
 class ResearchCatalogueTest {
     @Test void everyReviewedCatalogueFamilyAndExactFormHasOneResearchDocument() throws Exception {
         var source = JsonParser.parseString(Files.readString(Path.of("tools/data/material_catalogue.json"))).getAsJsonObject();
+        var samples = JsonParser.parseString(Files.readString(Path.of("tools/data/timber_research_samples.json"))).getAsJsonObject();
+        var materials = new HashMap<String, String>();
+        source.getAsJsonArray("items").forEach(e -> {
+            var row = e.getAsJsonObject();
+            assertNull(materials.put(row.get("item").getAsString(), row.get("family").getAsString()));
+        });
+        var equipment = JsonParser.parseString(Files.readString(Path.of("tools/data/equipment_components.json"))).getAsJsonObject();
+        var assemblies = JsonParser.parseString(Files.readString(Path.of("tools/data/assembly_components.json")))
+                .getAsJsonObject().getAsJsonObject("items");
+        for (var definitions : java.util.List.of(equipment, assemblies)) {
+            for (var entry : definitions.entrySet()) {
+                var part = entry.getValue().getAsJsonObject();
+                if (part.has("family")) assertNull(materials.put(entry.getKey(), part.get("family").getAsString()));
+                else assertTrue(materials.containsKey(entry.getKey()));
+            }
+        }
         var expected = new HashMap<String, Set<String>>();
-        source.getAsJsonArray("items").forEach(e -> { var row = e.getAsJsonObject(); expected.computeIfAbsent(row.get("family").getAsString(), ignored -> new HashSet<>()).add(row.get("item").getAsString()); });
-        assertEquals(440, expected.size()); var actual = new HashMap<String, Set<String>>(); int discoveries = 0;
+        materials.forEach((id, family) -> {
+            var sampleFamily = samples.has(id) ? materials.get(samples.get(id).getAsString()) : family;
+            expected.computeIfAbsent(sampleFamily, ignored -> new HashSet<>()).add(id);
+        });
+        assertEquals(444, expected.size()); var actual = new HashMap<String, Set<String>>(); int discoveries = 0;
         try (var paths = Files.list(Path.of("src/main/resources/data/rematter/rematter/material_research"))) {
             for (var path : paths.filter(p -> p.toString().endsWith(".json")).toList()) {
                 var doc = JsonParser.parseString(Files.readString(path)).getAsJsonObject(); var items = new HashSet<String>(); doc.getAsJsonArray("items").forEach(e -> items.add(e.getAsString()));
+                assertEquals(items.size(), doc.getAsJsonArray("items").size(), path.toString());
+                assertTrue(items.size() <= MaterialResearch.MAX_ITEMS, path.toString());
                 actual.put(path.getFileName().toString().replace(".json", ""), items);
                 assertFalse(doc.get("starting_knowledge").getAsBoolean());
                 if (doc.get("discovery_tier").getAsInt() > 0) discoveries++;

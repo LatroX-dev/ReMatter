@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:divining_rod",
+  "item": "botania:divining_rod",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 9600
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 84800,
+  "synthesis_energy": 169600,
+  "ticks": 2120
+}

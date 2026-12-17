@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "modularbees",
+  "required_item": "modularbees:me_beehive_export",
+  "item": "modularbees:me_beehive_export",
+  "disabled": true
+}

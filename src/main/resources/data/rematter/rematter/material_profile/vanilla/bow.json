@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "item": "minecraft:bow",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 300
+    },
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 750
+    }
+  ],
+  "decomposition_energy": 8400,
+  "synthesis_energy": 16800,
+  "ticks": 210,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5,
+    "portion": [
+      {
+        "substance": "rematter:cellulose",
+        "phase": "solid",
+        "amount": 300
+      }
+    ]
+  }
+}

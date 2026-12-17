@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "nautec",
+  "required_item": "nautec:resonant_expansion",
+  "item": "nautec:resonant_expansion",
+  "matter": [
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:prismarine_crystal",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 20000,
+  "synthesis_energy": 40000,
+  "ticks": 500
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "laserio",
+  "required_item": "laserio:laser_wrench",
+  "item": "laserio:laser_wrench",
+  "disabled": true
+}

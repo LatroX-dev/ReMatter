@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:peanut_butter_and_jam",
+  "item": "croptopia:peanut_butter_and_jam",
+  "disabled": true
+}

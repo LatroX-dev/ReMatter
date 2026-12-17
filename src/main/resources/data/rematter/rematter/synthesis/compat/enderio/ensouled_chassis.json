@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "enderio",
+  "required_item": "enderio:ensouled_chassis",
+  "item": "enderio:ensouled_chassis",
+  "disabled": true
+}

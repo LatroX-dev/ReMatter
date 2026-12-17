@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "refinedstorage",
+  "required_item": "refinedstorage:yellow_cable",
+  "item": "refinedstorage:yellow_cable",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "oritech",
+  "required_item": "oritech:equipment_charger",
+  "item": "oritech:equipment_charger",
+  "disabled": true
+}

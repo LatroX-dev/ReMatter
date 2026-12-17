@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "jewelry",
+  "required_item": "jewelry:netherite_jade_ring",
+  "item": "jewelry:netherite_jade_ring",
+  "disabled": true
+}

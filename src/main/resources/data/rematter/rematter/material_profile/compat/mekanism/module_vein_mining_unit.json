@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism",
+  "required_item": "mekanism:module_vein_mining_unit",
+  "item": "mekanism:module_vein_mining_unit",
+  "item_count": 18,
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 4500
+    },
+    {
+      "substance": "rematter:carbon",
+      "phase": "solid",
+      "amount": 2700
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 39000
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:hydrogen",
+      "phase": "gas",
+      "amount": 2700
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 4500
+    },
+    {
+      "substance": "rematter:tin",
+      "phase": "solid",
+      "amount": 36125
+    }
+  ],
+  "decomposition_energy": 788200,
+  "synthesis_energy": 1576400,
+  "ticks": 19705
+}

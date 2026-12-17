@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "appmek",
+  "required_item": "appmek:chemical_cell_housing",
+  "item": "appmek:chemical_cell_housing",
+  "disabled": true
+}

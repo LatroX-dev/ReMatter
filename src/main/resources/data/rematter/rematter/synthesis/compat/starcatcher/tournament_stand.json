@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "starcatcher",
+  "required_item": "starcatcher:tournament_stand",
+  "item": "starcatcher:tournament_stand",
+  "disabled": true
+}

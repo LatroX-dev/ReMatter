@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "farmersdelight",
+  "required_item": "farmersdelight:grilled_salmon",
+  "item": "farmersdelight:grilled_salmon",
+  "disabled": true
+}

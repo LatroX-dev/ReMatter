@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:peach_jam",
+  "item": "croptopia:peach_jam",
+  "disabled": true
+}

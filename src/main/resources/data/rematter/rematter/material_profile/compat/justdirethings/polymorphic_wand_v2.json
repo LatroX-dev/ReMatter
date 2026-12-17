@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "justdirethings",
+  "required_item": "justdirethings:polymorphic_wand_v2",
+  "item": "justdirethings:polymorphic_wand_v2",
+  "matter": [
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 450
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 225
+    },
+    {
+      "substance": "rematter:netherium",
+      "phase": "solid",
+      "amount": 450
+    }
+  ],
+  "decomposition_energy": 9000,
+  "synthesis_energy": 18000,
+  "ticks": 225
+}

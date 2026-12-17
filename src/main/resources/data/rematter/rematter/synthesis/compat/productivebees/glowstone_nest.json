@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivebees",
+  "required_item": "productivebees:glowstone_nest",
+  "item": "productivebees:glowstone_nest",
+  "disabled": true
+}

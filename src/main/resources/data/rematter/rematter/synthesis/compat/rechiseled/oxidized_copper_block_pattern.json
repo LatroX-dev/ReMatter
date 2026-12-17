@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:oxidized_copper_block_pattern",
+  "item": "rechiseled:oxidized_copper_block_pattern",
+  "disabled": true
+}

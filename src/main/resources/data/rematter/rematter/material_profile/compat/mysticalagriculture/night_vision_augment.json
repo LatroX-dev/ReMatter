@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "mysticalagriculture",
+  "required_item": "mysticalagriculture:night_vision_augment",
+  "item": "mysticalagriculture:night_vision_augment",
+  "matter": [
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 3200
+    },
+    {
+      "substance": "rematter:prudentium_essence",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:starch",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:sucrose",
+      "phase": "solid",
+      "amount": 400
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 400
+    }
+  ],
+  "decomposition_energy": 70400,
+  "synthesis_energy": 140800,
+  "ticks": 1760
+}

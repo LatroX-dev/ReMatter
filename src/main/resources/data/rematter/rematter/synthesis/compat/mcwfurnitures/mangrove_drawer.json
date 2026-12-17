@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwfurnitures",
+  "required_item": "mcwfurnitures:mangrove_drawer",
+  "item": "mcwfurnitures:mangrove_drawer",
+  "disabled": true
+}

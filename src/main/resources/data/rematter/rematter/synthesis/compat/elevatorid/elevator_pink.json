@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "elevatorid",
+  "required_item": "elevatorid:elevator_pink",
+  "item": "elevatorid:elevator_pink",
+  "disabled": true
+}

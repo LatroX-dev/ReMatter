@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:sticky_toffee_pudding",
+  "item": "croptopia:sticky_toffee_pudding",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:white_bell_pepper_crate",
+  "item": "productivefarming:white_bell_pepper_crate",
+  "disabled": true
+}

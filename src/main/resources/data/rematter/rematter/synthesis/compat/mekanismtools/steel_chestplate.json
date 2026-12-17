@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanismtools",
+  "required_item": "mekanismtools:steel_chestplate",
+  "item": "mekanismtools:steel_chestplate",
+  "disabled": true
+}

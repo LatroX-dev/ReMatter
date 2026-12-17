@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "terrariums",
+  "required_item": "terrariums:aquarium_capsule",
+  "item": "terrariums:aquarium_capsule",
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 3000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 5750
+    }
+  ],
+  "decomposition_energy": 70000,
+  "synthesis_energy": 140000,
+  "ticks": 1750
+}

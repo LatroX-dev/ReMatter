@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "required_mod": "powah",
+  "required_item": "powah:thermo_generator_nitro",
+  "item": "powah:thermo_generator_nitro",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 33000
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:emerald",
+      "phase": "solid",
+      "amount": 9000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 16000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 33000
+    },
+    {
+      "substance": "rematter:sulfur",
+      "phase": "solid",
+      "amount": 6000
+    }
+  ],
+  "decomposition_energy": 836000,
+  "synthesis_energy": 1672000,
+  "ticks": 20900
+}

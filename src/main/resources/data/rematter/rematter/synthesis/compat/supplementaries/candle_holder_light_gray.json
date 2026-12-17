@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "supplementaries",
+  "required_item": "supplementaries:candle_holder_light_gray",
+  "item": "supplementaries:candle_holder_light_gray",
+  "disabled": true
+}

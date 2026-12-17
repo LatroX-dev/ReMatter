@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "extradisks",
+  "required_item": "extradisks:65536k_item_storage_part",
+  "item": "extradisks:65536k_item_storage_part",
+  "disabled": true
+}

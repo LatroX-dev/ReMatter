@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "ae2",
+  "required_item": "ae2:io_port",
+  "item": "ae2:io_port",
+  "matter": [
+    {
+      "substance": "rematter:certus_quartz",
+      "phase": "solid",
+      "amount": 625
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 10000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 4250
+    }
+  ],
+  "decomposition_energy": 119000,
+  "synthesis_energy": 238000,
+  "ticks": 2975
+}

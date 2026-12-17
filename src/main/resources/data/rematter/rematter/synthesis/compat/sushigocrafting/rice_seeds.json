@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "sushigocrafting",
+  "required_item": "sushigocrafting:rice_seeds",
+  "item": "sushigocrafting:rice_seeds",
+  "category": "natural_material"
+}

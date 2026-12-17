@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "required_mod": "modularrouters",
+  "required_item": "modularrouters:distributor_module",
+  "item": "modularrouters:distributor_module",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 180
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 6750
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 12750
+    }
+  ],
+  "decomposition_energy": 221440,
+  "synthesis_energy": 442880,
+  "ticks": 5536
+}

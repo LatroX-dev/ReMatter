@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "embersquesting",
+  "required_item": "embersquesting:quest_screen",
+  "item": "embersquesting:quest_screen",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 15
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 5000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 2375
+    }
+  ],
+  "decomposition_energy": 75120,
+  "synthesis_energy": 150240,
+  "ticks": 1878
+}

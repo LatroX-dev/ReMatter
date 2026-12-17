@@ -5,6 +5,7 @@ import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.zip.DataFormatException;
+import java.util.zip.Deflater;
 import java.util.zip.DeflaterOutputStream;
 import java.util.zip.Inflater;
 
@@ -14,7 +15,8 @@ public final class CatalogWireCodec {
     private static final int MAX_RAW_BYTES = 16_777_216;
     private static final int MAX_RECORDS = ChemistryRegistry.MAX_SYNTHESIS_ENTRIES;
     private static final int MAX_AMOUNTS = 1_024;
-    public static final int VERSION = 15;
+    public static final int VERSION = 18;
+    private static final int MAX_STRING_LENGTH = 512;
 
     private CatalogWireCodec() {}
 
@@ -37,12 +39,30 @@ public final class CatalogWireCodec {
                 for (Phase phase : Phase.values()) if (value.phases().contains(phase)) string(out, phase.name());
             }
             writeCount(out, registry.profiles().size(), ChemistryRegistry.MAX_MATERIAL_PROFILES);
+            // The registry iterates in ID order. Keep the two columns separate to give
+            // DEFLATE a longer run of similar suffixes, then similar material records.
+            String previous = "";
             for (MaterialProfile value : registry.profiles()) {
-                string(out, value.itemId()); out.writeInt(value.itemCount()); amounts(out, value.matter());
+                ItemIdDelta.write(out, previous, value.itemId(), MAX_STRING_LENGTH);
+                previous = value.itemId();
+            }
+            var indices = new HashMap<SubstanceKey, Integer>();
+            for (var definition : registry.substances()) {
+                for (Phase phase : Phase.values()) {
+                    if (definition.phases().contains(phase)) {
+                        indices.put(new SubstanceKey(definition.id(), phase), indices.size());
+                    }
+                }
+            }
+            for (MaterialProfile value : registry.profiles()) {
+                out.writeByte(value.itemCount());
+                profileAmounts(out, value.matter(), indices);
                 boolean customSynth = !value.synthesisMatter().equals(value.matter());
                 out.writeBoolean(customSynth);
-                if (customSynth) amounts(out, value.synthesisMatter());
-                out.writeLong(value.decompositionEnergy()); out.writeLong(value.synthesisEnergy()); out.writeInt(value.ticks());
+                if (customSynth) profileAmounts(out, value.synthesisMatter(), indices);
+                CatalogNumber.write(out, value.decompositionEnergy());
+                CatalogNumber.write(out, value.synthesisEnergy());
+                CatalogNumber.write(out, value.ticks());
             }
             writeCount(out, registry.fluidProfiles().size(), ChemistryRegistry.MAX_FLUID_PROFILES);
             for (FluidProfile value : registry.fluidProfiles()) {
@@ -85,12 +105,25 @@ public final class CatalogWireCodec {
                 string(out, componentId);
             }
             out.flush();
-            BoundedBytes compressed = new BoundedBytes(MAX_COMPRESSED_BYTES);
-            try (DeflaterOutputStream zip = new DeflaterOutputStream(compressed)) { raw.writeTo(zip); }
-            return compressed.toByteArray();
+            // The first player after a reload pays for compression on the server thread.
+            // Keep the expensive pass available for packs close to the packet limit.
+            try {
+                return compress(raw, Deflater.DEFAULT_COMPRESSION);
+            } catch (IllegalArgumentException tooLarge) {
+                return compress(raw, Deflater.BEST_COMPRESSION);
+            }
         } catch (IOException error) {
             throw new IllegalArgumentException("Cannot encode chemistry catalogue", error);
         }
+    }
+
+    private static byte[] compress(BoundedBytes raw, int level) throws IOException {
+        var compressed = new BoundedBytes(MAX_COMPRESSED_BYTES);
+        try (var deflater = new Deflater(level);
+             var zip = new DeflaterOutputStream(compressed, deflater, 8192)) {
+            raw.writeTo(zip);
+        }
+        return compressed.toByteArray();
     }
 
     public static ChemistryRegistry decode(byte[] compressed) {
@@ -123,6 +156,7 @@ public final class CatalogWireCodec {
             if (in.readInt() != VERSION) throw new IllegalArgumentException("Unsupported chemistry catalogue version");
             ChemistryRegistry.Builder builder = ChemistryRegistry.builder();
             int substances = count(in, ChemistryRegistry.MAX_SUBSTANCES);
+            var keys = new ArrayList<SubstanceKey>();
             for (int i = 0; i < substances; i++) {
                 SubstanceId id = SubstanceId.parse(string(in));
                 String translation = string(in), symbol = string(in);
@@ -140,14 +174,25 @@ public final class CatalogWireCodec {
                     if (!phases.add(Phase.valueOf(string(in)))) throw new IllegalArgumentException("Duplicate phase");
                 }
                 builder.addSubstance(new SubstanceDefinition(id, translation, symbol, kind, new Composition(composition), phases));
+                // EnumSet iteration follows the same phase order as the encoder.
+                for (Phase phase : phases) keys.add(new SubstanceKey(id, phase));
             }
             int profiles = count(in, ChemistryRegistry.MAX_MATERIAL_PROFILES);
+            String previous = "";
+            var items = new ArrayList<String>(profiles);
             for (int i = 0; i < profiles; i++) {
-                String item = string(in);
-                int count = in.readInt();
-                Map<SubstanceKey, Long> matter = amounts(in);
-                Map<SubstanceKey, Long> synthMatter = in.readBoolean() ? amounts(in) : matter;
-                builder.addProfile(new MaterialProfile(item, count, matter, synthMatter, in.readLong(), in.readLong(), in.readInt()));
+                String item = ItemIdDelta.read(in, previous, MAX_STRING_LENGTH);
+                if (item.compareTo(previous) <= 0) throw new IllegalArgumentException("Unsorted profile IDs");
+                items.add(item);
+                previous = item;
+            }
+            for (String item : items) {
+                int count = in.readUnsignedByte();
+                Map<SubstanceKey, Long> matter = profileAmounts(in, keys);
+                Map<SubstanceKey, Long> synthMatter = in.readBoolean() ? profileAmounts(in, keys) : matter;
+                builder.addProfile(new MaterialProfile(item, count, matter, synthMatter,
+                        CatalogNumber.read(in, Long.MAX_VALUE), CatalogNumber.read(in, Long.MAX_VALUE),
+                        (int) CatalogNumber.read(in, Integer.MAX_VALUE)));
             }
             int fluids = count(in, ChemistryRegistry.MAX_FLUID_PROFILES);
             for (int i = 0; i < fluids; i++) {
@@ -206,6 +251,32 @@ public final class CatalogWireCodec {
 
     private static SubstanceId optionalId(String id){return id.isEmpty()?null:SubstanceId.parse(id);}
 
+    // Indices are local to one packet, including the phase. Never persist them in a world.
+    private static void profileAmounts(DataOutputStream out, Map<SubstanceKey, Long> amounts,
+                                       Map<SubstanceKey, Integer> indices) throws IOException {
+        writeCount(out, amounts.size(), MAX_AMOUNTS);
+        for (var entry : amounts.entrySet()) {
+            Integer index = indices.get(entry.getKey());
+            if (index == null || index > 0xffff) throw new IllegalArgumentException("Invalid profile substance");
+            out.writeShort(index);
+            out.writeLong(entry.getValue());
+        }
+    }
+
+    private static Map<SubstanceKey, Long> profileAmounts(DataInputStream in, List<SubstanceKey> keys) throws IOException {
+        int count = count(in, Math.min(MAX_AMOUNTS, keys.size()));
+        if (count == 0) throw new IllegalArgumentException("Empty profile amounts");
+        var amounts = new TreeMap<SubstanceKey, Long>();
+        for (int i = 0; i < count; i++) {
+            int index = in.readUnsignedShort();
+            if (index >= keys.size()) throw new IllegalArgumentException("Invalid profile substance index");
+            if (amounts.putIfAbsent(keys.get(index), in.readLong()) != null) {
+                throw new IllegalArgumentException("Duplicate profile substance");
+            }
+        }
+        return amounts;
+    }
+
     private static void amounts(DataOutputStream out, Map<SubstanceKey, Long> values) throws IOException {
         writeCount(out, values.size(), MAX_AMOUNTS);
         for (var value : values.entrySet()) {
@@ -235,7 +306,7 @@ public final class CatalogWireCodec {
     }
 
     private static void string(DataOutputStream out, String value) throws IOException {
-        if (value.length() > 512) throw new IllegalArgumentException("Chemistry catalogue string exceeds 512 characters");
+        if (value.length() > MAX_STRING_LENGTH) throw new IllegalArgumentException("Chemistry catalogue string exceeds 512 characters");
         byte[] bytes = value.getBytes(StandardCharsets.UTF_8);
         writeCount(out, bytes.length, 2_048); out.write(bytes);
     }
@@ -245,7 +316,7 @@ public final class CatalogWireCodec {
         byte[] bytes = in.readNBytes(count);
         if (bytes.length != count) throw new EOFException("Truncated chemistry catalogue string");
         String value = StandardCharsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(bytes)).toString();
-        if (value.length() > 512) throw new IllegalArgumentException("Chemistry catalogue string exceeds 512 characters");
+        if (value.length() > MAX_STRING_LENGTH) throw new IllegalArgumentException("Chemistry catalogue string exceeds 512 characters");
         return value;
     }
 

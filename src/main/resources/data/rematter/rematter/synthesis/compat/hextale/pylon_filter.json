@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "hextale",
+  "required_item": "hextale:pylon_filter",
+  "item": "hextale:pylon_filter",
+  "disabled": true
+}

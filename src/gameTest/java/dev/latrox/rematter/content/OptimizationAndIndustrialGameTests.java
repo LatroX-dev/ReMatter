@@ -191,7 +191,7 @@ public final class OptimizationAndIndustrialGameTests {
         if (!AutomationBackends.available().contains(TestBackend.ID)) {
             AutomationBackends.register(TestBackend.ID, (machine, port) -> new TestBackend());
         }
-        provider.toggleAutomation();
+        h.assertTrue(provider.automation(), "Interfaces should allow automation by default");
         var host = Objects.requireNonNull(provider.automationHost());
         for (int i = 0; i < AutomationBackends.available().size() && !host.backend().equals(TestBackend.ID); i++) host.cycleBackend();
         h.assertTrue(host.backend().equals(TestBackend.ID), "Select the connected test backend");
@@ -208,7 +208,7 @@ public final class OptimizationAndIndustrialGameTests {
         var drive = placeMachine(h, new BlockPos(2, 2, 2), MachineKind.DRIVE, Direction.NORTH, owner);
         var provider = placeMachine(h, new BlockPos(1, 2, 2), MachineKind.NETWORK_INTERFACE, Direction.NORTH, owner);
         drive.setItem(drive.cellSlotForBay(0), new ItemStack(ModContent.MATTER_CELL_4M.get()));
-        worker.toggleNetworkJobs();
+        h.assertTrue(worker.networkJobs(), "New workers must accept network orders by default");
         var host = startAutomation(h, provider);
         String diamond = AutomationRecipeCatalogue.id("synthesize_item", "minecraft:diamond");
         var recipe = MachineAutomationRecipes.catalogue(level).stream().filter(r -> r.id().equals(diamond)).findFirst().orElseThrow();
@@ -261,7 +261,7 @@ public final class OptimizationAndIndustrialGameTests {
         drive.setItem(drive.cellSlotForBay(0), new ItemStack(ModContent.MATTER_CELL_4M.get()));
         var provider = placeMachine(h, new BlockPos(1, 2, 2), MachineKind.NETWORK_INTERFACE, Direction.NORTH, owner);
         var worker = placeMachine(h, new BlockPos(3, 2, 2), MachineKind.DECOMPOSER, Direction.NORTH, neighbor);
-        worker.toggleNetworkJobs();
+        h.assertTrue(worker.networkJobs(), "New workers must accept network orders by default");
         var host = startAutomation(h, provider);
         h.assertTrue(host.active() && provider.matterNetwork(true).hasWorker(worker), "Foreign public worker must share topology");
         h.assertTrue(host.recipes().isEmpty(), "A foreign worker must not advertise native patterns");
@@ -281,9 +281,25 @@ public final class OptimizationAndIndustrialGameTests {
         worker.placedBy(owner);
         host.tick();
         h.assertFalse(worker.networkOrderFree(), "The owned worker must acquire the waiting order");
+        h.assertTrue(worker.networkControlled() && worker.networkJobs() && worker.automation(),
+                "The active order holds the machine without changing either preference");
+        h.assertFalse(worker.allowsItemPipeAccess(Direction.SOUTH, owner.getUUID(), SecurityMode.PUBLIC),
+                "Item pipes cannot feed a reserved worker");
+        worker.toggleRunning(owner);
+        h.assertTrue(worker.networkControlled() && worker.networkJobs()
+                && worker.canConnectPipe(PipeMedium.ITEM, Direction.SOUTH, owner.getUUID(), SecurityMode.PUBLIC),
+                "A late pause click must keep the active order and the physical pipe connection");
+        h.assertFalse(worker.configure(owner, new MachineSettings(0, "", "", java.util.Set.of(), 50)),
+                "Late settings must not reset an active order");
+        var busy = MachineSnapshots.build(worker, 7);
+        h.assertTrue(busy.networkControlled() && busy.networkJobs(), "The client must distinguish a lease from permission");
+        h.assertFalse(worker.canPlaceItem(0, new ItemStack(Items.SAND)),
+                "Manual insertion cannot overwrite the network order");
         worker.placedBy(neighbor);
         host.tick();
         h.assertTrue(worker.networkOrderFree(), "A running lease must be released when its worker changes owner");
+        h.assertTrue(worker.allowsItemPipeAccess(Direction.SOUTH, neighbor.getUUID(), SecurityMode.PUBLIC),
+                "Releasing the order restores pipe access");
 
         worker.placedBy(owner);
         worker.energy().set(worker.energyCapacity());
@@ -370,9 +386,17 @@ public final class OptimizationAndIndustrialGameTests {
 
         synth.energy().set(synth.energyCapacity());
         synth.setItem(2, new ItemStack(ModContent.SPEED_UPGRADE.get(), 4));
-        synth.toggleAutomation();
         h.assertTrue(synth.selectRecipe("minecraft:glass"), "Could not select glass");
         h.assertTrue(synth.requestBatch(), "Could not queue first glass batch");
+        h.assertFalse(synth.acceptsNetworkWork(), "A local batch takes priority over AE2/RS");
+        synth.toggleRunning();
+        h.assertTrue(synth.acceptsNetworkWork() && synth.runState().queuedBatches() == 1,
+                "A paused, unstarted batch remains queued while the idle worker is available");
+        synth.toggleRunning();
+        var beforeSwitch = synth.runState();
+        h.assertTrue(synth.toggleNetworkJobs() && !synth.networkJobs() && synth.toggleNetworkJobs()
+                && synth.networkJobs() && beforeSwitch.equals(synth.runState()),
+                "Changing network permission must not pause or replace a local batch");
 
         Container leftChest = h.getBlockEntity(leftChestPos, ChestBlockEntity.class);
         Container rightChest = h.getBlockEntity(rightChestPos, ChestBlockEntity.class);
@@ -545,7 +569,6 @@ public final class OptimizationAndIndustrialGameTests {
         var drive = placeMachine(h, chamber.matterPos().east(), MachineKind.DRIVE, Direction.NORTH, owner);
         drive.setItem(drive.cellSlotForBay(0), new ItemStack(ModContent.MATTER_CELL_16M.get()));
 
-        chamber.controller().toggleAutomation();
         chamber.controller().setItem(2, new ItemStack(ModContent.SPEED_UPGRADE.get(), 4));
         chamber.controller().setItem(MachineCellAccess.PARALLEL_SLOT, new ItemStack(ModContent.PARALLEL_UPGRADE.get(), 3));
         h.assertTrue(chamber.controller().parallelCapacity() == 4,
@@ -621,7 +644,6 @@ public final class OptimizationAndIndustrialGameTests {
                 "Failed to seed Diamond Carbon and Water");
         driveNet.markChanged();
 
-        chamber.controller().toggleAutomation();
         chamber.controller().energy().set(chamber.controller().energyCapacity());
         chamber.controller().setItem(2, new ItemStack(ModContent.SPEED_UPGRADE.get(), 4));
         chamber.controller().setItem(MachineCellAccess.PARALLEL_SLOT, new ItemStack(ModContent.PARALLEL_UPGRADE.get(), 3));

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "occultism",
+  "required_item": "occultism:lens_frame",
+  "item": "occultism:lens_frame",
+  "matter": [
+    {
+      "substance": "rematter:silver",
+      "phase": "solid",
+      "amount": 2000
+    }
+  ],
+  "decomposition_energy": 16000,
+  "synthesis_energy": 32000,
+  "ticks": 400
+}

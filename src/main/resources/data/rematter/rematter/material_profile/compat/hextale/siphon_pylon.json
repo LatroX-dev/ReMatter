@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "hextale",
+  "required_item": "hextale:siphon_pylon",
+  "item": "hextale:siphon_pylon",
+  "matter": [
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:hextech",
+      "phase": "solid",
+      "amount": 1000
+    }
+  ],
+  "decomposition_energy": 10000,
+  "synthesis_energy": 20000,
+  "ticks": 250
+}

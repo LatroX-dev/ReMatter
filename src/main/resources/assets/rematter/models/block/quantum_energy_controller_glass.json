@@ -1,0 +1,103 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "rematter:block/quantum_energy_controller_glass",
+    "glass": "rematter:block/quantum_energy_controller_glass"
+  },
+  "elements": [
+    {
+      "name": "front_glass",
+      "from": [
+        2,
+        2,
+        0
+      ],
+      "to": [
+        14,
+        14,
+        0.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#glass",
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ],
+          "cullface": "north"
+        }
+      }
+    },
+    {
+      "name": "west_glass",
+      "from": [
+        0,
+        2,
+        2
+      ],
+      "to": [
+        0.5,
+        14,
+        14
+      ],
+      "faces": {
+        "west": {
+          "texture": "#glass",
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ],
+          "cullface": "west"
+        }
+      }
+    },
+    {
+      "name": "east_glass",
+      "from": [
+        15.5,
+        2,
+        2
+      ],
+      "to": [
+        16,
+        14,
+        14
+      ],
+      "faces": {
+        "east": {
+          "texture": "#glass",
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ],
+          "cullface": "east"
+        }
+      }
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        18,
+        195,
+        0
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ]
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "integratedtunnels",
+  "required_item": "integratedtunnels:part_interface_filter_item",
+  "item": "integratedtunnels:part_interface_filter_item",
+  "disabled": true
+}

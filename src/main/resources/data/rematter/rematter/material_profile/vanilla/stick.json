@@ -11,5 +11,9 @@
   ],
   "decomposition_energy": 1500,
   "synthesis_energy": 3000,
-  "ticks": 40
+  "ticks": 40,
+  "recovery_divisor_with_mod": {
+    "mod": "mekanism",
+    "divisor": 5
+  }
 }

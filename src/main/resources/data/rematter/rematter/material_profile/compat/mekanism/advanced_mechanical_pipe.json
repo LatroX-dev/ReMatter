@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism",
+  "required_item": "mekanism:advanced_mechanical_pipe",
+  "item": "mekanism:advanced_mechanical_pipe",
+  "item_count": 8,
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 125
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 125
+    }
+  ],
+  "decomposition_energy": 26000,
+  "synthesis_energy": 52000,
+  "ticks": 650
+}

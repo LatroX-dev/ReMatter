@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "sophisticatedbackpacks",
+  "required_item": "sophisticatedbackpacks:void_upgrade",
+  "item": "sophisticatedbackpacks:void_upgrade",
+  "disabled": true
+}

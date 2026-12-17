@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:potato_crate",
+  "item": "productivefarming:potato_crate",
+  "matter": [
+    {
+      "substance": "rematter:starch",
+      "phase": "solid",
+      "amount": 2700
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 900
+    }
+  ],
+  "decomposition_energy": 28800,
+  "synthesis_energy": 57600,
+  "ticks": 720
+}

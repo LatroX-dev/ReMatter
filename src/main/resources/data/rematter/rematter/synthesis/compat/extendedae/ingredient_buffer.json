@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "extendedae",
+  "required_item": "extendedae:ingredient_buffer",
+  "item": "extendedae:ingredient_buffer",
+  "disabled": true
+}

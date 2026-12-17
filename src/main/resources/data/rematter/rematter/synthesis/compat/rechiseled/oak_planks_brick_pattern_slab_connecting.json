@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:oak_planks_brick_pattern_slab_connecting",
+  "item": "rechiseled:oak_planks_brick_pattern_slab_connecting",
+  "disabled": true
+}

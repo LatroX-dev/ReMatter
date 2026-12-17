@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism",
+  "required_item": "mekanism:supercharged_coil",
+  "item": "mekanism:supercharged_coil",
+  "disabled": true
+}

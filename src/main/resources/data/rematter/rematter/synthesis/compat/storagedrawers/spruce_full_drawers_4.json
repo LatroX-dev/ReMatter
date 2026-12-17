@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "storagedrawers",
+  "required_item": "storagedrawers:spruce_full_drawers_4",
+  "item": "storagedrawers:spruce_full_drawers_4",
+  "disabled": true
+}

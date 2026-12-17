@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "appgen",
+  "required_item": "appgen:singularity_generator_4m",
+  "item": "appgen:singularity_generator_4m",
+  "disabled": true
+}

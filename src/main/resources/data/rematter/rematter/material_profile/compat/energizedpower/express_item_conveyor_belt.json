@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:express_item_conveyor_belt",
+  "item": "energizedpower:express_item_conveyor_belt",
+  "item_count": 3,
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 18500
+    },
+    {
+      "substance": "rematter:carbon",
+      "phase": "solid",
+      "amount": 330
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 40000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 18500
+    }
+  ],
+  "decomposition_energy": 618640,
+  "synthesis_energy": 1237280,
+  "ticks": 15466
+}

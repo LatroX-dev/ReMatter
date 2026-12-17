@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:reinforced_advanced_machine_frame",
+  "item": "energizedpower:reinforced_advanced_machine_frame",
+  "matter": [
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 14000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 11000
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 12250
+    },
+    {
+      "substance": "rematter:tin",
+      "phase": "solid",
+      "amount": 6000
+    }
+  ],
+  "decomposition_energy": 346000,
+  "synthesis_energy": 692000,
+  "ticks": 8650
+}

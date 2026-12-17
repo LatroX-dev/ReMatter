@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism",
+  "required_item": "mekanism:laser_amplifier",
+  "item": "mekanism:laser_amplifier",
+  "disabled": true
+}

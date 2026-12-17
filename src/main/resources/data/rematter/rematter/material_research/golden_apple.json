@@ -2,7 +2,27 @@
   "schema": 1,
   "name": "Golden Apple",
   "items": [
-    "minecraft:golden_apple"
+    "hextale:radiant_hextech_axe",
+    "justdirethings:upgrade_cauterizewounds",
+    "justdirethings:upgrade_debuffremover",
+    "minecraft:golden_apple",
+    "mysticalagradditions:imperium_apple",
+    "mysticalagradditions:inferium_apple",
+    "mysticalagradditions:insanium_apple",
+    "mysticalagradditions:prudentium_apple",
+    "mysticalagradditions:supremium_apple",
+    "mysticalagradditions:tertium_apple",
+    "mysticalagriculture:absorption_i_augment",
+    "mysticalagriculture:absorption_ii_augment",
+    "mysticalagriculture:absorption_iii_augment",
+    "mysticalagriculture:absorption_iv_augment",
+    "mysticalagriculture:absorption_v_augment",
+    "mysticalagriculture:health_boost_i_augment",
+    "mysticalagriculture:health_boost_ii_augment",
+    "mysticalagriculture:health_boost_iii_augment",
+    "mysticalagriculture:health_boost_iv_augment",
+    "mysticalagriculture:health_boost_v_augment",
+    "travelersbackpack:feeding_upgrade"
   ],
   "substances": [
     {
@@ -21,5 +41,27 @@
   "derive": false,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "hextale:radiant_hextech_axe",
+    "justdirethings:upgrade_cauterizewounds",
+    "justdirethings:upgrade_debuffremover",
+    "mysticalagradditions:imperium_apple",
+    "mysticalagradditions:inferium_apple",
+    "mysticalagradditions:insanium_apple",
+    "mysticalagradditions:prudentium_apple",
+    "mysticalagradditions:supremium_apple",
+    "mysticalagradditions:tertium_apple",
+    "mysticalagriculture:absorption_i_augment",
+    "mysticalagriculture:absorption_ii_augment",
+    "mysticalagriculture:absorption_iii_augment",
+    "mysticalagriculture:absorption_iv_augment",
+    "mysticalagriculture:absorption_v_augment",
+    "mysticalagriculture:health_boost_i_augment",
+    "mysticalagriculture:health_boost_ii_augment",
+    "mysticalagriculture:health_boost_iii_augment",
+    "mysticalagriculture:health_boost_iv_augment",
+    "mysticalagriculture:health_boost_v_augment",
+    "travelersbackpack:feeding_upgrade"
+  ]
 }

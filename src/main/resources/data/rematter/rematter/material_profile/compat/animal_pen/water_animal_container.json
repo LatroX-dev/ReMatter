@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "animal_pen",
+  "required_item": "animal_pen:water_animal_container",
+  "item": "animal_pen:water_animal_container",
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 2625
+    }
+  ],
+  "decomposition_energy": 29000,
+  "synthesis_energy": 58000,
+  "ticks": 725
+}

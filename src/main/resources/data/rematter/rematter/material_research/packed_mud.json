@@ -2,8 +2,12 @@
   "schema": 1,
   "name": "Packed Mud",
   "items": [
+    "minecraft:mud_brick_slab",
+    "minecraft:mud_brick_stairs",
+    "minecraft:mud_brick_wall",
     "minecraft:mud_bricks",
-    "minecraft:packed_mud"
+    "minecraft:packed_mud",
+    "waystones:mud_bricks_waystone"
   ],
   "substances": [
     {

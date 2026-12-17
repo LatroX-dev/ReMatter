@@ -10,8 +10,10 @@ import dev.latrox.rematter.content.MatterMonitorBlockEntity.StorageFilter;
 import dev.latrox.rematter.content.MatterMonitorBlockEntity.ThresholdMode;
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.storage.ValueInput;
@@ -22,6 +24,7 @@ final class MonitorPanelSettings {
     String customName = "";
     DisplayMode displayMode = DisplayMode.SUBSTANCE;
     @Nullable SubstanceKey target;
+    @Nullable UUID quantumNetwork;
     ThresholdMode thresholdMode = ThresholdMode.OFF;
     int warnThreshold = 30;
     int critThreshold = 10;
@@ -39,6 +42,7 @@ final class MonitorPanelSettings {
     boolean hasCustomConfig() {
         return displayMode != DisplayMode.SUBSTANCE
                 || target != null
+                || quantumNetwork != null
                 || thresholdMode != ThresholdMode.OFF
                 || warnThreshold != 30
                 || critThreshold != 10
@@ -55,6 +59,7 @@ final class MonitorPanelSettings {
     void adopt(MonitorPanelSettings other, BlockPos worldPosition) {
         this.displayMode = other.displayMode;
         this.target = other.target;
+        this.quantumNetwork = other.quantumNetwork;
         this.thresholdMode = other.thresholdMode;
         this.warnThreshold = other.warnThreshold;
         this.critThreshold = other.critThreshold;
@@ -96,6 +101,7 @@ final class MonitorPanelSettings {
     void load(CompoundTag raw, BlockPos worldPosition) {
         customName = CustomNames.sanitize(raw.getStringOr("custom_name", ""));
         displayMode = DisplayMode.load(raw.getStringOr("mode", "substance"));
+        quantumNetwork = raw.read("quantum_network", UUIDUtil.CODEC).orElse(null);
         target = MonitorPersistence.key(raw.getStringOr("target_id", ""), raw.getStringOr("target_phase", ""));
         thresholdMode = ThresholdMode.load(raw.getStringOr("threshold_mode", "off"));
         warnThreshold = Math.clamp(raw.getIntOr("warn_threshold", 30), 0, 100);

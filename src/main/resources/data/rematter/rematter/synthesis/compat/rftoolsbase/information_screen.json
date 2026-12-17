@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rftoolsbase",
+  "required_item": "rftoolsbase:information_screen",
+  "item": "rftoolsbase:information_screen",
+  "disabled": true
+}

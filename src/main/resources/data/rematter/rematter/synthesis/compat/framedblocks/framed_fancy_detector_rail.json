@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "framedblocks",
+  "required_item": "framedblocks:framed_fancy_detector_rail",
+  "item": "framedblocks:framed_fancy_detector_rail",
+  "disabled": true
+}

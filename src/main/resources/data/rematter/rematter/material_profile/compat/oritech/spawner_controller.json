@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "required_mod": "oritech",
+  "required_item": "oritech:spawner_controller",
+  "item": "oritech:spawner_controller",
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 3072
+    },
+    {
+      "substance": "rematter:carbon",
+      "phase": "solid",
+      "amount": 4500
+    },
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 30
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 8000
+    },
+    {
+      "substance": "rematter:fluxite",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:hydrogen",
+      "phase": "gas",
+      "amount": 4500
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 6750
+    },
+    {
+      "substance": "rematter:nickel",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 12000
+    }
+  ],
+  "decomposition_energy": 390816,
+  "synthesis_energy": 781632,
+  "ticks": 9771
+}

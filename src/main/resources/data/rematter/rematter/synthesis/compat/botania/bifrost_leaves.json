@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:bifrost_leaves",
+  "item": "botania:bifrost_leaves",
+  "disabled": true
+}

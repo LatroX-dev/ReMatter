@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "powah",
+  "required_item": "powah:photoelectric_pane",
+  "item": "powah:photoelectric_pane",
+  "item_count": 3,
+  "matter": [
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:lapis",
+      "phase": "solid",
+      "amount": 12000
+    }
+  ],
+  "decomposition_energy": 100000,
+  "synthesis_energy": 200000,
+  "ticks": 2500
+}

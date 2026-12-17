@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_item": "stellaris:space_suit_jet_module_tier_3",
+  "item": "stellaris:space_suit_jet_module_tier_3",
+  "matter": [
+    {
+      "substance": "rematter:astrion",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 6200
+    },
+    {
+      "substance": "rematter:titanium",
+      "phase": "solid",
+      "amount": 9000
+    }
+  ],
+  "decomposition_energy": 128000,
+  "synthesis_energy": 256000,
+  "ticks": 3200
+}

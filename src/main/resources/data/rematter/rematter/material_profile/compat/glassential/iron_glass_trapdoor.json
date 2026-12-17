@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "glassential",
+  "required_item": "glassential:iron_glass_trapdoor",
+  "item": "glassential:iron_glass_trapdoor",
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 375
+    }
+  ],
+  "decomposition_energy": 35000,
+  "synthesis_energy": 70000,
+  "ticks": 875
+}

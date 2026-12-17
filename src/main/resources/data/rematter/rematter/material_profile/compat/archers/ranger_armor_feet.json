@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "archers",
+  "required_item": "archers:ranger_armor_feet",
+  "item": "archers:ranger_armor_feet",
+  "matter": [
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 2500
+    }
+  ],
+  "decomposition_energy": 20000,
+  "synthesis_energy": 40000,
+  "ticks": 500
+}

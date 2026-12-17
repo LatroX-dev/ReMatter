@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "storagedrawers",
+  "required_item": "storagedrawers:netherite_storage_upgrade",
+  "item": "storagedrawers:netherite_storage_upgrade",
+  "disabled": true
+}

@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "required_mod": "occultism",
+  "required_item": "occultism:storage_remote_inert",
+  "item": "occultism:storage_remote_inert",
+  "item_count": 3,
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 400
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 12000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:otherworld_ashes",
+      "phase": "solid",
+      "amount": 12000
+    },
+    {
+      "substance": "rematter:silver",
+      "phase": "solid",
+      "amount": 3000
+    }
+  ],
+  "decomposition_energy": 232000,
+  "synthesis_energy": 464000,
+  "ticks": 5800
+}

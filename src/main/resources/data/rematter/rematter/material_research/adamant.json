@@ -2,9 +2,22 @@
   "schema": 1,
   "name": "Adamant",
   "items": [
+    "applied_oritech:me_extended_interface_core",
+    "applied_oritech:me_extended_pattern_core",
+    "applied_oritech:me_interface_core",
+    "applied_oritech:me_pattern_core",
     "oritech:adamant",
     "oritech:adamant_dust",
     "oritech:adamant_ingot",
+    "oritech:chainsaw",
+    "oritech:enderic_lens",
+    "oritech:enderic_railgun",
+    "oritech:hand_drill",
+    "oritech:machine_core_5",
+    "oritech:reactor_double_rod",
+    "oritech:reactor_neutron_reflector",
+    "oritech:reactor_quad_rod",
+    "oritech:steam_boiler_addon",
     "resourceunified:adamant_block",
     "resourceunified:adamant_dust",
     "resourceunified:adamant_ingot"
@@ -22,5 +35,14 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "oritech:chainsaw",
+    "oritech:enderic_lens",
+    "oritech:enderic_railgun",
+    "oritech:hand_drill",
+    "oritech:reactor_double_rod",
+    "oritech:reactor_neutron_reflector",
+    "oritech:reactor_quad_rod"
+  ]
 }

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "appflux",
+  "required_item": "appflux:core_16k",
+  "item": "appflux:core_16k",
+  "disabled": true
+}

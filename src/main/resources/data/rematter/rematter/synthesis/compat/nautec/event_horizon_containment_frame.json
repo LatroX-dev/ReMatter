@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "nautec",
+  "required_item": "nautec:event_horizon_containment_frame",
+  "item": "nautec:event_horizon_containment_frame",
+  "disabled": true
+}

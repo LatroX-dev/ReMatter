@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "required_mod": "oritechthings",
+  "required_item": "oritechthings:addon_block_processing_tier_4",
+  "item": "oritechthings:addon_block_processing_tier_4",
+  "item_count": 3,
+  "matter": [
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 16500
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 2500
+    },
+    {
+      "substance": "rematter:lapis",
+      "phase": "solid",
+      "amount": 12000
+    },
+    {
+      "substance": "rematter:nickel",
+      "phase": "solid",
+      "amount": 3500
+    },
+    {
+      "substance": "rematter:platinum",
+      "phase": "solid",
+      "amount": 3000
+    }
+  ],
+  "decomposition_energy": 300000,
+  "synthesis_energy": 600000,
+  "ticks": 7500
+}

@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "easy_mob_farm",
+  "required_item": "easy_mob_farm:tier3_mob_farm_template",
+  "item": "easy_mob_farm:tier3_mob_farm_template",
+  "matter": [
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 3500
+    },
+    {
+      "substance": "rematter:netherium",
+      "phase": "solid",
+      "amount": 7000
+    }
+  ],
+  "decomposition_energy": 84000,
+  "synthesis_energy": 168000,
+  "ticks": 2100
+}

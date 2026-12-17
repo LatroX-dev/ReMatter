@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "required_mod": "mysticalagradditions",
+  "required_item": "mysticalagradditions:nitro_crystal_crux",
+  "item": "mysticalagradditions:nitro_crystal_crux",
+  "item_count": 3,
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 27000
+    },
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 1250
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 27000
+    },
+    {
+      "substance": "rematter:insanium_essence",
+      "phase": "solid",
+      "amount": 12000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 12000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 27000
+    }
+  ],
+  "decomposition_energy": 850000,
+  "synthesis_energy": 1700000,
+  "ticks": 21250
+}

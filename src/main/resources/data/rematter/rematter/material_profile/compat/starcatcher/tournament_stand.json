@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "starcatcher",
+  "required_item": "starcatcher:tournament_stand",
+  "item": "starcatcher:tournament_stand",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 1015
+    }
+  ],
+  "decomposition_energy": 8120,
+  "synthesis_energy": 16240,
+  "ticks": 203
+}

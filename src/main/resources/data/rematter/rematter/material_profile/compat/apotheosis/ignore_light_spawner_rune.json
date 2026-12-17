@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "required_mod": "apotheosis",
+  "required_item": "apotheosis:ignore_light_spawner_rune",
+  "item": "apotheosis:ignore_light_spawner_rune",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:alumina",
+      "phase": "solid",
+      "amount": 11250
+    },
+    {
+      "substance": "rematter:calcium_oxide",
+      "phase": "solid",
+      "amount": 6300
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 32000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 9450
+    }
+  ],
+  "decomposition_energy": 472000,
+  "synthesis_energy": 944000,
+  "ticks": 11800
+}

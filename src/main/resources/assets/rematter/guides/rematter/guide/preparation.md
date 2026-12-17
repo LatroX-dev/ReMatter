@@ -171,7 +171,7 @@ This **5 wide × 3 deep × 6 high** example uses **40 Casings, 35 Glass, 2 Ports
   <BlockAnnotation x="2" y="2" z="0" color="#63d8bf">Use this outside Port for item transport or the matter network.</BlockAnnotation>
 </GameScene>
 
-Ports work only after the complete chamber forms. Connect external FE to an outward Port face. Enable **Automation** for item transport. Casing, Glass, internal modules and the controller are not external transfer connections. You can also configure the chamber blueprint or press **Auto-Build** in **Settings → Structure** (or right-click the unformed controller with a **Matter Wrench** in **Ports** mode): if any foreign block obstructs full construction, **Auto-Build** places nothing, warns you and enables the world preview.
+Ports work only after the complete chamber forms. Connect external FE to an outward Port face. Connect item pipes to an outward-facing **Machine Port**. New controllers allow **Pipes & hoppers** by default. Check **Settings → Access** on existing controllers. Casing, Glass, internal modules and the controller are not external transfer connections. You can also configure the chamber blueprint or press **Auto-Build** in **Settings → Structure** (or right-click the unformed controller with a **Matter Wrench** in **Ports** mode): if any foreign block obstructs full construction, **Auto-Build** places nothing, warns you and enables the world preview.
 
 ## Add more working parts
 

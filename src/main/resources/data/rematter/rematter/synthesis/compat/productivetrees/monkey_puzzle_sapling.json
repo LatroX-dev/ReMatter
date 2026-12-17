@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:monkey_puzzle_sapling",
+  "item": "productivetrees:monkey_puzzle_sapling",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwlights",
+  "required_item": "mcwlights:black_ceiling_light",
+  "item": "mcwlights:black_ceiling_light",
+  "disabled": true
+}

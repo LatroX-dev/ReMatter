@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "ftbic",
+  "required_item": "ftbic:ev_solar_panel",
+  "item": "ftbic:ev_solar_panel",
+  "matter": [
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 4500
+    },
+    {
+      "substance": "rematter:netherium",
+      "phase": "solid",
+      "amount": 9000
+    }
+  ],
+  "decomposition_energy": 108000,
+  "synthesis_energy": 216000,
+  "ticks": 2700
+}

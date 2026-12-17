@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "torchmaster",
+  "required_item": "torchmaster:megatorch",
+  "item": "torchmaster:megatorch",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "travelersbackpack",
+  "required_item": "travelersbackpack:smoker_upgrade",
+  "item": "travelersbackpack:smoker_upgrade",
+  "disabled": true
+}

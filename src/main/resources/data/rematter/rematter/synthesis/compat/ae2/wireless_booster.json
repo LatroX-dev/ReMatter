@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ae2",
+  "required_item": "ae2:wireless_booster",
+  "item": "ae2:wireless_booster",
+  "disabled": true
+}

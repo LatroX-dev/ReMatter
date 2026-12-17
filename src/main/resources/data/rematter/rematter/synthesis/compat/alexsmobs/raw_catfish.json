@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "alexsmobs",
+  "required_item": "alexsmobs:raw_catfish",
+  "item": "alexsmobs:raw_catfish",
+  "disabled": true
+}

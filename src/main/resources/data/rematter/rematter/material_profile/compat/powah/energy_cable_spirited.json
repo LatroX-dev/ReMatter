@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "required_mod": "powah",
+  "required_item": "powah:energy_cable_spirited",
+  "item": "powah:energy_cable_spirited",
+  "item_count": 36,
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 13500
+    },
+    {
+      "substance": "rematter:clay",
+      "phase": "solid",
+      "amount": 625
+    },
+    {
+      "substance": "rematter:emerald",
+      "phase": "solid",
+      "amount": 18000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 6000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 13500
+    }
+  ],
+  "decomposition_energy": 413000,
+  "synthesis_energy": 826000,
+  "ticks": 10325
+}

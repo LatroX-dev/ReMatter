@@ -128,6 +128,9 @@ final class MonitorPanelCodec {
         }
         // The init writer has no viewer. Non-public readings arrive via the authenticated menu state.
         boolean visible = !monitor.locked() && monitor.securityMode() == SecurityMode.PUBLIC;
+        if (visible && monitor.displayMode() == DisplayMode.QUANTUM_ENERGY) {
+            currentReading = MonitorQuantumEnergy.sample(monitor, null);
+        }
         MonitorReadingCodec.writeMenu(buf, visible ? currentReading : Reading.EMPTY);
         buf.writeUtf(monitor.customName(), CustomNames.MAX_LENGTH);
         monitor.options().writeBuf(buf);
@@ -136,13 +139,17 @@ final class MonitorPanelCodec {
     static CompoundTag updateTag(MatterMonitorBlockEntity monitor, Reading currentReading, MonitorHistory history) {
         CompoundTag tag = new CompoundTag();
         boolean publicVisible = !monitor.locked() && monitor.securityMode() == SecurityMode.PUBLIC;
-        boolean suppressStaleTank = false;
+        boolean suppressStale = false;
         if (publicVisible && monitor.isWallMaster() && monitor.displayMode() == DisplayMode.TANK_LEVEL
                 && monitor.getLevel() instanceof ServerLevel server && server.getServer().isSameThread()) {
             var live = MonitorStorageSampler.sample(monitor, server, null);
             if (!live.reading().ready() || history.stale(live.sourceKey(), live.sourceBe())) {
-                suppressStaleTank = true;
+                suppressStale = true;
             }
+        }
+        if (publicVisible && monitor.isWallMaster() && monitor.displayMode() == DisplayMode.QUANTUM_ENERGY) {
+            currentReading = MonitorQuantumEnergy.sample(monitor, null);
+            suppressStale = !currentReading.ready() || history.stale(MonitorQuantumEnergy.sourceKey(monitor), null);
         }
         tag.putBoolean("locked", !publicVisible);
         tag.putInt("ww", monitor.wallWidth());
@@ -150,7 +157,7 @@ final class MonitorPanelCodec {
         tag.putInt("ox", monitor.masterOffsetX());
         tag.putInt("oy", monitor.masterOffsetY());
         tag.putBoolean("wl", monitor.wallLinked());
-        tag.putBoolean("ready", publicVisible && currentReading.ready() && !suppressStaleTank);
+        tag.putBoolean("ready", publicVisible && currentReading.ready() && !suppressStale);
         if (publicVisible && monitor.isWallMaster()) {
             tag.putString("mode", monitor.displayMode().id());
             tag.putString("tmode", monitor.thresholdMode().id());
@@ -168,7 +175,7 @@ final class MonitorPanelCodec {
                 tag.putString("target_id", monitor.target().id().toString());
                 tag.putString("target_phase", monitor.target().phase().name().toLowerCase(Locale.ROOT));
             }
-            if (!suppressStaleTank) {
+            if (!suppressStale) {
                 MonitorReadingCodec.write(tag, currentReading, monitor.displayMode());
                 if (monitor.isMultiPanelWall() && monitor.options().showGraph() && !history.isEmpty()) {
                     tag.putByteArray("hist", history.copy());

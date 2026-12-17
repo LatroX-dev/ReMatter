@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "beyonddimensions",
+  "required_item": "beyonddimensions:net_pump_block",
+  "item": "beyonddimensions:net_pump_block",
+  "disabled": true
+}

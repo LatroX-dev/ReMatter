@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "nautec",
+  "required_item": "nautec:conduit_beacon",
+  "item": "nautec:conduit_beacon",
+  "matter": [
+    {
+      "substance": "rematter:astrion",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:prismarine_crystal",
+      "phase": "solid",
+      "amount": 6400
+    },
+    {
+      "substance": "rematter:prismarine_shard",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:seashell",
+      "phase": "solid",
+      "amount": 8000
+    }
+  ],
+  "decomposition_energy": 169600,
+  "synthesis_energy": 339200,
+  "ticks": 4240
+}

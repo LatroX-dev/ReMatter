@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "framedblocks",
+  "required_item": "framedblocks:framed_thick_lattice",
+  "item": "framedblocks:framed_thick_lattice",
+  "disabled": true
+}

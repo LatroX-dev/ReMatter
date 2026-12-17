@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "modularrouters",
+  "required_item": "modularrouters:muffler_upgrade",
+  "item": "modularrouters:muffler_upgrade",
+  "disabled": true
+}

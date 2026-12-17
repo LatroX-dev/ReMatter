@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "oritech",
+  "required_item": "oritech:netherite_resonator",
+  "item": "oritech:netherite_resonator",
+  "disabled": true
+}

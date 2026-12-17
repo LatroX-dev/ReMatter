@@ -5,8 +5,30 @@
     "minecraft:chiseled_tuff",
     "minecraft:chiseled_tuff_bricks",
     "minecraft:polished_tuff",
+    "minecraft:polished_tuff_slab",
+    "minecraft:polished_tuff_stairs",
+    "minecraft:polished_tuff_wall",
     "minecraft:tuff",
-    "minecraft:tuff_bricks"
+    "minecraft:tuff_brick_slab",
+    "minecraft:tuff_brick_stairs",
+    "minecraft:tuff_brick_wall",
+    "minecraft:tuff_bricks",
+    "minecraft:tuff_slab",
+    "minecraft:tuff_stairs",
+    "minecraft:tuff_wall",
+    "storagedelight:acacia_cabinet_with_polished_tuff_countertop",
+    "storagedelight:bamboo_cabinet_with_polished_tuff_countertop",
+    "storagedelight:birch_cabinet_with_polished_tuff_countertop",
+    "storagedelight:cherry_cabinet_with_polished_tuff_countertop",
+    "storagedelight:crimson_cabinet_with_polished_tuff_countertop",
+    "storagedelight:dark_oak_cabinet_with_polished_tuff_countertop",
+    "storagedelight:jungle_cabinet_with_polished_tuff_countertop",
+    "storagedelight:mangrove_cabinet_with_polished_tuff_countertop",
+    "storagedelight:oak_cabinet_with_polished_tuff_countertop",
+    "storagedelight:pale_oak_cabinet_with_polished_tuff_countertop",
+    "storagedelight:spruce_cabinet_with_polished_tuff_countertop",
+    "storagedelight:warped_cabinet_with_polished_tuff_countertop",
+    "supplementaries:slidy_block"
   ],
   "substances": [
     {
@@ -25,5 +47,19 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 1,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "storagedelight:acacia_cabinet_with_polished_tuff_countertop",
+    "storagedelight:bamboo_cabinet_with_polished_tuff_countertop",
+    "storagedelight:birch_cabinet_with_polished_tuff_countertop",
+    "storagedelight:cherry_cabinet_with_polished_tuff_countertop",
+    "storagedelight:crimson_cabinet_with_polished_tuff_countertop",
+    "storagedelight:dark_oak_cabinet_with_polished_tuff_countertop",
+    "storagedelight:jungle_cabinet_with_polished_tuff_countertop",
+    "storagedelight:mangrove_cabinet_with_polished_tuff_countertop",
+    "storagedelight:oak_cabinet_with_polished_tuff_countertop",
+    "storagedelight:pale_oak_cabinet_with_polished_tuff_countertop",
+    "storagedelight:spruce_cabinet_with_polished_tuff_countertop",
+    "storagedelight:warped_cabinet_with_polished_tuff_countertop"
+  ]
 }

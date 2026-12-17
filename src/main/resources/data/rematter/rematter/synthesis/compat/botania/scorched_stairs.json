@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:scorched_stairs",
+  "item": "botania:scorched_stairs",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_item": "stellaris:flag",
+  "item": "stellaris:flag",
+  "disabled": true
+}

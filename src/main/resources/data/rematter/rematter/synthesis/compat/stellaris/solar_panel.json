@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_item": "stellaris:solar_panel",
+  "item": "stellaris:solar_panel",
+  "disabled": true
+}

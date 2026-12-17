@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "travelersbackpack",
+  "required_item": "travelersbackpack:anvil_upgrade",
+  "item": "travelersbackpack:anvil_upgrade",
+  "disabled": true
+}

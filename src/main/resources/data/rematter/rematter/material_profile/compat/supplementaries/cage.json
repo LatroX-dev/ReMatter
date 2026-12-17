@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "required_mod": "supplementaries",
+  "required_item": "supplementaries:cage",
+  "item": "supplementaries:cage",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 150
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 3750
+    }
+  ],
+  "decomposition_energy": 31200,
+  "synthesis_energy": 62400,
+  "ticks": 780
+}

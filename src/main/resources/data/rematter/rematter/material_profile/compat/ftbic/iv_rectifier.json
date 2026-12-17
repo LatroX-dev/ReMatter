@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "ftbic",
+  "required_item": "ftbic:iv_rectifier",
+  "item": "ftbic:iv_rectifier",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 36000
+    },
+    {
+      "substance": "rematter:enderion",
+      "phase": "solid",
+      "amount": 250
+    },
+    {
+      "substance": "rematter:iridium",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:lead",
+      "phase": "solid",
+      "amount": 375
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 36250
+    }
+  ],
+  "decomposition_energy": 599000,
+  "synthesis_energy": 1198000,
+  "ticks": 14975
+}

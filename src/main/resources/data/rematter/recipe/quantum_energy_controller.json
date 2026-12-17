@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "QBQ",
+    "EFE",
+    "GKP"
+  ],
+  "key": {
+    "Q": "rematter:resonant_circuit",
+    "B": "rematter:blue_matrix_crystal",
+    "E": "rematter:ender_conductor",
+    "F": "rematter:machine_frame",
+    "G": "minecraft:glass",
+    "K": "rematter:energy_core",
+    "P": "rematter:primal_crystal"
+  },
+  "result": {
+    "id": "rematter:quantum_energy_controller",
+    "count": 1
+  }
+}

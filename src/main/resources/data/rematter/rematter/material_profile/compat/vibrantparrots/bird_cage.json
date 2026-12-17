@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "vibrantparrots",
+  "required_item": "vibrantparrots:bird_cage",
+  "item": "vibrantparrots:bird_cage",
+  "matter": [
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 5875
+    }
+  ],
+  "decomposition_energy": 47000,
+  "synthesis_energy": 94000,
+  "ticks": 1175
+}

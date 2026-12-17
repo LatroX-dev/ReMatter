@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "wizards",
+  "required_item": "wizards:staff_wizard",
+  "item": "wizards:staff_wizard",
+  "disabled": true
+}

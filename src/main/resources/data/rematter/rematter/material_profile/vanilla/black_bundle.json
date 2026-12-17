@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "item": "minecraft:black_bundle",
+  "matter": [
+    {
+      "substance": "rematter:protein",
+      "phase": "solid",
+      "amount": 1250
+    }
+  ],
+  "decomposition_energy": 10000,
+  "synthesis_energy": 20000,
+  "ticks": 250
+}

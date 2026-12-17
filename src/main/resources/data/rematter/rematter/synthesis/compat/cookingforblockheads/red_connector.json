@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "cookingforblockheads",
+  "required_item": "cookingforblockheads:red_connector",
+  "item": "cookingforblockheads:red_connector",
+  "disabled": true
+}

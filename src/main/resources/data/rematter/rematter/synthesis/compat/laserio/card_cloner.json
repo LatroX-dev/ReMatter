@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "laserio",
+  "required_item": "laserio:card_cloner",
+  "item": "laserio:card_cloner",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:world_seed",
+  "item": "botania:world_seed",
+  "disabled": true
+}

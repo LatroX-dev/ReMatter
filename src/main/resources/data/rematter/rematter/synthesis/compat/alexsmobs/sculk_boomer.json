@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "alexsmobs",
+  "required_item": "alexsmobs:sculk_boomer",
+  "item": "alexsmobs:sculk_boomer",
+  "disabled": true
+}

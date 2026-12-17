@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:transformer_3_to_3",
+  "item": "energizedpower:transformer_3_to_3",
+  "matter": [
+    {
+      "substance": "rematter:arcanium",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 34000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 41000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 12750
+    }
+  ],
+  "decomposition_energy": 766000,
+  "synthesis_energy": 1532000,
+  "ticks": 19150
+}

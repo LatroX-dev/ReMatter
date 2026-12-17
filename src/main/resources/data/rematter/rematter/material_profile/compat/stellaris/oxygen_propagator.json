@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "required_mod": "stellaris",
+  "required_item": "stellaris:oxygen_propagator",
+  "item": "stellaris:oxygen_propagator",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:titanium",
+      "phase": "solid",
+      "amount": 85000
+    }
+  ],
+  "decomposition_energy": 680000,
+  "synthesis_energy": 1360000,
+  "ticks": 17000
+}

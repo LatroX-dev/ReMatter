@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "justdirethings",
+  "required_item": "justdirethings:pocket_generator",
+  "item": "justdirethings:pocket_generator",
+  "disabled": true
+}

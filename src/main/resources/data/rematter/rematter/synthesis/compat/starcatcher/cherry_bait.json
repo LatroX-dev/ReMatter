@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "starcatcher",
+  "required_item": "starcatcher:cherry_bait",
+  "item": "starcatcher:cherry_bait",
+  "disabled": true
+}

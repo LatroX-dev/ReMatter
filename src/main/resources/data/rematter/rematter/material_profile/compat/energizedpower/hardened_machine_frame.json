@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:hardened_machine_frame",
+  "item": "energizedpower:hardened_machine_frame",
+  "matter": [
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 11000
+    },
+    {
+      "substance": "rematter:silicon",
+      "phase": "solid",
+      "amount": 2750
+    }
+  ],
+  "decomposition_energy": 142000,
+  "synthesis_energy": 284000,
+  "ticks": 3550
+}

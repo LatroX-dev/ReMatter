@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwfurnitures",
+  "required_item": "mcwfurnitures:stripped_acacia_striped_chair",
+  "item": "mcwfurnitures:stripped_acacia_striped_chair",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 1900
+    }
+  ],
+  "decomposition_energy": 15200,
+  "synthesis_energy": 30400,
+  "ticks": 380
+}

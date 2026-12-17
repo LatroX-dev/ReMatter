@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:juniper_sapling",
+  "item": "productivetrees:juniper_sapling",
+  "disabled": true
+}

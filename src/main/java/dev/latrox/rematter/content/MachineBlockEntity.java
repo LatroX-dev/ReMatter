@@ -89,7 +89,7 @@ public class MachineBlockEntity extends BlockEntity implements WorldlyContainer,
     private final MachineStructureLink structure = new MachineStructureLink(this);
     private @Nullable CompoundTag unsupportedData;
     private final MachineInstallation installation = new MachineInstallation(this, sides, structure);
-    private boolean automation;
+    private boolean automation = true;
     private boolean autoEject;
     private MachineAutomationHost automationHost;
     private final MachineNetworkTransfers transfers = new MachineNetworkTransfers(this);
@@ -117,7 +117,7 @@ public class MachineBlockEntity extends BlockEntity implements WorldlyContainer,
 
     private final FluidStacksResourceHandler fluids = new FluidStacksResourceHandler(1, TANK_CAPACITY) {
         @Override public boolean isValid(int index, FluidResource resource) {
-            return isLiveServerMachine() && !orders.networkJobs() && (kind().decomposition() || kind().synthesis())
+            return isLiveServerMachine() && !networkControlled() && (kind().decomposition() || kind().synthesis())
                     && !resource.isEmpty() && resource.isComponentsPatchEmpty()
                     && ReMatter.chemistry().fluidProfile(BuiltInRegistries.FLUID.getKey(resource.getFluid()).toString()).isPresent();
         }
@@ -173,6 +173,7 @@ public class MachineBlockEntity extends BlockEntity implements WorldlyContainer,
     public boolean hasEnrichmentUpgrade() { return rules.hasEnrichmentUpgrade(); }
     public OreProcessing.LeachingMode leachingMode() { return extensions.leachingMode(); }
     public void setLeachingMode(OreProcessing.LeachingMode mode) {
+        if (networkControlled()) return;
         extensions.setLeachingMode(mode);
         resetProgress();
         setChanged();
@@ -249,7 +250,7 @@ public class MachineBlockEntity extends BlockEntity implements WorldlyContainer,
     public int crystallizationTier() { return rules.crystallizationTier(); }
     public int parallelCapacity() { return rules.parallelCapacity(); }
     int assignedBatches() {
-        return orders.networkJobs() ? worker.parallelRunning() : work.ticket == null ? 0 : work.ticket.remaining();
+        return networkControlled() ? worker.parallelRunning() : work.ticket == null ? 0 : work.ticket.remaining();
     }
 
     public int parallelRunning() {
@@ -509,10 +510,18 @@ public class MachineBlockEntity extends BlockEntity implements WorldlyContainer,
         return ports.allowsGasPipeAccess(side, actorOwner, actorMode);
     }
     public boolean allowsFluidPipeAccess(@Nullable Direction side, @Nullable UUID actorOwner, SecurityMode actorMode) {
-        return ports.allowsFluidPipeAccess(side, actorOwner, actorMode);
+        return !networkControlled() && ports.canConnectFluidPipe(side, actorOwner, actorMode);
     }
     public boolean allowsItemPipeAccess(@Nullable Direction side, @Nullable UUID actorOwner, SecurityMode actorMode) {
-        return ports.allowsItemPipeAccess(side, actorOwner, actorMode);
+        return !networkControlled() && ports.canConnectItemPipe(side, actorOwner, actorMode);
+    }
+    /** Keep the physical connection and its settings while an interface temporarily owns the worker. */
+    boolean canConnectPipe(PipeMedium medium, Direction side, @Nullable UUID actorOwner, SecurityMode actorMode) {
+        return switch (medium) {
+            case ITEM -> ports.canConnectItemPipe(side, actorOwner, actorMode);
+            case FLUID -> ports.canConnectFluidPipe(side, actorOwner, actorMode);
+            case GAS -> allowsGasPipeAccess(side, actorOwner, actorMode);
+        };
     }
     public boolean visualResonanceVoid() {
         return clientSync.visualResonanceVoid(level, extensions.passiveResonanceVoid());
@@ -621,7 +630,9 @@ public class MachineBlockEntity extends BlockEntity implements WorldlyContainer,
      * out stays held by the order, which remains stopped until it holds nothing.
      */
     boolean releaseHeldOrder(ServerPlayer player, UUID orderId) { return transfers.releaseHeldOrder(player, orderId); }
+    /** Permission to accept AE2/RS orders. Local work remains available until an order is assigned. */
     public boolean networkJobs() { return orders.networkJobs(); }
+    boolean networkControlled() { return !worker.free(); }
     public boolean supportsNetworkJobs() { return kind().supportsNetworkJobs(); }
     public boolean toggleNetworkJobs() { return toggleNetworkJobs(null); }
     public boolean toggleNetworkJobs(@Nullable Player actor) { return orders.toggleNetworkJobs(actor); }
@@ -637,10 +648,11 @@ public class MachineBlockEntity extends BlockEntity implements WorldlyContainer,
     void releaseNetworkOrder(MachineAutomationHost host, UUID order) { worker.release(host, order); }
     public void toggleAutomation() {
         automation = !automation;
-        if (level != null) {
-            level.invalidateCapabilities(worldPosition);
-            structure.ports().stream().map(IndustrialStructure.Port::position)
-                    .filter(pos -> LoadedChunks.contains(level, pos)).forEach(level::invalidateCapabilities);
+        if (level instanceof ServerLevel server) {
+            MachinePortAccess.refreshConnections(server, worldPosition);
+            for (var port : structure.ports()) {
+                MachinePortAccess.refreshConnections(server, port.position());
+            }
         }
         setChanged();
     }
@@ -648,6 +660,9 @@ public class MachineBlockEntity extends BlockEntity implements WorldlyContainer,
     public void toggleRunning(@Nullable Player actor) { orders.toggleRunning(actor); }
     public boolean requestBatch() { return requestBatch(null); }
     public boolean requestBatch(@Nullable Player actor) { return orders.requestBatch(actor); }
+    boolean queueBatches(Player actor, String expectedRecipe, long count) {
+        return orders.queueBatches(actor, expectedRecipe, count);
+    }
 
     public boolean toggleRepeat() { return toggleRepeat(null); }
     public boolean toggleRepeat(@Nullable Player actor) { return orders.toggleRepeat(actor); }
@@ -851,7 +866,7 @@ public class MachineBlockEntity extends BlockEntity implements WorldlyContainer,
         extensions.save(output);
         MachineWorkPersistence.saveAnalysis(output, execution.analysis);
         output.store("items", ItemStack.OPTIONAL_CODEC.listOf(), slots.snapshot());
-        MachineWorkPersistence.saveProgress(output, work, orders.networkJobs(), energy);
+        MachineWorkPersistence.saveProgress(output, work, networkControlled(), energy);
         fluids.serialize(output.child("tank"));
     }
     @Override protected void loadAdditional(ValueInput input) {
@@ -927,7 +942,7 @@ public class MachineBlockEntity extends BlockEntity implements WorldlyContainer,
         execution.analysis = MachineWorkPersistence.loadAnalysis(input);
         slots.restore(preview.items().orElseThrow());
         energy.loadPower(input);
-        MachineWorkPersistence.loadProgress(input, work, orders.networkJobs());
+        MachineWorkPersistence.loadProgress(input, work, networkControlled());
         fluids.deserialize(input.childOrEmpty("tank"));
         bays.mountAll();
     }

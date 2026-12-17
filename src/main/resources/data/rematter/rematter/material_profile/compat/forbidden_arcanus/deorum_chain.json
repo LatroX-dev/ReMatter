@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "forbidden_arcanus",
+  "required_item": "forbidden_arcanus:deorum_chain",
+  "item": "forbidden_arcanus:deorum_chain",
+  "item_count": 9,
+  "matter": [
+    {
+      "substance": "rematter:arcane_crystal",
+      "phase": "solid",
+      "amount": 44000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 22000
+    }
+  ],
+  "decomposition_energy": 528000,
+  "synthesis_energy": 1056000,
+  "ticks": 13200
+}

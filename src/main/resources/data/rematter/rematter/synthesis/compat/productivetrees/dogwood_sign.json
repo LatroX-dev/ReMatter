@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:dogwood_sign",
+  "item": "productivetrees:dogwood_sign",
+  "disabled": true
+}

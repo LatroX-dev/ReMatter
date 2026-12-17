@@ -11,13 +11,14 @@ public record MaterialResearch(String id, String name, Set<String> items, Set<Su
                                String requiredDimension, long derivePrimal) {
     public static final int MAX_ID_LENGTH = 256;
     public static final int MAX_NAME_LENGTH = 512;
-    public static final int MAX_LIST_SIZE = 4_096;
+    public static final int MAX_ITEMS = 8_192;
+    public static final int MAX_SUBSTANCES = 4_096;
     public MaterialResearch {
         SubstanceId.parse(id); items = Set.copyOf(items); substances = Set.copyOf(substances);
         if (id.length() > MAX_ID_LENGTH || utfLength(id) > MAX_ID_LENGTH
                 || name.isBlank() || name.length() > MAX_NAME_LENGTH || utfLength(name) > MAX_NAME_LENGTH
-                || items.isEmpty() || items.size() > MAX_LIST_SIZE
-                || substances.isEmpty() || substances.size() > MAX_LIST_SIZE
+                || items.isEmpty() || items.size() > MAX_ITEMS
+                || substances.isEmpty() || substances.size() > MAX_SUBSTANCES
                 || requiredDimension.length() > MAX_ID_LENGTH || utfLength(requiredDimension) > MAX_ID_LENGTH
                 || derivePrimal < 4_000 || derivePrimal > 16_000)
             throw new IllegalArgumentException("Incomplete or out-of-bounds material research " + id);

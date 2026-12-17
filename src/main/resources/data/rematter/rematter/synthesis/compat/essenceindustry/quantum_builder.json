@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "essenceindustry",
+  "required_item": "essenceindustry:quantum_builder",
+  "item": "essenceindustry:quantum_builder",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "refinedstorage",
+  "required_item": "refinedstorage:processor_binding",
+  "item": "refinedstorage:processor_binding",
+  "disabled": true
+}

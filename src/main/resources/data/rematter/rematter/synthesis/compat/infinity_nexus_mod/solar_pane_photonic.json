@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "infinity_nexus_mod",
+  "required_item": "infinity_nexus_mod:solar_pane_photonic",
+  "item": "infinity_nexus_mod:solar_pane_photonic",
+  "disabled": true
+}

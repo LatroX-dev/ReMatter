@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "infinity_nexus_mod",
+  "required_item": "infinity_nexus_mod:imperial_infinity_boots",
+  "item": "infinity_nexus_mod:imperial_infinity_boots",
+  "matter": [
+    {
+      "substance": "rematter:astrion",
+      "phase": "solid",
+      "amount": 29750
+    },
+    {
+      "substance": "rematter:iridium",
+      "phase": "solid",
+      "amount": 59500
+    },
+    {
+      "substance": "rematter:quantium",
+      "phase": "solid",
+      "amount": 29750
+    }
+  ],
+  "decomposition_energy": 952000,
+  "synthesis_energy": 1904000,
+  "ticks": 23800
+}

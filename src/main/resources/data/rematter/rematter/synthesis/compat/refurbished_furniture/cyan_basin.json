@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "refurbished_furniture",
+  "required_item": "refurbished_furniture:cyan_basin",
+  "item": "refurbished_furniture:cyan_basin",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "supplementaries",
+  "required_item": "supplementaries:clock_block",
+  "item": "supplementaries:clock_block",
+  "disabled": true
+}

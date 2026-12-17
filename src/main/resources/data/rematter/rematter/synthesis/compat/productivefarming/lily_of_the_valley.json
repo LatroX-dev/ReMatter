@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:lily_of_the_valley",
+  "item": "productivefarming:lily_of_the_valley",
+  "disabled": true
+}

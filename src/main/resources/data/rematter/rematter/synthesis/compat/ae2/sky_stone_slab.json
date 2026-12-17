@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ae2",
+  "required_item": "ae2:sky_stone_slab",
+  "item": "ae2:sky_stone_slab",
+  "disabled": true
+}

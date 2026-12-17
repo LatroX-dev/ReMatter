@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "mcwlights",
+  "required_item": "mcwlights:sea_lantern_slab",
+  "item": "mcwlights:sea_lantern_slab",
+  "item_count": 6,
+  "matter": [
+    {
+      "substance": "rematter:prismarine_crystal",
+      "phase": "solid",
+      "amount": 15000
+    },
+    {
+      "substance": "rematter:prismarine_shard",
+      "phase": "solid",
+      "amount": 12000
+    }
+  ],
+  "decomposition_energy": 216000,
+  "synthesis_energy": 432000,
+  "ticks": 5400
+}

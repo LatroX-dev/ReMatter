@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "storagedrawers",
+  "required_item": "storagedrawers:acacia_trim",
+  "item": "storagedrawers:acacia_trim",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:celery_seeds",
+  "item": "productivefarming:celery_seeds",
+  "disabled": true
+}

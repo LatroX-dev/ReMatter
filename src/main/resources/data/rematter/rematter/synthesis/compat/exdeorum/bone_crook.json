@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "exdeorum",
+  "required_item": "exdeorum:bone_crook",
+  "item": "exdeorum:bone_crook",
+  "disabled": true
+}

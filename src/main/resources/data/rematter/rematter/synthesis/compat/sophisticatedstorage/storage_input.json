@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "sophisticatedstorage",
+  "required_item": "sophisticatedstorage:storage_input",
+  "item": "sophisticatedstorage:storage_input",
+  "disabled": true
+}

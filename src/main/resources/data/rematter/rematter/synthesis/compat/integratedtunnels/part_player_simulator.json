@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "integratedtunnels",
+  "required_item": "integratedtunnels:part_player_simulator",
+  "item": "integratedtunnels:part_player_simulator",
+  "disabled": true
+}

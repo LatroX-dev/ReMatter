@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_mod": "infinity_nexus_mod",
+  "required_item": "infinity_nexus_mod:infinity_singularity",
+  "item": "infinity_nexus_mod:infinity_singularity",
+  "matter": [
+    {
+      "substance": "rematter:astrion",
+      "phase": "solid",
+      "amount": 27000
+    },
+    {
+      "substance": "rematter:iridium",
+      "phase": "solid",
+      "amount": 54000
+    },
+    {
+      "substance": "rematter:quantium",
+      "phase": "solid",
+      "amount": 27000
+    }
+  ],
+  "decomposition_energy": 864000,
+  "synthesis_energy": 1728000,
+  "ticks": 21600
+}

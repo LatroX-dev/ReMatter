@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism_extras",
+  "required_item": "mekanism_extras:naquadah_reactor_controller",
+  "item": "mekanism_extras:naquadah_reactor_controller",
+  "disabled": true
+}

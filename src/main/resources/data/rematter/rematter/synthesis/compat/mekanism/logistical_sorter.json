@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism",
+  "required_item": "mekanism:logistical_sorter",
+  "item": "mekanism:logistical_sorter",
+  "disabled": true
+}

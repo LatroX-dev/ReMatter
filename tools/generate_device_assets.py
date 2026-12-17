@@ -15,6 +15,7 @@ from generate_family_assets import Family, HORIZONTAL, MODEL, NATURAL, ROTATION
 from generated_files import GeneratedFiles
 from machine_palette import RGB
 import port_plates
+import quantum_devices
 from recipe_discovery import shaped_discovery
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -2004,6 +2005,14 @@ def generate(check):
                 "B": "rematter:structural_bars"}, unlock="rematter:netherite_sheath")
 
     for block_name, builder, pattern, keys, result_count in (
+            (quantum_devices.CONTROLLER, quantum_devices.controller, ["QBQ", "EFE", "GKP"], {
+                "Q": "rematter:resonant_circuit", "B": "rematter:blue_matrix_crystal",
+                "E": "rematter:ender_conductor", "F": "rematter:machine_frame", "G": "minecraft:glass",
+                "K": "rematter:energy_core", "P": "rematter:primal_crystal"}, 1),
+            (quantum_devices.CONNECTOR, quantum_devices.connector, [" B ", "EOE", "CKC"], {
+                "B": "rematter:blue_matrix_crystal", "E": "rematter:ender_conductor",
+                "O": "rematter:optical_circuit", "C": "rematter:reinforced_matter_cable",
+                "K": "rematter:energy_core"}, 2),
             ("wireless_access_point", access_point_models, [" B ", "OFO", "ECE"], {
                 "B": "rematter:blue_matrix_crystal", "O": "rematter:optical_circuit",
                 "F": "rematter:machine_frame", "E": "rematter:ender_conductor",
@@ -2188,12 +2197,14 @@ def generate(check):
         "values": ["rematter:wireless_matter_terminal", *portable_cell_ids,
                    "rematter:spectrometer_lens", "rematter:discovery_lens"]})
 
+    quantum_devices_ids = ["rematter:" + name for name in (quantum_devices.CONTROLLER, quantum_devices.CONNECTOR)]
     # AE2 & Applied Mekanistics P2P Tunnel attunements.
     out.json(data_root / "ae2/tags/item/p2p_attunements/fe_p2p_tunnel.json", {
         "replace": False,
         "values": [
             *cable_ids,
             "rematter:matter_cable_relay",
+            *quantum_devices_ids,
             "rematter:energy_cube",
             "rematter:reinforced_energy_cube",
             "rematter:resonant_energy_cube",
@@ -2265,6 +2276,7 @@ def generate(check):
         "rematter:primal_pressurized_tank",
         "rematter:primal_reactor_controller",
         "rematter:primal_storage_bin",
+        *quantum_devices_ids,
         "rematter:reinforced_energy_cube",
         "rematter:reinforced_fluid_pipe",
         "rematter:reinforced_gas_pipe",
@@ -2330,6 +2342,7 @@ def generate(check):
             "rematter:entangled_link",
             "rematter:dimensional_entangled_link",
             "rematter:spatial_anchor",
+            *quantum_devices_ids,
         ],
     })
     print(f"Verified {out.count} device/tool files" if check else f"Generated {out.count} device/tool files")

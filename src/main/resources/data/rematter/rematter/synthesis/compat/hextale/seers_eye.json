@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "hextale",
+  "required_item": "hextale:seers_eye",
+  "item": "hextale:seers_eye",
+  "disabled": true
+}

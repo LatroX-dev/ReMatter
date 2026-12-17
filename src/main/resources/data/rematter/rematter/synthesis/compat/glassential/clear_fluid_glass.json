@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "glassential",
+  "required_item": "glassential:clear_fluid_glass",
+  "item": "glassential:clear_fluid_glass",
+  "disabled": true
+}

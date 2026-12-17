@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ftbic",
+  "required_item": "ftbic:reinforced_glass",
+  "item": "ftbic:reinforced_glass",
+  "disabled": true
+}

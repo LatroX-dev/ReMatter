@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "wizards",
+  "required_item": "wizards:wand_netherite_frost",
+  "item": "wizards:wand_netherite_frost",
+  "matter": [
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 500
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:netherium",
+      "phase": "solid",
+      "amount": 1000
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "solid",
+      "amount": 250
+    }
+  ],
+  "decomposition_energy": 22000,
+  "synthesis_energy": 44000,
+  "ticks": 550
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:grapefruit_bookshelf",
+  "item": "productivetrees:grapefruit_bookshelf",
+  "disabled": true
+}

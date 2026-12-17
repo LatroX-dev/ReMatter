@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "appflux",
+  "required_item": "appflux:core_64m",
+  "item": "appflux:core_64m",
+  "matter": [
+    {
+      "substance": "rematter:cinderium",
+      "phase": "solid",
+      "amount": 26000
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 48000
+    },
+    {
+      "substance": "rematter:emerald",
+      "phase": "solid",
+      "amount": 4000
+    },
+    {
+      "substance": "rematter:silica",
+      "phase": "solid",
+      "amount": 39000
+    }
+  ],
+  "decomposition_energy": 936000,
+  "synthesis_energy": 1872000,
+  "ticks": 23400
+}

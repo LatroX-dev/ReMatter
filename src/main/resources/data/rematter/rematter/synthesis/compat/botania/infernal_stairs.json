@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:infernal_stairs",
+  "item": "botania:infernal_stairs",
+  "disabled": true
+}

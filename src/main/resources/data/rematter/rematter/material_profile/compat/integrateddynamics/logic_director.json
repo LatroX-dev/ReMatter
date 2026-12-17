@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "integrateddynamics",
+  "required_item": "integrateddynamics:logic_director",
+  "item": "integrateddynamics:logic_director",
+  "item_count": 36,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 800
+    },
+    {
+      "substance": "rematter:diamond",
+      "phase": "solid",
+      "amount": 9000
+    }
+  ],
+  "decomposition_energy": 78400,
+  "synthesis_energy": 156800,
+  "ticks": 1960
+}

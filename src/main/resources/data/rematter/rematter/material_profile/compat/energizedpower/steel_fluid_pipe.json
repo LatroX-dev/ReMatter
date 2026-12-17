@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "required_mod": "energizedpower",
+  "required_item": "energizedpower:steel_fluid_pipe",
+  "item": "energizedpower:steel_fluid_pipe",
+  "item_count": 12,
+  "matter": [
+    {
+      "substance": "rematter:carbon",
+      "phase": "solid",
+      "amount": 30
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 9000
+    }
+  ],
+  "decomposition_energy": 72240,
+  "synthesis_energy": 144480,
+  "ticks": 1806
+}

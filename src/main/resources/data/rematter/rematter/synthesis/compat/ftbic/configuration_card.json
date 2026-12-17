@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "ftbic",
+  "required_item": "ftbic:configuration_card",
+  "item": "ftbic:configuration_card",
+  "disabled": true
+}

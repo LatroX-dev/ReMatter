@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "essenceindustry",
+  "required_item": "essenceindustry:quantum_module_chassis",
+  "item": "essenceindustry:quantum_module_chassis",
+  "disabled": true
+}

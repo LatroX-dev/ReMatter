@@ -16,9 +16,12 @@
     "ftbic:electrum_plate",
     "ftbic:electrum_rod",
     "ftbic:electrum_wire",
+    "oritech:accelerator_motor",
     "oritech:electrum",
     "oritech:electrum_dust",
     "oritech:electrum_ingot",
+    "oritech:tree_cutter",
+    "oritechthings:accelerator_magnetic_field",
     "resourceunified:electrum_block",
     "resourceunified:electrum_dust",
     "resourceunified:electrum_gear",
@@ -37,5 +40,8 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 0,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "oritech:accelerator_motor"
+  ]
 }

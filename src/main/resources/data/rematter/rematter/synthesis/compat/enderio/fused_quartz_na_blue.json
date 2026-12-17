@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "enderio",
+  "required_item": "enderio:fused_quartz_na_blue",
+  "item": "enderio:fused_quartz_na_blue",
+  "disabled": true
+}

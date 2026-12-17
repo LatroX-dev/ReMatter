@@ -2,14 +2,27 @@
   "schema": 1,
   "name": "Ice",
   "items": [
+    "botania:horn_snow",
+    "ecologics:ice_brick_slab",
+    "ecologics:ice_brick_stairs",
+    "ecologics:ice_brick_wall",
+    "ecologics:ice_bricks",
+    "ecologics:snow_brick_slab",
+    "ecologics:snow_brick_stairs",
+    "ecologics:snow_brick_wall",
+    "ecologics:snow_bricks",
+    "ecologics:thin_ice",
     "jaopca:storage_blocks.ice",
     "minecraft:ice",
     "minecraft:snow",
     "minecraft:snow_block",
     "minecraft:snowball",
     "occultism:crushed_ice",
+    "oritech:reactor_heat_absorber",
+    "productivebees:snow_nest",
     "resourceunified:ice_block",
-    "resourceunified:ice_dust"
+    "resourceunified:ice_dust",
+    "sushigocrafting:cooler_box"
   ],
   "substances": [
     {
@@ -20,5 +33,9 @@
   "derive": true,
   "starting_knowledge": false,
   "discovery_tier": 1,
-  "requires_dimension": ""
+  "requires_dimension": "",
+  "component_samples": [
+    "oritech:reactor_heat_absorber",
+    "sushigocrafting:cooler_box"
+  ]
 }

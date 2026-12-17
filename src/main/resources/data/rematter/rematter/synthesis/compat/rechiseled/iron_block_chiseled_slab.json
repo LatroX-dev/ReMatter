@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rechiseled",
+  "required_item": "rechiseled:iron_block_chiseled_slab",
+  "item": "rechiseled:iron_block_chiseled_slab",
+  "disabled": true
+}

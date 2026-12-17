@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "natureworkshop",
+  "required_item": "natureworkshop:bird_perch",
+  "item": "natureworkshop:bird_perch",
+  "disabled": true
+}

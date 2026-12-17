@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "botania",
+  "required_item": "botania:white_floating_flower",
+  "item": "botania:white_floating_flower",
+  "disabled": true
+}

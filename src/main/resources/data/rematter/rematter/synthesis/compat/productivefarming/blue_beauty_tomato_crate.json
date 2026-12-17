@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivefarming",
+  "required_item": "productivefarming:blue_beauty_tomato_crate",
+  "item": "productivefarming:blue_beauty_tomato_crate",
+  "disabled": true
+}

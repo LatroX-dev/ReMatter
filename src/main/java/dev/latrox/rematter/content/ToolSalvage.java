@@ -25,7 +25,7 @@ import net.minecraft.world.item.ItemStack;
 /**
  * Safe decomposition validation for unenchanted damageable items and provably empty ReMatter devices.
  * Rejects enchantments, stored items/fluids/energy/matter/fuel/orders, partitions, links, active work,
- * unknown schemas/fields, and durability yields that round down to zero.
+ * unknown schemas/fields, and salvage whose entire yield rounds down to zero.
  */
 public final class ToolSalvage {
     private static final Set<String> SAFE_EMPTY_MACHINE_FIELDS = Set.of(
@@ -49,9 +49,17 @@ public final class ToolSalvage {
 
     public static boolean hasOnlyAllowedDamage(ChemistryRegistry registry, ItemStack stack) {
         if (stack.isEmpty() || registry == null || PassiveItemComponents.hasEnchantmentState(stack)) return false;
+        // The default damage getter clamps negative values to zero. A malformed component
+        // must never turn a broken tool into an apparently pristine one.
+        if (stack.getOrDefault(DataComponents.REPAIR_COST, 0) != 0) return false;
+        int recorded = stack.getOrDefault(DataComponents.DAMAGE, 0);
+        if (recorded < 0 || (recorded > 0 && (!stack.isDamageableItem() || recorded != stack.getDamageValue()))) {
+            return false;
+        }
+        if (stack.isDamageableItem() && stack.getMaxDamage() <= 0) return false;
         if (PassiveItemComponents.hasOnlyPassiveComponents(stack, registry)) return true;
         if (isEmptyRecoverableDevice(stack, registry)) return true;
-        if (!stack.isDamageableItem() || stack.getMaxDamage() <= 0) return false;
+        if (!stack.isDamageableItem()) return false;
         var patch = stack.getComponentsPatch();
         for (var entry : patch.entrySet()) {
             if (entry.getValue().isEmpty()) return false;
@@ -65,13 +73,18 @@ public final class ToolSalvage {
     }
 
     public static Optional<Plan> plan(ChemistryRegistry registry, ItemStack stack) {
-        if (!hasOnlyAllowedDamage(registry, stack)) return Optional.empty();
+        if (registry == null || stack.isEmpty()) return Optional.empty();
         var profile = MachineOperations.profile(registry, stack);
         if (profile == null) return Optional.empty();
-        return plan(registry, profile, stack);
+        return validatedPlan(registry, profile, stack);
     }
 
     public static Optional<Plan> plan(ChemistryRegistry registry, MaterialProfile profile, ItemStack stack) {
+        if (registry == null || !profile.equals(MachineOperations.profile(registry, stack))) return Optional.empty();
+        return validatedPlan(registry, profile, stack);
+    }
+
+    private static Optional<Plan> validatedPlan(ChemistryRegistry registry, MaterialProfile profile, ItemStack stack) {
         if (!hasOnlyAllowedDamage(registry, stack)) return Optional.empty();
         if (PassiveItemComponents.hasOnlyPassiveComponents(stack, registry) || isEmptyRecoverableDevice(stack, registry)) {
             return Optional.of(new Plan(profile, profile.matter(), 0, stack.getMaxDamage()));
@@ -208,19 +221,20 @@ public final class ToolSalvage {
         return true;
     }
 
+    /** Floor each constituent independently. A sub-unit trace cannot erase a recoverable main material. */
     public static Optional<Map<SubstanceKey, Long>> scaleMatter(Map<SubstanceKey, Long> base, int damage, int maxDamage) {
         long remaining = (long) maxDamage - damage;
         if (maxDamage <= 0 || damage < 0 || remaining <= 0 || base.isEmpty()) return Optional.empty();
         var scaled = new LinkedHashMap<SubstanceKey, Long>();
         for (var entry : base.entrySet()) {
             long value = entry.getValue();
+            if (value <= 0) return Optional.empty();
             long quotient = value / maxDamage;
             long remainder = value % maxDamage;
             long amount = Math.addExact(Math.multiplyExact(quotient, remaining),
                     Math.multiplyExact(remainder, remaining) / maxDamage);
-            if (amount <= 0) return Optional.empty();
-            scaled.put(entry.getKey(), amount);
+            if (amount > 0) scaled.put(entry.getKey(), amount);
         }
-        return Optional.of(Map.copyOf(scaled));
+        return scaled.isEmpty() ? Optional.empty() : Optional.of(Map.copyOf(scaled));
     }
 }

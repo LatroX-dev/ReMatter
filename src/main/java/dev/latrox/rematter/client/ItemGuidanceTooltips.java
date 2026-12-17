@@ -2,6 +2,7 @@ package dev.latrox.rematter.client;
 
 import com.mojang.datafixers.util.Either;
 import dev.latrox.rematter.ReMatter;
+import dev.latrox.rematter.chemistry.RecoveryGuide;
 import dev.latrox.rematter.chemistry.ReservedSubstances;
 import dev.latrox.rematter.content.ToolSalvage;
 import dev.latrox.rematter.content.generation.CrystalBurner;
@@ -83,7 +84,7 @@ public final class ItemGuidanceTooltips {
         ItemStack stack = event.getItemStack();
         if (stack.isEmpty() || DiscoveryLensState.isSpectrometerLens(stack)) return;
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || !DiscoveryLensState.tooltipActive(mc.player) || !mc.hasShiftDown()) return;
+        if (mc.player == null || !mc.hasShiftDown()) return;
 
         String itemId = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
         var chemistry = ClientChemistry.current();
@@ -92,6 +93,34 @@ public final class ItemGuidanceTooltips {
         if (!primal && salvage.isEmpty()) return;
 
         var elements = event.getTooltipElements();
+        boolean lens = DiscoveryLensState.tooltipActive(mc.player);
+        salvage.filter(plan -> plan.damaged() || !lens && plan.matter().size() > 1).ifPresent(plan -> {
+            Component label = plan.maxDamage() > 0
+                    ? Component.translatable("tooltip.rematter.recovery.durability",
+                            Quantities.number(plan.maxDamage() - plan.damage()), Quantities.number(plan.maxDamage()))
+                    : Component.translatable("screen.rematter.route.recovery.input",
+                            Quantities.number(plan.profile().itemCount()), SubstanceNames.item(itemId));
+            elements.add(Either.left(label.copy().withStyle(ChatFormatting.AQUA)));
+            plan.matter().entrySet().stream().sorted(java.util.Map.Entry.comparingByKey()).forEach(entry ->
+                    elements.add(Either.left(Component.translatable("screen.rematter.route.recovery.matter",
+                            Quantities.number(entry.getValue()), SubstanceNames.labelled(entry.getKey()))
+                            .withStyle(ChatFormatting.GRAY))));
+        });
+        var recovery = salvage.filter(plan -> !plan.damaged())
+                .flatMap(plan -> RecoveryGuide.forItem(chemistry, plan.profile().itemId()));
+        recovery.ifPresent(example -> {
+            boolean locked = ClientResearchState.enabled() && !ClientResearchState.known(example.targetId());
+            elements.add(Either.left(Component.translatable("tooltip.rematter.recovery",
+                    Quantities.number(example.inputs()), Quantities.number(example.outputs()),
+                    SubstanceNames.item(example.targetId())).withStyle(ChatFormatting.AQUA)));
+            example.process(chemistry).ifPresent(recipe ->
+                    elements.add(Either.left(Component.translatable("tooltip.rematter.recovery.via",
+                            Quantities.number(example.cycles()), Component.translatable(recipe.translationKey()))
+                            .withStyle(ChatFormatting.GRAY))));
+            if (locked) elements.add(Either.left(Component.translatable("tooltip.rematter.recovery.research")
+                    .withStyle(ChatFormatting.YELLOW)));
+        });
+        if (!lens) return;
         elements.add(Either.left(Component.translatable("tooltip.rematter.discovery_lens.header")
                 .withStyle(ChatFormatting.LIGHT_PURPLE)));
         if (primal) {

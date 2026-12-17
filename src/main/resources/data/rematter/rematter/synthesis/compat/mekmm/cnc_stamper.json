@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekmm",
+  "required_item": "mekmm:cnc_stamper",
+  "item": "mekmm:cnc_stamper",
+  "disabled": true
+}

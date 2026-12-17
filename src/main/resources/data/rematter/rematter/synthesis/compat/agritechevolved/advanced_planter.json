@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "agritechevolved",
+  "required_item": "agritechevolved:advanced_planter",
+  "item": "agritechevolved:advanced_planter",
+  "disabled": true
+}

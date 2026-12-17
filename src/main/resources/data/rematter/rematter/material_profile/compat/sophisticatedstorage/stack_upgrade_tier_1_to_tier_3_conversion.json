@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "required_mod": "sophisticatedstorage",
+  "required_item": "sophisticatedstorage:stack_upgrade_tier_1_to_tier_3_conversion",
+  "item": "sophisticatedstorage:stack_upgrade_tier_1_to_tier_3_conversion",
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 100
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 24000
+    },
+    {
+      "substance": "rematter:gold",
+      "phase": "solid",
+      "amount": 24000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 24000
+    }
+  ],
+  "decomposition_energy": 576800,
+  "synthesis_energy": 1153600,
+  "ticks": 14420
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "biomesoplenty",
+  "required_item": "biomesoplenty:violet",
+  "item": "biomesoplenty:violet",
+  "category": "natural_material"
+}

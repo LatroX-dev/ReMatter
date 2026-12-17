@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "farmersdelight",
+  "required_item": "farmersdelight:dumplings",
+  "item": "farmersdelight:dumplings",
+  "item_count": 2,
+  "matter": [
+    {
+      "substance": "rematter:starch",
+      "phase": "solid",
+      "amount": 300
+    },
+    {
+      "substance": "rematter:sucrose",
+      "phase": "solid",
+      "amount": 150
+    },
+    {
+      "substance": "rematter:water",
+      "phase": "liquid",
+      "amount": 150
+    }
+  ],
+  "decomposition_energy": 4800,
+  "synthesis_energy": 9600,
+  "ticks": 120
+}

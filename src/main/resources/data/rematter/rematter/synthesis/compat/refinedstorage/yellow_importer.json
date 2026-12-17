@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "refinedstorage",
+  "required_item": "refinedstorage:yellow_importer",
+  "item": "refinedstorage:yellow_importer",
+  "disabled": true
+}

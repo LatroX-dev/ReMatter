@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "required_mod": "hextale",
+  "required_item": "hextale:gathering_pylon",
+  "item": "hextale:gathering_pylon",
+  "item_count": 3,
+  "matter": [
+    {
+      "substance": "rematter:cellulose",
+      "phase": "solid",
+      "amount": 2625
+    },
+    {
+      "substance": "rematter:copper",
+      "phase": "solid",
+      "amount": 2000
+    },
+    {
+      "substance": "rematter:iron",
+      "phase": "solid",
+      "amount": 15000
+    }
+  ],
+  "decomposition_energy": 157000,
+  "synthesis_energy": 314000,
+  "ticks": 3925
+}

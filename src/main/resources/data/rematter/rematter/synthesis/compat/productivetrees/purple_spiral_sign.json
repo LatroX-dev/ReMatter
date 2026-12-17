@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:purple_spiral_sign",
+  "item": "productivetrees:purple_spiral_sign",
+  "disabled": true
+}

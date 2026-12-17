@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "croptopia",
+  "required_item": "croptopia:coconut",
+  "item": "croptopia:coconut",
+  "category": "natural_material"
+}

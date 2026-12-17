@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "natureworkshop",
+  "required_item": "natureworkshop:zoo_catalogue",
+  "item": "natureworkshop:zoo_catalogue",
+  "disabled": true
+}

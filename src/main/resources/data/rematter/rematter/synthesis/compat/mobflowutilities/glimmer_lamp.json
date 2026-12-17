@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mobflowutilities",
+  "required_item": "mobflowutilities:glimmer_lamp",
+  "item": "mobflowutilities:glimmer_lamp",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekanism",
+  "required_item": "mekanism:elite_induction_provider",
+  "item": "mekanism:elite_induction_provider",
+  "disabled": true
+}

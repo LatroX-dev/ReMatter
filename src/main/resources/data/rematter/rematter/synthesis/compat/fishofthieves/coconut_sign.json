@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "fishofthieves",
+  "required_item": "fishofthieves:coconut_sign",
+  "item": "fishofthieves:coconut_sign",
+  "disabled": true
+}

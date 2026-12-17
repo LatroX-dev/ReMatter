@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "extrastorage",
+  "required_item": "extrastorage:1024k_item_storage_part",
+  "item": "extrastorage:1024k_item_storage_part",
+  "disabled": true
+}

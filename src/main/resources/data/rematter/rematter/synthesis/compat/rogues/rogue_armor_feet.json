@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "rogues",
+  "required_item": "rogues:rogue_armor_feet",
+  "item": "rogues:rogue_armor_feet",
+  "disabled": true
+}

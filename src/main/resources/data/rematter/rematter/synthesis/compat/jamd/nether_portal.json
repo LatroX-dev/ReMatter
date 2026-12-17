@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "jamd",
+  "required_item": "jamd:nether_portal",
+  "item": "jamd:nether_portal",
+  "disabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "productivetrees",
+  "required_item": "productivetrees:clove_bookshelf",
+  "item": "productivetrees:clove_bookshelf",
+  "disabled": true
+}

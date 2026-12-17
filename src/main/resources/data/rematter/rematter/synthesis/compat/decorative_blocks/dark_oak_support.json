@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "decorative_blocks",
+  "required_item": "decorative_blocks:dark_oak_support",
+  "item": "decorative_blocks:dark_oak_support",
+  "disabled": true
+}

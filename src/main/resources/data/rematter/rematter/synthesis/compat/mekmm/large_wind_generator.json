@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "mekmm",
+  "required_item": "mekmm:large_wind_generator",
+  "item": "mekmm:large_wind_generator",
+  "disabled": true
+}

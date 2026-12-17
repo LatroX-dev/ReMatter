@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "required_mod": "refinedstorage",
+  "required_item": "refinedstorage:cyan_network_receiver",
+  "item": "refinedstorage:cyan_network_receiver",
+  "disabled": true
+}
